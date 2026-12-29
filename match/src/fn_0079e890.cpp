@@ -25,9 +25,9 @@ void NationAwards::give_old_ireland_awards_on_date(Date *date)
         *(Words2 *)(s32)local_dt = *(Words2 *)&Date(16, 5, year_of((Date *)(s32)date), -1);
         if (*(Date *)(s32)local_dt == *(Date *)(s32)date) {
             ratings = (YearRatings3 *)award_manager->recent_ratings;
-            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 8), ratings, g_009cfa08, 0, 1, 0);
-            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 12), ratings, g_009cfa10, 0, 1, 0);
-            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 16), ratings, g_009cfa1c, 0, 1, 0);
+            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 8), ratings, AFRICA, 0, 1, 0);
+            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 12), ratings, EUROPE, 0, 1, 0);
+            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 16), ratings, SOUTH_AMERICA, 0, 1, 0);
         }
     }
 }

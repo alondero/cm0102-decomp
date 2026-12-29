@@ -3,7 +3,7 @@ extern "C" u8 g_00adadfc[];
 
 s32 SweFirst::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s32 value_2, s32 value_3)
 {
-    s32 other_league = ((s32 *)*(s32 *)g_00adadfc)[g_009cf5ec];
+    s32 other_league = ((s32 *)*(s32 *)g_00adadfc)[SWEDISH_PREMIER_DIVISION];
     if (stage == -1) {
         if (outcome == 5) {
             staff_records->record_league_title(club, this->competition);
@@ -23,16 +23,16 @@ s32 SweFirst::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s3
         }
     } else {
         if (stage == 0) {
-            if (*(s32 *)club->division == g_009cf5f0) {
+            if (*(s32 *)club->division == SWEDISH_FIRST_DIVISION) {
                 for (s32 i = 0; i < this->team_count; i++) {
                     if (*(s32 *)(this->table + i * 59) == (s32)club) {
                         if (outcome == 1) {
                             staff_records->record_promotion(club, this->competition, 50);
                             *(s8 *)(i * 59 + this->table + 55) = 0;
-                            return g_009cf5f0;
+                            return SWEDISH_FIRST_DIVISION;
                         }
                         *(s8 *)(this->table + i * 59 + 55) = -2;
-                        return g_009cf5f0;
+                        return SWEDISH_FIRST_DIVISION;
                     }
                 }
             } else {
@@ -40,11 +40,11 @@ s32 SweFirst::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s3
                     if (*(s32 *)(*(s32 *)(other_league + 177) + j * 59) == (s32)club) {
                         if (outcome == 1) {
                             *(s8 *)(*(s32 *)(other_league + 177) + j * 59 + 55) = -2;
-                            return g_009cf5ec;
+                            return SWEDISH_PREMIER_DIVISION;
                         }
-                        staff_records->record_relegation(club, &competitions[g_009cf5ec]);
+                        staff_records->record_relegation(club, &competitions[SWEDISH_PREMIER_DIVISION]);
                         *(s8 *)(j * 59 + *(s32 *)(other_league + 177) + 55) = 3;
-                        return g_009cf5ec;
+                        return SWEDISH_PREMIER_DIVISION;
                     }
                 }
             }

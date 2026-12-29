@@ -197,7 +197,7 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
     screens.draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
     team_count = stage->team_count;
     top_3 = top + 40;
-    if (team_count <= 8 && stage->field_3c > 0 && *(s32 *)stage->competition != g_009cf590) {
+    if (team_count <= 8 && stage->field_3c > 0 && *(s32 *)stage->competition != AMERICAN_MAJOR_LEAGUE) {
         columns_2 = team_count + 1;
         if (*(s8 *)((s32)stage + 190) != 0 || ((Bits0_1 *)((s32)stage + 217))->field != 0) {
             columns_2 = team_count + 2;
@@ -329,7 +329,7 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
                 ((SearchEditSession *)&screens)->add_button(table, 3, row_2, 1, 0, 12, 2, orange_colour, club_3->nation->code, 2005, (s32)get_national_team(nation));
             }
         }
-        if (*(s32 *)stage->competition == g_009cf858 && stage->group_index == 1) {
+        if (*(s32 *)stage->competition == POLISH_FIRST_DIVISION && stage->group_index == 1) {
             if (record_filter == 0) {
                 print_to_text(text_buffer, number_format, *(s8 *)(team_entry + 17) + 14);
             } else {

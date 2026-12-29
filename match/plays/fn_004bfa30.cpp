@@ -23,14 +23,14 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
         return 0;
     }
     if (competition != 0) {
-        s32 value = g_009cf564;
+        s32 value = GERMAN_REGIONAL;
         competitions_2 = competitions;
         if (*(s32 *)competition == value && stage_id == 1107) {
-            competition = (s32)&competitions_2[g_009cf55c];
+            competition = (s32)&competitions_2[GERMAN_REGIONAL_DIVISION_NORTH];
             stage_id = 0;
         }
         if (competition != 0 && *(s32 *)competition == value && stage_id == 1110) {
-            competition = (s32)&competitions_2[g_009cf560];
+            competition = (s32)&competitions_2[GERMAN_REGIONAL_DIVISION_SOUTH];
             stage_id = 0;
         }
     }

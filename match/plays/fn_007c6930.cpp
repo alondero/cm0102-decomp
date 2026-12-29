@@ -14,9 +14,9 @@ u16 PlayerStats::get_native_language_score(Person *person, s8 language)
         return 0;
     }
     nation_id = *(s32 *)nation;
-    value_3 = g_009cf4a8;
-    value_2 = g_009cf408;
-    value = g_009cf2c0;
+    value_3 = SWEDEN;
+    value_2 = NORWAY;
+    value = DENMARK;
     if (nation_id == value_3) {
         if (language == 22) {
             goto L9_l;
@@ -35,7 +35,7 @@ u16 PlayerStats::get_native_language_score(Person *person, s8 language)
             }
             goto L9_l;
         }
-        if (nation_id == g_009cf244 && language == 7) {
+        if (nation_id == BELGIUM && language == 7) {
             return 1000;
         }
         goto L18_l;
@@ -75,7 +75,7 @@ L18_l:;
                 }
                 goto L30_l;
             }
-            if (second_id == g_009cf244 && language == 7) {
+            if (second_id == BELGIUM && language == 7) {
                 goto L9_l;
             }
             goto L38_l;

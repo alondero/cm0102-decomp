@@ -20,9 +20,9 @@ u32 League::load_top_division_teams()
             division_2 = club->division;
             if (division_2 != 0) {
                 s32 value = *(s32 *)division_2;
-                if (value == g_009cf554 || value == g_009cf558 || value == g_009cf55c || value == g_009cf560) {
+                if (value == GERMAN_REGIONAL_DIVISION_WEST_SOUTHWEST || value == GERMAN_REGIONAL_DIVISION_EAST || value == GERMAN_REGIONAL_DIVISION_NORTH || value == GERMAN_REGIONAL_DIVISION_SOUTH) {
                     club->reserve_division = club->division;
-                    club->division = &competitions[g_009cf564];
+                    club->division = &competitions[GERMAN_REGIONAL];
                 }
             }
         }
@@ -36,7 +36,7 @@ u32 League::load_top_division_teams()
     member = clubs;
     for (s32 member_index = 0; member_index < club_count; member_index = member_index + 1, member = member + 1) {
         division = member->division;
-        if (division != 0 && *(s32 *)division == g_009cf54c) {
+        if (division != 0 && *(s32 *)division == GERMAN_FIRST_DIVISION) {
             set_table_entry(team_count++, member, 0, 0);
             if (team_count == this->team_count) {
                 break;

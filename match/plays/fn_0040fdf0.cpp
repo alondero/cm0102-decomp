@@ -52,7 +52,7 @@ u32 League::draw_groups_asia_nations()
     s32 value_4 = 0;
     for (s16 i = 0; i < nation_count; i = i + 1, nation = nation + 1) {
         continent = nation->continent;
-        if (continent != 0 && *(s32 *)continent == g_009cfa0c && (s16)other_count < 100) {
+        if (continent != 0 && *(s32 *)continent == ASIA && (s16)other_count < 100) {
             s32 value_5 = 0;
             if (value_3 > 0) {
                 entry_list = (s32 *)this->entry_list;

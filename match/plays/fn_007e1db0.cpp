@@ -11,7 +11,7 @@ s32 RbPortugal::is_portugal_near_ban(s32 record, s32 out_count, s32 out_extra, s
     }
     if (competition != 0) {
         interval = 3;
-        if (*(s32 *)competition == g_009cf7c0) {
+        if (*(s32 *)competition == PORTUGUESE_SECOND_DIVISION_B) {
             goto L7_l;
         }
     }

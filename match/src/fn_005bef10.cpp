@@ -27,7 +27,7 @@ u32 League::setup_fra_second_league()
             competition = club->division;
             if (competition) {
                 u32 id = *(u32 *)competition;
-                u32 target = *(u32 *)&g_009cf5d0;
+                u32 target = *(u32 *)&FRENCH_SECOND_DIVISION;
                 if (id == target) {
                     ((League *)self)->set_table_entry(found++, club, 0, 0);
                     if ((u16)(s16)(s8)found == *(u16 *)(self + 0x3e)) {
@@ -45,13 +45,13 @@ u32 League::setup_fra_second_league()
     }
     *(u32 *)(self + 0x28) = 0;
     *(u8 *)(self + 0xe1) = 2;
-    u32 id_2 = *(u32 *)&g_009cf5cc;
+    u32 id_2 = *(u32 *)&FRENCH_FIRST_DIVISION;
     base = competitions;
     ((League *)self)->pay_each_club(0x1e8480, &base[id_2]);
-    id_2 = *(u32 *)&g_009cf5d0;
+    id_2 = *(u32 *)&FRENCH_SECOND_DIVISION;
     base = competitions;
     ((League *)self)->pay_each_club(0x16e360, &base[id_2]);
-    id_2 = *(u32 *)&g_009cf5d4;
+    id_2 = *(u32 *)&FRENCH_NATIONAL;
     base = competitions;
     ((League *)self)->pay_each_club(0x16e360, &base[id_2]);
     return 1;

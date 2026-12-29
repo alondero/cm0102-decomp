@@ -34,11 +34,11 @@ u32 League::select_entrants()
             *(s32 *)(this->entry_list + 4) = (s32)&clubs[result_3];
         }
     }
-    *(s32 *)(this->entry_list + 8) = (s32)pick_entrant_nation(g_009cf7a4, this->entry_list, 2);
+    *(s32 *)(this->entry_list + 8) = (s32)pick_entrant_nation(EUROPEAN_FOOTBALL_CHAMPIONSHIP, this->entry_list, 2);
     *(s32 *)(this->entry_list + 12) = (s32)pick_entrant_nation(-1, this->entry_list, 3);
-    *(s32 *)(this->entry_list + 16) = (s32)pick_entrant_nation(g_009cf7a8, this->entry_list, 4);
-    *(s32 *)(this->entry_list + 20) = (s32)pick_entrant_nation(g_009cf7ac, this->entry_list, 5);
-    *(s32 *)(this->entry_list + 24) = (s32)pick_entrant_nation(g_009cf8a0, this->entry_list, 6);
-    *(s32 *)(this->entry_list + 28) = (s32)pick_entrant_nation(g_009cf790, this->entry_list, 7);
+    *(s32 *)(this->entry_list + 16) = (s32)pick_entrant_nation(COPA_AMERICA, this->entry_list, 4);
+    *(s32 *)(this->entry_list + 20) = (s32)pick_entrant_nation(AFRICAN_CUP_OF_NATIONS, this->entry_list, 5);
+    *(s32 *)(this->entry_list + 24) = (s32)pick_entrant_nation(OCEANIA_NATIONS_CUP, this->entry_list, 6);
+    *(s32 *)(this->entry_list + 28) = (s32)pick_entrant_nation(ASIAN_CUP, this->entry_list, 7);
     return 1;
 }

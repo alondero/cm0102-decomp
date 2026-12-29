@@ -22,7 +22,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
             if (current_language_5 == 9) {
                 attribute_highlight_colour_3 = get_attribute_highlight_colour(form, current_language_5);
                 value_3 = *(s32 *)continent;
-                if (value_3 == g_009cfa08) {
+                if (value_3 == AFRICA) {
                     if (attribute_highlight_colour_3 == 0) {
                         text = g_009d1064;
                         goto L163_l;
@@ -38,7 +38,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                     text_2 = g_009d0d38;
                     goto L74_l;
                 }
-                if (value_3 == g_009cfa0c) {
+                if (value_3 == ASIA) {
                     if (attribute_highlight_colour_3 == 0) {
                         text = g_009d0d2c;
                         goto L163_l;
@@ -51,7 +51,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                         goto L73_l;
                     }
                 } else {
-                    if (value_3 == g_009cfa10) {
+                    if (value_3 == EUROPE) {
                         if (attribute_highlight_colour_3 == 0) {
                             text = g_009e2120;
                             goto L163_l;
@@ -67,7 +67,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                         strcpy((char *)(s8 *)out, g_009e20fc);
                         return 1;
                     }
-                    if (value_3 == g_009cfa14) {
+                    if (value_3 == NORTH_AMERICA) {
                         if (attribute_highlight_colour_3 == 0) {
                             text = g_009d0b94;
                             goto L163_l;
@@ -83,7 +83,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                         strcpy((char *)(s8 *)out, g_009d0b5c);
                         return 1;
                     }
-                    if (value_3 == g_009cfa18) {
+                    if (value_3 == OCEANIA) {
                         if (attribute_highlight_colour_3 == 0) {
                             text = g_009d0b50;
                             goto L163_l;
@@ -119,7 +119,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                 if (current_language_4 == 5) {
                     attribute_highlight_colour_2 = get_attribute_highlight_colour(form, current_language_4);
                     value_2 = *(s32 *)continent;
-                    if (value_2 == g_009cfa08) {
+                    if (value_2 == AFRICA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text = g_009d1064;
                             goto L163_l;
@@ -139,7 +139,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                         text = g_009d0d38;
                         goto L163_l;
                     }
-                    if (value_2 == g_009cfa0c) {
+                    if (value_2 == ASIA) {
                         if (attribute_highlight_colour_2 == 0) {
                             strcpy((char *)(s8 *)out, g_009d0d2c);
                             return 1;
@@ -156,7 +156,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                             goto L73_l;
                         }
                     } else {
-                        if (value_2 == g_009cfa10) {
+                        if (value_2 == EUROPE) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text = g_009e20f4;
                                 goto L163_l;
@@ -176,7 +176,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                             text = g_009e20d4;
                             goto L163_l;
                         }
-                        if (value_2 == g_009cfa14) {
+                        if (value_2 == NORTH_AMERICA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 strcpy((char *)(s8 *)out, g_009d08cc);
                                 return 1;
@@ -196,7 +196,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                             strcpy((char *)(s8 *)out, g_009d089c);
                             return 1;
                         }
-                        if (value_2 == g_009cfa18) {
+                        if (value_2 == OCEANIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text = g_009d0890;
                                 goto L163_l;
@@ -240,7 +240,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                     if (current_language_3 == 4) {
                         attribute_highlight_colour = get_attribute_highlight_colour(form, current_language_3);
                         value = *(s32 *)continent;
-                        if (value == g_009cfa08) {
+                        if (value == AFRICA) {
                             if (attribute_highlight_colour == 0) {
                                 text = g_009d1064;
                                 goto L163_l;
@@ -256,7 +256,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                             strcpy((char *)(s8 *)out, g_009d1040);
                             return 1;
                         }
-                        if (value == g_009cfa0c) {
+                        if (value == ASIA) {
                             if (attribute_highlight_colour == 0) {
                                 text = g_009d1034;
                                 goto L163_l;
@@ -272,7 +272,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                             strcpy((char *)(s8 *)out, g_009d1010);
                             return 1;
                         }
-                        if (value == g_009cfa10) {
+                        if (value == EUROPE) {
                             if (attribute_highlight_colour == 0) {
                                 text = g_009e20f4;
                                 goto L163_l;
@@ -288,7 +288,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                             strcpy((char *)(s8 *)out, g_009e20c4);
                             return 1;
                         }
-                        if (value == g_009cfa14) {
+                        if (value == NORTH_AMERICA) {
                             if (attribute_highlight_colour == 0) {
                                 text = g_009d0eb0;
                                 goto L163_l;
@@ -304,7 +304,7 @@ u32 get_continent_adjective(s32 continent, s32 out, s16 size, s32 form)
                             strcpy((char *)(s8 *)out, g_009d0e80);
                             return 1;
                         }
-                        if (value == g_009cfa18) {
+                        if (value == OCEANIA) {
                             if (attribute_highlight_colour == 0) {
                                 text = g_009d0e74;
                                 goto L163_l;

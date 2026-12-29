@@ -35,30 +35,30 @@ s32 League::award_placing_news(Club *club, s32 round, s32 stage, s32 prize, s32 
     if ((s8)stage != 4 && (s8)stage != 5) {
         return 0;
     }
-    entry_main = ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf654])->find_table_row(club, 0);
-    entry_first = ((League *)*(s32 *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf654] + 12))->find_table_row(club, 0);
-    entry_second = ((League *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf654] + 12) + 4))->find_table_row(club, 0);
+    entry_main = ((League *)((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_PREMIER_DIVISION])->find_table_row(club, 0);
+    entry_first = ((League *)*(s32 *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_PREMIER_DIVISION] + 12))->find_table_row(club, 0);
+    entry_second = ((League *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_PREMIER_DIVISION] + 12) + 4))->find_table_row(club, 0);
     if (entry_main != 0 && entry_first != 0 && entry_second != 0) {
         if ((s8)round == 2) {
             entry_main[55] = 3;
             entry_first[55] = 3;
             entry_second[55] = 3;
             staff_records->record_relegation(club, club->division);
-            return g_009cf654;
+            return ARGENTINE_PREMIER_DIVISION;
         }
         entry_main[55] = -2;
         entry_first[55] = -2;
         entry_second[55] = -2;
-        return g_009cf654;
+        return ARGENTINE_PREMIER_DIVISION;
     }
     entry = find_table_row(club, 0);
     if (entry != 0) {
         if ((s8)round == 2) {
             entry[55] = -2;
-            return g_009cf658;
+            return ARGENTINE_SECOND_DIVISION;
         }
         entry[55] = 0;
         staff_records->record_promotion(club, this->competition, 40);
     }
-    return g_009cf658;
+    return ARGENTINE_SECOND_DIVISION;
 }

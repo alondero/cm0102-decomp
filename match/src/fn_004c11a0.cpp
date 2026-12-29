@@ -22,7 +22,7 @@ u32 Cup::pick_champion_cup_entrants()
     u8 first_count = 0;
     u8 second_count = 0;
     u8 third_count = 0;
-    s32 other_comp = ((s32 *)*(s32 *)g_00adadfc)[g_009cf728];
+    s32 other_comp = ((s32 *)*(s32 *)g_00adadfc)[US_OPEN_CUP];
     for (s32 index = 0; index < club_count; index++) {
         if (is_human_club(&clubs_2[index]) != 0) {
             break;
@@ -30,19 +30,19 @@ u32 Cup::pick_champion_cup_entrants()
         nation = clubs_2[index].nation;
         if (nation != 0) {
             s32 value_2 = *(s32 *)nation;
-            if (value_2 == g_009cf3d0) {
+            if (value_2 == MEXICO) {
                 if (first_count < 200) {
                     club_3[first_count] = &clubs_2[index];
                     first_count++;
                 }
             } else {
                 division = clubs_2[index].division;
-                if (division != 0 && *(s32 *)division == g_009cf590) {
+                if (division != 0 && *(s32 *)division == AMERICAN_MAJOR_LEAGUE) {
                     if (home_count < 12) {
                         club[home_count++] = &clubs_2[index];
                     }
                 } else {
-                    if (value_2 != g_009cf4f8 && nation->region == 7) {
+                    if (value_2 != UNITED_STATES && nation->region == 7) {
                         if (second_count < 200) {
                             club_2[second_count] = &clubs_2[index];
                             second_count++;
@@ -70,10 +70,10 @@ u32 Cup::pick_champion_cup_entrants()
         *(s32 *)*(s32 *)(self + 167) = (s32)club[0];
         *(s32 *)(*(s32 *)(self + 167) + 6) = (s32)club[1];
     } else {
-        *(s32 *)*(s32 *)(self + 167) = (s32)get_latest_placed_club(&competitions[g_009cf590], 0);
+        *(s32 *)*(s32 *)(self + 167) = (s32)get_latest_placed_club(&competitions[AMERICAN_MAJOR_LEAGUE], 0);
         *(s32 *)(*(s32 *)(self + 167) + 6) = (s32)get_latest_placed_club((Competition *)*(s32 *)(other_comp + 4), 0);
         if (*(s32 *)*(s32 *)(self + 167) == *(s32 *)(*(s32 *)(self + 167) + 6)) {
-            *(s32 *)*(s32 *)(self + 167) = (s32)get_latest_placed_club(&competitions[g_009cf590], 1);
+            *(s32 *)*(s32 *)(self + 167) = (s32)get_latest_placed_club(&competitions[AMERICAN_MAJOR_LEAGUE], 1);
         }
     }
     s32 value_3 = 0;

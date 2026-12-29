@@ -10,7 +10,7 @@ u32 League::draw_finals_groups()
     *(s8 *)((u8 *)&group_counts + 1) = 1;
     *(s8 *)((u8 *)&group_counts + 2) = 1;
     *(s8 *)((u8 *)&group_counts + 3) = 1;
-    s32 entries = absolute_value(16, 5);
+    s32 entries = allocate_zeroed(16, 5);
     if (entries == 0) {
         REPORT_ERROR(euro_champ_source, 958);
         return 0;

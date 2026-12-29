@@ -23,7 +23,7 @@ s32 create_croatian_comps_4(s32 nation)
     *(s16 *)(nation + 68) = game_year + 1;
     s16 year = game_year;
     *(s32 *)(nation + 12) = 4;
-    list = (char *)absolute_value(16, 1);
+    list = (char *)allocate_zeroed(16, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -33,10 +33,10 @@ s32 create_croatian_comps_4(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_008fcf60(year, (s32)&competitions[g_009cf8d8]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_008fe6f0(year, (s32)&competitions[g_009cf8dc]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_008ff4c0(year, (s32)&competitions[g_009cf8e0]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_008fc3b0(year, (s32)&competitions[g_009cf8f8]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_008fcf60(year, (s32)&competitions[TURKISH_PREMIER_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_008fe6f0(year, (s32)&competitions[TURKISH_2_DIVISION_CATEGORY_A]));
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_008ff4c0(year, (s32)&competitions[TURKISH_2_DIVISION_CATEGORY_B]));
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_008fc3b0(year, (s32)&competitions[TURKISH_CUP]));
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

@@ -1,8 +1,8 @@
 #include "match.h"
 
-extern "C" u8 g_009cf5a4[];
-extern "C" u8 g_009cf5a8[];
-extern "C" u8 g_009cf7c4[];
+extern "C" u8 BELGIAN_THIRD_DIVISION_A[];  // g_009cf5a4
+extern "C" u8 BELGIAN_THIRD_DIVISION_B[];  // g_009cf5a8
+extern "C" u8 BELGIAN_THIRD_DIVISION[];  // g_009cf7c4
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" u8 clubs[];  // g_00ae23b4
 extern "C" u8 competitions[];  // g_00ae23d0
@@ -15,14 +15,14 @@ void fn_0041ef70()
     u32 *arr;
     u32 p;
     s8 cVar4 = 0;
-    u32 iVar6 = *(u32 *)g_009cf5a4 * 0x6bu + *(u32 *)competitions;
-    u32 iVar7 = *(u32 *)g_009cf5a8 * 0x6bu + *(u32 *)competitions;
+    u32 iVar6 = *(u32 *)BELGIAN_THIRD_DIVISION_A * 0x6bu + *(u32 *)competitions;
+    u32 iVar7 = *(u32 *)BELGIAN_THIRD_DIVISION_B * 0x6bu + *(u32 *)competitions;
     s16 sVar2 = 0;
     u32 iVar1 = *(u32 *)clubs;
     if ((s32)*(u32 *)club_count > 0) {
         do {
             p = *(u32 *)(iVar1 + 0x57u);
-            if (p != 0u && *(u32 *)p == *(u32 *)g_009cf7c4) {
+            if (p != 0u && *(u32 *)p == *(u32 *)BELGIAN_THIRD_DIVISION) {
                 s32 idx = (s32)cVar4;
                 cVar4 = (s8)(cVar4 + 1);
                 arr_2[idx] = iVar1;

@@ -777,7 +777,7 @@ L30_l:;
                 nation_3 = (Nation *)*(s32 *)(club + 83);
                 if (nation_3 != 0) {
                     value_53 = *(s32 *)nation_3;
-                    if (value_53 == g_009cf2e4 || value_53 == g_009cf488 || value_53 == g_009cf360) {
+                    if (value_53 == ENGLAND || value_53 == SPAIN || value_53 == ITALY) {
                         if (*(s8 *)(club + 130) != 0) {
                             value_12 = club_stars * 0x1482;
                             number_18 = (double)value_12;
@@ -1019,7 +1019,7 @@ L131_l:;
             ;
             value_4 = *(s16 *)(club + 128) / 50;
             value_47 = *(s32 *)nation;
-            if (value_47 == g_009cf36c) {
+            if (value_47 == JAPAN) {
                 number_35 = (double)(club_stars * club_stars * 10);
                 if (wage < number_35) {
                     wage = number_35;
@@ -1029,11 +1029,11 @@ L131_l:;
                 } else {
                     goto L547_l;
                 }
-            } else if (value_47 != g_009cf2e4 && value_47 != g_009cf360 && value_47 != g_009cf488) {
-                if (value_47 == g_009cf4f8) {
+            } else if (value_47 != ENGLAND && value_47 != ITALY && value_47 != SPAIN) {
+                if (value_47 == UNITED_STATES) {
                     competition = (Competition *)*(s32 *)(club + 87);
                     wage = wage * 0.75;
-                    if (competition != 0 && *(s32 *)competition == g_009cf594) {
+                    if (competition != 0 && *(s32 *)competition == AMERICAN_A_LEAGUE) {
                         if (wage > 250.0) {
                             number = (wage - 250.0) * 0.15 + 250.0;
                             goto L546_l;
@@ -1064,7 +1064,7 @@ L131_l:;
                         goto L547_l;
                     }
                 } else {
-                    if (value_47 == g_009cf484) {
+                    if (value_47 == SOUTH_KOREA) {
                         league_standard_8 = nation->league_standard;
                         value_44 = league_standard_8;
                         number_34 = 0.25;
@@ -1089,7 +1089,7 @@ L131_l:;
                         }
                         goto L547_l;
                     }
-                    if (value_47 == g_009cf45c) {
+                    if (value_47 == SCOTLAND) {
                         league_standard_7 = nation->league_standard;
                         value_41 = league_standard_7;
                         number_33 = 0.25;
@@ -1133,8 +1133,8 @@ L131_l:;
                         }
                         goto L547_l;
                     }
-                    if (value_47 != g_009cf314 && value_47 != g_009cf300 && value_47 != g_009cf338) {
-                        if (value_47 == g_009cf4a8) {
+                    if (value_47 != GERMANY && value_47 != FRANCE && value_47 != HOLLAND) {
+                        if (value_47 == SWEDEN) {
                             league_standard_6 = nation->league_standard;
                             value_38 = league_standard_6;
                             number_32 = 0.25;
@@ -1163,9 +1163,9 @@ L131_l:;
                             }
                             goto L547_l;
                         }
-                        if (value_47 != g_009cf510 && value_47 != g_009cf2fc && value_47 != g_009cf2dc && value_47 != g_009cf3e4 && value_47 != g_009cf224) {
-                            if (value_47 != g_009cf2c0 && value_47 != g_009cf408) {
-                                if (value_47 == g_009cf244) {
+                        if (value_47 != WALES && value_47 != FINLAND && value_47 != REPUBLIC_OF_IRELAND && value_47 != NORTHERN_IRELAND && value_47 != AUSTRALIA) {
+                            if (value_47 != DENMARK && value_47 != NORWAY) {
+                                if (value_47 == BELGIUM) {
                                     league_standard_4 = nation->league_standard;
                                     value_32 = league_standard_4;
                                     number_30 = 0.45;
@@ -1186,8 +1186,8 @@ L131_l:;
                                         goto L522_l;
                                     }
                                 } else {
-                                    if (value_47 != g_009cf434 && value_47 != g_009cf2ac && value_47 != g_009cf430) {
-                                        if (value_47 != g_009cf260 && value_47 != g_009cf218) {
+                                    if (value_47 != PORTUGAL && value_47 != CROATIA && value_47 != POLAND) {
+                                        if (value_47 != BRAZIL && value_47 != ARGENTINA) {
                                             wage = wage * 0.3;
                                             if (wage > 15000.0) {
                                                 number = (wage - 15000.0) * 0.25 + 15000.0;

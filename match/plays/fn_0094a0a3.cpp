@@ -17,7 +17,7 @@ struct Frame {
 };
 extern "C" void fn_0094a5e2();                  /* the tables are wrong */
 extern "C" u32 __stdcall fn_0094a540(u32, Frame *, u32);
-extern "C" s32 fn_00946399(u32);
+extern "C" s32 end_if_thrown_by_cpp(u32);  // fn_00946399
 
 extern "C" void fn_0094a0a3(Frame *frame, u32 dispatcher, Function *function, s32 target)
 {
@@ -30,7 +30,7 @@ extern "C" void fn_0094a0a3(Frame *frame, u32 dispatcher, Function *function, s3
             if (function->steps[state].clean != 0) {
                 fn_0094a540(function->steps[state].clean, frame, 0x103);
             }
-        } __except (fn_00946399((u32)GetExceptionInformation())) {
+        } __except (end_if_thrown_by_cpp((u32)GetExceptionInformation())) {
         }
         state = function->steps[state].before;
     }

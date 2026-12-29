@@ -20,7 +20,7 @@ s32 ItalyRules::can_loan_player_2(Club *club, s32 person, char *reason_text, s32
     division = club->division;
     if (division != 0) {
         s32 value = *(s32 *)division;
-        if (value == g_009cf578 || value == g_009cf57c || value == g_009cf580 || value == g_009cf584 || value == g_009cf588) {
+        if (value == ITALIAN_SERIE_C1_A || value == ITALIAN_SERIE_C1_B || value == ITALIAN_SERIE_C2_A || value == ITALIAN_SERIE_C2_B || value == ITALIAN_SERIE_C2_C) {
             s8 loan_count = 0;
             squad_slot = club->squad;
             for (s32 left = 50; left != 0; left--) {

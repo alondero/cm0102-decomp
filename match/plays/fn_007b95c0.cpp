@@ -841,7 +841,7 @@ u32 write_player_report_news(s32 news_item, s32 part, CompText *comp_text)
         case 2:
             nation = (Nation *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10t19 + 12) * 110 + 30);
             value_9 = *(s32 *)nation;
-            if (value_9 != g_009cf2e4 && value_9 != g_009cf510 && value_9 != g_009cf45c && value_9 != g_009cf3e4) {
+            if (value_9 != ENGLAND && value_9 != WALES && value_9 != SCOTLAND && value_9 != NORTHERN_IRELAND) {
                 get_nation_adjective(nation, out, 200, 21);
             } else {
                 format_text(out, (char *)(u8 *)&g_00a712ac, (u8 *)&empty_text);

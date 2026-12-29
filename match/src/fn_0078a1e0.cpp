@@ -18,7 +18,7 @@ u32 NirCharity::choose_charity_teams()
         left_button_down = 0;
         return -1;
     }
-    *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cf8c0], 0);
+    *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[NORTHERN_IRISH_CUP], 0);
     if (*(s32 *)this->entry_records == 0) {
         {
             char file_name_2[256];
@@ -32,7 +32,7 @@ u32 NirCharity::choose_charity_teams()
         left_button_down = 0;
         return 0;
     }
-    *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf8b0], 0);
+    *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[NORTHERN_IRELAND_PREMIER_DIVISION], 0);
     s32 entry_records = this->entry_records;
     s32 value = *(s32 *)(entry_records + 6);
     if (value == 0) {
@@ -49,7 +49,7 @@ u32 NirCharity::choose_charity_teams()
         return 0;
     }
     if (*(s32 *)entry_records == value) {
-        *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cf8c0], 1);
+        *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[NORTHERN_IRISH_CUP], 1);
         entry_records = this->entry_records;
         if (*(s32 *)entry_records == 0) {
             {

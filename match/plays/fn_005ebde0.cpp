@@ -18,7 +18,7 @@ u32 GreSecond::set_up_rules_2()
     this->field_c0 = 0;
     this->field_be = 2;
     this->field_c1 = 2;
-    s32 value = g_009cf86c;
+    s32 value = GREEK_PREMIER_DIVISION;
     this->field_d9 = this->field_d9 | 64;
     this->field_4a = 3;
     this->field_1c = value;

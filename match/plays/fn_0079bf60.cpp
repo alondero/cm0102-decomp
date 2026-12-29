@@ -24,7 +24,7 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 void compare_competition_entries();  // fn_0079d410
 void compare_officials_best_first();  // fn_0079d4e0
@@ -43,7 +43,7 @@ void T::prepare_officials()
 
     repair_official_records();
     fn_00945333(officials, official_count, 43, (u32)compare_officials_best_first);
-    s32 keep_flags = absolute_value(official_count, 1);
+    s32 keep_flags = allocate_zeroed(official_count, 1);
     s32 value = officials;
     s32 kept_count = 0;
     s32 last_nation = *(s32 *)(value + 22);
@@ -76,7 +76,7 @@ void T::prepare_officials()
             last_nation = value_3;
         }
     }
-    s32 kept_records = absolute_value(kept_count, 43);
+    s32 kept_records = allocate_zeroed(kept_count, 43);
     s32 count = 0;
     if (official_count > 0) {
         s32 value_4 = kept_records;
@@ -236,7 +236,7 @@ void T::prepare_officials()
     }
     s32 value_41 = official_count;
     *(s32 *)(self + 4) = value_41;
-    s32 result = absolute_value(value_41, 1);
+    s32 result = allocate_zeroed(value_41, 1);
     *(s32 *)(self + 8) = result;
     if (result == 0) {
         {

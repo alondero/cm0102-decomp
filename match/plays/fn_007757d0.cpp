@@ -30,7 +30,7 @@ Club *NationalTeams::get_international_duty_team(Person *person, Date *date, Clu
     if (club != 0) {
         if (is_human_club(club) == 0) {
             club_id = *(s32 *)club;
-            if (club_id == g_009d00a4 || club_id == g_009d00a8) {
+            if (club_id == MLS_ALL_STARS_EAST || club_id == MLS_ALL_STARS_WEST) {
                 goto L43_l;
             }
         } else {
@@ -101,16 +101,16 @@ Club *NationalTeams::get_international_duty_team(Person *person, Date *date, Clu
             }
         }
     }
-    tournament = *(s32 *)(g_00adadfc + g_009cf690 * 4);
+    tournament = *(s32 *)(g_00adadfc + AMERICAN_MLS_ALL_STARS * 4);
     if (tournament != 0) {
         Date start_date(*(s16 *)(*(s32 *)(tournament + 163) + 3), (s16)(*(s8 *)(*(s32 *)(tournament + 163) + 5) + *(s16 *)(tournament + 64)));
         own_club = person->club;
         if (own_club != 0) {
             division = own_club->division;
-            if (division != 0 && *(s32 *)division == g_009cf590 && date_later((u32)&day_before, (u32)&start_date) == 0 && date_earlier((u32)&day_after, (u32)&start_date) == 0) {
+            if (division != 0 && *(s32 *)division == AMERICAN_MAJOR_LEAGUE && date_later((u32)&day_before, (u32)&start_date) == 0 && date_earlier((u32)&day_after, (u32)&start_date) == 0) {
                 clubs_2 = clubs;
-                club_3 = &clubs_2[g_009d00a8];
-                club_2 = &clubs_2[g_009d00a4];
+                club_3 = &clubs_2[MLS_ALL_STARS_WEST];
+                club_2 = &clubs_2[MLS_ALL_STARS_EAST];
                 count = 0;
                 while (1) {
                     value = count * 4;
@@ -124,14 +124,14 @@ Club *NationalTeams::get_international_duty_team(Person *person, Date *date, Clu
                             if (reason_text != 0) {
                                 format_text(text_buffer, g_00a62fa4, empty_text);
                             }
-                            national_job_nation = (s32)clubs + g_009d00a4 + g_009d00a4 * 64 + g_009d00a4 * 512 + g_009d00a4 * 4;
+                            national_job_nation = (s32)clubs + MLS_ALL_STARS_EAST + MLS_ALL_STARS_EAST * 64 + MLS_ALL_STARS_EAST * 512 + MLS_ALL_STARS_EAST * 4;
                             return (Club *)national_job_nation;
                         }
                     } else {
                         if (reason_text != 0) {
                             format_text(text_buffer, g_00a62fa4, empty_text);
                         }
-                        national_job_nation = (s32)clubs + g_009d00a8 + g_009d00a8 * 64 + g_009d00a8 * 512 + g_009d00a8 * 4;
+                        national_job_nation = (s32)clubs + MLS_ALL_STARS_WEST + MLS_ALL_STARS_WEST * 64 + MLS_ALL_STARS_WEST * 512 + MLS_ALL_STARS_WEST * 4;
                         return (Club *)national_job_nation;
                     }
                 }

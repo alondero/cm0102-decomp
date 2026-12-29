@@ -104,8 +104,8 @@ void NationalTeams::announce_qualifications()
                     for (k = 0; k < team_count; k = k + 1, team_id = team_id + 1) {
                         ((NewsObject *)&news)->set_value((s8)(k + 7), *team_id);
                     }
-                    if (*(s32 *)competition == g_009cf7a4) {
-                        ((NewsObject *)(T *)g_00b7431c)->send_to_continent((char *)&news, &continents[g_009cfa10]);
+                    if (*(s32 *)competition == EUROPEAN_FOOTBALL_CHAMPIONSHIP) {
+                        ((NewsObject *)(T *)g_00b7431c)->send_to_continent((char *)&news, &continents[EUROPE]);
                     } else {
                         ((NewsObject *)(T *)g_00b7431c)->send_to_all((char *)&news);
                     }

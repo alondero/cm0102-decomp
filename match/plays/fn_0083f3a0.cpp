@@ -18,17 +18,17 @@ struct Bits1_4 {
 struct Words2 {
     u32 at[2];
 };
-extern "C" s32 g_009cf244;
-extern "C" s32 g_009cf2c0;
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf314;
-extern "C" s32 g_009cf338;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf408;
-extern "C" s32 g_009cf458;
-extern "C" s32 g_009cf488;
-extern "C" s32 g_009cf4a8;
+extern "C" s32 BELGIUM;  // g_009cf244
+extern "C" s32 DENMARK;  // g_009cf2c0
+extern "C" s32 ENGLAND;  // g_009cf2e4
+extern "C" s32 FRANCE;  // g_009cf300
+extern "C" s32 GERMANY;  // g_009cf314
+extern "C" s32 HOLLAND;  // g_009cf338
+extern "C" s32 ITALY;  // g_009cf360
+extern "C" s32 NORWAY;  // g_009cf408
+extern "C" s32 SAUDI_ARABIA;  // g_009cf458
+extern "C" s32 SPAIN;  // g_009cf488
+extern "C" s32 SWEDEN;  // g_009cf4a8
 extern "C" s32 g_00adadfc;
 extern "C" u8 contract_manager_2[];  // g_00ae1050
 extern "C" u8 person_count[];  // g_00ae2364
@@ -312,7 +312,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
             *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 16) = -((u16)reputation * 4) + 0x5e24;
         } else {
             value_76 = *(s32 *)*(s32 *)(club + 83);
-            if (value_76 == g_009cf244 || value_76 == g_009cf338 || value_76 == g_009cf4a8 || value_76 == g_009cf2c0 || value_76 == g_009cf408) {
+            if (value_76 == BELGIUM || value_76 == HOLLAND || value_76 == SWEDEN || value_76 == DENMARK || value_76 == NORWAY) {
                 *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 16) = 50;
             }
         }
@@ -365,7 +365,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                         value_71 = *(s32 *)(club + 83);
                         if (value_71 != 0) {
                             value_70 = *(s32 *)value_71;
-                            if (value_70 == g_009cf360 || value_70 == g_009cf2e4 || value_70 == g_009cf314 || value_70 == g_009cf300 || value_70 == g_009cf488) {
+                            if (value_70 == ITALY || value_70 == ENGLAND || value_70 == GERMANY || value_70 == FRANCE || value_70 == SPAIN) {
                                 wealth_rating = ((T *)((T *)value_69)->get_club_finances(club))->get_wealth_rating();
                                 switch (wealth_rating) {
                                 default:
@@ -547,7 +547,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                             }
                                             if (*(s8 *)(person_2 + 61) == 11 && (*(s32 *)(person_2 + 36) == 0 || *(s8 *)(person_2 + 40) != 5) && *(s32 *)(person_2 + 97) != 0 && (s8)(*(s8 *)(*(s32 *)person_2 * 79 + person_contract_index + 11) & 48) != 16) {
                                                 value_59 = *(s32 *)(person_2 + 26);
-                                                if (value_59 != 0 && *(s32 *)value_59 == g_009cf458) {
+                                                if (value_59 != 0 && *(s32 *)value_59 == SAUDI_ARABIA) {
                                                     goto L373_l;
                                                 }
                                                 value_58 = *(s8 *)(slot + 36);
@@ -999,7 +999,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                             value = value_2 & 30;
                             if (value == 4 || value == 6) {
                                 if ((double)*(s32 *)(slot + 11) <= ((double)*(s16 *)(club + 128) * ((double)*(s16 *)(club + 128) * 4e-09) + 0.6) * (double)*(s32 *)(slot + 3) && *(s32 *)(slot + 7) >= 0xc350) {
-                                    if (*(s32 *)*(s32 *)(club + 83) == g_009cf360 && random_below(2) != 0) {
+                                    if (*(s32 *)*(s32 *)(club + 83) == ITALY && random_below(2) != 0) {
                                         rep = *(s16 *)(club + 128);
                                         if (rep <= 3000 || rep >= 0x1770) {
                                             goto L412_l;

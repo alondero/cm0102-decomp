@@ -42,10 +42,10 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
                     format_text(text_buffer, g_00ad48d4, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
                 } else {
                     club_offset = club_index * 581;
-                    format_text(text_buffer, g_00ad4890, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[g_009cf79c].short_name_gender, competitions[g_009cf79c].short_name_gender, &clubs->short_name[club_offset], competitions[g_009cf79c].short_name);
+                    format_text(text_buffer, g_00ad4890, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[FIFA_WORLD_CUP].short_name);
                     news->set_text(text_buffer);
                     news->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
-                    return (s32)news->add_replacement(competitions[g_009cf79c].short_name, 2000, (s32)&competitions[g_009cf79c]);
+                    return (s32)news->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
                 }
             } else {
                 if ((s8)(s32)outcome == -2) {

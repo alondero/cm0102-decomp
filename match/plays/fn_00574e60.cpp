@@ -15,7 +15,7 @@ void League::promote_one_conference_club()
     Competition *competition;
     Club *clubs_2;
     Competition *division;
-    s32 conference = *(s32 *)(g_00adadfc + g_009cf5c8 * 4);
+    s32 conference = *(s32 *)(g_00adadfc + ENGLISH_THIRD_DIVISION * 4);
     s32 count = 0;
     candidates = (Club **)allocate(club_count * 4);
     if (candidates == 0) {
@@ -27,7 +27,7 @@ void League::promote_one_conference_club()
     if (club_count > 0) {
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == g_009cf69c) {
+            if (division != 0 && *(s32 *)division == ENGLISH_CONFERENCE) {
                 candidates[(s16)count++] = clubs_2;
             }
             count_2++;
@@ -40,14 +40,14 @@ void League::promote_one_conference_club()
             s32 date = *(s32 *)*(s32 *)(conference + 4);
             if (((Finance2 *)((Finance *)(T *)g_00ae2a38)->get_club_finances(*candidates))->expand_stadium(seats_wanted, capacity_wanted, date, 1) == 0) {
                 *(s8 *)(((WcAsiaLeague *)conference)->get_team_entry(*(s16 *)(conference + 62) - 1) + 55) = -2;
-                ((Comp *)conference)->send_promotion_news(&competitions[g_009cf69c], *candidates, 0, 2);
+                ((Comp *)conference)->send_promotion_news(&competitions[ENGLISH_CONFERENCE], *candidates, 0, 2);
                 free_memory((s32)candidates);
                 return;
             }
-            move_club_to_division(*candidates, &competitions[g_009cf5c8], 1);
+            move_club_to_division(*candidates, &competitions[ENGLISH_THIRD_DIVISION], 1);
             for (s32 i = 0; i < *(s16 *)(conference + 62); i++) {
                 if (*(s8 *)(((WcAsiaLeague *)conference)->get_team_entry(i) + 55) == 3) {
-                    competition = &competitions[g_009cf69c];
+                    competition = &competitions[ENGLISH_CONFERENCE];
                     relegate_club((Club *)*(s32 *)((WcAsiaLeague *)conference)->get_team_entry(i), competition, 1);
                 }
             }

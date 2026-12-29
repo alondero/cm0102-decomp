@@ -12,12 +12,12 @@ void League::share_clubs_between_divisions()
     Club *club;
     Competition *fourth;
     Competition *division;
-    fourth = &competitions[g_009cf7c0];
-    third = &competitions[g_009cf614];
+    fourth = &competitions[PORTUGUESE_SECOND_DIVISION_B];
+    third = &competitions[PORTUGUESE_SECOND_DIVISION_B_NORTH];
     s8 count = 0;
     count = 0;
-    first = &competitions[g_009cf61c];
-    second = &competitions[g_009cf618];
+    first = &competitions[PORTUGUESE_SECOND_DIVISION_B_SOUTH];
+    second = &competitions[PORTUGUESE_SECOND_DIVISION_B_CENTRAL];
     club = clubs;
     for (s16 i = 0; i < club_count; i++) {
         if (count >= 60) {

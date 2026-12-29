@@ -23,14 +23,14 @@ u32 GreeceAwards::create_awards(char *save_file)
     } else {
         *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfea0, 4000, 2000, -1, 1, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfea4, 4000, 2000, -1, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfea8, 0, 0, g_009cf86c, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfeac, 2000, 1000, g_009cf86c, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfeb0, 2000, 1000, g_009cf86c, 1, 0, 0, (s32)save_file, 0));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfeb4, 2000, 1000, g_009cf86c, 1, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfeb8, 0, 0, g_009cf870, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfebc, 1000, 500, g_009cf870, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfec0, 1000, 500, g_009cf870, 1, 0, 0, (s32)save_file, 0));
-        result = (u32)(new fn_0092fe80(nation_key, award_id, g_009cfec4, 1000, 500, g_009cf870, 1, 0, 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfea8, 0, 0, GREEK_PREMIER_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfeac, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfeb0, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 0));
+        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfeb4, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfeb8, 0, 0, GREEK_SECOND_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfebc, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfec0, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 0));
+        result = (u32)(new fn_0092fe80(nation_key, award_id, g_009cfec4, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 1, (s32)save_file, 1));
         *(s32 *)(this->awards + 36) = result;
     }
     return result;

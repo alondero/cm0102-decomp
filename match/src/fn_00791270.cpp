@@ -6,7 +6,7 @@ void ArgSecond::write_outcome_news_nor_prm(s32 club_id, s32 is_promotion, s32 is
         format_league_fate_news(club_id, is_promotion, is_relegation, extra_a, extra_b, extra_c, 0, extra_d, show_base, out_text);
     }
     if ((s8)is_promotion == 1 && (s8)is_relegation == 0) {
-        if (competition_id == g_009cf6bc) {
+        if (competition_id == NORWEGIAN_PREMIER_DIVISION) {
             format_text(text_buffer, g_00987594, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[club_id].short_name);
         } else {
             format_text(text_buffer, g_00989c18, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[club_id].short_name);
@@ -15,7 +15,7 @@ void ArgSecond::write_outcome_news_nor_prm(s32 club_id, s32 is_promotion, s32 is
         out_text->add_replacement(clubs[club_id].short_name, 2005, (s32)&clubs[club_id]);
         return;
     }
-    if (competition_id == g_009cf6bc) {
+    if (competition_id == NORWEGIAN_PREMIER_DIVISION) {
         format_text(text_buffer, placing_news_format_2, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[club_id].short_name);
         out_text->set_text(text_buffer);
         out_text->add_replacement(clubs[club_id].short_name, 2005, (s32)&clubs[club_id]);

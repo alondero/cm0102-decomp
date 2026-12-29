@@ -1551,11 +1551,11 @@ L567_l:;
     }
     if (fixture != 0) {
         disliked_club = fixture->disliked_clubs[1];
-        if (disliked_club != 0 && *(s32 *)disliked_club == g_009cf590) {
+        if (disliked_club != 0 && *(s32 *)disliked_club == AMERICAN_MAJOR_LEAGUE) {
             nation = this->person->nation;
             if (nation != 0) {
                 value_8 = *(s32 *)nation;
-                if (value_8 != g_009cf4f8 || value_8 != g_009cf280 || value_8 != g_009cf3d0) {
+                if (value_8 != UNITED_STATES || value_8 != CANADA || value_8 != MEXICO) {
                     this->match_work_rate = this->match_work_rate * 0.8999999761581421;
                 }
             }

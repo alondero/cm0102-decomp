@@ -10,7 +10,7 @@ void draw_apply_confirm_screen_eng_fa_trophy()
     s32 value;
     s32 value_2;
     char *first_arg;
-    s32 value_3 = g_009cf74c;
+    s32 value_3 = ENGLISH_FA_CUP;
     *(s8 *)&local_a = 3;
     *(s8 *)((u8 *)&local_a + 1) = 1;
     s32 competition = (s32)&competitions[value_3];

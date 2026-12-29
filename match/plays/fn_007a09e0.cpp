@@ -66,22 +66,22 @@ u32 League::choose_olympic_entrants()
             REPORT_ERROR(olympics_source, 823);
             return 0;
         }
-        *(s32 *)this->entry_list = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf224 * 290));
-        *(s32 *)(this->entry_list + 4) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf360 * 290));
-        *(s32 *)(this->entry_list + 8) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf400 * 290));
-        *(s32 *)(this->entry_list + 12) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf33c * 290));
-        *(s32 *)(this->entry_list + 16) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf4f8 * 290));
-        *(s32 *)(this->entry_list + 20) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf2b8 * 290));
-        *(s32 *)(this->entry_list + 24) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf27c * 290));
-        *(s32 *)(this->entry_list + 28) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf380 * 290));
-        *(s32 *)(this->entry_list + 32) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf480 * 290));
-        *(s32 *)(this->entry_list + 36) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf36c * 290));
-        *(s32 *)(this->entry_list + 40) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf260 * 290));
-        *(s32 *)(this->entry_list + 44) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf470 * 290));
-        *(s32 *)(this->entry_list + 48) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf294 * 290));
-        *(s32 *)(this->entry_list + 52) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf3d8 * 290));
-        *(s32 *)(this->entry_list + 56) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf484 * 290));
-        *(s32 *)(this->entry_list + 60) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + g_009cf488 * 290));
+        *(s32 *)this->entry_list = (s32)get_national_team_database((Nation *)(g_00ae23a8 + AUSTRALIA * 290));
+        *(s32 *)(this->entry_list + 4) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + ITALY * 290));
+        *(s32 *)(this->entry_list + 8) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + NIGERIA * 290));
+        *(s32 *)(this->entry_list + 12) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + HONDURAS * 290));
+        *(s32 *)(this->entry_list + 16) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + UNITED_STATES * 290));
+        *(s32 *)(this->entry_list + 20) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + CZECH_REPUBLIC * 290));
+        *(s32 *)(this->entry_list + 24) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + CAMEROON * 290));
+        *(s32 *)(this->entry_list + 28) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + KUWAIT * 290));
+        *(s32 *)(this->entry_list + 32) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + SOUTH_AFRICA * 290));
+        *(s32 *)(this->entry_list + 36) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + JAPAN * 290));
+        *(s32 *)(this->entry_list + 40) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + BRAZIL * 290));
+        *(s32 *)(this->entry_list + 44) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + SLOVAKIA * 290));
+        *(s32 *)(this->entry_list + 48) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + CHILE * 290));
+        *(s32 *)(this->entry_list + 52) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + MOROCCO * 290));
+        *(s32 *)(this->entry_list + 56) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + SOUTH_KOREA * 290));
+        *(s32 *)(this->entry_list + 60) = (s32)get_national_team_database((Nation *)(g_00ae23a8 + SPAIN * 290));
         return 1;
     }
     club_list = allocate(nation_count * 4);
@@ -89,7 +89,7 @@ u32 League::choose_olympic_entrants()
         REPORT_ERROR(olympics_source, 854);
         return 0;
     }
-    host_nations = ((T *)host_countries)->get_host_nations(g_009cf7a0, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
+    host_nations = ((T *)host_countries)->get_host_nations(FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
     if (host_nations > 0) {
         count_6 = &frame.value;
         do {
@@ -103,7 +103,7 @@ u32 League::choose_olympic_entrants()
     if (nation_count > 0) {
         do {
             value_5 = *(s32 *)nation_7;
-            if (value_5 != g_009cf45c && value_5 != g_009cf2e4 && value_5 != g_009cf510 && value_5 != g_009cf2dc && value_5 != g_009cf3e4 && nation_7->region != 6 && value_5 != g_009cf408 && value_5 != g_009cf4a8) {
+            if (value_5 != SCOTLAND && value_5 != ENGLAND && value_5 != WALES && value_5 != REPUBLIC_OF_IRELAND && value_5 != NORTHERN_IRELAND && nation_7->region != 6 && value_5 != NORWAY && value_5 != SWEDEN) {
                 value_4 = 0;
                 if (host_nations > 0) {
                     count_4 = host_nations;
@@ -146,7 +146,7 @@ u32 League::choose_olympic_entrants()
             nation_6 = club_6->nation;
             if (nation_6 != 0) {
                 continent_6 = nation_6->continent;
-                if (continent_6 != 0 && *(s32 *)continent_6 == g_009cfa10) {
+                if (continent_6 != 0 && *(s32 *)continent_6 == EUROPE) {
                     ((s32 *)this->entry_list)[chosen_count++] = (s32)club_6;
                 }
             }
@@ -163,7 +163,7 @@ u32 League::choose_olympic_entrants()
         nation_5 = club_5->nation;
         if (nation_5 != 0) {
             continent_5 = nation_5->continent;
-            if (continent_5 != 0 && *(s32 *)continent_5 == g_009cfa08) {
+            if (continent_5 != 0 && *(s32 *)continent_5 == AFRICA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club_5;
             }
         }
@@ -176,7 +176,7 @@ u32 League::choose_olympic_entrants()
         nation_4 = club_4->nation;
         if (nation_4 != 0) {
             continent_4 = nation_4->continent;
-            if (continent_4 != 0 && *(s32 *)continent_4 == g_009cfa14) {
+            if (continent_4 != 0 && *(s32 *)continent_4 == NORTH_AMERICA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club_4;
             }
         }
@@ -189,7 +189,7 @@ u32 League::choose_olympic_entrants()
         nation_3 = club_3->nation;
         if (nation_3 != 0) {
             continent_3 = nation_3->continent;
-            if (continent_3 != 0 && *(s32 *)continent_3 == g_009cfa1c) {
+            if (continent_3 != 0 && *(s32 *)continent_3 == SOUTH_AMERICA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club_3;
             }
         }
@@ -202,7 +202,7 @@ u32 League::choose_olympic_entrants()
         nation_2 = club_2->nation;
         if (nation_2 != 0) {
             continent_2 = nation_2->continent;
-            if (continent_2 != 0 && *(s32 *)continent_2 == g_009cfa0c) {
+            if (continent_2 != 0 && *(s32 *)continent_2 == ASIA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club_2;
             }
         }
@@ -215,7 +215,7 @@ u32 League::choose_olympic_entrants()
         nation = club->nation;
         if (nation != 0) {
             continent = nation->continent;
-            if (continent != 0 && *(s32 *)continent == g_009cfa18) {
+            if (continent != 0 && *(s32 *)continent == OCEANIA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club;
             }
         }

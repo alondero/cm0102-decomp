@@ -11,7 +11,7 @@ extern "C" s32 g_00de2f90;
 extern "C" u8 g_00de42e0[];
 extern "C" s32 g_00de43e0;
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void fn_00945945(s32);
 extern "C" void fn_0094a640(s32, s32, s32);
 extern "C" void fn_0094b2a0(s32);
@@ -92,7 +92,7 @@ L6_l:;
     }
     value_14 = count * 5 + 4;
     *(s16 *)((*(u8 (*)[52])(whole_frame + 4)) + 50) = value_14;
-    result_2 = absolute_value(value_14, 1);
+    result_2 = allocate_zeroed(value_14, 1);
     *(s32 *)((*(u8 (*)[52])(whole_frame + 4)) + 48 + 4) = result_2;     /* the files that the program inherits */
     *(s32 *)result_2 = count;
     count_4 = 0;

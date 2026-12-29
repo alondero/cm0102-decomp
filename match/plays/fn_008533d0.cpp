@@ -56,8 +56,8 @@ u32 League::pick_league_teams_spa_lower()
         club_division = (Club *)&clubs->division;
         do {
             value_5 = *(s32 *)club_division;
-            if (value_5 != 0 && *(s32 *)value_5 == g_009cf6b0) {
-                *(s32 *)club_division = (s32)&competitions[g_009cf764];
+            if (value_5 != 0 && *(s32 *)value_5 == SPANISH_LOWER_DIVISION) {
+                *(s32 *)club_division = (s32)&competitions[A_LOWER_DIVISION];
             }
             i++;
             club_division++;
@@ -70,13 +70,13 @@ u32 League::pick_league_teams_spa_lower()
             division_5 = club->division;
             if (division_5 != 0) {
                 nation_3 = club->nation;
-                if (nation_3 != 0 && *(s32 *)nation_3 == g_009cf488) {
+                if (nation_3 != 0 && *(s32 *)nation_3 == SPAIN) {
                     value_4 = *(s32 *)division_5;
-                    if (value_4 != g_009cf624 && value_4 != g_009cf628) {
+                    if (value_4 != SPANISH_FIRST_DIVISION && value_4 != SPANISH_SECOND_DIVISION) {
                         linked_club_2 = get_linked_club(club, (Person *)frame.out_info, 1);
                         if (linked_club_2 != 0 && *(s32 *)frame.out_info == 0) {
                             division_4 = linked_club_2->division;
-                            if (division_4 != 0 && count < this->team_count && *(s32 *)division_4 == g_009cf624) {
+                            if (division_4 != 0 && count < this->team_count && *(s32 *)division_4 == SPANISH_FIRST_DIVISION) {
                                 ((T *)this)->set_table_entry(count++, (s32)club, 0, 0);
                                 club->reserve_division = this->competition;
                                 goto L21_l;
@@ -99,13 +99,13 @@ u32 League::pick_league_teams_spa_lower()
             division_3 = club_2->division;
             if (division_3 != 0) {
                 nation_2 = club_2->nation;
-                if (nation_2 != 0 && *(s32 *)nation_2 == g_009cf488) {
+                if (nation_2 != 0 && *(s32 *)nation_2 == SPAIN) {
                     value_3 = *(s32 *)division_3;
-                    if (value_3 != g_009cf624 && value_3 != g_009cf628) {
+                    if (value_3 != SPANISH_FIRST_DIVISION && value_3 != SPANISH_SECOND_DIVISION) {
                         linked_club = get_linked_club(club_2, (Person *)frame.out_info, 1);
                         if (linked_club != 0 && *(s32 *)frame.out_info == 0) {
                             division_2 = linked_club->division;
-                            if (division_2 != 0 && count < this->team_count && *(s32 *)division_2 == g_009cf628) {
+                            if (division_2 != 0 && count < this->team_count && *(s32 *)division_2 == SPANISH_SECOND_DIVISION) {
                                 ((T *)this)->set_table_entry(count++, (s32)club_2, 0, 0);
                                 club_2->reserve_division = this->competition;
                                 goto L36_l;
@@ -134,7 +134,7 @@ u32 League::pick_league_teams_spa_lower()
                 nation = clubs_2->nation;
                 if (nation != 0) {
                     value_2 = *(s32 *)division;
-                    if ((value_2 == g_009cf62c || value_2 == g_009cf630 || value_2 == g_009cf634 || value_2 == g_009cf638 || *(s32 *)nation == g_009cf488 && value_2 == g_009cf764) && get_linked_club(clubs_2, (Person *)frame.out_info, 1) == 0) {
+                    if ((value_2 == SPANISH_SECOND_DIVISION_B1 || value_2 == SPANISH_SECOND_DIVISION_B2 || value_2 == SPANISH_SECOND_DIVISION_B3 || value_2 == SPANISH_SECOND_DIVISION_B4 || *(s32 *)nation == SPAIN && value_2 == A_LOWER_DIVISION) && get_linked_club(clubs_2, (Person *)frame.out_info, 1) == 0) {
                         frame.values[(s16)candidate_count++] = (s32)clubs_2;
                         *(s32 *)&frame.out_info[4] = candidate_count;
                     }

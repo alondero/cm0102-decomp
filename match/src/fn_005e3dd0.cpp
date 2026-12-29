@@ -21,14 +21,14 @@ char *copy_screen_area(s32 left, s32 top, s32 right, s32 bottom, char *reuse)
     if (reuse != 0 && *(s32 *)reuse == rect[2] - rect[0] + 1 && *(s32 *)(reuse + 4) == rect[3] - rect[1] + 1) {
         image = (s32 *)reuse;
     } else {
-        image = (s32 *)absolute_value(1, 48);
+        image = (s32 *)allocate_zeroed(1, 48);
         if (image == 0) {
             return (char *)image;
         }
         *image = rect[2] - rect[0] + 1;
         image[1] = rect[3] - rect[1] + 1;
         image[2] = *image * image[1] * 2;
-        result = (char *)absolute_value(1, image[2]);
+        result = (char *)allocate_zeroed(1, image[2]);
         image[3] = (s32)result;
         if (result == 0) {
             free_memory((s32)image);

@@ -22,9 +22,9 @@ fn_00595170_00595420::fn_00595170_00595420(s16 year, s32 competition)
             division = club->division;
             if (division != 0) {
                 s32 value = *(s32 *)division;
-                if (value == g_009cf7ec || value == g_009cf7f0) {
+                if (value == FINNISH_FIRST_DIVISION_NORTH || value == FINNISH_FIRST_DIVISION_SOUTH) {
                     club->reserve_division = club->division;
-                    club->division = &competitions[g_009cf7f8];
+                    club->division = &competitions[FINNISH_FIRST_DIVISION];
                 }
             }
         }

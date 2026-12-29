@@ -65,9 +65,9 @@ u32 Cup::pick_league_cup_clubs()
         do {
             division_5 = club->division;
             if (division_5 != 0) {
-                if (*(s32 *)division_5 == g_009cf5e8) {
+                if (*(s32 *)division_5 == SCOTTISH_THIRD_DIVISION) {
                     european_flag = club->euro_flag;
-                    if (european_flag != g_009cf6e8 && european_flag != g_009cf6f0) {
+                    if (european_flag != EUROPEAN_CHAMPIONS_CUP && european_flag != UEFA_CUP) {
                         *(s32 *)((s32)this->entrants + offset) = (s32)club;
                         count++;
                         *(s8 *)((s32)this->entrants + offset + 4) = club->last_position + 80;
@@ -86,9 +86,9 @@ u32 Cup::pick_league_cup_clubs()
         value_8 = count * 6;
         do {
             division_4 = second_club->division;
-            if (division_4 != 0 && *(s32 *)division_4 == g_009cf5e4) {
+            if (division_4 != 0 && *(s32 *)division_4 == SCOTTISH_SECOND_DIVISION) {
                 euro_flag_4 = second_club->euro_flag;
-                if (euro_flag_4 != g_009cf6e8 && euro_flag_4 != g_009cf6f0) {
+                if (euro_flag_4 != EUROPEAN_CHAMPIONS_CUP && euro_flag_4 != UEFA_CUP) {
                     *(s32 *)((s32)this->entrants + value_8) = (s32)second_club;
                     count++;
                     *(s8 *)((s32)this->entrants + value_8 + 4) = second_club->last_position + 60;
@@ -106,12 +106,12 @@ u32 Cup::pick_league_cup_clubs()
         value_7 = count * 6;
         do {
             division_3 = clubs_4->division;
-            if (division_3 != 0 && *(s32 *)division_3 == g_009cf5e0) {
+            if (division_3 != 0 && *(s32 *)division_3 == SCOTTISH_FIRST_DIVISION) {
                 euro_flag_3 = clubs_4->euro_flag;
-                if (euro_flag_3 != g_009cf6e8 && euro_flag_3 != g_009cf6f0) {
+                if (euro_flag_3 != EUROPEAN_CHAMPIONS_CUP && euro_flag_3 != UEFA_CUP) {
                     *(s32 *)((s32)this->entrants + value_7) = (s32)clubs_4;
                     *(s8 *)((s32)this->entrants + value_7 + 4) = clubs_4->last_position + 40;
-                    if (*(s32 *)clubs_4->last_division == g_009cf5dc) {
+                    if (*(s32 *)clubs_4->last_division == SCOTTISH_PREMIER_DIVISION) {
                         *(s8 *)((s32)this->entrants + value_7 + 4) = 40;
                     }
                     count++;
@@ -132,9 +132,9 @@ u32 Cup::pick_league_cup_clubs()
                 break;
             }
             division_2 = clubs_3->division;
-            if (division_2 != 0 && *(s32 *)division_2 == g_009cf5dc) {
+            if (division_2 != 0 && *(s32 *)division_2 == SCOTTISH_PREMIER_DIVISION) {
                 euro_flag_2 = clubs_3->euro_flag;
-                if (euro_flag_2 != g_009cf6e8 && euro_flag_2 != g_009cf6f0) {
+                if (euro_flag_2 != EUROPEAN_CHAMPIONS_CUP && euro_flag_2 != UEFA_CUP) {
                     *(s32 *)(value_6 + (s32)this->entrants) = (s32)clubs_3;
                     count++;
                     *(s8 *)(value_6 + (s32)this->entrants + 4) = clubs_3->last_position + 20;
@@ -154,9 +154,9 @@ u32 Cup::pick_league_cup_clubs()
             division = clubs_2->division;
             if (division != 0 && count != this->team_count) {
                 value_5 = *(s32 *)division;
-                if (value_5 == g_009cf5dc || value_5 == g_009cf5e0 || value_5 == g_009cf5e4 || value_5 == g_009cf5e8) {
+                if (value_5 == SCOTTISH_PREMIER_DIVISION || value_5 == SCOTTISH_FIRST_DIVISION || value_5 == SCOTTISH_SECOND_DIVISION || value_5 == SCOTTISH_THIRD_DIVISION) {
                     euro_flag = clubs_2->euro_flag;
-                    if (euro_flag == g_009cf6e8 || euro_flag == g_009cf6f0) {
+                    if (euro_flag == EUROPEAN_CHAMPIONS_CUP || euro_flag == UEFA_CUP) {
                         count++;
                         *(s8 *)((s32)this + 178) += 1;
                         *(s32 *)(value_4 + (s32)this->entrants) = (s32)clubs_2;

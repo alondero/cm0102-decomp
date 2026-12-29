@@ -15,10 +15,10 @@ s32 WcAsiaLeague::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
         }
     } else if (stage < 11) {
         if (outcome == 7) {
-            staff_records->record_individual_award(club, &competitions[g_009cf79c], 0, 0, 100);
-            ((WorldCup *)*(s32 *)(g_00adadfc + g_009cf79c * 4))->add_qualified_club(club);
+            staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
+            ((WorldCup *)*(s32 *)(g_00adadfc + FIFA_WORLD_CUP * 4))->add_qualified_club(club);
             *(s8 *)out_status = 4;
-            competition_manager->queue_qualification(club, &competitions[g_009cf79c]);
+            competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
             return -1;
         }
         if (outcome == 1) {
@@ -53,10 +53,10 @@ s32 WcAsiaLeague::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
         } else {
             goto L30_l;
         }
-        staff_records->record_individual_award(club, &competitions[g_009cf79c], 0, 0, 100);
-        ((WorldCup *)*(s32 *)(g_00adadfc + g_009cf79c * 4))->add_qualified_club(club);
+        staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
+        ((WorldCup *)*(s32 *)(g_00adadfc + FIFA_WORLD_CUP * 4))->add_qualified_club(club);
         *(s8 *)out_status = 4;
-        competition_manager->queue_qualification(club, &competitions[g_009cf79c]);
+        competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
         return -1;
     L26_l:;
         ;

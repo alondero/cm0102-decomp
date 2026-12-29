@@ -14,7 +14,7 @@ fn_00918200_009184c0::fn_00918200_009184c0(s16 year, s32 id)
     *(s16 *)(self + 64) = year;
     *(s32 *)(self + 4) = id;
     *(s8 *)(self + 66) = 4;
-    *(s32 *)(self + 28) = g_009cf77c;
+    *(s32 *)(self + 28) = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     *(s32 *)(self + 32) = -1;
     *(s32 *)(self + 247) = 0;
     *(s32 *)(self + 238) = 0;

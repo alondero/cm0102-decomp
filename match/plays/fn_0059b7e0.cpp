@@ -49,7 +49,7 @@ u32 Finance::add_season_ticket_income(Club *club)
     reputation = club->reputation;
     if (reputation > 0x1482) {
         nation_2 = club->nation;
-        if (nation_2 != 0 && *(s32 *)nation_2 == g_009cf36c) {
+        if (nation_2 != 0 && *(s32 *)nation_2 == JAPAN) {
             number = (double)club->attendance * (double)reputation * 0.000675;
             goto L24_l;
         }
@@ -58,14 +58,14 @@ u32 Finance::add_season_ticket_income(Club *club)
     }
     nation = club->nation;
     if (reputation > 3750) {
-        if (nation != 0 && *(s32 *)nation == g_009cf36c) {
+        if (nation != 0 && *(s32 *)nation == JAPAN) {
             number = (double)club->attendance * (double)reputation * 0.000575;
             goto L24_l;
         }
         number = (double)club->attendance * (double)reputation * 0.000375;
         goto L24_l;
     }
-    if (nation != 0 && *(s32 *)nation == g_009cf36c) {
+    if (nation != 0 && *(s32 *)nation == JAPAN) {
         number = (double)club->attendance * (double)reputation * 0.000375;
         goto L24_l;
     }

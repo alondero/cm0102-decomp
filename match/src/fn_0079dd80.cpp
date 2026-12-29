@@ -19,13 +19,13 @@ void OldFranceAwards::create_old_france_awards(char *save_file)
         *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfae0, 0x1388, 2000, -1, 1, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfae4, 0x1388, 1500, -1, 0, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfae8, 0, 0, -1, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfce4, 0, 0, g_009cf5cc, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfaec, 0x1770, 2000, g_009cf5cc, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfaf0, 0x1770, 2500, g_009cf5cc, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfaf4, 0x157c, 1500, g_009cf5cc, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfce8, 0, 0, g_009cf5d0, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfaf8, 0x1194, 1000, g_009cf5d0, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfafc, 0x1194, 1500, g_009cf5d0, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 52) = (s32)(u32)(new fn_0092fe80(owner, award_count, g_009cfb00, 4000, 500, g_009cf5d0, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfce4, 0, 0, FRENCH_FIRST_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfaec, 0x1770, 2000, FRENCH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfaf0, 0x1770, 2500, FRENCH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfaf4, 0x157c, 1500, FRENCH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfce8, 0, 0, FRENCH_SECOND_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfaf8, 0x1194, 1000, FRENCH_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfafc, 0x1194, 1500, FRENCH_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 52) = (s32)(u32)(new fn_0092fe80(owner, award_count, g_009cfb00, 4000, 500, FRENCH_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1));
     }
 }

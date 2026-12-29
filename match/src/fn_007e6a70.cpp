@@ -17,7 +17,7 @@ void RecordUtils::remove_unplayable_fixtures()
                         s32 competition = *(s32 *)(fixture + 20);
                         if (competition != 0) {
                             s32 competition_id = *(s32 *)competition;
-                            if ((competition_id == g_009cf684 || competition_id == g_009cf5d8 || competition_id == g_009cf548) && can_both_sides_play(fixture, 0) == 0) {
+                            if ((competition_id == RESERVE || competition_id == FRENCH_CFA || competition_id == FRENCH_LOWER_DIVISION) && can_both_sides_play(fixture, 0) == 0) {
                                 ((LinkedList *)&list_2)->append_item(fixture, 79);
                             }
                         }

@@ -18,15 +18,15 @@ void League::create_group_league_tur_second_b(s32 group)
     *(s8 *)((u8 *)whole_frame + 3) = 0;
     s32 rounds = ((V3c_0 *)(s32)this)->call(group, (u32)&whole_frame[4], (u32)&whole_frame[3], 0);
     if ((s8)group == 0) {
-        group_id = g_009cf8e8;
+        group_id = TURKISH_2_DIVISION_CATEGORY_B_G2;
     } else {
         if ((s8)group == 1) {
-            group_id = g_009cf8ec;
+            group_id = TURKISH_2_DIVISION_CATEGORY_B_G3;
         } else {
             if ((s8)group == 2) {
-                group_id = g_009cf8f0;
+                group_id = TURKISH_2_DIVISION_CATEGORY_B_G4;
             } else {
-                group_id = g_009cf8f4;
+                group_id = TURKISH_2_DIVISION_CATEGORY_B_G5;
             }
         }
     }

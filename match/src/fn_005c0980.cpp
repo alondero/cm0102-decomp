@@ -11,7 +11,7 @@ fn_005c0980::fn_005c0980(s32 file_name)
 {
     s32 self = (s32)this;
     char frame[12];
-    *(s32 *)(self + 14) = *(s32 *)g_00ae23a8 + g_009cf300 * 290;
+    *(s32 *)(self + 14) = *(s32 *)g_00ae23a8 + FRANCE * 290;
     *(s32 *)(self + 19) = 9;
     *(s8 *)(self + 18) = 1;
     if (file_name == 0 || abs(save_version) < 0x3e028 || ((NationAwards *)self)->load_from_file((char *)file_name) == 0) {

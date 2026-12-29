@@ -768,7 +768,15 @@ static void calculation(void)
         note_numbers("piece ", i, low & 0xff); say_bytes("", left, 20);
       }
       __asm__ volatile("fld1\n fldpi\n call *%1\n fstpt (%0)\n fld1\n call *%2\n fstpt 10(%0)" : : "D"(left), "S"(0x94ba98), "b"(0x94baa6) : "eax", "ecx", "edx", "memory", "cc", STACK);
-      say_bytes("piece ", left, 20); }
+      say_bytes("piece ", left, 20);
+      /* an exponent beyond the largest: 0094b8ee goes on at 0094b8a0, which takes the return address away and returns for the caller; the sign is in ch */
+      { static const double far_off[] = { 40000.0, -40000.0 };
+        for (i = 0; i < 4; i++) {
+          u32 why = 0;
+          __asm__ volatile("pushl %%ebp\n movl %%esp, %%ebp\n subl $256, %%esp\n movb $0, -0x90(%%ebp)\n fldl (%1)\n call 1f\n jmp 2f\n1: call *%3\n ud2\n2: fstpt (%2)\n"
+                           "movzbl -0x90(%%ebp), %0\n movl %%ebp, %%esp\n popl %%ebp" : "=&b"(why) : "S"(far_off + (i & 1)), "D"(left), "d"(0x94b8ee), "c"((i >> 1) * 0x8000) : "eax", "memory", "cc", STACK);
+          note_numbers("beyond ", i, why); say_bytes("", left, 10);
+        } } }
 
     /* whole numbers of 64 bits */
     { static const u64 v[] = { 0, 1, 7, 0xffffffffull, 0x100000000ull, 0x123456789abcdefull, ~0ull, ~6ull, 0x8000000000000000ull, 0x7fffffffffffffffull, 0xffffffff00000001ull, 0x1ffffffffull };

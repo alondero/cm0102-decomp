@@ -31,7 +31,7 @@ u32 MatchStats::store_match_stats(MatchEng *match, char *record)
     }
     build_match_record(match, record, 0);
     fixture = match->fixture;
-    if (*(s32 *)fixture != g_009cf684 || record[76] == 0) {
+    if (*(s32 *)fixture != RESERVE || record[76] == 0) {
         write_match_record_2(fixture, record, (s32)match->commentary);
     }
     return 1;

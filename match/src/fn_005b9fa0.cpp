@@ -17,7 +17,7 @@ u32 League::fill_league_clubs(char *club_list)
     for (s16 index = 0; index < this->team_count; index++) {
         club = (Club *)((s32 *)club_list)[index];
         s32 division_id = *(s32 *)club->division;
-        if (division_id != g_009cf5cc && division_id != g_009cf5d0) {
+        if (division_id != FRENCH_FIRST_DIVISION && division_id != FRENCH_SECOND_DIVISION) {
             set_table_entry(count++, club, 0, 0);
         } else {
             set_table_entry(count++, club, 1, 0);

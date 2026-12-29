@@ -13,18 +13,18 @@ u32 Cup::record_club_cup_outcome(Club *club, s8 outcome, u32 value, u32 value_2,
         if (outcome == 1) {
             staff_records->record_cup_win(club, (Preferences *)match, extra);
             competition = this->competition;
-            if (*(s32 *)competition != g_009cf750) {
+            if (*(s32 *)competition != ENGLISH_LEAGUE_CUP) {
                 nation = competition->nation;
                 if (nation != 0) {
                     continent = nation->continent;
-                    if (continent == 0 || *(s32 *)continent != g_009cfa10 || ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)competition) != 0 || *(s32 *)((s32)g_00ae2d14 + *(s32 *)club * 6) != -1 || get_competition_nation_slot(this->competition) == -1 || *(s32 *)((u32)nation_slot_competitions + get_competition_nation_slot(this->competition) * 72) != (s32)this->competition) {
+                    if (continent == 0 || *(s32 *)continent != EUROPE || ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)competition) != 0 || *(s32 *)((s32)g_00ae2d14 + *(s32 *)club * 6) != -1 || get_competition_nation_slot(this->competition) == -1 || *(s32 *)((u32)nation_slot_competitions + get_competition_nation_slot(this->competition) * 72) != (s32)this->competition) {
                         return 0;
                     }
                 } else {
                     return 0;
                 }
             }
-            *(s32 *)((s32)g_00ae2d14 + *(s32 *)club * 6) = g_009cf6f0;
+            *(s32 *)((s32)g_00ae2d14 + *(s32 *)club * 6) = UEFA_CUP;
             return 0;
         }
         if (outcome == 2) {

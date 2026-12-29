@@ -23,7 +23,7 @@ void Cup::pick_all_star_squads()
     s32 club_offset;
     s32 west_count = 0;
     s32 east_count = 0;
-    s32 cup = ((s32 *)*(s32 *)g_00adadfc)[g_009cf590];
+    s32 cup = ((s32 *)*(s32 *)g_00adadfc)[AMERICAN_MAJOR_LEAGUE];
     side = (s32 *)*(s32 *)(cup + 12);
     s32 west_group = *side;
     s32 east_group = side[1];
@@ -67,14 +67,14 @@ void Cup::pick_all_star_squads()
             }
         }
         }
-    memset((s32 *)clubs[g_009d00a4].squad, 0, 200);
+    memset((s32 *)clubs[MLS_ALL_STARS_EAST].squad, 0, 200);
     here::fn_00945333((u32)person_2, (s16)east_count, 4, (u32)compare_people_by_ability);
     if ((s16)east_count > 127) {
         east_count = 127;
     } else {
         if ((s16)east_count < 30) REPORT_ERROR(usa_mls_all_stars_source, 476);
     }
-    assign_players_to_positions((u32)person_2, east_count, (u32)values, 20, 0, (s32)clubs[g_009d00a4].squad, 2, 0, 0, 0, 0, 0, 0, 0, 0);
+    assign_players_to_positions((u32)person_2, east_count, (u32)values, 20, 0, (s32)clubs[MLS_ALL_STARS_EAST].squad, 2, 0, 0, 0, 0, 0, 0, 0, 0);
     for (east_offset = 0, east_left = 4; east_left > 0; east_left--, east_offset += 59) {
         for (s8 east_pass = 0; east_pass < 2; east_pass++) {
             if (east_pass == 0 || get_side_conference_code(*(s32 *)(*(s32 *)(west_group + 177) + east_offset)) == 1044) {
@@ -92,12 +92,12 @@ void Cup::pick_all_star_squads()
             }
         }
         }
-    memset((s32 *)clubs[g_009d00a8].squad, 0, 200);
+    memset((s32 *)clubs[MLS_ALL_STARS_WEST].squad, 0, 200);
     here::fn_00945333((u32)person, (s16)west_count, 4, (u32)compare_people_by_ability);
     if ((s16)west_count > 127) {
         west_count = 127;
     } else {
         if ((s16)west_count < 30) REPORT_ERROR(usa_mls_all_stars_source, 545);
     }
-    assign_players_to_positions((u32)person, west_count, (u32)values, 20, 0, (s32)clubs[g_009d00a8].squad, 2, 0, 0, 0, 0, 0, 0, 0, 0);
+    assign_players_to_positions((u32)person, west_count, (u32)values, 20, 0, (s32)clubs[MLS_ALL_STARS_WEST].squad, 2, 0, 0, 0, 0, 0, 0, 0, 0);
 }

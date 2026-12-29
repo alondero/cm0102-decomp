@@ -8,9 +8,9 @@ RbArgentina *RbArgentina::construct_japan_league_rules(u32 input)
     *(u8 *)(self + 4u) = 0;
     *(u8 *)(self + 5u) = 0x13;
     *(u8 *)(self + 6u) = 0xa;
-    u32 first = *(u32 *)&g_009cf36c;
+    u32 first = *(u32 *)&JAPAN;
     *(u32 *)(self + 0x17u) = first;
-    u32 second = *(u32 *)&g_009cfa0c;
+    u32 second = *(u32 *)&ASIA;
     *(u32 *)(self + 0x1bu) = second;
     *(u8 *)(self + 0x1fu) = 0x13;
     *(u8 *)(self + 0x20u) = 0x14;

@@ -19,7 +19,7 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     u8 load_officials(s32);  // fn_0079b850
@@ -103,7 +103,7 @@ u8 T::load_officials(s32 save_file)
                 *(s32 *)(self + 12) = nation_table;
                 s32 buffered_3 = read_buffered(nation_table, 258, count_3, value_7);
                 if (buffered_3 == *&(*(s32 *)(whole_frame + 12))) {
-                    s32 used_flags = absolute_value(*(s32 *)(self + 4), 1);
+                    s32 used_flags = allocate_zeroed(*(s32 *)(self + 4), 1);
                     *(s32 *)(self + 8) = used_flags;
                     if (used_flags == 0) {
                         {

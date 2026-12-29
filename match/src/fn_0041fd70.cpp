@@ -20,7 +20,7 @@ u32 League::pick_league_clubs_bel_second()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf5a0) {
+            if (division != 0 && *(s32 *)division == BELGIAN_SECOND_DIVISION) {
                 set_table_entry(picked++, club, 0, 0);
                 if (picked == this->team_count) {
                     break;

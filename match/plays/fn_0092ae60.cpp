@@ -75,12 +75,12 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
             entry += 18;
             i_2++;
         }
-        if (continent == g_009cfa0c) {
-            default_comp = g_009cf7d0;
-        } else if (continent == g_009cfa18) {
-            default_comp = g_009cf7cc;
-        } else if (continent == g_009cfa14) {
-            default_comp = g_009cf72c;
+        if (continent == ASIA) {
+            default_comp = ASIAN_SUPER_CUP;
+        } else if (continent == OCEANIA) {
+            default_comp = OCEANIA_CLUB_CHAMPIONSHIP;
+        } else if (continent == NORTH_AMERICA) {
+            default_comp = CONCACAF_CHAMPIONS_CUP;
         } else {
             goto L15_l;
         }

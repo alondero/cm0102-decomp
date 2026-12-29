@@ -9,7 +9,7 @@ s8 BrazilRules::is_cup_tied(Person *person, Preferences *rules)
     disliked_club = rules->disliked_clubs[1];
     if (disliked_club != 0) {
         s32 value = *(s32 *)disliked_club;
-        if (value == g_009cf83c || value == g_009cf840 || value == g_009cf844) {
+        if (value == IRISH_LEAGUE_CUP || value == IRISH_SENIOR_CHALLENGE_CUP || value == IRISH_SUPER_CUP) {
             player = person->player;
             if (player != 0) {
                 s32 record = ((CompStats *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[value] + 8))->find_player_record(player);

@@ -29,14 +29,14 @@ void League::move_russian_clubs()
     Club *club;
     Competition *division;
     competitions_2 = competitions;
-    competition_6 = &competitions_2[g_009cf914];
-    competition_3 = &competitions_2[g_009cf918];
+    competition_6 = &competitions_2[RUSSIAN_SECOND_DIVISION_WEST];
+    competition_3 = &competitions_2[RUSSIAN_SECOND_DIVISION_CENTRAL];
     count = 0;
-    competition_2 = &competitions_2[g_009cf91c];
-    competition_5 = &competitions_2[g_009cf920];
-    competition = &competitions_2[g_009cf924];
-    competition_4 = &competitions_2[g_009cf928];
-    lower_league = *(s32 *)(g_00adadfc + g_009cf92c * 4);
+    competition_2 = &competitions_2[RUSSIAN_SECOND_DIVISION_SOUTH];
+    competition_5 = &competitions_2[RUSSIAN_SECOND_DIVISION_VOLGA];
+    competition = &competitions_2[RUSSIAN_SECOND_DIVISION_URAL];
+    competition_4 = &competitions_2[RUSSIAN_SECOND_DIVISION_EAST];
+    lower_league = *(s32 *)(g_00adadfc + RUSSIAN_FIRST_DIVISION * 4);
     clubs_2 = allocate(club_count * 4);
     if (clubs_2 == 0) {
         REPORT_ERROR(rus_prm_source, 701);
@@ -87,7 +87,7 @@ void League::move_russian_clubs()
                         goto L31_l;
                     }
                 }
-                move_club_to_division(picked, &competitions[g_009cf92c], 1);
+                move_club_to_division(picked, &competitions[RUSSIAN_FIRST_DIVISION], 1);
             L31_l:;
                 ;
                 j++;

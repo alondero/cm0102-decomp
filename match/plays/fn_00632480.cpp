@@ -30,7 +30,7 @@ u32 InterAmerCup::choose_entrant_clubs()
         REPORT_ERROR(inter_amer_cup_source, 198);
         return -1;
     }
-    if (is_continent_selected(&continents[g_009cfa14]) == 0 && this->year != 2001) {
+    if (is_continent_selected(&continents[NORTH_AMERICA]) == 0 && this->year != 2001) {
         club_2 = clubs;
         if (club_count > 0) {
             count_3 = 0;
@@ -43,7 +43,7 @@ u32 InterAmerCup::choose_entrant_clubs()
                     nation_2 = club_2->nation;
                     if (nation_2 != 0) {
                         continent_2 = nation_2->continent;
-                        if (continent_2 != 0 && *(s32 *)continent_2 == g_009cfa14) {
+                        if (continent_2 != 0 && *(s32 *)continent_2 == NORTH_AMERICA) {
                             *club_3 = club_2;
                             count++;
                             club_3++;
@@ -68,9 +68,9 @@ u32 InterAmerCup::choose_entrant_clubs()
             show_message(error_title, message_text, count);
             left_button_down = count;
         }
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf72c], count);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[CONCACAF_CHAMPIONS_CUP], count);
     } else {
-        *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cf72c], 0);
+        *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[CONCACAF_CHAMPIONS_CUP], 0);
         if (*(s32 *)this->entry_records == 0) {
             {
                 char file_name_3[256];
@@ -85,7 +85,7 @@ u32 InterAmerCup::choose_entrant_clubs()
     }
 L15_l:;
     ;
-    if (is_continent_selected(&continents[g_009cfa1c]) == 0 && this->year != 2001) {
+    if (is_continent_selected(&continents[SOUTH_AMERICA]) == 0 && this->year != 2001) {
         clubs_2 = clubs;
         if (club_count > 0) {
             club = (Club **)frame.values;
@@ -98,7 +98,7 @@ L15_l:;
                     nation = clubs_2->nation;
                     if (nation != 0) {
                         continent = nation->continent;
-                        if (continent != 0 && *(s32 *)continent == g_009cfa1c) {
+                        if (continent != 0 && *(s32 *)continent == SOUTH_AMERICA) {
                             *club = clubs_2;
                             count++;
                             club++;
@@ -115,9 +115,9 @@ L15_l:;
             }
         }
         REPORT_ERROR(inter_amer_cup_source, 280);
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf63c], 0);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES], 0);
     } else {
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf63c], count);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES], count);
         if (*(s32 *)(this->entry_records + 6) == count) {
             {
                 char file_name_7[256];

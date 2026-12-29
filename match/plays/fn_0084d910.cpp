@@ -84,15 +84,15 @@ u32 Cup::pick_cup_entrants()
         top_count = 0;
         do {
             nation_2 = club->nation;
-            if (nation_2 != 0 && *(s32 *)nation_2 == g_009cf488 && (get_linked_club(club, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0)) {
+            if (nation_2 != 0 && *(s32 *)nation_2 == SPAIN && (get_linked_club(club, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0)) {
                 euro_flag = club->euro_flag;
-                if (euro_flag != -1 && euro_flag != g_009cf6f8 && (s16)euro_count < 20 && (s16)euro_count < 7) {
+                if (euro_flag != -1 && euro_flag != INTER_TOTO_CUP && (s16)euro_count < 20 && (s16)euro_count < 7) {
                     frame.values[(s16)euro_count++] = (s32)club;
                 } else {
                     last_division_4 = club->last_division;
-                    if (last_division_4 != 0 && *(s32 *)last_division_4 == g_009cf624 && (s16)top_count < 20) {
+                    if (last_division_4 != 0 && *(s32 *)last_division_4 == SPANISH_FIRST_DIVISION && (s16)top_count < 20) {
                         frame.values_2[(s16)top_count++] = (s32)club;
-                    } else if (last_division_4 != 0 && *(s32 *)last_division_4 == g_009cf628) {
+                    } else if (last_division_4 != 0 && *(s32 *)last_division_4 == SPANISH_SECOND_DIVISION) {
                         value_29 = *(s32 *)&frame.out_info[16];
                         if ((s16)value_29 < 22) {
                             value_28 = value_29 + 1;
@@ -114,7 +114,7 @@ u32 Cup::pick_cup_entrants()
     remaining = -*(s32 *)&frame.out_info[16] - top_count - euro_count + 83;
     this->team_count = 83;
     *(s32 *)&frame.out_info[4] = remaining;
-    result = (char *)absolute_value(83, 6);
+    result = (char *)allocate_zeroed(83, 6);
     count_5 = 0;
     value_23 = 0;
     this->entrants = result;
@@ -144,7 +144,7 @@ u32 Cup::pick_cup_entrants()
                     last_division_3 = club_2->last_division;
                     if (last_division_3 != 0) {
                         value_27 = *(s32 *)last_division_3;
-                        if ((value_27 == g_009cf7b8 || value_27 == g_009cf62c || value_27 == g_009cf630 || value_27 == g_009cf634 || value_27 == g_009cf638) && (get_linked_club(club_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && club_2->euro_flag == -1) {
+                        if ((value_27 == SPANISH_SECOND_DIVISION_B || value_27 == SPANISH_SECOND_DIVISION_B1 || value_27 == SPANISH_SECOND_DIVISION_B2 || value_27 == SPANISH_SECOND_DIVISION_B3 || value_27 == SPANISH_SECOND_DIVISION_B4) && (get_linked_club(club_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && club_2->euro_flag == -1) {
                             value_25 = *(s32 *)&frame.out_info[12];
                             *(s32 *)value_26 = (s32)club_2;
                             value_24 = value_25 + 1;
@@ -194,7 +194,7 @@ u32 Cup::pick_cup_entrants()
                     last_division_2 = clubs_3->last_division;
                     if (last_division_2 != 0) {
                         value_18 = *(s32 *)last_division_2;
-                        if ((value_18 == g_009cf7b8 || value_18 == g_009cf62c || value_18 == g_009cf630 || value_18 == g_009cf634 || value_18 == g_009cf638) && (get_linked_club(clubs_3, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_3->euro_flag == -1) {
+                        if ((value_18 == SPANISH_SECOND_DIVISION_B || value_18 == SPANISH_SECOND_DIVISION_B1 || value_18 == SPANISH_SECOND_DIVISION_B2 || value_18 == SPANISH_SECOND_DIVISION_B3 || value_18 == SPANISH_SECOND_DIVISION_B4) && (get_linked_club(clubs_3, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_3->euro_flag == -1) {
                             value_16 = *(s16 *)&frame.out_info[4];
                             entrants_2 = this->entrants;
                             count_6++;
@@ -224,11 +224,11 @@ u32 Cup::pick_cup_entrants()
             value_13 = value_14 * 6;
             do {
                 nation = clubs_2->nation;
-                if (nation != 0 && *(s32 *)nation == g_009cf488 && (get_linked_club(clubs_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_2->euro_flag == -1) {
+                if (nation != 0 && *(s32 *)nation == SPAIN && (get_linked_club(clubs_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_2->euro_flag == -1) {
                     last_division = clubs_2->last_division;
                     if (last_division != 0) {
                         value_15 = *(s32 *)last_division;
-                        if (value_15 != g_009cf764 && value_15 != g_009cf6b0) {
+                        if (value_15 != A_LOWER_DIVISION && value_15 != SPANISH_LOWER_DIVISION) {
                             goto L72_l;
                         }
                     }

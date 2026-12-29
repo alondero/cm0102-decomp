@@ -114,7 +114,7 @@ void Media::add_player_praise_news(Person *person, s32 club, s8 reason, Person *
         if (player_8 != 0 && *(s32 *)person != 0 && player_8->current_reputation >= 3500 && person->nation != 0 && club != 0 && *(s32 *)(club + 207) != 0 && *(s32 *)(club + 83) != 0) {
             if (is_human_club((Club *)club) == 0) {
                 competition = (Competition *)*(s32 *)(club + 87);
-                if (competition != 0 && *(s32 *)competition != g_009cf764) {
+                if (competition != 0 && *(s32 *)competition != A_LOWER_DIVISION) {
                     contract = contract_manager_2->find_contract_with_club(person, (Club *)club);
                     if (contract != 0) {
                         *(s32 *)frame.text = *(s32 *)(contract + 69);

@@ -17,7 +17,7 @@ u32 DenSecond::set_up_rules_2()
     this->field_bf = 0;
     this->field_c0 = 0;
     this->field_c1 = 4;
-    this->field_1c = g_009cf5b0;
+    this->field_1c = DANISH_FIRST_DIVISION;
     this->field_4a = 3;
     this->field_49 = 4;
     this->field_20 = -1;

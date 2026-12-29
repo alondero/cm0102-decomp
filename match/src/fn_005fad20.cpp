@@ -30,7 +30,7 @@ u32 HostCountry::choose_stadium_nation_hosts()
         if (candidate_count >= 50) {
             break;
         }
-        if (nation_3->continent != 0 && *(s32 *)nation_3->continent == g_009cfa10 && nation_3->state_of_development == 1 && nation_3->league_standard > 7 && nation_3->national_stadium != 0 && nation_3->national_stadium->capacity > 0x9c40) {
+        if (nation_3->continent != 0 && *(s32 *)nation_3->continent == EUROPE && nation_3->state_of_development == 1 && nation_3->league_standard > 7 && nation_3->national_stadium != 0 && nation_3->national_stadium->capacity > 0x9c40) {
             count_3 = 0;
             value_4 = 0;
             if (candidate_count > 0) {
@@ -81,7 +81,7 @@ u32 HostCountry::choose_stadium_nation_hosts()
     value = 0;
     count = 0;
     for (; value < this->host_count; value = value + 1, result = result + 34) {
-        if (count < 3 && (*(s32 *)result == g_009cf6e8 || *(s32 *)result == g_009cf6f0 || *(s32 *)result == g_009cf6ec)) {
+        if (count < 3 && (*(s32 *)result == EUROPEAN_CHAMPIONS_CUP || *(s32 *)result == UEFA_CUP || *(s32 *)result == EUROPEAN_CUP_WINNERS_CUP)) {
             *(s32 *)(result + 6) = *(s32 *)nation[count++];
         }
     }

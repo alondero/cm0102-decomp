@@ -11,8 +11,8 @@ void NationAwards::present_awards_on_date(s32 date)
     if ((year - 1998) % 4 == 0) {
         *(Words2 *)(s32)text = *(Words2 *)&Date(13, 6, year, 0);
         if (*(Date *)(s32)text == *(Date *)date) {
-            award_competition_players(g_009cf79c, date, (YearAward *)*(s32 *)this->awards, -1, 0, 2);
-            award_competition_team(g_009cf79c, (Club *)*(s32 *)(this->awards + 4));
+            award_competition_players(FIFA_WORLD_CUP, date, (YearAward *)*(s32 *)this->awards, -1, 0, 2);
+            award_competition_team(FIFA_WORLD_CUP, (Club *)*(s32 *)(this->awards + 4));
         }
     }
 }

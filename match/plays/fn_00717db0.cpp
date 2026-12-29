@@ -56,9 +56,9 @@ s32 draw_competition_day_screen()
     set_competition_background(competition, 0, 0);
     get_competition_colours(competition, (u32)&frame.text_colour, (u32)&frame.colour);
     s32 value_2 = *(s32 *)competition;
-    if (value_2 == g_009cf668 && page_data[2] > page_data[1]) {
+    if (value_2 == FRIENDLY && page_data[2] > page_data[1]) {
         format_text(text_buffer, g_00a1631c);
-    } else if (value_2 == g_009cf684 && page_data[2] > page_data[1]) {
+    } else if (value_2 == RESERVE && page_data[2] > page_data[1]) {
         format_text(text_buffer, g_00a16310);
     } else {
         strcpy(text_buffer, competition->name);
@@ -137,9 +137,9 @@ s32 draw_competition_day_screen()
                         s32 value_9 = *param_c * 107;
                         s32 value_10 = *(s32 *)(value_9 + (s32)competitions_2);
                         s32 value_11 = value_9 + (s32)competitions_2;
-                        if (value_10 == g_009cf668 && param_c[2] > param_c[1]) {
+                        if (value_10 == FRIENDLY && param_c[2] > param_c[1]) {
                             format_text(text_buffer, g_00a1631c);
-                        } else if (value_10 == g_009cf684 && param_c[2] > param_c[1]) {
+                        } else if (value_10 == RESERVE && param_c[2] > param_c[1]) {
                             format_text(text_buffer, g_00a16310);
                         } else {
                             strcpy(text_buffer, (char *)(s8 *)(value_11 + 56));

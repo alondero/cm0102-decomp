@@ -19,8 +19,8 @@ u32 EngSecond::set_up_rules_2()
     base[0xbf] = 4;
     base[0xc0] = 0;
     base[0xc1] = 4;
-    *(u32 *)(base + 28) = *(u32 *)&g_009cf5c0;
-    *(u32 *)(base + 32) = *(u32 *)&g_009cf5c8;
+    *(u32 *)(base + 28) = *(u32 *)&ENGLISH_FIRST_DIVISION;
+    *(u32 *)(base + 32) = *(u32 *)&ENGLISH_THIRD_DIVISION;
     base[0x4a] = 3;
     base[0x52] = 2;
     base[0x49] = 5;

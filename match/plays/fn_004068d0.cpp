@@ -11,7 +11,7 @@ void League::rank_promotion_candidates()
     Club **club_list;
     Club *clubs_2;
     Competition *division;
-    s32 league = *(s32 *)(g_00adadfc + g_009cf658 * 4);
+    s32 league = *(s32 *)(g_00adadfc + ARGENTINE_SECOND_DIVISION * 4);
     s32 count = 0;
     ((V34_0 *)league)->call(1);
     club_list = (Club **)allocate(160);
@@ -27,7 +27,7 @@ void League::rank_promotion_candidates()
                 break;
             }
             division = clubs_2->division;
-            if (division != 0 && clubs_2->nation != 0 && clubs_2->reserve_division != 0 && *(s32 *)division == g_009cf688) {
+            if (division != 0 && clubs_2->nation != 0 && clubs_2->reserve_division != 0 && *(s32 *)division == ARGENTINE_THIRD_DIVISION) {
                 club_list[(s16)count++] = clubs_2;
             }
             club_index++;
@@ -45,14 +45,14 @@ void League::rank_promotion_candidates()
                 s32 value_2 = value + index * 59;
                 if (*(s8 *)(value + index * 59 + 55) == 3) {
                     relegated++;
-                    relegate_club((Club *)*(s32 *)value_2, &competitions[g_009cf688], 1);
+                    relegate_club((Club *)*(s32 *)value_2, &competitions[ARGENTINE_THIRD_DIVISION], 1);
                 }
             }
             for (s32 i = 0; i < (s16)count; i = i + 1, club_list = club_list + 1) {
                 if (relegated == 0) {
                     break;
                 }
-                move_club_to_division(*club_list, &competitions[g_009cf658], 1);
+                move_club_to_division(*club_list, &competitions[ARGENTINE_SECOND_DIVISION], 1);
                 relegated--;
                 *club_list = 0;
             }

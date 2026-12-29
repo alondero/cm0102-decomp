@@ -8,9 +8,9 @@ RbArgentina *RbArgentina::construct_japan_cup_rules(u32 input)
     *(u8 *)(self + 4) = 1;
     *(u8 *)(self + 5) = 0x14;
     *(u8 *)(self + 6) = 0xa;
-    u32 value = *(u32 *)&g_009cf36c;
+    u32 value = *(u32 *)&JAPAN;
     *(u32 *)(self + 0x17) = value;
-    value = *(u32 *)&g_009cfa0c;
+    value = *(u32 *)&ASIA;
     *(u32 *)(self + 0x1b) = value;
     *(u8 *)(self + 0x20) = 0x14;
     *(u8 *)(self + 0x1f) = 0x13;

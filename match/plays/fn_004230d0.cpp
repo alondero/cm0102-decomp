@@ -14,7 +14,7 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
             return -1;
         }
         if (stage == 7) {
-            if (*(s32 *)club->reserve_division == g_009cf5a4) {
+            if (*(s32 *)club->reserve_division == BELGIAN_THIRD_DIVISION_A) {
                 stages_3 = (s32)this;
             } else {
                 stages_3 = *(s32 *)this->stages;
@@ -31,9 +31,9 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
         } else {
             if (stage == 8) {
                 if (club->division != this->competition) {
-                    table_row_2 = ((League *)*(s32 *)(g_00adadfc + g_009cf5a0 * 4))->find_table_row(club, 0);
+                    table_row_2 = ((League *)*(s32 *)(g_00adadfc + BELGIAN_SECOND_DIVISION * 4))->find_table_row(club, 0);
                 } else {
-                    if (*(s32 *)club->reserve_division == g_009cf5a4) {
+                    if (*(s32 *)club->reserve_division == BELGIAN_THIRD_DIVISION_A) {
                         stages_2 = (s32)this;
                     } else {
                         stages_2 = *(s32 *)this->stages;
@@ -68,7 +68,7 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
                 if (club->division != this->competition) {
                     return -1;
                 }
-                if (*(s32 *)club->reserve_division == g_009cf5a4) {
+                if (*(s32 *)club->reserve_division == BELGIAN_THIRD_DIVISION_A) {
                     stages = (s32)this;
                 } else {
                     stages = *(s32 *)this->stages;

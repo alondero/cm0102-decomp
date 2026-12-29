@@ -5,12 +5,12 @@ SLOT(41, Va4_0, void, ());
 void League::link_divisions_tur_first(s32 unused_value)
 {
     ((Va4_0 *)(s32)this)->call();
-    ((Va4_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc])->call();
-    ((Va4_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf8e0])->call();
-    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[g_009cf8d8], (League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc], 1, 1, -1, -1);
-    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc], (League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf8e0], 1, 0, -1, -1);
-    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc], (League *)*(s32 *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf8e0] + 12), 1, 0, -1, -1);
-    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc], (League *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf8e0] + 12) + 4), 1, 0, -1, -1);
-    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc], (League *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf8e0] + 12) + 8), 1, 0, -1, -1);
-    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc], (League *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf8e0] + 12) + 12), 1, 0, -1, -1);
+    ((Va4_0 *)((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A])->call();
+    ((Va4_0 *)((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_B])->call();
+    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[TURKISH_PREMIER_DIVISION], (League *)((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A], 1, 1, -1, -1);
+    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A], (League *)((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_B], 1, 0, -1, -1);
+    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A], (League *)*(s32 *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_B] + 12), 1, 0, -1, -1);
+    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A], (League *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_B] + 12) + 4), 1, 0, -1, -1);
+    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A], (League *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_B] + 12) + 8), 1, 0, -1, -1);
+    swap_promoted_clubs(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A], (League *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_B] + 12) + 12), 1, 0, -1, -1);
 }

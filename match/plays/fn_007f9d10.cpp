@@ -691,7 +691,7 @@ void ScoutManager::write_scout_report_text(s32 news, s32 wants_body, CompText *c
         case 2:
             nation = (Nation *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame_2c + 12) * 110 + 30);
             value_2 = *(s32 *)nation;
-            if (value_2 != g_009cf2e4 && value_2 != g_009cf510 && value_2 != g_009cf45c && value_2 != g_009cf3e4) {
+            if (value_2 != ENGLAND && value_2 != WALES && value_2 != SCOTLAND && value_2 != NORTHERN_IRELAND) {
                 get_nation_adjective(nation, frame.out_3, 200, 21);
             } else {
                 format_text(frame.out_3, g_00a712ac, empty_text);

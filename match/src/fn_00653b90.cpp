@@ -17,8 +17,8 @@ u32 ItaSerC2a::set_up_rules_2()
     this->field_bf = 4;
     this->field_c0 = 4;
     this->field_c1 = 1;
-    this->field_1c = g_009cf57c;
-    this->field_20 = g_009cf584;
+    this->field_1c = ITALIAN_SERIE_C1_B;
+    this->field_20 = ITALIAN_SERIE_C2_B;
     this->field_d9 |= 64;
     this->field_4a = 3;
     this->field_49 = 7;

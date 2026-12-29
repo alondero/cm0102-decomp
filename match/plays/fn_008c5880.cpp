@@ -2,12 +2,12 @@
 #include "classes.h"
 void before() {}
 
-extern "C" s32 g_009cf2fc;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf434;
-extern "C" s32 g_009cf448;
-extern "C" s32 g_009cf488;
-extern "C" s32 g_009cfa10;
+extern "C" s32 FINLAND;  // g_009cf2fc
+extern "C" s32 ITALY;  // g_009cf360
+extern "C" s32 PORTUGAL;  // g_009cf434
+extern "C" s32 RUSSIA;  // g_009cf448
+extern "C" s32 SPAIN;  // g_009cf488
+extern "C" s32 EUROPE;  // g_009cfa10
 extern "C" u8 person_count[];  // g_00ae2364
 extern "C" u8 g_00ae23bc[];
 s32 is_eu_person(s32, s32);  // fn_0053d740
@@ -134,9 +134,9 @@ void T::update_transfers_for_date(s32 date, s8 period)
                         s32 nation = *(s32 *)(club + 83);
                         if (nation != 0) {
                             s32 continent = *(s32 *)(nation + 113);
-                            if (continent != 0 && *(s32 *)continent == g_009cfa10 && is_eu_person(person, nation) == 0) {
+                            if (continent != 0 && *(s32 *)continent == EUROPE && is_eu_person(person, nation) == 0) {
                                 s32 value_7 = *(s32 *)*(s32 *)(*(s32 *)(person + 57) + 83);
-                                if (value_7 != g_009cf488 && value_7 != g_009cf434 && (date_later((u32)(u8 *)&date_3, person + 62) == 0 || value_7 == g_009cf360 || value_7 == g_009cf2fc || value_7 == g_009cf448)) {
+                                if (value_7 != SPAIN && value_7 != PORTUGAL && (date_later((u32)(u8 *)&date_3, person + 62) == 0 || value_7 == ITALY || value_7 == FINLAND || value_7 == RUSSIA)) {
                                     if (date_later((u32)(u8 *)&date_5, person + 62) != 0) {
                                         *(s32 *)(person + 30) = *(s32 *)(*(s32 *)(person + 57) + 83);
                                     }

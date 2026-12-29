@@ -4,7 +4,7 @@ extern "C" u8 g_00ae2c74[];
 
 u32 Friendly::fill_friendly_competitions()
 {
-    ((s32 *)*(s32 *)g_00adadfc)[g_009cf668] = *(s32 *)g_00ae2c74;
+    ((s32 *)*(s32 *)g_00adadfc)[FRIENDLY] = *(s32 *)g_00ae2c74;
     s32 index = 0;
     s32 entry = (s32)this + 278;
     for (s32 count = 127; count != 0; count--) {

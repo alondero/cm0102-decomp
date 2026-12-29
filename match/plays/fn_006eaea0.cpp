@@ -4,8 +4,8 @@ struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-extern "C" s32 g_009cf36c;
-extern "C" s32 g_009cf668;
+extern "C" s32 JAPAN;  // g_009cf36c
+extern "C" s32 FRIENDLY;  // g_009cf668
 extern "C" u8 g_00a15ff4[];
 extern "C" s32 g_00adadfc;
 extern "C" u8 contract_manager_2[];  // g_00ae1050
@@ -274,7 +274,7 @@ void T::set_up_match_player(s32 engine, s32 person, s8 team, u32 shirt, u32 posi
                 value_54 = *(s32 *)(value_55 + 83);
                 if (*(s8 *)(value_54 + 284) != 0) {
                     value_56 = *(s32 *)(value_55 + 87);
-                    if (value_56 != 0 && *(s32 *)(g_00adadfc + *(s32 *)value_56 * 4) != 0 && (*(s32 *)value_54 != g_009cf36c || game_year >= 2002)) {
+                    if (value_56 != 0 && *(s32 *)(g_00adadfc + *(s32 *)value_56 * 4) != 0 && (*(s32 *)value_54 != JAPAN || game_year >= 2002)) {
                         *(s16 *)(self + 63) = -1000;
                         competition_id = *(s32 *)*(s32 *)(*(s32 *)(self + 414) + 0x4792);
                         if (competition_id > -1 && has_club_league_table(competition_id) != 0) {
@@ -473,8 +473,8 @@ L72_l:;
         ;
         value_30 = *(s32 *)value_17;
         if (value_30 > -1 && *(s32 *)(g_00adadfc + value_30 * 4) == 0) {
-            *(s32 *)value_17 = g_009cf668;
-            *(s32 *)(*(s32 *)(*(s32 *)(self + 414) + 0x4792) + 20) = g_009cf668 * 107 + competitions;
+            *(s32 *)value_17 = FRIENDLY;
+            *(s32 *)(*(s32 *)(*(s32 *)(self + 414) + 0x4792) + 20) = FRIENDLY * 107 + competitions;
         }
         value_29 = *(s32 *)(self + 414);
         value_28 = *(s32 *)(value_29 + 0x4792);

@@ -399,13 +399,13 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, Prefer
                     division = club->division;
                     if (division != 0 && club->reputation >= 0x1388) {
                         ((NewsObject *)(T *)g_00b7431c)->send_to_nation((char *)&news, club->nation);
-                        value_4 = g_009cf2e4;
+                        value_4 = ENGLAND;
                         nation = *(s32 *)club->nation;
                         if (nation == value_4 && club->reputation >= 0x1770) {
-                            ((NewsObject *)(T *)g_00b7431c)->send_to_nation((char *)&news, (Nation *)(g_00ae23a8 + g_009cf45c * 290));
+                            ((NewsObject *)(T *)g_00b7431c)->send_to_nation((char *)&news, (Nation *)(g_00ae23a8 + SCOTLAND * 290));
                             goto L160_l;
                         }
-                        if (nation == g_009cf45c && club->reputation >= 0x1964) {
+                        if (nation == SCOTLAND && club->reputation >= 0x1964) {
                             ((NewsObject *)(T *)g_00b7431c)->send_to_nation((char *)&news, (Nation *)(g_00ae23a8 + value_4 * 290));
                             goto L160_l;
                         }

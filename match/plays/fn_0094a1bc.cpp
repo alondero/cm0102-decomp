@@ -4,7 +4,7 @@
 extern "C" u32 g_00de3014;                      /* the present exception and its context */
 extern "C" u32 current_exception_context;  // g_00de3018
 extern "C" u32 fn_00944fbf(u32, u32, u32, u32, u32);
-extern "C" s32 fn_0094a2c8(u32);
+extern "C" s32 is_rethrown(u32);  // fn_0094a2c8
 extern "C" void fn_0094a282();                  /* puts back what `kept` holds and destroys the exception, unless the block failed */
 
 extern "C" u32 fn_0094a1bc(u32 *exception, u32 frame, u32 context, u32 function, u32 block, u32 depth, u32 code)
@@ -26,7 +26,7 @@ extern "C" u32 fn_0094a1bc(u32 *exception, u32 frame, u32 context, u32 function,
     __try {
         __try {
             kept.target = fn_00944fbf(frame, function, block, depth, code);
-        } __except (fn_0094a2c8((u32)GetExceptionInformation())) {
+        } __except (is_rethrown((u32)GetExceptionInformation())) {
             kept.target = 0;
         }
     } __finally {

@@ -59,363 +59,363 @@ s32 set_club_index(char *name, s32 index)
     s32 result_55;
     s32 result_56;
     if (string_length_checked(name, g_009e1f08) == 0) {
-        g_009d00a4 = index;
+        MLS_ALL_STARS_EAST = index;
     } else {
         if (string_length_checked(name, g_009e1ef4) == 0) {
-            g_009d00a8 = index;
+            MLS_ALL_STARS_WEST = index;
         } else {
             if (string_length_checked(name, g_009e1ee8) == 0) {
-                g_009d00ac = index;
+                RIVER_PLATE = index;
             } else {
                 if (string_length_checked(name, g_009e1ed8) == 0) {
-                    g_009d00b0 = index;
+                    VELEZ_SARSFIELD = index;
                 } else {
                     if (string_length_checked(name, g_009e1ec8) == 0) {
-                        g_009d00b4 = index;
+                        INDEPENDIENTE = index;
                     } else {
                         if (string_length_checked(name, g_009e1ea4) == 0) {
-                            g_009d00b8 = index;
+                            INDEPENDIENTE_RIVADAVIA_DE_MENDOZA = index;
                         } else {
                             if (string_length_checked(name, g_009e1e90) == 0) {
-                                g_009d00bc = index;
+                                RACING_DE_CORDOBA = index;
                             } else {
                                 if (string_length_checked(name, g_009e1e74) == 0) {
-                                    g_009d00c0 = index;
+                                    VILLA_MITRE_DE_BAHIA_BLANCA = index;
                                 } else {
                                     if (string_length_checked(name, g_009e1e5c) == 0) {
-                                        g_009d00c4 = index;
+                                        ARGENTINO_DE_ROSARIO = index;
                                     } else {
                                         if (string_length_checked(name, g_009e1e50) == 0) {
-                                            g_009d00c8 = index;
+                                            TEMPERLEY = index;
                                         } else {
                                             if (string_length_checked(name, g_009e1e48) == 0) {
-                                                g_009d00cc = index;
+                                                LANUS = index;
                                             } else {
                                                 if (string_length_checked(name, g_009e1e38) == 0) {
-                                                    g_009d00d0 = index;
+                                                    BOCA_JUNIORS = index;
                                                 } else {
                                                     if (string_length_checked(name, g_009e1e18) == 0) {
-                                                        g_009d00d4 = index;
+                                                        GIMNASIA_Y_ESGRIMA_DE_LA_PLATA = index;
                                                     } else {
                                                         if (string_length_checked(name, g_009e1e00) == 0) {
-                                                            g_009d00d8 = index;
+                                                            SAN_LORENZO_DE_ALMAGRO = index;
                                                         } else {
                                                             if (string_length_checked(name, g_009e1dec) == 0) {
-                                                                g_009d00dc = index;
+                                                                ARGENTINOS_JUNIORS = index;
                                                             } else {
                                                                 if (string_length_checked(name, g_009e1ddc) == 0) {
-                                                                    g_009d00e0 = index;
+                                                                    ROSARIO_CENTRAL = index;
                                                                 } else {
                                                                     if (string_length_checked(name, g_009e1dc8) == 0) {
-                                                                        g_009d00e4 = index;
+                                                                        NEWELL_S_OLD_BOYS = index;
                                                                     } else {
                                                                         if (string_length_checked(name, g_009e1dbc) == 0) {
-                                                                            g_009d00e8 = index;
+                                                                            RACING_CLUB = index;
                                                                         } else {
                                                                             if (string_length_checked(name, g_009e1da8) == 0) {
-                                                                                g_009d00ec = index;
+                                                                                COLON_DE_SANTA_FE = index;
                                                                             } else {
                                                                                 if (string_length_checked(name, g_009e1d9c) == 0) {
-                                                                                    g_009d00f0 = index;
+                                                                                    PLATENSE = index;
                                                                                 } else {
                                                                                     if (string_length_checked(name, g_009e1d88) == 0) {
-                                                                                        g_009d00f4 = index;
+                                                                                        FERRO_CARRIL_OESTE = index;
                                                                                     } else {
                                                                                         if (string_length_checked(name, g_009e1d70) == 0) {
-                                                                                            g_009d00f8 = index;
+                                                                                            ESTUDIANTES_DE_LA_PLATA = index;
                                                                                         } else {
                                                                                             if (string_length_checked(name, g_009e1d54) == 0) {
-                                                                                                g_009d00fc = index;
+                                                                                                GIMNASIA_Y_ESGRIMA_DE_JUJUY = index;
                                                                                             } else {
                                                                                                 if (string_length_checked(name, g_009e1d40) == 0) {
-                                                                                                    g_009d0100 = index;
+                                                                                                    UNION_DE_SANTA_FE = index;
                                                                                                 } else {
                                                                                                     if (string_length_checked(name, g_009e1d38) == 0) {
-                                                                                                        g_009d0104 = index;
+                                                                                                        HURACAN = index;
                                                                                                     } else {
                                                                                                         if (string_length_checked(name, g_009e1d24) == 0) {
-                                                                                                            g_009d0108 = index;
+                                                                                                            TALLERES_DE_CORDOBA = index;
                                                                                                         } else {
                                                                                                             if (string_length_checked(name, g_009e1d10) == 0) {
-                                                                                                                g_009d010c = index;
+                                                                                                                BELGRANO_DE_CORDOBA = index;
                                                                                                             } else {
                                                                                                                 if (string_length_checked(name, g_009e1d08) == 0) {
-                                                                                                                    g_009d0110 = index;
+                                                                                                                    ARSENAL = index;
                                                                                                                 } else {
                                                                                                                     if (string_length_checked(name, g_009e1cf8) == 0) {
-                                                                                                                        g_009d0114 = index;
+                                                                                                                        CRYSTAL_PALACE = index;
                                                                                                                     } else {
                                                                                                                         if (string_length_checked(name, g_009e1ce8) == 0) {
-                                                                                                                            g_009d0118 = index;
+                                                                                                                            GLASGOW_CELTIC = index;
                                                                                                                         } else {
                                                                                                                             if (string_length_checked(name, g_009e1cd8) == 0) {
-                                                                                                                                g_009d011c = index;
+                                                                                                                                GLASGOW_RANGERS = index;
                                                                                                                             } else {
                                                                                                                                 if (string_length_checked(name, g_0098e568) == 0) {
-                                                                                                                                    g_009d0120 = index;
+                                                                                                                                    ATHLETIC_CLUB_DE_BILBAO = index;
                                                                                                                                 } else {
                                                                                                                                     if (string_length_checked(name, g_0098e58c) == 0) {
-                                                                                                                                        g_009d0124 = index;
+                                                                                                                                        C_D_ALAVES = index;
                                                                                                                                     } else {
                                                                                                                                         if (string_length_checked(name, g_0098e3c8) == 0) {
-                                                                                                                                            g_009d0128 = index;
+                                                                                                                                            REAL_SOCIEDAD_C_F = index;
                                                                                                                                         } else {
                                                                                                                                             if (string_length_checked(name, g_0098e2c4) == 0) {
-                                                                                                                                                g_009d012c = index;
+                                                                                                                                                ATLETICO_DE_MADRID = index;
                                                                                                                                             } else {
                                                                                                                                                 if (string_length_checked(name, g_009e1cc0) == 0) {
-                                                                                                                                                    g_009d0130 = index;
+                                                                                                                                                    ATLETICO_DE_MADRID_B = index;
                                                                                                                                                 } else {
                                                                                                                                                     if (string_length_checked(name, g_009e1ca4) == 0) {
-                                                                                                                                                        g_009d0134 = index;
+                                                                                                                                                        ATHLETIC_CLUB_DE_BILBAO_B = index;
                                                                                                                                                     } else {
                                                                                                                                                         if (string_length_checked(name, g_0098e540) == 0) {
-                                                                                                                                                            g_009d0138 = index;
+                                                                                                                                                            F_C_BARCELONA = index;
                                                                                                                                                         } else {
                                                                                                                                                             if (string_length_checked(name, g_009e1c90) == 0) {
-                                                                                                                                                                g_009d013c = index;
+                                                                                                                                                                F_C_BARCELONA_B = index;
                                                                                                                                                             } else {
                                                                                                                                                                 if (string_length_checked(name, g_0098e34c) == 0) {
-                                                                                                                                                                    g_009d0140 = index;
+                                                                                                                                                                    REAL_VALLADOLID = index;
                                                                                                                                                                 } else {
                                                                                                                                                                     if (string_length_checked(name, g_009e1c7c) == 0) {
-                                                                                                                                                                        g_009d0144 = index;
+                                                                                                                                                                        REAL_VALLADOLID_B = index;
                                                                                                                                                                     } else {
                                                                                                                                                                         if (string_length_checked(name, g_0098e47c) == 0) {
-                                                                                                                                                                            g_009d0148 = index;
+                                                                                                                                                                            MALAGA_C_F = index;
                                                                                                                                                                         } else {
                                                                                                                                                                             if (string_length_checked(name, g_009e1c6c) == 0) {
-                                                                                                                                                                                g_009d014c = index;
+                                                                                                                                                                                MALAGA_C_F_B = index;
                                                                                                                                                                             } else {
                                                                                                                                                                                 if (string_length_checked(name, g_0098e520) == 0) {
-                                                                                                                                                                                    g_009d0150 = index;
+                                                                                                                                                                                    REAL_BETIS_BALOMPIE = index;
                                                                                                                                                                                 } else {
                                                                                                                                                                                     if (string_length_checked(name, g_009e1c54) == 0) {
-                                                                                                                                                                                        g_009d0154 = index;
+                                                                                                                                                                                        REAL_BETIS_BALOMPIE_B = index;
                                                                                                                                                                                     } else {
                                                                                                                                                                                         if (string_length_checked(name, g_0098e4fc) == 0) {
-                                                                                                                                                                                            g_009d0158 = index;
+                                                                                                                                                                                            REAL_CLUB_CELTA_DE_VIGO = index;
                                                                                                                                                                                         } else {
                                                                                                                                                                                             if (string_length_checked(name, g_009e1c38) == 0) {
-                                                                                                                                                                                                g_009d015c = index;
+                                                                                                                                                                                                REAL_CLUB_CELTA_DE_VIGO_B = index;
                                                                                                                                                                                             } else {
                                                                                                                                                                                                 if (string_length_checked(name, g_0098e4d8) == 0) {
-                                                                                                                                                                                                    g_009d0160 = index;
+                                                                                                                                                                                                    DEPORTIVO_DE_LA_CORUNA = index;
                                                                                                                                                                                                 } else {
                                                                                                                                                                                                     if (string_length_checked(name, g_009e1c1c) == 0) {
-                                                                                                                                                                                                        g_009d0164 = index;
+                                                                                                                                                                                                        DEPORTIVO_DE_LA_CORUNA_B = index;
                                                                                                                                                                                                     } else {
                                                                                                                                                                                                         if (string_length_checked(name, g_0098e4b8) == 0) {
-                                                                                                                                                                                                            g_009d0168 = index;
+                                                                                                                                                                                                            R_C_D_ESPANYOL = index;
                                                                                                                                                                                                         } else {
                                                                                                                                                                                                             if (string_length_checked(name, g_009e1c08) == 0) {
-                                                                                                                                                                                                                g_009d016c = index;
+                                                                                                                                                                                                                R_C_D_ESPANYOL_B = index;
                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                 if (string_length_checked(name, g_009e1bf8) == 0) {
-                                                                                                                                                                                                                    g_009d0170 = index;
+                                                                                                                                                                                                                    C_D_LOGRONES = index;
                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1be8) == 0) {
-                                                                                                                                                                                                                        g_009d0174 = index;
+                                                                                                                                                                                                                        C_D_LOGRONES_B = index;
                                                                                                                                                                                                                     } else {
                                                                                                                                                                                                                         if (string_length_checked(name, g_0098e460) == 0) {
-                                                                                                                                                                                                                            g_009d0178 = index;
+                                                                                                                                                                                                                            R_C_D_MALLORCA = index;
                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                             if (string_length_checked(name, g_009e1bd4) == 0) {
-                                                                                                                                                                                                                                g_009d017c = index;
+                                                                                                                                                                                                                                R_C_D_MALLORCA_B = index;
                                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                                 if (string_length_checked(name, g_0098e438) == 0) {
-                                                                                                                                                                                                                                    g_009d0180 = index;
+                                                                                                                                                                                                                                    CLUB_ATLETICO_OSASUNA = index;
                                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1bbc) == 0) {
-                                                                                                                                                                                                                                        g_009d0184 = index;
+                                                                                                                                                                                                                                        CLUB_ATLETICO_OSASUNA_B = index;
                                                                                                                                                                                                                                     } else {
                                                                                                                                                                                                                                         if (string_length_checked(name, g_0098e0fc) == 0) {
-                                                                                                                                                                                                                                            g_009d0188 = index;
+                                                                                                                                                                                                                                            REAL_OVIEDO_C_F = index;
                                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                                             if (string_length_checked(name, g_009e1ba8) == 0) {
-                                                                                                                                                                                                                                                g_009d018c = index;
+                                                                                                                                                                                                                                                REAL_OVIEDO_C_F_B = index;
                                                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                                                 if (string_length_checked(name, g_0098e3ec) == 0) {
-                                                                                                                                                                                                                                                    g_009d0190 = index;
+                                                                                                                                                                                                                                                    REAL_MADRID_C_F = index;
                                                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1b94) == 0) {
-                                                                                                                                                                                                                                                        g_009d0194 = index;
+                                                                                                                                                                                                                                                        REAL_MADRID_C_F_B = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e3a8) == 0) {
-                                                                                                                                                                                                                                                        g_009d0198 = index;
+                                                                                                                                                                                                                                                        SEVILLA_C_F = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1b84) == 0) {
-                                                                                                                                                                                                                                                        g_009d019c = index;
+                                                                                                                                                                                                                                                        SEVILLA_C_F_B = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1b6c) == 0) {
-                                                                                                                                                                                                                                                        g_009d01a0 = index;
+                                                                                                                                                                                                                                                        REAL_SOCIEDAD_C_F_B = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1b54) == 0) {
-                                                                                                                                                                                                                                                        g_009d01a4 = index;
+                                                                                                                                                                                                                                                        INSTITUTO_DE_CORDOBA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1b3c) == 0) {
-                                                                                                                                                                                                                                                        g_009d01a8 = index;
+                                                                                                                                                                                                                                                        SAN_MARTIN_DE_SAN_JUAN = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1b20) == 0) {
-                                                                                                                                                                                                                                                        g_009d01ac = index;
+                                                                                                                                                                                                                                                        GIMNASIA_Y_TIRO_DE_SALTA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1b0c) == 0) {
-                                                                                                                                                                                                                                                        g_009d01b0 = index;
+                                                                                                                                                                                                                                                        ATLETICO_RAFAELA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1af4) == 0) {
-                                                                                                                                                                                                                                                        g_009d01b4 = index;
+                                                                                                                                                                                                                                                        SAN_MARTIN_DE_TUCUMAN = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1ad4) == 0) {
-                                                                                                                                                                                                                                                        g_009d01b8 = index;
+                                                                                                                                                                                                                                                        ALMIRANTE_BROWN_DE_ARRECIFES = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1ac0) == 0) {
-                                                                                                                                                                                                                                                        g_009d01bc = index;
+                                                                                                                                                                                                                                                        ATLETICO_TUCUMAN = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1aa8) == 0) {
-                                                                                                                                                                                                                                                        g_009d01c0 = index;
+                                                                                                                                                                                                                                                        OLIMPO_DE_BAHIA_BLANCA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1a90) == 0) {
-                                                                                                                                                                                                                                                        g_009d01c4 = index;
+                                                                                                                                                                                                                                                        HURACAN_DE_CORRIENTES = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1a84) == 0) {
-                                                                                                                                                                                                                                                        g_009d01c8 = index;
+                                                                                                                                                                                                                                                        ALDOSIVI = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1a6c) == 0) {
-                                                                                                                                                                                                                                                        g_009d01cc = index;
+                                                                                                                                                                                                                                                        CIPOLLETTI_DE_RIO_NEGRO = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1a54) == 0) {
-                                                                                                                                                                                                                                                        g_009d01d0 = index;
+                                                                                                                                                                                                                                                        SAN_MARTIN_DE_MENDOZA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1a44) == 0) {
-                                                                                                                                                                                                                                                        g_009d01d4 = index;
+                                                                                                                                                                                                                                                        DOUGLAS_HAIG = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1a14) == 0) {
-                                                                                                                                                                                                                                                        g_009d01d8 = index;
+                                                                                                                                                                                                                                                        GIMNASIA_Y_ESGRIMA_DE_CONCEPCION_DEL_URUGUAY = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e19f8) == 0) {
-                                                                                                                                                                                                                                                        g_009d01dc = index;
+                                                                                                                                                                                                                                                        JUVENTUD_ANTONIANA_DE_SALTA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e19e0) == 0 || string_length_checked(name, g_009e19c4) == 0) {
-                                                                                                                                                                                                                                                        g_009d01e0 = index;
+                                                                                                                                                                                                                                                        GODOY_CRUZ_DE_MENDOZA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e19b8) == 0) {
-                                                                                                                                                                                                                                                        g_009d01e4 = index;
+                                                                                                                                                                                                                                                        BANFIELD = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e19ac) == 0) {
-                                                                                                                                                                                                                                                        g_009d01e8 = index;
+                                                                                                                                                                                                                                                        LOS_ANDES = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e19a4) == 0) {
-                                                                                                                                                                                                                                                        g_009d01ec = index;
+                                                                                                                                                                                                                                                        QUILMES = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1988) == 0) {
-                                                                                                                                                                                                                                                        g_009d01f0 = index;
+                                                                                                                                                                                                                                                        CENTRAL_CORDOBA_DE_ROSARIO = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1974) == 0) {
-                                                                                                                                                                                                                                                        g_009d01f4 = index;
+                                                                                                                                                                                                                                                        CHACARITA_JUNIORS = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1968) == 0) {
-                                                                                                                                                                                                                                                        g_009d01f8 = index;
+                                                                                                                                                                                                                                                        ALL_BOYS = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e195c) == 0) {
-                                                                                                                                                                                                                                                        g_009d01fc = index;
+                                                                                                                                                                                                                                                        SAN_MIGUEL = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e194c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0200 = index;
+                                                                                                                                                                                                                                                        NUEVA_CHICAGO = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1938) == 0) {
-                                                                                                                                                                                                                                                        g_009d0204 = index;
+                                                                                                                                                                                                                                                        DEFENSA_Y_JUSTICIA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1924) == 0) {
-                                                                                                                                                                                                                                                        g_009d0208 = index;
+                                                                                                                                                                                                                                                        ARSENAL_DE_SARANDI = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e190c) == 0) {
-                                                                                                                                                                                                                                                        g_009d020c = index;
+                                                                                                                                                                                                                                                        HURACAN_DE_TRES_ARROYOS = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e18f4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0210 = index;
+                                                                                                                                                                                                                                                        DEFENSORES_DE_BELGRANO = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e18e4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0214 = index;
+                                                                                                                                                                                                                                                        DEPORTIVO_MORON = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e18c8) == 0) {
-                                                                                                                                                                                                                                                        g_009d0218 = index;
+                                                                                                                                                                                                                                                        ESTUDIANTES_DE_BUENOS_AIRES = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e18c0) == 0) {
-                                                                                                                                                                                                                                                        g_009d021c = index;
+                                                                                                                                                                                                                                                        ALMAGRO = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e18b8) == 0) {
-                                                                                                                                                                                                                                                        g_009d0220 = index;
+                                                                                                                                                                                                                                                        ATLANTA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e18a4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0224 = index;
+                                                                                                                                                                                                                                                        DEPORTIVO_ESPANOL = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1898) == 0) {
-                                                                                                                                                                                                                                                        g_009d0228 = index;
+                                                                                                                                                                                                                                                        EL_PORVENIR = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1890) == 0) {
-                                                                                                                                                                                                                                                        g_009d022c = index;
+                                                                                                                                                                                                                                                        TIGRE = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1880) == 0) {
-                                                                                                                                                                                                                                                        g_009d0230 = index;
+                                                                                                                                                                                                                                                        MIDDLESBROUGH = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e186c) == 0 || string_length_checked(name, g_009e1860) == 0) {
-                                                                                                                                                                                                                                                        g_009d0234 = index;
+                                                                                                                                                                                                                                                        NEWCASTLE_UNITED = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1854) == 0) {
-                                                                                                                                                                                                                                                        g_009d0238 = index;
+                                                                                                                                                                                                                                                        SUNDERLAND = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1848) == 0) {
-                                                                                                                                                                                                                                                        g_009d023c = index;
+                                                                                                                                                                                                                                                        ASTON_VILLA = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1834) == 0) {
-                                                                                                                                                                                                                                                        g_009d0240 = index;
+                                                                                                                                                                                                                                                        MANCHESTER_UNITED = index;
                                                                                                                                                                                                                                                         goto behind_3_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e1828) == 0) {
-                                                                                                                                                                                                                                                        g_009d0244 = index;
+                                                                                                                                                                                                                                                        LIVERPOOL = index;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                             }
@@ -480,99 +480,99 @@ s32 set_club_index(char *name, s32 index)
 behind_3_l:;
     ;
     if (string_length_checked(name, g_009e1820) == 0) {
-        g_009d0248 = index;
+        EVERTON = index;
     } else {
         if (string_length_checked(name, g_009e180c) == 0) {
-            g_009d024c = index;
+            TOTTENHAM_HOTSPUR = index;
         } else {
             if (string_length_checked(name, g_009e1804) == 0) {
-                g_009d0250 = index;
+                CHELSEA = index;
             } else {
                 if (string_length_checked(name, g_0098e36c) == 0) {
-                    g_009d0254 = index;
+                    VALENCIA_C_F = index;
                 } else {
                     if (string_length_checked(name, g_009e17f4) == 0) {
-                        g_009d0258 = index;
+                        VALENCIA_C_F_B = index;
                     } else {
                         if (string_length_checked(name, g_009e17e8) == 0) {
-                            g_009d0260 = index;
+                            SOUTHAMPTON = index;
                         } else {
                             if (string_length_checked(name, g_009e17cc) == 0) {
-                                g_009d025c = index;
+                                BRIGHTON_AND_HOVE_ALBION = index;
                             } else {
                                 if (string_length_checked(name, g_009e17c0) == 0) {
-                                    g_009d0264 = index;
+                                    AS_MONACO = index;
                                 } else {
                                     if (string_length_checked(name, g_009e17b8) == 0) {
-                                        g_009d0268 = index;
+                                        METZ = index;
                                     } else {
                                         if (string_length_checked(name, g_009e17a0) == 0) {
-                                            g_009d026c = index;
+                                            CRUZEIRO_ESPORTE_CLUBE = index;
                                         } else {
                                             if (string_length_checked(name, g_0098a46c) == 0) {
-                                                g_009d0270 = index;
+                                                SAO_PAULO_FUTEBOL_CLUBE = index;
                                             } else {
                                                 if (string_length_checked(name, g_0098a4f0) == 0) {
-                                                    g_009d0274 = index;
+                                                    SOCIEDADE_ESPORTIVA_PALMEIRAS = index;
                                                 } else {
                                                     if (string_length_checked(name, g_0098a2a8) == 0) {
-                                                        g_009d0278 = index;
+                                                        SPORT_CLUB_CORINTHIANS_PAULISTA = index;
                                                     } else {
                                                         if (string_length_checked(name, g_009e1780) == 0 || string_length_checked(name, g_009e175c) == 0 || string_length_checked(name, g_0098a304) == 0) {
-                                                            g_009d027c = index;
+                                                            GREMIO_FOOT_BALL_PORTO_ALEGRE = index;
                                                         } else {
                                                             if (string_length_checked(name, g_009e173c) == 0) {
-                                                                g_009d0354 = index;
+                                                                CLUBE_DE_REGATAS_VASCO_DA_GAMA = index;
                                                             } else {
                                                                 if (string_length_checked(name, g_009e1718) == 0) {
-                                                                    g_009d0280 = index;
+                                                                    COLO_COLO = index;
                                                                 } else {
                                                                     if (string_length_checked(name, g_009e1708) == 0 || string_length_checked(name, g_009e16f8) == 0 || string_length_checked(name, g_009e16c4) == 0 || string_length_checked(name, g_009e1698) == 0) {
-                                                                        g_009d0284 = index;
+                                                                        UNIV_DE_CHILE = index;
                                                                     } else {
                                                                         if (string_length_checked(name, g_009e1688) == 0 || string_length_checked(name, g_009e1670) == 0 || string_length_checked(name, g_009e164c) == 0) {
-                                                                            g_009d0288 = index;
+                                                                            UNIV_CATOLICA = index;
                                                                         } else {
                                                                             if (string_length_checked(name, g_009e1634) == 0 || string_length_checked(name, g_009e1620) == 0) {
-                                                                                g_009d028c = index;
+                                                                                NACIONAL_MONTEVIDEO = index;
                                                                             } else {
                                                                                 if (string_length_checked(name, g_009e1618) == 0 || string_length_checked(name, g_009e1608) == 0) {
-                                                                                    g_009d0290 = index;
+                                                                                    OLIMPIA = index;
                                                                                 } else {
                                                                                     if (string_length_checked(name, g_009e15f8) == 0 || string_length_checked(name, g_009e15e4) == 0) {
-                                                                                        g_009d0294 = index;
+                                                                                        CERRO_PORTENO = index;
                                                                                     } else {
                                                                                         if (string_length_checked(name, g_009e15c8) == 0 || string_length_checked(name, g_0098a2e4) == 0) {
-                                                                                            g_009d0358 = index;
+                                                                                            CLUBE_DE_REGATAS_FLAMENGO = index;
                                                                                         } else {
                                                                                             if (string_length_checked(name, g_009e15b0) == 0 || string_length_checked(name, g_009e15a8) == 0) {
-                                                                                                g_009d0298 = index;
+                                                                                                PENAROL = index;
                                                                                             } else {
                                                                                                 if (string_length_checked(name, g_009e159c) == 0) {
-                                                                                                    g_009d029c = index;
+                                                                                                    ELGIN_CITY = index;
                                                                                                 } else {
                                                                                                     if (string_length_checked(name, g_009e1590) == 0) {
-                                                                                                        g_009d02a0 = index;
+                                                                                                        PETERHEAD = index;
                                                                                                     } else {
                                                                                                         if (string_length_checked(name, g_009e157c) == 0) {
-                                                                                                            g_00b63cdc = index;
+                                                                                                            _1_FC_KAISERLAUTERN = index;
                                                                                                         } else {
                                                                                                             if (string_length_checked(name, g_009e155c) == 0 || string_length_checked(name, g_009e1544) == 0) {
-                                                                                                                g_00b63c9c = index;
+                                                                                                                _1_FC_KAISERLAUTERN_A = index;
                                                                                                             } else {
                                                                                                                 if (string_length_checked(name, g_009e1530) == 0) {
-                                                                                                                    g_00b63cbc = index;
+                                                                                                                    BAYER_04_LEVERKUSEN = index;
                                                                                                                 } else {
                                                                                                                     if (string_length_checked(name, g_009e1514) == 0 || string_length_checked(name, g_009e14fc) == 0 || string_length_checked(name, g_009e14e4) == 0) {
-                                                                                                                        g_00b63ca0 = index;
+                                                                                                                        BAYER_04_LEVERKUSEN_A = index;
                                                                                                                     } else {
                                                                                                                         if (string_length_checked(name, g_009e14d0) == 0 || string_length_checked(name, g_009e14b8) == 0) {
-                                                                                                                            g_00b63ce8 = index;
+                                                                                                                            BORUSSIA_DORTMUND = index;
                                                                                                                         } else {
                                                                                                                             if (string_length_checked(name, g_009e149c) == 0 || string_length_checked(name, g_009e1484) == 0) {
-                                                                                                                                g_00b63cac = index;
+                                                                                                                                BORUSSIA_DORTMUND_A = index;
                                                                                                                             } else if (string_length_checked(name, g_009e1470) == 0) {
-                                                                                                                                g_00b63cd8 = index;
+                                                                                                                                FC_BAYERN_MUNCHEN = index;
                                                                                                                             }
                                                                                                                         }
                                                                                                                     }
@@ -605,431 +605,431 @@ behind_3_l:;
         }
     }
     if (string_length_checked(name, g_009e1458) == 0 || string_length_checked(name, g_009e143c) == 0) {
-        g_00b63cd0 = index;
+        FC_BAYERN_MUNCHEN_A = index;
     } else {
         if (string_length_checked(name, g_009e142c) == 0) {
-            g_00b63cb4 = index;
+            FC_ST_PAULI = index;
         } else {
             if (string_length_checked(name, g_009e1414) == 0 || string_length_checked(name, g_009e1400) == 0) {
-                g_00b63cb0 = index;
+                FC_ST_PAULI_A = index;
             } else {
                 if (string_length_checked(name, g_009e13f0) == 0) {
-                    g_00b63cd4 = index;
+                    HAMBURGER_SV = index;
                 } else {
                     if (string_length_checked(name, g_009e13d8) == 0 || string_length_checked(name, g_009e13c4) == 0) {
-                        g_00b63ca8 = index;
+                        HAMBURGER_SV_A = index;
                     } else {
                         if (string_length_checked(name, g_009e13b0) == 0) {
-                            g_00b63ce4 = index;
+                            HERTHA_BSC_BERLIN = index;
                         } else {
                             if (string_length_checked(name, g_009e139c) == 0 || string_length_checked(name, g_009e138c) == 0) {
-                                g_00b63cec = index;
+                                HERTHA_BSC_BERLIN_A = index;
                             } else {
                                 if (string_length_checked(name, g_009e137c) == 0) {
-                                    g_00b63cf0 = index;
+                                    KARLSRUHER_SC = index;
                                 } else {
                                     if (string_length_checked(name, g_009e1364) == 0 || string_length_checked(name, g_009e1350) == 0 || string_length_checked(name, g_009e133c) == 0) {
-                                        g_00b63cf8 = index;
+                                        KARLSRUHER_SC_A = index;
                                     } else {
                                         if (string_length_checked(name, g_009e1328) == 0) {
-                                            g_00b63cc0 = index;
+                                            SV_WERDER_BREMEN = index;
                                         } else {
                                             if (string_length_checked(name, g_009e130c) == 0 || string_length_checked(name, g_009e12f4) == 0) {
-                                                g_00b63d00 = index;
+                                                SV_WERDER_BREMEN_A = index;
                                             } else {
                                                 if (string_length_checked(name, g_009e12e0) == 0 || string_length_checked(name, g_009e12cc) == 0) {
-                                                    g_00b63cc8 = index;
+                                                    TSV_MUNCHEN_1860 = index;
                                                 } else {
                                                     if (string_length_checked(name, g_009e12b0) == 0 || string_length_checked(name, g_009e1294) == 0) {
-                                                        g_00b63ccc = index;
+                                                        TSV_MUNCHEN_1860_A = index;
                                                     } else {
                                                         if (string_length_checked(name, g_009e127c) == 0) {
-                                                            g_00b63ce0 = index;
+                                                            TENNIS_BORUSSIA_BERLIN = index;
                                                         } else {
                                                             if (string_length_checked(name, g_009e1260) == 0 || string_length_checked(name, g_009e124c) == 0 || string_length_checked(name, g_009e1230) == 0) {
-                                                                g_00b63cb8 = index;
+                                                                TENNIS_BORUSSIA_BERLIN_A = index;
                                                             } else {
                                                                 if (string_length_checked(name, g_009e1220) == 0) {
-                                                                    g_00b63cc4 = index;
+                                                                    VFB_STUTTGART = index;
                                                                 } else {
                                                                     if (string_length_checked(name, g_009e1208) == 0 || string_length_checked(name, g_009e11f4) == 0) {
-                                                                        g_00b63cf4 = index;
+                                                                        VFB_STUTTGART_A = index;
                                                                     } else {
                                                                         if (string_length_checked(name, g_009e11e8) == 0) {
-                                                                            g_00b63cfc = index;
+                                                                            VFL_BOCHUM = index;
                                                                         } else {
                                                                             if (string_length_checked(name, g_009e11d4) == 0 || string_length_checked(name, g_009e11c4) == 0) {
-                                                                                g_00b63ca4 = index;
+                                                                                VFL_BOCHUM_A = index;
                                                                             } else {
                                                                                 if (string_length_checked(name, g_009e11b0) == 0) {
-                                                                                    g_009d02a4 = index;
+                                                                                    EINTRACHT_FRANKFURT = index;
                                                                                 } else {
                                                                                     if (string_length_checked(name, g_009e1190) == 0 || string_length_checked(name, g_009e1178) == 0) {
-                                                                                        g_009d02a8 = index;
+                                                                                        EINTRACHT_FRANKFURT_A = index;
                                                                                     } else {
                                                                                         if (string_length_checked(name, g_009e1164) == 0) {
-                                                                                            g_009d02ac = index;
+                                                                                            FC_HANSA_ROSTOCK = index;
                                                                                         } else {
                                                                                             if (string_length_checked(name, g_009e1148) == 0 || string_length_checked(name, g_009e1130) == 0) {
-                                                                                                g_009d02b0 = index;
+                                                                                                FC_HANSA_ROSTOCK_A = index;
                                                                                             } else {
                                                                                                 if (string_length_checked(name, g_009e1120) == 0) {
-                                                                                                    g_009d02b4 = index;
+                                                                                                    FC_SCHALKE_04 = index;
                                                                                                 } else {
                                                                                                     if (string_length_checked(name, g_009e1108) == 0 || string_length_checked(name, g_009e10f4) == 0) {
-                                                                                                        g_009d02b8 = index;
+                                                                                                        FC_SCHALKE_04_A = index;
                                                                                                     } else {
                                                                                                         if (string_length_checked(name, g_009e10e0) == 0) {
-                                                                                                            g_009d02bc = index;
+                                                                                                            SG_WATTENSCHEID_09 = index;
                                                                                                         } else {
                                                                                                             if (string_length_checked(name, g_009e10c4) == 0 || string_length_checked(name, g_009e10ac) == 0 || string_length_checked(name, g_009e1094) == 0) {
-                                                                                                                g_009d02c0 = index;
+                                                                                                                SG_WATTENSCHEID_09_A = index;
                                                                                                             } else {
                                                                                                                 if (string_length_checked(name, g_009e107c) == 0) {
-                                                                                                                    g_009d02c4 = index;
+                                                                                                                    SPORT_LISBOA_E_BENFICA = index;
                                                                                                                 } else {
                                                                                                                     if (string_length_checked(name, g_009e1060) == 0) {
-                                                                                                                        g_009d02c8 = index;
+                                                                                                                        SPORT_LISBOA_E_BENFICA_B = index;
                                                                                                                     } else {
                                                                                                                         if (string_length_checked(name, g_009e1048) == 0) {
-                                                                                                                            g_009d02cc = index;
+                                                                                                                            SPORTING_CLUBE_DE_BRAGE = index;
                                                                                                                         } else {
                                                                                                                             if (string_length_checked(name, g_009e102c) == 0) {
-                                                                                                                                g_009d02d0 = index;
+                                                                                                                                SPORTING_CLUBE_DE_BRAGE_B = index;
                                                                                                                             } else {
                                                                                                                                 if (string_length_checked(name, g_009e1014) == 0) {
-                                                                                                                                    g_009d02d4 = index;
+                                                                                                                                    CLUBE_SPORT_MARITIMO = index;
                                                                                                                                 } else {
                                                                                                                                     if (string_length_checked(name, g_009e0ffc) == 0) {
-                                                                                                                                        g_009d02d8 = index;
+                                                                                                                                        CLUBE_SPORT_MARITIMO_B = index;
                                                                                                                                     } else {
                                                                                                                                         if (string_length_checked(name, g_009e0fe4) == 0) {
-                                                                                                                                            g_009d02dc = index;
+                                                                                                                                            FUTEBOL_CLUBE_DO_PORTO = index;
                                                                                                                                         } else {
                                                                                                                                             if (string_length_checked(name, g_009e0fc8) == 0) {
-                                                                                                                                                g_009d02e0 = index;
+                                                                                                                                                FUTEBOL_CLUBE_DO_PORTO_B = index;
                                                                                                                                             } else {
                                                                                                                                                 if (string_length_checked(name, g_0098e250) == 0) {
-                                                                                                                                                    g_009d02e4 = index;
+                                                                                                                                                    S_D_EIBAR = index;
                                                                                                                                                 } else {
                                                                                                                                                     if (string_length_checked(name, g_009e0fb8) == 0) {
-                                                                                                                                                        g_009d02e8 = index;
+                                                                                                                                                        AMURRIO_C_F = index;
                                                                                                                                                     } else {
                                                                                                                                                         if (string_length_checked(name, g_009e0fa0) == 0) {
-                                                                                                                                                            g_009d02ec = index;
+                                                                                                                                                            C_D_AURRERA_VITORIA = index;
                                                                                                                                                         } else {
                                                                                                                                                             if (string_length_checked(name, g_009e0f90) == 0) {
-                                                                                                                                                                g_009d02f0 = index;
+                                                                                                                                                                BARAKALDO_C_F = index;
                                                                                                                                                             } else {
                                                                                                                                                                 if (string_length_checked(name, g_009e0f80) == 0) {
-                                                                                                                                                                    g_009d02f4 = index;
+                                                                                                                                                                    S_D_BEASAIN = index;
                                                                                                                                                                 } else {
                                                                                                                                                                     if (string_length_checked(name, g_009e0f74) == 0) {
-                                                                                                                                                                        g_009d02f8 = index;
+                                                                                                                                                                        BERMEO_CLUB = index;
                                                                                                                                                                     } else {
                                                                                                                                                                         if (string_length_checked(name, g_009e0f64) == 0) {
-                                                                                                                                                                            g_009d02fc = index;
+                                                                                                                                                                            GERNIKA_CLUB = index;
                                                                                                                                                                         } else {
                                                                                                                                                                             if (string_length_checked(name, g_009e0f58) == 0) {
-                                                                                                                                                                                g_009d0304 = index;
+                                                                                                                                                                                S_D_LEMONA = index;
                                                                                                                                                                             } else {
                                                                                                                                                                                 if (string_length_checked(name, g_009e0f48) == 0) {
-                                                                                                                                                                                    g_009d0308 = index;
+                                                                                                                                                                                    ELGOIBAR_C_D = index;
                                                                                                                                                                                 } else {
                                                                                                                                                                                     if (string_length_checked(name, g_009e0f38) == 0 || string_length_checked(name, g_009e0f28) == 0) {
-                                                                                                                                                                                        g_009d030c = index;
+                                                                                                                                                                                        HERNANI_C_D = index;
                                                                                                                                                                                     } else {
                                                                                                                                                                                         if (string_length_checked(name, g_009e0f1c) == 0) {
-                                                                                                                                                                                            g_009d0310 = index;
+                                                                                                                                                                                            ZALLA_U_C = index;
                                                                                                                                                                                         } else {
                                                                                                                                                                                             if (string_length_checked(name, g_009e0f08) == 0) {
-                                                                                                                                                                                                g_009d0314 = index;
+                                                                                                                                                                                                CULTURAL_DURANGO = index;
                                                                                                                                                                                             } else {
                                                                                                                                                                                                 if (string_length_checked(name, g_009e0ef8) == 0) {
-                                                                                                                                                                                                    g_009d0318 = index;
+                                                                                                                                                                                                    S_D_AMOREBIETA = index;
                                                                                                                                                                                                 } else {
                                                                                                                                                                                                     if (string_length_checked(name, g_009e0ee4) == 0) {
-                                                                                                                                                                                                        g_009d031c = index;
+                                                                                                                                                                                                        ARENAS_GETXO_BILBAO = index;
                                                                                                                                                                                                     } else {
                                                                                                                                                                                                         if (string_length_checked(name, g_009e0ecc) == 0) {
-                                                                                                                                                                                                            g_009d0320 = index;
+                                                                                                                                                                                                            AURRERA_ONDARROA_C_D = index;
                                                                                                                                                                                                         } else {
                                                                                                                                                                                                             if (string_length_checked(name, g_009e0ebc) == 0) {
-                                                                                                                                                                                                                g_009d0324 = index;
+                                                                                                                                                                                                                BASKONIA_C_D = index;
                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                 if (string_length_checked(name, g_009e0eac) == 0) {
-                                                                                                                                                                                                                    g_009d0328 = index;
+                                                                                                                                                                                                                    S_D_EIBAR_B = index;
                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0e9c) == 0 || string_length_checked(name, g_009e0e8c) == 0) {
-                                                                                                                                                                                                                        g_009d032c = index;
+                                                                                                                                                                                                                        SAN_PEDRO_U_D = index;
                                                                                                                                                                                                                     } else {
                                                                                                                                                                                                                         if (string_length_checked(name, g_009e0e7c) == 0) {
-                                                                                                                                                                                                                            g_009d0330 = index;
+                                                                                                                                                                                                                            SANTURTZI_C_D = index;
                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                             if (string_length_checked(name, g_009e0e68) == 0) {
-                                                                                                                                                                                                                                g_009d0334 = index;
+                                                                                                                                                                                                                                SESTAO_RIVER_CLUB = index;
                                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                                 if (string_length_checked(name, g_009e0e5c) == 0) {
-                                                                                                                                                                                                                                    g_009d0338 = index;
+                                                                                                                                                                                                                                    TOLOSA_C_F = index;
                                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098a664) == 0) {
-                                                                                                                                                                                                                                        g_009d033c = index;
+                                                                                                                                                                                                                                        CORITIBA_FOOTBALL_CLUB = index;
                                                                                                                                                                                                                                     } else {
                                                                                                                                                                                                                                         if (string_length_checked(name, g_0098a4bc) == 0) {
-                                                                                                                                                                                                                                            g_009d0340 = index;
+                                                                                                                                                                                                                                            SANTOS_FUTEBOL_CLUBE = index;
                                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                                             if (string_length_checked(name, g_0098a4a4) == 0) {
-                                                                                                                                                                                                                                                g_009d0344 = index;
+                                                                                                                                                                                                                                                SPORT_CLUB_DO_RECIFE = index;
                                                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                                                 if (string_length_checked(name, g_009e0e38) == 0 || string_length_checked(name, g_009e0e14) == 0) {
-                                                                                                                                                                                                                                                    g_009d0348 = index;
+                                                                                                                                                                                                                                                    ASSOCIACAO_PORTUGESA_DE_DESPORTOS = index;
                                                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098a70c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0350 = index;
+                                                                                                                                                                                                                                                        CLUBE_ATLETICO_MINEIRO = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e173c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0354 = index;
+                                                                                                                                                                                                                                                        CLUBE_DE_REGATAS_VASCO_DA_GAMA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e15c8) == 0) {
-                                                                                                                                                                                                                                                        g_009d0358 = index;
+                                                                                                                                                                                                                                                        CLUBE_DE_REGATAS_FLAMENGO = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098a7c0) == 0) {
-                                                                                                                                                                                                                                                        g_009d035c = index;
+                                                                                                                                                                                                                                                        SPORT_CLUB_INTERNACIONAL = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098a800) == 0) {
-                                                                                                                                                                                                                                                        g_009d0360 = index;
+                                                                                                                                                                                                                                                        ESPORTE_CLUBE_VITORIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0dfc) == 0 || string_length_checked(name, g_0098a58c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0364 = index;
+                                                                                                                                                                                                                                                        BOTAFOGO_FUTEBOL_CLUBE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098a2c8) == 0) {
-                                                                                                                                                                                                                                                        g_009d0368 = index;
+                                                                                                                                                                                                                                                        CLUBE_ATLETICO_PARANAENSE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098a484) == 0) {
-                                                                                                                                                                                                                                                        g_009d036c = index;
+                                                                                                                                                                                                                                                        ASSOCIACAO_ATLETICA_PONTE_PRETA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098a7a8) == 0) {
-                                                                                                                                                                                                                                                        g_009d0370 = index;
+                                                                                                                                                                                                                                                        ESPORTE_CLUBE_JUVENTUDE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0de4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0374 = index;
+                                                                                                                                                                                                                                                        GUARANI_FUTEBOL_CLUBE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098a6a4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0378 = index;
+                                                                                                                                                                                                                                                        PARANA_CLUBE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0dd4) == 0) {
-                                                                                                                                                                                                                                                        g_009d037c = index;
+                                                                                                                                                                                                                                                        CHICAGO_FIRE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0dc4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0380 = index;
+                                                                                                                                                                                                                                                        MIAMI_FUSION_FC = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0dac) == 0) {
-                                                                                                                                                                                                                                                        g_009d0384 = index;
+                                                                                                                                                                                                                                                        WASHINGTON_DC_UNITED = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0d98) == 0) {
-                                                                                                                                                                                                                                                        g_009d0388 = index;
+                                                                                                                                                                                                                                                        TAMPA_BAY_MUTINY = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0d80) == 0 || string_length_checked(name, g_009e0d70) == 0) {
-                                                                                                                                                                                                                                                        g_009d038c = index;
+                                                                                                                                                                                                                                                        SAN_JOSE_CLASH = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0d58) == 0) {
-                                                                                                                                                                                                                                                        g_009d0390 = index;
+                                                                                                                                                                                                                                                        NEW_ENGLAND_REVOLUTION = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0d44) == 0 || string_length_checked(name, g_009e0d30) == 0 || string_length_checked(name, g_009e0d20) == 0) {
-                                                                                                                                                                                                                                                        g_009d0394 = index;
+                                                                                                                                                                                                                                                        NY_NJ_METROSTARS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0d0c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0398 = index;
+                                                                                                                                                                                                                                                        LOS_ANGELES_GALAXY = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0cf8) == 0) {
-                                                                                                                                                                                                                                                        g_009d039c = index;
+                                                                                                                                                                                                                                                        KANSAS_CITY_WIZARDS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0cec) == 0) {
-                                                                                                                                                                                                                                                        g_009d03a0 = index;
+                                                                                                                                                                                                                                                        DALLAS_BURN = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0cdc) == 0) {
-                                                                                                                                                                                                                                                        g_009d03a4 = index;
+                                                                                                                                                                                                                                                        COLUMBUS_CREW = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0ccc) == 0) {
-                                                                                                                                                                                                                                                        g_009d03a8 = index;
+                                                                                                                                                                                                                                                        COLORADO_RAPIDS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e2e8) == 0) {
-                                                                                                                                                                                                                                                        g_009d03ac = index;
+                                                                                                                                                                                                                                                        ALBACETE_BALOMPIE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0cb8) == 0) {
-                                                                                                                                                                                                                                                        g_009d03b0 = index;
+                                                                                                                                                                                                                                                        ALBACETE_BALOMPIE_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e29c) == 0) {
-                                                                                                                                                                                                                                                        g_009d03b4 = index;
+                                                                                                                                                                                                                                                        C_D_BADAJOZ = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0ca8) == 0) {
-                                                                                                                                                                                                                                                        g_009d03b8 = index;
+                                                                                                                                                                                                                                                        C_D_BADAJOZ_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e19c) == 0) {
-                                                                                                                                                                                                                                                        g_009d03bc = index;
+                                                                                                                                                                                                                                                        C_D_LEGANES = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0c98) == 0) {
-                                                                                                                                                                                                                                                        g_009d03c0 = index;
+                                                                                                                                                                                                                                                        C_D_LEGANES_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e38c) == 0) {
-                                                                                                                                                                                                                                                        g_009d03c4 = index;
+                                                                                                                                                                                                                                                        C_D_TENERIFE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0c88) == 0) {
-                                                                                                                                                                                                                                                        g_009d03c8 = index;
+                                                                                                                                                                                                                                                        C_D_TENERIFE_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0c7c) == 0) {
-                                                                                                                                                                                                                                                        g_009d03cc = index;
+                                                                                                                                                                                                                                                        C_P_MERIDA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0c6c) == 0 || string_length_checked(name, g_009e0c54) == 0) {
-                                                                                                                                                                                                                                                        g_009d03d0 = index;
+                                                                                                                                                                                                                                                        C_P_MERIDA_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0c40) == 0) {
-                                                                                                                                                                                                                                                        g_009d03d4 = index;
+                                                                                                                                                                                                                                                        DEPORTIVO_ALAVES_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e1f8) == 0) {
-                                                                                                                                                                                                                                                        g_009d03d8 = index;
+                                                                                                                                                                                                                                                        EXTREMADURA_C_F = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0c2c) == 0) {
-                                                                                                                                                                                                                                                        g_009d03dc = index;
+                                                                                                                                                                                                                                                        EXTREMADURA_C_F_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e0d4) == 0) {
-                                                                                                                                                                                                                                                        g_009d03e0 = index;
+                                                                                                                                                                                                                                                        RACING_CLUB_DE_SANTANDER = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0c10) == 0) {
-                                                                                                                                                                                                                                                        g_009d03e4 = index;
+                                                                                                                                                                                                                                                        RACING_CLUB_DE_SANTANDER_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e410) == 0) {
-                                                                                                                                                                                                                                                        g_009d03e8 = index;
+                                                                                                                                                                                                                                                        RAYO_VALLECANO_DE_MADRID = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0bf4) == 0) {
-                                                                                                                                                                                                                                                        g_009d03ec = index;
+                                                                                                                                                                                                                                                        RAYO_VALLECANO_DE_MADRID_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e160) == 0) {
-                                                                                                                                                                                                                                                        g_009d03f0 = index;
+                                                                                                                                                                                                                                                        REAL_MURCIA_C_F = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0be0) == 0) {
-                                                                                                                                                                                                                                                        g_009d03f4 = index;
+                                                                                                                                                                                                                                                        REAL_MURCIA_C_F_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e064) == 0) {
-                                                                                                                                                                                                                                                        g_009d03f8 = index;
+                                                                                                                                                                                                                                                        REAL_SPORTING_DE_GIJON = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0bc4) == 0) {
-                                                                                                                                                                                                                                                        g_009d03fc = index;
+                                                                                                                                                                                                                                                        REAL_SPORTING_DE_GIJON_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e30c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0400 = index;
+                                                                                                                                                                                                                                                        REAL_ZARAGOZA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0bb4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0404 = index;
+                                                                                                                                                                                                                                                        REAL_ZARAGOZA_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0ba4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0408 = index;
+                                                                                                                                                                                                                                                        S_D_COMPOSTELA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0b90) == 0) {
-                                                                                                                                                                                                                                                        g_009d040c = index;
+                                                                                                                                                                                                                                                        S_D_COMPOSTELA_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e498) == 0) {
-                                                                                                                                                                                                                                                        g_009d0410 = index;
+                                                                                                                                                                                                                                                        U_D_LAS_PALMAS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0b7c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0414 = index;
+                                                                                                                                                                                                                                                        U_D_LAS_PALMAS_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_0098e08c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0418 = index;
+                                                                                                                                                                                                                                                        U_D_SALAMANCA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0b68) == 0) {
-                                                                                                                                                                                                                                                        g_009d041c = index;
+                                                                                                                                                                                                                                                        U_D_SALAMANCA_B = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0b5c) == 0 || string_length_checked(name, g_009e0b4c) == 0) {
-                                                                                                                                                                                                                                                        g_009d0420 = index;
+                                                                                                                                                                                                                                                        GALATASARAY = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0b3c) == 0 || string_length_checked(name, g_009e0b30) == 0) {
-                                                                                                                                                                                                                                                        g_009d0424 = index;
+                                                                                                                                                                                                                                                        BESIKTAS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0b24) == 0 || string_length_checked(name, g_009e0b14) == 0) {
-                                                                                                                                                                                                                                                        g_009d0428 = index;
+                                                                                                                                                                                                                                                        FENERBAHCE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0af4) == 0) {
-                                                                                                                                                                                                                                                        g_009d042c = index;
+                                                                                                                                                                                                                                                        GENERAL_PAZ_JUNIORS_DE_CORDOBA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0ae4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0430 = index;
+                                                                                                                                                                                                                                                        SWANSEA_CITY = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0ad4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0434 = index;
+                                                                                                                                                                                                                                                        CARDIFF_CITY = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0ac4) == 0) {
-                                                                                                                                                                                                                                                        g_009d0438 = index;
+                                                                                                                                                                                                                                                        MERTHYR_TYDFIL = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0abc) == 0) {
-                                                                                                                                                                                                                                                        g_009d043c = index;
+                                                                                                                                                                                                                                                        WREXHAM = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0aa0) == 0) {
-                                                                                                                                                                                                                                                        g_009d0440 = index;
+                                                                                                                                                                                                                                                        SPORTING_CLUBE_DE_PORTUGAL = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009e0a80) == 0) {
-                                                                                                                                                                                                                                                        g_009d0444 = index;
+                                                                                                                                                                                                                                                        SPORTING_CLUBE_DE_PORTUGAL_B = index;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                             }
@@ -1095,7 +1095,7 @@ behind_1_l:;
     ;
     result_56 = string_length_checked(name, g_009e0a6c);
     if (result_56 == 0) {
-        g_009d0448 = index;
+        ARMINIA_BIELEFELD = index;
         return result_56;
     }
     result = string_length_checked(name, g_009e0a50);
@@ -1104,7 +1104,7 @@ behind_1_l:;
         if (result != 0) {
             result_55 = string_length_checked(name, g_009e0a24);
             if (result_55 == 0) {
-                g_009d0450 = index;
+                FC_ENERGIE_COTTBUS = index;
                 return result_55;
             }
             result_3 = string_length_checked(name, g_009e0a08);
@@ -1113,27 +1113,27 @@ behind_1_l:;
                 if (result_3 != 0) {
                     result_54 = string_length_checked(name, g_009e09e0);
                     if (result_54 == 0) {
-                        g_009d0458 = index;
+                        MSV_DUISBURG = index;
                         return result_54;
                     }
                     result_53 = string_length_checked(name, g_009e09c8);
                     if (result_53 == 0) {
-                        g_009d045c = index;
+                        MSV_DUISBURG_AMATEURE = index;
                         return result_53;
                     }
                     result_52 = string_length_checked(name, g_009e09bc);
                     if (result_52 == 0) {
-                        g_009d0460 = index;
+                        HANNOVER_96 = index;
                         return result_52;
                     }
                     result_51 = string_length_checked(name, g_009e09a4);
                     if (result_51 == 0) {
-                        g_009d0464 = index;
+                        HANNOVER_96_AMATEURE = index;
                         return result_51;
                     }
                     result_50 = string_length_checked(name, g_009e0998);
                     if (result_50 == 0) {
-                        g_009d0468 = index;
+                        _1_FC_KOLN = index;
                         return result_50;
                     }
                     result_4 = string_length_checked(name, g_009e0984);
@@ -1146,17 +1146,17 @@ behind_1_l:;
                                 if (result_5 != 0) {
                                     result_49 = string_length_checked(name, g_009e0930);
                                     if (result_49 == 0) {
-                                        g_009d0474 = index;
+                                        BOR_M_GLADBACH_AMATEURE = index;
                                         return result_49;
                                     }
                                     result_48 = string_length_checked(name, g_009e0920);
                                     if (result_48 == 0) {
-                                        g_009d0478 = index;
+                                        _1_FC_NURNBERG = index;
                                         return result_48;
                                     }
                                     result_47 = string_length_checked(name, g_009e0908);
                                     if (result_47 == 0) {
-                                        g_009d047c = index;
+                                        _1_FC_NURNBERG_AMATEURE = index;
                                         return result_47;
                                     }
                                     result_6 = string_length_checked(name, g_009e08f0);
@@ -1165,22 +1165,22 @@ behind_1_l:;
                                         if (result_6 != 0) {
                                             result_46 = string_length_checked(name, g_009e08c4);
                                             if (result_46 == 0) {
-                                                g_009d0484 = index;
+                                                RW_OBERHAUSEN_AMATEURE = index;
                                                 return result_46;
                                             }
                                             result_45 = string_length_checked(name, g_009e08b8);
                                             if (result_45 == 0) {
-                                                g_009d0488 = index;
+                                                SC_FREIBURG = index;
                                                 return result_45;
                                             }
                                             result_44 = string_length_checked(name, g_009e08a0);
                                             if (result_44 == 0) {
-                                                g_009d048c = index;
+                                                SC_FREIBURG_AMATEURE = index;
                                                 return result_44;
                                             }
                                             result_43 = string_length_checked(name, g_009e088c);
                                             if (result_43 == 0) {
-                                                g_009d0490 = index;
+                                                _1_FC_SAARBRUCKEN = index;
                                                 return result_43;
                                             }
                                             result_7 = string_length_checked(name, g_009e0870);
@@ -1189,7 +1189,7 @@ behind_1_l:;
                                                 if (result_7 != 0) {
                                                     result_42 = string_length_checked(name, g_009e084c);
                                                     if (result_42 == 0) {
-                                                        g_009d0498 = index;
+                                                        SSV_ULM_1846 = index;
                                                         return result_42;
                                                     }
                                                     result_8 = string_length_checked(name, g_009e0834);
@@ -1198,7 +1198,7 @@ behind_1_l:;
                                                         if (result_8 != 0) {
                                                             result_41 = string_length_checked(name, g_009e0810);
                                                             if (result_41 == 0) {
-                                                                g_009d04a0 = index;
+                                                                SPVGG_UNTERHACHING = index;
                                                                 return result_41;
                                                             }
                                                             result_9 = string_length_checked(name, g_009e07f4);
@@ -1207,7 +1207,7 @@ behind_1_l:;
                                                                 if (result_9 != 0) {
                                                                     result_40 = string_length_checked(name, g_009e07d0);
                                                                     if (result_40 == 0) {
-                                                                        g_009d04a8 = index;
+                                                                        VFB_LEIPZIG = index;
                                                                         return result_40;
                                                                     }
                                                                     result_10 = string_length_checked(name, g_009e07b8);
@@ -1216,188 +1216,188 @@ behind_1_l:;
                                                                         if (result_10 != 0) {
                                                                             result_39 = string_length_checked(name, g_009e0798);
                                                                             if (result_39 == 0) {
-                                                                                g_009d04b0 = index;
+                                                                                VFL_WOLFSBURG = index;
                                                                                 return result_39;
                                                                             }
                                                                             result_38 = string_length_checked(name, g_009e0780);
                                                                             if (result_38 == 0) {
-                                                                                g_009d04b4 = index;
+                                                                                VFL_WOLFSBURG_AMATEURE = index;
                                                                                 return result_38;
                                                                             }
                                                                             result_37 = string_length_checked(name, g_009e0770);
                                                                             if (result_37 == 0) {
-                                                                                g_009d04b8 = index;
+                                                                                C_D_CASTELLON = index;
                                                                                 return result_37;
                                                                             }
                                                                             result_36 = string_length_checked(name, g_009e075c);
                                                                             if (result_36 == 0) {
-                                                                                g_009d04bc = index;
+                                                                                C_D_CASTELLON_B = index;
                                                                                 return result_36;
                                                                             }
                                                                             result_35 = string_length_checked(name, g_0098e29c);
                                                                             if (result_35 == 0) {
-                                                                                g_009d04c0 = index;
+                                                                                C_D_BADAJOZ_2 = index;
                                                                                 return result_35;
                                                                             }
                                                                             result_34 = string_length_checked(name, g_009e0ca8);
                                                                             if (result_34 == 0) {
-                                                                                g_009d04c4 = index;
+                                                                                C_D_BADAJOZ_B_2 = index;
                                                                                 return result_34;
                                                                             }
                                                                             result_33 = string_length_checked(name, g_009e1bf8);
                                                                             if (result_33 == 0) {
-                                                                                g_009d04c8 = index;
+                                                                                C_D_LOGRONES_2 = index;
                                                                                 return result_33;
                                                                             }
                                                                             result_32 = string_length_checked(name, g_009e1be8);
                                                                             if (result_32 == 0) {
-                                                                                g_009d04cc = index;
+                                                                                C_D_LOGRONES_B_2 = index;
                                                                                 return result_32;
                                                                             }
                                                                             result_31 = string_length_checked(name, g_009e074c);
                                                                             if (result_31 == 0) {
-                                                                                g_009d04d0 = index;
+                                                                                C_D_OURENSE = index;
                                                                                 return result_31;
                                                                             }
                                                                             result_30 = string_length_checked(name, g_009e073c);
                                                                             if (result_30 == 0) {
-                                                                                g_009d04d4 = index;
+                                                                                C_D_OURENSE_B = index;
                                                                                 return result_30;
                                                                             }
                                                                             result_29 = string_length_checked(name, g_0098e268);
                                                                             if (result_29 == 0) {
-                                                                                g_009d04d8 = index;
+                                                                                CORDOBA_C_F = index;
                                                                                 return result_29;
                                                                             }
                                                                             result_28 = string_length_checked(name, g_009e072c);
                                                                             if (result_28 == 0) {
-                                                                                g_009d04dc = index;
+                                                                                CORDOBA_C_F_B = index;
                                                                                 return result_28;
                                                                             }
                                                                             result_27 = string_length_checked(name, g_009e0718);
                                                                             if (result_27 == 0) {
-                                                                                g_009d04e0 = index;
+                                                                                CULTURAL_LEONESA = index;
                                                                                 return result_27;
                                                                             }
                                                                             result_26 = string_length_checked(name, g_009e0704);
                                                                             if (result_26 == 0) {
-                                                                                g_009d04e4 = index;
+                                                                                CULTURAL_LEONESA_B = index;
                                                                                 return result_26;
                                                                             }
                                                                             result_25 = string_length_checked(name, g_0098e218);
                                                                             if (result_25 == 0) {
-                                                                                g_009d04e8 = index;
+                                                                                ELCHE_C_F = index;
                                                                                 return result_25;
                                                                             }
                                                                             result_24 = string_length_checked(name, g_009e06f4);
                                                                             if (result_24 == 0) {
-                                                                                g_009d04ec = index;
+                                                                                ELCHE_C_F_B = index;
                                                                                 return result_24;
                                                                             }
                                                                             result_23 = string_length_checked(name, g_0098e180);
                                                                             if (result_23 == 0) {
-                                                                                g_009d04f0 = index;
+                                                                                LEVANTE_U_D = index;
                                                                                 return result_23;
                                                                             }
                                                                             result_22 = string_length_checked(name, g_009e06e4);
                                                                             if (result_22 == 0) {
-                                                                                g_009d04f4 = index;
+                                                                                LEVANTE_U_D_B = index;
                                                                                 return result_22;
                                                                             }
                                                                             result_21 = string_length_checked(name, g_009e06d0);
                                                                             if (result_21 == 0) {
-                                                                                g_009d04f8 = index;
+                                                                                REAL_UNION_DE_IRUN = index;
                                                                                 return result_21;
                                                                             }
                                                                             result_20 = string_length_checked(name, g_009e06b8);
                                                                             if (result_20 == 0) {
-                                                                                g_009d04fc = index;
+                                                                                REAL_UNION_DE_IRUN_B = index;
                                                                                 return result_20;
                                                                             }
                                                                             result_19 = string_length_checked(name, g_0098e0ac);
                                                                             if (result_19 == 0) {
-                                                                                g_009d0500 = index;
+                                                                                RECREATIVO_DE_HUELVA = index;
                                                                                 return result_19;
                                                                             }
                                                                             result_18 = string_length_checked(name, g_009e06a0);
                                                                             if (result_18 == 0) {
-                                                                                g_009d0504 = index;
+                                                                                RECREATIVO_DE_HUELVA_B = index;
                                                                                 return result_18;
                                                                             }
                                                                             result_17 = string_length_checked(name, g_009e068c);
                                                                             if (result_17 == 0) {
-                                                                                g_009d0508 = index;
+                                                                                FORTUNA_DUSSELDORF = index;
                                                                                 return result_17;
                                                                             }
                                                                             result_16 = string_length_checked(name, g_009e0674);
                                                                             if (result_16 == 0) {
-                                                                                g_009d050c = index;
+                                                                                FORTUNA_DUSSELDORF_II = index;
                                                                                 return result_16;
                                                                             }
                                                                             result_15 = string_length_checked(name, g_009e0668);
                                                                             if (result_15 == 0) {
-                                                                                g_009d0510 = index;
+                                                                                SG_HOECHST = index;
                                                                                 return result_15;
                                                                             }
                                                                             result_14 = string_length_checked(name, g_009e0658);
                                                                             if (result_14 == 0) {
-                                                                                g_009d0514 = index;
+                                                                                SG_HOECHST_II = index;
                                                                                 return result_14;
                                                                             }
                                                                             result_13 = string_length_checked(name, g_009e0648);
                                                                             if (result_13 == 0) {
-                                                                                g_009d0518 = index;
+                                                                                FSV_MAINZ_05 = index;
                                                                                 return result_13;
                                                                             }
                                                                             result_12 = string_length_checked(name, g_009e0638);
                                                                             if (result_12 == 0) {
-                                                                                g_009d051c = index;
+                                                                                FSV_MAINZ_05_II = index;
                                                                                 return result_12;
                                                                             }
                                                                             result_11 = string_length_checked(name, g_009e0624);
                                                                             if (result_11 == 0) {
-                                                                                g_009d0520 = index;
+                                                                                STUTTGARTER_KICKERS = index;
                                                                                 return result_11;
                                                                             }
                                                                             result_2 = string_length_checked(name, g_009e060c);
                                                                             if (result_2 == 0) {
-                                                                                g_009d0524 = index;
+                                                                                STUTTGARTER_KICKERS_II = index;
                                                                             }
                                                                             return result_2;
                                                                         }
                                                                     }
-                                                                    g_009d04ac = index;
+                                                                    VFB_LEIPZIG_AMATEURE = index;
                                                                     return result_10;
                                                                 }
                                                             }
-                                                            g_009d04a4 = index;
+                                                            SPVGG_UNTERHACHING_AMATEURE = index;
                                                             return result_9;
                                                         }
                                                     }
-                                                    g_009d049c = index;
+                                                    SSV_ULM_1846_AMATEURE = index;
                                                     return result_8;
                                                 }
                                             }
-                                            g_009d0494 = index;
+                                            _1_FC_SAARBRUCKEN_AMATEURE = index;
                                             return result_7;
                                         }
                                     }
-                                    g_009d0480 = index;
+                                    ROT_WEISS_OBERHAUSEN = index;
                                     return result_6;
                                 }
                             }
-                            g_009d0470 = index;
+                            BORUSSIA_M_GLADBACH = index;
                             return result_5;
                         }
                     }
-                    g_009d046c = index;
+                    _1_FC_KOLN_AMATEURE = index;
                     return result_4;
                 }
             }
-            g_009d0454 = index;
+            FC_ENERGIE_COTTBUS_AMATEURE = index;
             return result_3;
         }
     }
-    g_009d044c = index;
+    ARMINIA_BIELEFELD_AMATEURE = index;
     return result;
 }

@@ -23,10 +23,10 @@ u32 TurkeyAwards::load_turkey_awards(char *file)
     } else {
         *(s32 *)this->competition = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfec8, 3000, 1500, -1, 0, 0, 0, (s32)file, 1));
         *(s32 *)(this->competition + 4) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfecc, 2000, 1000, -1, 0, 0, 0, (s32)file, 0));
-        *(s32 *)(this->competition + 8) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfed0, 0, 0, g_009cf8d8, 0, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 12) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfed4, 0, 0, g_009cf8d8, 0, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 16) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfed8, 0, 0, g_009cf8dc, 0, 0, (s32)file, 1));
-        result = (u32)(new fn_008af520(nation, award_index, g_009cfedc, 0, 0, g_009cf8dc, 0, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 8) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfed0, 0, 0, TURKISH_PREMIER_DIVISION, 0, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 12) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfed4, 0, 0, TURKISH_PREMIER_DIVISION, 0, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 16) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfed8, 0, 0, TURKISH_2_DIVISION_CATEGORY_A, 0, 0, (s32)file, 1));
+        result = (u32)(new fn_008af520(nation, award_index, g_009cfedc, 0, 0, TURKISH_2_DIVISION_CATEGORY_A, 0, 0, (s32)file, 1));
         *(s32 *)(this->competition + 20) = result;
     }
     return result;

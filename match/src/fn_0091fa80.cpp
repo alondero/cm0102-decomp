@@ -27,14 +27,14 @@ u32 League::collect_entrants_wc_oceania_league()
     if (hosts == 0) {
         REPORT_ERROR(wc_oceania_league_source, 1106);
     } else {
-        s8 host_total = hosts->get_host_nations(g_009cf79c, (s16)(this->year + 2), (u32)&value, (u32)&value_2, 1);
+        s8 host_total = hosts->get_host_nations(FIFA_WORLD_CUP, (s16)(this->year + 2), (u32)&value, (u32)&value_2, 1);
         s8 i = 0;
         if (host_total > 0) {
             while (1) {
                 s32 host_id = (&value)[i];
                 if (host_id != -1) {
                     continent = (Continent *)*(s32 *)(*(s32 *)g_00ae23a8 + host_id * 290 + 113);
-                    if (continent != 0 && *(s32 *)continent == g_009cfa18) {
+                    if (continent != 0 && *(s32 *)continent == OCEANIA) {
                         *(s8 *)&this->entry_list += 1;
                     }
                     i++;
@@ -47,12 +47,12 @@ u32 League::collect_entrants_wc_oceania_league()
             }
         }
     }
-    holder = get_latest_placed_club(&competitions[g_009cf79c], 0);
+    holder = get_latest_placed_club(&competitions[FIFA_WORLD_CUP], 0);
     if (holder != 0) {
         holder_nation = holder->nation;
         if (holder_nation != 0) {
             holder_continent = holder_nation->continent;
-            if (holder_continent != 0 && *(s32 *)holder_continent == g_009cfa18) {
+            if (holder_continent != 0 && *(s32 *)holder_continent == OCEANIA) {
                 s32 holder_nation_id = *(s32 *)holder_nation;
                 if (holder_nation_id != value && holder_nation_id != value_2) {
                     *(s8 *)&this->entry_list += 1;
@@ -71,9 +71,9 @@ u32 League::collect_entrants_wc_oceania_league()
     nation = (Nation *)*(s32 *)g_00ae23a8;
     for (s16 j = 0; j < nation_count; j = j + 1, nation = nation + 1) {
         nation_continent = nation->continent;
-        if (nation_continent != 0 && *(s32 *)nation_continent == g_009cfa18) {
+        if (nation_continent != 0 && *(s32 *)nation_continent == OCEANIA) {
             s32 nation_id_check = *(s32 *)nation;
-            if (nation_id_check != g_009cf530 && nation_id_check != g_009cf41c && count < *(s32 *)((s32)this + 243)) {
+            if (nation_id_check != NEW_CALEDONIA && nation_id_check != PAPUA_NEW_GUINEA && count < *(s32 *)((s32)this + 243)) {
                 nation_team = get_national_team(nation);
                 s32 nation_id = *(s32 *)nation;
                 if (nation_id != value && nation_id != value_2 && nation_team != holder) {

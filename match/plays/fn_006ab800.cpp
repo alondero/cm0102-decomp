@@ -5,9 +5,9 @@ void before() {}
 struct Request { s32 id; s8 status; Date date; s8 a3, a4, a5, a6, a7, a8; s16 a9; s8 reason; s16 amount; s8 a10; };
 #pragma pack(pop)
 
-extern "C" s32 g_009cf224;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf31c;
+extern "C" s32 AUSTRALIA;  // g_009cf224
+extern "C" s32 FRANCE;  // g_009cf300
+extern "C" s32 GREECE;  // g_009cf31c
 extern "C" s32 officials;  // g_00ae23e8
 extern "C" u8 game_date[];  // g_00ae2c90
 extern "C" s32 g_00ae2d14;
@@ -180,7 +180,7 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                 L60_l:;
                     ;
                     value_6 = *(s32 *)*(s32 *)(club + 83);
-                    if (value_6 == g_009cf31c || value_6 == g_009cf224) {
+                    if (value_6 == GREECE || value_6 == AUSTRALIA) {
                         request.status = 0;
                     }
                     if (mode != 3 && request.status == 0) {
@@ -209,11 +209,11 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                             }
                         } else if (is_foreign_nation_club(club) != 0) {
                             if (severity > 3 && *(s16 *)(club + 128) > (s16)(random_below(0x30d4) + value_3 + 3250)) {
-                                value_5 = g_009cf300;
+                                value_5 = FRANCE;
                                 request.status = 2;
                                 value_4 = *(s32 *)*(s32 *)(club + 83);
                                 if (value_4 != value_5) {
-                                    if (value_4 != g_009cf31c) {
+                                    if (value_4 != GREECE) {
                                         if (severity <= 5) {
                                             goto L81_l;
                                         }

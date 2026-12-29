@@ -30,7 +30,7 @@ void write_manager_club_comment_news(s32 news, s32 full, CompText *comp_text)
         value_7 = (char *)((NewsObject *)news)->get_value(9);
         s32 value_14 = ((NewsObject *)news)->get_value(10);
         club = &clubs[value_11];
-        s32 value_15 = (s32)g_00ae23e0 + value_14 * 101;
+        s32 value_15 = (s32)all_awards + value_14 * 101;
         {
             char text_2[400];
             format_name_by_indexes(value_6, value_5, value_4, text_2, 400, 1, value_10);

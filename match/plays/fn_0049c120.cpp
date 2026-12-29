@@ -32,7 +32,7 @@ void draw_world_rankings_screen()
     frame.page_value = screens.get_page_value(1);
     s32 page = screens.get_page_value(2);
     set_nation_background(0, 0, 0);
-    get_competition_colours(&competitions[g_009cf79c], (u32)&frame.part_c, (u32)&frame.value_2);
+    get_competition_colours(&competitions[FIFA_WORLD_CUP], (u32)&frame.part_c, (u32)&frame.value_2);
     format_text(text_buffer, g_0099c8ac);
     screens.draw_title_bar(frame.value_2, frame.part_c, text_buffer);
     draw_menubar(4, 0);

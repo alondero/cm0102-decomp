@@ -22,12 +22,12 @@ s32 create_world_club_comps(s32 continent)
         *(s16 *)(continent + 68) = game_year;
         *(s8 *)(continent + 67) = 6;
         *(s16 *)(continent + 70) = 5;
-        if (g_009cf95c == -1) {
+        if (INTER_AMERICAN_CUP == -1) {
             *(s32 *)(continent + 12) = 2;
         } else {
             *(s32 *)(continent + 12) = 3;
         }
-        list = (char *)absolute_value(*(s32 *)(continent + 12) * 4, 1);
+        list = (char *)allocate_zeroed(*(s32 *)(continent + 12) * 4, 1);
         *(s32 *)(continent + 16) = (s32)list;
         if (list == 0) {
             split_path(setup_source, 0, 0, file_name, file_type);
@@ -37,10 +37,10 @@ s32 create_world_club_comps(s32 continent)
             show_message(message_title, message_body, 0);
             result = 0;
         } else {
-            *(s32 *)*(s32 *)(continent + 16) = (s32)(u32)(new fn_00929140(Yr(game_year), (s32)&competitions[g_009cf7bc]));
-            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0092b4b0(Yr(game_year), (s32)&competitions[g_009cf6e4]));
-            if (g_009cf95c != -1) {
-                *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(u32)(new fn_00632080(Yr(game_year), (s32)&competitions[g_009cf95c]));
+            *(s32 *)*(s32 *)(continent + 16) = (s32)(u32)(new fn_00929140(Yr(game_year), (s32)&competitions[FIFA_CLUB_WORLD_CHAMPIONSHIP]));
+            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0092b4b0(Yr(game_year), (s32)&competitions[WORLD_CLUB_CUP]));
+            if (INTER_AMERICAN_CUP != -1) {
+                *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(u32)(new fn_00632080(Yr(game_year), (s32)&competitions[INTER_AMERICAN_CUP]));
             }
             Date date(20, 5, 2001, -1);
             *(s16 *)(continent + 21) = date.day;

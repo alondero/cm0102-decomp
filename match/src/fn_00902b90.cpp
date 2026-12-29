@@ -15,7 +15,7 @@ u32 UefaCup::gather_uefa_cup_entrants()
     char *result;
     s16 entrant_count = 0;
     *(s16 *)(self + 62) = 145;
-    result = (char *)absolute_value(6, 161);
+    result = (char *)allocate_zeroed(6, 161);
     *(s32 *)(self + 167) = (s32)result;
     if (result == 0) {
         REPORT_ERROR(uefa_cup_source, 447);
@@ -24,7 +24,7 @@ u32 UefaCup::gather_uefa_cup_entrants()
     *(s8 *)(self + 178) = 0;
     club = clubs;
     for (s16 i = 0; i < club_count; i = i + 1, club = club + 1) {
-        if (club->euro_flag == g_009cf6f0) {
+        if (club->euro_flag == UEFA_CUP) {
             s32 offset = entrant_count * 6;
             entrant_count++;
             *(s32 *)(offset + *(s32 *)(self + 167)) = (s32)club;

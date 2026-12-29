@@ -19,8 +19,8 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
     Competition *first_division;
     *(s16 *)(self + 62) = 32;
     club_3 = clubs;
-    first_division = &competitions[g_009cf594];
-    second_division = &competitions[g_009cf598];
+    first_division = &competitions[AMERICAN_A_LEAGUE];
+    second_division = &competitions[AMERICAN_USISL];
     s8 first_count = 0;
     s8 entrant_count = 0;
     first_count = 0;
@@ -41,7 +41,7 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
     }
     here::fn_004afbd0((u32)club, first_count, 10);
     here::fn_004afbd0((u32)club_2, second_count, 10);
-    entrants = (char *)absolute_value(*(s16 *)(self + 62), 6);
+    entrants = (char *)allocate_zeroed(*(s16 *)(self + 62), 6);
     *(s32 *)(self + 167) = (s32)entrants;
     if (entrants == 0) {
         REPORT_ERROR(usa_open_cup_source, 312);
@@ -74,7 +74,7 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
     spare_club = clubs;
     for (s32 j = 0; j < club_count; j = j + 1, spare_club = spare_club + 1) {
         spare_division = spare_club->division;
-        if (spare_division != 0 && *(s32 *)spare_division == g_009cf590) {
+        if (spare_division != 0 && *(s32 *)spare_division == AMERICAN_MAJOR_LEAGUE) {
             s32 entry_offset = entrant_count * 6;
             entrant_count++;
             *(s32 *)(entry_offset + *(s32 *)(self + 167)) = (s32)spare_club;

@@ -86,100 +86,100 @@ PersonName *pick_first_name(Nation *nation)
         value_10 = first_language - 1;
         switch ((s32)value_10) {
         case 0:
-            nation_2 = (Nation *)(g_00ae23a8 + g_009cf204 * 290);
+            nation_2 = (Nation *)(g_00ae23a8 + ALBANIA * 290);
             goto L55_l;
         case 1:
-            value_5 = g_009cf458;
+            value_5 = SAUDI_ARABIA;
             break;
         case 3:
-            value_5 = g_009cf298;
+            value_5 = CHINA;
             break;
         case 5:
-            value_5 = g_009cf2b8;
+            value_5 = CZECH_REPUBLIC;
             break;
         case 6:
-            value_5 = g_009cf338;
+            value_5 = HOLLAND;
             break;
         case 7:
-            value_5 = g_009cf2e4;
+            value_5 = ENGLAND;
             break;
         case 8:
-            value_5 = g_009cf2fc;
+            value_5 = FINLAND;
             break;
         case 9:
-            value_5 = g_009cf300;
+            value_5 = FRANCE;
             break;
         case 10:
-            value_5 = g_009cf314;
+            value_5 = GERMANY;
             break;
         case 11:
-            value_5 = g_009cf31c;
+            value_5 = GREECE;
             break;
         case 12:
-            value_5 = g_009cf35c;
+            value_5 = ISRAEL;
             break;
         case 13:
-            value_5 = g_009cf344;
+            value_5 = HUNGARY;
             break;
         case 14:
-            value_5 = g_009cf360;
+            value_5 = ITALY;
             break;
         case 15:
-            value_5 = g_009cf36c;
+            value_5 = JAPAN;
             break;
         case 16:
             if ((s32)((s64)here::fn_00946a04() * 2 / 0x8000) != 0) {
-                value_5 = g_009cf484;
+                value_5 = SOUTH_KOREA;
             } else {
-                value_5 = g_009cf404;
+                value_5 = NORTH_KOREA;
             }
             break;
         case 17:
-            value_5 = g_009cf430;
+            value_5 = POLAND;
             break;
         case 18:
-            value_5 = g_009cf434;
+            value_5 = PORTUGAL;
             break;
         case 19:
-            value_5 = g_009cf444;
+            value_5 = ROMANIA;
             break;
         case 2:
         case 20:
-            value_5 = g_009cf448;
+            value_5 = RUSSIA;
             break;
         case 21:
-            value_5 = g_009cf408;
+            value_5 = NORWAY;
             break;
         case 4:
         case 22:
-            value_5 = g_009cf2ac;
+            value_5 = CROATIA;
             break;
         case 23:
-            value_5 = g_009cf488;
+            value_5 = SPAIN;
             break;
         case 24:
-            value_5 = g_009cf4dc;
+            value_5 = TURKEY;
             break;
         case 25:
             value_5 = g_009cf270;
             break;
         case 26:
-            value_5 = g_009cf3b8;
+            value_5 = MALAYSIA;
             break;
         case 27:
-            value_5 = g_009cf428;
+            value_5 = PERU;
             break;
         case 28:
-            value_5 = g_009cf470;
+            value_5 = SLOVAKIA;
             break;
         case 29:
-            value_5 = g_009cf4a8;
+            value_5 = SWEDEN;
             break;
         case 30:
-            value_5 = g_009cf348;
+            value_5 = ICELAND;
             break;
         case 31:
-            value_5 = g_009cf2c0;
+            value_5 = DENMARK;
             break;
         default:
             goto L57_l;

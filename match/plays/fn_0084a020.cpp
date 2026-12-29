@@ -58,7 +58,7 @@ extern "C" Rules *g_00b63c98;
 extern "C" Chairmen *g_00ae2a38;
 extern "C" Transfers *g_00de1f54;
 extern "C" Forms *g_00b63d28;
-extern "C" s32 g_00ae23bc, g_00ae2d0c, g_00ae2378, g_00adadfc, g_009cf300;
+extern "C" s32 g_00ae23bc, g_00ae2d0c, g_00ae2378, g_00adadfc, FRANCE;
 s32 is_human_club(s32);  // fn_0053b900
 s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
 s32 get_acting_manager(s32);  // fn_0053ca90
@@ -233,7 +233,7 @@ void T::act_on_shortlist_targets(s32 club)
             }
             offer.fn_008e5710();
         } else {
-            if (AT(club, 0x53) != 0 && *(s32 *)AT(club, 0x53) == g_009cf300 && *(s8 *)(club + 0x64) == 3) {
+            if (AT(club, 0x53) != 0 && *(s32 *)AT(club, 0x53) == FRANCE && *(s8 *)(club + 0x64) == 3) {
                 continue;
             }
             if (!g_00de1f54->fn_008d0040(club, person, 0)) {

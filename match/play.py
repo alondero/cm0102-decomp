@@ -210,9 +210,14 @@ def compared_calls(report: dict, scenario: str) -> set[int]:
     return {int(r["fn"][3:], 16) for r in rows} - not_functions() - deleting()
 
 
+LISTED_LATER = {0x0094628C, 0x00946399, 0x00946431, 0x009455C9, 0x0094A2C8, 0x0094AFFA, 0x0094B8A0, 0x0094DB28, 0x0094DBCD, 0x0094F46B, 0x0094F47C,
+                0x00951234}         # 29 December 2026: older recordings of `watch` do not say what they were asked
+
+
 def other_calls(report: dict, scenario: str) -> str:
     """The functions that only the build called, or only the original. Where the two recordings of the original disagree on a call it says
-    nothing, and neither about the functions that the rig's own list lacks, unless `watch` has played the original with all of them."""
+    nothing, and neither about the functions that the rig's own list lacks, unless `watch` has played the original with all of them; a
+    function that functions.tsv got after that says nothing until `watch` runs again."""
     kept = originals(scenario)
     names = ("run-original-1.json", "run-original-2.json", "run-watched.json")
     recorded = {name: json.loads((kept / name).read_text(encoding="utf-8")) for name in names if (kept / name).exists()}
@@ -222,6 +227,8 @@ def other_calls(report: dict, scenario: str) -> str:
     ours, theirs = compared_calls(report, scenario), {name: compared_calls(run, scenario) for name, run in recorded.items()}
     lacking, watched = {int(va, 16) for va in unlisted()}, theirs.pop("run-watched.json", None)
     always, ever = set.intersection(*theirs.values()), set.union(*theirs.values())
+    unasked = LISTED_LATER if watched is None or "asked" not in recorded["run-watched.json"] else lacking - set(recorded["run-watched.json"]["asked"])
+    ours -= unasked
     if watched is None:
         ever |= lacking
     else:
@@ -243,7 +250,8 @@ def watch(scenario: str) -> None:
     if found["verdict"] != "match":
         raise SystemExit(f"the original does not repeat itself in {scenario}: {found['verdict']} {found['where']} {found['error']}")
     done = kept / "run-watched.json.new"
-    shutil.copyfile(out / f"run-{scenario}/run-hybrid.json", done)
+    report = json.loads((out / f"run-{scenario}/run-hybrid.json").read_text(encoding="utf-8"))
+    done.write_text(json.dumps(report | {"asked": sorted(match.game().functions)}), encoding="utf-8")
     done.replace(kept / "run-watched.json")
     remove(out)
     print(f"{scenario}: the original called {len(found['reached'])} functions")

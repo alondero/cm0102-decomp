@@ -1,7 +1,7 @@
 #include "match.h"
 
 extern "C" u8 g_0099adf0[];
-extern "C" s32 g_009cfa10;
+extern "C" s32 EUROPE;  // g_009cfa10
 extern "C" u8 g_00a27814[];
 extern "C" u8 g_00a27874[];
 extern "C" u8 g_00a278d8[];
@@ -2893,7 +2893,7 @@ L17_l:;
         } else {
             value_11 = *(s32 *)((*(u8 (*)[132])(whole_frame + 288)) + 124);
             if (value_11 != 0 && value_21 == value_20 && value_19 != 1) {
-                value_4 = g_009cfa10;
+                value_4 = EUROPE;
                 if ((s8)(value_11 & 1) != 0) {
                     value_18 = *(s32 *)(club + 83);
                     if (value_18 != 0) {

@@ -40,8 +40,8 @@ void SquadManager::post_registration_news(Club *club, s32 competition_id, s8 pha
     }
 L13_l:;
     ;
-    if (competition_id == g_009cf6f8) {
-        competition_id = g_009cf6f0;
+    if (competition_id == INTER_TOTO_CUP) {
+        competition_id = UEFA_CUP;
     }
     Message message(25, 0);
     ((NewsObject *)&message)->set_value(0, *(s32 *)club);

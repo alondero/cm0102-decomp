@@ -4,7 +4,7 @@ void before() {}
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" s32 g_009cf260;
+extern "C" s32 BRAZIL;  // g_009cf260
 extern "C" u8 national_teams_source[];  // g_00a5b2a4
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 club_count[];  // g_00ae235c
@@ -84,7 +84,7 @@ void T::record_club_release(s32 team, s32 is_youth, s32 fixture)
                     club_id = *(s32 *)current_club;
                     if (club_id < club_total && club_id >= 0) {
                         nation = *(s32 *)(current_club + 83);
-                        if (nation != 0 && *(s8 *)(nation + 284) != 0 && *(s32 *)nation != g_009cf260) {
+                        if (nation != 0 && *(s8 *)(nation + 284) != 0 && *(s32 *)nation != BRAZIL) {
                             records = *(s32 *)(self + 32);
                             club_record = club_id * 6 + records;
                             entry_count = *(s8 *)(club_record + 5);

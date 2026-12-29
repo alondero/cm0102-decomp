@@ -46,7 +46,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
     *(s32 *)&text = 35;
     do {
         nation = *(s32 *)nation_entry;
-        if (nation != 0 && *(s8 *)(nation + 284) != 0 && *(s32 *)nation != g_009cf300) {
+        if (nation != 0 && *(s8 *)(nation + 284) != 0 && *(s32 *)nation != FRANCE) {
             group = 0;
             do {
                 list = ((T *)fixture_manager)->get_fixtures_on_date((s32)date, group, *(s8 *)(nation_entry + 20));
@@ -62,7 +62,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                     do {
                         if (has_club_league_table(*(s32 *)*(s32 *)(fixture_2 + 20)) != 0 && can_both_sides_play(fixture_2, 1) != 0) {
                             memcpy((s32 *)fixture, (s32 *)fixture_2, 79);
-                            if (*(s32 *)*(s32 *)(*(s32 *)(fixture_2 + 20) + 93) != g_009cf4dc) {
+                            if (*(s32 *)*(s32 *)(*(s32 *)(fixture_2 + 20) + 93) != TURKEY) {
                                 old_home = *(s32 *)&fixture[28];
                                 home = (Club *)*(s32 *)&fixture[32];
                                 *(s32 *)&fixture[28] = (s32)home;
@@ -72,7 +72,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                             } else {
                                 home = (Club *)*(s32 *)&fixture[28];
                             }
-                            competition_id = g_009cf684;
+                            competition_id = RESERVE;
                             day = *(s32 *)&date_2;
                             year = *(s32 *)&date_2.year;
                             *(s16 *)&fixture[77] = *(s16 *)&fixture[77] & 0xfcff;
@@ -117,7 +117,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                             *(s32 *)&fixture[24] = (s32)stadium;
                             *(s32 *)&fixture[4] = *(s32 *)stadium;
                             division = *(s32 *)(*(s32 *)(fixture_2 + 20) + 93);
-                            if (division != 0 && *(s32 *)division == g_009cf244) {
+                            if (division != 0 && *(s32 *)division == BELGIUM) {
                                 *(s16 *)&fixture[77] = *(s32 *)&fixture[77] & 0xff44 | 68;
                             }
                             fixture_manager->schedule_fixture((Preferences *)fixture, 1);

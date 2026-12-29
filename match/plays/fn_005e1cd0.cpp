@@ -40,23 +40,23 @@ u32 League::choose_national_entrants()
     }
     year_2 = this->year;
     if (year_2 == 2001) {
-        *(s32 *)this->entry_list = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf29c * 290));
-        *(s32 *)(this->entry_list + 4) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf260 * 290));
-        *(s32 *)(this->entry_list + 8) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf2a8 * 290));
-        *(s32 *)(this->entry_list + 12) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf294 * 290));
-        *(s32 *)(this->entry_list + 16) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf3d0 * 290));
-        *(s32 *)(this->entry_list + 20) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf33c * 290));
-        *(s32 *)(this->entry_list + 24) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf2d4 * 290));
-        *(s32 *)(this->entry_list + 28) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf428 * 290));
-        *(s32 *)(this->entry_list + 32) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf4f4 * 290));
-        *(s32 *)(this->entry_list + 36) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf504 * 290));
-        *(s32 *)(this->entry_list + 40) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf420 * 290));
-        *(s32 *)(this->entry_list + 44) = (s32)get_national_team((Nation *)(g_00ae23a8 + g_009cf254 * 290));
+        *(s32 *)this->entry_list = (s32)get_national_team((Nation *)(g_00ae23a8 + COLOMBIA * 290));
+        *(s32 *)(this->entry_list + 4) = (s32)get_national_team((Nation *)(g_00ae23a8 + BRAZIL * 290));
+        *(s32 *)(this->entry_list + 8) = (s32)get_national_team((Nation *)(g_00ae23a8 + COSTA_RICA * 290));
+        *(s32 *)(this->entry_list + 12) = (s32)get_national_team((Nation *)(g_00ae23a8 + CHILE * 290));
+        *(s32 *)(this->entry_list + 16) = (s32)get_national_team((Nation *)(g_00ae23a8 + MEXICO * 290));
+        *(s32 *)(this->entry_list + 20) = (s32)get_national_team((Nation *)(g_00ae23a8 + HONDURAS * 290));
+        *(s32 *)(this->entry_list + 24) = (s32)get_national_team((Nation *)(g_00ae23a8 + ECUADOR * 290));
+        *(s32 *)(this->entry_list + 28) = (s32)get_national_team((Nation *)(g_00ae23a8 + PERU * 290));
+        *(s32 *)(this->entry_list + 32) = (s32)get_national_team((Nation *)(g_00ae23a8 + URUGUAY * 290));
+        *(s32 *)(this->entry_list + 36) = (s32)get_national_team((Nation *)(g_00ae23a8 + VENEZUELA * 290));
+        *(s32 *)(this->entry_list + 40) = (s32)get_national_team((Nation *)(g_00ae23a8 + PARAGUAY * 290));
+        *(s32 *)(this->entry_list + 44) = (s32)get_national_team((Nation *)(g_00ae23a8 + BOLIVIA * 290));
         return 1;
     }
     frame.value = -1;
     frame.value_2 = -1;
-    host_nations = ((T *)host_countries)->get_host_nations(g_009cf7a8, year_2, (u32)&frame.value, (u32)&frame.value_2, 1);
+    host_nations = ((T *)host_countries)->get_host_nations(COPA_AMERICA, year_2, (u32)&frame.value, (u32)&frame.value_2, 1);
     if (host_nations > 0) {
         count_3 = &frame.value;
         do {
@@ -72,10 +72,10 @@ u32 League::choose_national_entrants()
             break;
         }
         continent = nation->continent;
-        if (continent == 0 || *(s32 *)continent != g_009cfa1c) {
+        if (continent == 0 || *(s32 *)continent != SOUTH_AMERICA) {
             year = this->year;
             if (year == 1999) {
-                if (*(s32 *)nation != g_009cf36c) {
+                if (*(s32 *)nation != JAPAN) {
                     if (year == year) {
                         goto L15_l;
                     }
@@ -83,12 +83,12 @@ u32 League::choose_national_entrants()
                     goto L16_l;
                 }
             }
-            if (*(s32 *)nation == g_009cf280) {
+            if (*(s32 *)nation == CANADA) {
                 goto L16_l;
             }
         L15_l:;
             ;
-            if (*(s32 *)nation != g_009cf3d0) {
+            if (*(s32 *)nation != MEXICO) {
                 continue;
             }
         }

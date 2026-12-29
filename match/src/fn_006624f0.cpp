@@ -2,12 +2,12 @@
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 g_009cf36c[];
-extern "C" u8 g_009cf65c[];
-extern "C" u8 g_009cf670[];
-extern "C" u8 g_009cf674[];
-extern "C" u8 g_009cf678[];
-extern "C" u8 g_009cf768[];
+extern "C" u8 JAPAN[];  // g_009cf36c
+extern "C" u8 JAPANESE_J_LEAGUE_1[];  // g_009cf65c
+extern "C" u8 JAPANESE_FOOTBALL_LEAGUE[];  // g_009cf670
+extern "C" u8 JAPANESE_UNIVERSITY_LEAGUE[];  // g_009cf674
+extern "C" u8 JAPANESE_ADMINISTRATIVE_DIVISION[];  // g_009cf678
+extern "C" u8 JAPANESE_J_LEAGUE_2[];  // g_009cf768
 extern "C" u8 jap_emp_cup_source[];  // g_009eab90
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" u8 clubs[];  // g_00ae23b4
@@ -49,14 +49,14 @@ u32 T::fn_006624f0()
     }
     s32 p = *(s32 *)clubs;
     for (i = 0; i < *(s32 *)club_count; i++, p += 581) {
-        if (*(s32 *)(p + 87) != 0 && *(s32 *)(p + 83) != 0 && *(s32 *)*(s32 *)(p + 83) == *(s32 *)g_009cf36c) {
-            if (*(s32 *)*(s32 *)(p + 87) == *(s32 *)g_009cf678) {
+        if (*(s32 *)(p + 87) != 0 && *(s32 *)(p + 83) != 0 && *(s32 *)*(s32 *)(p + 83) == *(s32 *)JAPAN) {
+            if (*(s32 *)*(s32 *)(p + 87) == *(s32 *)JAPANESE_ADMINISTRATIVE_DIVISION) {
                 if (na < 100) a[na++] = p;
-            } else if (*(s32 *)*(s32 *)(p + 87) == *(s32 *)g_009cf674) {
+            } else if (*(s32 *)*(s32 *)(p + 87) == *(s32 *)JAPANESE_UNIVERSITY_LEAGUE) {
                 if (nb < 30) b[nb++] = p;
-            } else if (*(s32 *)*(s32 *)(p + 87) == *(s32 *)g_009cf670) {
+            } else if (*(s32 *)*(s32 *)(p + 87) == *(s32 *)JAPANESE_FOOTBALL_LEAGUE) {
                 if (nc < 30) c[nc++] = p;
-            } else if (*(s32 *)*(s32 *)(p + 87) != *(s32 *)g_009cf768 && *(s32 *)*(s32 *)(p + 87) != *(s32 *)g_009cf65c) {
+            } else if (*(s32 *)*(s32 *)(p + 87) != *(s32 *)JAPANESE_J_LEAGUE_2 && *(s32 *)*(s32 *)(p + 87) != *(s32 *)JAPANESE_J_LEAGUE_1) {
                 if (nd < 6) d[nd++] = p;
             }
         }
@@ -101,7 +101,7 @@ u32 T::fn_006624f0()
     }
     p = *(s32 *)clubs;
     for (i = 0; i < *(s32 *)club_count; i++, p += 581) {
-        if (*(s32 *)(p + 87) != 0 && *(s32 *)*(s32 *)(p + 87) == *(s32 *)g_009cf768 && n < *(s16 *)(self + 62)) {
+        if (*(s32 *)(p + 87) != 0 && *(s32 *)*(s32 *)(p + 87) == *(s32 *)JAPANESE_J_LEAGUE_2 && n < *(s16 *)(self + 62)) {
             *(s32 *)SQUAD = p;
             *(s8 *)(SQUAD + 4) = 0;
             *(s8 *)(SQUAD + 5) = 0;
@@ -110,7 +110,7 @@ u32 T::fn_006624f0()
     }
     p = *(s32 *)clubs;
     for (i = 0; i < *(s32 *)club_count; i++, p += 581) {
-        if (*(s32 *)(p + 87) != 0 && *(s32 *)*(s32 *)(p + 87) == *(s32 *)g_009cf65c && n < *(s16 *)(self + 62)) {
+        if (*(s32 *)(p + 87) != 0 && *(s32 *)*(s32 *)(p + 87) == *(s32 *)JAPANESE_J_LEAGUE_1 && n < *(s16 *)(self + 62)) {
             *(s32 *)SQUAD = p;
             *(s8 *)(SQUAD + 4) = *(s8 *)(p + 95);
             *(s8 *)(SQUAD + 5) = 0;

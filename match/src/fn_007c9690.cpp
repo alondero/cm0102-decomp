@@ -24,7 +24,7 @@ u32 PolFirst::set_up_rules_3()
     p[0xc0] = 0;
     p[0xc1] = 0;
     *(u32 *)(p + 28) = 0xffffffffu;
-    u32 global_value = (u32)g_009cf85c;
+    u32 global_value = (u32)POLISH_SECOND_DIVISION;
     p[0x52] = 0;
     *(u32 *)(p + 32) = global_value;
     p[0x49] = 7;

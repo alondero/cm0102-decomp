@@ -33,7 +33,7 @@ fn_0056f040_0056f250::fn_0056f040_0056f250(u16 year, u32 competition)
     *(u8 *)(self + 0xb4) = 1;
     *(u8 *)(self + 0xb3) = 0;
     *(u16 *)(self + 0x3e) = 0x98;
-    value = (char *)absolute_value(0x98, 6);
+    value = (char *)allocate_zeroed(0x98, 6);
     *(u32 *)(self + 0xa7) = (u32)value;
     if (value == 0) {
         {

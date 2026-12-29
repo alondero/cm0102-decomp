@@ -95,7 +95,7 @@ void League::reorganise_swedish_regions()
     Competition *division_2;
     club_2 = clubs;
     all_competitions = competitions;
-    competition_6 = &all_competitions[g_009cf5f8];
+    competition_6 = &all_competitions[SWEDISH_SECOND_DIVISION_NORTH];
     count_3 = 0;
     count_5 = 0;
     count_7 = 0;
@@ -103,12 +103,12 @@ void League::reorganise_swedish_regions()
     count_11 = 0;
     count_13 = 0;
     count = 0;
-    competition_5 = &all_competitions[g_009cf5f4];
+    competition_5 = &all_competitions[SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND];
     city_count_3 = 0;
-    competition = &all_competitions[g_009cf5fc];
-    competition_2 = &all_competitions[g_009cf604];
-    competition_3 = &all_competitions[g_009cf600];
-    competition_4 = &all_competitions[g_009cf608];
+    competition = &all_competitions[SWEDISH_SECOND_DIVISION_EAST_SVEALAND];
+    competition_2 = &all_competitions[SWEDISH_SECOND_DIVISION_WEST_SVEALAND];
+    competition_3 = &all_competitions[SWEDISH_SECOND_DIVISION_EAST_GOTALAND];
+    competition_4 = &all_competitions[SWEDISH_SECOND_DIVISION_WEST_GOTALAND];
     total = club_count - nation_count * 2;
     scan_club = club_2;
     for (i_2 = 0; i_2 < total; i_2++) {
@@ -116,7 +116,7 @@ void League::reorganise_swedish_regions()
             break;
         }
         division_2 = scan_club->division;
-        if (division_2 != 0 && *(s32 *)division_2 == g_009cf7c8) {
+        if (division_2 != 0 && *(s32 *)division_2 == SWEDISH_SECOND_DIVISION) {
             frame.values_7[count++] = (s32)scan_club;
             stadium = scan_club->stadium;
             if (stadium != 0 && stadium->city != 0) {
@@ -130,13 +130,13 @@ void League::reorganise_swedish_regions()
             for (j = 0; j < total; j++) {
                 if (club_2 != 0) {
                     other_division = club_2->division;
-                    if (other_division != 0 && *(s32 *)other_division == g_009cf6ac) {
+                    if (other_division != 0 && *(s32 *)other_division == SWEDISH_LOWER_DIVISION) {
                         division = club_2->division;
                         frame.values_7[71] = (s32)club_2;
                         club_2->last_division = division;
                         count = 72;
-                        club_2->division = &competitions[g_009cf7c8];
-                        club_2->reserve_division = &competitions[g_009cf5f4];
+                        club_2->division = &competitions[SWEDISH_SECOND_DIVISION];
+                        club_2->reserve_division = &competitions[SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND];
                         break;
                     }
                 }
@@ -152,17 +152,17 @@ void League::reorganise_swedish_regions()
                 do {
                     club = *count_18;
                     if (club != 0) {
-                        if (((T *)this)->rate_club_region_fit(club, g_009cf5f8) >= result && count_13 < 12) {
+                        if (((T *)this)->rate_club_region_fit(club, SWEDISH_SECOND_DIVISION_NORTH) >= result && count_13 < 12) {
                             frame.values[count_13++] = club;
-                        } else if (((T *)this)->rate_club_region_fit(club, g_009cf5f4) >= result && count_11 < 12) {
+                        } else if (((T *)this)->rate_club_region_fit(club, SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND) >= result && count_11 < 12) {
                             frame.values_2[count_11++] = club;
-                        } else if (((T *)this)->rate_club_region_fit(club, g_009cf600) >= result && count_7 < 12) {
+                        } else if (((T *)this)->rate_club_region_fit(club, SWEDISH_SECOND_DIVISION_EAST_GOTALAND) >= result && count_7 < 12) {
                             frame.values_5[count_7++] = club;
-                        } else if (((T *)this)->rate_club_region_fit(club, g_009cf608) >= result && count_9 < 12) {
+                        } else if (((T *)this)->rate_club_region_fit(club, SWEDISH_SECOND_DIVISION_WEST_GOTALAND) >= result && count_9 < 12) {
                             frame.values_6[count_9++] = club;
-                        } else if (((T *)this)->rate_club_region_fit(club, g_009cf5fc) >= result && count_3 < 12) {
+                        } else if (((T *)this)->rate_club_region_fit(club, SWEDISH_SECOND_DIVISION_EAST_SVEALAND) >= result && count_3 < 12) {
                             frame.values_3[count_3++] = club;
-                        } else if (((T *)this)->rate_club_region_fit(club, g_009cf604) >= result && count_5 < 12) {
+                        } else if (((T *)this)->rate_club_region_fit(club, SWEDISH_SECOND_DIVISION_WEST_SVEALAND) >= result && count_5 < 12) {
                             frame.values_4[count_5++] = club;
                         } else {
                             goto L43_l;

@@ -46,7 +46,7 @@ void SweSecond::build_second_promotion_playoff()
             if (nation != 0) {
                 division = club->division;
                 if (division != 0) {
-                    if (*(s32 *)division == g_009cf6ac && *(s32 *)nation == g_009cf4a8) {
+                    if (*(s32 *)division == SWEDISH_LOWER_DIVISION && *(s32 *)nation == SWEDEN) {
                         *(s32 *)((u32)*(u8 (*)[48])(s32)&whole_frame[283] + (s16)count++ * 4) = (s32)club;
                         if ((s16)count == 400) {
                             value_2 = 2;

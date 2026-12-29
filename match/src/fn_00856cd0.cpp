@@ -19,7 +19,7 @@ u32 League::pick_league_teams_spa_second_b()
             division_2 = club->division;
             if (division_2 != 0) {
                 s32 division_id = *(s32 *)division_2;
-                if (division_id == g_009cf62c || division_id == g_009cf630 || division_id == g_009cf634 || division_id == g_009cf638) {
+                if (division_id == SPANISH_SECOND_DIVISION_B1 || division_id == SPANISH_SECOND_DIVISION_B2 || division_id == SPANISH_SECOND_DIVISION_B3 || division_id == SPANISH_SECOND_DIVISION_B4) {
                     club->reserve_division = club->division;
                     club->division = this->competition;
                 }
@@ -38,7 +38,7 @@ u32 League::pick_league_teams_spa_second_b()
         division = club_2->division;
         if (division != 0) {
             reserve_division = club_2->reserve_division;
-            if (reserve_division != 0 && *(s32 *)reserve_division == g_009cf62c && *(s32 *)division == g_009cf7b8) {
+            if (reserve_division != 0 && *(s32 *)reserve_division == SPANISH_SECOND_DIVISION_B1 && *(s32 *)division == SPANISH_SECOND_DIVISION_B) {
                 if (count >= this->team_count) {
                     REPORT_ERROR(spa_second_b_source, 480);
                     club_2->division = 0;

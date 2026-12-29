@@ -24,7 +24,7 @@ u32 League::choose_oceania_nations_entrants()
     if (nation_count > 0) {
         s32 nation_index = 0;
         do {
-            if (*(s32 *)(nation_index * 290 + *(s32 *)g_00ae23a8 + 113) != 0 && *(s32 *)*(s32 *)(nation_index * 290 + *(s32 *)g_00ae23a8 + 113) == g_009cfa18 && nation_index != g_009cf224 && nation_index != g_009cf3f4) {
+            if (*(s32 *)(nation_index * 290 + *(s32 *)g_00ae23a8 + 113) != 0 && *(s32 *)*(s32 *)(nation_index * 290 + *(s32 *)g_00ae23a8 + 113) == OCEANIA && nation_index != AUSTRALIA && nation_index != NEW_ZEALAND) {
                 if (is_in_nation_group((Nation *)(nation_index * 290 + *(s32 *)g_00ae23a8)) != 0 && strong_count < 10) {
                     club_2[strong_count++] = get_national_team((Nation *)(nation_index * 290 + *(s32 *)g_00ae23a8));
                 } else {
@@ -38,11 +38,11 @@ u32 League::choose_oceania_nations_entrants()
         } while (nation_index < nation_count);
     }
     if (random_below(2) != 0) {
-        *(s32 *)this->entry_list = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf224 * 290));
-        *(s32 *)(this->entry_list + 12) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf3f4 * 290));
+        *(s32 *)this->entry_list = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + AUSTRALIA * 290));
+        *(s32 *)(this->entry_list + 12) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + NEW_ZEALAND * 290));
     } else {
-        *(s32 *)(this->entry_list + 12) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf224 * 290));
-        *(s32 *)this->entry_list = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf3f4 * 290));
+        *(s32 *)(this->entry_list + 12) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + AUSTRALIA * 290));
+        *(s32 *)this->entry_list = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + NEW_ZEALAND * 290));
     }
     here::fn_004afbd0((u32)club_2, strong_count, 2);
     here::fn_004afbd0((u32)club, weak_count, 2);

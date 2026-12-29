@@ -26,7 +26,7 @@ u32 Friendly::free_friendly_day_list(s32 list)
                 s32 entry = ((LinkedList *)&list_2)->next_item();
                 if (entry != 0) {
                     do {
-                        if ((*(u16 *)(entry + 42) != game_date.day || *(s16 *)(entry + 40) != game_year) && *(s8 *)(entry + 67) == -1 && *(s32 *)entry == g_009cf668) {
+                        if ((*(u16 *)(entry + 42) != game_date.day || *(s16 *)(entry + 40) != game_year) && *(s8 *)(entry + 67) == -1 && *(s32 *)entry == FRIENDLY) {
                             fixture_manager->remove_fixture((Preferences *)entry);
                         }
                         entry = ((LinkedList *)&list_2)->next_item();

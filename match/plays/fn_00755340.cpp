@@ -46,10 +46,10 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
         if (rival_clubs != 0) {
             while (count_2 < rival_count) {
                 club_2 = &clubs[*(s32 *)rival_clubs];
-                value_3 = g_009d0118;
-                if (*(s32 *)club == value_3 || *(s32 *)club == g_009d011c) {
+                value_3 = GLASGOW_CELTIC;
+                if (*(s32 *)club == value_3 || *(s32 *)club == GLASGOW_RANGERS) {
                     value_2 = *(s32 *)club_2;
-                    if (value_2 == value_3 || value_2 == g_009d011c) {
+                    if (value_2 == value_3 || value_2 == GLASGOW_RANGERS) {
                         impact += 100;
                         goto L24_l;
                     }
@@ -67,7 +67,7 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
                     continue;
                 }
                 division = club->division;
-                if (division != 0 && *(s32 *)division != g_009cf764 && division == club_2->division) {
+                if (division != 0 && *(s32 *)division != A_LOWER_DIVISION && division == club_2->division) {
                     impact += 5;
                     count_2++;
                     rival_clubs += 4;

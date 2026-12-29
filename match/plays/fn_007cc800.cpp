@@ -17,7 +17,7 @@ char *PolSuper::set_club_status(Club *club, s8 round, u8 yellow_limit, s8 second
             return entry;
         }
     } else if (round == 0) {
-        s32 nation = g_009cf858;
+        s32 nation = POLISH_FIRST_DIVISION;
         if (*(s32 *)club->division == nation) {
             entry = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + nation * 4) + 8))->find_club_record(club);
             switch ((u8)second_limit) {

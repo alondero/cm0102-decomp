@@ -2,1256 +2,1256 @@
 
 u32 replace_record_index(s32 old_index, s32 new_index)
 {
-    if (old_index == g_009d00a4) {
-        g_009d00a4 = new_index;
+    if (old_index == MLS_ALL_STARS_EAST) {
+        MLS_ALL_STARS_EAST = new_index;
         return 1;
     }
-    if (old_index == g_009d00a8) {
-        g_009d00a8 = new_index;
+    if (old_index == MLS_ALL_STARS_WEST) {
+        MLS_ALL_STARS_WEST = new_index;
         return 1;
     }
-    if (old_index == g_009d00ac) {
-        g_009d00ac = new_index;
+    if (old_index == RIVER_PLATE) {
+        RIVER_PLATE = new_index;
         return 1;
     }
-    if (old_index == g_009d00b0) {
-        g_009d00b0 = new_index;
+    if (old_index == VELEZ_SARSFIELD) {
+        VELEZ_SARSFIELD = new_index;
         return 1;
     }
-    if (old_index == g_009d00b4) {
-        g_009d00b4 = new_index;
+    if (old_index == INDEPENDIENTE) {
+        INDEPENDIENTE = new_index;
         return 1;
     }
-    if (old_index == g_009d00b8) {
-        g_009d00b8 = new_index;
+    if (old_index == INDEPENDIENTE_RIVADAVIA_DE_MENDOZA) {
+        INDEPENDIENTE_RIVADAVIA_DE_MENDOZA = new_index;
         return 1;
     }
-    if (old_index == g_009d00bc) {
-        g_009d00bc = new_index;
+    if (old_index == RACING_DE_CORDOBA) {
+        RACING_DE_CORDOBA = new_index;
         return 1;
     }
-    if (old_index == g_009d00c0) {
-        g_009d00c0 = new_index;
+    if (old_index == VILLA_MITRE_DE_BAHIA_BLANCA) {
+        VILLA_MITRE_DE_BAHIA_BLANCA = new_index;
         return 1;
     }
-    if (old_index == g_009d00c4) {
-        g_009d00c4 = new_index;
+    if (old_index == ARGENTINO_DE_ROSARIO) {
+        ARGENTINO_DE_ROSARIO = new_index;
         return 1;
     }
-    if (old_index == g_009d00c8) {
-        g_009d00c8 = new_index;
+    if (old_index == TEMPERLEY) {
+        TEMPERLEY = new_index;
         return 1;
     }
-    if (old_index == g_009d00cc) {
-        g_009d00cc = new_index;
+    if (old_index == LANUS) {
+        LANUS = new_index;
         return 1;
     }
-    if (old_index == g_009d00d0) {
-        g_009d00d0 = new_index;
+    if (old_index == BOCA_JUNIORS) {
+        BOCA_JUNIORS = new_index;
         return 1;
     }
-    if (old_index == g_009d00d4) {
-        g_009d00d4 = new_index;
+    if (old_index == GIMNASIA_Y_ESGRIMA_DE_LA_PLATA) {
+        GIMNASIA_Y_ESGRIMA_DE_LA_PLATA = new_index;
         return 1;
     }
-    if (old_index == g_009d00d8) {
-        g_009d00d8 = new_index;
+    if (old_index == SAN_LORENZO_DE_ALMAGRO) {
+        SAN_LORENZO_DE_ALMAGRO = new_index;
         return 1;
     }
-    if (old_index == g_009d00dc) {
-        g_009d00dc = new_index;
+    if (old_index == ARGENTINOS_JUNIORS) {
+        ARGENTINOS_JUNIORS = new_index;
         return 1;
     }
-    if (old_index == g_009d00e0) {
-        g_009d00e0 = new_index;
+    if (old_index == ROSARIO_CENTRAL) {
+        ROSARIO_CENTRAL = new_index;
         return 1;
     }
-    if (old_index == g_009d00e4) {
-        g_009d00e4 = new_index;
+    if (old_index == NEWELL_S_OLD_BOYS) {
+        NEWELL_S_OLD_BOYS = new_index;
         return 1;
     }
-    if (old_index == g_009d00e8) {
-        g_009d00e8 = new_index;
+    if (old_index == RACING_CLUB) {
+        RACING_CLUB = new_index;
         return 1;
     }
-    if (old_index == g_009d00ec) {
-        g_009d00ec = new_index;
+    if (old_index == COLON_DE_SANTA_FE) {
+        COLON_DE_SANTA_FE = new_index;
         return 1;
     }
-    if (old_index == g_009d00f0) {
-        g_009d00f0 = new_index;
+    if (old_index == PLATENSE) {
+        PLATENSE = new_index;
         return 1;
     }
-    if (old_index == g_009d00f4) {
-        g_009d00f4 = new_index;
+    if (old_index == FERRO_CARRIL_OESTE) {
+        FERRO_CARRIL_OESTE = new_index;
         return 1;
     }
-    if (old_index == g_009d00f8) {
-        g_009d00f8 = new_index;
+    if (old_index == ESTUDIANTES_DE_LA_PLATA) {
+        ESTUDIANTES_DE_LA_PLATA = new_index;
         return 1;
     }
-    if (old_index == g_009d00fc) {
-        g_009d00fc = new_index;
+    if (old_index == GIMNASIA_Y_ESGRIMA_DE_JUJUY) {
+        GIMNASIA_Y_ESGRIMA_DE_JUJUY = new_index;
         return 1;
     }
-    if (old_index == g_009d0100) {
-        g_009d0100 = new_index;
+    if (old_index == UNION_DE_SANTA_FE) {
+        UNION_DE_SANTA_FE = new_index;
         return 1;
     }
-    if (old_index == g_009d0104) {
-        g_009d0104 = new_index;
+    if (old_index == HURACAN) {
+        HURACAN = new_index;
         return 1;
     }
-    if (old_index == g_009d0108) {
-        g_009d0108 = new_index;
+    if (old_index == TALLERES_DE_CORDOBA) {
+        TALLERES_DE_CORDOBA = new_index;
         return 1;
     }
-    if (old_index == g_009d010c) {
-        g_009d010c = new_index;
+    if (old_index == BELGRANO_DE_CORDOBA) {
+        BELGRANO_DE_CORDOBA = new_index;
         return 1;
     }
-    if (old_index == g_009d0110) {
-        g_009d0110 = new_index;
+    if (old_index == ARSENAL) {
+        ARSENAL = new_index;
         return 1;
     }
-    if (old_index == g_009d0114) {
-        g_009d0114 = new_index;
+    if (old_index == CRYSTAL_PALACE) {
+        CRYSTAL_PALACE = new_index;
         return 1;
     }
-    if (old_index == g_009d0118) {
-        g_009d0118 = new_index;
+    if (old_index == GLASGOW_CELTIC) {
+        GLASGOW_CELTIC = new_index;
         return 1;
     }
-    if (old_index == g_009d011c) {
-        g_009d011c = new_index;
+    if (old_index == GLASGOW_RANGERS) {
+        GLASGOW_RANGERS = new_index;
         return 1;
     }
-    if (old_index == g_009d0120) {
-        g_009d0120 = new_index;
+    if (old_index == ATHLETIC_CLUB_DE_BILBAO) {
+        ATHLETIC_CLUB_DE_BILBAO = new_index;
         return 1;
     }
-    if (old_index == g_009d0124) {
-        g_009d0124 = new_index;
+    if (old_index == C_D_ALAVES) {
+        C_D_ALAVES = new_index;
         return 1;
     }
-    if (old_index == g_009d0128) {
-        g_009d0128 = new_index;
+    if (old_index == REAL_SOCIEDAD_C_F) {
+        REAL_SOCIEDAD_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d012c) {
-        g_009d012c = new_index;
+    if (old_index == ATLETICO_DE_MADRID) {
+        ATLETICO_DE_MADRID = new_index;
         return 1;
     }
-    if (old_index == g_009d0130) {
-        g_009d0130 = new_index;
+    if (old_index == ATLETICO_DE_MADRID_B) {
+        ATLETICO_DE_MADRID_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0134) {
-        g_009d0134 = new_index;
+    if (old_index == ATHLETIC_CLUB_DE_BILBAO_B) {
+        ATHLETIC_CLUB_DE_BILBAO_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0138) {
-        g_009d0138 = new_index;
+    if (old_index == F_C_BARCELONA) {
+        F_C_BARCELONA = new_index;
         return 1;
     }
-    if (old_index == g_009d013c) {
-        g_009d013c = new_index;
+    if (old_index == F_C_BARCELONA_B) {
+        F_C_BARCELONA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0140) {
-        g_009d0140 = new_index;
+    if (old_index == REAL_VALLADOLID) {
+        REAL_VALLADOLID = new_index;
         return 1;
     }
-    if (old_index == g_009d0144) {
-        g_009d0144 = new_index;
+    if (old_index == REAL_VALLADOLID_B) {
+        REAL_VALLADOLID_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0148) {
-        g_009d0148 = new_index;
+    if (old_index == MALAGA_C_F) {
+        MALAGA_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d014c) {
-        g_009d014c = new_index;
+    if (old_index == MALAGA_C_F_B) {
+        MALAGA_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0150) {
-        g_009d0150 = new_index;
+    if (old_index == REAL_BETIS_BALOMPIE) {
+        REAL_BETIS_BALOMPIE = new_index;
         return 1;
     }
-    if (old_index == g_009d0154) {
-        g_009d0154 = new_index;
+    if (old_index == REAL_BETIS_BALOMPIE_B) {
+        REAL_BETIS_BALOMPIE_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0158) {
-        g_009d0158 = new_index;
+    if (old_index == REAL_CLUB_CELTA_DE_VIGO) {
+        REAL_CLUB_CELTA_DE_VIGO = new_index;
         return 1;
     }
-    if (old_index == g_009d015c) {
-        g_009d015c = new_index;
+    if (old_index == REAL_CLUB_CELTA_DE_VIGO_B) {
+        REAL_CLUB_CELTA_DE_VIGO_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0160) {
-        g_009d0160 = new_index;
+    if (old_index == DEPORTIVO_DE_LA_CORUNA) {
+        DEPORTIVO_DE_LA_CORUNA = new_index;
         return 1;
     }
-    if (old_index == g_009d0164) {
-        g_009d0164 = new_index;
+    if (old_index == DEPORTIVO_DE_LA_CORUNA_B) {
+        DEPORTIVO_DE_LA_CORUNA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0168) {
-        g_009d0168 = new_index;
+    if (old_index == R_C_D_ESPANYOL) {
+        R_C_D_ESPANYOL = new_index;
         return 1;
     }
-    if (old_index == g_009d016c) {
-        g_009d016c = new_index;
+    if (old_index == R_C_D_ESPANYOL_B) {
+        R_C_D_ESPANYOL_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0170) {
-        g_009d0170 = new_index;
+    if (old_index == C_D_LOGRONES) {
+        C_D_LOGRONES = new_index;
         return 1;
     }
-    if (old_index == g_009d0174) {
-        g_009d0174 = new_index;
+    if (old_index == C_D_LOGRONES_B) {
+        C_D_LOGRONES_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0178) {
-        g_009d0178 = new_index;
+    if (old_index == R_C_D_MALLORCA) {
+        R_C_D_MALLORCA = new_index;
         return 1;
     }
-    if (old_index == g_009d017c) {
-        g_009d017c = new_index;
+    if (old_index == R_C_D_MALLORCA_B) {
+        R_C_D_MALLORCA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0180) {
-        g_009d0180 = new_index;
+    if (old_index == CLUB_ATLETICO_OSASUNA) {
+        CLUB_ATLETICO_OSASUNA = new_index;
         return 1;
     }
-    if (old_index == g_009d0184) {
-        g_009d0184 = new_index;
+    if (old_index == CLUB_ATLETICO_OSASUNA_B) {
+        CLUB_ATLETICO_OSASUNA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0188) {
-        g_009d0188 = new_index;
+    if (old_index == REAL_OVIEDO_C_F) {
+        REAL_OVIEDO_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d018c) {
-        g_009d018c = new_index;
+    if (old_index == REAL_OVIEDO_C_F_B) {
+        REAL_OVIEDO_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0190) {
-        g_009d0190 = new_index;
+    if (old_index == REAL_MADRID_C_F) {
+        REAL_MADRID_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d0194) {
-        g_009d0194 = new_index;
+    if (old_index == REAL_MADRID_C_F_B) {
+        REAL_MADRID_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0198) {
-        g_009d0198 = new_index;
+    if (old_index == SEVILLA_C_F) {
+        SEVILLA_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d019c) {
-        g_009d019c = new_index;
+    if (old_index == SEVILLA_C_F_B) {
+        SEVILLA_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d01a0) {
-        g_009d01a0 = new_index;
+    if (old_index == REAL_SOCIEDAD_C_F_B) {
+        REAL_SOCIEDAD_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d01a4) {
-        g_009d01a4 = new_index;
+    if (old_index == INSTITUTO_DE_CORDOBA) {
+        INSTITUTO_DE_CORDOBA = new_index;
         return 1;
     }
-    if (old_index == g_009d01a8) {
-        g_009d01a8 = new_index;
+    if (old_index == SAN_MARTIN_DE_SAN_JUAN) {
+        SAN_MARTIN_DE_SAN_JUAN = new_index;
         return 1;
     }
-    if (old_index == g_009d01ac) {
-        g_009d01ac = new_index;
+    if (old_index == GIMNASIA_Y_TIRO_DE_SALTA) {
+        GIMNASIA_Y_TIRO_DE_SALTA = new_index;
         return 1;
     }
-    if (old_index == g_009d01b0) {
-        g_009d01b0 = new_index;
+    if (old_index == ATLETICO_RAFAELA) {
+        ATLETICO_RAFAELA = new_index;
         return 1;
     }
-    if (old_index == g_009d01b4) {
-        g_009d01b4 = new_index;
+    if (old_index == SAN_MARTIN_DE_TUCUMAN) {
+        SAN_MARTIN_DE_TUCUMAN = new_index;
         return 1;
     }
-    if (old_index == g_009d01b8) {
-        g_009d01b8 = new_index;
+    if (old_index == ALMIRANTE_BROWN_DE_ARRECIFES) {
+        ALMIRANTE_BROWN_DE_ARRECIFES = new_index;
         return 1;
     }
-    if (old_index == g_009d01bc) {
-        g_009d01bc = new_index;
+    if (old_index == ATLETICO_TUCUMAN) {
+        ATLETICO_TUCUMAN = new_index;
         return 1;
     }
-    if (old_index == g_009d01c0) {
-        g_009d01c0 = new_index;
+    if (old_index == OLIMPO_DE_BAHIA_BLANCA) {
+        OLIMPO_DE_BAHIA_BLANCA = new_index;
         return 1;
     }
-    if (old_index == g_009d01c4) {
-        g_009d01c4 = new_index;
+    if (old_index == HURACAN_DE_CORRIENTES) {
+        HURACAN_DE_CORRIENTES = new_index;
         return 1;
     }
-    if (old_index == g_009d01c8) {
-        g_009d01c8 = new_index;
+    if (old_index == ALDOSIVI) {
+        ALDOSIVI = new_index;
         return 1;
     }
-    if (old_index == g_009d01cc) {
-        g_009d01cc = new_index;
+    if (old_index == CIPOLLETTI_DE_RIO_NEGRO) {
+        CIPOLLETTI_DE_RIO_NEGRO = new_index;
         return 1;
     }
-    if (old_index == g_009d01d0) {
-        g_009d01d0 = new_index;
+    if (old_index == SAN_MARTIN_DE_MENDOZA) {
+        SAN_MARTIN_DE_MENDOZA = new_index;
         return 1;
     }
-    if (old_index == g_009d01d4) {
-        g_009d01d4 = new_index;
+    if (old_index == DOUGLAS_HAIG) {
+        DOUGLAS_HAIG = new_index;
         return 1;
     }
-    if (old_index == g_009d01d8) {
-        g_009d01d8 = new_index;
+    if (old_index == GIMNASIA_Y_ESGRIMA_DE_CONCEPCION_DEL_URUGUAY) {
+        GIMNASIA_Y_ESGRIMA_DE_CONCEPCION_DEL_URUGUAY = new_index;
         return 1;
     }
-    if (old_index == g_009d01dc) {
-        g_009d01dc = new_index;
+    if (old_index == JUVENTUD_ANTONIANA_DE_SALTA) {
+        JUVENTUD_ANTONIANA_DE_SALTA = new_index;
         return 1;
     }
-    if (old_index == g_009d01e0) {
-        g_009d01e0 = new_index;
+    if (old_index == GODOY_CRUZ_DE_MENDOZA) {
+        GODOY_CRUZ_DE_MENDOZA = new_index;
         return 1;
     }
-    if (old_index == g_009d01e4) {
-        g_009d01e4 = new_index;
+    if (old_index == BANFIELD) {
+        BANFIELD = new_index;
         return 1;
     }
-    if (old_index == g_009d01e8) {
-        g_009d01e8 = new_index;
+    if (old_index == LOS_ANDES) {
+        LOS_ANDES = new_index;
         return 1;
     }
-    if (old_index == g_009d01ec) {
-        g_009d01ec = new_index;
+    if (old_index == QUILMES) {
+        QUILMES = new_index;
         return 1;
     }
-    if (old_index == g_009d01f0) {
-        g_009d01f0 = new_index;
+    if (old_index == CENTRAL_CORDOBA_DE_ROSARIO) {
+        CENTRAL_CORDOBA_DE_ROSARIO = new_index;
         return 1;
     }
-    if (old_index == g_009d01f4) {
-        g_009d01f4 = new_index;
+    if (old_index == CHACARITA_JUNIORS) {
+        CHACARITA_JUNIORS = new_index;
         return 1;
     }
-    if (old_index == g_009d01f8) {
-        g_009d01f8 = new_index;
+    if (old_index == ALL_BOYS) {
+        ALL_BOYS = new_index;
         return 1;
     }
-    if (old_index == g_009d01fc) {
-        g_009d01fc = new_index;
+    if (old_index == SAN_MIGUEL) {
+        SAN_MIGUEL = new_index;
         return 1;
     }
-    if (old_index == g_009d0200) {
-        g_009d0200 = new_index;
+    if (old_index == NUEVA_CHICAGO) {
+        NUEVA_CHICAGO = new_index;
         return 1;
     }
-    if (old_index == g_009d0204) {
-        g_009d0204 = new_index;
+    if (old_index == DEFENSA_Y_JUSTICIA) {
+        DEFENSA_Y_JUSTICIA = new_index;
         return 1;
     }
-    if (old_index == g_009d0208) {
-        g_009d0208 = new_index;
+    if (old_index == ARSENAL_DE_SARANDI) {
+        ARSENAL_DE_SARANDI = new_index;
         return 1;
     }
-    if (old_index == g_009d020c) {
-        g_009d020c = new_index;
+    if (old_index == HURACAN_DE_TRES_ARROYOS) {
+        HURACAN_DE_TRES_ARROYOS = new_index;
         return 1;
     }
-    if (old_index == g_009d0210) {
-        g_009d0210 = new_index;
+    if (old_index == DEFENSORES_DE_BELGRANO) {
+        DEFENSORES_DE_BELGRANO = new_index;
         return 1;
     }
-    if (old_index == g_009d0214) {
-        g_009d0214 = new_index;
+    if (old_index == DEPORTIVO_MORON) {
+        DEPORTIVO_MORON = new_index;
         return 1;
     }
-    if (old_index == g_009d0218) {
-        g_009d0218 = new_index;
+    if (old_index == ESTUDIANTES_DE_BUENOS_AIRES) {
+        ESTUDIANTES_DE_BUENOS_AIRES = new_index;
         return 1;
     }
-    if (old_index == g_009d021c) {
-        g_009d021c = new_index;
+    if (old_index == ALMAGRO) {
+        ALMAGRO = new_index;
         return 1;
     }
-    if (old_index == g_009d0220) {
-        g_009d0220 = new_index;
+    if (old_index == ATLANTA) {
+        ATLANTA = new_index;
         return 1;
     }
-    if (old_index == g_009d0224) {
-        g_009d0224 = new_index;
+    if (old_index == DEPORTIVO_ESPANOL) {
+        DEPORTIVO_ESPANOL = new_index;
         return 1;
     }
-    if (old_index == g_009d0228) {
-        g_009d0228 = new_index;
+    if (old_index == EL_PORVENIR) {
+        EL_PORVENIR = new_index;
         return 1;
     }
-    if (old_index == g_009d022c) {
-        g_009d022c = new_index;
+    if (old_index == TIGRE) {
+        TIGRE = new_index;
         return 1;
     }
-    if (old_index == g_009d0230) {
-        g_009d0230 = new_index;
+    if (old_index == MIDDLESBROUGH) {
+        MIDDLESBROUGH = new_index;
         return 1;
     }
-    if (old_index == g_009d0234) {
-        g_009d0234 = new_index;
+    if (old_index == NEWCASTLE_UNITED) {
+        NEWCASTLE_UNITED = new_index;
         return 1;
     }
-    if (old_index == g_009d0238) {
-        g_009d0238 = new_index;
+    if (old_index == SUNDERLAND) {
+        SUNDERLAND = new_index;
         return 1;
     }
-    if (old_index == g_009d023c) {
-        g_009d023c = new_index;
+    if (old_index == ASTON_VILLA) {
+        ASTON_VILLA = new_index;
         return 1;
     }
-    if (old_index == g_009d0240) {
-        g_009d0240 = new_index;
+    if (old_index == MANCHESTER_UNITED) {
+        MANCHESTER_UNITED = new_index;
         return 1;
     }
-    if (old_index == g_009d0244) {
-        g_009d0244 = new_index;
+    if (old_index == LIVERPOOL) {
+        LIVERPOOL = new_index;
         return 1;
     }
-    if (old_index == g_009d0248) {
-        g_009d0248 = new_index;
+    if (old_index == EVERTON) {
+        EVERTON = new_index;
         return 1;
     }
-    if (old_index == g_009d024c) {
-        g_009d024c = new_index;
+    if (old_index == TOTTENHAM_HOTSPUR) {
+        TOTTENHAM_HOTSPUR = new_index;
         return 1;
     }
-    if (old_index == g_009d0250) {
-        g_009d0250 = new_index;
+    if (old_index == CHELSEA) {
+        CHELSEA = new_index;
         return 1;
     }
-    if (old_index == g_009d0254) {
-        g_009d0254 = new_index;
+    if (old_index == VALENCIA_C_F) {
+        VALENCIA_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d0258) {
-        g_009d0258 = new_index;
+    if (old_index == VALENCIA_C_F_B) {
+        VALENCIA_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d025c) {
-        g_009d025c = new_index;
+    if (old_index == BRIGHTON_AND_HOVE_ALBION) {
+        BRIGHTON_AND_HOVE_ALBION = new_index;
         return 1;
     }
-    if (old_index == g_009d0260) {
-        g_009d0260 = new_index;
+    if (old_index == SOUTHAMPTON) {
+        SOUTHAMPTON = new_index;
         return 1;
     }
-    if (old_index == g_009d0264) {
-        g_009d0264 = new_index;
+    if (old_index == AS_MONACO) {
+        AS_MONACO = new_index;
         return 1;
     }
-    if (old_index == g_009d0268) {
-        g_009d0268 = new_index;
+    if (old_index == METZ) {
+        METZ = new_index;
         return 1;
     }
-    if (old_index == g_009d026c) {
-        g_009d026c = new_index;
+    if (old_index == CRUZEIRO_ESPORTE_CLUBE) {
+        CRUZEIRO_ESPORTE_CLUBE = new_index;
         return 1;
     }
-    if (old_index == g_009d0270) {
-        g_009d0270 = new_index;
+    if (old_index == SAO_PAULO_FUTEBOL_CLUBE) {
+        SAO_PAULO_FUTEBOL_CLUBE = new_index;
         return 1;
     }
-    if (old_index == g_009d0274) {
-        g_009d0274 = new_index;
+    if (old_index == SOCIEDADE_ESPORTIVA_PALMEIRAS) {
+        SOCIEDADE_ESPORTIVA_PALMEIRAS = new_index;
         return 1;
     }
-    if (old_index == g_009d0278) {
-        g_009d0278 = new_index;
+    if (old_index == SPORT_CLUB_CORINTHIANS_PAULISTA) {
+        SPORT_CLUB_CORINTHIANS_PAULISTA = new_index;
         return 1;
     }
-    if (old_index == g_009d027c) {
-        g_009d027c = new_index;
+    if (old_index == GREMIO_FOOT_BALL_PORTO_ALEGRE) {
+        GREMIO_FOOT_BALL_PORTO_ALEGRE = new_index;
         return 1;
     }
-    if (old_index == g_009d0354) {
-        g_009d0354 = new_index;
+    if (old_index == CLUBE_DE_REGATAS_VASCO_DA_GAMA) {
+        CLUBE_DE_REGATAS_VASCO_DA_GAMA = new_index;
         return 1;
     }
-    if (old_index == g_009d0280) {
-        g_009d0280 = new_index;
+    if (old_index == COLO_COLO) {
+        COLO_COLO = new_index;
         return 1;
     }
-    if (old_index == g_009d0284) {
-        g_009d0284 = new_index;
+    if (old_index == UNIV_DE_CHILE) {
+        UNIV_DE_CHILE = new_index;
         return 1;
     }
-    if (old_index == g_009d0288) {
-        g_009d0288 = new_index;
+    if (old_index == UNIV_CATOLICA) {
+        UNIV_CATOLICA = new_index;
         return 1;
     }
-    if (old_index == g_009d028c) {
-        g_009d028c = new_index;
+    if (old_index == NACIONAL_MONTEVIDEO) {
+        NACIONAL_MONTEVIDEO = new_index;
         return 1;
     }
-    if (old_index == g_009d0290) {
-        g_009d0290 = new_index;
+    if (old_index == OLIMPIA) {
+        OLIMPIA = new_index;
         return 1;
     }
-    if (old_index == g_009d0294) {
-        g_009d0294 = new_index;
+    if (old_index == CERRO_PORTENO) {
+        CERRO_PORTENO = new_index;
         return 1;
     }
-    if (old_index == g_009d0298) {
-        g_009d0298 = new_index;
+    if (old_index == PENAROL) {
+        PENAROL = new_index;
         return 1;
     }
-    if (old_index == g_009d029c) {
-        g_009d029c = new_index;
+    if (old_index == ELGIN_CITY) {
+        ELGIN_CITY = new_index;
         return 1;
     }
-    if (old_index == g_009d02a0) {
-        g_009d02a0 = new_index;
+    if (old_index == PETERHEAD) {
+        PETERHEAD = new_index;
         return 1;
     }
-    if (old_index == g_00b63cdc) {
-        g_00b63cdc = new_index;
+    if (old_index == _1_FC_KAISERLAUTERN) {
+        _1_FC_KAISERLAUTERN = new_index;
         return 1;
     }
-    if (old_index == g_00b63c9c) {
-        g_00b63c9c = new_index;
+    if (old_index == _1_FC_KAISERLAUTERN_A) {
+        _1_FC_KAISERLAUTERN_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cbc) {
-        g_00b63cbc = new_index;
+    if (old_index == BAYER_04_LEVERKUSEN) {
+        BAYER_04_LEVERKUSEN = new_index;
         return 1;
     }
-    if (old_index == g_00b63ca0) {
-        g_00b63ca0 = new_index;
+    if (old_index == BAYER_04_LEVERKUSEN_A) {
+        BAYER_04_LEVERKUSEN_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63ce8) {
-        g_00b63ce8 = new_index;
+    if (old_index == BORUSSIA_DORTMUND) {
+        BORUSSIA_DORTMUND = new_index;
         return 1;
     }
-    if (old_index == g_00b63cac) {
-        g_00b63cac = new_index;
+    if (old_index == BORUSSIA_DORTMUND_A) {
+        BORUSSIA_DORTMUND_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cd8) {
-        g_00b63cd8 = new_index;
+    if (old_index == FC_BAYERN_MUNCHEN) {
+        FC_BAYERN_MUNCHEN = new_index;
         return 1;
     }
-    if (old_index == g_00b63cd0) {
-        g_00b63cd0 = new_index;
+    if (old_index == FC_BAYERN_MUNCHEN_A) {
+        FC_BAYERN_MUNCHEN_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cb4) {
-        g_00b63cb4 = new_index;
+    if (old_index == FC_ST_PAULI) {
+        FC_ST_PAULI = new_index;
         return 1;
     }
-    if (old_index == g_00b63cb0) {
-        g_00b63cb0 = new_index;
+    if (old_index == FC_ST_PAULI_A) {
+        FC_ST_PAULI_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cd4) {
-        g_00b63cd4 = new_index;
+    if (old_index == HAMBURGER_SV) {
+        HAMBURGER_SV = new_index;
         return 1;
     }
-    if (old_index == g_00b63ca8) {
-        g_00b63ca8 = new_index;
+    if (old_index == HAMBURGER_SV_A) {
+        HAMBURGER_SV_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63ce4) {
-        g_00b63ce4 = new_index;
+    if (old_index == HERTHA_BSC_BERLIN) {
+        HERTHA_BSC_BERLIN = new_index;
         return 1;
     }
-    if (old_index == g_00b63cec) {
-        g_00b63cec = new_index;
+    if (old_index == HERTHA_BSC_BERLIN_A) {
+        HERTHA_BSC_BERLIN_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cf0) {
-        g_00b63cf0 = new_index;
+    if (old_index == KARLSRUHER_SC) {
+        KARLSRUHER_SC = new_index;
         return 1;
     }
-    if (old_index == g_00b63cf8) {
-        g_00b63cf8 = new_index;
+    if (old_index == KARLSRUHER_SC_A) {
+        KARLSRUHER_SC_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cc0) {
-        g_00b63cc0 = new_index;
+    if (old_index == SV_WERDER_BREMEN) {
+        SV_WERDER_BREMEN = new_index;
         return 1;
     }
-    if (old_index == g_00b63d00) {
-        g_00b63d00 = new_index;
+    if (old_index == SV_WERDER_BREMEN_A) {
+        SV_WERDER_BREMEN_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cc8) {
-        g_00b63cc8 = new_index;
+    if (old_index == TSV_MUNCHEN_1860) {
+        TSV_MUNCHEN_1860 = new_index;
         return 1;
     }
-    if (old_index == g_00b63ccc) {
-        g_00b63ccc = new_index;
+    if (old_index == TSV_MUNCHEN_1860_A) {
+        TSV_MUNCHEN_1860_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63ce0) {
-        g_00b63ce0 = new_index;
+    if (old_index == TENNIS_BORUSSIA_BERLIN) {
+        TENNIS_BORUSSIA_BERLIN = new_index;
         return 1;
     }
-    if (old_index == g_00b63cb8) {
-        g_00b63cb8 = new_index;
+    if (old_index == TENNIS_BORUSSIA_BERLIN_A) {
+        TENNIS_BORUSSIA_BERLIN_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cc4) {
-        g_00b63cc4 = new_index;
+    if (old_index == VFB_STUTTGART) {
+        VFB_STUTTGART = new_index;
         return 1;
     }
-    if (old_index == g_00b63cf4) {
-        g_00b63cf4 = new_index;
+    if (old_index == VFB_STUTTGART_A) {
+        VFB_STUTTGART_A = new_index;
         return 1;
     }
-    if (old_index == g_00b63cfc) {
-        g_00b63cfc = new_index;
+    if (old_index == VFL_BOCHUM) {
+        VFL_BOCHUM = new_index;
         return 1;
     }
-    if (old_index == g_00b63ca4) {
-        g_00b63ca4 = new_index;
+    if (old_index == VFL_BOCHUM_A) {
+        VFL_BOCHUM_A = new_index;
         return 1;
     }
-    if (old_index == g_009d02a4) {
-        g_009d02a4 = new_index;
+    if (old_index == EINTRACHT_FRANKFURT) {
+        EINTRACHT_FRANKFURT = new_index;
         return 1;
     }
-    if (old_index == g_009d02a8) {
-        g_009d02a8 = new_index;
+    if (old_index == EINTRACHT_FRANKFURT_A) {
+        EINTRACHT_FRANKFURT_A = new_index;
         return 1;
     }
-    if (old_index == g_009d02ac) {
-        g_009d02ac = new_index;
+    if (old_index == FC_HANSA_ROSTOCK) {
+        FC_HANSA_ROSTOCK = new_index;
         return 1;
     }
-    if (old_index == g_009d02b0) {
-        g_009d02b0 = new_index;
+    if (old_index == FC_HANSA_ROSTOCK_A) {
+        FC_HANSA_ROSTOCK_A = new_index;
         return 1;
     }
-    if (old_index == g_009d02b4) {
-        g_009d02b4 = new_index;
+    if (old_index == FC_SCHALKE_04) {
+        FC_SCHALKE_04 = new_index;
         return 1;
     }
-    if (old_index == g_009d02b8) {
-        g_009d02b8 = new_index;
+    if (old_index == FC_SCHALKE_04_A) {
+        FC_SCHALKE_04_A = new_index;
         return 1;
     }
-    if (old_index == g_009d02bc) {
-        g_009d02bc = new_index;
+    if (old_index == SG_WATTENSCHEID_09) {
+        SG_WATTENSCHEID_09 = new_index;
         return 1;
     }
-    if (old_index == g_009d02c0) {
-        g_009d02c0 = new_index;
+    if (old_index == SG_WATTENSCHEID_09_A) {
+        SG_WATTENSCHEID_09_A = new_index;
         return 1;
     }
-    if (old_index == g_009d02c4) {
-        g_009d02c4 = new_index;
+    if (old_index == SPORT_LISBOA_E_BENFICA) {
+        SPORT_LISBOA_E_BENFICA = new_index;
         return 1;
     }
-    if (old_index == g_009d02c8) {
-        g_009d02c8 = new_index;
+    if (old_index == SPORT_LISBOA_E_BENFICA_B) {
+        SPORT_LISBOA_E_BENFICA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d02cc) {
-        g_009d02cc = new_index;
+    if (old_index == SPORTING_CLUBE_DE_BRAGE) {
+        SPORTING_CLUBE_DE_BRAGE = new_index;
         return 1;
     }
-    if (old_index == g_009d02d0) {
-        g_009d02d0 = new_index;
+    if (old_index == SPORTING_CLUBE_DE_BRAGE_B) {
+        SPORTING_CLUBE_DE_BRAGE_B = new_index;
         return 1;
     }
-    if (old_index == g_009d02d4) {
-        g_009d02d4 = new_index;
+    if (old_index == CLUBE_SPORT_MARITIMO) {
+        CLUBE_SPORT_MARITIMO = new_index;
         return 1;
     }
-    if (old_index == g_009d02d8) {
-        g_009d02d8 = new_index;
+    if (old_index == CLUBE_SPORT_MARITIMO_B) {
+        CLUBE_SPORT_MARITIMO_B = new_index;
         return 1;
     }
-    if (old_index == g_009d02dc) {
-        g_009d02dc = new_index;
+    if (old_index == FUTEBOL_CLUBE_DO_PORTO) {
+        FUTEBOL_CLUBE_DO_PORTO = new_index;
         return 1;
     }
-    if (old_index == g_009d02e0) {
-        g_009d02e0 = new_index;
+    if (old_index == FUTEBOL_CLUBE_DO_PORTO_B) {
+        FUTEBOL_CLUBE_DO_PORTO_B = new_index;
         return 1;
     }
-    if (old_index == g_009d02e4) {
-        g_009d02e4 = new_index;
+    if (old_index == S_D_EIBAR) {
+        S_D_EIBAR = new_index;
         return 1;
     }
-    if (old_index == g_009d02e8) {
-        g_009d02e8 = new_index;
+    if (old_index == AMURRIO_C_F) {
+        AMURRIO_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d02ec) {
-        g_009d02ec = new_index;
+    if (old_index == C_D_AURRERA_VITORIA) {
+        C_D_AURRERA_VITORIA = new_index;
         return 1;
     }
-    if (old_index == g_009d02f0) {
-        g_009d02f0 = new_index;
+    if (old_index == BARAKALDO_C_F) {
+        BARAKALDO_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d02f4) {
-        g_009d02f4 = new_index;
+    if (old_index == S_D_BEASAIN) {
+        S_D_BEASAIN = new_index;
         return 1;
     }
-    if (old_index == g_009d02f8) {
-        g_009d02f8 = new_index;
+    if (old_index == BERMEO_CLUB) {
+        BERMEO_CLUB = new_index;
         return 1;
     }
-    if (old_index == g_009d02fc) {
-        g_009d02fc = new_index;
+    if (old_index == GERNIKA_CLUB) {
+        GERNIKA_CLUB = new_index;
         return 1;
     }
-    if (old_index == g_009d0304) {
-        g_009d0304 = new_index;
+    if (old_index == S_D_LEMONA) {
+        S_D_LEMONA = new_index;
         return 1;
     }
-    if (old_index == g_009d0308) {
-        g_009d0308 = new_index;
+    if (old_index == ELGOIBAR_C_D) {
+        ELGOIBAR_C_D = new_index;
         return 1;
     }
-    if (old_index == g_009d030c) {
-        g_009d030c = new_index;
+    if (old_index == HERNANI_C_D) {
+        HERNANI_C_D = new_index;
         return 1;
     }
-    if (old_index == g_009d0310) {
-        g_009d0310 = new_index;
+    if (old_index == ZALLA_U_C) {
+        ZALLA_U_C = new_index;
         return 1;
     }
-    if (old_index == g_009d0314) {
-        g_009d0314 = new_index;
+    if (old_index == CULTURAL_DURANGO) {
+        CULTURAL_DURANGO = new_index;
         return 1;
     }
-    if (old_index == g_009d0318) {
-        g_009d0318 = new_index;
+    if (old_index == S_D_AMOREBIETA) {
+        S_D_AMOREBIETA = new_index;
         return 1;
     }
-    if (old_index == g_009d031c) {
-        g_009d031c = new_index;
+    if (old_index == ARENAS_GETXO_BILBAO) {
+        ARENAS_GETXO_BILBAO = new_index;
         return 1;
     }
-    if (old_index == g_009d0320) {
-        g_009d0320 = new_index;
+    if (old_index == AURRERA_ONDARROA_C_D) {
+        AURRERA_ONDARROA_C_D = new_index;
         return 1;
     }
-    if (old_index == g_009d0324) {
-        g_009d0324 = new_index;
+    if (old_index == BASKONIA_C_D) {
+        BASKONIA_C_D = new_index;
         return 1;
     }
-    if (old_index == g_009d0328) {
-        g_009d0328 = new_index;
+    if (old_index == S_D_EIBAR_B) {
+        S_D_EIBAR_B = new_index;
         return 1;
     }
-    if (old_index == g_009d032c) {
-        g_009d032c = new_index;
+    if (old_index == SAN_PEDRO_U_D) {
+        SAN_PEDRO_U_D = new_index;
         return 1;
     }
-    if (old_index == g_009d0330) {
-        g_009d0330 = new_index;
+    if (old_index == SANTURTZI_C_D) {
+        SANTURTZI_C_D = new_index;
         return 1;
     }
-    if (old_index == g_009d0334) {
-        g_009d0334 = new_index;
+    if (old_index == SESTAO_RIVER_CLUB) {
+        SESTAO_RIVER_CLUB = new_index;
         return 1;
     }
-    if (old_index == g_009d0338) {
-        g_009d0338 = new_index;
+    if (old_index == TOLOSA_C_F) {
+        TOLOSA_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d033c) {
-        g_009d033c = new_index;
+    if (old_index == CORITIBA_FOOTBALL_CLUB) {
+        CORITIBA_FOOTBALL_CLUB = new_index;
         return 1;
     }
-    if (old_index == g_009d0340) {
-        g_009d0340 = new_index;
+    if (old_index == SANTOS_FUTEBOL_CLUBE) {
+        SANTOS_FUTEBOL_CLUBE = new_index;
         return 1;
     }
-    if (old_index == g_009d0344) {
-        g_009d0344 = new_index;
+    if (old_index == SPORT_CLUB_DO_RECIFE) {
+        SPORT_CLUB_DO_RECIFE = new_index;
         return 1;
     }
-    if (old_index == g_009d0348) {
-        g_009d0348 = new_index;
+    if (old_index == ASSOCIACAO_PORTUGESA_DE_DESPORTOS) {
+        ASSOCIACAO_PORTUGESA_DE_DESPORTOS = new_index;
         return 1;
     }
-    if (old_index == g_009d0350) {
-        g_009d0350 = new_index;
+    if (old_index == CLUBE_ATLETICO_MINEIRO) {
+        CLUBE_ATLETICO_MINEIRO = new_index;
         return 1;
     }
-    if (old_index == g_009d0358) {
-        g_009d0358 = new_index;
+    if (old_index == CLUBE_DE_REGATAS_FLAMENGO) {
+        CLUBE_DE_REGATAS_FLAMENGO = new_index;
         return 1;
     }
-    if (old_index == g_009d035c) {
-        g_009d035c = new_index;
+    if (old_index == SPORT_CLUB_INTERNACIONAL) {
+        SPORT_CLUB_INTERNACIONAL = new_index;
         return 1;
     }
-    if (old_index == g_009d0360) {
-        g_009d0360 = new_index;
+    if (old_index == ESPORTE_CLUBE_VITORIA) {
+        ESPORTE_CLUBE_VITORIA = new_index;
         return 1;
     }
-    if (old_index == g_009d0364) {
-        g_009d0364 = new_index;
+    if (old_index == BOTAFOGO_FUTEBOL_CLUBE) {
+        BOTAFOGO_FUTEBOL_CLUBE = new_index;
         return 1;
     }
-    if (old_index == g_009d0368) {
-        g_009d0368 = new_index;
+    if (old_index == CLUBE_ATLETICO_PARANAENSE) {
+        CLUBE_ATLETICO_PARANAENSE = new_index;
         return 1;
     }
-    if (old_index == g_009d036c) {
-        g_009d036c = new_index;
+    if (old_index == ASSOCIACAO_ATLETICA_PONTE_PRETA) {
+        ASSOCIACAO_ATLETICA_PONTE_PRETA = new_index;
         return 1;
     }
-    if (old_index == g_009d0370) {
-        g_009d0370 = new_index;
+    if (old_index == ESPORTE_CLUBE_JUVENTUDE) {
+        ESPORTE_CLUBE_JUVENTUDE = new_index;
         return 1;
     }
-    if (old_index == g_009d0374) {
-        g_009d0374 = new_index;
+    if (old_index == GUARANI_FUTEBOL_CLUBE) {
+        GUARANI_FUTEBOL_CLUBE = new_index;
         return 1;
     }
-    if (old_index == g_009d0378) {
-        g_009d0378 = new_index;
+    if (old_index == PARANA_CLUBE) {
+        PARANA_CLUBE = new_index;
         return 1;
     }
-    if (old_index == g_009d037c) {
-        g_009d037c = new_index;
+    if (old_index == CHICAGO_FIRE) {
+        CHICAGO_FIRE = new_index;
         return 1;
     }
-    if (old_index == g_009d0380) {
-        g_009d0380 = new_index;
+    if (old_index == MIAMI_FUSION_FC) {
+        MIAMI_FUSION_FC = new_index;
         return 1;
     }
-    if (old_index == g_009d0384) {
-        g_009d0384 = new_index;
+    if (old_index == WASHINGTON_DC_UNITED) {
+        WASHINGTON_DC_UNITED = new_index;
         return 1;
     }
-    if (old_index == g_009d0388) {
-        g_009d0388 = new_index;
+    if (old_index == TAMPA_BAY_MUTINY) {
+        TAMPA_BAY_MUTINY = new_index;
         return 1;
     }
-    if (old_index == g_009d038c) {
-        g_009d038c = new_index;
+    if (old_index == SAN_JOSE_CLASH) {
+        SAN_JOSE_CLASH = new_index;
         return 1;
     }
-    if (old_index == g_009d0390) {
-        g_009d0390 = new_index;
+    if (old_index == NEW_ENGLAND_REVOLUTION) {
+        NEW_ENGLAND_REVOLUTION = new_index;
         return 1;
     }
-    if (old_index == g_009d0394) {
-        g_009d0394 = new_index;
+    if (old_index == NY_NJ_METROSTARS) {
+        NY_NJ_METROSTARS = new_index;
         return 1;
     }
-    if (old_index == g_009d0398) {
-        g_009d0398 = new_index;
+    if (old_index == LOS_ANGELES_GALAXY) {
+        LOS_ANGELES_GALAXY = new_index;
         return 1;
     }
-    if (old_index == g_009d039c) {
-        g_009d039c = new_index;
+    if (old_index == KANSAS_CITY_WIZARDS) {
+        KANSAS_CITY_WIZARDS = new_index;
         return 1;
     }
-    if (old_index == g_009d03a0) {
-        g_009d03a0 = new_index;
+    if (old_index == DALLAS_BURN) {
+        DALLAS_BURN = new_index;
         return 1;
     }
-    if (old_index == g_009d03a4) {
-        g_009d03a4 = new_index;
+    if (old_index == COLUMBUS_CREW) {
+        COLUMBUS_CREW = new_index;
         return 1;
     }
-    if (old_index == g_009d03a8) {
-        g_009d03a8 = new_index;
+    if (old_index == COLORADO_RAPIDS) {
+        COLORADO_RAPIDS = new_index;
         return 1;
     }
-    if (old_index == g_009d03ac) {
-        g_009d03ac = new_index;
+    if (old_index == ALBACETE_BALOMPIE) {
+        ALBACETE_BALOMPIE = new_index;
         return 1;
     }
-    if (old_index == g_009d03b0) {
-        g_009d03b0 = new_index;
+    if (old_index == ALBACETE_BALOMPIE_B) {
+        ALBACETE_BALOMPIE_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03b4) {
-        g_009d03b4 = new_index;
+    if (old_index == C_D_BADAJOZ) {
+        C_D_BADAJOZ = new_index;
         return 1;
     }
-    if (old_index == g_009d03b8) {
-        g_009d03b8 = new_index;
+    if (old_index == C_D_BADAJOZ_B) {
+        C_D_BADAJOZ_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03bc) {
-        g_009d03bc = new_index;
+    if (old_index == C_D_LEGANES) {
+        C_D_LEGANES = new_index;
         return 1;
     }
-    if (old_index == g_009d03c0) {
-        g_009d03c0 = new_index;
+    if (old_index == C_D_LEGANES_B) {
+        C_D_LEGANES_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03c4) {
-        g_009d03c4 = new_index;
+    if (old_index == C_D_TENERIFE) {
+        C_D_TENERIFE = new_index;
         return 1;
     }
-    if (old_index == g_009d03c8) {
-        g_009d03c8 = new_index;
+    if (old_index == C_D_TENERIFE_B) {
+        C_D_TENERIFE_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03cc) {
-        g_009d03cc = new_index;
+    if (old_index == C_P_MERIDA) {
+        C_P_MERIDA = new_index;
         return 1;
     }
-    if (old_index == g_009d03d0) {
-        g_009d03d0 = new_index;
+    if (old_index == C_P_MERIDA_B) {
+        C_P_MERIDA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03d4) {
-        g_009d03d4 = new_index;
+    if (old_index == DEPORTIVO_ALAVES_B) {
+        DEPORTIVO_ALAVES_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03d8) {
-        g_009d03d8 = new_index;
+    if (old_index == EXTREMADURA_C_F) {
+        EXTREMADURA_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d03dc) {
-        g_009d03dc = new_index;
+    if (old_index == EXTREMADURA_C_F_B) {
+        EXTREMADURA_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03e0) {
-        g_009d03e0 = new_index;
+    if (old_index == RACING_CLUB_DE_SANTANDER) {
+        RACING_CLUB_DE_SANTANDER = new_index;
         return 1;
     }
-    if (old_index == g_009d03e4) {
-        g_009d03e4 = new_index;
+    if (old_index == RACING_CLUB_DE_SANTANDER_B) {
+        RACING_CLUB_DE_SANTANDER_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03e8) {
-        g_009d03e8 = new_index;
+    if (old_index == RAYO_VALLECANO_DE_MADRID) {
+        RAYO_VALLECANO_DE_MADRID = new_index;
         return 1;
     }
-    if (old_index == g_009d03ec) {
-        g_009d03ec = new_index;
+    if (old_index == RAYO_VALLECANO_DE_MADRID_B) {
+        RAYO_VALLECANO_DE_MADRID_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03f0) {
-        g_009d03f0 = new_index;
+    if (old_index == REAL_MURCIA_C_F) {
+        REAL_MURCIA_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d03f4) {
-        g_009d03f4 = new_index;
+    if (old_index == REAL_MURCIA_C_F_B) {
+        REAL_MURCIA_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d03f8) {
-        g_009d03f8 = new_index;
+    if (old_index == REAL_SPORTING_DE_GIJON) {
+        REAL_SPORTING_DE_GIJON = new_index;
         return 1;
     }
-    if (old_index == g_009d03fc) {
-        g_009d03fc = new_index;
+    if (old_index == REAL_SPORTING_DE_GIJON_B) {
+        REAL_SPORTING_DE_GIJON_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0400) {
-        g_009d0400 = new_index;
+    if (old_index == REAL_ZARAGOZA) {
+        REAL_ZARAGOZA = new_index;
         return 1;
     }
-    if (old_index == g_009d0404) {
-        g_009d0404 = new_index;
+    if (old_index == REAL_ZARAGOZA_B) {
+        REAL_ZARAGOZA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0408) {
-        g_009d0408 = new_index;
+    if (old_index == S_D_COMPOSTELA) {
+        S_D_COMPOSTELA = new_index;
         return 1;
     }
-    if (old_index == g_009d040c) {
-        g_009d040c = new_index;
+    if (old_index == S_D_COMPOSTELA_B) {
+        S_D_COMPOSTELA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0410) {
-        g_009d0410 = new_index;
+    if (old_index == U_D_LAS_PALMAS) {
+        U_D_LAS_PALMAS = new_index;
         return 1;
     }
-    if (old_index == g_009d0414) {
-        g_009d0414 = new_index;
+    if (old_index == U_D_LAS_PALMAS_B) {
+        U_D_LAS_PALMAS_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0418) {
-        g_009d0418 = new_index;
+    if (old_index == U_D_SALAMANCA) {
+        U_D_SALAMANCA = new_index;
         return 1;
     }
-    if (old_index == g_009d041c) {
-        g_009d041c = new_index;
+    if (old_index == U_D_SALAMANCA_B) {
+        U_D_SALAMANCA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0420) {
-        g_009d0420 = new_index;
+    if (old_index == GALATASARAY) {
+        GALATASARAY = new_index;
         return 1;
     }
-    if (old_index == g_009d0424) {
-        g_009d0424 = new_index;
+    if (old_index == BESIKTAS) {
+        BESIKTAS = new_index;
         return 1;
     }
-    if (old_index == g_009d0428) {
-        g_009d0428 = new_index;
+    if (old_index == FENERBAHCE) {
+        FENERBAHCE = new_index;
         return 1;
     }
-    if (old_index == g_009d042c) {
-        g_009d042c = new_index;
+    if (old_index == GENERAL_PAZ_JUNIORS_DE_CORDOBA) {
+        GENERAL_PAZ_JUNIORS_DE_CORDOBA = new_index;
         return 1;
     }
-    if (old_index == g_009d0430) {
-        g_009d0430 = new_index;
+    if (old_index == SWANSEA_CITY) {
+        SWANSEA_CITY = new_index;
         return 1;
     }
-    if (old_index == g_009d0434) {
-        g_009d0434 = new_index;
+    if (old_index == CARDIFF_CITY) {
+        CARDIFF_CITY = new_index;
         return 1;
     }
-    if (old_index == g_009d0438) {
-        g_009d0438 = new_index;
+    if (old_index == MERTHYR_TYDFIL) {
+        MERTHYR_TYDFIL = new_index;
         return 1;
     }
-    if (old_index == g_009d043c) {
-        g_009d043c = new_index;
+    if (old_index == WREXHAM) {
+        WREXHAM = new_index;
         return 1;
     }
-    if (old_index == g_009d0440) {
-        g_009d0440 = new_index;
+    if (old_index == SPORTING_CLUBE_DE_PORTUGAL) {
+        SPORTING_CLUBE_DE_PORTUGAL = new_index;
         return 1;
     }
-    if (old_index == g_009d0444) {
-        g_009d0444 = new_index;
+    if (old_index == SPORTING_CLUBE_DE_PORTUGAL_B) {
+        SPORTING_CLUBE_DE_PORTUGAL_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0448) {
-        g_009d0448 = new_index;
+    if (old_index == ARMINIA_BIELEFELD) {
+        ARMINIA_BIELEFELD = new_index;
         return 1;
     }
-    if (old_index == g_009d044c) {
-        g_009d044c = new_index;
+    if (old_index == ARMINIA_BIELEFELD_AMATEURE) {
+        ARMINIA_BIELEFELD_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0450) {
-        g_009d0450 = new_index;
+    if (old_index == FC_ENERGIE_COTTBUS) {
+        FC_ENERGIE_COTTBUS = new_index;
         return 1;
     }
-    if (old_index == g_009d0454) {
-        g_009d0454 = new_index;
+    if (old_index == FC_ENERGIE_COTTBUS_AMATEURE) {
+        FC_ENERGIE_COTTBUS_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0458) {
-        g_009d0458 = new_index;
+    if (old_index == MSV_DUISBURG) {
+        MSV_DUISBURG = new_index;
         return 1;
     }
-    if (old_index == g_009d045c) {
-        g_009d045c = new_index;
+    if (old_index == MSV_DUISBURG_AMATEURE) {
+        MSV_DUISBURG_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0460) {
-        g_009d0460 = new_index;
+    if (old_index == HANNOVER_96) {
+        HANNOVER_96 = new_index;
         return 1;
     }
-    if (old_index == g_009d0464) {
-        g_009d0464 = new_index;
+    if (old_index == HANNOVER_96_AMATEURE) {
+        HANNOVER_96_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0468) {
-        g_009d0468 = new_index;
+    if (old_index == _1_FC_KOLN) {
+        _1_FC_KOLN = new_index;
         return 1;
     }
-    if (old_index == g_009d046c) {
-        g_009d046c = new_index;
+    if (old_index == _1_FC_KOLN_AMATEURE) {
+        _1_FC_KOLN_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0470) {
-        g_009d0470 = new_index;
+    if (old_index == BORUSSIA_M_GLADBACH) {
+        BORUSSIA_M_GLADBACH = new_index;
         return 1;
     }
-    if (old_index == g_009d0474) {
-        g_009d0474 = new_index;
+    if (old_index == BOR_M_GLADBACH_AMATEURE) {
+        BOR_M_GLADBACH_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0478) {
-        g_009d0478 = new_index;
+    if (old_index == _1_FC_NURNBERG) {
+        _1_FC_NURNBERG = new_index;
         return 1;
     }
-    if (old_index == g_009d047c) {
-        g_009d047c = new_index;
+    if (old_index == _1_FC_NURNBERG_AMATEURE) {
+        _1_FC_NURNBERG_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0480) {
-        g_009d0480 = new_index;
+    if (old_index == ROT_WEISS_OBERHAUSEN) {
+        ROT_WEISS_OBERHAUSEN = new_index;
         return 1;
     }
-    if (old_index == g_009d0484) {
-        g_009d0484 = new_index;
+    if (old_index == RW_OBERHAUSEN_AMATEURE) {
+        RW_OBERHAUSEN_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0488) {
-        g_009d0488 = new_index;
+    if (old_index == SC_FREIBURG) {
+        SC_FREIBURG = new_index;
         return 1;
     }
-    if (old_index == g_009d048c) {
-        g_009d048c = new_index;
+    if (old_index == SC_FREIBURG_AMATEURE) {
+        SC_FREIBURG_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0490) {
-        g_009d0490 = new_index;
+    if (old_index == _1_FC_SAARBRUCKEN) {
+        _1_FC_SAARBRUCKEN = new_index;
         return 1;
     }
-    if (old_index == g_009d0494) {
-        g_009d0494 = new_index;
+    if (old_index == _1_FC_SAARBRUCKEN_AMATEURE) {
+        _1_FC_SAARBRUCKEN_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d0498) {
-        g_009d0498 = new_index;
+    if (old_index == SSV_ULM_1846) {
+        SSV_ULM_1846 = new_index;
         return 1;
     }
-    if (old_index == g_009d049c) {
-        g_009d049c = new_index;
+    if (old_index == SSV_ULM_1846_AMATEURE) {
+        SSV_ULM_1846_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d04a0) {
-        g_009d04a0 = new_index;
+    if (old_index == SPVGG_UNTERHACHING) {
+        SPVGG_UNTERHACHING = new_index;
         return 1;
     }
-    if (old_index == g_009d04a4) {
-        g_009d04a4 = new_index;
+    if (old_index == SPVGG_UNTERHACHING_AMATEURE) {
+        SPVGG_UNTERHACHING_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d04a8) {
-        g_009d04a8 = new_index;
+    if (old_index == VFB_LEIPZIG) {
+        VFB_LEIPZIG = new_index;
         return 1;
     }
-    if (old_index == g_009d04ac) {
-        g_009d04ac = new_index;
+    if (old_index == VFB_LEIPZIG_AMATEURE) {
+        VFB_LEIPZIG_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d04b0) {
-        g_009d04b0 = new_index;
+    if (old_index == VFL_WOLFSBURG) {
+        VFL_WOLFSBURG = new_index;
         return 1;
     }
-    if (old_index == g_009d04b4) {
-        g_009d04b4 = new_index;
+    if (old_index == VFL_WOLFSBURG_AMATEURE) {
+        VFL_WOLFSBURG_AMATEURE = new_index;
         return 1;
     }
-    if (old_index == g_009d04b8) {
-        g_009d04b8 = new_index;
+    if (old_index == C_D_CASTELLON) {
+        C_D_CASTELLON = new_index;
         return 1;
     }
-    if (old_index == g_009d04bc) {
-        g_009d04bc = new_index;
+    if (old_index == C_D_CASTELLON_B) {
+        C_D_CASTELLON_B = new_index;
         return 1;
     }
-    if (old_index == g_009d04c0) {
-        g_009d04c0 = new_index;
+    if (old_index == C_D_BADAJOZ_2) {
+        C_D_BADAJOZ_2 = new_index;
         return 1;
     }
-    if (old_index == g_009d04c4) {
-        g_009d04c4 = new_index;
+    if (old_index == C_D_BADAJOZ_B_2) {
+        C_D_BADAJOZ_B_2 = new_index;
         return 1;
     }
-    if (old_index == g_009d04c8) {
-        g_009d04c8 = new_index;
+    if (old_index == C_D_LOGRONES_2) {
+        C_D_LOGRONES_2 = new_index;
         return 1;
     }
-    if (old_index == g_009d04cc) {
-        g_009d04cc = new_index;
+    if (old_index == C_D_LOGRONES_B_2) {
+        C_D_LOGRONES_B_2 = new_index;
         return 1;
     }
-    if (old_index == g_009d04d0) {
-        g_009d04d0 = new_index;
+    if (old_index == C_D_OURENSE) {
+        C_D_OURENSE = new_index;
         return 1;
     }
-    if (old_index == g_009d04d4) {
-        g_009d04d4 = new_index;
+    if (old_index == C_D_OURENSE_B) {
+        C_D_OURENSE_B = new_index;
         return 1;
     }
-    if (old_index == g_009d04d8) {
-        g_009d04d8 = new_index;
+    if (old_index == CORDOBA_C_F) {
+        CORDOBA_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d04dc) {
-        g_009d04dc = new_index;
+    if (old_index == CORDOBA_C_F_B) {
+        CORDOBA_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d04e0) {
-        g_009d04e0 = new_index;
+    if (old_index == CULTURAL_LEONESA) {
+        CULTURAL_LEONESA = new_index;
         return 1;
     }
-    if (old_index == g_009d04e4) {
-        g_009d04e4 = new_index;
+    if (old_index == CULTURAL_LEONESA_B) {
+        CULTURAL_LEONESA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d04e8) {
-        g_009d04e8 = new_index;
+    if (old_index == ELCHE_C_F) {
+        ELCHE_C_F = new_index;
         return 1;
     }
-    if (old_index == g_009d04ec) {
-        g_009d04ec = new_index;
+    if (old_index == ELCHE_C_F_B) {
+        ELCHE_C_F_B = new_index;
         return 1;
     }
-    if (old_index == g_009d04f0) {
-        g_009d04f0 = new_index;
+    if (old_index == LEVANTE_U_D) {
+        LEVANTE_U_D = new_index;
         return 1;
     }
-    if (old_index == g_009d04f4) {
-        g_009d04f4 = new_index;
+    if (old_index == LEVANTE_U_D_B) {
+        LEVANTE_U_D_B = new_index;
         return 1;
     }
-    if (old_index == g_009d04f8) {
-        g_009d04f8 = new_index;
+    if (old_index == REAL_UNION_DE_IRUN) {
+        REAL_UNION_DE_IRUN = new_index;
         return 1;
     }
-    if (old_index == g_009d04fc) {
-        g_009d04fc = new_index;
+    if (old_index == REAL_UNION_DE_IRUN_B) {
+        REAL_UNION_DE_IRUN_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0500) {
-        g_009d0500 = new_index;
+    if (old_index == RECREATIVO_DE_HUELVA) {
+        RECREATIVO_DE_HUELVA = new_index;
         return 1;
     }
-    if (old_index == g_009d0504) {
-        g_009d0504 = new_index;
+    if (old_index == RECREATIVO_DE_HUELVA_B) {
+        RECREATIVO_DE_HUELVA_B = new_index;
         return 1;
     }
-    if (old_index == g_009d0508) {
-        g_009d0508 = new_index;
+    if (old_index == FORTUNA_DUSSELDORF) {
+        FORTUNA_DUSSELDORF = new_index;
         return 1;
     }
-    if (old_index == g_009d050c) {
-        g_009d050c = new_index;
+    if (old_index == FORTUNA_DUSSELDORF_II) {
+        FORTUNA_DUSSELDORF_II = new_index;
         return 1;
     }
-    if (old_index == g_009d0510) {
-        g_009d0510 = new_index;
+    if (old_index == SG_HOECHST) {
+        SG_HOECHST = new_index;
         return 1;
     }
-    if (old_index == g_009d0514) {
-        g_009d0514 = new_index;
+    if (old_index == SG_HOECHST_II) {
+        SG_HOECHST_II = new_index;
         return 1;
     }
-    if (old_index == g_009d0518) {
-        g_009d0518 = new_index;
+    if (old_index == FSV_MAINZ_05) {
+        FSV_MAINZ_05 = new_index;
         return 1;
     }
-    if (old_index == g_009d051c) {
-        g_009d051c = new_index;
+    if (old_index == FSV_MAINZ_05_II) {
+        FSV_MAINZ_05_II = new_index;
         return 1;
     }
-    if (old_index == g_009d0520) {
-        g_009d0520 = new_index;
+    if (old_index == STUTTGARTER_KICKERS) {
+        STUTTGARTER_KICKERS = new_index;
         return 1;
     }
-    if (old_index == g_009d0524) {
-        g_009d0524 = new_index;
+    if (old_index == STUTTGARTER_KICKERS_II) {
+        STUTTGARTER_KICKERS_II = new_index;
         return 1;
     }
     return 0;

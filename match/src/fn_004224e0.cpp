@@ -19,7 +19,7 @@ u32 League::pick_league_clubs_bel_third()
             division_2 = club_2->division;
             if (division_2 != 0) {
                 s32 value = *(s32 *)division_2;
-                if (value == g_009cf5a4 || value == g_009cf5a8) {
+                if (value == BELGIAN_THIRD_DIVISION_A || value == BELGIAN_THIRD_DIVISION_B) {
                     club_2->reserve_division = club_2->division;
                     club_2->division = this->competition;
                 }
@@ -38,7 +38,7 @@ u32 League::pick_league_clubs_bel_third()
         division = club->division;
         if (division != 0) {
             reserve_division = club->reserve_division;
-            if (reserve_division != 0 && *(s32 *)reserve_division == g_009cf5a4 && *(s32 *)division == g_009cf7c4) {
+            if (reserve_division != 0 && *(s32 *)reserve_division == BELGIAN_THIRD_DIVISION_A && *(s32 *)division == BELGIAN_THIRD_DIVISION) {
                 if (picked >= this->team_count) {
                     REPORT_ERROR(bel_third_source, 575);
                     club->division = 0;

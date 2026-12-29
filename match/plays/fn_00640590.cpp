@@ -21,7 +21,7 @@ s32 compare_clubs_by_last_finish_ita_ser_a(s32 left_ref, s32 right_ref)
     s32 value_4;
     s8 last_position_6;
     left = (Club *)*(s32 *)left_ref;
-    division_2 = g_009cf574;
+    division_2 = ITALIAN_SERIE_B;
     right = (Club *)*(s32 *)right_ref;
     last_division_2 = left->last_division;
     if (last_division_2 != 0) {
@@ -32,7 +32,7 @@ s32 compare_clubs_by_last_finish_ita_ser_a(s32 left_ref, s32 right_ref)
                 goto L6_l;
             }
         }
-        if (value_4 != g_009cf570 || *(s32 *)left->division != division_2) {
+        if (value_4 != ITALIAN_SERIE_A || *(s32 *)left->division != division_2) {
             goto L7_l;
         }
     L6_l:;
@@ -59,7 +59,7 @@ L7_l:;
                 }
             }
             division_3 = left->division;
-            if (*(s32 *)division_3 != division_2 || last_division_2 == division_3 || value_3 == g_009cf570) {
+            if (*(s32 *)division_3 != division_2 || last_division_2 == division_3 || value_3 == ITALIAN_SERIE_A) {
                 goto L20_l;
             }
         L19_l:;
@@ -82,7 +82,7 @@ L21_l:;
                 goto L27_l;
             }
         }
-        if (value_2 != g_009cf570 || *(s32 *)right->division != division_2) {
+        if (value_2 != ITALIAN_SERIE_A || *(s32 *)right->division != division_2) {
             if (last_division != 0) {
                 if (*(s32 *)last_division == division_2) {
                     last_position_2 = right->last_position;
@@ -99,7 +99,7 @@ L21_l:;
                         }
                     }
                     division = right->division;
-                    if (*(s32 *)division != division_2 || last_division == division || value == g_009cf570) {
+                    if (*(s32 *)division != division_2 || last_division == division || value == ITALIAN_SERIE_A) {
                         return left_rank - 1;
                     }
                 L40_l:;

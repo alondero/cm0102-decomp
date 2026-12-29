@@ -56,7 +56,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
     saved_seed = random_below(0x7530) + 1;
     if (club->nation != 0) {
         club_id = *(s32 *)club;
-        if (club_id != g_009d00a8 && club_id != g_009d00a4) {
+        if (club_id != MLS_ALL_STARS_WEST && club_id != MLS_ALL_STARS_EAST) {
             if (count_available_players(club, competition, fixture, (u32)&frame.part_c, (u32)&frame.max_squad_size_2, (u32)&frame.value, (u32)&frame.count) == 0) {
                 counts = frame.part_c;
                 if (counts != 0) {
@@ -83,11 +83,11 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                 goto L22_l;
                             }
                         }
-                        if (nation != 0 && *(s32 *)nation == g_009cf36c) {
+                        if (nation != 0 && *(s32 *)nation == JAPAN) {
                             spare_division = club->division;
                             if (spare_division != 0) {
                                 division_id = *(s32 *)spare_division;
-                                if (division_id == g_009cf678 || division_id == g_009cf674 || division_id == g_009cf670 || division_id == g_009cf768 || division_id == g_009cf65c) {
+                                if (division_id == JAPANESE_ADMINISTRATIVE_DIVISION || division_id == JAPANESE_UNIVERSITY_LEAGUE || division_id == JAPANESE_FOOTBALL_LEAGUE || division_id == JAPANESE_J_LEAGUE_2 || division_id == JAPANESE_J_LEAGUE_1) {
                                     goto L23_l;
                                 }
                             } else {

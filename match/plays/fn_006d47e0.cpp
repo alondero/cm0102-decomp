@@ -2,7 +2,7 @@
 
 /* Which of a person's three pairs of clubs comes first that is not of the nation: 1 to 3, 2 when a pair is missing, 1 when there is none. */
 extern "C" u8 g_00a15884[], g_00ae24d0[], g_009870e8[], g_009870e0[];
-extern "C" s32 g_009cf17c, g_00ae23ec, g_00b67a34;
+extern "C" s32 COLOUR_WHITE, colours, g_00b67a34;
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 print_to_text(s32, s32, ...);  // fn_00944c9f
 s32 version_text();  // fn_0090d130
@@ -33,7 +33,7 @@ s8 fn_006d47e0(s32 person, s32 other, u8 first_only)
     if (!first_only) {
         nation = *(s32 *)(other + 0x87);
         if (nation == 0) {
-            nation = g_00ae23ec + g_009cf17c * 58;
+            nation = colours + COLOUR_WHITE * 58;
         }
     }
     s8 pair = 0;

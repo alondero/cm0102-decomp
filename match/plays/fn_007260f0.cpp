@@ -180,7 +180,7 @@ void draw_team_confirm_screen()
                 ;
                 if (((TransferManager *)(T *)g_00de1f54)->is_work_permit_needed(player, club, 0) != 0) {
                     competition = (Competition *)*(s32 *)(match + 20);
-                    if (*(s32 *)competition != g_009cf684 && ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0) {
+                    if (*(s32 *)competition != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0) {
                         frame.values_5[count_4++] = (s32)player;
                     }
                 }

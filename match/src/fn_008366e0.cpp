@@ -28,7 +28,7 @@ s32 create_portuguese_comps(s32 nation)
     } else {
         *(s32 *)(nation + 12) = 4;
     }
-    list = (char *)absolute_value(*(s32 *)(nation + 12) * 4, 1);
+    list = (char *)allocate_zeroed(*(s32 *)(nation + 12) * 4, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -38,19 +38,19 @@ s32 create_portuguese_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_007ce720(year, (s32)&competitions[g_009cf60c]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_007d0950(year, (s32)&competitions[g_009cf610]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_007ce720(year, (s32)&competitions[PORTUGUESE_PREMIER_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_007d0950(year, (s32)&competitions[PORTUGUESE_SECOND_DIVISION]));
     s8 count = 2;
     if ((s8)(*(s8 *)(*(s32 *)nation + 284) & 4) != 0) {
-        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_007d1920(year, (s32)&competitions[g_009cf7c0]));
+        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_007d1920(year, (s32)&competitions[PORTUGUESE_SECOND_DIVISION_B]));
         count = 3;
     }
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_007cd980(year, (s32)&competitions[g_009cf73c]));
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_007d2e40(year, (s32)&competitions[g_009cf6b4]));
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_007cd980(year, (s32)&competitions[PORTUGUESE_CUP]));
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_007d2e40(year, (s32)&competitions[PORTUGUESE_SUPER_CUP]));
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;
     *(s8 *)(nation + 29) = 1;
-    *(s32 *)(nation + 38) = (s32)&competitions[g_009cf6b4];
+    *(s32 *)(nation + 38) = (s32)&competitions[PORTUGUESE_SUPER_CUP];
     return 1;
 }

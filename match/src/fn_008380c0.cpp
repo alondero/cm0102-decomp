@@ -22,7 +22,7 @@ s32 create_finnish_comps_2(s32 nation)
     *(s16 *)(nation + 68) = g_00dd6eca + 1;
     s16 year = g_00dd6eca;
     *(s32 *)(nation + 12) = 3;
-    list = (char *)absolute_value(12, 1);
+    list = (char *)allocate_zeroed(12, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -32,9 +32,9 @@ s32 create_finnish_comps_2(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_00906f80(year, (s32)&competitions[g_009cf590]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0090aeb0(year, (s32)&competitions[g_009cf728]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_0090a150(year, (s32)&competitions[g_009cf690]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_00906f80(year, (s32)&competitions[AMERICAN_MAJOR_LEAGUE]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0090aeb0(year, (s32)&competitions[US_OPEN_CUP]));
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_0090a150(year, (s32)&competitions[AMERICAN_MLS_ALL_STARS]));
     Date date(20, 1, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

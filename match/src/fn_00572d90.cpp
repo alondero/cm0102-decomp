@@ -19,9 +19,9 @@ u32 EngFirst::set_up_rules_3()
     base[0xbf] = 4;
     base[0xc0] = 0;
     base[0xc1] = 3;
-    u32 global_a = *(u32 *)&g_009cf5bc;
+    u32 global_a = *(u32 *)&ENGLISH_PREMIER_DIVISION;
     *(u32 *)(base + 28) = global_a;
-    u32 global_b = *(u32 *)&g_009cf5c4;
+    u32 global_b = *(u32 *)&ENGLISH_SECOND_DIVISION;
     *(u32 *)(base + 32) = global_b;
     base[0x4a] = 3;
     base[0x52] = 2;

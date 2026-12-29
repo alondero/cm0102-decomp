@@ -26,7 +26,7 @@ u32 PolLgeCup::pick_entrants()
     if (club_count > 0) {
         s32 out_index = 0;
         do {
-            if ((club->division == 0 || *(s32 *)club->division != g_009cf85c || count >= *(s16 *)(self + 62) || club->last_division != 0 && (*(s32 *)club->last_division == g_009cf858 || *(s32 *)club->last_division == g_009cf85c)) == 0) {
+            if ((club->division == 0 || *(s32 *)club->division != POLISH_SECOND_DIVISION || count >= *(s16 *)(self + 62) || club->last_division != 0 && (*(s32 *)club->last_division == POLISH_FIRST_DIVISION || *(s32 *)club->last_division == POLISH_SECOND_DIVISION)) == 0) {
                 count++;
                 *(s32 *)(out_index * 6 + *(s32 *)(self + 167)) = (s32)club;
                 *(s8 *)(out_index * 6 + *(s32 *)(self + 167) + 4) = 0;
@@ -42,7 +42,7 @@ u32 PolLgeCup::pick_entrants()
     if (club_count > 0) {
         s32 out_offset = count * 6;
         do {
-            if ((second_club->division == 0 || *(s32 *)second_club->division != g_009cf85c || count >= *(s16 *)(self + 62) || second_club->last_division == 0 || *(s32 *)second_club->last_division != g_009cf858 && *(s32 *)second_club->last_division != g_009cf85c) == 0) {
+            if ((second_club->division == 0 || *(s32 *)second_club->division != POLISH_SECOND_DIVISION || count >= *(s16 *)(self + 62) || second_club->last_division == 0 || *(s32 *)second_club->last_division != POLISH_FIRST_DIVISION && *(s32 *)second_club->last_division != POLISH_SECOND_DIVISION) == 0) {
                 count++;
                 *(s32 *)(out_offset + *(s32 *)(self + 167)) = (s32)second_club;
                 *(s8 *)(out_offset + *(s32 *)(self + 167) + 4) = 0;
@@ -58,7 +58,7 @@ u32 PolLgeCup::pick_entrants()
     if (club_count > 0) {
         s32 third_offset = count * 6;
         do {
-            if (third_club->division != 0 && *(s32 *)third_club->division == g_009cf858 && count < *(s16 *)(self + 62) && third_club->last_position > 7) {
+            if (third_club->division != 0 && *(s32 *)third_club->division == POLISH_FIRST_DIVISION && count < *(s16 *)(self + 62) && third_club->last_position > 7) {
                 count++;
                 *(s32 *)(third_offset + *(s32 *)(self + 167)) = (s32)third_club;
                 *(s8 *)(third_offset + *(s32 *)(self + 167) + 4) = 0;
@@ -74,7 +74,7 @@ u32 PolLgeCup::pick_entrants()
     if (club_count > 0) {
         s32 fourth_offset = count * 6;
         do {
-            if (fourth_club->division != 0 && *(s32 *)fourth_club->division == g_009cf858 && count < *(s16 *)(self + 62) && fourth_club->last_position < 8) {
+            if (fourth_club->division != 0 && *(s32 *)fourth_club->division == POLISH_FIRST_DIVISION && count < *(s16 *)(self + 62) && fourth_club->last_position < 8) {
                 count++;
                 *(s32 *)(fourth_offset + *(s32 *)(self + 167)) = (s32)fourth_club;
                 *(s8 *)(fourth_offset + *(s32 *)(self + 167) + 4) = 0;

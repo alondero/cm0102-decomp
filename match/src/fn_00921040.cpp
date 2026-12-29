@@ -7,7 +7,7 @@ u32 WcSouthAmericanLeague::set_league_rules()
     char *objects;
     objects = (char *)*(s32 *)g_00adadfc;
     if (objects != 0) {
-        s32 other_competition = ((s32 *)objects)[g_009cf76c];
+        s32 other_competition = ((s32 *)objects)[WORLD_CUP_OCEANIA_QUALIFYING_SECTION];
         if (other_competition != 0) {
             this->other_host_count = *(s8 *)(other_competition + 238);
         }

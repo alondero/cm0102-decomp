@@ -18,8 +18,8 @@ u32 ItaSerB::set_up_rules_2()
     this->field_bf = 0;
     this->field_c0 = 0;
     this->field_c1 = 4;
-    this->field_1c = g_009cf570;
-    this->field_20 = g_009cf578;
+    this->field_1c = ITALIAN_SERIE_A;
+    this->field_20 = ITALIAN_SERIE_C1_A;
     this->field_d9 |= 64;
     this->field_52 = 2;
     this->field_49 = 7;

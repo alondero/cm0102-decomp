@@ -18,7 +18,7 @@ u32 HolSuper::init_charity_teams()
         left_button_down = 0;
         return -1;
     }
-    *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cf568], 0);
+    *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[DUTCH_KPN_TELECOMPETITION], 0);
     if (*(s32 *)this->entry_records == 0) {
         {
             char file_name_2[256];
@@ -32,7 +32,7 @@ u32 HolSuper::init_charity_teams()
         left_button_down = 0;
         return 0;
     }
-    *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf718], 0);
+    *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[DUTCH_AMSTEL_CUP], 0);
     s32 entry_records = this->entry_records;
     s32 value = *(s32 *)(entry_records + 6);
     if (value == 0) {
@@ -49,7 +49,7 @@ u32 HolSuper::init_charity_teams()
         return 0;
     }
     if (*(s32 *)entry_records == value) {
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf568], 1);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[DUTCH_KPN_TELECOMPETITION], 1);
         entry_records = this->entry_records;
         if (*(s32 *)(entry_records + 6) == 0) {
             {

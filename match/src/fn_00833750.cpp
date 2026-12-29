@@ -7,16 +7,16 @@ extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 error_message_format[];  // g_009a7ff8
 extern "C" u8 error_title_2[];  // g_009a8108
 extern "C" u8 error_format_2[];  // g_009a8120
-extern "C" u8 g_009cf5bc[];
-extern "C" u8 g_009cf5c0[];
-extern "C" u8 g_009cf5c4[];
-extern "C" u8 g_009cf5c8[];
-extern "C" u8 g_009cf69c[];
-extern "C" u8 g_009cf6a0[];
-extern "C" u8 g_009cf74c[];
-extern "C" u8 g_009cf750[];
-extern "C" u8 g_009cf754[];
-extern "C" u8 g_009cf758[];
+extern "C" u8 ENGLISH_PREMIER_DIVISION[];  // g_009cf5bc
+extern "C" u8 ENGLISH_FIRST_DIVISION[];  // g_009cf5c0
+extern "C" u8 ENGLISH_SECOND_DIVISION[];  // g_009cf5c4
+extern "C" u8 ENGLISH_THIRD_DIVISION[];  // g_009cf5c8
+extern "C" u8 ENGLISH_CONFERENCE[];  // g_009cf69c
+extern "C" u8 ENGLISH_FA_TROPHY[];  // g_009cf6a0
+extern "C" u8 ENGLISH_FA_CUP[];  // g_009cf74c
+extern "C" u8 ENGLISH_LEAGUE_CUP[];  // g_009cf750
+extern "C" u8 ENGLISH_CHARITY_SHIELD[];  // g_009cf754
+extern "C" u8 ENGLISH_AUTOGLASS_TROPHY[];  // g_009cf758
 extern "C" u8 setup_source[];  // g_00a801dc
 extern "C" u8 g_00a81fe4[];
 extern "C" u8 competitions[];  // g_00ae23d0
@@ -30,7 +30,7 @@ void format_text(s32, s32, ...);  // fn_0066f4e0
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 struct fn_0056d380 { u8 body[0xb2]; fn_0056d380(u16, s32); };
 struct fn_00570c00 { u8 body[0xb2]; fn_00570c00(u16, s32); };
 struct fn_0056c2a0 { u8 body[0xb3]; fn_0056c2a0(u16, s32); };
@@ -71,7 +71,7 @@ s32 fn_00833750(s32 a1)
     } else {
         *(s32 *)(a1 + 12) = 8;
     }
-    s32 v25 = absolute_value(*(s32 *)(a1 + 12) * 4, 1);
+    s32 v25 = allocate_zeroed(*(s32 *)(a1 + 12) * 4, 1);
     *(s32 *)(a1 + 16) = v25;
     if (v25 == 0) {
         split_path((u32)setup_source, 0, 0, (u32)local_10c__0, (u32)local_30c__0);
@@ -83,25 +83,25 @@ s32 fn_00833750(s32 a1)
     }
 #define LIST(i) (*(s32 *)(*(s32 *)(a1 + 16) + (i) * 4))
 #define COMP(cls, g) (s32)(u32)new cls(v1, *(s32 *)g * 107 + *(s32 *)competitions)
-    LIST(0) = COMP(fn_00573380, g_009cf5bc);
-    LIST(1) = COMP(fn_00571680, g_009cf5c0);
-    LIST(2) = COMP(fn_005754a0, g_009cf5c4);
-    LIST(3) = COMP(fn_00576dd0, g_009cf5c8);
+    LIST(0) = COMP(fn_00573380, ENGLISH_PREMIER_DIVISION);
+    LIST(1) = COMP(fn_00571680, ENGLISH_FIRST_DIVISION);
+    LIST(2) = COMP(fn_005754a0, ENGLISH_SECOND_DIVISION);
+    LIST(3) = COMP(fn_00576dd0, ENGLISH_THIRD_DIVISION);
     s8 v5 = 4;
     if (*(s32 *)(a1 + 12) == 10) {
-        LIST(v5++) = COMP(fn_0056db60, g_009cf69c);
+        LIST(v5++) = COMP(fn_0056db60, ENGLISH_CONFERENCE);
     }
-    LIST(v5++) = COMP(fn_0056f040, g_009cf74c);
-    LIST(v5++) = COMP(fn_0056c2a0, g_009cf750);
-    LIST(v5++) = COMP(fn_0056aa30, g_009cf758);
-    LIST(v5++) = COMP(fn_0056d380, g_009cf754);
+    LIST(v5++) = COMP(fn_0056f040, ENGLISH_FA_CUP);
+    LIST(v5++) = COMP(fn_0056c2a0, ENGLISH_LEAGUE_CUP);
+    LIST(v5++) = COMP(fn_0056aa30, ENGLISH_AUTOGLASS_TROPHY);
+    LIST(v5++) = COMP(fn_0056d380, ENGLISH_CHARITY_SHIELD);
     if (*(s32 *)(a1 + 12) == 10) {
-        LIST(v5++) = COMP(fn_00570c00, g_009cf6a0);
+        LIST(v5++) = COMP(fn_00570c00, ENGLISH_FA_TROPHY);
     }
     Date o_frame(20, 5, 2001, -1);
     *(s16 *)(a1 + 21) = *(s16 *)&o_frame;
     *(s16 *)(a1 + 27) = v1;
     *(s8 *)(a1 + 29) = 1;
-    *(s32 *)(a1 + 38) = *(s32 *)g_009cf754 * 107 + *(s32 *)competitions;
+    *(s32 *)(a1 + 38) = *(s32 *)ENGLISH_CHARITY_SHIELD * 107 + *(s32 *)competitions;
     return 1;
 }

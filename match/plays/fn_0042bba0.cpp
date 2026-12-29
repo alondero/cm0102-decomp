@@ -49,27 +49,27 @@ void fill_state_qualifiers()
     s32 value_23;
     text = (char *)(g_00adadfc);
     count = 0;
-    value_23 = g_009cf9dc;
-    frame.values_2[0] = ((s32 *)text)[g_009cf9e4];
-    value_22 = g_009cf9d4;
+    value_23 = BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
+    frame.values_2[0] = ((s32 *)text)[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP];
+    value_22 = BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;
     frame.values_2[1] = ((s32 *)text)[value_23];
-    value_21 = g_009cf9d0;
+    value_21 = BRAZILIAN_PARANA_STATE_CHAMPIONSHIP;
     frame.values_2[2] = ((s32 *)text)[value_22];
-    value_20 = g_009cf998;
+    value_20 = BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP;
     frame.values_2[3] = ((s32 *)text)[value_21];
-    value_19 = g_009cf9bc;
+    value_19 = BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP;
     frame.values_2[4] = ((s32 *)text)[value_20];
-    value_18 = g_009cf9c0;
+    value_18 = BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP;
     frame.values_2[5] = ((s32 *)text)[value_19];
-    value_17 = g_009cf9b0;
+    value_17 = BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP;
     frame.values_2[6] = ((s32 *)text)[value_18];
-    value_16 = g_009cf9b4;
+    value_16 = BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP;
     frame.values_2[7] = ((s32 *)text)[value_17];
-    value_15 = g_009cf994;
+    value_15 = BRAZILIAN_NORTH_STATE_CHAMPIONSHIP;
     frame.values_2[8] = ((s32 *)text)[value_16];
-    value_14 = g_009cf9a4;
+    value_14 = BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP;
     frame.values_2[9] = ((s32 *)text)[value_15];
-    value_13 = g_009cf9c8;
+    value_13 = BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP;
     frame.values_2[10] = ((s32 *)text)[value_14];
     frame.values_2[11] = ((s32 *)text)[value_13];
     while (count < 12) {
@@ -78,7 +78,7 @@ void fill_state_qualifiers()
         }
         count++;
     }
-    if (*(s32 *)(*(s32 *)(g_00adadfc + g_009cf9b8 * 4) + 69) == 0) {
+    if (*(s32 *)(*(s32 *)(g_00adadfc + BRAZILIAN_CHAMPIONS_CUP * 4) + 69) == 0) {
         value_7 = 0;
         for (left = 12; left != 0; left--) {
             value_6 = *(s32 *)((u32)frame.values_2 + value_7);
@@ -100,7 +100,7 @@ void fill_state_qualifiers()
             value_7 += 4;
         }
         number_6 = frame.values_3[9];
-        value = *(s32 *)(g_00adadfc + g_009cf9b8 * 4);
+        value = *(s32 *)(g_00adadfc + BRAZILIAN_CHAMPIONS_CUP * 4);
         number_5 = frame.values_3[10];
         *(s32 *)(*(s32 *)(value + 20) + 18) = frame.values[1];
         *(s32 *)(*(s32 *)(value + 20) + 24) = frame.values[0];
@@ -143,6 +143,6 @@ void fill_state_qualifiers()
             *(s32 *)(*(s32 *)(value + 20) + 48) = frame.values[5];
             *(s32 *)(*(s32 *)(value + 20) + 12) = frame.values[6];
         }
-        ((League *)*(s32 *)(g_00adadfc + g_009cf9b8 * 4))->create_first_stage();
+        ((League *)*(s32 *)(g_00adadfc + BRAZILIAN_CHAMPIONS_CUP * 4))->create_first_stage();
     }
 }

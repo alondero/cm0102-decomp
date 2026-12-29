@@ -19,7 +19,7 @@ char *StaffRecords::settle_club_payments(s32 club_entry)
     result_2 = *(s32 *)(club_entry + 4);
     if (result_2 != 0) {
         result_2 = *(s32 *)result_2;
-        if (result_2 == g_009cfa10) {
+        if (result_2 == EUROPE) {
             goto L3_l;
         }
     }

@@ -51,7 +51,7 @@ s32 WcEuropeLeague::rank_entrants()
         return result;
     }
     here::fn_00945333((s32)this->entrants, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    competition_manager->clear_continent_competitions(&continents[g_009cfa10], 0);
+    competition_manager->clear_continent_competitions(&continents[EUROPE], 0);
     s32 count = this->entrant_count;
     s16 rank = 0;
     s32 entry_index = 0;

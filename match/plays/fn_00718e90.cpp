@@ -308,18 +308,18 @@ void draw_match_screen()
         value_3 = *(s32 *)(match_day_2 + 4);
         child_stage = (League *)((s32 *)text_2)[value_3];
         if (child_stage != 0) {
-            if (value_3 == g_009cf590) {
+            if (value_3 == AMERICAN_MAJOR_LEAGUE) {
                 if (*(s8 *)(match_day_2 + 70) < 2) {
                     club = (Club *)*(s32 *)(match_day_2 + 36);
                     if ((s32)club->manager != *(s32 *)((u32)page_managers + current_page * 768)) {
                         club = (Club *)*(s32 *)(match_day_2 + 32);
                     }
                     if (get_conference_code(club) == 1044) {
-                        child_stage = (League *)*(s32 *)(*(s32 *)(*(s32 *)(g_00adadfc + g_009cf590 * 4) + 12) + 4);
+                        child_stage = (League *)*(s32 *)(*(s32 *)(*(s32 *)(g_00adadfc + AMERICAN_MAJOR_LEAGUE * 4) + 12) + 4);
                     } else if (get_conference_code(club) == 1147) {
-                        child_stage = (League *)*(s32 *)*(s32 *)(*(s32 *)(g_00adadfc + g_009cf590 * 4) + 12);
+                        child_stage = (League *)*(s32 *)*(s32 *)(*(s32 *)(g_00adadfc + AMERICAN_MAJOR_LEAGUE * 4) + 12);
                     } else {
-                        child_stage = (League *)*(s32 *)(g_00adadfc + g_009cf590 * 4);
+                        child_stage = (League *)*(s32 *)(g_00adadfc + AMERICAN_MAJOR_LEAGUE * 4);
                     }
                 } else {
                     child_stage = 0;

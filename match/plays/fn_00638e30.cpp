@@ -38,12 +38,12 @@ u32 IreMunsterCup::draw_cup_entrants()
         count = 0;
         do {
             division = club->division;
-            if (division != 0 && (s16)pool_count < 40 && *(s32 *)division == g_009cf850) {
+            if (division != 0 && (s16)pool_count < 40 && *(s32 *)division == IRISH_MUNSTER_SENIOR_LEAGUE) {
                 frame.values[(s16)pool_count++] = (s32)club;
                 value_3 = pool_count;
             } else if (division != 0) {
                 value_4 = *(s32 *)division;
-                if (value_4 == g_009cf80c || value_4 == g_009cf810) {
+                if (value_4 == IRISH_PREMIER_DIVISION || value_4 == IRISH_FIRST_DIVISION) {
                     club_name = get_club_name(club);
                     if (strcmp(club_name, g_009e9ff4) != 0) {
                         if (strcmp(club_name, g_009e9fe4) != 0) {

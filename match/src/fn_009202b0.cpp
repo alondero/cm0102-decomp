@@ -12,8 +12,8 @@ fn_009202b0_00920500::fn_009202b0_00920500(s16 year, s32 id)
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_1c = g_009cf76c;
-    self->field_20 = g_009cf77c;
+    self->field_1c = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    self->field_20 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     self->field_42 = 4;
     self->field_50 = 0;
     self->is_stage_created = 0;

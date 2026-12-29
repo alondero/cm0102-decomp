@@ -26,7 +26,7 @@ u32 JapJ2::set_up_rules_2()
     p[0xbf] = (u8)zero;
     p[0xc0] = (u8)zero;
     p[0xc1] = (u8)zero;
-    u32 global_value = (u32)g_009cf65c;
+    u32 global_value = (u32)JAPANESE_J_LEAGUE_1;
     *(u32 *)(p + 28) = global_value;
     p[0x4a] = (u8)three;
     vtable = (u8 *)(*(u8 **)p);

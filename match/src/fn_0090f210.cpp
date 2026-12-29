@@ -17,8 +17,8 @@ fn_0090f210_0090f4f0::fn_0090f210_0090f4f0(s16 year, s32 competition)
     *(s8 *)(self + 68) = -1;
     *(s32 *)(self + 48) = -1;
     *(s8 *)(self + 66) = 4;
-    *(s32 *)(self + 28) = g_009cf778;
-    *(s32 *)(self + 32) = g_009cf780;
+    *(s32 *)(self + 28) = WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    *(s32 *)(self + 32) = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
     *(s8 *)(self + 73) = 7;
     *(s8 *)(self + 74) = 3;
     *(s8 *)(self + 80) = 0;

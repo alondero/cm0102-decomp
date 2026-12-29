@@ -69,7 +69,7 @@ void NationalTeams::call_up_for_fixture(s32 fixture)
                 }
             } else if ((s8)(flags >> 8 & 2) != 0 || is_youth_national_team((Club *)*(s32 *)(fixture + 28)) != 0) {
                 other_date = (s32 *)(home_record + 98);
-                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(home_record + 98), (Person *)*(s32 *)(home_record + 102)) <= 14 && *(s8 *)(home_record + 107) != 0 && (*(s32 *)fixture == g_009cf7a0 || *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(fixture + 28) + 83) + (s32)this->field_36) == 0)) {
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(home_record + 98), (Person *)*(s32 *)(home_record + 102)) <= 14 && *(s8 *)(home_record + 107) != 0 && (*(s32 *)fixture == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES || *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(fixture + 28) + 83) + (s32)this->field_36) == 0)) {
                     ((ClubRecords2 *)(home_record + 90))->copy_date(&game_date);
                     Date date_3(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
                     s32 value_3 = other_date[1];
@@ -116,7 +116,7 @@ void NationalTeams::call_up_for_fixture(s32 fixture)
                 }
             } else if ((s8)(away_flags >> 8 & 2) != 0 || is_youth_national_team((Club *)*(s32 *)(fixture + 32)) != 0) {
                 away_other_date = (s32 *)(away_record + 98);
-                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(away_record + 98), (Person *)*(s32 *)(away_record + 102)) <= 14 && *(s8 *)(away_record + 107) != 0 && (*(s32 *)fixture == g_009cf7a0 || *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(fixture + 32) + 83) + (s32)this->field_36) == 0)) {
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(away_record + 98), (Person *)*(s32 *)(away_record + 102)) <= 14 && *(s8 *)(away_record + 107) != 0 && (*(s32 *)fixture == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES || *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(fixture + 32) + 83) + (s32)this->field_36) == 0)) {
                     ((ClubRecords2 *)(away_record + 90))->copy_date(&game_date);
                     Date date_6(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
                     s32 value_6 = away_other_date[1];

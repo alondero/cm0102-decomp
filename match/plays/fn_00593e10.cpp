@@ -15,7 +15,7 @@ char *FinFirst::set_club_status(Club *club, s8 stage, u8 named_subs, s8 used_sub
     }
     if (stage != 1) {
         if (stage == 3) {
-            s32 division = g_009cf7e8;
+            s32 division = FINNISH_PREMIER_DIVISION;
             if (*(s32 *)club->division == division) {
                 rules = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + division * 4) + 8))->find_club_record(club);
                 switch ((u8)used_subs) {
@@ -56,7 +56,7 @@ char *FinFirst::set_club_status(Club *club, s8 stage, u8 named_subs, s8 used_sub
                 }
             }
         } else if (stage == 2) {
-            if (*(s32 *)club->division == g_009cf7f8) {
+            if (*(s32 *)club->division == FINNISH_FIRST_DIVISION) {
                 switch ((u8)used_subs) {
                 case 3:
                     value = 17;

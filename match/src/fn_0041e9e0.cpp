@@ -22,7 +22,7 @@ u32 BelFirst::set_up_rules_2()
     base[0xc0] = 0;
     base[0xc1] = 2;
     *(u32 *)(base + 28) = 0xffffffffu;
-    u32 global_value = (u32)g_009cf5a0;
+    u32 global_value = (u32)BELGIAN_SECOND_DIVISION;
     base[0x52] = 2;
     *(u32 *)(base + 32) = global_value;
     vtable = (u8 *)(*(u8 **)base);

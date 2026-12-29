@@ -53,10 +53,10 @@ s32 WcConcacafCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_
                 }
             } else if (stage == 6) {
                 if (outcome == 7) {
-                    ((T *)staff_records)->record_individual_award((s32)club, (s32)&competitions[g_009cf79c], 0, 0, 100);
-                    ((WorldCup *)*(s32 *)(g_00adadfc + g_009cf79c * 4))->add_qualified_club(club);
+                    ((T *)staff_records)->record_individual_award((s32)club, (s32)&competitions[FIFA_WORLD_CUP], 0, 0, 100);
+                    ((WorldCup *)*(s32 *)(g_00adadfc + FIFA_WORLD_CUP * 4))->add_qualified_club(club);
                     *(s8 *)out_status = 4;
-                    competition_manager->queue_qualification(club, &competitions[g_009cf79c]);
+                    competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
                     return -1;
                 }
                 if (outcome == -2) {

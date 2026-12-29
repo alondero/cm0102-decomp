@@ -12,7 +12,7 @@ u32 Cup::update_for_date_wc_concacaf_cup(s32 date, s32 news)
     Date draw_date(10, 0, this->season_year, -1);
     *(Words2 *)(s32)date_copy = *(Words2 *)date;
     if (*(s16 *)&date_copy[2] == draw_date.year && (s16)*(s32 *)date_copy == draw_date.day && news != 0) {
-        competition_manager->clear_continent_competitions(&continents[g_009cfa14], 0);
+        competition_manager->clear_continent_competitions(&continents[NORTH_AMERICA], 0);
         s16 i = 0;
         if (this->field_b6 > 0) {
             s32 entry_index = 0;

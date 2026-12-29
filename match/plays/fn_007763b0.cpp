@@ -37,7 +37,7 @@ s32 NationalTeams::load_from_file(char *file)
             return result;
         }
         *(s32 *)(self + 8) = allocate(nation_count * 4);
-        nation_flags = (char *)absolute_value(1, nation_count);
+        nation_flags = (char *)allocate_zeroed(1, nation_count);
         stream = (char *)*(s32 *)text;
         *(s32 *)(self + 54) = (s32)nation_flags;
         s32 records_read = read_buffered((char *)*(s32 *)(self + 4), 110, nation_count, stream);

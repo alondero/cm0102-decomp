@@ -24,13 +24,13 @@ u32 HollandAwards::create_awards(char *save_file)
         *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfc00, 0x1770, 1500, -1, 1, 0, 0, (s32)save_file, 0));
         *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb10, 0x1388, 1500, -1, 0, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb14, 0x1770, 2500, -1, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfcd4, 0, 0, g_009cf568, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb18, 0x1770, 2500, g_009cf568, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb1c, 0x1770, 2500, g_009cf568, 1, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb20, 0x1770, 2500, g_009cf568, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfcd8, 0, 0, g_009cf56c, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb24, 4000, 1000, g_009cf56c, 1, 0, 0, (s32)save_file, 1));
-        result = (u32)(new fn_0092fe80(nation_key, award_id, g_009cfb2c, 4000, 1000, g_009cf56c, 0, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfcd4, 0, 0, DUTCH_KPN_TELECOMPETITION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb18, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb1c, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 1, 0, 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb20, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 0, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfcd8, 0, 0, DUTCH_TOTO_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb24, 4000, 1000, DUTCH_TOTO_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        result = (u32)(new fn_0092fe80(nation_key, award_id, g_009cfb2c, 4000, 1000, DUTCH_TOTO_DIVISION, 0, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 36) = result;
     }
     return result;

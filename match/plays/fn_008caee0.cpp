@@ -22,8 +22,8 @@ void TransferManager::pay_monthly_instalments()
     s32 receiver;
     s32 payer;
     s8 months;
-    paid_marks = (char *)absolute_value(club_count, 1);
-    received_marks = (char *)absolute_value(club_count, 1);
+    paid_marks = (char *)allocate_zeroed(club_count, 1);
+    received_marks = (char *)allocate_zeroed(club_count, 1);
     list = (LinkedList *)&this->field_872;
     list->field_a = this->field_874;
     entry = list->next_item();

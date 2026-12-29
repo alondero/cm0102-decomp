@@ -21,7 +21,7 @@ u32 League::pick_competition_entrants()
     this->entrant_count = (char *)16;
     u8 count_2 = 0;
     u8 count_3 = 0;
-    s32 other_comp = ((s32 *)*(s32 *)g_00adadfc)[g_009cf728];
+    s32 other_comp = ((s32 *)*(s32 *)g_00adadfc)[US_OPEN_CUP];
     u8 count_4 = 0;
     u8 count_5 = 0;
     allocate_2 = (char *)allocate(64);
@@ -38,30 +38,30 @@ u32 League::pick_competition_entrants()
                 nation = club_6->nation;
                 if (nation != 0) {
                     s32 value = *(s32 *)nation;
-                    if (value == g_009cf3d0) {
+                    if (value == MEXICO) {
                         if (count_2 < 30) {
                             club_3[count_2] = club_6;
                             count_2++;
                         }
                     } else {
-                        if (value == g_009cf29c) {
+                        if (value == COLOMBIA) {
                             if (count_3 < 30) {
                                 club_2[count_3++] = club_6;
                             }
                         } else {
-                            if (value == g_009cf428) {
+                            if (value == PERU) {
                                 if (count_4 < 30) {
                                     club_4[count_4++] = club_6;
                                 }
                             } else {
-                                if (value == g_009cf254) {
+                                if (value == BOLIVIA) {
                                     if (count_5 < 30) {
                                         club_5[count_5] = club_6;
                                         count_5++;
                                     }
                                 } else {
                                     division = club_6->division;
-                                    if (division != 0 && *(s32 *)division == g_009cf590 && count < 12) {
+                                    if (division != 0 && *(s32 *)division == AMERICAN_MAJOR_LEAGUE && count < 12) {
                                         club[count++] = club_6;
                                     }
                                 }
@@ -102,10 +102,10 @@ u32 League::pick_competition_entrants()
         *(s32 *)this->entry_list = (s32)club[0];
         *(s32 *)(this->entry_list + 4) = (s32)club[1];
     } else {
-        *(s32 *)this->entry_list = (s32)get_latest_placed_club(&competitions[g_009cf590], 0);
+        *(s32 *)this->entry_list = (s32)get_latest_placed_club(&competitions[AMERICAN_MAJOR_LEAGUE], 0);
         *(s32 *)(this->entry_list + 4) = (s32)get_latest_placed_club((Competition *)*(s32 *)(other_comp + 4), 0);
         if (*(s32 *)this->entry_list == *(s32 *)(this->entry_list + 4)) {
-            *(s32 *)this->entry_list = (s32)get_latest_placed_club(&competitions[g_009cf590], 1);
+            *(s32 *)this->entry_list = (s32)get_latest_placed_club(&competitions[AMERICAN_MAJOR_LEAGUE], 1);
         }
     }
     shuffle_pointers(this->entry_list, 16);

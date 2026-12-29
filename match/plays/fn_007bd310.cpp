@@ -130,7 +130,7 @@ void PlayerSearch::record_match_appearances(s32 fixture, char *match_sheet)
                 *(s8 *)(match_address + 44) = entry->field_23;
                 *(s8 *)(match_address + 45) = entry->field_24;
                 *(s8 *)(match_address + 46) = 0;
-                if (*(s32 *)fixture == g_009cf684) {
+                if (*(s32 *)fixture == RESERVE) {
                     *(s32 *)(match_address + 10) = -opponent_index;
                 } else {
                     *(s32 *)(match_address + 10) = opponent_index;

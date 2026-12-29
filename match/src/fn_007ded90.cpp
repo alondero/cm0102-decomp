@@ -8,9 +8,9 @@ RbArgentina *RbArgentina::construct_holland_rules(u32 input)
     *(u8 *)(self + 4u) = 0;
     *(u8 *)(self + 5u) = 0xf;
     *(u8 *)(self + 6u) = 0x11;
-    u32 first = *(u32 *)&g_009cf338;
+    u32 first = *(u32 *)&HOLLAND;
     *(u32 *)(self + 0x17u) = first;
-    u32 second = *(u32 *)&g_009cfa10;
+    u32 second = *(u32 *)&EUROPE;
     *(u32 *)(self + 0x1bu) = second;
     *(u8 *)(self + 0x1fu) = 0xf;
     *(u8 *)(self + 0x20u) = 0xff;

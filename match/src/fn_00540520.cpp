@@ -5,18 +5,18 @@ s8 get_colour_group(Colour *colour)
     char file_type[256];
     char file_name[256];
     s32 value = *(s32 *)colour;
-    if (value != g_009cf1e4 && value != g_009cf1e8) {
-        if (value != g_009cf178 && value != g_009cf1d0) {
-            if (value == g_009cf17c) {
+    if (value != COLOUR_BROWN_1 && value != COLOUR_BROWN_2) {
+        if (value != COLOUR_BLACK && value != COLOUR_BLUE_5) {
+            if (value == COLOUR_WHITE) {
                 return 2;
             }
-            if (value != g_009cf180 && value != g_009cf184 && value != g_009cf188) {
-                if (value != g_009cf18c && value != g_009cf190 && value != g_009cf194 && value != g_009cf198) {
-                    if (value != g_009cf19c && value != g_009cf1a0) {
-                        if (value != g_009cf1f0 && value != g_009cf1a4 && value != g_009cf1a8 && value != g_009cf1fc) {
-                            if (value != g_009cf1ac && value != g_009cf1b0 && value != g_009cf1b4 && value != g_009cf1b8 && value != g_009cf1bc) {
-                                if (value != g_009cf1c0 && value != g_009cf1c4 && value != g_009cf1c8 && value != g_009cf1cc && value != g_009cf1f4 && value != g_009cf1f8) {
-                                    if (value != g_009cf1d4 && value != g_009cf1d8 && value != g_009cf1dc && value != g_009cf1e0 && value != g_009cf1ec) {
+            if (value != COLOUR_GREY_1 && value != COLOUR_GREY_2 && value != COLOUR_GREY_3) {
+                if (value != COLOUR_RED_1 && value != COLOUR_RED_2 && value != COLOUR_RED_3 && value != COLOUR_RED_4) {
+                    if (value != COLOUR_ORANGE_1 && value != COLOUR_ORANGE_2) {
+                        if (value != COLOUR_GOLD && value != COLOUR_YELLOW_1 && value != COLOUR_YELLOW_2 && value != COLOUR_AMBER) {
+                            if (value != COLOUR_GREEN_1 && value != COLOUR_GREEN_2 && value != COLOUR_GREEN_3 && value != COLOUR_GREEN_4 && value != COLOUR_GREEN_5) {
+                                if (value != COLOUR_BLUE_1 && value != COLOUR_BLUE_2 && value != COLOUR_BLUE_3 && value != COLOUR_BLUE_4 && value != COLOUR_CYAN_1 && value != COLOUR_CYAN_2) {
+                                    if (value != COLOUR_PURPLE_1 && value != COLOUR_PURPLE_2 && value != COLOUR_PURPLE_3 && value != COLOUR_PURPLE_4 && value != COLOUR_PINK) {
                                         split_path(database_source, 0, 0, file_name, file_type);
                                         print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x42c5);
                                         show_message(error_title, message_text, 0);

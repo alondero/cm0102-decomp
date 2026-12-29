@@ -22,7 +22,7 @@ fn_0066e030::fn_0066e030(u32 input)
     u32 base;
     u32 offset;
     u32 result;
-    *(u32 *)(self + 0x0e) = *(u32 *)g_00ae23a8 + *(u32 *)&g_009cf484 * 0x122u;
+    *(u32 *)(self + 0x0e) = *(u32 *)g_00ae23a8 + *(u32 *)&SOUTH_KOREA * 0x122u;
     *(u32 *)(self + 0x13) = 0x1d;
     *(u8 *)(self + 0x12) = 1;
     if (input != 0) {

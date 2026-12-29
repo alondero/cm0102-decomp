@@ -17,7 +17,7 @@ u32 T::clear_continent_competitions(s32 continent, s8 is_special)
                         goto L9_l;
                     }
                 } else {
-                    if ((s32)competitions[*(s32 *)(i * 110 + *(s32 *)((s32)this + 4) + 4)].continent != (s32)continents + g_009cfa10 * 192 + g_009cfa10 * 6) {
+                    if ((s32)competitions[*(s32 *)(i * 110 + *(s32 *)((s32)this + 4) + 4)].continent != (s32)continents + EUROPE * 192 + EUROPE * 6) {
                         goto L9_l;
                     }
                 }
@@ -31,7 +31,7 @@ u32 T::clear_continent_competitions(s32 continent, s8 is_special)
                         goto L15_l;
                     }
                 } else {
-                    if ((s32)competitions[((s32 *)*(s32 *)((s32)this + 8))[i]].continent != (s32)continents + g_009cfa10 * 192 + g_009cfa10 * 6) {
+                    if ((s32)competitions[((s32 *)*(s32 *)((s32)this + 8))[i]].continent != (s32)continents + EUROPE * 192 + EUROPE * 6) {
                         goto L15_l;
                     }
                 }

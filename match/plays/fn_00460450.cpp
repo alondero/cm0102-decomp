@@ -13,7 +13,7 @@ u32 find_club_picture_club_screens(u32 club, u32 value)
     club_2 = (Club *)*(s32 *)&club;
     if (club_2 != 0) {
         nation = club_2->nation;
-        if (nation != 0 && *(s32 *)nation == g_009cf488) {
+        if (nation != 0 && *(s32 *)nation == SPAIN) {
             linked_club = get_linked_club(club_2, (Person *)&club, 1);
             if (*(s32 *)&club != 0) {
                 linked_club = club_2;

@@ -10,7 +10,7 @@ void draw_apply_confirm_screen()
     s32 value;
     s32 value_2;
     char *first_arg;
-    s32 value_3 = g_009cf6f8;
+    s32 value_3 = INTER_TOTO_CUP;
     *(s8 *)&local_a = 3;
     *(s8 *)((u8 *)&local_a + 1) = 1;
     s32 competition = (s32)&competitions[value_3];

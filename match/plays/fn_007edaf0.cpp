@@ -32,9 +32,9 @@ u32 ScoFaCup::pick_scottish_cup_clubs()
         if (count >= 30) {
             break;
         }
-        if (club->nation != 0 && is_human_club(club) == 0 && *(s32 *)club->nation == g_009cf45c) {
+        if (club->nation != 0 && is_human_club(club) == 0 && *(s32 *)club->nation == SCOTLAND) {
             division_4 = club->division;
-            if (division_4 != 0 && *(s32 *)division_4 == g_009cf764) {
+            if (division_4 != 0 && *(s32 *)division_4 == A_LOWER_DIVISION) {
                 frame.values[count++] = (s32)club;
             }
         }
@@ -52,7 +52,7 @@ u32 ScoFaCup::pick_scottish_cup_clubs()
             division_3 = entry->division;
             if (division_3 != 0) {
                 s32 value = *(s32 *)division_3;
-                if ((value == g_009cf5e8 || value == g_009cf5e4) && this->team_count > 0) {
+                if ((value == SCOTTISH_THIRD_DIVISION || value == SCOTTISH_SECOND_DIVISION) && this->team_count > 0) {
                     frame.values[entered++] = (s32)entry;
                 }
             }
@@ -86,7 +86,7 @@ u32 ScoFaCup::pick_scottish_cup_clubs()
         s32 value_4 = placed * 6;
         do {
             division_2 = clubs_3->division;
-            if (division_2 != 0 && *(s32 *)division_2 == g_009cf5e0 && placed < this->team_count) {
+            if (division_2 != 0 && *(s32 *)division_2 == SCOTTISH_FIRST_DIVISION && placed < this->team_count) {
                 placed++;
                 *(s32 *)(value_4 + this->entry_records) = (s32)clubs_3;
                 *(s8 *)(value_4 + this->entry_records + 4) = 0;
@@ -124,7 +124,7 @@ u32 ScoFaCup::pick_scottish_cup_clubs()
         s32 value_8 = placed * 6;
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == g_009cf5dc && placed < this->team_count) {
+            if (division != 0 && *(s32 *)division == SCOTTISH_PREMIER_DIVISION && placed < this->team_count) {
                 placed++;
                 *(s32 *)(value_8 + this->entry_records) = (s32)clubs_2;
                 *(s8 *)(value_8 + this->entry_records + 4) = 0;

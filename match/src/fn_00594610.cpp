@@ -23,7 +23,7 @@ void FinFirst::create_playoff_final()
             break;
         }
     }
-    s32 value_4 = ((s32 *)*(s32 *)g_00adadfc)[g_009cf7e8];
+    s32 value_4 = ((s32 *)*(s32 *)g_00adadfc)[FINNISH_PREMIER_DIVISION];
     s32 unused_2 = *(s16 *)(value_4 + 62);
     for (s32 j = 0; j < *(s16 *)(value_4 + 62); j++) {
         if (*(s8 *)(*(s32 *)(value_4 + 177) + j * 59 + 55) == 2) {

@@ -32,7 +32,7 @@ s32 ItalyRules::check_transfer_completion(s32 transfer, Club *club, Date *date, 
                 division_2 = buyer->division;
                 if (division_2 != 0) {
                     s32 value_2 = *(s32 *)division_2;
-                    if (value_2 != g_009cf624 && value_2 != g_009cf628) {
+                    if (value_2 != SPANISH_FIRST_DIVISION && value_2 != SPANISH_SECOND_DIVISION) {
                         if (reason != 0) {
                             *(s16 *)reason = 21;
                             return 0;
@@ -52,7 +52,7 @@ s32 ItalyRules::check_transfer_completion(s32 transfer, Club *club, Date *date, 
                 division = buyer->division;
                 if (division != 0) {
                     s32 value_3 = *(s32 *)division;
-                    if (value_3 != g_009cf624 && value_3 != g_009cf628) {
+                    if (value_3 != SPANISH_FIRST_DIVISION && value_3 != SPANISH_SECOND_DIVISION) {
                         if (reason != 0) {
                             *(s16 *)reason = 21;
                         }

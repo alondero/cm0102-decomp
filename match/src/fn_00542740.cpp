@@ -18,14 +18,14 @@ u32 has_internal_reserves(Club *club)
         return 0;
     }
     if (*(s32 *)club >= club_count - nation_count * 2 && club->nation != 0) {
-        if (*(s32 *)club->nation != g_009cf488 && *(s32 *)club->nation != g_009cf408 && *(s32 *)club->nation != g_009cf360 && *(s32 *)club->nation != g_009cf260 && *(s32 *)club->nation != g_009cf218) {
-            if (club->nation->continent != 0 && (*(s32 *)club->nation->continent == g_009cfa18 || *(s32 *)club->nation->continent == g_009cfa08)) {
+        if (*(s32 *)club->nation != SPAIN && *(s32 *)club->nation != NORWAY && *(s32 *)club->nation != ITALY && *(s32 *)club->nation != BRAZIL && *(s32 *)club->nation != ARGENTINA) {
+            if (club->nation->continent != 0 && (*(s32 *)club->nation->continent == OCEANIA || *(s32 *)club->nation->continent == AFRICA)) {
                 return 0;
             }
             goto L22_l;
         }
     } else {
-        if (club->nation == 0 || *(s32 *)club->nation != g_009cf488 && *(s32 *)club->nation != g_009cf314 && *(s32 *)club->nation != g_009cf434) {
+        if (club->nation == 0 || *(s32 *)club->nation != SPAIN && *(s32 *)club->nation != GERMANY && *(s32 *)club->nation != PORTUGAL) {
             goto L22_l;
         }
     }

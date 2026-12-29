@@ -9,10 +9,10 @@ s8 FixMan::fixture_slot_kind(s32 club, s16 weekday_2)
 {
     Man *m = (Man *)club;
     if (m) {
-        if (at(m, g_009cf338)) { if (weekday_2 == 6) return 1; return 2; }
-        if (at(m, g_009cf2dc)) { if (weekday_2 == 6) return 1; return 2; }
-        if (at(m, g_009cf244)) { if (weekday_2 == 6) return 1; return 2; }
-        if (at(m, g_009cf300)) { if (weekday_2 == 6) return 1; return 2; }
+        if (at(m, HOLLAND)) { if (weekday_2 == 6) return 1; return 2; }
+        if (at(m, REPUBLIC_OF_IRELAND)) { if (weekday_2 == 6) return 1; return 2; }
+        if (at(m, BELGIUM)) { if (weekday_2 == 6) return 1; return 2; }
+        if (at(m, FRANCE)) { if (weekday_2 == 6) return 1; return 2; }
     }
     if (weekday_2 != 6 && weekday_2 != 5) {
         return 2;

@@ -34,7 +34,7 @@ fn_008916f0_008919a0::fn_008916f0_008919a0(s16 year, s32 competition)
         self->field_bf = 1;
         self->field_c0 = 1;
         self->field_c1 = 2;
-        self->field_1c = g_009cf5f0;
+        self->field_1c = SWEDISH_FIRST_DIVISION;
         self->field_20 = -1;
         self->field_d9 = 66;
         self->fixture_list = (char *)(((V3c_0 *)(s32)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0));

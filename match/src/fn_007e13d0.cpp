@@ -9,7 +9,7 @@ RbArgentina *RbArgentina::construct_asia_rules_rb_norway_league(u32 input)
     *(u8 *)(self + 5) = 0x23;
     *(u8 *)(self + 6) = 0x0a;
     *(u32 *)(self + 0x17) = 0xffffffffu;
-    *(u32 *)(self + 0x1b) = *(u32 *)&g_009cfa18;
+    *(u32 *)(self + 0x1b) = *(u32 *)&OCEANIA;
     *(s8 *)(self + 0x1f) = -1;
     *(s8 *)(self + 0x20) = -1;
     *(u8 *)(self + 0x21) = 0x23;

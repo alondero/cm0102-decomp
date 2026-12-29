@@ -12,10 +12,10 @@ struct Words2 {
 };
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" s32 g_009cf2dc;
-extern "C" s32 g_009cf3e4;
-extern "C" s32 g_009cf510;
-extern "C" s32 g_009cf6f8;
+extern "C" s32 REPUBLIC_OF_IRELAND;  // g_009cf2dc
+extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
+extern "C" s32 WALES;  // g_009cf510
+extern "C" s32 INTER_TOTO_CUP;  // g_009cf6f8
 extern "C" u8 manager_manager_source[];  // g_009f18a4
 extern "C" s32 g_00adadfc;
 extern "C" u8 club_count[];  // g_00ae235c
@@ -1765,7 +1765,7 @@ void T::update_board_confidence()
                                                 value_132 = *(s32 *)(club_2 + 83);
                                                 if (value_132 != 0) {
                                                     value_131 = *(s32 *)value_132;
-                                                    if (value_131 == g_009cf510 || value_131 == g_009cf2dc || value_131 == g_009cf3e4) {
+                                                    if (value_131 == WALES || value_131 == REPUBLIC_OF_IRELAND || value_131 == NORTHERN_IRELAND) {
                                                         value_84 = (s32)((double)value_84 * 0.75);
                                                     }
                                                 }
@@ -1791,7 +1791,7 @@ void T::update_board_confidence()
                 value_31 = *(s32 *)self + value_3;
                 value_83 = *(s16 *)(value_31 + 14) & 1024;
                 if (value_83 == 0) {
-                    if (*(s32 *)(value_82 + index * 581 + 475) != -1 && *(s32 *)(club_2 + 475) != g_009cf6f8) {
+                    if (*(s32 *)(value_82 + index * 581 + 475) != -1 && *(s32 *)(club_2 + 475) != INTER_TOTO_CUP) {
                         if (*(s16 *)(value_31 + 6) < 0x1964) {
                             *(s16 *)(value_31 + 6) = 0x1964;
                         }
@@ -2200,7 +2200,7 @@ void T::update_board_confidence()
                 goto L711_l;
             L562_l:;
                 ;
-                if (value_83 != 0 && *(s32 *)(value_82 + index * 581 + 475) != -1 && *(s32 *)(club_2 + 475) != g_009cf6f8) {
+                if (value_83 != 0 && *(s32 *)(value_82 + index * 581 + 475) != -1 && *(s32 *)(club_2 + 475) != INTER_TOTO_CUP) {
                     if ((s8)(*(s8 *)(value_31 + 2) & 8) == 0) {
                         if (*(s16 *)(value_31 + 6) < 0x1964) {
                             *(s16 *)(value_31 + 6) = 0x1964;

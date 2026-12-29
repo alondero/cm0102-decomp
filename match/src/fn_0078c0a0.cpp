@@ -47,7 +47,7 @@ void NirFirst::start_promotion_playoff()
         }
         return;
     }
-    u32 other = ((u32 *)*(u32 *)g_00adadfc)[*(u32 *)&g_009cf8b0];
+    u32 other = ((u32 *)*(u32 *)g_00adadfc)[*(u32 *)&NORTHERN_IRELAND_PREMIER_DIVISION];
     u32 found = 0;
     i = 0;
     if (*(s16 *)(other + 0x3e) <= 0) {

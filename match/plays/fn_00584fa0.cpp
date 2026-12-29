@@ -34,7 +34,7 @@ u32 EuropeanCup::collect_seeded_entrants()
         pot_two = 0;
         pot_one = 0;
         do {
-            if (club->euro_flag == g_009cf6e8) {
+            if (club->euro_flag == EUROPEAN_CHAMPIONS_CUP) {
                 s8 euro_seeding = club->euro_seeding;
                 if (euro_seeding == 1) {
                     if (value_6 < 96) {

@@ -24,7 +24,7 @@ void League::relegate_into_sub_groups()
     club_2 = clubs;
     s32 club_total = club_count - nation_count * 2;
     s32 count = 0;
-    s32 value = g_009cf764;
+    s32 value = A_LOWER_DIVISION;
     s32 relegated = 0;
     if (club_total > 0) {
         candidate_count = 0;
@@ -32,7 +32,7 @@ void League::relegate_into_sub_groups()
             division_2 = club_2->division;
             if (division_2 != 0 && *(s32 *)division_2 == value) {
                 nation = club_2->nation;
-                if (nation != 0 && *(s32 *)nation == g_009cf488) {
+                if (nation != 0 && *(s32 *)nation == SPAIN) {
                     frame.values[(s16)candidate_count++] = (s32)club_2;
                     if ((s16)candidate_count == 200) {
                         break;
@@ -50,7 +50,7 @@ void League::relegate_into_sub_groups()
     s32 value_3 = 0;
     do {
         text = (char *)(g_00adadfc);
-        s32 value_4 = g_009cf7b8;
+        s32 value_4 = SPANISH_SECOND_DIVISION_B;
         if (group != -1) {
             s32 value_5 = group;
             text = (char *)*(s32 *)(((s32 *)text)[value_4] + 12);
@@ -69,7 +69,7 @@ void League::relegate_into_sub_groups()
                     relegate_club((Club *)*(s32 *)value_7, &competitions[value], 1);
                     relegated++;
                     *(s32 *)(*(s32 *)(*(s32 *)(league + 177) + count_2 * 59) + 96) = 0;
-                    value = g_009cf764;
+                    value = A_LOWER_DIVISION;
                 }
                 count_2++;
             } while (count_2 < *(s16 *)(league + 62));
@@ -95,11 +95,11 @@ void League::relegate_into_sub_groups()
         linked_club = get_linked_club(*club, (Person *)&frame.out_info, 1);
         if (linked_club != 0 && frame.out_info == 0) {
             division = linked_club->division;
-            if (division != 0 && *(s32 *)division == g_009cf7b8) {
+            if (division != 0 && *(s32 *)division == SPANISH_SECOND_DIVISION_B) {
                 continue;
             }
         }
-        move_club_to_division(*club, &competitions[g_009cf7b8], 1);
+        move_club_to_division(*club, &competitions[SPANISH_SECOND_DIVISION_B], 1);
         count_3--;
     }
 }

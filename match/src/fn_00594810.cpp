@@ -12,7 +12,7 @@ s32 League::award_club_outcome_fin_first(Club *club, s8 stage, s8 event, s32 par
     s32 value_4;
     char *table_row_2;
     char *table_row_3;
-    value = ((s32 *)*(s32 *)g_00adadfc)[g_009cf7e8];
+    value = ((s32 *)*(s32 *)g_00adadfc)[FINNISH_PREMIER_DIVISION];
     if (event < 1) {
         if (stage == 6) {
             staff_records->record_individual_award(club, this->competition, 1112, 130, 40);
@@ -48,7 +48,7 @@ s32 League::award_club_outcome_fin_first(Club *club, s8 stage, s8 event, s32 par
             return 0;
         }
     } else if (event == 3) {
-        if (*(s32 *)club->division == g_009cf7e8) {
+        if (*(s32 *)club->division == FINNISH_PREMIER_DIVISION) {
             value_3 = *(s16 *)(value + 62);
             count = 0;
             if (value_3 > 0) {
@@ -64,11 +64,11 @@ s32 League::award_club_outcome_fin_first(Club *club, s8 stage, s8 event, s32 par
                     } else {
                         if (stage == 1) {
                             *(s8 *)(value_2 + count * 59 + 55) = -2;
-                            return g_009cf7e8;
+                            return FINNISH_PREMIER_DIVISION;
                         }
-                        staff_records->record_relegation(club, &competitions[g_009cf7e8]);
+                        staff_records->record_relegation(club, &competitions[FINNISH_PREMIER_DIVISION]);
                         *(s8 *)(count * 59 + *(s32 *)(value + 177) + 55) = 3;
-                        return g_009cf7e8;
+                        return FINNISH_PREMIER_DIVISION;
                     }
                 }
                 return 0;
@@ -84,10 +84,10 @@ s32 League::award_club_outcome_fin_first(Club *club, s8 stage, s8 event, s32 par
             if (stage == 1) {
                 staff_records->record_promotion(club, this->competition, 50);
                 table_row[55] = 0;
-                return g_009cf7f8;
+                return FINNISH_FIRST_DIVISION;
             }
             table_row[55] = -2;
-            return g_009cf7f8;
+            return FINNISH_FIRST_DIVISION;
         }
     }
     return 0;

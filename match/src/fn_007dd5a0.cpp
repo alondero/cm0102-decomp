@@ -8,5 +8,5 @@ void RbEurope::get_europe_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_europe_source, 159);
         return;
     }
-    get_continent_adjective(&continents[g_009cfa10], out, size, form);
+    get_continent_adjective(&continents[EUROPE], out, size, form);
 }

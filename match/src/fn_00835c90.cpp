@@ -24,7 +24,7 @@ s32 create_northern_irish_comps(s32 nation)
     *(s16 *)(nation + 68) = game_year + 1;
     s16 year = game_year;
     *(s32 *)(nation + 12) = 5;
-    list = (char *)absolute_value(20, 1);
+    list = (char *)allocate_zeroed(20, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -34,16 +34,16 @@ s32 create_northern_irish_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0078e070(year, (s32)&competitions[g_009cf8b0]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0078b010(year, (s32)&competitions[g_009cf8b4]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_0078a5b0(year, (s32)&competitions[g_009cf8c0]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_0078c780(year, (s32)&competitions[g_009cf8c8]));
-    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_00789df0(year, (s32)&competitions[g_009cf8bc]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0078e070(year, (s32)&competitions[NORTHERN_IRELAND_PREMIER_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0078b010(year, (s32)&competitions[NORTHERN_IRELAND_FIRST_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_0078a5b0(year, (s32)&competitions[NORTHERN_IRISH_CUP]));
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_0078c780(year, (s32)&competitions[NORTHERN_IRISH_LEAGUE_CUP]));
+    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_00789df0(year, (s32)&competitions[NORTHERN_IRISH_CHARITY_SHIELD]));
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;
     *(s8 *)(nation + 29) = 1;
-    *(s32 *)(nation + 38) = (s32)&competitions[g_009cf8bc];
-    *(s32 *)(nation + 30) = (s32)&competitions[g_009cf8c0];
+    *(s32 *)(nation + 38) = (s32)&competitions[NORTHERN_IRISH_CHARITY_SHIELD];
+    *(s32 *)(nation + 30) = (s32)&competitions[NORTHERN_IRISH_CUP];
     return 1;
 }

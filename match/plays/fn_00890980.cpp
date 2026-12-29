@@ -10,7 +10,7 @@ void League::promote_swedish_regional_clubs()
     Club **winner;
     Club *club;
     Competition *division;
-    s32 other_league = *(s32 *)(g_00adadfc + g_009cf5f0 * 4);
+    s32 other_league = *(s32 *)(g_00adadfc + SWEDISH_FIRST_DIVISION * 4);
     s32 count = 0;
     s32 candidates = allocate(288);
     if (candidates == 0) {
@@ -27,7 +27,7 @@ void League::promote_swedish_regional_clubs()
             division = club->division;
             if (division != 0 && club->nation != 0) {
                 s32 division_id = *(s32 *)division;
-                if (division_id == g_009cf5f8 || division_id == g_009cf600 || division_id == g_009cf608 || division_id == g_009cf5fc || division_id == g_009cf604 || division_id == g_009cf5f4) {
+                if (division_id == SWEDISH_SECOND_DIVISION_NORTH || division_id == SWEDISH_SECOND_DIVISION_EAST_GOTALAND || division_id == SWEDISH_SECOND_DIVISION_WEST_GOTALAND || division_id == SWEDISH_SECOND_DIVISION_EAST_SVEALAND || division_id == SWEDISH_SECOND_DIVISION_WEST_SVEALAND || division_id == SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND) {
                     ((s32 *)candidates)[(s16)count++] = (s32)club;
                 }
             }
@@ -38,14 +38,14 @@ void League::promote_swedish_regional_clubs()
             here::fn_004afbd0(candidates, count, 3);
             winner = (Club **)candidates;
             for (s32 left = 3; left != 0; left--) {
-                move_club_to_division(*winner, &competitions[g_009cf5f0], 1);
+                move_club_to_division(*winner, &competitions[SWEDISH_FIRST_DIVISION], 1);
                 winner++;
             }
             for (s32 j = 0; j < *(s16 *)(other_league + 62); j++) {
                 s32 entries = *(s32 *)(other_league + 177);
                 s32 entry = j * 59 + entries;
                 if (*(s8 *)(j * 59 + entries + 55) == 3) {
-                    relegate_club((Club *)*(s32 *)entry, &competitions[g_009cf5f8], 1);
+                    relegate_club((Club *)*(s32 *)entry, &competitions[SWEDISH_SECOND_DIVISION_NORTH], 1);
                 }
             }
         }

@@ -69,7 +69,7 @@ void ManagerManager::announce_board_statement(Club *club, s8 is_second_kind)
                         ((NewsObject *)*(s32 *)g_00b7431c)->send_to_nation((char *)&news, club->nation);
                     } else {
                         division = club->division;
-                        if (division != 0 && *(s32 *)division != g_009cf764) {
+                        if (division != 0 && *(s32 *)division != A_LOWER_DIVISION) {
                             ((NewsObject *)*(s32 *)g_00b7431c)->send_to_division((char *)&news, division);
                         }
                     }

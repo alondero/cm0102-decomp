@@ -2,7 +2,7 @@
 
 void AustraliaRules2::present_season_awards()
 {
-    s32 player = staff_records->find_manager_of_month(g_009cf89c);
+    s32 player = staff_records->find_manager_of_month(AUSTRALIAN_NATIONAL_SOCCER_LEAGUE);
     if (player != 0) {
         ((MonthAward *)*(s32 *)(this->field_4 + 4))->record_winner(*(s32 *)player, *(s32 *)*(s32 *)(player + 57), staff_records->field_14, staff_records->field_16);
     }

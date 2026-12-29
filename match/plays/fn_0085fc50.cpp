@@ -647,7 +647,7 @@ L94_l:;
                         nation_5 = club->nation;
                         if (nation_5 != 0) {
                             value_130 = *(s32 *)nation_5;
-                            if (value_130 == g_009cf2e4 || value_130 == g_009cf488 || value_130 == g_009cf360) {
+                            if (value_130 == ENGLAND || value_130 == SPAIN || value_130 == ITALY) {
                                 value_39 = 0x124f8;
                                 goto L174_l;
                             }
@@ -723,10 +723,10 @@ L94_l:;
                         if (person->loyalty != 20) {
                             nation_3 = *(s32 *)club->nation;
                             number_14 = (double)reputation_3 * 0.0001;
-                            if (nation_3 == g_009cf2e4) {
+                            if (nation_3 == ENGLAND) {
                                 number_13 = number_14 * 85000.0;
                             } else {
-                                if (nation_3 != g_009cf488 && nation_3 != g_009cf360) {
+                                if (nation_3 != SPAIN && nation_3 != ITALY) {
                                     value_43 = value_44;
                                     value_129 = value_44;
                                     goto L233_l;
@@ -1606,7 +1606,7 @@ L560_l:;
         nation_2 = club->nation;
         if (nation_2 != 0) {
             value_64 = *(s32 *)nation_2;
-            if (value_64 == g_009cf2fc || value_64 == g_009cf4dc) {
+            if (value_64 == FINLAND || value_64 == TURKEY) {
                 number_25 = number_25 * 0.5;
                 if (number_25 > 3.0) {
                     number_25 = 3.0;

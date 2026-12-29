@@ -38,7 +38,7 @@ void ConChamp::start_next_season()
     this->year++;
     this->field_ab = 0;
     this->field_b1 = 0;
-    result = (char *)absolute_value(this->field_3e, 6);
+    result = (char *)allocate_zeroed(this->field_3e, 6);
     this->field_a7 = result;
     if (result == 0) {
         REPORT_ERROR(con_champ_source, 388);

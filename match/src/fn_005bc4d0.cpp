@@ -48,9 +48,9 @@ void League::start_new_season_fra_first()
         REPORT_ERROR(fra_first_source, 601);
         goto finish_l;
     }
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5d4])->adjust_club_values(1, 3, -3, 1);
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5d0])->call();
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5d4])->call();
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[FRENCH_NATIONAL])->adjust_club_values(1, 3, -3, 1);
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[FRENCH_SECOND_DIVISION])->call();
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[FRENCH_NATIONAL])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

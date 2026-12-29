@@ -31,7 +31,7 @@ u32 KorFaCup::pick_cup_entrants()
         if (nation != 0) {
             division_2 = club->division;
             if (division_2 != 0) {
-                if (*(s32 *)division_2 == g_009cfa00) {
+                if (*(s32 *)division_2 == SOUTH_KOREA_LEAGUE) {
                     pool_count = value;
                     continue;
                 }
@@ -64,7 +64,7 @@ u32 KorFaCup::pick_cup_entrants()
         added = 22;
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == g_009cfa00 && added < this->team_count) {
+            if (division != 0 && *(s32 *)division == SOUTH_KOREA_LEAGUE && added < this->team_count) {
                 added++;
                 *(s32 *)(value_6 + this->entrant_records) = (s32)clubs_2;
                 *(s8 *)(value_6 + this->entrant_records + 4) = 0;

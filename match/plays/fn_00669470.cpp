@@ -20,7 +20,7 @@ s8 get_competition_nation_slot(Competition *competition)
         REPORT_ERROR(key_nation_source, 983);
     } else {
         s32 value = *(s32 *)competition;
-        if (value == g_009cf79c || value == g_009cf77c || value == g_009cf774 || value == g_009cf770 || value == g_009cf780 || value == g_009cf76c || value == g_009cf778) {
+        if (value == FIFA_WORLD_CUP || value == WORLD_CUP_AFRICAN_QUALIFYING_SECTION || value == WORLD_CUP_ASIAN_QUALIFYING_SECTION || value == WORLD_CUP_CONCACAF_QUALIFYING_SECTION || value == WORLD_CUP_EUROPEAN_QUALIFYING_SECTION || value == WORLD_CUP_OCEANIA_QUALIFYING_SECTION || value == WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION) {
             return 0;
         }
     }
@@ -28,7 +28,7 @@ s8 get_competition_nation_slot(Competition *competition)
         return 1;
     }
     s32 value_2 = *(s32 *)competition;
-    if (value_2 != g_009cf6e4 && value_2 != g_009cf7bc) {
+    if (value_2 != WORLD_CLUB_CUP && value_2 != FIFA_CLUB_WORLD_CHAMPIONSHIP) {
         s8 result_2 = 0;
         while (result_2 < 35) {
             s32 value_3 = result_2 * 72;

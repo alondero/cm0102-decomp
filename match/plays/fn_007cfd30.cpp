@@ -17,7 +17,7 @@ void League::relegate_to_lower_leagues()
     Club *club;
     Nation *nation;
     Competition *division;
-    s32 league = *(s32 *)(g_00adadfc + g_009cf610 * 4);
+    s32 league = *(s32 *)(g_00adadfc + PORTUGUESE_SECOND_DIVISION * 4);
     s32 count = 0;
     s8 down_count = 0;
     s32 clubs_list = allocate(club_count * 4);
@@ -32,7 +32,7 @@ void League::relegate_to_lower_leagues()
             nation = club->nation;
             if (nation != 0) {
                 s32 division_id = *(s32 *)division;
-                if ((division_id == g_009cf614 || division_id == g_009cf618 || division_id == g_009cf61c) && *(s32 *)nation == g_009cf434) {
+                if ((division_id == PORTUGUESE_SECOND_DIVISION_B_NORTH || division_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL || division_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) && *(s32 *)nation == PORTUGAL) {
                     ((s32 *)clubs_list)[(s16)count++] = (s32)club;
                 }
             }
@@ -43,14 +43,14 @@ void League::relegate_to_lower_leagues()
         parent = get_linked_club(team, (Person *)&out_info, 1);
         if (parent != 0 && out_info == 0) {
             parent_division = parent->division;
-            if (parent_division != 0 && *(s32 *)parent_division == g_009cf610 && *(s32 *)team->division != g_009cf60c) {
+            if (parent_division != 0 && *(s32 *)parent_division == PORTUGUESE_SECOND_DIVISION && *(s32 *)team->division != PORTUGUESE_PREMIER_DIVISION) {
                 *(s8 *)(((WcAsiaLeague *)league)->get_team_entry(j) + 55) = 3;
                 ((Comp *)league)->send_promotion_news(this->competition, team, (u32)parent, 1);
             }
         }
         if (*(s8 *)(((WcAsiaLeague *)league)->get_team_entry(j) + 55) == 3) {
             down_count++;
-            competition = &competitions[g_009cf614];
+            competition = &competitions[PORTUGUESE_SECOND_DIVISION_B_NORTH];
             relegate_club((Club *)*(s32 *)((WcAsiaLeague *)league)->get_team_entry(j), competition, 1);
         }
     }
@@ -60,7 +60,7 @@ void League::relegate_to_lower_leagues()
         if (left > 0) {
             entry = (Club **)clubs_list;
             do {
-                move_club_to_division(*entry, &competitions[g_009cf610], 1);
+                move_club_to_division(*entry, &competitions[PORTUGUESE_SECOND_DIVISION], 1);
                 entry++;
                 left--;
             } while (left != 0);

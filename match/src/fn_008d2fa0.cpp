@@ -6,7 +6,7 @@ void TransferManager::get_offer_rule_area(Preferences *offer, s32 area_kind, s32
     Club *competition;
     Nation *nation;
     competition = offer->disliked_clubs[1];
-    if (*(s32 *)competition == g_009cf684) {
+    if (*(s32 *)competition == RESERVE) {
         nation = (Nation *)*(s32 *)((s32)offer->favourite_staff[0] + 83);
         *(s32 *)out_nation = (s32)nation;
         *(s32 *)out_continent = (s32)(nation != 0 ? nation->continent : 0);

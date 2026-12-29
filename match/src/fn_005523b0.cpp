@@ -21,8 +21,8 @@ u32 DenFirst::set_up_rules_3()
     self[0xbf] = 0;
     self[0xc0] = 0;
     self[0xc1] = 3;
-    *(u32 *)(self + 28) = *(u32 *)&g_009cf5ac;
-    *(u32 *)(self + 32) = *(u32 *)&g_009cf5b4;
+    *(u32 *)(self + 28) = *(u32 *)&DANISH_PREMIER_DIVISION;
+    *(u32 *)(self + 32) = *(u32 *)&DANISH_SECOND_DIVISION;
     self[0x4a] = 3;
     u32 vtable = *(u32 *)self;
     self[0x49] = 4;

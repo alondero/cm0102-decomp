@@ -27,7 +27,7 @@ u32 League::load_north_regional_teams()
         division = club->division;
         if (division != 0) {
             reserve_division = club->reserve_division;
-            if (reserve_division != 0 && *(s32 *)reserve_division == g_009cf55c && *(s32 *)division == g_009cf564) {
+            if (reserve_division != 0 && *(s32 *)reserve_division == GERMAN_REGIONAL_DIVISION_NORTH && *(s32 *)division == GERMAN_REGIONAL) {
                 if (team_count >= this->team_count) {
                     REPORT_ERROR(ger_regional_source, 332);
                     club->division = 0;

@@ -8,7 +8,7 @@ s8 BrazilRules::is_loan_recall_blocked(Person *person, s32 preferences_2)
     s32 division = *(s32 *)(preferences_2 + 20);
     if (division != 0) {
         s32 division_id = *(s32 *)division;
-        if (division_id == g_009cf75c || division_id == g_009cf760) {
+        if (division_id == SCOTTISH_CUP || division_id == SCOTTISH_LEAGUE_CUP) {
             player = person->player;
             if (player != 0) {
                 s32 stats = ((CompStats *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[division_id] + 8))->find_player_record(player);

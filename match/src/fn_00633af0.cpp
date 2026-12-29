@@ -7,10 +7,10 @@ void ArgSecond::write_outcome_news_intertoto_cup(s32 club_index, s32 outcome, s3
             format_cup_result_news(club_index, group, match, 1, extra, text_out);
             return;
         }
-        format_text(text_buffer, g_009e9e54, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[g_009cf6f0].short_name_gender, competitions[g_009cf6f0].short_name_gender, clubs[club_index].short_name, competitions[g_009cf6f0].short_name);
+        format_text(text_buffer, g_009e9e54, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, clubs[club_index].short_name, competitions[UEFA_CUP].short_name);
         text_out->set_text(text_buffer);
         text_out->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
-        text_out->add_replacement(competitions[g_009cf6f0].short_name, 2000, (s32)&competitions[g_009cf6f0]);
+        text_out->add_replacement(competitions[UEFA_CUP].short_name, 2000, (s32)&competitions[UEFA_CUP]);
         return;
     }
     format_league_fate_news(club_index, outcome, stage, round, group, extra, 0, match, is_full, text_out);

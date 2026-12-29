@@ -21,13 +21,13 @@ void GermanyAwards::create_awards(char *save_file)
         *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfc74, 0x1964, 2000, -1, 1, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfc78, 0x1b58, 2500, -1, 1, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfb04, 0x1d4c, 2500, -1, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfcdc, 0, 0, g_009cf54c, 1, 2, (s32)save_file, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_00766e10(nation_key, award_id++, g_009cfb08, 0x1770, 2000, g_009cf54c, 7, year, 4, year + 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfbf8, 0x1770, 2000, g_009cf54c, 1, 0, 0, (s32)save_file, 0));
-        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfc7c, 0x1388, 2000, g_009cf54c, 1, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfce0, 0, 0, g_009cf550, 1, 2, (s32)save_file, 1));
-        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_00766e10(nation_key, award_id++, g_009cfb0c, 0x1194, 1000, g_009cf550, 7, year, 4, year + 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfbfc, 0x1194, 1000, g_009cf550, 1, 0, 0, (s32)save_file, 0));
-        *(s32 *)(this->awards + 52) = (s32)(u32)(new fn_0092fe80(nation_key, award_id, g_009cfd0c, 3000, 1000, g_009cf550, 1, 0, 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfcdc, 0, 0, GERMAN_FIRST_DIVISION, 1, 2, (s32)save_file, 1));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_00766e10(nation_key, award_id++, g_009cfb08, 0x1770, 2000, GERMAN_FIRST_DIVISION, 7, year, 4, year + 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfbf8, 0x1770, 2000, GERMAN_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 0));
+        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfc7c, 0x1388, 2000, GERMAN_FIRST_DIVISION, 1, 0, 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_008af520(nation_key, award_id++, g_009cfce0, 0, 0, GERMAN_SECOND_DIVISION, 1, 2, (s32)save_file, 1));
+        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_00766e10(nation_key, award_id++, g_009cfb0c, 0x1194, 1000, GERMAN_SECOND_DIVISION, 7, year, 4, year + 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_0092fe80(nation_key, award_id++, g_009cfbfc, 0x1194, 1000, GERMAN_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 0));
+        *(s32 *)(this->awards + 52) = (s32)(u32)(new fn_0092fe80(nation_key, award_id, g_009cfd0c, 3000, 1000, GERMAN_SECOND_DIVISION, 1, 0, 1, (s32)save_file, 1));
     }
 }

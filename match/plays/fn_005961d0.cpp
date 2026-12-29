@@ -5,10 +5,10 @@ extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 g_009c8290[];
 extern "C" u8 g_009c877c[];
 extern "C" u8 finance_source[];  // g_009c8784
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf484;
-extern "C" s32 g_009cf488;
+extern "C" s32 ENGLAND;  // g_009cf2e4
+extern "C" s32 ITALY;  // g_009cf360
+extern "C" s32 SOUTH_KOREA;  // g_009cf484
+extern "C" s32 SPAIN;  // g_009cf488
 extern "C" s32 g_00adadfc;
 extern "C" u8 clubs[];  // g_00ae23b4
 extern "C" u8 message_text[];  // g_00ae24d0
@@ -157,7 +157,7 @@ L12_l:;
         result = random_below(limit);
         value_8 = *(s32 *)(club + 83);
         balance = (double)(result_2 - result) + number;
-        if (value_8 != 0 && *(s32 *)value_8 == g_009cf484 && balance > 250000.0) {
+        if (value_8 != 0 && *(s32 *)value_8 == SOUTH_KOREA && balance > 250000.0) {
             balance = (double)(s32)((balance - 250000.0) * 0.5 + 250000.0);
         }
     }
@@ -261,7 +261,7 @@ L40_l:;
     value_3 = *(s32 *)(club + 83);
     if (value_3 != 0) {
         value_2 = *(s32 *)value_3;
-        if (value_2 == g_009cf2e4 || value_2 == g_009cf360 || value_2 == g_009cf488) {
+        if (value_2 == ENGLAND || value_2 == ITALY || value_2 == SPAIN) {
             value = *(s16 *)(club + 128);
             if (value > 0x128e && (wealth_rating == 2 || wealth_rating == 1)) {
                 switch (wealth_rating) {

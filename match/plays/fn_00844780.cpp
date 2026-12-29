@@ -417,8 +417,8 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                     }
                                 }
                                 value_53 = *(s32 *)club;
-                                value_52 = g_009d0118;
-                                value_50 = g_009d011c;
+                                value_52 = GLASGOW_CELTIC;
+                                value_50 = GLASGOW_RANGERS;
                                 if (value_53 == value_52 || value_53 == value_50) {
                                     value_51 = *(s32 *)current_club;
                                     if (value_51 == value_52 || value_51 == value_50) {
@@ -426,7 +426,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                         goto L150_l;
                                     }
                                 }
-                                if (*(s32 *)club->nation == g_009cf360) {
+                                if (*(s32 *)club->nation == ITALY) {
                                     number_4 = 1.0 - (double)person->loyalty * 0.016666666666666666;
                                 } else if ((club == current_club->rivals[0] || club == current_club->rivals[1] || club == current_club->rivals[2]) && club->division == current_club->division) {
                                     if (abs(club->reputation - current_club->reputation) < 1250) {
@@ -453,9 +453,9 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             }
                         L153_l:;
                             ;
-                            nation_7 = g_009cf2ac;
+                            nation_7 = CROATIA;
                             nation_8 = *(s32 *)club->nation;
-                            nation_6 = g_009cf51c;
+                            nation_6 = YUGOSLAVIA;
                             if (nation_8 == nation_6) {
                                 if (*(s32 *)current_club->nation == nation_7 && *(s32 *)person->nation == nation_7) {
                                     rating = number * 0.05;
@@ -1128,7 +1128,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                 value_3 = reputation_4;
                             }
                             euro_flag_2 = current_club->euro_flag;
-                            if (euro_flag_2 <= -1 || euro_flag_2 == g_009cf6f8 && reputation_4 >= 0x1388) {
+                            if (euro_flag_2 <= -1 || euro_flag_2 == INTER_TOTO_CUP && reputation_4 >= 0x1388) {
                                 euro_flag_2 = *(s32 *)((s32)g_00ae2d14 + *(s32 *)current_club * 6);
                                 if (euro_flag_2 <= -1) {
                                     goto L420_l;
@@ -1281,7 +1281,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         ;
                         if (club != current_club) {
                             division_3 = club->division;
-                            if (division_3 == 0 || *(s32 *)division_3 == g_009cf764) {
+                            if (division_3 == 0 || *(s32 *)division_3 == A_LOWER_DIVISION) {
                                 number = number * 0.1;
                             }
                             number_29 = (double)(club->reputation - (person->non_player->world_reputation + person->non_player->current_reputation + person->non_player->home_reputation) / 3) * 0.000125 + 1.0;
@@ -1376,7 +1376,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                 } else {
                                     continent_2 = person->nation->continent;
                                     if (continent_2 != 0) {
-                                        value_36 = g_009cfa10;
+                                        value_36 = EUROPE;
                                         if (*(s32 *)continent_2 == value_36) {
                                             continent = club->nation->continent;
                                             if (continent != 0 && *(s32 *)continent != value_36 && continent != current_club->nation->continent) {

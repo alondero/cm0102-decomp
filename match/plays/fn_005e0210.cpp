@@ -5,7 +5,7 @@ s32 GermanyRules::describe_loan_restriction(s32 club, s32 person, char *out, s32
 {
     char out_2[100];
     if (is_allowed == 0) {
-        s32 value = g_009cf314;
+        s32 value = GERMANY;
         s32 value_2 = *(s32 *)(person + 57);
         if (value_2 != 0) {
             s32 value_3 = *(s32 *)(value_2 + 83);

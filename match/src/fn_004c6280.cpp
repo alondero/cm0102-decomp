@@ -19,7 +19,7 @@ s16 ContractManager2::list_south_american_clubs(s32 out_list)
     clubs_2 = clubs;
     if (club_count > 0) {
         do {
-            if (clubs_2->nation != 0 && is_human_club(clubs_2) == 0 && (*(s32 *)clubs_2->nation == g_009cf3d0 || clubs_2->nation->continent != 0 && *(s32 *)clubs_2->nation->continent == g_009cfa1c)) {
+            if (clubs_2->nation != 0 && is_human_club(clubs_2) == 0 && (*(s32 *)clubs_2->nation == MEXICO || clubs_2->nation->continent != 0 && *(s32 *)clubs_2->nation->continent == SOUTH_AMERICA)) {
                 clubs_2->euro_flag = -1;
                 *(s32 *)(list + count * 12) = (s32)clubs_2;
                 *(s32 *)(list + count * 12 + 4) = *(s32 *)clubs_2->nation;

@@ -44,8 +44,8 @@ void League::create_second_stage()
             ((s32 *)teams)[team_index] = *(s32 *)(offset + (s32)this->table_entries - 59);
             next_index = team_index + 2;
             ((s32 *)teams)[(s8)(team_index + 1)] = *(s32 *)(*(s32 *)(*(s32 *)this->child_stages + 177) + offset - 59);
-            *(s32 *)(*(s32 *)(offset + (s32)this->table_entries - 59) + 96) = (s32)&competitions[g_009cf814];
-            *(s32 *)(*(s32 *)(*(s32 *)(*(s32 *)this->child_stages + 177) + offset - 59) + 96) = (s32)&competitions[g_009cf814];
+            *(s32 *)(*(s32 *)(offset + (s32)this->table_entries - 59) + 96) = (s32)&competitions[IRISH_GROUP_A];
+            *(s32 *)(*(s32 *)(*(s32 *)(*(s32 *)this->child_stages + 177) + offset - 59) + 96) = (s32)&competitions[IRISH_GROUP_A];
             team_index = next_index;
         } while (offset < 236);
         value_6 = 236;
@@ -54,8 +54,8 @@ void League::create_second_stage()
             ((s32 *)teams)[next_index] = *(s32 *)(value_6 + (s32)this->table_entries - 59);
             value_7 = next_index + 2;
             ((s32 *)teams)[(s8)(next_index + 1)] = *(s32 *)(*(s32 *)(*(s32 *)this->child_stages + 177) + value_6 - 59);
-            *(s32 *)(*(s32 *)(value_6 + (s32)this->table_entries - 59) + 96) = (s32)&competitions[g_009cf818];
-            *(s32 *)(*(s32 *)(*(s32 *)(*(s32 *)this->child_stages + 177) + value_6 - 59) + 96) = (s32)&competitions[g_009cf818];
+            *(s32 *)(*(s32 *)(value_6 + (s32)this->table_entries - 59) + 96) = (s32)&competitions[IRISH_GROUP_B];
+            *(s32 *)(*(s32 *)(*(s32 *)(*(s32 *)this->child_stages + 177) + value_6 - 59) + 96) = (s32)&competitions[IRISH_GROUP_B];
             next_index = value_7;
         } while (value_6 < 472);
         playoff = (u32)(new fn_0068b100((s32)this, 16, teams, 2, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&whole_frame[1], this->year, 1, 0, 20, 1, 0, 3, 14, (s32)get_prize_pool(0x11170), 1));

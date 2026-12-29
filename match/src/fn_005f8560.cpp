@@ -23,7 +23,7 @@ u32 HolPrm::set_up_rules_2()
     base[0xc0] = 2;
     base[0xc1] = 1;
     *(u32 *)(base + 28) = 0xffffffffu;
-    *(u32 *)(base + 32) = (u32)g_009cf56c;
+    *(u32 *)(base + 32) = (u32)DUTCH_TOTO_DIVISION;
     base[0x52] = 2;
     base[0x4a] = 3;
     base[0x49] = 7;

@@ -593,9 +593,9 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
                             if (nation_5 == 0 || nation_5 != nation_3 && nation_5 != nation_2 && nation_5 != nation) {
                                 if (nation_4 != 0) {
                                     value_22 = *(s32 *)nation_4;
-                                    value_20 = g_009cf2e4;
+                                    value_20 = ENGLAND;
                                     if (value_22 == value_20) {
-                                        value_21 = g_009cf45c;
+                                        value_21 = SCOTLAND;
                                         if ((nation_3 == 0 || *(s32 *)nation_3 != value_21) && (nation_2 == 0 || *(s32 *)nation_2 != value_21)) {
                                             if (nation != 0 && *(s32 *)nation == value_21) {
                                                 goto L191_l;
@@ -604,7 +604,7 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
                                             goto L191_l;
                                         }
                                     } else {
-                                        value_21 = g_009cf45c;
+                                        value_21 = SCOTLAND;
                                     }
                                     if (value_22 == value_21) {
                                         if ((nation_3 == 0 || *(s32 *)nation_3 != value_20) && (nation_2 == 0 || *(s32 *)nation_2 != value_20)) {

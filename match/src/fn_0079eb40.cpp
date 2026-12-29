@@ -19,19 +19,19 @@ void OldIrelandAwards::create_old_ireland_awards(char *save_file)
         *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfdf8, 3000, 1500, -1, 1, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfdfc, 1500, 750, -1, 1, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfefc, 0, 0, -1, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfe00, 1000, 500, g_009cf80c, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe04, 1500, 750, g_009cf80c, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe08, 500, 250, g_009cf80c, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cff34, 500, 250, g_009cf80c, 1, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfe0c, 1500, 750, g_009cf80c, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe20, 2500, 1200, g_009cf80c, 1, 0, 0, (s32)save_file, 0));
-        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_00766e10(owner, award_count++, g_009cfe24, 2000, 1000, g_009cf80c, 8, year, 3, early_1, (s32)save_file, 0));
-        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfe10, 500, 250, g_009cf810, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe14, 750, 400, g_009cf810, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe18, 300, 150, g_009cf810, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 52) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cff38, 500, 250, g_009cf810, 1, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 56) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfe1c, 500, 250, g_009cf810, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 60) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe28, 1000, 500, g_009cf810, 1, 0, 0, (s32)save_file, 0));
-        *(s32 *)(this->awards + 64) = (s32)(u32)(new fn_00766e10(owner, award_count, g_009cfe2c, 1000, 500, g_009cf810, 8, year, 3, (s16)(year + 1), (s32)save_file, 0));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfe00, 1000, 500, IRISH_PREMIER_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe04, 1500, 750, IRISH_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe08, 500, 250, IRISH_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cff34, 500, 250, IRISH_PREMIER_DIVISION, 1, 0, 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfe0c, 1500, 750, IRISH_PREMIER_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe20, 2500, 1200, IRISH_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 0));
+        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_00766e10(owner, award_count++, g_009cfe24, 2000, 1000, IRISH_PREMIER_DIVISION, 8, year, 3, early_1, (s32)save_file, 0));
+        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfe10, 500, 250, IRISH_FIRST_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe14, 750, 400, IRISH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe18, 300, 150, IRISH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 52) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cff38, 500, 250, IRISH_FIRST_DIVISION, 1, 0, 1, (s32)save_file, 1));
+        *(s32 *)(this->awards + 56) = (s32)(u32)(new fn_008af520(owner, award_count++, g_009cfe1c, 500, 250, IRISH_FIRST_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 60) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfe28, 1000, 500, IRISH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 0));
+        *(s32 *)(this->awards + 64) = (s32)(u32)(new fn_00766e10(owner, award_count, g_009cfe2c, 1000, 500, IRISH_FIRST_DIVISION, 8, year, 3, (s16)(year + 1), (s32)save_file, 0));
     }
 }

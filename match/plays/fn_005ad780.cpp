@@ -79,7 +79,7 @@ char *FixMan::check_fixture_conflicts(s32 fixture, s32 result_code, s32 strict)
     s32 value_5 = *(s32 *)fixture;
     s8 value_6 = count_2 + 2;
     *(s8 *)((u32)frame.day_list + (s8)(count_2 + 1)) = nation_slot_2;
-    s32 value_7 = g_009cf7bc;
+    s32 value_7 = FIFA_CLUB_WORLD_CHAMPIONSHIP;
     frame.codes[4] = value_6;
     if (value_5 != value_7 && (competition_detail_level == 3 || competition_detail_level == 5)) {
         strict = 0;

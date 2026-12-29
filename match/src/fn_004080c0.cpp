@@ -3,7 +3,7 @@
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 arg_second_source[];  // g_009874ec
-extern "C" u8 g_009cf654[];
+extern "C" u8 ARGENTINE_PREMIER_DIVISION[];  // g_009cf654
 extern "C" u8 g_00adadfc[];
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 left_button_down[];  // g_00b67a34
@@ -36,7 +36,7 @@ void T::fn_004080c0()
         }
         return;
     }
-    if (value != 3 || ((Vc_0 *)*(s32 *)*(s32 *)(*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf654 * 4) + 12))->call() != 0) {
+    if (value != 3 || ((Vc_0 *)*(s32 *)*(s32 *)(*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)ARGENTINE_PREMIER_DIVISION * 4) + 12))->call() != 0) {
     switch (++*(s32 *)(self + 48)) {
         case 0:
             ((T *)self)->fn_004081b0();

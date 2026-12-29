@@ -430,7 +430,7 @@ L14_l:;
 L66_l:;
     ;
     preferences_5 = (Preferences *)*(s32 *)(self + 0x4792);
-    if (*(s32 *)preferences_5 != -2 && *(s32 *)preferences_5->disliked_clubs[1] != g_009cf684) {
+    if (*(s32 *)preferences_5 != -2 && *(s32 *)preferences_5->disliked_clubs[1] != RESERVE) {
         breakdown = self + 0x91d2;
         *(s32 *)(self + 0xf634) = g_00dd7ef4->estimate_attendance(preferences_5, breakdown);
     } else {

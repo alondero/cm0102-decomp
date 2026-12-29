@@ -25,13 +25,13 @@ s32 RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out
         }
         objects = (char *)*(s32 *)g_00adadfc;
         if (objects != 0) {
-            if (((s32 *)objects)[g_009cf79c] != 0) {
-                if (((Comp *)((s32 *)*(s32 *)g_00adadfc)[g_009cf79c])->can_club_play_in(get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf448 * 290))) != 0) {
+            if (((s32 *)objects)[FIFA_WORLD_CUP] != 0) {
+                if (((Comp *)((s32 *)*(s32 *)g_00adadfc)[FIFA_WORLD_CUP])->can_club_play_in(get_national_team((Nation *)(*(s32 *)g_00ae23a8 + RUSSIA * 290))) != 0) {
                     goto L11_l;
                 }
                 objects = (char *)*(s32 *)g_00adadfc;
             }
-            if (((s32 *)objects)[g_009cf7a4] == 0 || ((Comp *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7a4])->can_club_play_in(get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf448 * 290))) == 0) {
+            if (((s32 *)objects)[EUROPEAN_FOOTBALL_CHAMPIONSHIP] == 0 || ((Comp *)((s32 *)*(s32 *)g_00adadfc)[EUROPEAN_FOOTBALL_CHAMPIONSHIP])->can_club_play_in(get_national_team((Nation *)(*(s32 *)g_00ae23a8 + RUSSIA * 290))) == 0) {
                 goto L12_l;
             }
         L11_l:;

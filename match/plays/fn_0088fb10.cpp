@@ -28,16 +28,16 @@ fn_0088fb10_0088fe20::fn_0088fb10_0088fe20(s16 year, s32 competition)
             division = club->division;
             if (division != 0) {
                 s32 division_id = *(s32 *)division;
-                if (division_id != g_009cf5f8 && division_id != g_009cf5fc && division_id != g_009cf604 && division_id != g_009cf600 && division_id != g_009cf608 && division_id != g_009cf5f4) {
+                if (division_id != SWEDISH_SECOND_DIVISION_NORTH && division_id != SWEDISH_SECOND_DIVISION_EAST_SVEALAND && division_id != SWEDISH_SECOND_DIVISION_WEST_SVEALAND && division_id != SWEDISH_SECOND_DIVISION_EAST_GOTALAND && division_id != SWEDISH_SECOND_DIVISION_WEST_GOTALAND && division_id != SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND) {
                     nation = club->nation;
-                    if (nation != 0 && *(s32 *)nation == g_009cf4a8 && division_id != g_009cf5ec && division_id != g_009cf5f0 && division_id != g_009cf7c8) {
-                        new_division = g_009cf6ac;
+                    if (nation != 0 && *(s32 *)nation == SWEDEN && division_id != SWEDISH_PREMIER_DIVISION && division_id != SWEDISH_FIRST_DIVISION && division_id != SWEDISH_SECOND_DIVISION) {
+                        new_division = SWEDISH_LOWER_DIVISION;
                     } else {
                         continue;
                     }
                 } else {
                     club->reserve_division = club->division;
-                    new_division = g_009cf7c8;
+                    new_division = SWEDISH_SECOND_DIVISION;
                 }
                 club->division = &competitions[new_division];
             }

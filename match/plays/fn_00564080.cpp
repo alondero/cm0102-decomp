@@ -1785,7 +1785,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         }
         return 0xffff;
     case 23:
-        result_3 = absolute_value(1, 10);
+        result_3 = allocate_zeroed(1, 10);
         this->field_12f529 = result_3;
         if (result_3 != 0) {
             packet->read_word_2(result_3 + 8);

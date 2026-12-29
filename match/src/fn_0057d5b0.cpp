@@ -5,12 +5,12 @@ s32 EuroChampQual::award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_o
 {
     if (event < this->playoff_round) {
         if (stage == 7) {
-            staff_records->record_individual_award(club, &competitions[g_009cf7a4], 0, 0, 100);
-            ((EuroChamp *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7a4])->add_qualified_club(club);
+            staff_records->record_individual_award(club, &competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP], 0, 0, 100);
+            ((EuroChamp *)((s32 *)*(s32 *)g_00adadfc)[EUROPEAN_FOOTBALL_CHAMPIONSHIP])->add_qualified_club(club);
             if (flag_out != 0) {
                 *(s8 *)flag_out = 3;
             }
-            competition_manager->queue_qualification(club, &competitions[g_009cf7a4]);
+            competition_manager->queue_qualification(club, &competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP]);
             return -1;
         }
         if (stage == 1) {
@@ -21,8 +21,8 @@ s32 EuroChampQual::award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_o
         }
     } else {
         if (stage == 1) {
-            staff_records->record_individual_award(club, &competitions[g_009cf7a4], 0, 0, 40);
-            ((EuroChamp *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7a4])->add_qualified_club(club);
+            staff_records->record_individual_award(club, &competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP], 0, 0, 40);
+            ((EuroChamp *)((s32 *)*(s32 *)g_00adadfc)[EUROPEAN_FOOTBALL_CHAMPIONSHIP])->add_qualified_club(club);
             if (flag_out != 0) {
                 *(s8 *)flag_out = 3;
                 return 0;

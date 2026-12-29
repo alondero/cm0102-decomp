@@ -18,7 +18,7 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" double fabs(double);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -294,7 +294,7 @@ u32 T::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                 *(s32 *)((*(u8 (*)[120])(whole_frame + 0)) + 76) = value_17;
             }
         }
-        result_2 = absolute_value(*(s32 *)(tactics_manager + 1533) + *(s32 *)(tactics_manager + 1525), 8);
+        result_2 = allocate_zeroed(*(s32 *)(tactics_manager + 1533) + *(s32 *)(tactics_manager + 1525), 8);
         value_10 = 0;
         count_2 = 0;
         value_11 = result_2;

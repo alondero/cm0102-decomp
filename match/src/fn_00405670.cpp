@@ -24,7 +24,7 @@ u32 ArgPrm::set_up_rules_2()
     p[0xc0] = 0;
     p[0xc1] = 0;
     *(u32 *)(p + 28) = 0xffffffffu;
-    *(u32 *)(p + 32) = (u32)g_009cf658;
+    *(u32 *)(p + 32) = (u32)ARGENTINE_SECOND_DIVISION;
     p[0x52] = 2;
     p[0x4a] = 3;
     *(u16 *)(p + 217) = 0x41;

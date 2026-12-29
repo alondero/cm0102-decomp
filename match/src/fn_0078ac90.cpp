@@ -24,11 +24,11 @@ s32 NirCup::choose_nir_cup_entrants()
     for (s32 i = 0; i < club_count - nation_count * 2; i++) {
         division = all_clubs[i].division;
         if (division != 0) {
-            if ((s16)seeded_count < 30 && *(s32 *)division == g_009cf8b8) {
+            if ((s16)seeded_count < 30 && *(s32 *)division == NORTHERN_IRELAND_LOWER_DIVISION) {
                 club[(s16)seeded_count++] = &all_clubs[i];
             } else {
                 if (all_clubs[i].division != 0) {
-                    if (*(s32 *)division == g_009cf8b0 || *(s32 *)division == g_009cf8b4) {
+                    if (*(s32 *)division == NORTHERN_IRELAND_PREMIER_DIVISION || *(s32 *)division == NORTHERN_IRELAND_FIRST_DIVISION) {
                         other_count++;
                         *(s32 *)(other_count * 6 + *(s32 *)(self + 167) + 66) = (s32)&all_clubs[i];
                         *(s8 *)(other_count * 6 + *(s32 *)(self + 167) + 71) = 0;

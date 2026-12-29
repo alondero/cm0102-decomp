@@ -18,7 +18,7 @@ u32 JapSuper::pick_super_cup_teams()
         left_button_down = 0;
         return -1;
     }
-    *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cf65c], 0);
+    *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 0);
     s32 entry_records = *(s32 *)this->entry_records;
     if (entry_records == 0) {
         {
@@ -34,7 +34,7 @@ u32 JapSuper::pick_super_cup_teams()
         return 0;
     }
     if (*(s32 *)(entry_records + 83) == 0) {
-        *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cf65c], 1);
+        *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 1);
         if (*(s32 *)this->entry_records == 0) {
             {
                 char file_name_3[256];
@@ -49,7 +49,7 @@ u32 JapSuper::pick_super_cup_teams()
             return 0;
         }
     }
-    *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf660], 0);
+    *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 0);
     s32 entry_records_2 = this->entry_records;
     s32 value = *(s32 *)(entry_records_2 + 6);
     if (value == 0) {
@@ -66,7 +66,7 @@ u32 JapSuper::pick_super_cup_teams()
         return 0;
     }
     if (*(s32 *)(value + 83) == 0) {
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf660], 1);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 1);
         entry_records_2 = this->entry_records;
         value = *(s32 *)(entry_records_2 + 6);
         if (value == 0) {
@@ -84,7 +84,7 @@ u32 JapSuper::pick_super_cup_teams()
         }
     }
     if (*(s32 *)entry_records_2 == value) {
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf660], 1);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 1);
         entry_records_2 = this->entry_records;
         s32 value_2 = *(s32 *)(entry_records_2 + 6);
         if (value_2 == 0) {
@@ -101,7 +101,7 @@ u32 JapSuper::pick_super_cup_teams()
             return 0;
         }
         if (*(s32 *)entry_records_2 == value_2) {
-            *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cf65c], 1);
+            *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 1);
             entry_records_2 = this->entry_records;
             if (*(s32 *)entry_records_2 == 0) {
                 {

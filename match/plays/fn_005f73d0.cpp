@@ -41,7 +41,7 @@ char *HolPrm::set_club_status(Club *club, s8 stage, u8 first, u8 second, u8 thir
             return entry;
         }
     } else if (stage == 4 || stage == 5) {
-        division = g_009cf568;
+        division = DUTCH_KPN_TELECOMPETITION;
         if (*(s32 *)club->division == division) {
             entry = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + division * 4) + 8))->find_club_record(club);
             if (second != 1) {

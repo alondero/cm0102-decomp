@@ -23,8 +23,8 @@ u32 TurSecond::set_up_rules_2()
     p[0xbf] = 0;
     p[0xc0] = 0;
     p[0xc1] = 3;
-    *(u32 *)(p + 28) = (u32)g_009cf8d8;
-    *(u32 *)(p + 32) = (u32)g_009cf8e0;
+    *(u32 *)(p + 28) = (u32)TURKISH_PREMIER_DIVISION;
+    *(u32 *)(p + 32) = (u32)TURKISH_2_DIVISION_CATEGORY_B;
     p[0x52] = 2;
     p[0x4a] = 3;
     p[0x49] = 7;

@@ -338,11 +338,11 @@ s32 format_cup_result_news(s32 club_index, s32 match, s8 value, s8 fate, s16 nam
     }
     value_96 = *(s32 *)match;
     round_id = (u16)value_90 - value_89;
-    value_99 = g_009cf76c;
+    value_99 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     *(s32 *)&text[8] = round_id;
     if (value_96 == value_99) {
         value_98 = *(s32 *)(*(s32 *)(match + 28) + 83);
-        value_91 = g_009cfa18;
+        value_91 = OCEANIA;
         if (value_98 != 0) {
             value_97 = *(s32 *)(value_98 + 113);
             if (value_97 != 0) {
@@ -351,8 +351,8 @@ s32 format_cup_result_news(s32 club_index, s32 match, s8 value, s8 fate, s16 nam
                 }
             }
         }
-    } else if (value_96 == g_009cf774) {
-        value_91 = g_009cfa0c;
+    } else if (value_96 == WORLD_CUP_ASIAN_QUALIFYING_SECTION) {
+        value_91 = ASIA;
         value_95 = *(s32 *)(*(s32 *)(match + 28) + 83);
         if (value_95 != 0) {
             value_94 = *(s32 *)(value_95 + 113);
@@ -374,7 +374,7 @@ s32 format_cup_result_news(s32 club_index, s32 match, s8 value, s8 fate, s16 nam
     }
 L33_l:;
     ;
-    format_competition_stage_title(&competitions[g_009cf79c], 0, 160, 1, frame.out_3, 500);
+    format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
     value_6 = here::fn_004ba8f0(160, 0);
     goto L41_l;
 L34_l:;

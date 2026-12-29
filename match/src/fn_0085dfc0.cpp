@@ -24,9 +24,9 @@ u32 StadiumObject::build_stadium_list()
     if (host_countries == 0) {
         REPORT_ERROR(stadium_source, 2136);
     } else {
-        excluded_count = host_countries->get_any_host_nations(g_009cf79c, (u32)&excluded_nations, (u32)second_out);
-        excluded_count += host_countries->get_any_host_nations(g_009cf7a4, (s32)&(&excluded_nations)[excluded_count], (u32)second_out + excluded_count * 4);
-        excluded_count += host_countries->get_any_host_nations(g_009cf7ac, (s32)&(&excluded_nations)[excluded_count], (u32)second_out + excluded_count * 4);
+        excluded_count = host_countries->get_any_host_nations(FIFA_WORLD_CUP, (u32)&excluded_nations, (u32)second_out);
+        excluded_count += host_countries->get_any_host_nations(EUROPEAN_FOOTBALL_CHAMPIONSHIP, (s32)&(&excluded_nations)[excluded_count], (u32)second_out + excluded_count * 4);
+        excluded_count += host_countries->get_any_host_nations(AFRICAN_CUP_OF_NATIONS, (s32)&(&excluded_nations)[excluded_count], (u32)second_out + excluded_count * 4);
     }
     ;
     stadium = stadiums;

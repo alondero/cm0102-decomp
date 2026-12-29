@@ -7,7 +7,7 @@ struct fn_005c22c0_005a53c0 { u8 body[0x69]; fn_005c22c0_005a53c0(); ~fn_005c22c
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 friendly_source[];  // g_009cd0a0
-extern "C" u8 g_009cf668[];
+extern "C" u8 FRIENDLY[];  // g_009cf668
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 competition_count_2[];  // g_00ae2378
 extern "C" u8 competitions[];  // g_00ae23d0
@@ -38,7 +38,7 @@ fn_005c1f80_005c22d0::fn_005c1f80_005c22d0()
     *(s8 *)(self + 68) = -1;
     check_disc();
     ;
-    *(s32 *)(self + 4) = *(s32 *)g_009cf668 * 107 + *(s32 *)competitions;
+    *(s32 *)(self + 4) = *(s32 *)FRIENDLY * 107 + *(s32 *)competitions;
     *(s16 *)(self + 175) = *(s32 *)competition_count_2 - 127;
     Date date(24, 5, 1998, -1);
     Date date_2(3, 0, 1998, -1);

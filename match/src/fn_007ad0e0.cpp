@@ -26,9 +26,9 @@ Club *PlayerRegen::find_best_youth_club(Person *person)
         do {
             if (is_foreign_player(person_2, club_2->nation, 1) == 0 && (get_linked_club(club_2, (Person *)&found, 1) == 0 || found != 0)) {
                 second_nation = person_2->second_nation;
-                if (second_nation != 0 && *(s32 *)second_nation == g_009cf424) {
+                if (second_nation != 0 && *(s32 *)second_nation == PAYS_BASQUE) {
                     value = *(s32 *)club_2;
-                    if (value != g_009d0120 && value != g_009d0134 && value != g_009d0128 && value != g_009d01a0 && value != g_009d0124) {
+                    if (value != ATHLETIC_CLUB_DE_BILBAO && value != ATHLETIC_CLUB_DE_BILBAO_B && value != REAL_SOCIEDAD_C_F && value != REAL_SOCIEDAD_C_F_B && value != C_D_ALAVES) {
                         goto L16_l;
                     }
                 }

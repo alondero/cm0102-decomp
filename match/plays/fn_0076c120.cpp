@@ -12,20 +12,20 @@ struct Bits0_2 {
 };
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" s32 g_009cf224;
-extern "C" s32 g_009cf668;
-extern "C" u8 g_009cf76c[];
-extern "C" s32 g_009cf78c;
-extern "C" s32 g_009cf790;
-extern "C" s32 g_009cf794;
-extern "C" s32 g_009cf798;
-extern "C" u8 g_009cf79c[];
-extern "C" s32 g_009cf7a0;
-extern "C" s32 g_009cf7a4;
-extern "C" s32 g_009cf7a8;
-extern "C" s32 g_009cf7ac;
-extern "C" s32 g_009cf8a0;
-extern "C" s32 g_009cf964;
+extern "C" s32 AUSTRALIA;  // g_009cf224
+extern "C" s32 FRIENDLY;  // g_009cf668
+extern "C" u8 WORLD_CUP_OCEANIA_QUALIFYING_SECTION[];  // g_009cf76c
+extern "C" s32 FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES;  // g_009cf78c
+extern "C" s32 ASIAN_CUP;  // g_009cf790
+extern "C" s32 _B_INTERNATIONAL;  // g_009cf794
+extern "C" s32 UNDER_21_INTERNATIONAL;  // g_009cf798
+extern "C" u8 FIFA_WORLD_CUP[];  // g_009cf79c
+extern "C" s32 FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES;  // g_009cf7a0
+extern "C" s32 EUROPEAN_FOOTBALL_CHAMPIONSHIP;  // g_009cf7a4
+extern "C" s32 COPA_AMERICA;  // g_009cf7a8
+extern "C" s32 AFRICAN_CUP_OF_NATIONS;  // g_009cf7ac
+extern "C" s32 OCEANIA_NATIONS_CUP;  // g_009cf8a0
+extern "C" s32 CONFEDERATIONS_CUP;  // g_009cf964
 extern "C" u8 national_teams_source[];  // g_00a5b2a4
 extern "C" u8 contract_manager_2[];  // g_00ae1050
 extern "C" u8 message_text[];  // g_00ae24d0
@@ -198,18 +198,18 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
     min_reputation = -1;
     max_reputation = 0x2711;
     record = *(s32 *)(self + 4) + nation_id * 110;
-    if (nation_id == g_009cf224) {
+    if (nation_id == AUSTRALIA) {
         if (fixture != 0) {
             value_67 = g_00ae2c74;
             if (value_67 == 0 || ((T *)value_67)->is_friendly_club_valid(*(s32 *)(fixture + 20)) == 0) {
                 competition_id_2 = *(s32 *)*(s32 *)(fixture + 20);
-                if (competition_id_2 != g_009cf8a0) {
-                    if (competition_id_2 == g_009cf964) {
+                if (competition_id_2 != OCEANIA_NATIONS_CUP) {
+                    if (competition_id_2 == CONFEDERATIONS_CUP) {
                         min_reputation = 2750;
                         max_reputation = 0x222e;
                         goto L15_l;
                     }
-                    if (competition_id_2 == *(s32 *)g_009cf76c) {
+                    if (competition_id_2 == *(s32 *)WORLD_CUP_OCEANIA_QUALIFYING_SECTION) {
                         stage_kind = *(s8 *)(fixture + 66);
                         max_reputation = 0x2328;
                         if (stage_kind == 1) {
@@ -226,7 +226,7 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                     }
                     max_reputation = 0x2711;
                     min_reputation = -1;
-                    if (competition_id_2 == *(s32 *)g_009cf79c) {
+                    if (competition_id_2 == *(s32 *)FIFA_WORLD_CUP) {
                         min_reputation = 2750;
                         max_reputation = 0x2710;
                     }
@@ -258,9 +258,9 @@ L15_l:;
         is_special = 0;
         if (value_66 != 0) {
             value_65 = *(s32 *)value_66;
-            if (value_65 != *(s32 *)g_009cf79c && value_65 != g_009cf7a0 && value_65 != g_009cf7a4 && value_65 != g_009cf7a8 && value_65 != g_009cf7ac && value_65 != g_009cf790 && value_65 != g_009cf8a0 && value_65 != g_009cf78c) {
+            if (value_65 != *(s32 *)FIFA_WORLD_CUP && value_65 != FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES && value_65 != EUROPEAN_FOOTBALL_CHAMPIONSHIP && value_65 != COPA_AMERICA && value_65 != AFRICAN_CUP_OF_NATIONS && value_65 != ASIAN_CUP && value_65 != OCEANIA_NATIONS_CUP && value_65 != FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES) {
                 is_special = 0;
-                if (value_65 != g_009cf964) {
+                if (value_65 != CONFEDERATIONS_CUP) {
                     goto L33_l;
                 }
             }
@@ -296,7 +296,7 @@ L33_l:;
                 value_56 = record + team_type * 20;
                 ((T *)(value_56 + 58))->copy_date(value_60);
             } else {
-                if (*(s32 *)fixture == g_009cf7a0) {
+                if (*(s32 *)fixture == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
                     *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(fixture + 28) + 83) + *(s32 *)(self + 54)) = 1;
                     *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(fixture + 32) + 83) + *(s32 *)(self + 54)) = 1;
                 } else {
@@ -466,7 +466,7 @@ L33_l:;
         value_52 = value_52 - 1;
     }
     if (team_type == 2) {
-        if (fixture != 0 && *(s32 *)fixture == g_009cf7a0) {
+        if (fixture != 0 && *(s32 *)fixture == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
             value_16 = 0;
             value_24 = 1;
         } else {
@@ -509,9 +509,9 @@ L33_l:;
                                 value_48 = *(s32 *)(person_2 + 36);
                                 if (value_48 == 0 || *(s8 *)(person_2 + 40) == 11 && (value_48 == 0 || *(s32 *)(value_48 + 83) == nation)) {
                                     if (fixture != 0) {
-                                        value_41 = g_009cf668;
+                                        value_41 = FRIENDLY;
                                         value_42 = *(s32 *)fixture;
-                                        if (value_42 != value_41 && value_42 != g_009cf794 && value_42 != g_009cf798) {
+                                        if (value_42 != value_41 && value_42 != _B_INTERNATIONAL && value_42 != UNDER_21_INTERNATIONAL) {
                                             value_46 = *(s32 *)(person_2 + 57);
                                             if (value_46 != 0) {
                                                 value_47 = *(s32 *)(value_46 + 83);
@@ -585,7 +585,7 @@ L33_l:;
                                     } else {
                                         value_33 = team_type;
                                     }
-                                    if (*(s32 *)(person_2 + 36) != get_national_team(nation) || (s8)(*(s8 *)(person_2 + 94) & 4) == 0 || ((T *)self)->can_change_squad(nation, 0, person_2, 0, 0, 0) != 0 && (fixture != 0 && *(s32 *)fixture == g_009cf7a0 || value_33 == 0)) {
+                                    if (*(s32 *)(person_2 + 36) != get_national_team(nation) || (s8)(*(s8 *)(person_2 + 94) & 4) == 0 || ((T *)self)->can_change_squad(nation, 0, person_2, 0, 0, 0) != 0 && (fixture != 0 && *(s32 *)fixture == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES || value_33 == 0)) {
                                         if ((s8)(*(s8 *)(person_2 + 94) & 8) != 0) {
                                             value_34 = *(s32 *)date_2;
                                             *(s32 *)((u8 *)&(*(u8 (*)[8])(record_ca + 8)) + 4) = *(s32 *)(date_2 + 4);

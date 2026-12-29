@@ -35,13 +35,13 @@ void ArgSecond::describe_placing_news_2(s32 club_index, s32 round, s32 stage, s3
     if ((s8)stage == 3) {
         if ((s8)round == 1) {
             if (is_board != 0) {
-                format_text(text_buffer, g_00987704, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[g_009cf654].short_name_gender, competitions[g_009cf654].short_name_gender, clubs[club_index].short_name, competitions[g_009cf654].short_name);
+                format_text(text_buffer, g_00987704, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[ARGENTINE_PREMIER_DIVISION].short_name_gender, competitions[ARGENTINE_PREMIER_DIVISION].short_name_gender, clubs[club_index].short_name, competitions[ARGENTINE_PREMIER_DIVISION].short_name);
             } else {
                 format_text(text_buffer, g_009876cc, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
             }
             text_out->set_text(text_buffer);
             text_out->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
-            text_out->add_replacement(competitions[g_009cf654].short_name, 2000, (s32)&competitions[g_009cf654]);
+            text_out->add_replacement(competitions[ARGENTINE_PREMIER_DIVISION].short_name, 2000, (s32)&competitions[ARGENTINE_PREMIER_DIVISION]);
             return;
         }
         if ((s8)round == 2) {
@@ -62,7 +62,7 @@ void ArgSecond::describe_placing_news_2(s32 club_index, s32 round, s32 stage, s3
         format_league_fate_news(club_index, round, stage, place, match, extra, competition_id, leg, is_board, text_out);
         return;
     }
-    if (competition_id == g_009cf654) {
+    if (competition_id == ARGENTINE_PREMIER_DIVISION) {
         if ((s8)round == 1) {
             format_text(text_buffer, g_00987594, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
             text_out->set_text(text_buffer);

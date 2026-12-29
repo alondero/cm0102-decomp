@@ -19,7 +19,7 @@ void League::replace_relegated_with_non_league()
     Club *clubs_2;
     Nation *nation;
     Competition *division_3;
-    s32 conference = *(s32 *)(g_00adadfc + g_009cf69c * 4);
+    s32 conference = *(s32 *)(g_00adadfc + ENGLISH_CONFERENCE * 4);
     s32 count = 0;
     s32 value = club_count * 4;
     s32 count_2 = 0;
@@ -41,7 +41,7 @@ void League::replace_relegated_with_non_league()
                 nation = clubs_2->nation;
                 if (nation != 0) {
                     s32 value_2 = *(s32 *)division_3;
-                    if (value_2 != g_009cf764 && value_2 != g_009cf5bc && value_2 != g_009cf5c0 && value_2 != g_009cf5c4 && value_2 != g_009cf5c8 && value_2 != g_009cf69c && *(s32 *)nation == g_009cf2e4) {
+                    if (value_2 != A_LOWER_DIVISION && value_2 != ENGLISH_PREMIER_DIVISION && value_2 != ENGLISH_FIRST_DIVISION && value_2 != ENGLISH_SECOND_DIVISION && value_2 != ENGLISH_THIRD_DIVISION && value_2 != ENGLISH_CONFERENCE && *(s32 *)nation == ENGLAND) {
                         ((s32 *)candidates)[(s16)count_2++] = (s32)clubs_2;
                         if (division_2 == 0) {
                             division_2 = clubs_2->division;
@@ -76,7 +76,7 @@ void League::replace_relegated_with_non_league()
                             }
                             count_5++;
                         }
-                        move_club_to_division(club, &competitions[g_009cf69c], 1);
+                        move_club_to_division(club, &competitions[ENGLISH_CONFERENCE], 1);
                         if (count_5 == 2) {
                             break;
                         }

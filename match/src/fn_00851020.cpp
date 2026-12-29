@@ -17,7 +17,7 @@ fn_00851020_008511b0::fn_00851020_008511b0(u16 arg)
     u8 *b;
     s8 *text;
     *(u16 *)(self + 16) = arg;
-    self[1] = (u32)&competitions[*(u32 *)&g_009cf6b0];
+    self[1] = (u32)&competitions[*(u32 *)&SPANISH_LOWER_DIVISION];
     *(s8 *)(self + 20) = -1;
     if (!((League *)self)->load_stored_league(1)) {
         *(s8 *)(self + 17) = -1;

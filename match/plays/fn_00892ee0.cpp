@@ -21,18 +21,18 @@ s32 SweSecond::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s
                 return 0;
             }
             division_id = *(s32 *)reserve_division;
-            if (division_id == g_009cf5f8) {
+            if (division_id == SWEDISH_SECOND_DIVISION_NORTH) {
                 league = (s32)this;
-            } else if (division_id == g_009cf5fc) {
+            } else if (division_id == SWEDISH_SECOND_DIVISION_EAST_SVEALAND) {
                 league = *(s32 *)this->stages;
-            } else if (division_id == g_009cf604) {
+            } else if (division_id == SWEDISH_SECOND_DIVISION_WEST_SVEALAND) {
                 league = *(s32 *)(this->stages + 4);
-            } else if (division_id == g_009cf600) {
+            } else if (division_id == SWEDISH_SECOND_DIVISION_EAST_GOTALAND) {
                 league = *(s32 *)(this->stages + 8);
-            } else if (division_id == g_009cf608) {
+            } else if (division_id == SWEDISH_SECOND_DIVISION_WEST_GOTALAND) {
                 league = *(s32 *)(this->stages + 12);
             } else {
-                if (division_id != g_009cf5f4) {
+                if (division_id != SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND) {
                     REPORT_ERROR(swe_second_source, 907);
                     return -1;
                 }
@@ -52,18 +52,18 @@ s32 SweSecond::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s
                 club_division = club->reserve_division;
                 if (club_division != 0 && club->division == this->competition) {
                     group_id = *(s32 *)club_division;
-                    if (group_id == g_009cf5f8) {
+                    if (group_id == SWEDISH_SECOND_DIVISION_NORTH) {
                         group_league = (s32)this;
-                    } else if (group_id == g_009cf5fc) {
+                    } else if (group_id == SWEDISH_SECOND_DIVISION_EAST_SVEALAND) {
                         group_league = *(s32 *)this->stages;
-                    } else if (group_id == g_009cf604) {
+                    } else if (group_id == SWEDISH_SECOND_DIVISION_WEST_SVEALAND) {
                         group_league = *(s32 *)(this->stages + 4);
-                    } else if (group_id == g_009cf600) {
+                    } else if (group_id == SWEDISH_SECOND_DIVISION_EAST_GOTALAND) {
                         group_league = *(s32 *)(this->stages + 8);
-                    } else if (group_id == g_009cf608) {
+                    } else if (group_id == SWEDISH_SECOND_DIVISION_WEST_GOTALAND) {
                         group_league = *(s32 *)(this->stages + 12);
                     } else {
-                        if (group_id != g_009cf5f4) {
+                        if (group_id != SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND) {
                             REPORT_ERROR(swe_second_source, 955);
                             return -1;
                         }

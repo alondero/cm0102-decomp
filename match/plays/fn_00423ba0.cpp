@@ -43,7 +43,7 @@ void BelThird::create_final_round()
                 division = clubs_2->division;
                 if (division != 0) {
                     s32 value_2 = *(s32 *)division;
-                    if (value_2 == g_009cf7d4 || value_2 == g_009cf7d8 || value_2 == g_009cf7dc || value_2 == g_009cf7e0) {
+                    if (value_2 == BELGIAN_FOURTH_DIVISION_A || value_2 == BELGIAN_FOURTH_DIVISION_B || value_2 == BELGIAN_FOURTH_DIVISION_C || value_2 == BELGIAN_FOURTH_DIVISION_D) {
                         *(s32 *)((u32)*(u8 (*)[16])(s32)&whole_frame[21] + (s16)entrant_count++ * 4) = (s32)clubs_2;
                         if ((s16)entrant_count == 100) {
                             break;

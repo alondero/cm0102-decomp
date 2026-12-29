@@ -1,7 +1,7 @@
 #include "match.h"
 #include "disc.h"
 
-extern "C" u8 g_009cfa10[];
+extern "C" u8 EUROPE[];  // g_009cfa10
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 g_00ae23a8[];
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -39,7 +39,7 @@ L9_l:;
         if (*(s32 *)nation_count > 0) {
             do {
                 continent = *(s32 *)(nation + 113);
-                if (continent != 0 && *(s32 *)continent == *(s32 *)g_009cfa10) {
+                if (continent != 0 && *(s32 *)continent == *(s32 *)EUROPE) {
                     *(s32 *)(self + *(s8 *)(self + 1080) * 18) = *(s32 *)nation;
                     *(s32 *)(self + *(s8 *)(self + 1080) * 18 + 4) = nation;
                     *(s32 *)(self + *(s8 *)(self + 1080) * 18 + 8) = 0;

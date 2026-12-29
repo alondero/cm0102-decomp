@@ -22,7 +22,7 @@ void WcAfricanCup::rank_entrants()
     }
     memcpy((s32 *)sorted, (s32 *)this->entrant_clubs, this->entrant_count * 4);
     here::fn_00945333(sorted, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    competition_manager->clear_continent_competitions(&continents[g_009cfa08], 0);
+    competition_manager->clear_continent_competitions(&continents[AFRICA], 0);
     if (this->entrant_count > 0) {
         do {
             format = this->format;

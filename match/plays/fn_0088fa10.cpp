@@ -16,7 +16,7 @@ char *SwePrm::set_club_status(Club *club, s8 stage, u8 first_level, u8 second_le
             return record;
         }
     } else if (stage == 0) {
-        s32 competition_id = g_009cf5ec;
+        s32 competition_id = SWEDISH_PREMIER_DIVISION;
         if (*(s32 *)club->division == competition_id) {
             record = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + competition_id * 4) + 8))->find_club_record(club);
             switch (second_level) {

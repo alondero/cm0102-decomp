@@ -15,7 +15,7 @@ void load_player_config(s32, s32);  // fn_007a30c0
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 struct fn_0058cea0 { u8 body[0xd]; fn_0058cea0(s32); };
 struct T {
     void set_up_nation_squads();  // fn_0076a840
@@ -38,7 +38,7 @@ fn_0076a4e0::fn_0076a4e0(s32 file)
     *(s32 *)(self + 28) = (s32)(u32)new fn_0058cea0(file);
     *(s32 *)self = 0;
     *(s32 *)(self + 36) = 0;
-    s32 club_team_bytes = absolute_value(*(s32 *)club_count - *(s32 *)nation_count * 2, 6);
+    s32 club_team_bytes = allocate_zeroed(*(s32 *)club_count - *(s32 *)nation_count * 2, 6);
     *(s32 *)(self + 32) = club_team_bytes;
     if (club_team_bytes == 0) {
         {

@@ -77,7 +77,7 @@ u32 draw_fixture_row_comp_screens(s32 match, s16 list, s32 row, s32 click_action
             stage_2 = comp_2->get_stage(last_stage_index_2);
             if (stage_2 != 0 && *(s8 *)(stage_2 + 67) == 2) {
                 competition_3 = (Competition *)*(s32 *)(match + 20);
-                if (*(s32 *)competition_3 != g_009cf590) {
+                if (*(s32 *)competition_3 != AMERICAN_MAJOR_LEAGUE) {
                     value_17 = ((T *)reserve_fixture_manager)->fn_007e6f20((s32)competition_3);
                     if (value_17 == 0) {
                         count_2 = 0;
@@ -104,18 +104,18 @@ u32 draw_fixture_row_comp_screens(s32 match, s16 list, s32 row, s32 click_action
             }
         }
         value_16 = *(s32 *)*(s32 *)(match + 20);
-        if (value_16 == g_009cf590) {
+        if (value_16 == AMERICAN_MAJOR_LEAGUE) {
             if (get_conference_code((Club *)*(s32 *)(match + 28)) == 1043) {
                 format_text(frame.out_7, g_0099ca64, empty_text);
-                ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, g_009cf590 * 0x400000 | 0x209800);
+                ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, AMERICAN_MAJOR_LEAGUE * 0x400000 | 0x209800);
             } else if (get_conference_code((Club *)*(s32 *)(match + 28)) == 1147) {
                 format_text(frame.out_7, g_0099ca34, empty_text);
-                ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, g_009cf590 * 0x400000 | 0x23d800);
+                ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, AMERICAN_MAJOR_LEAGUE * 0x400000 | 0x23d800);
             } else {
                 format_text(frame.out_7, g_0099ca04, empty_text);
-                ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, g_009cf590 * 0x400000 | 0x20a000);
+                ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, AMERICAN_MAJOR_LEAGUE * 0x400000 | 0x20a000);
             }
-        } else if (value_16 == g_009cf668) {
+        } else if (value_16 == FRIENDLY) {
             if (*(s32 *)(*(s32 *)(match + 28) + 83) == *(s32 *)(*(s32 *)(match + 32) + 83)) {
                 division_3 = home_club->division;
                 if (division_3 != 0) {
@@ -314,7 +314,7 @@ L65_l:;
             stage = comp->get_stage(last_stage_index);
             if (stage != 0 && *(s8 *)(stage + 67) == 2) {
                 competition = (Competition *)*(s32 *)(match + 20);
-                if (*(s32 *)competition != g_009cf590) {
+                if (*(s32 *)competition != AMERICAN_MAJOR_LEAGUE) {
                     count = ((T *)reserve_fixture_manager)->fn_007e6f20((s32)competition);
                     if (count == 0) {
                         frame.out_7[0] = count;
@@ -340,22 +340,22 @@ L65_l:;
             }
         }
         value_3 = *(s32 *)*(s32 *)(match + 20);
-        if (value_3 == g_009cf590) {
+        if (value_3 == AMERICAN_MAJOR_LEAGUE) {
             if (get_conference_code((Club *)*(s32 *)(match + 32)) == 1043) {
                 format_text(frame.out_7, g_0099ca64, empty_text);
-                ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, g_009cf590 * 0x400000 | 0x209800);
+                ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, AMERICAN_MAJOR_LEAGUE * 0x400000 | 0x209800);
             } else {
                 if (get_conference_code((Club *)*(s32 *)(match + 32)) == 1147) {
                     format_text(frame.out_7, g_0099ca34, empty_text);
-                    value_4 = g_009cf590 * 0x400000 | 0x23d800;
+                    value_4 = AMERICAN_MAJOR_LEAGUE * 0x400000 | 0x23d800;
                 } else {
                     format_text(frame.out_7, g_0099ca04, empty_text);
-                    value_4 = g_009cf590 * 0x400000 | 0x20a000;
+                    value_4 = AMERICAN_MAJOR_LEAGUE * 0x400000 | 0x20a000;
                 }
                 ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, value_4);
             }
         } else {
-            if (value_3 == g_009cf668) {
+            if (value_3 == FRIENDLY) {
                 if (*(s32 *)(*(s32 *)(match + 28) + 83) == *(s32 *)(*(s32 *)(match + 32) + 83)) {
                     division = club->division;
                     if (division != 0) {

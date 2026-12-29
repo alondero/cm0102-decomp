@@ -46,12 +46,12 @@ s32 ItalyRules::check_offer_foreigner_limit(s32 offer, Club *club, Date *date, s
         if (is_window_open(date, (u32)&value) != 0) {
             if (is_foreign_player(person, club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
                 division = buyer->division;
-                if (division != 0 && *(s32 *)division == g_009cf60c) {
+                if (division != 0 && *(s32 *)division == PORTUGUESE_PREMIER_DIVISION) {
                     buyer_limit = 6;
                 } else {
                     if (division != 0) {
                         buyer_limit = 5;
-                        if (*(s32 *)division == g_009cf610) {
+                        if (*(s32 *)division == PORTUGUESE_SECOND_DIVISION) {
                             goto L21_l;
                         }
                     }
@@ -87,12 +87,12 @@ s32 ItalyRules::check_offer_foreigner_limit(s32 offer, Club *club, Date *date, s
             }
             if (count > 0) {
                 other_division = buyer->division;
-                if (other_division != 0 && *(s32 *)other_division == g_009cf60c) {
+                if (other_division != 0 && *(s32 *)other_division == PORTUGUESE_PREMIER_DIVISION) {
                     limit = 6;
                 } else {
                     if (other_division != 0) {
                         limit = 5;
-                        if (*(s32 *)other_division == g_009cf610) {
+                        if (*(s32 *)other_division == PORTUGUESE_SECOND_DIVISION) {
                             goto L43_l;
                         }
                     }

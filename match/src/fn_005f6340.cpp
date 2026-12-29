@@ -16,7 +16,7 @@ u32 HolFirst::set_up_rules_2()
     *(u8 *)(obj + 0xbf) = 0;
     *(u8 *)(obj + 0xc0) = 0;
     *(u8 *)(obj + 0xc1) = 0;
-    *(s32 *)(obj + 0x1c) = g_009cf568;
+    *(s32 *)(obj + 0x1c) = DUTCH_KPN_TELECOMPETITION;
     *(u8 *)(obj + 0xf1) = 0;
     *(u8 *)(obj + 0xf0) = 0;
     *(u8 *)(obj + 0xef) = 0;

@@ -32,7 +32,7 @@ void League::create_first_league()
                 division = clubs_2->division;
                 if (division != 0) {
                     reserve_division = clubs_2->reserve_division;
-                    if (reserve_division != 0 && *(s32 *)reserve_division == g_009cf7f0 && division == this->competition) {
+                    if (reserve_division != 0 && *(s32 *)reserve_division == FINNISH_FIRST_DIVISION_SOUTH && division == this->competition) {
                         if (found >= this->team_count) {
                             {
                                 char file_type[256];

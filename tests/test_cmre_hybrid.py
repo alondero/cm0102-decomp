@@ -1680,8 +1680,8 @@ def _erased_probe(tmp_path):
 
 
 @pytest.mark.skipif(not env.Path(env.tool("ld")).is_file(), reason="toolchain absent")
-@pytest.mark.parametrize("manifest", [{"own_tables": {}}, {"own_image": {}}, {}],
-                         ids=["own-tables", "own-image", "ordinary"])
+@pytest.mark.parametrize("manifest", [{"own_tables": {}}, {"own_image": {}}, {"whole": {}}, {}],
+                         ids=["own-tables", "own-image", "whole", "ordinary"])
 def test_a_jump_into_erased_code_ends_the_run_and_is_counted(tmp_path, manifest):
     from cmre import hybrid_run
     exe, symbols = _erased_probe(tmp_path)

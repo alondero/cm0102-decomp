@@ -32,7 +32,7 @@ s8 WcAsiaLeague::write_outcome_news(s32 club_index, s32 outcome, s8 stage, s16 r
                 }
                 if (is_first == 1) {
                     if ((s8)outcome == 1) {
-                        format_text(text_buffer, g_00ad4738, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[g_009cf79c].short_name_gender, competitions[g_009cf79c].short_name_gender, clubs[club_index].short_name, competitions[g_009cf79c].short_name);
+                        format_text(text_buffer, g_00ad4738, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
                         goto L34_l;
                     }
                 } else if ((s8)outcome == 1) {
@@ -49,17 +49,17 @@ s8 WcAsiaLeague::write_outcome_news(s32 club_index, s32 outcome, s8 stage, s16 r
             } else {
                 return stage;
             }
-            format_text(text_buffer, g_00ad46c0, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[g_009cf79c].short_name_gender, competitions[g_009cf79c].short_name_gender, clubs[club_index].short_name, competitions[g_009cf79c].short_name);
+            format_text(text_buffer, g_00ad46c0, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
             goto L34_l;
         }
     L29_l:;
         ;
-        format_text(text_buffer, g_00ad4738, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[g_009cf79c].short_name_gender, competitions[g_009cf79c].short_name_gender, clubs[club_index].short_name, competitions[g_009cf79c].short_name);
+        format_text(text_buffer, g_00ad4738, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
     L34_l:;
         ;
         news->set_text(text_buffer);
         news->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
-        return (s32)news->add_replacement(competitions[g_009cf79c].short_name, 2000, (s32)&competitions[g_009cf79c]);
+        return (s32)news->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
     }
 L5_l:;
     ;

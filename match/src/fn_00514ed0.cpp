@@ -17,9 +17,9 @@ u32 League::promote_and_relegate_clubs()
     Nation *nation;
     s32 result;
     text = (char *)*(s32 *)g_00adadfc;
-    s32 value = ((s32 *)text)[g_009cf8a8];
+    s32 value = ((s32 *)text)[CROATIAN_A2_A_DIVISION];
     s32 candidate_count = 0;
-    wc_asia_league = (WcAsiaLeague *)((s32 *)text)[g_009cf8ac];
+    wc_asia_league = (WcAsiaLeague *)((s32 *)text)[CROATIAN_A2_B_DIVISION];
     s32 candidates = allocate(club_count * 4);
     if (candidates == 0) {
         {
@@ -35,11 +35,11 @@ u32 League::promote_and_relegate_clubs()
     club_2 = clubs;
     for (s32 i = 0; i < club_count; i = i + 1, club_2 = club_2 + 1) {
         nation = club_2->nation;
-        if (nation != 0 && *(s32 *)nation == g_009cf2ac) {
+        if (nation != 0 && *(s32 *)nation == CROATIA) {
             division = club_2->division;
             if (division != 0) {
                 s32 value_2 = *(s32 *)division;
-                if (value_2 == g_009cf764 || value_2 == g_009cf888 || value_2 == g_009cf890 || value_2 == g_009cf88c || value_2 == g_009cf894) {
+                if (value_2 == A_LOWER_DIVISION || value_2 == CROATIAN_THIRD_DIVISION_NORTH || value_2 == CROATIAN_THIRD_DIVISION_EAST || value_2 == CROATIAN_THIRD_DIVISION_SOUTH || value_2 == CROATIAN_THIRD_DIVISION_WEST) {
                     ((s32 *)candidates)[(s16)candidate_count++] = (s32)club_2;
                 }
             }
@@ -51,17 +51,17 @@ u32 League::promote_and_relegate_clubs()
     here::fn_004afbd0(candidates, candidate_count, 4);
     club = (Club **)candidates;
     for (s32 left = 4; left != 0; left--) {
-        move_club_to_division(*club, &competitions[g_009cf8a8], 1);
+        move_club_to_division(*club, &competitions[CROATIAN_A2_A_DIVISION], 1);
         club++;
     }
     s32 value_3 = *(s16 *)(value + 62);
     for (s32 place = 0; place < value_3; place++) {
         if (*(s8 *)(((WcAsiaLeague *)value)->get_team_entry(place) + 55) == 3) {
-            s32 value_4 = g_009cf764;
+            s32 value_4 = A_LOWER_DIVISION;
             relegate_club((Club *)*(s32 *)((WcAsiaLeague *)value)->get_team_entry(place), &competitions[value_4], 1);
         }
         if (*(s8 *)(wc_asia_league->get_team_entry(place) + 55) == 3) {
-            s32 value_5 = g_009cf764;
+            s32 value_5 = A_LOWER_DIVISION;
             relegate_club((Club *)*(s32 *)wc_asia_league->get_team_entry(place), &competitions[value_5], 1);
         }
     }

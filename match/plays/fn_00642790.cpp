@@ -15,10 +15,10 @@ u32 League::split_into_three_divisions()
     Competition *division;
     competitions_2 = competitions;
     s8 count_2 = 0;
-    competition = &competitions_2[g_009cf580];
-    competition_2 = &competitions_2[g_009cf584];
+    competition = &competitions_2[ITALIAN_SERIE_C2_A];
+    competition_2 = &competitions_2[ITALIAN_SERIE_C2_B];
     club_2 = clubs;
-    competition_3 = &competitions_2[g_009cf588];
+    competition_3 = &competitions_2[ITALIAN_SERIE_C2_C];
     count_2 = 0;
     for (s16 index = 0; index < club_count; index = index + 1, club_2 = club_2 + 1) {
         if (count_2 >= 54) {

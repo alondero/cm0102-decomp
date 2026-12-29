@@ -12,10 +12,10 @@ void NationAwards::update_awards_for_date_european_cup(Date *date)
         if (d.year == date->year && d.day == (*date).day) {
             List seen_list;
             ratings = (YearRatings3 *)award_manager->recent_ratings;
-            award_top_three_rated(date, (Club *)*(s32 *)this->awards, ratings, g_009cfa10, 1, 1, (LinkedList *)&seen_list);
-            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 4), ratings, g_009cfa10, 6, 1, (LinkedList *)&seen_list);
-            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 8), ratings, g_009cfa10, 56, 1, (LinkedList *)&seen_list);
-            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 12), ratings, g_009cfa10, 64, 1, (LinkedList *)&seen_list);
+            award_top_three_rated(date, (Club *)*(s32 *)this->awards, ratings, EUROPE, 1, 1, (LinkedList *)&seen_list);
+            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 4), ratings, EUROPE, 6, 1, (LinkedList *)&seen_list);
+            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 8), ratings, EUROPE, 56, 1, (LinkedList *)&seen_list);
+            award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 12), ratings, EUROPE, 64, 1, (LinkedList *)&seen_list);
         }
     }
 }

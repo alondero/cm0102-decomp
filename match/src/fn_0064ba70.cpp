@@ -16,13 +16,13 @@ void ItaSerC1a::start_playoffs()
     s32 *playoff_clubs;
     char *text;
     text = (char *)*(s32 *)g_00adadfc;
-    s32 unused = g_009cf938;
+    s32 unused = ITALIAN_SERIE_C1_SUPER_CUP;
     s32 unused_2 = this->table;
     *(s8 *)&seeds = 4;
     *(s8 *)((u8 *)&seeds + 1) = 1;
     *(s8 *)((u8 *)&seeds + 2) = 3;
     *(s8 *)((u8 *)&seeds + 3) = 2;
-    OO *o = ((OO **)*(s32 *)g_00adadfc)[g_009cf938];
+    OO *o = ((OO **)*(s32 *)g_00adadfc)[ITALIAN_SERIE_C1_SUPER_CUP];
     if (o->list->head != 0) {
         o->list->next = **(s32 **)(s32)&this->table;
     } else {

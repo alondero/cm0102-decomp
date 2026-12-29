@@ -59,9 +59,9 @@ void draw_latest_scores(s32 top, s32 bottom)
         top_2 = *(s32 *)top;
         value_11 = *(s32 *)competition;
         bottom_4 = top_2 + 35;
-        if (value_11 == g_009cf668 && page_data[2] > page_data[1]) {
+        if (value_11 == FRIENDLY && page_data[2] > page_data[1]) {
             format_text(text_buffer, g_00a16b28, empty_text);
-        } else if (value_11 == g_009cf684 && page_data[2] > page_data[1]) {
+        } else if (value_11 == RESERVE && page_data[2] > page_data[1]) {
             format_text(text_buffer, g_00a16aec, empty_text);
         } else {
             format_text(text_buffer, g_00a16ac8, competition->short_name_gender, competition->short_name_gender, competition->short_name);
@@ -80,9 +80,9 @@ void draw_latest_scores(s32 top, s32 bottom)
         value_3 = 790;
         top_2 = *(s32 *)top;
         bottom_3 = top_2 + 45;
-        if (value_10 == g_009cf668 && page_data[2] > page_data[1]) {
+        if (value_10 == FRIENDLY && page_data[2] > page_data[1]) {
             format_text(text_buffer, g_00a1631c);
-        } else if (value_10 == g_009cf684 && page_data[2] > page_data[1]) {
+        } else if (value_10 == RESERVE && page_data[2] > page_data[1]) {
             format_text(text_buffer, g_00a16310);
         } else {
             strcpy(text_buffer, competition->short_name);
@@ -135,9 +135,9 @@ void draw_latest_scores(s32 top, s32 bottom)
                                 value_5 = *param_c * 107;
                                 value_6 = *(s32 *)(value_5 + (s32)competitions_2);
                                 value_4 = value_5 + (s32)competitions_2;
-                                if (value_6 == g_009cf668 && param_c[2] > param_c[1]) {
+                                if (value_6 == FRIENDLY && param_c[2] > param_c[1]) {
                                     format_text(text_buffer, g_00a1631c);
-                                } else if (value_6 == g_009cf684 && param_c[2] > param_c[1]) {
+                                } else if (value_6 == RESERVE && param_c[2] > param_c[1]) {
                                     format_text(text_buffer, g_00a16310);
                                 } else {
                                     strcpy(text_buffer, (char *)(s8 *)(value_4 + 56));

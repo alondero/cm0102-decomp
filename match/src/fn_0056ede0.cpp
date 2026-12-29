@@ -19,7 +19,7 @@ u32 EngConf::set_up_rules_2()
     *(obj + 191) = 0;
     *(obj + 192) = 0;
     *(obj + 193) = 3;
-    u32 global = *(u32 *)&g_009cf5c8;
+    u32 global = *(u32 *)&ENGLISH_THIRD_DIVISION;
     *(u32 *)(obj + 28) = global;
     *(obj + 74) = 3;
     vtable = (u8 *)(*(u8 **)obj);

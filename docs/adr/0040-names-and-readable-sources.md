@@ -29,7 +29,10 @@ its address in its name: `fn_00401000` could not be called anything else.
    stays as it was, or is played again.
 5. **Names say what the code does.** They were given by language models that read
    each function, and nothing checks their meaning. A wrong name cannot break the
-   game; correct it when you see it. Names are ours: none is taken in bulk from the texts of the game.
+   game; correct it when you see it. Names are ours: none is taken in bulk from the texts of the game,
+   with one exception (Adam, 29 December): the constants of nations, competitions and clubs (`ITALY`, `ITALIAN_SERIE_A`, `EVERTON`). `fn_00601a40` fills them
+   when the game starts, by comparing names of the database, and reports a missing one by the name its programmers gave it. Colours and continents came with
+   them. So these 860 names are proven. Awards are filled in the same way; they keep their addresses until Adam says otherwise.
 
 ## Consequences
 

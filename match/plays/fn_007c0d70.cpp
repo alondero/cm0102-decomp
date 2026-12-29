@@ -88,7 +88,7 @@ u32 PlayerStats2::record_match_stats(s32 fixture, char *match_sheet)
                 stats_type = is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 ? 5 : 1;
             } else {
                 value_12 = *(s32 *)*(s32 *)(fixture + 20);
-                if (value_12 != g_009cf684 && value_12 != g_009cf798 && value_12 != g_009cf794 && (team_id != *(s32 *)(fixture + 28) || *(s8 *)(fixture + 64) != 0) && (team_id != *(s32 *)(fixture + 32) || *(s8 *)(fixture + 65) != 0)) {
+                if (value_12 != RESERVE && value_12 != UNDER_21_INTERNATIONAL && value_12 != _B_INTERNATIONAL && (team_id != *(s32 *)(fixture + 28) || *(s8 *)(fixture + 64) != 0) && (team_id != *(s32 *)(fixture + 32) || *(s8 *)(fixture + 65) != 0)) {
                     competition_id_2 = *(s32 *)fixture;
                     value_11 = *(s32 *)(g_00adadfc + competition_id_2 * 4);
                     if (value_11 == 0) {

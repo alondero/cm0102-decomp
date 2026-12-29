@@ -223,7 +223,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         if (current_language_7 == 9) {
             attribute_highlight_colour_5 = get_attribute_highlight_colour(form, current_language_7);
             value_27 = *(s32 *)nation;
-            if (value_27 == g_009cf208) {
+            if (value_27 == ALGERIA) {
                 if (attribute_highlight_colour_5 == 0) {
                     text_170 = g_009e7acc;
                 } else if (attribute_highlight_colour_5 == 1) {
@@ -235,7 +235,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L1039_l;
                 }
-            } else if (value_27 == g_009cf210) {
+            } else if (value_27 == ANGOLA) {
                 if (attribute_highlight_colour_5 == 0) {
                     text_170 = g_009e7a9c;
                 } else if (attribute_highlight_colour_5 == 1) {
@@ -247,7 +247,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L1039_l;
                 }
-            } else if (value_27 == g_009cf25c) {
+            } else if (value_27 == BOTSWANA) {
                 if (attribute_highlight_colour_5 == 0) {
                     text_170 = g_009e7a6c;
                 } else if (attribute_highlight_colour_5 == 1) {
@@ -259,7 +259,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L1039_l;
                 }
-            } else if (value_27 == g_009cf27c) {
+            } else if (value_27 == CAMEROON) {
                 if (attribute_highlight_colour_5 == 0) {
                     text_170 = g_009e7a48;
                 } else if (attribute_highlight_colour_5 == 1) {
@@ -271,7 +271,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L1039_l;
                 }
-            } else if (value_27 == g_009cf284) {
+            } else if (value_27 == CAPE_VERDE_ISLANDS) {
                 if (attribute_highlight_colour_5 == 0) {
                     text_170 = g_009e7a14;
                 } else if (attribute_highlight_colour_5 == 1) {
@@ -283,7 +283,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L1039_l;
                 }
-            } else if (value_27 == g_009cf28c) {
+            } else if (value_27 == CENTRAL_AFRICAN_REPUBLIC) {
                 if (attribute_highlight_colour_5 == 0) {
                     text_170 = g_009e79d4;
                 } else if (attribute_highlight_colour_5 == 1) {
@@ -295,7 +295,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L1039_l;
                 }
-            } else if (value_27 == g_009cf2d8) {
+            } else if (value_27 == EGYPT) {
                 if (attribute_highlight_colour_5 == 0) {
                     text_170 = g_009e7994;
                 } else if (attribute_highlight_colour_5 == 1) {
@@ -308,7 +308,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     goto L1039_l;
                 }
             } else {
-                if (value_27 == g_009cf2e8) {
+                if (value_27 == EQUATORIAL_GUINEA) {
                     if (attribute_highlight_colour_5 == 0) {
                         text_170 = g_009e7968;
                         goto L1038_l;
@@ -318,7 +318,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L1038_l;
                     }
                 } else {
-                    if (value_27 == g_009cf2f0) {
+                    if (value_27 == ETHIOPIA) {
                         if (attribute_highlight_colour_5 == 0) {
                             text_170 = g_009e7954;
                             goto L1038_l;
@@ -337,7 +337,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto L1039_l;
                     }
-                    if (value_27 == g_009cf308) {
+                    if (value_27 == GABON) {
                         if (attribute_highlight_colour_5 == 0) {
                             text_170 = g_009e7944;
                             goto L1038_l;
@@ -356,7 +356,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto L1039_l;
                     }
-                    if (value_27 == g_009cf30c) {
+                    if (value_27 == THE_GAMBIA) {
                         if (attribute_highlight_colour_5 == 0) {
                             text_170 = g_009e7914;
                             goto L1038_l;
@@ -375,7 +375,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto L1039_l;
                     }
-                    if (value_27 == g_009cf318) {
+                    if (value_27 == GHANA) {
                         if (attribute_highlight_colour_5 == 0) {
                             text_170 = g_009e78e8;
                             goto L1038_l;
@@ -394,7 +394,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto L1039_l;
                     }
-                    if (value_27 == g_009cf328) {
+                    if (value_27 == GUINEA) {
                         if (attribute_highlight_colour_5 == 0) {
                             text_170 = g_009e7968;
                             goto L1038_l;
@@ -404,7 +404,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             goto L1038_l;
                         }
                     } else {
-                        if (value_27 == g_009cf32c) {
+                        if (value_27 == GUINEA_BISSAU) {
                             if (attribute_highlight_colour_5 == 0) {
                                 text_170 = g_009e7968;
                                 goto L1038_l;
@@ -419,7 +419,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto L124_l;
                         }
-                        if (value_27 == g_009cf364) {
+                        if (value_27 == IVORY_COAST) {
                             if (attribute_highlight_colour_5 == 0) {
                                 text_170 = g_009e78bc;
                                 goto L1038_l;
@@ -438,7 +438,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto L1039_l;
                         }
-                        if (value_27 == g_009cf37c) {
+                        if (value_27 == KENYA) {
                             if (attribute_highlight_colour_5 == 0) {
                                 text_170 = g_009e789c;
                                 goto L1038_l;
@@ -457,7 +457,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto L1039_l;
                         }
-                        if (value_27 == g_009cf398) {
+                        if (value_27 == LIBERIA) {
                             if (attribute_highlight_colour_5 == 0) {
                                 text_170 = g_009e786c;
                                 goto L1038_l;
@@ -476,7 +476,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto L1039_l;
                         }
-                        if (value_27 == g_009cf39c) {
+                        if (value_27 == LIBYA) {
                             if (attribute_highlight_colour_5 == 0) {
                                 text_170 = g_009e7840;
                                 goto L1038_l;
@@ -495,7 +495,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto L1039_l;
                         }
-                        if (value_27 == g_009cf3b0) {
+                        if (value_27 == MADAGASCAR) {
                             if (attribute_highlight_colour_5 == 0) {
                                 text_170 = g_009e7818;
                                 goto L1038_l;
@@ -514,7 +514,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto L1039_l;
                         }
-                        if (value_27 == g_009cf3c0) {
+                        if (value_27 == MALI) {
                             if (attribute_highlight_colour_5 == 0) {
                                 text_170 = g_009e7800;
                                 goto L1038_l;
@@ -528,7 +528,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 goto L1038_l;
                             }
                         } else {
-                            if (value_27 == g_009cf3c8) {
+                            if (value_27 == MAURITANIA) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e77e4;
                                     goto L1038_l;
@@ -547,7 +547,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf3cc) {
+                            if (value_27 == MAURITIUS) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e77b4;
                                     goto L1038_l;
@@ -566,7 +566,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf3d8) {
+                            if (value_27 == MOROCCO) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e77a8;
                                     goto L1038_l;
@@ -585,7 +585,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf3dc) {
+                            if (value_27 == MOZAMBIQUE) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e7778;
                                     goto L1038_l;
@@ -604,7 +604,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf3e8) {
+                            if (value_27 == NAMIBIA) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e7740;
                                     goto L1038_l;
@@ -623,7 +623,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf400) {
+                            if (value_27 == NIGERIA) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e7710;
                                     goto L1038_l;
@@ -642,7 +642,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf44c) {
+                            if (value_27 == RWANDA) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e76e4;
                                     goto L1038_l;
@@ -661,7 +661,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf454) {
+                            if (value_27 == SAO_TOME_PRINCIPE) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e76d8;
                                     goto L1038_l;
@@ -680,7 +680,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf460) {
+                            if (value_27 == SENEGAL) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e76bc;
                                     goto L1038_l;
@@ -699,7 +699,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf47c) {
+                            if (value_27 == SOMALIA) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e7690;
                                     goto L1038_l;
@@ -718,7 +718,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf480) {
+                            if (value_27 == SOUTH_AFRICA) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e7678;
                                     goto L1038_l;
@@ -737,7 +737,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf49c) {
+                            if (value_27 == SUDAN) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e7640;
                                     goto L1038_l;
@@ -756,7 +756,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf4c0) {
+                            if (value_27 == TANZANIA) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e7610;
                                     goto L1038_l;
@@ -775,7 +775,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto L1039_l;
                             }
-                            if (value_27 == g_009cf2a0) {
+                            if (value_27 == THE_CONGO) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     text_170 = g_009e75e0;
                                     goto L1038_l;
@@ -789,7 +789,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     goto L1038_l;
                                 }
                             } else {
-                                if (value_27 == g_009cf4cc) {
+                                if (value_27 == TOGO) {
                                     if (attribute_highlight_colour_5 == 0) {
                                         text_170 = g_009e75c0;
                                         goto L1038_l;
@@ -808,7 +808,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     }
                                     goto L1039_l;
                                 }
-                                if (value_27 == g_009cf4d8) {
+                                if (value_27 == TUNISIA) {
                                     if (attribute_highlight_colour_5 == 0) {
                                         text_170 = g_009e7590;
                                         goto L1038_l;
@@ -827,7 +827,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     }
                                     goto L1039_l;
                                 }
-                                if (value_27 == g_009cf4ec) {
+                                if (value_27 == UGANDA) {
                                     if (attribute_highlight_colour_5 == 0) {
                                         text_170 = g_009e7564;
                                         goto L1038_l;
@@ -846,7 +846,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     }
                                     goto L1039_l;
                                 }
-                                if (value_27 == g_009cf440) {
+                                if (value_27 == DEMOCRATIC_REPUBLIC_OF_CONGO) {
                                     if (attribute_highlight_colour_5 == 0) {
                                         text_170 = g_009e75e0;
                                         goto L1038_l;
@@ -860,7 +860,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         goto L1038_l;
                                     }
                                 } else {
-                                    if (value_27 == g_009cf524) {
+                                    if (value_27 == ZAMBIA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7528;
                                             goto L1038_l;
@@ -879,7 +879,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf200) {
+                                    if (value_27 == AFGHANISTAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e74fc;
                                             goto L1038_l;
@@ -898,7 +898,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf298) {
+                                    if (value_27 == CHINA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e74dc;
                                             goto L1038_l;
@@ -917,7 +917,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf34c) {
+                                    if (value_27 == INDIA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e74b4;
                                             goto L1038_l;
@@ -936,7 +936,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf350) {
+                                    if (value_27 == INDONESIA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7488;
                                             goto L1038_l;
@@ -955,7 +955,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf354) {
+                                    if (value_27 == IRAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7458;
                                             goto L1038_l;
@@ -974,7 +974,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf358) {
+                                    if (value_27 == IRAQ) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7428;
                                             goto L1038_l;
@@ -993,7 +993,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf36c) {
+                                    if (value_27 == JAPAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e73fc;
                                             goto L1038_l;
@@ -1012,7 +1012,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf370) {
+                                    if (value_27 == JORDAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e73d0;
                                             goto L1038_l;
@@ -1031,7 +1031,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf374) {
+                                    if (value_27 == KAMPUCHEA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e73a4;
                                             goto L1038_l;
@@ -1050,7 +1050,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf378) {
+                                    if (value_27 == KAZAKHSTAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7370;
                                             goto L1038_l;
@@ -1069,7 +1069,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf380) {
+                                    if (value_27 == KUWAIT) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7334;
                                             goto L1038_l;
@@ -1088,7 +1088,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf384) {
+                                    if (value_27 == KYRGYZSTAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7304;
                                             goto L1038_l;
@@ -1107,7 +1107,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf390) {
+                                    if (value_27 == LEBANON) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e72d8;
                                             goto L1038_l;
@@ -1126,7 +1126,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf3ac) {
+                                    if (value_27 == MACAU) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e72a8;
                                             goto L1038_l;
@@ -1145,7 +1145,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf3b8) {
+                                    if (value_27 == MALAYSIA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7800;
                                             goto L1038_l;
@@ -1160,7 +1160,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L480_l;
                                     }
-                                    if (value_27 == g_009cf3ec) {
+                                    if (value_27 == NEPAL) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e728c;
                                             goto L1038_l;
@@ -1179,7 +1179,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf404) {
+                                    if (value_27 == NORTH_KOREA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7258;
                                             goto L1038_l;
@@ -1198,7 +1198,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf40c) {
+                                    if (value_27 == OMAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7220;
                                             goto L1038_l;
@@ -1217,7 +1217,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf410) {
+                                    if (value_27 == PAKISTAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e71f4;
                                             goto L1038_l;
@@ -1236,7 +1236,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf458) {
+                                    if (value_27 == SAUDI_ARABIA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e71bc;
                                             goto L1038_l;
@@ -1255,7 +1255,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf484) {
+                                    if (value_27 == SOUTH_KOREA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e71a4;
                                             goto L1038_l;
@@ -1274,7 +1274,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf4b0) {
+                                    if (value_27 == SYRIA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7170;
                                             goto L1038_l;
@@ -1293,7 +1293,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf4b8) {
+                                    if (value_27 == TAIWAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e714c;
                                             goto L1038_l;
@@ -1312,7 +1312,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf4bc) {
+                                    if (value_27 == TAJIKISTAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7144;
                                             goto L1038_l;
@@ -1331,7 +1331,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf4c4) {
+                                    if (value_27 == THAILAND) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7138;
                                             goto L1038_l;
@@ -1350,7 +1350,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf42c) {
+                                    if (value_27 == THE_PHILIPPINES) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7108;
                                             goto L1038_l;
@@ -1369,7 +1369,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf4e0) {
+                                    if (value_27 == TURKMENISTAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e70d8;
                                             goto L1038_l;
@@ -1388,7 +1388,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf4e4) {
+                                    if (value_27 == UNITED_ARAB_EMIRATES) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e70ac;
                                             goto L1038_l;
@@ -1407,7 +1407,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf4fc) {
+                                    if (value_27 == UZBEKISTAN) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e709c;
                                             goto L1038_l;
@@ -1426,7 +1426,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf508) {
+                                    if (value_27 == VIETNAM) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7084;
                                             goto L1038_l;
@@ -1445,7 +1445,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf280) {
+                                    if (value_27 == CANADA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e706c;
                                             goto L1038_l;
@@ -1464,7 +1464,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf2a8) {
+                                    if (value_27 == COSTA_RICA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7038;
                                             goto L1038_l;
@@ -1483,7 +1483,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf2b0) {
+                                    if (value_27 == CUBA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e7000;
                                             goto L1038_l;
@@ -1502,7 +1502,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         goto L1039_l;
                                     }
-                                    if (value_27 == g_009cf2c8) {
+                                    if (value_27 == DOMINICA) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e6fdc;
                                             goto L1038_l;
@@ -1515,7 +1515,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             text_170 = g_009e6fc4;
                                             goto L1038_l;
                                         }
-                                    } else if (value_27 == g_009cf2cc) {
+                                    } else if (value_27 == DOMINICAN_REPUBLIC) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             text_170 = g_009e6fdc;
                                             goto L1038_l;
@@ -1529,7 +1529,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             goto L1038_l;
                                         }
                                     } else {
-                                        if (value_27 == g_009cf2e0) {
+                                        if (value_27 == EL_SALVADOR) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6fa8;
                                                 goto L1038_l;
@@ -1548,7 +1548,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf324) {
+                                        if (value_27 == GUATEMALA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6f68;
                                                 goto L1038_l;
@@ -1567,7 +1567,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf330) {
+                                        if (value_27 == GUYANA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6f4c;
                                                 goto L1038_l;
@@ -1586,7 +1586,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf334) {
+                                        if (value_27 == HAITI) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6f34;
                                                 goto L1038_l;
@@ -1605,7 +1605,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf33c) {
+                                        if (value_27 == HONDURAS) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6f04;
                                                 goto L1038_l;
@@ -1624,7 +1624,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf368) {
+                                        if (value_27 == JAMAICA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6ed4;
                                                 goto L1038_l;
@@ -1643,7 +1643,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf3d0) {
+                                        if (value_27 == MEXICO) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6ea4;
                                                 goto L1038_l;
@@ -1662,7 +1662,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf3f8) {
+                                        if (value_27 == NICARAGUA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6e74;
                                                 goto L1038_l;
@@ -1681,7 +1681,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf418) {
+                                        if (value_27 == PANAMA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6e3c;
                                                 goto L1038_l;
@@ -1700,7 +1700,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf438) {
+                                        if (value_27 == PUERTO_RICO) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6e20;
                                                 goto L1038_l;
@@ -1719,7 +1719,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf4f8) {
+                                        if (value_27 == UNITED_STATES) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6de0;
                                                 goto L1038_l;
@@ -1738,7 +1738,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf2bc) {
+                                        if (value_27 == CZECHOSLOVAKIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6d98;
                                                 goto L1038_l;
@@ -1757,7 +1757,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf4e8) {
+                                        if (value_27 == SOVIET_UNION) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6d5c;
                                                 goto L1038_l;
@@ -1776,7 +1776,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf204) {
+                                        if (value_27 == ALBANIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6d30;
                                                 goto L1038_l;
@@ -1795,7 +1795,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf20c) {
+                                        if (value_27 == ANDORRA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6d00;
                                                 goto L1038_l;
@@ -1814,7 +1814,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf21c) {
+                                        if (value_27 == ARMENIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6cd4;
                                                 goto L1038_l;
@@ -1833,7 +1833,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf228) {
+                                        if (value_27 == AUSTRIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6ca8;
                                                 goto L1038_l;
@@ -1852,7 +1852,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf22c) {
+                                        if (value_27 == AZERBAIJAN) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6c7c;
                                                 goto L1038_l;
@@ -1871,7 +1871,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf244) {
+                                        if (value_27 == BELGIUM) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6c6c;
                                                 goto L1038_l;
@@ -1890,7 +1890,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf240) {
+                                        if (value_27 == BELARUS) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6c58;
                                                 goto L1038_l;
@@ -1909,7 +1909,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf258) {
+                                        if (value_27 == BOSNIA_HERZEGOVINA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6c2c;
                                                 goto L1038_l;
@@ -1928,7 +1928,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf268) {
+                                        if (value_27 == BULGARIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6c0c;
                                                 goto L1038_l;
@@ -1947,7 +1947,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf2ac) {
+                                        if (value_27 == CROATIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6be4;
                                                 goto L1038_l;
@@ -1966,7 +1966,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf2b4) {
+                                        if (value_27 == CYPRUS) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6bd0;
                                                 goto L1038_l;
@@ -1985,7 +1985,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf2b8) {
+                                        if (value_27 == CZECH_REPUBLIC) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6bbc;
                                                 goto L1038_l;
@@ -2004,7 +2004,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf2c0) {
+                                        if (value_27 == DENMARK) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6b98;
                                                 goto L1038_l;
@@ -2023,7 +2023,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf2e4) {
+                                        if (value_27 == ENGLAND) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6b60;
                                                 goto L1038_l;
@@ -2042,7 +2042,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf2ec) {
+                                        if (value_27 == ESTONIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6b38;
                                                 goto L1038_l;
@@ -2061,7 +2061,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf2fc) {
+                                        if (value_27 == FINLAND) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6b0c;
                                                 goto L1038_l;
@@ -2080,7 +2080,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf300) {
+                                        if (value_27 == FRANCE) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6aec;
                                                 goto L1038_l;
@@ -2099,7 +2099,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf310) {
+                                        if (value_27 == GEORGIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6abc;
                                                 goto L1038_l;
@@ -2118,7 +2118,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf314) {
+                                        if (value_27 == GERMANY) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6a90;
                                                 goto L1038_l;
@@ -2137,7 +2137,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf31c) {
+                                        if (value_27 == GREECE) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6a70;
                                                 goto L1038_l;
@@ -2156,7 +2156,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf344) {
+                                        if (value_27 == HUNGARY) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6a50;
                                                 goto L1038_l;
@@ -2175,7 +2175,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf348) {
+                                        if (value_27 == ICELAND) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6a24;
                                                 goto L1038_l;
@@ -2194,7 +2194,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf35c) {
+                                        if (value_27 == ISRAEL) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e69f4;
                                                 goto L1038_l;
@@ -2213,7 +2213,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf360) {
+                                        if (value_27 == ITALY) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e69dc;
                                                 goto L1038_l;
@@ -2232,7 +2232,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf38c) {
+                                        if (value_27 == LATVIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e69b0;
                                                 goto L1038_l;
@@ -2251,7 +2251,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf3a4) {
+                                        if (value_27 == LITHUANIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6998;
                                                 goto L1038_l;
@@ -2270,7 +2270,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf3a8) {
+                                        if (value_27 == LUXEMBOURG) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6968;
                                                 goto L1038_l;
@@ -2289,7 +2289,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf304) {
+                                        if (value_27 == FYR_OF_MACEDONIA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e692c;
                                                 goto L1038_l;
@@ -2308,7 +2308,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             goto L1039_l;
                                         }
-                                        if (value_27 == g_009cf3c4) {
+                                        if (value_27 == MALTA) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 text_170 = g_009e6900;
                                                 goto L1038_l;
@@ -2368,7 +2368,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         L1039_l:;
             ;
             value_26 = *(s32 *)nation;
-            if (value_26 == g_009cf3d4) {
+            if (value_26 == MOLDOVA) {
                 if (attribute_highlight_colour_5 == 0) {
                     value_23 = strlen(g_009e68d8) + 1;
                     memcpy((s32 *)out, (s32 *)g_009e68d8, (value_23 >> 2) * 4);
@@ -2392,7 +2392,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L1392_l;
                     }
                 }
-            } else if (value_26 == g_009cf338) {
+            } else if (value_26 == HOLLAND) {
                 if (attribute_highlight_colour_5 == 0) {
                     value_23 = strlen(g_009e68ac) + 1;
                     memcpy((s32 *)out, (s32 *)g_009e68ac, (value_23 >> 2) * 4);
@@ -2416,7 +2416,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L1392_l;
                     }
                 }
-            } else if (value_26 == g_009cf3e4) {
+            } else if (value_26 == NORTHERN_IRELAND) {
                 if (attribute_highlight_colour_5 == 0) {
                     value_23 = strlen(g_009e6878) + 1;
                     memcpy((s32 *)out, (s32 *)g_009e6878, (value_23 >> 2) * 4);
@@ -2440,7 +2440,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L1392_l;
                     }
                 }
-            } else if (value_26 == g_009cf408) {
+            } else if (value_26 == NORWAY) {
                 if (attribute_highlight_colour_5 == 0) {
                     value_23 = strlen(g_009e6834) + 1;
                     memcpy((s32 *)out, (s32 *)g_009e6834, (value_23 >> 2) * 4);
@@ -2465,7 +2465,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                 }
             } else {
-                if (value_26 == g_009cf430) {
+                if (value_26 == POLAND) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e6808) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e6808, (value_23 >> 2) * 4);
@@ -2491,7 +2491,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf434) {
+                if (value_26 == PORTUGAL) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e67e4) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e67e4, (value_23 >> 2) * 4);
@@ -2517,7 +2517,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf2dc) {
+                if (value_26 == REPUBLIC_OF_IRELAND) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e67b4) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e67b4, (value_23 >> 2) * 4);
@@ -2543,7 +2543,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf444) {
+                if (value_26 == ROMANIA) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e6788) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e6788, (value_23 >> 2) * 4);
@@ -2569,7 +2569,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf448) {
+                if (value_26 == RUSSIA) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e6768) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e6768, (value_23 >> 2) * 4);
@@ -2595,7 +2595,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf45c) {
+                if (value_26 == SCOTLAND) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e6748) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e6748, (value_23 >> 2) * 4);
@@ -2621,7 +2621,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf470) {
+                if (value_26 == SLOVAKIA) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e6718) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e6718, (value_23 >> 2) * 4);
@@ -2647,7 +2647,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf474) {
+                if (value_26 == SLOVENIA) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e66e8) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e66e8, (value_23 >> 2) * 4);
@@ -2673,7 +2673,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf488) {
+                if (value_26 == SPAIN) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e66b8) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e66b8, (value_23 >> 2) * 4);
@@ -2699,7 +2699,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf4a8) {
+                if (value_26 == SWEDEN) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e668c) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e668c, (value_23 >> 2) * 4);
@@ -2725,7 +2725,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf4ac) {
+                if (value_26 == SWITZERLAND) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e666c) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e666c, (value_23 >> 2) * 4);
@@ -2751,7 +2751,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf4dc) {
+                if (value_26 == TURKEY) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e664c) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e664c, (value_23 >> 2) * 4);
@@ -2777,7 +2777,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf4f0) {
+                if (value_26 == UKRAINE) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e6628) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e6628, (value_23 >> 2) * 4);
@@ -2803,7 +2803,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf510) {
+                if (value_26 == WALES) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e65fc) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e65fc, (value_23 >> 2) * 4);
@@ -2829,7 +2829,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf51c) {
+                if (value_26 == YUGOSLAVIA) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e65d8) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e65d8, (value_23 >> 2) * 4);
@@ -2855,7 +2855,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf224) {
+                if (value_26 == AUSTRALIA) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e65a8) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e65a8, (value_23 >> 2) * 4);
@@ -2881,7 +2881,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf3f4) {
+                if (value_26 == NEW_ZEALAND) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e6570) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e6570, (value_23 >> 2) * 4);
@@ -2907,7 +2907,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_44_l;
                 }
-                if (value_26 == g_009cf41c) {
+                if (value_26 == PAPUA_NEW_GUINEA) {
                     if (attribute_highlight_colour_5 == 0) {
                         value_23 = strlen(g_009e6544) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e6544, (value_23 >> 2) * 4);
@@ -2932,7 +2932,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                     }
                 } else {
-                    if (value_26 == g_009cf4b4) {
+                    if (value_26 == TAHITI) {
                         if (attribute_highlight_colour_5 == 0) {
                             value_23 = strlen(g_009e6528) + 1;
                             memcpy((s32 *)out, (s32 *)g_009e6528, (value_23 >> 2) * 4);
@@ -2957,7 +2957,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                         }
                     } else {
-                        if (value_26 == g_009cf514) {
+                        if (value_26 == WESTERN_SAMOA) {
                             if (attribute_highlight_colour_5 == 0) {
                                 value_23 = strlen(g_009e64fc) + 1;
                                 memcpy((s32 *)out, (s32 *)g_009e64fc, (value_23 >> 2) * 4);
@@ -2982,7 +2982,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                             }
                         } else {
-                            if (value_26 == g_009cf218) {
+                            if (value_26 == ARGENTINA) {
                                 if (attribute_highlight_colour_5 == 0) {
                                     value_23 = strlen(g_009e64d0) + 1;
                                     memcpy((s32 *)out, (s32 *)g_009e64d0, (value_23 >> 2) * 4);
@@ -3007,7 +3007,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     }
                                 }
                             } else {
-                                if (value_26 == g_009cf254) {
+                                if (value_26 == BOLIVIA) {
                                     if (attribute_highlight_colour_5 == 0) {
                                         value_23 = strlen(g_009e64ac) + 1;
                                         memcpy((s32 *)out, (s32 *)g_009e64ac, (value_23 >> 2) * 4);
@@ -3032,7 +3032,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                     }
                                 } else {
-                                    if (value_26 == g_009cf260) {
+                                    if (value_26 == BRAZIL) {
                                         if (attribute_highlight_colour_5 == 0) {
                                             value_23 = strlen(g_009e647c) + 1;
                                             memcpy((s32 *)out, (s32 *)g_009e647c, (value_23 >> 2) * 4);
@@ -3057,7 +3057,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                         }
                                     } else {
-                                        if (value_26 == g_009cf294) {
+                                        if (value_26 == CHILE) {
                                             if (attribute_highlight_colour_5 == 0) {
                                                 value_23 = strlen(g_009e6450) + 1;
                                                 memcpy((s32 *)out, (s32 *)g_009e6450, (value_23 >> 2) * 4);
@@ -3082,7 +3082,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 }
                                             }
                                         } else {
-                                            if (value_26 == g_009cf29c) {
+                                            if (value_26 == COLOMBIA) {
                                                 if (attribute_highlight_colour_5 == 0) {
                                                     value_23 = strlen(g_009e6424) + 1;
                                                     memcpy((s32 *)out, (s32 *)g_009e6424, (value_23 >> 2) * 4);
@@ -3107,7 +3107,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     }
                                                 }
                                             } else {
-                                                if (value_26 == g_009cf2d4) {
+                                                if (value_26 == ECUADOR) {
                                                     if (attribute_highlight_colour_5 == 0) {
                                                         value_23 = strlen(g_009e63f4) + 1;
                                                         memcpy((s32 *)out, (s32 *)g_009e63f4, (value_23 >> 2) * 4);
@@ -3132,7 +3132,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         }
                                                     }
                                                 } else {
-                                                    if (value_26 == g_009cf420) {
+                                                    if (value_26 == PARAGUAY) {
                                                         if (attribute_highlight_colour_5 == 0) {
                                                             value_23 = strlen(g_009e63bc) + 1;
                                                             memcpy((s32 *)out, (s32 *)g_009e63bc, (value_23 >> 2) * 4);
@@ -3157,7 +3157,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             }
                                                         }
                                                     } else {
-                                                        if (value_26 == g_009cf428) {
+                                                        if (value_26 == PERU) {
                                                             if (attribute_highlight_colour_5 == 0) {
                                                                 value_23 = strlen(g_009e6390) + 1;
                                                                 memcpy((s32 *)out, (s32 *)g_009e6390, (value_23 >> 2) * 4);
@@ -3182,7 +3182,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 }
                                                             }
                                                         } else {
-                                                            if (value_26 == g_009cf4f4) {
+                                                            if (value_26 == URUGUAY) {
                                                                 if (attribute_highlight_colour_5 == 0) {
                                                                     value_23 = strlen(g_009e6364) + 1;
                                                                     memcpy((s32 *)out, (s32 *)g_009e6364, (value_23 >> 2) * 4);
@@ -3207,7 +3207,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     }
                                                                 }
                                                             } else {
-                                                                if (value_26 == g_009cf504) {
+                                                                if (value_26 == VENEZUELA) {
                                                                     if (attribute_highlight_colour_5 == 0) {
                                                                         value_23 = strlen(g_009e6334) + 1;
                                                                         memcpy((s32 *)out, (s32 *)g_009e6334, (value_23 >> 2) * 4);
@@ -3232,7 +3232,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         }
                                                                     }
                                                                 } else {
-                                                                    if (value_26 == g_009cf414) {
+                                                                    if (value_26 == PALESTINE) {
                                                                         if (attribute_highlight_colour_5 == 0) {
                                                                             value_23 = strlen(g_009e62fc) + 1;
                                                                             memcpy((s32 *)out, (s32 *)g_009e62fc, (value_23 >> 2) * 4);
@@ -3282,7 +3282,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 }
                                                                             }
                                                                         } else {
-                                                                            if (value_26 == g_009cf4c8) {
+                                                                            if (value_26 == TIMOR) {
                                                                                 if (attribute_highlight_colour_5 == 0) {
                                                                                     value_23 = strlen(g_009e62a4) + 1;
                                                                                     memcpy((s32 *)out, (s32 *)g_009e62a4, (value_23 >> 2) * 4);
@@ -3307,7 +3307,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                     }
                                                                                 }
                                                                             } else {
-                                                                                if (value_26 == g_009cf520) {
+                                                                                if (value_26 == ZAIRE) {
                                                                                     if (attribute_highlight_colour_5 == 0) {
                                                                                         value_23 = strlen(g_009e628c) + 1;
                                                                                         memcpy((s32 *)out, (s32 *)g_009e628c, (value_23 >> 2) * 4);
@@ -3332,7 +3332,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         }
                                                                                     }
                                                                                 } else {
-                                                                                    if (value_26 != g_009cf424) {
+                                                                                    if (value_26 != PAYS_BASQUE) {
                                                                                         goto L1392_l;
                                                                                     }
                                                                                     if (attribute_highlight_colour_5 == 0) {
@@ -3398,7 +3398,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         if (current_language_6 == 4) {
             attribute_highlight_colour_4 = get_attribute_highlight_colour(form, current_language_6);
             value_22 = *(s32 *)nation;
-            if (value_22 == g_009cf208) {
+            if (value_22 == ALGERIA) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e6254;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3410,7 +3410,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf210) {
+            } else if (value_22 == ANGOLA) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e6224;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3422,7 +3422,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf24c) {
+            } else if (value_22 == BENIN) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e61f4;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3434,7 +3434,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf25c) {
+            } else if (value_22 == BOTSWANA) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e61dc;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3446,7 +3446,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf26c) {
+            } else if (value_22 == BURKINO_FASO) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e61c4;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3458,7 +3458,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf274) {
+            } else if (value_22 == BURUNDI) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e61ac;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3470,7 +3470,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf27c) {
+            } else if (value_22 == CAMEROON) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e6194;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3482,7 +3482,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf284) {
+            } else if (value_22 == CAPE_VERDE_ISLANDS) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e6178;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3494,7 +3494,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf28c) {
+            } else if (value_22 == CENTRAL_AFRICAN_REPUBLIC) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e6138;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3506,7 +3506,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     goto L2429_l;
                 }
-            } else if (value_22 == g_009cf290) {
+            } else if (value_22 == CHAD) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e6100;
                 } else if (attribute_highlight_colour_4 == 1) {
@@ -3519,7 +3519,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     goto L2429_l;
                 }
             } else {
-                if (value_22 == g_009cf2c4) {
+                if (value_22 == DJIBOUTI) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e60ec;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3533,7 +3533,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf2d8) {
+                if (value_22 == EGYPT) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e60bc;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3547,7 +3547,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf2e8) {
+                if (value_22 == EQUATORIAL_GUINEA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e6080;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3561,7 +3561,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf2f0) {
+                if (value_22 == ETHIOPIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e6030;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3575,7 +3575,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf308) {
+                if (value_22 == GABON) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e601c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3589,7 +3589,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf30c) {
+                if (value_22 == THE_GAMBIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e6004;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3603,7 +3603,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf318) {
+                if (value_22 == GHANA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5fd8;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3617,7 +3617,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf328) {
+                if (value_22 == GUINEA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5fc4;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3631,7 +3631,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf32c) {
+                if (value_22 == GUINEA_BISSAU) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5f90;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3645,7 +3645,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf364) {
+                if (value_22 == IVORY_COAST) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5f54;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3659,7 +3659,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf37c) {
+                if (value_22 == KENYA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5f28;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3673,7 +3673,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf394) {
+                if (value_22 == LESOTHO) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5f04;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3687,7 +3687,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf398) {
+                if (value_22 == LIBERIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5ed4;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3701,7 +3701,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf39c) {
+                if (value_22 == LIBYA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5ea8;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3715,7 +3715,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf3b0) {
+                if (value_22 == MADAGASCAR) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5e84;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3729,7 +3729,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_41_l;
                 }
-                if (value_22 == g_009cf3b4) {
+                if (value_22 == MALAWI) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5e54;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3743,7 +3743,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf3c0) {
+                if (value_22 == MALI) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5e40;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3757,7 +3757,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf3c8) {
+                if (value_22 == MAURITANIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5e1c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3771,7 +3771,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf3cc) {
+                if (value_22 == MAURITIUS) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5dec;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3785,7 +3785,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf3d8) {
+                if (value_22 == MOROCCO) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5dbc;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3799,7 +3799,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf3dc) {
+                if (value_22 == MOZAMBIQUE) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5d8c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3813,7 +3813,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf3e8) {
+                if (value_22 == NAMIBIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5d5c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3827,7 +3827,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf3fc) {
+                if (value_22 == NIGER) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5d2c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3841,7 +3841,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf400) {
+                if (value_22 == NIGERIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5cfc;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3855,7 +3855,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf44c) {
+                if (value_22 == RWANDA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5ccc;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3869,7 +3869,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf454) {
+                if (value_22 == SAO_TOME_PRINCIPE) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5cb4;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3883,7 +3883,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf460) {
+                if (value_22 == SENEGAL) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5c84;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3897,7 +3897,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf464) {
+                if (value_22 == SEYCHELLES) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5c6c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3911,7 +3911,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf468) {
+                if (value_22 == SIERRA_LEONE) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5c50;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3925,7 +3925,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf47c) {
+                if (value_22 == SOMALIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5c38;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3939,7 +3939,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_40_l;
                 }
-                if (value_22 == g_009cf480) {
+                if (value_22 == SOUTH_AFRICA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5c14;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3953,7 +3953,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf49c) {
+                if (value_22 == SUDAN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5be4;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3967,7 +3967,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf4a4) {
+                if (value_22 == SWAZILAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5bd0;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3981,7 +3981,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf4c0) {
+                if (value_22 == TANZANIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5bc4;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -3995,7 +3995,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf2a0) {
+                if (value_22 == THE_CONGO) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5b94;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4009,7 +4009,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf4cc) {
+                if (value_22 == TOGO) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5b7c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4023,7 +4023,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf4d8) {
+                if (value_22 == TUNISIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5b64;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4037,7 +4037,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf4ec) {
+                if (value_22 == UGANDA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5b34;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4051,7 +4051,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf440) {
+                if (value_22 == DEMOCRATIC_REPUBLIC_OF_CONGO) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5b20;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4065,7 +4065,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf524) {
+                if (value_22 == ZAMBIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5b0c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4079,7 +4079,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf528) {
+                if (value_22 == ZIMBABWE) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5adc;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4093,7 +4093,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf200) {
+                if (value_22 == AFGHANISTAN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5ac8;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4107,7 +4107,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf234) {
+                if (value_22 == BAHRAIN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5aa4;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4121,7 +4121,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf238) {
+                if (value_22 == BANGLADESH) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5a8c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4135,7 +4135,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf264) {
+                if (value_22 == BRUNEI_DARUSSALAM) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5a74;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4149,7 +4149,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_39_l;
                 }
-                if (value_22 == g_009cf298) {
+                if (value_22 == CHINA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5a60;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4163,7 +4163,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf340) {
+                if (value_22 == HONG_KONG) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5a4c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4177,7 +4177,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf34c) {
+                if (value_22 == INDIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5a38;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4191,7 +4191,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf350) {
+                if (value_22 == INDONESIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5a14;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4205,7 +4205,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf354) {
+                if (value_22 == IRAN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e59e4;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4219,7 +4219,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf358) {
+                if (value_22 == IRAQ) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e59b4;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4233,7 +4233,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf36c) {
+                if (value_22 == JAPAN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5984;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4247,7 +4247,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf370) {
+                if (value_22 == JORDAN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e596c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4261,7 +4261,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf374) {
+                if (value_22 == KAMPUCHEA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e593c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4275,7 +4275,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf378) {
+                if (value_22 == KAZAKHSTAN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5910;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4289,7 +4289,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf380) {
+                if (value_22 == KUWAIT) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e58ec;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4303,7 +4303,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf384) {
+                if (value_22 == KYRGYZSTAN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e58c0;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4317,7 +4317,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf388) {
+                if (value_22 == LAOS) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e589c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4331,7 +4331,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf390) {
+                if (value_22 == LEBANON) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e586c;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4345,7 +4345,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf3ac) {
+                if (value_22 == MACAU) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5854;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4359,7 +4359,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_38_l;
                 }
-                if (value_22 == g_009cf3b8) {
+                if (value_22 == MALAYSIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text_168 = g_009e5840;
                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4372,7 +4372,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L2429_l;
                     }
                 } else {
-                    if (value_22 == g_009cf3bc) {
+                    if (value_22 == MALDIVES) {
                         if (attribute_highlight_colour_4 == 0) {
                             text_168 = g_009e582c;
                         } else if (attribute_highlight_colour_4 == 1) {
@@ -4385,7 +4385,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             goto L2429_l;
                         }
                     } else {
-                        if (value_22 == g_009cf3e0) {
+                        if (value_22 == MYANMAR) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e57fc;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4399,7 +4399,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf3ec) {
+                        if (value_22 == NEPAL) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e57f0;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4413,7 +4413,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf404) {
+                        if (value_22 == NORTH_KOREA) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e57d8;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4427,7 +4427,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf40c) {
+                        if (value_22 == OMAN) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e57ac;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4441,7 +4441,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf410) {
+                        if (value_22 == PAKISTAN) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e5798;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4455,7 +4455,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf43c) {
+                        if (value_22 == QATAR) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e5768;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4469,7 +4469,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf458) {
+                        if (value_22 == SAUDI_ARABIA) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e5754;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4483,7 +4483,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf46c) {
+                        if (value_22 == SINGAPORE) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e5734;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4497,7 +4497,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf484) {
+                        if (value_22 == SOUTH_KOREA) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e56f8;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4511,7 +4511,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf48c) {
+                        if (value_22 == SRI_LANKA) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e56c8;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4525,7 +4525,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf4b0) {
+                        if (value_22 == SYRIA) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e56b4;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4539,7 +4539,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf4b8) {
+                        if (value_22 == TAIWAN) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e5690;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4553,7 +4553,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf4bc) {
+                        if (value_22 == TAJIKISTAN) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e567c;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4567,7 +4567,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_37_l;
                         }
-                        if (value_22 == g_009cf4c4) {
+                        if (value_22 == THAILAND) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text_168 = g_009e5658;
                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4580,7 +4580,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 goto L2429_l;
                             }
                         } else {
-                            if (value_22 == g_009cf42c) {
+                            if (value_22 == THE_PHILIPPINES) {
                                 if (attribute_highlight_colour_4 == 0) {
                                     text_168 = g_009e5640;
                                 } else if (attribute_highlight_colour_4 == 1) {
@@ -4593,7 +4593,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     goto L2429_l;
                                 }
                             } else {
-                                if (value_22 == g_009cf4e0) {
+                                if (value_22 == TURKMENISTAN) {
                                     if (attribute_highlight_colour_4 == 0) {
                                         text_168 = g_009e5610;
                                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4606,7 +4606,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         goto L2429_l;
                                     }
                                 } else {
-                                    if (value_22 == g_009cf4e4) {
+                                    if (value_22 == UNITED_ARAB_EMIRATES) {
                                         if (attribute_highlight_colour_4 == 0) {
                                             text_168 = g_009e55e0;
                                         } else if (attribute_highlight_colour_4 == 1) {
@@ -4619,7 +4619,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             goto L2429_l;
                                         }
                                     } else {
-                                        if (value_22 == g_009cf4fc) {
+                                        if (value_22 == UZBEKISTAN) {
                                             if (attribute_highlight_colour_4 == 0) {
                                                 text_168 = g_009e55cc;
                                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4632,7 +4632,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 goto L2429_l;
                                             }
                                         } else {
-                                            if (value_22 == g_009cf508) {
+                                            if (value_22 == VIETNAM) {
                                                 if (attribute_highlight_colour_4 == 0) {
                                                     text_168 = g_009e55a8;
                                                 } else if (attribute_highlight_colour_4 == 1) {
@@ -4645,7 +4645,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     goto L2429_l;
                                                 }
                                             } else {
-                                                if (value_22 == g_009cf518) {
+                                                if (value_22 == YEMEN) {
                                                     if (attribute_highlight_colour_4 == 0) {
                                                         text_168 = g_009e5584;
                                                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4658,7 +4658,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         goto L2429_l;
                                                     }
                                                 } else {
-                                                    if (value_22 == g_009cf214) {
+                                                    if (value_22 == ANTIGUA_BARBUDA) {
                                                         if (attribute_highlight_colour_4 == 0) {
                                                             text_168 = g_009e5560;
                                                         } else if (attribute_highlight_colour_4 == 1) {
@@ -4671,7 +4671,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             goto L2429_l;
                                                         }
                                                     } else {
-                                                        if (value_22 == g_009cf220) {
+                                                        if (value_22 == ARUBA) {
                                                             if (attribute_highlight_colour_4 == 0) {
                                                                 text_168 = g_009e5534;
                                                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4684,7 +4684,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 goto L2429_l;
                                                             }
                                                         } else {
-                                                            if (value_22 == g_009cf23c) {
+                                                            if (value_22 == BARBADOS) {
                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                     text_168 = g_009e5510;
                                                                 } else if (attribute_highlight_colour_4 == 1) {
@@ -4697,7 +4697,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     goto L2429_l;
                                                                 }
                                                             } else {
-                                                                if (value_22 == g_009cf248) {
+                                                                if (value_22 == BELIZE) {
                                                                     if (attribute_highlight_colour_4 == 0) {
                                                                         text_168 = g_009e54e0;
                                                                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4710,7 +4710,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         goto L2429_l;
                                                                     }
                                                                 } else {
-                                                                    if (value_22 == g_009cf250) {
+                                                                    if (value_22 == BERMUDA) {
                                                                         if (attribute_highlight_colour_4 == 0) {
                                                                             text_168 = g_009e54b0;
                                                                         } else if (attribute_highlight_colour_4 == 1) {
@@ -4723,7 +4723,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                             goto L2429_l;
                                                                         }
                                                                     } else {
-                                                                        if (value_22 == g_009cf280) {
+                                                                        if (value_22 == CANADA) {
                                                                             if (attribute_highlight_colour_4 == 0) {
                                                                                 text_168 = g_009e5480;
                                                                             } else if (attribute_highlight_colour_4 == 1) {
@@ -4736,7 +4736,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 goto L2429_l;
                                                                             }
                                                                         } else {
-                                                                            if (value_22 == g_009cf288) {
+                                                                            if (value_22 == CAYMAN_ISLANDS) {
                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                     text_168 = g_009e5468;
                                                                                 } else if (attribute_highlight_colour_4 == 1) {
@@ -4749,7 +4749,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                     goto L2429_l;
                                                                                 }
                                                                             } else {
-                                                                                if (value_22 == g_009cf2a8) {
+                                                                                if (value_22 == COSTA_RICA) {
                                                                                     if (attribute_highlight_colour_4 == 0) {
                                                                                         text_168 = g_009e5450;
                                                                                     } else if (attribute_highlight_colour_4 == 1) {
@@ -4762,7 +4762,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         goto L2429_l;
                                                                                     }
                                                                                 } else {
-                                                                                    if (value_22 == g_009cf2b0) {
+                                                                                    if (value_22 == CUBA) {
                                                                                         if (attribute_highlight_colour_4 == 0) {
                                                                                             text_168 = g_009e5424;
                                                                                         } else if (attribute_highlight_colour_4 == 1) {
@@ -4775,7 +4775,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                             goto L2429_l;
                                                                                         }
                                                                                     } else {
-                                                                                        if (value_22 == g_009cf2c8) {
+                                                                                        if (value_22 == DOMINICA) {
                                                                                             if (attribute_highlight_colour_4 == 0) {
                                                                                                 text_168 = g_009e5400;
                                                                                                 goto L2428_l;
@@ -4788,7 +4788,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 text_168 = g_009e53e8;
                                                                                                 goto L2428_l;
                                                                                             }
-                                                                                        } else if (value_22 == g_009cf2cc) {
+                                                                                        } else if (value_22 == DOMINICAN_REPUBLIC) {
                                                                                             if (attribute_highlight_colour_4 == 0) {
                                                                                                 text_168 = g_009e5400;
                                                                                                 goto L2428_l;
@@ -4802,7 +4802,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 goto L2428_l;
                                                                                             }
                                                                                         } else {
-                                                                                            if (value_22 == g_009cf2e0) {
+                                                                                            if (value_22 == EL_SALVADOR) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e53cc;
                                                                                                     goto L2428_l;
@@ -4821,7 +4821,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf320) {
+                                                                                            if (value_22 == GRENADA) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e5390;
                                                                                                     goto L2428_l;
@@ -4840,7 +4840,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf324) {
+                                                                                            if (value_22 == GUATEMALA) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e535c;
                                                                                                     goto L2428_l;
@@ -4859,7 +4859,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf330) {
+                                                                                            if (value_22 == GUYANA) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e5330;
                                                                                                     goto L2428_l;
@@ -4878,7 +4878,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf334) {
+                                                                                            if (value_22 == HAITI) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e5318;
                                                                                                     goto L2428_l;
@@ -4897,7 +4897,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf33c) {
+                                                                                            if (value_22 == HONDURAS) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e52e8;
                                                                                                     goto L2428_l;
@@ -4916,7 +4916,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf368) {
+                                                                                            if (value_22 == JAMAICA) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e52b8;
                                                                                                     goto L2428_l;
@@ -4935,7 +4935,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf3d0) {
+                                                                                            if (value_22 == MEXICO) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e5288;
                                                                                                     goto L2428_l;
@@ -4954,7 +4954,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf3f0) {
+                                                                                            if (value_22 == NETHERLANDS_ANTILLES) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e5258;
                                                                                                     goto L2428_l;
@@ -4973,7 +4973,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf3f8) {
+                                                                                            if (value_22 == NICARAGUA) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e5224;
                                                                                                     goto L2428_l;
@@ -4992,7 +4992,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf418) {
+                                                                                            if (value_22 == PANAMA) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e5208;
                                                                                                     goto L2428_l;
@@ -5011,7 +5011,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 goto L2429_l;
                                                                                             }
-                                                                                            if (value_22 == g_009cf438) {
+                                                                                            if (value_22 == PUERTO_RICO) {
                                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                                     text_168 = g_009e51f0;
                                                                                                     goto L2428_l;
@@ -5071,7 +5071,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         L2429_l:;
             ;
             value_21 = *(s32 *)nation;
-            if (value_21 == g_009cf494) {
+            if (value_21 == SAINT_LUCIA) {
                 if (attribute_highlight_colour_4 == 0) {
                     text = g_009e51bc;
                 } else {
@@ -5089,7 +5089,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L6969_l;
                     }
                 }
-            } else if (value_21 == g_009cf490) {
+            } else if (value_21 == ST_KITTS_NEVIS) {
                 if (attribute_highlight_colour_4 == 0) {
                     text = g_009e5180;
                 } else {
@@ -5107,7 +5107,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L6969_l;
                     }
                 }
-            } else if (value_21 == g_009cf498) {
+            } else if (value_21 == ST_VINCENT_THE_GRENADINES) {
                 if (attribute_highlight_colour_4 == 0) {
                     text = g_009e5150;
                 } else {
@@ -5125,7 +5125,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L6969_l;
                     }
                 }
-            } else if (value_21 == g_009cf4a0) {
+            } else if (value_21 == SURINAM) {
                 if (attribute_highlight_colour_4 == 0) {
                     text = g_009e5120;
                 } else {
@@ -5143,7 +5143,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L6969_l;
                     }
                 }
-            } else if (value_21 == g_009cf230) {
+            } else if (value_21 == THE_BAHAMAS) {
                 if (attribute_highlight_colour_4 == 0) {
                     text = g_009e5108;
                 } else {
@@ -5161,7 +5161,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L6969_l;
                     }
                 }
-            } else if (value_21 == g_009cf4d4) {
+            } else if (value_21 == TRINIDAD_TOBAGO) {
                 if (attribute_highlight_colour_4 == 0) {
                     text = g_009e50ec;
                 } else {
@@ -5179,7 +5179,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L6969_l;
                     }
                 }
-            } else if (value_21 == g_009cf4f8) {
+            } else if (value_21 == UNITED_STATES) {
                 if (attribute_highlight_colour_4 == 0) {
                     text = g_009e50d0;
                 } else {
@@ -5198,7 +5198,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                 }
             } else {
-                if (value_21 == g_009cf278) {
+                if (value_21 == COMMONWEALTH_OF_SOVIET_STATES) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e509c;
                     } else {
@@ -5218,7 +5218,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf2bc) {
+                if (value_21 == CZECHOSLOVAKIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e508c;
                     } else {
@@ -5238,7 +5238,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf2d0) {
+                if (value_21 == EAST_GERMANY) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e5048;
                     } else {
@@ -5258,7 +5258,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf4e8) {
+                if (value_21 == SOVIET_UNION) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e5000;
                     } else {
@@ -5278,7 +5278,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf50c) {
+                if (value_21 == WEST_GERMANY) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4fc8;
                     } else {
@@ -5298,7 +5298,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf204) {
+                if (value_21 == ALBANIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4fbc;
                     } else {
@@ -5318,7 +5318,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf20c) {
+                if (value_21 == ANDORRA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4fa4;
                     } else {
@@ -5338,7 +5338,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf21c) {
+                if (value_21 == ARMENIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4f78;
                     } else {
@@ -5358,7 +5358,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf228) {
+                if (value_21 == AUSTRIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4f54;
                     } else {
@@ -5378,7 +5378,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf22c) {
+                if (value_21 == AZERBAIJAN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4f20;
                     } else {
@@ -5398,7 +5398,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf244) {
+                if (value_21 == BELGIUM) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4ee8;
                     } else {
@@ -5418,7 +5418,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf240) {
+                if (value_21 == BELARUS) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4ecc;
                     } else {
@@ -5438,7 +5438,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf258) {
+                if (value_21 == BOSNIA_HERZEGOVINA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4e9c;
                     } else {
@@ -5458,7 +5458,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf268) {
+                if (value_21 == BULGARIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4e70;
                     } else {
@@ -5478,7 +5478,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf2ac) {
+                if (value_21 == CROATIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4e50;
                     } else {
@@ -5498,7 +5498,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf2b4) {
+                if (value_21 == CYPRUS) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4e2c;
                     } else {
@@ -5518,7 +5518,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_35_l;
                 }
-                if (value_21 == g_009cf2b8) {
+                if (value_21 == CZECH_REPUBLIC) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4e0c;
                     } else {
@@ -5538,7 +5538,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf2c0) {
+                if (value_21 == DENMARK) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4dec;
                     } else {
@@ -5558,7 +5558,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf2e4) {
+                if (value_21 == ENGLAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4ddc;
                     } else {
@@ -5578,7 +5578,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf2ec) {
+                if (value_21 == ESTONIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4dcc;
                     } else {
@@ -5598,7 +5598,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf2f4) {
+                if (value_21 == FAROE_ISLANDS) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4dbc;
                     } else {
@@ -5618,7 +5618,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf2fc) {
+                if (value_21 == FINLAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4da8;
                     } else {
@@ -5638,7 +5638,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf300) {
+                if (value_21 == FRANCE) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4d90;
                     } else {
@@ -5658,7 +5658,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf310) {
+                if (value_21 == GEORGIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4d78;
                     } else {
@@ -5678,7 +5678,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf314) {
+                if (value_21 == GERMANY) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4d4c;
                     } else {
@@ -5698,7 +5698,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf31c) {
+                if (value_21 == GREECE) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4d24;
                     } else {
@@ -5718,7 +5718,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf344) {
+                if (value_21 == HUNGARY) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4d00;
                     } else {
@@ -5738,7 +5738,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf348) {
+                if (value_21 == ICELAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4ce8;
                     } else {
@@ -5758,7 +5758,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf35c) {
+                if (value_21 == ISRAEL) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4cd0;
                     } else {
@@ -5778,7 +5778,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf360) {
+                if (value_21 == ITALY) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4ca0;
                     } else {
@@ -5798,7 +5798,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf38c) {
+                if (value_21 == LATVIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4c74;
                     } else {
@@ -5818,7 +5818,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf3a0) {
+                if (value_21 == LIECHTENSTEIN) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4c58;
                     } else {
@@ -5838,7 +5838,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_34_l;
                 }
-                if (value_21 == g_009cf3a4) {
+                if (value_21 == LITHUANIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4c50;
                     } else {
@@ -5858,7 +5858,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf3a8) {
+                if (value_21 == LUXEMBOURG) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4c28;
                     } else {
@@ -5878,7 +5878,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf304) {
+                if (value_21 == FYR_OF_MACEDONIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4c0c;
                     } else {
@@ -5898,7 +5898,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf3c4) {
+                if (value_21 == MALTA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4bf8;
                     } else {
@@ -5918,7 +5918,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf3d4) {
+                if (value_21 == MOLDOVA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4be8;
                     } else {
@@ -5938,7 +5938,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf338) {
+                if (value_21 == HOLLAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4bc4;
                     } else {
@@ -5958,7 +5958,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf3e4) {
+                if (value_21 == NORTHERN_IRELAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4ba8;
                     } else {
@@ -5978,7 +5978,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf408) {
+                if (value_21 == NORWAY) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4b8c;
                     } else {
@@ -5998,7 +5998,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf430) {
+                if (value_21 == POLAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4b78;
                     } else {
@@ -6018,7 +6018,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf434) {
+                if (value_21 == PORTUGAL) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4b4c;
                     } else {
@@ -6038,7 +6038,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf2dc) {
+                if (value_21 == REPUBLIC_OF_IRELAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4b34;
                     } else {
@@ -6058,7 +6058,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf444) {
+                if (value_21 == ROMANIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4b20;
                     } else {
@@ -6078,7 +6078,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf448) {
+                if (value_21 == RUSSIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4b00;
                     } else {
@@ -6098,7 +6098,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf450) {
+                if (value_21 == SAN_MARINO) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4adc;
                     } else {
@@ -6118,7 +6118,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf45c) {
+                if (value_21 == SCOTLAND) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4ac4;
                     } else {
@@ -6138,7 +6138,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf470) {
+                if (value_21 == SLOVAKIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4aac;
                     } else {
@@ -6158,7 +6158,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_33_l;
                 }
-                if (value_21 == g_009cf474) {
+                if (value_21 == SLOVENIA) {
                     if (attribute_highlight_colour_4 == 0) {
                         text = g_009e4a80;
                     } else {
@@ -6177,7 +6177,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                     }
                 } else {
-                    if (value_21 == g_009cf488) {
+                    if (value_21 == SPAIN) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e4a5c;
                         } else {
@@ -6197,7 +6197,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf4a8) {
+                    if (value_21 == SWEDEN) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e4a30;
                         } else {
@@ -6217,7 +6217,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf4ac) {
+                    if (value_21 == SWITZERLAND) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e4a1c;
                         } else {
@@ -6237,7 +6237,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf4dc) {
+                    if (value_21 == TURKEY) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e49f0;
                         } else {
@@ -6257,7 +6257,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf4f0) {
+                    if (value_21 == UKRAINE) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e49d0;
                         } else {
@@ -6277,7 +6277,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf510) {
+                    if (value_21 == WALES) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e49b0;
                         } else {
@@ -6297,7 +6297,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf51c) {
+                    if (value_21 == YUGOSLAVIA) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e499c;
                         } else {
@@ -6317,7 +6317,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf224) {
+                    if (value_21 == AUSTRALIA) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e496c;
                         } else {
@@ -6337,7 +6337,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf2a4) {
+                    if (value_21 == COOK_ISLANDS) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e493c;
                         } else {
@@ -6357,7 +6357,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf2f8) {
+                    if (value_21 == FIJI) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e4910;
                         } else {
@@ -6377,7 +6377,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf3f4) {
+                    if (value_21 == NEW_ZEALAND) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e48e8;
                         } else {
@@ -6397,7 +6397,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf41c) {
+                    if (value_21 == PAPUA_NEW_GUINEA) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e48d0;
                         } else {
@@ -6417,7 +6417,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf478) {
+                    if (value_21 == SOLOMON_ISLANDS) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e48ac;
                         } else {
@@ -6437,7 +6437,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf4b4) {
+                    if (value_21 == TAHITI) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e4894;
                         } else {
@@ -6457,7 +6457,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf4d0) {
+                    if (value_21 == TONGA) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e4868;
                         } else {
@@ -6477,7 +6477,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         goto behind_32_l;
                     }
-                    if (value_21 == g_009cf500) {
+                    if (value_21 == VANUATU) {
                         if (attribute_highlight_colour_4 == 0) {
                             text = g_009e4848;
                         } else {
@@ -6496,7 +6496,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                         }
                     } else {
-                        if (value_21 == g_009cf514) {
+                        if (value_21 == WESTERN_SAMOA) {
                             if (attribute_highlight_colour_4 == 0) {
                                 text = g_009e4840;
                             } else {
@@ -6515,7 +6515,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                             }
                         } else {
-                            if (value_21 == g_009cf218) {
+                            if (value_21 == ARGENTINA) {
                                 if (attribute_highlight_colour_4 == 0) {
                                     text = g_009e481c;
                                 } else {
@@ -6534,7 +6534,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     }
                                 }
                             } else {
-                                if (value_21 == g_009cf254) {
+                                if (value_21 == BOLIVIA) {
                                     if (attribute_highlight_colour_4 == 0) {
                                         text = g_009e47ec;
                                     } else {
@@ -6553,7 +6553,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                     }
                                 } else {
-                                    if (value_21 == g_009cf260) {
+                                    if (value_21 == BRAZIL) {
                                         if (attribute_highlight_colour_4 == 0) {
                                             text = g_009e47bc;
                                         } else {
@@ -6572,7 +6572,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                         }
                                     } else {
-                                        if (value_21 == g_009cf294) {
+                                        if (value_21 == CHILE) {
                                             if (attribute_highlight_colour_4 == 0) {
                                                 text = g_009e4790;
                                             } else {
@@ -6591,7 +6591,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 }
                                             }
                                         } else {
-                                            if (value_21 == g_009cf29c) {
+                                            if (value_21 == COLOMBIA) {
                                                 if (attribute_highlight_colour_4 == 0) {
                                                     text = g_009e476c;
                                                 } else {
@@ -6610,7 +6610,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     }
                                                 }
                                             } else {
-                                                if (value_21 == g_009cf2d4) {
+                                                if (value_21 == ECUADOR) {
                                                     if (attribute_highlight_colour_4 == 0) {
                                                         text = g_009e473c;
                                                     } else {
@@ -6629,7 +6629,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         }
                                                     }
                                                 } else {
-                                                    if (value_21 == g_009cf420) {
+                                                    if (value_21 == PARAGUAY) {
                                                         if (attribute_highlight_colour_4 == 0) {
                                                             text = g_009e470c;
                                                         } else {
@@ -6648,7 +6648,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             }
                                                         }
                                                     } else {
-                                                        if (value_21 == g_009cf428) {
+                                                        if (value_21 == PERU) {
                                                             if (attribute_highlight_colour_4 == 0) {
                                                                 text = g_009e46dc;
                                                             } else {
@@ -6667,7 +6667,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 }
                                                             }
                                                         } else {
-                                                            if (value_21 == g_009cf4f4) {
+                                                            if (value_21 == URUGUAY) {
                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                     text = g_009e46ac;
                                                                 } else {
@@ -6686,7 +6686,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     }
                                                                 }
                                                             } else {
-                                                                if (value_21 == g_009cf504) {
+                                                                if (value_21 == VENEZUELA) {
                                                                     if (attribute_highlight_colour_4 == 0) {
                                                                         text = g_009e6334;
                                                                     } else {
@@ -6705,7 +6705,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         }
                                                                     }
                                                                 } else {
-                                                                    if (value_21 == g_009cf414) {
+                                                                    if (value_21 == PALESTINE) {
                                                                         if (attribute_highlight_colour_4 == 0) {
                                                                             text = g_009e4664;
                                                                         } else {
@@ -6743,7 +6743,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 }
                                                                             }
                                                                         } else {
-                                                                            if (value_21 == g_009cf4c8) {
+                                                                            if (value_21 == TIMOR) {
                                                                                 if (attribute_highlight_colour_4 == 0) {
                                                                                     text = g_009e4640;
                                                                                 } else {
@@ -6762,7 +6762,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                     }
                                                                                 }
                                                                             } else {
-                                                                                if (value_21 == g_009cf520) {
+                                                                                if (value_21 == ZAIRE) {
                                                                                     if (attribute_highlight_colour_4 == 0) {
                                                                                         text = g_009e4628;
                                                                                     } else {
@@ -6781,7 +6781,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         }
                                                                                     }
                                                                                 } else {
-                                                                                    if (value_21 != g_009cf424) {
+                                                                                    if (value_21 != PAYS_BASQUE) {
                                                                                         goto L6969_l;
                                                                                     }
                                                                                     if (attribute_highlight_colour_4 == 0) {
@@ -6835,7 +6835,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             if (current_language_4 == 10) {
                 attribute_highlight_colour_2 = get_attribute_highlight_colour(form, current_language_4);
                 value_18 = *(s32 *)nation;
-                if (value_18 == g_009cf208) {
+                if (value_18 == ALGERIA) {
                     if (attribute_highlight_colour_2 == 0) {
                         empty_text_4 = (char *)(nation + 87);
                     } else {
@@ -6846,7 +6846,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L5857_l;
                     }
                 } else {
-                    if (value_18 == g_009cf210) {
+                    if (value_18 == ANGOLA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_166 = (char *)(nation + 87);
                             value_15 = strlen(text_166) + 1;
@@ -6858,7 +6858,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2e44;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf24c) {
+                    if (value_18 == BENIN) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_165 = (char *)(nation + 87);
                             value_15 = strlen(text_165) + 1;
@@ -6870,7 +6870,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2e38;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf26c) {
+                    if (value_18 == BURKINO_FASO) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_164 = (char *)(nation + 87);
                             value_15 = strlen(text_164) + 1;
@@ -6882,7 +6882,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2e2c;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf2c4) {
+                    if (value_18 == DJIBOUTI) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_163 = (char *)(nation + 87);
                             value_15 = strlen(text_163) + 1;
@@ -6894,7 +6894,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2e20;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf274) {
+                    if (value_18 == BURUNDI) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_162 = (char *)(nation + 87);
                             value_15 = strlen(text_162) + 1;
@@ -6906,7 +6906,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2e14;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf394) {
+                    if (value_18 == LESOTHO) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_161 = (char *)(nation + 87);
                             value_15 = strlen(text_161) + 1;
@@ -6918,7 +6918,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2e08;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf3b4) {
+                    if (value_18 == MALAWI) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_160 = (char *)(nation + 87);
                             value_15 = strlen(text_160) + 1;
@@ -6930,7 +6930,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2dfc;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf3c8) {
+                    if (value_18 == MAURITANIA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_159 = (char *)(nation + 87);
                             value_15 = strlen(text_159) + 1;
@@ -6942,7 +6942,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2df0;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf3fc) {
+                    if (value_18 == NIGER) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_158 = (char *)(nation + 87);
                             value_15 = strlen(text_158) + 1;
@@ -6954,7 +6954,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2de8;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf464) {
+                    if (value_18 == SEYCHELLES) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_157 = (char *)(nation + 87);
                             value_15 = strlen(text_157) + 1;
@@ -6966,7 +6966,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2ddc;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf468) {
+                    if (value_18 == SIERRA_LEONE) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_156 = (char *)(nation + 87);
                             value_15 = strlen(text_156) + 1;
@@ -6978,7 +6978,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2dcc;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf49c) {
+                    if (value_18 == SUDAN) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_155 = (char *)(nation + 87);
                             value_15 = strlen(text_155) + 1;
@@ -6990,7 +6990,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2dc4;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf4a4) {
+                    if (value_18 == SWAZILAND) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_154 = (char *)(nation + 87);
                             value_15 = strlen(text_154) + 1;
@@ -7002,7 +7002,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2db4;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf290) {
+                    if (value_18 == CHAD) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_153 = (char *)(nation + 87);
                             value_15 = strlen(text_153) + 1;
@@ -7014,7 +7014,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2da8;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf528) {
+                    if (value_18 == ZIMBABWE) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_152 = (char *)(nation + 87);
                             value_15 = strlen(text_152) + 1;
@@ -7026,7 +7026,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d9c;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf22c) {
+                    if (value_18 == AZERBAIJAN) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_151 = (char *)(nation + 87);
                             value_15 = strlen(text_151) + 1;
@@ -7038,7 +7038,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d90;
                         goto behind_17_l;
                     }
-                    if (value_18 == g_009cf2f4) {
+                    if (value_18 == FAROE_ISLANDS) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_150 = (char *)(nation + 87);
                             value_15 = strlen(text_150) + 1;
@@ -7050,7 +7050,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d88;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf3a0) {
+                    if (value_18 == LIECHTENSTEIN) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_149 = (char *)(nation + 87);
                             value_15 = strlen(text_149) + 1;
@@ -7062,7 +7062,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d74;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf450) {
+                    if (value_18 == SAN_MARINO) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_148 = (char *)(nation + 87);
                             value_15 = strlen(text_148) + 1;
@@ -7074,7 +7074,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d68;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf238) {
+                    if (value_18 == BANGLADESH) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_147 = (char *)(nation + 87);
                             value_15 = strlen(text_147) + 1;
@@ -7086,7 +7086,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d58;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf264) {
+                    if (value_18 == BRUNEI_DARUSSALAM) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_146 = (char *)(nation + 87);
                             value_15 = strlen(text_146) + 1;
@@ -7098,7 +7098,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d4c;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf388) {
+                    if (value_18 == LAOS) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_145 = (char *)(nation + 87);
                             value_15 = strlen(text_145) + 1;
@@ -7110,7 +7110,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d44;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf3bc) {
+                    if (value_18 == MALDIVES) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_144 = (char *)(nation + 87);
                             value_15 = strlen(text_144) + 1;
@@ -7122,7 +7122,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d38;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf410) {
+                    if (value_18 == PAKISTAN) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_143 = (char *)(nation + 87);
                             value_15 = strlen(text_143) + 1;
@@ -7134,7 +7134,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d2c;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf43c) {
+                    if (value_18 == QATAR) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_142 = (char *)(nation + 87);
                             value_15 = strlen(text_142) + 1;
@@ -7146,7 +7146,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d20;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf458) {
+                    if (value_18 == SAUDI_ARABIA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_141 = (char *)(nation + 87);
                             value_15 = strlen(text_141) + 1;
@@ -7158,7 +7158,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d14;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf46c) {
+                    if (value_18 == SINGAPORE) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_140 = (char *)(nation + 87);
                             value_15 = strlen(text_140) + 1;
@@ -7170,7 +7170,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2d08;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf48c) {
+                    if (value_18 == SRI_LANKA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_139 = (char *)(nation + 87);
                             value_15 = strlen(text_139) + 1;
@@ -7182,7 +7182,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2cfc;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf518) {
+                    if (value_18 == YEMEN) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_138 = (char *)(nation + 87);
                             value_15 = strlen(text_138) + 1;
@@ -7194,7 +7194,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2cf4;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf230) {
+                    if (value_18 == THE_BAHAMAS) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_137 = (char *)(nation + 87);
                             value_15 = strlen(text_137) + 1;
@@ -7206,7 +7206,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2cec;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf23c) {
+                    if (value_18 == BARBADOS) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_136 = (char *)(nation + 87);
                             value_15 = strlen(text_136) + 1;
@@ -7218,7 +7218,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2ce0;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf248) {
+                    if (value_18 == BELIZE) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_135 = (char *)(nation + 87);
                             value_15 = strlen(text_135) + 1;
@@ -7230,7 +7230,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2cd4;
                         goto behind_16_l;
                     }
-                    if (value_18 == g_009cf320) {
+                    if (value_18 == GRENADA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_134 = (char *)(nation + 87);
                             value_15 = strlen(text_134) + 1;
@@ -7242,7 +7242,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2cc8;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf4a0) {
+                    if (value_18 == SURINAM) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_133 = (char *)(nation + 87);
                             value_15 = strlen(text_133) + 1;
@@ -7254,7 +7254,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2cbc;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf4d4) {
+                    if (value_18 == TRINIDAD_TOBAGO) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_132 = (char *)(nation + 87);
                             value_15 = strlen(text_132) + 1;
@@ -7266,7 +7266,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2cb0;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf2f8) {
+                    if (value_18 == FIJI) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_131 = (char *)(nation + 87);
                             value_15 = strlen(text_131) + 1;
@@ -7278,7 +7278,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2ca8;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf4d0) {
+                    if (value_18 == TONGA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_130 = (char *)(nation + 87);
                             value_15 = strlen(text_130) + 1;
@@ -7290,7 +7290,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2ca0;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf25c) {
+                    if (value_18 == BOTSWANA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_129 = (char *)(nation + 87);
                             value_15 = strlen(text_129) + 1;
@@ -7302,7 +7302,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c94;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf27c) {
+                    if (value_18 == CAMEROON) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_128 = (char *)(nation + 87);
                             value_15 = strlen(text_128) + 1;
@@ -7314,7 +7314,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c88;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf284) {
+                    if (value_18 == CAPE_VERDE_ISLANDS) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_127 = (char *)(nation + 87);
                             value_15 = strlen(text_127) + 1;
@@ -7326,7 +7326,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c7c;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf28c) {
+                    if (value_18 == CENTRAL_AFRICAN_REPUBLIC) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_126 = (char *)(nation + 87);
                             value_15 = strlen(text_126) + 1;
@@ -7338,7 +7338,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c6c;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf2d8) {
+                    if (value_18 == EGYPT) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_125 = (char *)(nation + 87);
                             value_15 = strlen(text_125) + 1;
@@ -7350,7 +7350,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c60;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf2e8) {
+                    if (value_18 == EQUATORIAL_GUINEA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_124 = (char *)(nation + 87);
                             value_15 = strlen(text_124) + 1;
@@ -7362,7 +7362,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c4c;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf2f0) {
+                    if (value_18 == ETHIOPIA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_123 = (char *)(nation + 87);
                             value_15 = strlen(text_123) + 1;
@@ -7374,7 +7374,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c40;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf308) {
+                    if (value_18 == GABON) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_122 = (char *)(nation + 87);
                             value_15 = strlen(text_122) + 1;
@@ -7386,7 +7386,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c38;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf30c) {
+                    if (value_18 == THE_GAMBIA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_121 = (char *)(nation + 87);
                             value_15 = strlen(text_121) + 1;
@@ -7398,7 +7398,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c30;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf318) {
+                    if (value_18 == GHANA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_120 = (char *)(nation + 87);
                             value_15 = strlen(text_120) + 1;
@@ -7410,7 +7410,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c28;
                         goto behind_15_l;
                     }
-                    if (value_18 == g_009cf328) {
+                    if (value_18 == GUINEA) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_119 = (char *)(nation + 87);
                             value_15 = strlen(text_119) + 1;
@@ -7422,8 +7422,8 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         empty_text_4 = g_009e2c20;
                         goto behind_15_l;
                     }
-                    if (value_18 != g_009cf32c) {
-                        if (value_18 == g_009cf364) {
+                    if (value_18 != GUINEA_BISSAU) {
+                        if (value_18 == IVORY_COAST) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_118 = (char *)(nation + 87);
                                 value_15 = strlen(text_118) + 1;
@@ -7435,7 +7435,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2c10;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf37c) {
+                        if (value_18 == KENYA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_117 = (char *)(nation + 87);
                                 value_15 = strlen(text_117) + 1;
@@ -7447,7 +7447,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2c08;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf398) {
+                        if (value_18 == LIBERIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_116 = (char *)(nation + 87);
                                 value_15 = strlen(text_116) + 1;
@@ -7459,7 +7459,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2bfc;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf39c) {
+                        if (value_18 == LIBYA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_115 = (char *)(nation + 87);
                                 value_15 = strlen(text_115) + 1;
@@ -7471,7 +7471,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2bf4;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf3b0) {
+                        if (value_18 == MADAGASCAR) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_114 = (char *)(nation + 87);
                                 value_15 = strlen(text_114) + 1;
@@ -7483,7 +7483,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2be8;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf3c0) {
+                        if (value_18 == MALI) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_113 = (char *)(nation + 87);
                                 value_15 = strlen(text_113) + 1;
@@ -7495,7 +7495,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2be0;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf3cc) {
+                        if (value_18 == MAURITIUS) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_112 = (char *)(nation + 87);
                                 value_15 = strlen(text_112) + 1;
@@ -7507,7 +7507,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2bd4;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf3d8) {
+                        if (value_18 == MOROCCO) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_111 = (char *)(nation + 87);
                                 value_15 = strlen(text_111) + 1;
@@ -7519,7 +7519,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2bc8;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf3dc) {
+                        if (value_18 == MOZAMBIQUE) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_110 = (char *)(nation + 87);
                                 value_15 = strlen(text_110) + 1;
@@ -7531,7 +7531,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2bbc;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf3e8) {
+                        if (value_18 == NAMIBIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_109 = (char *)(nation + 87);
                                 value_15 = strlen(text_109) + 1;
@@ -7543,7 +7543,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2bb0;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf400) {
+                        if (value_18 == NIGERIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_108 = (char *)(nation + 87);
                                 value_15 = strlen(text_108) + 1;
@@ -7555,7 +7555,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2ba4;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf44c) {
+                        if (value_18 == RWANDA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_107 = (char *)(nation + 87);
                                 value_15 = strlen(text_107) + 1;
@@ -7567,7 +7567,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b98;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf454) {
+                        if (value_18 == SAO_TOME_PRINCIPE) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_106 = (char *)(nation + 87);
                                 value_15 = strlen(text_106) + 1;
@@ -7578,7 +7578,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto L5739_l;
                         }
-                        if (value_18 == g_009cf460) {
+                        if (value_18 == SENEGAL) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_105 = (char *)(nation + 87);
                                 value_15 = strlen(text_105) + 1;
@@ -7590,7 +7590,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b8c;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf47c) {
+                        if (value_18 == SOMALIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_104 = (char *)(nation + 87);
                                 value_15 = strlen(text_104) + 1;
@@ -7602,7 +7602,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b80;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf480) {
+                        if (value_18 == SOUTH_AFRICA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_103 = (char *)(nation + 87);
                                 value_15 = strlen(text_103) + 1;
@@ -7614,7 +7614,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b74;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf4c0) {
+                        if (value_18 == TANZANIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_102 = (char *)(nation + 87);
                                 value_15 = strlen(text_102) + 1;
@@ -7626,7 +7626,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b68;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf2a0) {
+                        if (value_18 == THE_CONGO) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_101 = (char *)(nation + 87);
                                 value_15 = strlen(text_101) + 1;
@@ -7638,7 +7638,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b5c;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf4cc) {
+                        if (value_18 == TOGO) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_100 = (char *)(nation + 87);
                                 value_15 = strlen(text_100) + 1;
@@ -7650,7 +7650,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b54;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf4d8) {
+                        if (value_18 == TUNISIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_99 = (char *)(nation + 87);
                                 value_15 = strlen(text_99) + 1;
@@ -7662,7 +7662,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b48;
                             goto L5856_l;
                         }
-                        if (value_18 == g_009cf4ec) {
+                        if (value_18 == UGANDA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_98 = (char *)(nation + 87);
                                 value_15 = strlen(text_98) + 1;
@@ -7674,8 +7674,8 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_4 = g_009e2b3c;
                             goto L5856_l;
                         }
-                        if (value_18 != g_009cf440) {
-                            if (value_18 == g_009cf524) {
+                        if (value_18 != DEMOCRATIC_REPUBLIC_OF_CONGO) {
+                            if (value_18 == ZAMBIA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_96 = (char *)(nation + 87);
                                     value_15 = strlen(text_96) + 1;
@@ -7687,7 +7687,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2b34;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf200) {
+                            if (value_18 == AFGHANISTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_95 = (char *)(nation + 87);
                                     value_15 = strlen(text_95) + 1;
@@ -7699,7 +7699,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2b2c;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf298) {
+                            if (value_18 == CHINA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_94 = (char *)(nation + 87);
                                     value_15 = strlen(text_94) + 1;
@@ -7711,7 +7711,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2b24;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf34c) {
+                            if (value_18 == INDIA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_93 = (char *)(nation + 87);
                                     value_15 = strlen(text_93) + 1;
@@ -7723,7 +7723,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2b1c;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf350) {
+                            if (value_18 == INDONESIA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_92 = (char *)(nation + 87);
                                     value_15 = strlen(text_92) + 1;
@@ -7735,7 +7735,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2b14;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf354) {
+                            if (value_18 == IRAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_91 = (char *)(nation + 87);
                                     value_15 = strlen(text_91) + 1;
@@ -7747,7 +7747,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2b0c;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf358) {
+                            if (value_18 == IRAQ) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_90 = (char *)(nation + 87);
                                     value_15 = strlen(text_90) + 1;
@@ -7759,7 +7759,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2b04;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf36c) {
+                            if (value_18 == JAPAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_89 = (char *)(nation + 87);
                                     value_15 = strlen(text_89) + 1;
@@ -7771,7 +7771,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009b14ec;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf370) {
+                            if (value_18 == JORDAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_88 = (char *)(nation + 87);
                                     value_15 = strlen(text_88) + 1;
@@ -7783,7 +7783,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2af8;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf374) {
+                            if (value_18 == KAMPUCHEA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_87 = (char *)(nation + 87);
                                     value_15 = strlen(text_87) + 1;
@@ -7795,7 +7795,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2aec;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf378) {
+                            if (value_18 == KAZAKHSTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_86 = (char *)(nation + 87);
                                     value_15 = strlen(text_86) + 1;
@@ -7807,7 +7807,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2ae4;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf380) {
+                            if (value_18 == KUWAIT) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_85 = (char *)(nation + 87);
                                     value_15 = strlen(text_85) + 1;
@@ -7819,7 +7819,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2ad8;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf384) {
+                            if (value_18 == KYRGYZSTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_84 = (char *)(nation + 87);
                                     value_15 = strlen(text_84) + 1;
@@ -7831,7 +7831,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2ad0;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf390) {
+                            if (value_18 == LEBANON) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_83 = (char *)(nation + 87);
                                     value_15 = strlen(text_83) + 1;
@@ -7843,7 +7843,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2ac8;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf3ac) {
+                            if (value_18 == MACAU) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_82 = (char *)(nation + 87);
                                     value_15 = strlen(text_82) + 1;
@@ -7855,7 +7855,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2abc;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf3b8) {
+                            if (value_18 == MALAYSIA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_81 = (char *)(nation + 87);
                                     value_15 = strlen(text_81) + 1;
@@ -7867,7 +7867,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2ab0;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf3ec) {
+                            if (value_18 == NEPAL) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_80 = (char *)(nation + 87);
                                     value_15 = strlen(text_80) + 1;
@@ -7879,7 +7879,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2aa8;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf404) {
+                            if (value_18 == NORTH_KOREA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_79 = (char *)(nation + 87);
                                     value_15 = strlen(text_79) + 1;
@@ -7891,7 +7891,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a9c;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf40c) {
+                            if (value_18 == OMAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_78 = (char *)(nation + 87);
                                     value_15 = strlen(text_78) + 1;
@@ -7903,7 +7903,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a94;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf484) {
+                            if (value_18 == SOUTH_KOREA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_77 = (char *)(nation + 87);
                                     value_15 = strlen(text_77) + 1;
@@ -7915,7 +7915,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a88;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf4b0) {
+                            if (value_18 == SYRIA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_76 = (char *)(nation + 87);
                                     value_15 = strlen(text_76) + 1;
@@ -7927,7 +7927,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a80;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf4b8) {
+                            if (value_18 == TAIWAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_75 = (char *)(nation + 87);
                                     value_15 = strlen(text_75) + 1;
@@ -7939,7 +7939,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a74;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf4bc) {
+                            if (value_18 == TAJIKISTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_74 = (char *)(nation + 87);
                                     value_15 = strlen(text_74) + 1;
@@ -7951,7 +7951,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a6c;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf4c4) {
+                            if (value_18 == THAILAND) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_73 = (char *)(nation + 87);
                                     value_15 = strlen(text_73) + 1;
@@ -7963,7 +7963,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a60;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf42c) {
+                            if (value_18 == THE_PHILIPPINES) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_72 = (char *)(nation + 87);
                                     value_15 = strlen(text_72) + 1;
@@ -7975,7 +7975,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a54;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf4e0) {
+                            if (value_18 == TURKMENISTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_71 = (char *)(nation + 87);
                                     value_15 = strlen(text_71) + 1;
@@ -7987,7 +7987,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a4c;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf4e4) {
+                            if (value_18 == UNITED_ARAB_EMIRATES) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_70 = (char *)(nation + 87);
                                     value_15 = strlen(text_70) + 1;
@@ -7999,7 +7999,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a40;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf4fc) {
+                            if (value_18 == UZBEKISTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_69 = (char *)(nation + 87);
                                     value_15 = strlen(text_69) + 1;
@@ -8011,7 +8011,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 empty_text_4 = g_009e2a34;
                                 goto L5856_l;
                             }
-                            if (value_18 == g_009cf508) {
+                            if (value_18 == VIETNAM) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_68 = (char *)(nation + 87);
                                     value_15 = strlen(text_68) + 1;
@@ -8056,69 +8056,69 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             L5858_l:;
                 ;
                 value_14 = *(s32 *)nation;
-                if (value_14 == g_009cf280) {
+                if (value_14 == CANADA) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e2a1c;
                     }
-                } else if (value_14 == g_009cf2a8) {
+                } else if (value_14 == COSTA_RICA) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e2a10;
                     }
-                } else if (value_14 == g_009cf2b0) {
+                } else if (value_14 == CUBA) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e2a08;
                     }
-                } else if (value_14 == g_009cf2c8) {
+                } else if (value_14 == DOMINICA) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e29fc;
                     }
-                } else if (value_14 == g_009cf2cc) {
+                } else if (value_14 == DOMINICAN_REPUBLIC) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e29f0;
                     }
-                } else if (value_14 == g_009cf2e0) {
+                } else if (value_14 == EL_SALVADOR) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e29e4;
                     }
-                } else if (value_14 == g_009cf324) {
+                } else if (value_14 == GUATEMALA) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e29d8;
                     }
-                } else if (value_14 == g_009cf330) {
+                } else if (value_14 == GUYANA) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e29d0;
                     }
-                } else if (value_14 == g_009cf334) {
+                } else if (value_14 == HAITI) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_67 = (char *)(nation + 87);
                     } else {
                         text_67 = g_009e29c8;
                     }
                 } else {
-                    if (value_14 == g_009cf33c) {
+                    if (value_14 == HONDURAS) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_67 = (char *)(nation + 87);
                         } else {
                             text_67 = g_009e29bc;
                         }
                     } else {
-                        if (value_14 == g_009cf368) {
+                        if (value_14 == JAMAICA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8126,7 +8126,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf3d0) {
+                        if (value_14 == MEXICO) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8134,7 +8134,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf3f8) {
+                        if (value_14 == NICARAGUA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8142,7 +8142,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf418) {
+                        if (value_14 == PANAMA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8150,7 +8150,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf438) {
+                        if (value_14 == PUERTO_RICO) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8158,7 +8158,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf4f8) {
+                        if (value_14 == UNITED_STATES) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8166,7 +8166,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf2bc) {
+                        if (value_14 == CZECHOSLOVAKIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8174,7 +8174,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf4e8) {
+                        if (value_14 == SOVIET_UNION) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8182,7 +8182,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf204) {
+                        if (value_14 == ALBANIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8190,7 +8190,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf20c) {
+                        if (value_14 == ANDORRA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8198,7 +8198,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf21c) {
+                        if (value_14 == ARMENIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8206,7 +8206,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf228) {
+                        if (value_14 == AUSTRIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8214,7 +8214,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf244) {
+                        if (value_14 == BELGIUM) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8222,7 +8222,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf240) {
+                        if (value_14 == BELARUS) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8230,7 +8230,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf258) {
+                        if (value_14 == BOSNIA_HERZEGOVINA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8238,7 +8238,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf268) {
+                        if (value_14 == BULGARIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8246,7 +8246,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf2ac) {
+                        if (value_14 == CROATIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
@@ -8254,133 +8254,133 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_14_l;
                         }
-                        if (value_14 == g_009cf2b4) {
+                        if (value_14 == CYPRUS) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_67 = (char *)(nation + 87);
                             } else {
                                 text_67 = g_009e2908;
                             }
                         } else {
-                            if (value_14 == g_009cf2b8) {
+                            if (value_14 == CZECH_REPUBLIC) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_67 = (char *)(nation + 87);
                                 } else {
                                     text_67 = g_009e2900;
                                 }
                             } else {
-                                if (value_14 == g_009cf2c0) {
+                                if (value_14 == DENMARK) {
                                     if (attribute_highlight_colour_2 == 0) {
                                         text_67 = (char *)(nation + 87);
                                     } else {
                                         text_67 = g_009e28f8;
                                     }
                                 } else {
-                                    if (value_14 == g_009cf2e4) {
+                                    if (value_14 == ENGLAND) {
                                         if (attribute_highlight_colour_2 == 0) {
                                             text_67 = (char *)(nation + 87);
                                         } else {
                                             text_67 = g_009e28ec;
                                         }
                                     } else {
-                                        if (value_14 == g_009cf2ec) {
+                                        if (value_14 == ESTONIA) {
                                             if (attribute_highlight_colour_2 == 0) {
                                                 text_67 = (char *)(nation + 87);
                                             } else {
                                                 text_67 = g_009e28e8;
                                             }
                                         } else {
-                                            if (value_14 == g_009cf2fc) {
+                                            if (value_14 == FINLAND) {
                                                 if (attribute_highlight_colour_2 == 0) {
                                                     text_67 = (char *)(nation + 87);
                                                 } else {
                                                     text_67 = g_009e28dc;
                                                 }
                                             } else {
-                                                if (value_14 == g_009cf300) {
+                                                if (value_14 == FRANCE) {
                                                     if (attribute_highlight_colour_2 == 0) {
                                                         text_67 = (char *)(nation + 87);
                                                     } else {
                                                         text_67 = g_009e28d0;
                                                     }
                                                 } else {
-                                                    if (value_14 == g_009cf310) {
+                                                    if (value_14 == GEORGIA) {
                                                         if (attribute_highlight_colour_2 == 0) {
                                                             text_67 = (char *)(nation + 87);
                                                         } else {
                                                             text_67 = g_009e28c4;
                                                         }
                                                     } else {
-                                                        if (value_14 == g_009cf314) {
+                                                        if (value_14 == GERMANY) {
                                                             if (attribute_highlight_colour_2 == 0) {
                                                                 text_67 = (char *)(nation + 87);
                                                             } else {
                                                                 text_67 = g_009e28bc;
                                                             }
                                                         } else {
-                                                            if (value_14 == g_009cf31c) {
+                                                            if (value_14 == GREECE) {
                                                                 if (attribute_highlight_colour_2 == 0) {
                                                                     text_67 = (char *)(nation + 87);
                                                                 } else {
                                                                     text_67 = g_009e28b4;
                                                                 }
                                                             } else {
-                                                                if (value_14 == g_009cf344) {
+                                                                if (value_14 == HUNGARY) {
                                                                     if (attribute_highlight_colour_2 == 0) {
                                                                         text_67 = (char *)(nation + 87);
                                                                     } else {
                                                                         text_67 = g_009e28ac;
                                                                     }
                                                                 } else {
-                                                                    if (value_14 == g_009cf348) {
+                                                                    if (value_14 == ICELAND) {
                                                                         if (attribute_highlight_colour_2 == 0) {
                                                                             text_67 = (char *)(nation + 87);
                                                                         } else {
                                                                             text_67 = g_009e28a0;
                                                                         }
                                                                     } else {
-                                                                        if (value_14 == g_009cf35c) {
+                                                                        if (value_14 == ISRAEL) {
                                                                             if (attribute_highlight_colour_2 == 0) {
                                                                                 text_67 = (char *)(nation + 87);
                                                                             } else {
                                                                                 text_67 = g_009e2894;
                                                                             }
                                                                         } else {
-                                                                            if (value_14 == g_009cf360) {
+                                                                            if (value_14 == ITALY) {
                                                                                 if (attribute_highlight_colour_2 == 0) {
                                                                                     text_67 = (char *)(nation + 87);
                                                                                 } else {
                                                                                     text_67 = g_009e2888;
                                                                                 }
                                                                             } else {
-                                                                                if (value_14 == g_009cf38c) {
+                                                                                if (value_14 == LATVIA) {
                                                                                     if (attribute_highlight_colour_2 == 0) {
                                                                                         text_67 = (char *)(nation + 87);
                                                                                     } else {
                                                                                         text_67 = g_009e2880;
                                                                                     }
                                                                                 } else {
-                                                                                    if (value_14 == g_009cf3a4) {
+                                                                                    if (value_14 == LITHUANIA) {
                                                                                         if (attribute_highlight_colour_2 == 0) {
                                                                                             text_67 = (char *)(nation + 87);
                                                                                         } else {
                                                                                             text_67 = g_009e2874;
                                                                                         }
                                                                                     } else {
-                                                                                        if (value_14 == g_009cf3a8) {
+                                                                                        if (value_14 == LUXEMBOURG) {
                                                                                             if (attribute_highlight_colour_2 == 0) {
                                                                                                 text_67 = (char *)(nation + 87);
                                                                                             } else {
                                                                                                 text_67 = g_009e2864;
                                                                                             }
                                                                                         } else {
-                                                                                            if (value_14 == g_009cf304) {
+                                                                                            if (value_14 == FYR_OF_MACEDONIA) {
                                                                                                 if (attribute_highlight_colour_2 == 0) {
                                                                                                     text_67 = (char *)(nation + 87);
                                                                                                 } else {
                                                                                                     text_67 = g_009e2858;
                                                                                                 }
                                                                                             } else {
-                                                                                                if (value_14 != g_009cf3c4) {
+                                                                                                if (value_14 != MALTA) {
                                                                                                     goto L6042_l;
                                                                                                 }
                                                                                                 text_67 = (char *)(nation + 87);
@@ -8413,7 +8413,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             L6042_l:;
                 ;
                 value_13 = *(s32 *)nation;
-                if (value_13 == g_009cf3d4) {
+                if (value_13 == MOLDOVA) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_66 = (char *)(nation + 87);
                         value_10 = strlen(text_66) + 1;
@@ -8423,7 +8423,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L6199_l;
                     }
                     empty_text_3 = g_009e2844;
-                } else if (value_13 == g_009cf338) {
+                } else if (value_13 == HOLLAND) {
                     if (attribute_highlight_colour_2 == 0) {
                         text_65 = (char *)(nation + 87);
                         value_10 = strlen(text_65) + 1;
@@ -8434,7 +8434,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     empty_text_3 = g_009e2838;
                 } else {
-                    if (value_13 == g_009cf3e4) {
+                    if (value_13 == NORTHERN_IRELAND) {
                         if (attribute_highlight_colour_2 == 0) {
                             text_64 = (char *)(nation + 87);
                             value_10 = strlen(text_64) + 1;
@@ -8445,7 +8445,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         empty_text_3 = g_009e2828;
                     } else {
-                        if (value_13 == g_009cf408) {
+                        if (value_13 == NORWAY) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_63 = (char *)(nation + 87);
                                 value_10 = strlen(text_63) + 1;
@@ -8457,7 +8457,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e2820;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf430) {
+                        if (value_13 == POLAND) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_62 = (char *)(nation + 87);
                                 value_10 = strlen(text_62) + 1;
@@ -8469,7 +8469,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e2818;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf434) {
+                        if (value_13 == PORTUGAL) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_61 = (char *)(nation + 87);
                                 value_10 = strlen(text_61) + 1;
@@ -8481,7 +8481,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e280c;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf2dc) {
+                        if (value_13 == REPUBLIC_OF_IRELAND) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_60 = (char *)(nation + 87);
                                 value_10 = strlen(text_60) + 1;
@@ -8493,7 +8493,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e2800;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf444) {
+                        if (value_13 == ROMANIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_59 = (char *)(nation + 87);
                                 value_10 = strlen(text_59) + 1;
@@ -8505,7 +8505,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27f8;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf448) {
+                        if (value_13 == RUSSIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_58 = (char *)(nation + 87);
                                 value_10 = strlen(text_58) + 1;
@@ -8517,7 +8517,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e2964;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf45c) {
+                        if (value_13 == SCOTLAND) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_57 = (char *)(nation + 87);
                                 value_10 = strlen(text_57) + 1;
@@ -8529,7 +8529,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27f0;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf470) {
+                        if (value_13 == SLOVAKIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_56 = (char *)(nation + 87);
                                 value_10 = strlen(text_56) + 1;
@@ -8541,7 +8541,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27e8;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf474) {
+                        if (value_13 == SLOVENIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_55 = (char *)(nation + 87);
                                 value_10 = strlen(text_55) + 1;
@@ -8553,7 +8553,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27e0;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf488) {
+                        if (value_13 == SPAIN) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_54 = (char *)(nation + 87);
                                 value_10 = strlen(text_54) + 1;
@@ -8565,7 +8565,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27d8;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf4a8) {
+                        if (value_13 == SWEDEN) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_53 = (char *)(nation + 87);
                                 value_10 = strlen(text_53) + 1;
@@ -8577,7 +8577,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27d0;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf4ac) {
+                        if (value_13 == SWITZERLAND) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_52 = (char *)(nation + 87);
                                 value_10 = strlen(text_52) + 1;
@@ -8589,7 +8589,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27c4;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf4dc) {
+                        if (value_13 == TURKEY) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_51 = (char *)(nation + 87);
                                 value_10 = strlen(text_51) + 1;
@@ -8601,7 +8601,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27bc;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf4f0) {
+                        if (value_13 == UKRAINE) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_50 = (char *)(nation + 87);
                                 value_10 = strlen(text_50) + 1;
@@ -8613,7 +8613,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27b0;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf510) {
+                        if (value_13 == WALES) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_49 = (char *)(nation + 87);
                                 value_10 = strlen(text_49) + 1;
@@ -8625,7 +8625,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e27a4;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf51c) {
+                        if (value_13 == YUGOSLAVIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_48 = (char *)(nation + 87);
                                 value_10 = strlen(text_48) + 1;
@@ -8637,7 +8637,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e2798;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf224) {
+                        if (value_13 == AUSTRALIA) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_47 = (char *)(nation + 87);
                                 value_10 = strlen(text_47) + 1;
@@ -8649,7 +8649,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             empty_text_3 = g_009e2788;
                             goto behind_12_l;
                         }
-                        if (value_13 == g_009cf3f4) {
+                        if (value_13 == NEW_ZEALAND) {
                             if (attribute_highlight_colour_2 == 0) {
                                 text_46 = (char *)(nation + 87);
                                 value_10 = strlen(text_46) + 1;
@@ -8660,7 +8660,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             empty_text_3 = g_009e2778;
                         } else {
-                            if (value_13 == g_009cf41c) {
+                            if (value_13 == PAPUA_NEW_GUINEA) {
                                 if (attribute_highlight_colour_2 == 0) {
                                     text_45 = (char *)(nation + 87);
                                     value_10 = strlen(text_45) + 1;
@@ -8671,7 +8671,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 empty_text_3 = g_009e2770;
                             } else {
-                                if (value_13 == g_009cf4b4) {
+                                if (value_13 == TAHITI) {
                                     if (attribute_highlight_colour_2 == 0) {
                                         text_44 = (char *)(nation + 87);
                                         value_10 = strlen(text_44) + 1;
@@ -8682,7 +8682,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     }
                                     empty_text_3 = g_009e2764;
                                 } else {
-                                    if (value_13 == g_009cf514) {
+                                    if (value_13 == WESTERN_SAMOA) {
                                         if (attribute_highlight_colour_2 == 0) {
                                             text_43 = (char *)(nation + 87);
                                             value_10 = strlen(text_43) + 1;
@@ -8693,7 +8693,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         empty_text_3 = g_009e2758;
                                     } else {
-                                        if (value_13 == g_009cf218) {
+                                        if (value_13 == ARGENTINA) {
                                             if (attribute_highlight_colour_2 == 0) {
                                                 text_42 = (char *)(nation + 87);
                                                 value_10 = strlen(text_42) + 1;
@@ -8704,7 +8704,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             empty_text_3 = g_009e274c;
                                         } else {
-                                            if (value_13 == g_009cf254) {
+                                            if (value_13 == BOLIVIA) {
                                                 if (attribute_highlight_colour_2 == 0) {
                                                     text_41 = (char *)(nation + 87);
                                                     value_10 = strlen(text_41) + 1;
@@ -8715,7 +8715,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 }
                                                 empty_text_3 = g_009e2740;
                                             } else {
-                                                if (value_13 == g_009cf260) {
+                                                if (value_13 == BRAZIL) {
                                                     if (attribute_highlight_colour_2 == 0) {
                                                         text_40 = (char *)(nation + 87);
                                                         value_10 = strlen(text_40) + 1;
@@ -8726,7 +8726,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     }
                                                     empty_text_3 = g_009e2730;
                                                 } else {
-                                                    if (value_13 == g_009cf294) {
+                                                    if (value_13 == CHILE) {
                                                         if (attribute_highlight_colour_2 == 0) {
                                                             text_39 = (char *)(nation + 87);
                                                             value_10 = strlen(text_39) + 1;
@@ -8737,7 +8737,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         }
                                                         empty_text_3 = g_009e2724;
                                                     } else {
-                                                        if (value_13 == g_009cf29c) {
+                                                        if (value_13 == COLOMBIA) {
                                                             if (attribute_highlight_colour_2 == 0) {
                                                                 text_38 = (char *)(nation + 87);
                                                                 value_10 = strlen(text_38) + 1;
@@ -8748,7 +8748,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             }
                                                             empty_text_3 = g_009e2718;
                                                         } else {
-                                                            if (value_13 == g_009cf2d4) {
+                                                            if (value_13 == ECUADOR) {
                                                                 if (attribute_highlight_colour_2 == 0) {
                                                                     text_37 = (char *)(nation + 87);
                                                                     value_10 = strlen(text_37) + 1;
@@ -8759,7 +8759,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 }
                                                                 empty_text_3 = g_009e270c;
                                                             } else {
-                                                                if (value_13 == g_009cf420) {
+                                                                if (value_13 == PARAGUAY) {
                                                                     if (attribute_highlight_colour_2 == 0) {
                                                                         text_36 = (char *)(nation + 87);
                                                                         value_10 = strlen(text_36) + 1;
@@ -8770,7 +8770,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     }
                                                                     empty_text_3 = g_009e2700;
                                                                 } else {
-                                                                    if (value_13 == g_009cf428) {
+                                                                    if (value_13 == PERU) {
                                                                         if (attribute_highlight_colour_2 == 0) {
                                                                             text_35 = (char *)(nation + 87);
                                                                             value_10 = strlen(text_35) + 1;
@@ -8781,7 +8781,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         }
                                                                         empty_text_3 = g_009e26f8;
                                                                     } else {
-                                                                        if (value_13 == g_009cf4f4) {
+                                                                        if (value_13 == URUGUAY) {
                                                                             if (attribute_highlight_colour_2 == 0) {
                                                                                 text_34 = (char *)(nation + 87);
                                                                                 value_10 = strlen(text_34) + 1;
@@ -8792,7 +8792,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                             }
                                                                             empty_text_3 = g_009e26ec;
                                                                         } else {
-                                                                            if (value_13 == g_009cf504) {
+                                                                            if (value_13 == VENEZUELA) {
                                                                                 if (attribute_highlight_colour_2 == 0) {
                                                                                     text_33 = (char *)(nation + 87);
                                                                                     value_10 = strlen(text_33) + 1;
@@ -8803,7 +8803,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 }
                                                                                 empty_text_3 = g_009e26e0;
                                                                             } else {
-                                                                                if (value_13 == g_009cf414) {
+                                                                                if (value_13 == PALESTINE) {
                                                                                     if (attribute_highlight_colour_2 == 0) {
                                                                                         text_32 = (char *)(nation + 87);
                                                                                         value_10 = strlen(text_32) + 1;
@@ -8825,7 +8825,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         }
                                                                                         empty_text_3 = g_009e26cc;
                                                                                     } else {
-                                                                                        if (value_13 == g_009cf4c8) {
+                                                                                        if (value_13 == TIMOR) {
                                                                                             if (attribute_highlight_colour_2 == 0) {
                                                                                                 text_30 = (char *)(nation + 87);
                                                                                                 value_10 = strlen(text_30) + 1;
@@ -8836,7 +8836,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                             }
                                                                                             empty_text_3 = g_009e26c4;
                                                                                         } else {
-                                                                                            if (value_13 == g_009cf520) {
+                                                                                            if (value_13 == ZAIRE) {
                                                                                                 if (attribute_highlight_colour_2 == 0) {
                                                                                                     text_29 = (char *)(nation + 87);
                                                                                                     value_10 = strlen(text_29) + 1;
@@ -8847,7 +8847,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 empty_text_3 = empty_text;
                                                                                             } else {
-                                                                                                if (value_13 != g_009cf424) {
+                                                                                                if (value_13 != PAYS_BASQUE) {
                                                                                                     goto L6200_l;
                                                                                                 }
                                                                                                 if (attribute_highlight_colour_2 == 0) {
@@ -8900,7 +8900,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 if (current_language_3 == 6) {
                     attribute_highlight_colour = get_attribute_highlight_colour(form, current_language_3);
                     value_9 = *(s32 *)nation;
-                    if (value_9 == g_009cf208) {
+                    if (value_9 == ALGERIA) {
                         if (attribute_highlight_colour == 0) {
                             text_27 = (char *)(nation + 87);
                             value_6 = strlen(text_27) + 1;
@@ -8910,7 +8910,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             goto L6288_l;
                         }
                         text_6 = g_009e2e4c;
-                    } else if (value_9 == g_009cf210) {
+                    } else if (value_9 == ANGOLA) {
                         if (attribute_highlight_colour == 0) {
                             text_26 = (char *)(nation + 87);
                             value_6 = strlen(text_26) + 1;
@@ -8921,7 +8921,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         text_6 = g_009d9e10;
                     } else {
-                        if (value_9 == g_009cf24c) {
+                        if (value_9 == BENIN) {
                             if (attribute_highlight_colour == 0) {
                                 text_25 = (char *)(nation + 87);
                                 value_6 = strlen(text_25) + 1;
@@ -8932,7 +8932,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             text_6 = g_009e2e38;
                         } else {
-                            if (value_9 == g_009cf26c) {
+                            if (value_9 == BURKINO_FASO) {
                                 if (attribute_highlight_colour == 0) {
                                     text_24 = (char *)(nation + 87);
                                     value_6 = strlen(text_24) + 1;
@@ -8943,7 +8943,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 text_6 = g_009e2e2c;
                             } else {
-                                if (value_9 == g_009cf2c4) {
+                                if (value_9 == DJIBOUTI) {
                                     if (attribute_highlight_colour == 0) {
                                         text_23 = (char *)(nation + 87);
                                         value_6 = strlen(text_23) + 1;
@@ -8954,7 +8954,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     }
                                     text_6 = g_009e2e20;
                                 } else {
-                                    if (value_9 == g_009cf274) {
+                                    if (value_9 == BURUNDI) {
                                         if (attribute_highlight_colour == 0) {
                                             text_22 = (char *)(nation + 87);
                                             value_6 = strlen(text_22) + 1;
@@ -8965,7 +8965,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                         text_6 = g_009e2e14;
                                     } else {
-                                        if (value_9 == g_009cf394) {
+                                        if (value_9 == LESOTHO) {
                                             if (attribute_highlight_colour == 0) {
                                                 text_21 = (char *)(nation + 87);
                                                 value_6 = strlen(text_21) + 1;
@@ -8976,7 +8976,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                             text_6 = g_009e2e08;
                                         } else {
-                                            if (value_9 == g_009cf3b4) {
+                                            if (value_9 == MALAWI) {
                                                 if (attribute_highlight_colour == 0) {
                                                     text_20 = (char *)(nation + 87);
                                                     value_6 = strlen(text_20) + 1;
@@ -8987,7 +8987,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 }
                                                 text_6 = g_009e2dfc;
                                             } else {
-                                                if (value_9 == g_009cf3c8) {
+                                                if (value_9 == MAURITANIA) {
                                                     if (attribute_highlight_colour == 0) {
                                                         text_19 = (char *)(nation + 87);
                                                         value_6 = strlen(text_19) + 1;
@@ -8998,7 +8998,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     }
                                                     text_6 = g_009e2df0;
                                                 } else {
-                                                    if (value_9 == g_009cf3fc) {
+                                                    if (value_9 == NIGER) {
                                                         if (attribute_highlight_colour == 0) {
                                                             text_18 = (char *)(nation + 87);
                                                             value_6 = strlen(text_18) + 1;
@@ -9009,7 +9009,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         }
                                                         text_6 = g_009e26b0;
                                                     } else {
-                                                        if (value_9 == g_009cf464) {
+                                                        if (value_9 == SEYCHELLES) {
                                                             if (attribute_highlight_colour == 0) {
                                                                 text_17 = (char *)(nation + 87);
                                                                 value_6 = strlen(text_17) + 1;
@@ -9020,7 +9020,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             }
                                                             text_6 = g_009e2ddc;
                                                         } else {
-                                                            if (value_9 == g_009cf468) {
+                                                            if (value_9 == SIERRA_LEONE) {
                                                                 if (attribute_highlight_colour == 0) {
                                                                     text_16 = (char *)(nation + 87);
                                                                     value_6 = strlen(text_16) + 1;
@@ -9031,7 +9031,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 }
                                                                 text_6 = g_009e26a0;
                                                             } else {
-                                                                if (value_9 == g_009cf49c) {
+                                                                if (value_9 == SUDAN) {
                                                                     if (attribute_highlight_colour == 0) {
                                                                         text_15 = (char *)(nation + 87);
                                                                         value_6 = strlen(text_15) + 1;
@@ -9042,7 +9042,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     }
                                                                     text_6 = g_009e2698;
                                                                 } else {
-                                                                    if (value_9 == g_009cf4a4) {
+                                                                    if (value_9 == SWAZILAND) {
                                                                         if (attribute_highlight_colour == 0) {
                                                                             text_14 = (char *)(nation + 87);
                                                                             value_6 = strlen(text_14) + 1;
@@ -9053,7 +9053,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         }
                                                                         text_6 = g_009e268c;
                                                                     } else {
-                                                                        if (value_9 == g_009cf290) {
+                                                                        if (value_9 == CHAD) {
                                                                             if (attribute_highlight_colour == 0) {
                                                                                 text_13 = (char *)(nation + 87);
                                                                                 value_6 = strlen(text_13) + 1;
@@ -9064,7 +9064,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                             }
                                                                             text_6 = g_009e2da8;
                                                                         } else {
-                                                                            if (value_9 == g_009cf528) {
+                                                                            if (value_9 == ZIMBABWE) {
                                                                                 if (attribute_highlight_colour == 0) {
                                                                                     text_12 = (char *)(nation + 87);
                                                                                     value_6 = strlen(text_12) + 1;
@@ -9075,7 +9075,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 }
                                                                                 text_6 = g_009e2d9c;
                                                                             } else {
-                                                                                if (value_9 == g_009cf22c) {
+                                                                                if (value_9 == AZERBAIJAN) {
                                                                                     if (attribute_highlight_colour == 0) {
                                                                                         text_11 = (char *)(nation + 87);
                                                                                         value_6 = strlen(text_11) + 1;
@@ -9086,7 +9086,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                     }
                                                                                     text_6 = g_009e267c;
                                                                                 } else {
-                                                                                    if (value_9 == g_009cf2f4) {
+                                                                                    if (value_9 == FAROE_ISLANDS) {
                                                                                         if (attribute_highlight_colour == 0) {
                                                                                             text_10 = (char *)(nation + 87);
                                                                                             value_6 = strlen(text_10) + 1;
@@ -9097,7 +9097,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         }
                                                                                         text_6 = g_009e2674;
                                                                                     } else {
-                                                                                        if (value_9 == g_009cf3a0) {
+                                                                                        if (value_9 == LIECHTENSTEIN) {
                                                                                             if (attribute_highlight_colour == 0) {
                                                                                                 text_9 = (char *)(nation + 87);
                                                                                                 value_6 = strlen(text_9) + 1;
@@ -9108,7 +9108,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                             }
                                                                                             text_6 = g_009e2664;
                                                                                         } else {
-                                                                                            if (value_9 == g_009cf450) {
+                                                                                            if (value_9 == SAN_MARINO) {
                                                                                                 if (attribute_highlight_colour == 0) {
                                                                                                     text_8 = (char *)(nation + 87);
                                                                                                     value_6 = strlen(text_8) + 1;
@@ -9119,7 +9119,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 }
                                                                                                 text_6 = g_009e2658;
                                                                                             } else {
-                                                                                                if (value_9 != g_009cf238) {
+                                                                                                if (value_9 != BANGLADESH) {
                                                                                                     goto L6289_l;
                                                                                                 }
                                                                                                 if (attribute_highlight_colour == 0) {
@@ -9160,14 +9160,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 L6289_l:;
                     ;
                     value_5 = *(s32 *)nation;
-                    if (value_5 == g_009cf264) {
+                    if (value_5 == BRUNEI_DARUSSALAM) {
                         if (attribute_highlight_colour == 0) {
                             empty_text_2 = (char *)(nation + 87);
                         } else {
                             empty_text_2 = g_009e2d4c;
                         }
                     } else {
-                        if (value_5 == g_009cf388) {
+                        if (value_5 == LAOS) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9175,7 +9175,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf3bc) {
+                        if (value_5 == MALDIVES) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9183,7 +9183,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf410) {
+                        if (value_5 == PAKISTAN) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9191,7 +9191,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf43c) {
+                        if (value_5 == QATAR) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9199,7 +9199,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf458) {
+                        if (value_5 == SAUDI_ARABIA) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9207,7 +9207,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf46c) {
+                        if (value_5 == SINGAPORE) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9215,7 +9215,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf48c) {
+                        if (value_5 == SRI_LANKA) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9223,7 +9223,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf518) {
+                        if (value_5 == YEMEN) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9231,7 +9231,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf230) {
+                        if (value_5 == THE_BAHAMAS) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9239,7 +9239,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf23c) {
+                        if (value_5 == BARBADOS) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9247,7 +9247,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf248) {
+                        if (value_5 == BELIZE) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9255,7 +9255,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf320) {
+                        if (value_5 == GRENADA) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9263,7 +9263,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf4a0) {
+                        if (value_5 == SURINAM) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9271,7 +9271,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf4d4) {
+                        if (value_5 == TRINIDAD_TOBAGO) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9279,7 +9279,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf2f8) {
+                        if (value_5 == FIJI) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9287,7 +9287,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf4d0) {
+                        if (value_5 == TONGA) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9295,7 +9295,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf25c) {
+                        if (value_5 == BOTSWANA) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
@@ -9303,133 +9303,133 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             goto behind_10_l;
                         }
-                        if (value_5 == g_009cf27c) {
+                        if (value_5 == CAMEROON) {
                             if (attribute_highlight_colour == 0) {
                                 empty_text_2 = (char *)(nation + 87);
                             } else {
                                 empty_text_2 = g_009e25b4;
                             }
                         } else {
-                            if (value_5 == g_009cf284) {
+                            if (value_5 == CAPE_VERDE_ISLANDS) {
                                 if (attribute_highlight_colour == 0) {
                                     empty_text_2 = (char *)(nation + 87);
                                 } else {
                                     empty_text_2 = g_009e25a8;
                                 }
                             } else {
-                                if (value_5 == g_009cf28c) {
+                                if (value_5 == CENTRAL_AFRICAN_REPUBLIC) {
                                     if (attribute_highlight_colour == 0) {
                                         empty_text_2 = (char *)(nation + 87);
                                     } else {
                                         empty_text_2 = g_009e2594;
                                     }
                                 } else {
-                                    if (value_5 == g_009cf2d8) {
+                                    if (value_5 == EGYPT) {
                                         if (attribute_highlight_colour == 0) {
                                             empty_text_2 = (char *)(nation + 87);
                                         } else {
                                             empty_text_2 = g_009e258c;
                                         }
                                     } else {
-                                        if (value_5 == g_009cf2e8) {
+                                        if (value_5 == EQUATORIAL_GUINEA) {
                                             if (attribute_highlight_colour == 0) {
                                                 empty_text_2 = (char *)(nation + 87);
                                             } else {
                                                 empty_text_2 = g_009e2c4c;
                                             }
                                         } else {
-                                            if (value_5 == g_009cf2f0) {
+                                            if (value_5 == ETHIOPIA) {
                                                 if (attribute_highlight_colour == 0) {
                                                     empty_text_2 = (char *)(nation + 87);
                                                 } else {
                                                     empty_text_2 = g_009e2c40;
                                                 }
                                             } else {
-                                                if (value_5 == g_009cf308) {
+                                                if (value_5 == GABON) {
                                                     if (attribute_highlight_colour == 0) {
                                                         empty_text_2 = (char *)(nation + 87);
                                                     } else {
                                                         empty_text_2 = g_009e2584;
                                                     }
                                                 } else {
-                                                    if (value_5 == g_009cf30c) {
+                                                    if (value_5 == THE_GAMBIA) {
                                                         if (attribute_highlight_colour == 0) {
                                                             empty_text_2 = (char *)(nation + 87);
                                                         } else {
                                                             empty_text_2 = g_009e2c30;
                                                         }
                                                     } else {
-                                                        if (value_5 == g_009cf318) {
+                                                        if (value_5 == GHANA) {
                                                             if (attribute_highlight_colour == 0) {
                                                                 empty_text_2 = (char *)(nation + 87);
                                                             } else {
                                                                 empty_text_2 = g_009e257c;
                                                             }
                                                         } else {
-                                                            if (value_5 == g_009cf328) {
+                                                            if (value_5 == GUINEA) {
                                                                 if (attribute_highlight_colour == 0) {
                                                                     empty_text_2 = (char *)(nation + 87);
                                                                 } else {
                                                                     empty_text_2 = g_009e2570;
                                                                 }
                                                             } else {
-                                                                if (value_5 == g_009cf32c) {
+                                                                if (value_5 == GUINEA_BISSAU) {
                                                                     if (attribute_highlight_colour == 0) {
                                                                         empty_text_2 = (char *)(nation + 87);
                                                                     } else {
                                                                         empty_text_2 = empty_text;
                                                                     }
                                                                 } else {
-                                                                    if (value_5 == g_009cf364) {
+                                                                    if (value_5 == IVORY_COAST) {
                                                                         if (attribute_highlight_colour == 0) {
                                                                             empty_text_2 = (char *)(nation + 87);
                                                                         } else {
                                                                             empty_text_2 = g_009e255c;
                                                                         }
                                                                     } else {
-                                                                        if (value_5 == g_009cf37c) {
+                                                                        if (value_5 == KENYA) {
                                                                             if (attribute_highlight_colour == 0) {
                                                                                 empty_text_2 = (char *)(nation + 87);
                                                                             } else {
                                                                                 empty_text_2 = g_009e2550;
                                                                             }
                                                                         } else {
-                                                                            if (value_5 == g_009cf398) {
+                                                                            if (value_5 == LIBERIA) {
                                                                                 if (attribute_highlight_colour == 0) {
                                                                                     empty_text_2 = (char *)(nation + 87);
                                                                                 } else {
                                                                                     empty_text_2 = g_009e2544;
                                                                                 }
                                                                             } else {
-                                                                                if (value_5 == g_009cf39c) {
+                                                                                if (value_5 == LIBYA) {
                                                                                     if (attribute_highlight_colour == 0) {
                                                                                         empty_text_2 = (char *)(nation + 87);
                                                                                     } else {
                                                                                         empty_text_2 = g_009e2bf4;
                                                                                     }
                                                                                 } else {
-                                                                                    if (value_5 == g_009cf3b0) {
+                                                                                    if (value_5 == MADAGASCAR) {
                                                                                         if (attribute_highlight_colour == 0) {
                                                                                             empty_text_2 = (char *)(nation + 87);
                                                                                         } else {
                                                                                             empty_text_2 = g_009e2534;
                                                                                         }
                                                                                     } else {
-                                                                                        if (value_5 == g_009cf3c0) {
+                                                                                        if (value_5 == MALI) {
                                                                                             if (attribute_highlight_colour == 0) {
                                                                                                 empty_text_2 = (char *)(nation + 87);
                                                                                             } else {
                                                                                                 empty_text_2 = g_009e2be0;
                                                                                             }
                                                                                         } else {
-                                                                                            if (value_5 == g_009cf3c8) {
+                                                                                            if (value_5 == MAURITANIA) {
                                                                                                 if (attribute_highlight_colour == 0) {
                                                                                                     empty_text_2 = (char *)(nation + 87);
                                                                                                 } else {
                                                                                                     empty_text_2 = g_009e2528;
                                                                                                 }
                                                                                             } else {
-                                                                                                if (value_5 != g_009cf3cc) {
+                                                                                                if (value_5 != MAURITIUS) {
                                                                                                     goto L6437_l;
                                                                                                 }
                                                                                                 empty_text_2 = (char *)(nation + 87);
@@ -9461,75 +9461,75 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 L6437_l:;
                     ;
                     value_4 = *(s32 *)nation;
-                    if (value_4 == g_009cf3d8) {
+                    if (value_4 == MOROCCO) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e251c;
                         }
-                    } else if (value_4 == g_009cf3dc) {
+                    } else if (value_4 == MOZAMBIQUE) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e250c;
                         }
-                    } else if (value_4 == g_009cf3e8) {
+                    } else if (value_4 == NAMIBIA) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e2500;
                         }
-                    } else if (value_4 == g_009cf400) {
+                    } else if (value_4 == NIGERIA) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e24f4;
                         }
-                    } else if (value_4 == g_009cf44c) {
+                    } else if (value_4 == RWANDA) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e2b98;
                         }
-                    } else if (value_4 == g_009cf454) {
+                    } else if (value_4 == SAO_TOME_PRINCIPE) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e24e8;
                         }
-                    } else if (value_4 == g_009cf460) {
+                    } else if (value_4 == SENEGAL) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e24dc;
                         }
-                    } else if (value_4 == g_009cf47c) {
+                    } else if (value_4 == SOMALIA) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e2b80;
                         }
-                    } else if (value_4 == g_009cf480) {
+                    } else if (value_4 == SOUTH_AFRICA) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e24cc;
                         }
-                    } else if (value_4 == g_009cf49c) {
+                    } else if (value_4 == SUDAN) {
                         if (attribute_highlight_colour == 0) {
                             text_5 = (char *)(nation + 87);
                         } else {
                             text_5 = g_009e2698;
                         }
                     } else {
-                        if (value_4 == g_009cf4c0) {
+                        if (value_4 == TANZANIA) {
                             if (attribute_highlight_colour == 0) {
                                 text_5 = (char *)(nation + 87);
                             } else {
                                 text_5 = g_009e2b68;
                             }
                         } else {
-                            if (value_4 == g_009cf2a0) {
+                            if (value_4 == THE_CONGO) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9537,7 +9537,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf4cc) {
+                            if (value_4 == TOGO) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9545,7 +9545,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf4d8) {
+                            if (value_4 == TUNISIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9553,7 +9553,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf4ec) {
+                            if (value_4 == UGANDA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9561,7 +9561,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf440) {
+                            if (value_4 == DEMOCRATIC_REPUBLIC_OF_CONGO) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9569,7 +9569,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf524) {
+                            if (value_4 == ZAMBIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9577,7 +9577,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf200) {
+                            if (value_4 == AFGHANISTAN) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9585,7 +9585,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf298) {
+                            if (value_4 == CHINA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9593,7 +9593,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf34c) {
+                            if (value_4 == INDIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9601,7 +9601,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf350) {
+                            if (value_4 == INDONESIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9609,7 +9609,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf354) {
+                            if (value_4 == IRAN) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9617,7 +9617,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf358) {
+                            if (value_4 == IRAQ) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9625,7 +9625,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf36c) {
+                            if (value_4 == JAPAN) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9633,7 +9633,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf370) {
+                            if (value_4 == JORDAN) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9641,7 +9641,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf374) {
+                            if (value_4 == KAMPUCHEA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9649,7 +9649,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf378) {
+                            if (value_4 == KAZAKHSTAN) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9657,7 +9657,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf380) {
+                            if (value_4 == KUWAIT) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
@@ -9665,133 +9665,133 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_7_l;
                             }
-                            if (value_4 == g_009cf384) {
+                            if (value_4 == KYRGYZSTAN) {
                                 if (attribute_highlight_colour == 0) {
                                     text_5 = (char *)(nation + 87);
                                 } else {
                                     text_5 = g_009e2ad0;
                                 }
                             } else {
-                                if (value_4 == g_009cf390) {
+                                if (value_4 == LEBANON) {
                                     if (attribute_highlight_colour == 0) {
                                         text_5 = (char *)(nation + 87);
                                     } else {
                                         text_5 = g_009e2454;
                                     }
                                 } else {
-                                    if (value_4 == g_009cf3ac) {
+                                    if (value_4 == MACAU) {
                                         if (attribute_highlight_colour == 0) {
                                             text_5 = (char *)(nation + 87);
                                         } else {
                                             text_5 = g_009e244c;
                                         }
                                     } else {
-                                        if (value_4 == g_009cf3b8) {
+                                        if (value_4 == MALAYSIA) {
                                             if (attribute_highlight_colour == 0) {
                                                 text_5 = (char *)(nation + 87);
                                             } else {
                                                 text_5 = g_009e2440;
                                             }
                                         } else {
-                                            if (value_4 == g_009cf3ec) {
+                                            if (value_4 == NEPAL) {
                                                 if (attribute_highlight_colour == 0) {
                                                     text_5 = (char *)(nation + 87);
                                                 } else {
                                                     text_5 = g_009e2438;
                                                 }
                                             } else {
-                                                if (value_4 == g_009cf404) {
+                                                if (value_4 == NORTH_KOREA) {
                                                     if (attribute_highlight_colour == 0) {
                                                         text_5 = (char *)(nation + 87);
                                                     } else {
                                                         text_5 = g_009e2428;
                                                     }
                                                 } else {
-                                                    if (value_4 == g_009cf40c) {
+                                                    if (value_4 == OMAN) {
                                                         if (attribute_highlight_colour == 0) {
                                                             text_5 = (char *)(nation + 87);
                                                         } else {
                                                             text_5 = g_009e2a94;
                                                         }
                                                     } else {
-                                                        if (value_4 == g_009cf410) {
+                                                        if (value_4 == PAKISTAN) {
                                                             if (attribute_highlight_colour == 0) {
                                                                 text_5 = (char *)(nation + 87);
                                                             } else {
                                                                 text_5 = g_009d9908;
                                                             }
                                                         } else {
-                                                            if (value_4 == g_009cf458) {
+                                                            if (value_4 == SAUDI_ARABIA) {
                                                                 if (attribute_highlight_colour == 0) {
                                                                     text_5 = (char *)(nation + 87);
                                                                 } else {
                                                                     text_5 = g_009e2620;
                                                                 }
                                                             } else {
-                                                                if (value_4 == g_009cf484) {
+                                                                if (value_4 == SOUTH_KOREA) {
                                                                     if (attribute_highlight_colour == 0) {
                                                                         text_5 = (char *)(nation + 87);
                                                                     } else {
                                                                         text_5 = g_009e241c;
                                                                     }
                                                                 } else {
-                                                                    if (value_4 == g_009cf4b0) {
+                                                                    if (value_4 == SYRIA) {
                                                                         if (attribute_highlight_colour == 0) {
                                                                             text_5 = (char *)(nation + 87);
                                                                         } else {
                                                                             text_5 = g_009e2a80;
                                                                         }
                                                                     } else {
-                                                                        if (value_4 == g_009cf4b8) {
+                                                                        if (value_4 == TAIWAN) {
                                                                             if (attribute_highlight_colour == 0) {
                                                                                 text_5 = (char *)(nation + 87);
                                                                             } else {
                                                                                 text_5 = g_009d974c;
                                                                             }
                                                                         } else {
-                                                                            if (value_4 == g_009cf4bc) {
+                                                                            if (value_4 == TAJIKISTAN) {
                                                                                 if (attribute_highlight_colour == 0) {
                                                                                     text_5 = (char *)(nation + 87);
                                                                                 } else {
                                                                                     text_5 = g_009e2a6c;
                                                                                 }
                                                                             } else {
-                                                                                if (value_4 == g_009cf4c4) {
+                                                                                if (value_4 == THAILAND) {
                                                                                     if (attribute_highlight_colour == 0) {
                                                                                         text_5 = (char *)(nation + 87);
                                                                                     } else {
                                                                                         text_5 = g_009e2410;
                                                                                     }
                                                                                 } else {
-                                                                                    if (value_4 == g_009cf42c) {
+                                                                                    if (value_4 == THE_PHILIPPINES) {
                                                                                         if (attribute_highlight_colour == 0) {
                                                                                             text_5 = (char *)(nation + 87);
                                                                                         } else {
                                                                                             text_5 = g_009e2404;
                                                                                         }
                                                                                     } else {
-                                                                                        if (value_4 == g_009cf4e0) {
+                                                                                        if (value_4 == TURKMENISTAN) {
                                                                                             if (attribute_highlight_colour == 0) {
                                                                                                 text_5 = (char *)(nation + 87);
                                                                                             } else {
                                                                                                 text_5 = g_009e2a4c;
                                                                                             }
                                                                                         } else {
-                                                                                            if (value_4 == g_009cf4e4) {
+                                                                                            if (value_4 == UNITED_ARAB_EMIRATES) {
                                                                                                 if (attribute_highlight_colour == 0) {
                                                                                                     text_5 = (char *)(nation + 87);
                                                                                                 } else {
                                                                                                     text_5 = g_009e23f8;
                                                                                                 }
                                                                                             } else {
-                                                                                                if (value_4 == g_009cf4fc) {
+                                                                                                if (value_4 == UZBEKISTAN) {
                                                                                                     if (attribute_highlight_colour == 0) {
                                                                                                         text_5 = (char *)(nation + 87);
                                                                                                     } else {
                                                                                                         text_5 = g_009e2a34;
                                                                                                     }
                                                                                                 } else {
-                                                                                                    if (value_4 != g_009cf508) {
+                                                                                                    if (value_4 != VIETNAM) {
                                                                                                         goto L6625_l;
                                                                                                     }
                                                                                                     text_5 = (char *)(nation + 87);
@@ -9824,176 +9824,176 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 L6625_l:;
                     ;
                     value_3 = *(s32 *)nation;
-                    if (value_3 == g_009cf280) {
+                    if (value_3 == CANADA) {
                         if (attribute_highlight_colour == 0) {
                             text_4 = (char *)(nation + 87);
                         } else {
                             text_4 = g_009e23e0;
                         }
-                    } else if (value_3 == g_009cf2a8) {
+                    } else if (value_3 == COSTA_RICA) {
                         if (attribute_highlight_colour == 0) {
                             text_4 = (char *)(nation + 87);
                         } else {
                             text_4 = g_009e23d0;
                         }
-                    } else if (value_3 == g_009cf2b0) {
+                    } else if (value_3 == CUBA) {
                         if (attribute_highlight_colour == 0) {
                             text_4 = (char *)(nation + 87);
                         } else {
                             text_4 = g_009e23c8;
                         }
-                    } else if (value_3 == g_009cf2c8) {
+                    } else if (value_3 == DOMINICA) {
                         if (attribute_highlight_colour == 0) {
                             text_4 = (char *)(nation + 87);
                         } else {
                             text_4 = g_009e29fc;
                         }
-                    } else if (value_3 == g_009cf2cc) {
+                    } else if (value_3 == DOMINICAN_REPUBLIC) {
                         if (attribute_highlight_colour == 0) {
                             text_4 = (char *)(nation + 87);
                         } else {
                             text_4 = g_009e29f0;
                         }
-                    } else if (value_3 == g_009cf2e0) {
+                    } else if (value_3 == EL_SALVADOR) {
                         if (attribute_highlight_colour == 0) {
                             text_4 = (char *)(nation + 87);
                         } else {
                             text_4 = g_009e23b8;
                         }
-                    } else if (value_3 == g_009cf324) {
+                    } else if (value_3 == GUATEMALA) {
                         if (attribute_highlight_colour == 0) {
                             text_4 = (char *)(nation + 87);
                         } else {
                             text_4 = g_009e29d8;
                         }
                     } else {
-                        if (value_3 == g_009cf330) {
+                        if (value_3 == GUYANA) {
                             if (attribute_highlight_colour == 0) {
                                 text_4 = (char *)(nation + 87);
                             } else {
                                 text_4 = g_009e29d0;
                             }
                         } else {
-                            if (value_3 == g_009cf334) {
+                            if (value_3 == HAITI) {
                                 if (attribute_highlight_colour == 0) {
                                     text_4 = (char *)(nation + 87);
                                 } else {
                                     text_4 = g_009e29c8;
                                 }
                             } else {
-                                if (value_3 == g_009cf33c) {
+                                if (value_3 == HONDURAS) {
                                     if (attribute_highlight_colour == 0) {
                                         text_4 = (char *)(nation + 87);
                                     } else {
                                         text_4 = g_009e29bc;
                                     }
                                 } else {
-                                    if (value_3 == g_009cf368) {
+                                    if (value_3 == JAMAICA) {
                                         if (attribute_highlight_colour == 0) {
                                             text_4 = (char *)(nation + 87);
                                         } else {
                                             text_4 = g_009e23ac;
                                         }
                                     } else {
-                                        if (value_3 == g_009cf3d0) {
+                                        if (value_3 == MEXICO) {
                                             if (attribute_highlight_colour == 0) {
                                                 text_4 = (char *)(nation + 87);
                                             } else {
                                                 text_4 = g_009e29a8;
                                             }
                                         } else {
-                                            if (value_3 == g_009cf3f8) {
+                                            if (value_3 == NICARAGUA) {
                                                 if (attribute_highlight_colour == 0) {
                                                     text_4 = (char *)(nation + 87);
                                                 } else {
                                                     text_4 = g_009e299c;
                                                 }
                                             } else {
-                                                if (value_3 == g_009cf418) {
+                                                if (value_3 == PANAMA) {
                                                     if (attribute_highlight_colour == 0) {
                                                         text_4 = (char *)(nation + 87);
                                                     } else {
                                                         text_4 = g_009e2994;
                                                     }
                                                 } else {
-                                                    if (value_3 == g_009cf438) {
+                                                    if (value_3 == PUERTO_RICO) {
                                                         if (attribute_highlight_colour == 0) {
                                                             text_4 = (char *)(nation + 87);
                                                         } else {
                                                             text_4 = g_009e2398;
                                                         }
                                                     } else {
-                                                        if (value_3 == g_009cf4f8) {
+                                                        if (value_3 == UNITED_STATES) {
                                                             if (attribute_highlight_colour == 0) {
                                                                 text_4 = (char *)(nation + 87);
                                                             } else {
                                                                 text_4 = g_009e238c;
                                                             }
                                                         } else {
-                                                            if (value_3 == g_009cf2bc) {
+                                                            if (value_3 == CZECHOSLOVAKIA) {
                                                                 if (attribute_highlight_colour == 0) {
                                                                     text_4 = (char *)(nation + 87);
                                                                 } else {
                                                                     text_4 = g_009e27e8;
                                                                 }
                                                             } else {
-                                                                if (value_3 == g_009cf4e8) {
+                                                                if (value_3 == SOVIET_UNION) {
                                                                     if (attribute_highlight_colour == 0) {
                                                                         text_4 = (char *)(nation + 87);
                                                                     } else {
                                                                         text_4 = g_009e2384;
                                                                     }
                                                                 } else {
-                                                                    if (value_3 == g_009cf204) {
+                                                                    if (value_3 == ALBANIA) {
                                                                         if (attribute_highlight_colour == 0) {
                                                                             text_4 = (char *)(nation + 87);
                                                                         } else {
                                                                             text_4 = g_009e2378;
                                                                         }
                                                                     } else {
-                                                                        if (value_3 == g_009cf20c) {
+                                                                        if (value_3 == ANDORRA) {
                                                                             if (attribute_highlight_colour == 0) {
                                                                                 text_4 = (char *)(nation + 87);
                                                                             } else {
                                                                                 text_4 = g_009e236c;
                                                                             }
                                                                         } else {
-                                                                            if (value_3 == g_009cf21c) {
+                                                                            if (value_3 == ARMENIA) {
                                                                                 if (attribute_highlight_colour == 0) {
                                                                                     text_4 = (char *)(nation + 87);
                                                                                 } else {
                                                                                     text_4 = g_009e2944;
                                                                                 }
                                                                             } else {
-                                                                                if (value_3 == g_009cf228) {
+                                                                                if (value_3 == AUSTRIA) {
                                                                                     if (attribute_highlight_colour == 0) {
                                                                                         text_4 = (char *)(nation + 87);
                                                                                     } else {
                                                                                         text_4 = g_009e2360;
                                                                                     }
                                                                                 } else {
-                                                                                    if (value_3 == g_009cf244) {
+                                                                                    if (value_3 == BELGIUM) {
                                                                                         if (attribute_highlight_colour == 0) {
                                                                                             text_4 = (char *)(nation + 87);
                                                                                         } else {
                                                                                             text_4 = g_009e2358;
                                                                                         }
                                                                                     } else {
-                                                                                        if (value_3 == g_009cf240) {
+                                                                                        if (value_3 == BELARUS) {
                                                                                             if (attribute_highlight_colour == 0) {
                                                                                                 text_4 = (char *)(nation + 87);
                                                                                             } else {
                                                                                                 text_4 = g_009e234c;
                                                                                             }
                                                                                         } else {
-                                                                                            if (value_3 == g_009cf258) {
+                                                                                            if (value_3 == BOSNIA_HERZEGOVINA) {
                                                                                                 if (attribute_highlight_colour == 0) {
                                                                                                     text_4 = (char *)(nation + 87);
                                                                                                 } else {
                                                                                                     text_4 = g_009e2920;
                                                                                                 }
                                                                                             } else {
-                                                                                                if (value_3 != g_009cf268) {
+                                                                                                if (value_3 != BULGARIA) {
                                                                                                     goto L6729_l;
                                                                                                 }
                                                                                                 text_4 = (char *)(nation + 87);
@@ -10023,140 +10023,140 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 L6729_l:;
                     ;
                     value_2 = *(s32 *)nation;
-                    if (value_2 == g_009cf2ac) {
+                    if (value_2 == CROATIA) {
                         if (attribute_highlight_colour == 0) {
                             text_3 = (char *)(nation + 87);
                         } else {
                             text_3 = g_009e2910;
                         }
                     } else {
-                        if (value_2 == g_009cf2b4) {
+                        if (value_2 == CYPRUS) {
                             if (attribute_highlight_colour == 0) {
                                 text_3 = (char *)(nation + 87);
                             } else {
                                 text_3 = g_009e2908;
                             }
                         } else {
-                            if (value_2 == g_009cf2b8) {
+                            if (value_2 == CZECH_REPUBLIC) {
                                 if (attribute_highlight_colour == 0) {
                                     text_3 = (char *)(nation + 87);
                                 } else {
                                     text_3 = g_009e2344;
                                 }
                             } else {
-                                if (value_2 == g_009cf2c0) {
+                                if (value_2 == DENMARK) {
                                     if (attribute_highlight_colour == 0) {
                                         text_3 = (char *)(nation + 87);
                                     } else {
                                         text_3 = g_009e233c;
                                     }
                                 } else {
-                                    if (value_2 == g_009cf2e4) {
+                                    if (value_2 == ENGLAND) {
                                         if (attribute_highlight_colour == 0) {
                                             text_3 = (char *)(nation + 87);
                                         } else {
                                             text_3 = g_009e2330;
                                         }
                                     } else {
-                                        if (value_2 == g_009cf2ec) {
+                                        if (value_2 == ESTONIA) {
                                             if (attribute_highlight_colour == 0) {
                                                 text_3 = (char *)(nation + 87);
                                             } else {
                                                 text_3 = g_009e2324;
                                             }
                                         } else {
-                                            if (value_2 == g_009cf2fc) {
+                                            if (value_2 == FINLAND) {
                                                 if (attribute_highlight_colour == 0) {
                                                     text_3 = (char *)(nation + 87);
                                                 } else {
                                                     text_3 = g_009e231c;
                                                 }
                                             } else {
-                                                if (value_2 == g_009cf300) {
+                                                if (value_2 == FRANCE) {
                                                     if (attribute_highlight_colour == 0) {
                                                         text_3 = (char *)(nation + 87);
                                                     } else {
                                                         text_3 = g_009e2310;
                                                     }
                                                 } else {
-                                                    if (value_2 == g_009cf310) {
+                                                    if (value_2 == GEORGIA) {
                                                         if (attribute_highlight_colour == 0) {
                                                             text_3 = (char *)(nation + 87);
                                                         } else {
                                                             text_3 = g_009e28c4;
                                                         }
                                                     } else {
-                                                        if (value_2 == g_009cf314) {
+                                                        if (value_2 == GERMANY) {
                                                             if (attribute_highlight_colour == 0) {
                                                                 text_3 = (char *)(nation + 87);
                                                             } else {
                                                                 text_3 = g_009e2308;
                                                             }
                                                         } else {
-                                                            if (value_2 == g_009cf31c) {
+                                                            if (value_2 == GREECE) {
                                                                 if (attribute_highlight_colour == 0) {
                                                                     text_3 = (char *)(nation + 87);
                                                                 } else {
                                                                     text_3 = g_009e2300;
                                                                 }
                                                             } else {
-                                                                if (value_2 == g_009cf344) {
+                                                                if (value_2 == HUNGARY) {
                                                                     if (attribute_highlight_colour == 0) {
                                                                         text_3 = (char *)(nation + 87);
                                                                     } else {
                                                                         text_3 = g_009e22f8;
                                                                     }
                                                                 } else {
-                                                                    if (value_2 == g_009cf348) {
+                                                                    if (value_2 == ICELAND) {
                                                                         if (attribute_highlight_colour == 0) {
                                                                             text_3 = (char *)(nation + 87);
                                                                         } else {
                                                                             text_3 = g_009e22ec;
                                                                         }
                                                                     } else {
-                                                                        if (value_2 == g_009cf35c) {
+                                                                        if (value_2 == ISRAEL) {
                                                                             if (attribute_highlight_colour == 0) {
                                                                                 text_3 = (char *)(nation + 87);
                                                                             } else {
                                                                                 text_3 = g_009e22e0;
                                                                             }
                                                                         } else {
-                                                                            if (value_2 == g_009cf360) {
+                                                                            if (value_2 == ITALY) {
                                                                                 if (attribute_highlight_colour == 0) {
                                                                                     text_3 = (char *)(nation + 87);
                                                                                 } else {
                                                                                     text_3 = g_009e22d4;
                                                                                 }
                                                                             } else {
-                                                                                if (value_2 == g_009cf38c) {
+                                                                                if (value_2 == LATVIA) {
                                                                                     if (attribute_highlight_colour == 0) {
                                                                                         text_3 = (char *)(nation + 87);
                                                                                     } else {
                                                                                         text_3 = g_009e22c8;
                                                                                     }
                                                                                 } else {
-                                                                                    if (value_2 == g_009cf3a4) {
+                                                                                    if (value_2 == LITHUANIA) {
                                                                                         if (attribute_highlight_colour == 0) {
                                                                                             text_3 = (char *)(nation + 87);
                                                                                         } else {
                                                                                             text_3 = g_009e22bc;
                                                                                         }
                                                                                     } else {
-                                                                                        if (value_2 == g_009cf3a8) {
+                                                                                        if (value_2 == LUXEMBOURG) {
                                                                                             if (attribute_highlight_colour == 0) {
                                                                                                 text_3 = (char *)(nation + 87);
                                                                                             } else {
                                                                                                 text_3 = g_009e22ac;
                                                                                             }
                                                                                         } else {
-                                                                                            if (value_2 == g_009cf304) {
+                                                                                            if (value_2 == FYR_OF_MACEDONIA) {
                                                                                                 if (attribute_highlight_colour == 0) {
                                                                                                     text_3 = (char *)(nation + 87);
                                                                                                 } else {
                                                                                                     text_3 = g_009e2858;
                                                                                                 }
                                                                                             } else {
-                                                                                                if (value_2 != g_009cf3c4) {
+                                                                                                if (value_2 != MALTA) {
                                                                                                     goto L6809_l;
                                                                                                 }
                                                                                                 text_3 = (char *)(nation + 87);
@@ -10186,27 +10186,27 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 L6809_l:;
                     ;
                     value = *(s32 *)nation;
-                    if (value == g_009cf3d4) {
+                    if (value == MOLDOVA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = (char *)(nation + 87);
                         } else {
                             text_2 = g_009e2294;
                         }
-                    } else if (value == g_009cf338) {
+                    } else if (value == HOLLAND) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = (char *)(nation + 87);
                         } else {
                             text_2 = g_009e2288;
                         }
                     } else {
-                        if (value == g_009cf3e4) {
+                        if (value == NORTHERN_IRELAND) {
                             if (attribute_highlight_colour == 0) {
                                 text_2 = (char *)(nation + 87);
                             } else {
                                 text_2 = g_009e2280;
                             }
                         } else {
-                            if (value == g_009cf408) {
+                            if (value == NORWAY) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10214,7 +10214,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf430) {
+                            if (value == POLAND) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10222,7 +10222,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf434) {
+                            if (value == PORTUGAL) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10230,7 +10230,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf2dc) {
+                            if (value == REPUBLIC_OF_IRELAND) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10238,7 +10238,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf444) {
+                            if (value == ROMANIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10246,7 +10246,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf448) {
+                            if (value == RUSSIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10254,7 +10254,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf45c) {
+                            if (value == SCOTLAND) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10262,7 +10262,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf470) {
+                            if (value == SLOVAKIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10270,7 +10270,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf474) {
+                            if (value == SLOVENIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10278,7 +10278,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf488) {
+                            if (value == SPAIN) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10286,7 +10286,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf4a8) {
+                            if (value == SWEDEN) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10294,7 +10294,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf4ac) {
+                            if (value == SWITZERLAND) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10302,7 +10302,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf4dc) {
+                            if (value == TURKEY) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10310,7 +10310,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf4f0) {
+                            if (value == UKRAINE) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10318,7 +10318,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf510) {
+                            if (value == WALES) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10326,7 +10326,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf51c) {
+                            if (value == YUGOSLAVIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10334,7 +10334,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf224) {
+                            if (value == AUSTRALIA) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
@@ -10342,105 +10342,105 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                                 goto behind_3_l;
                             }
-                            if (value == g_009cf3f4) {
+                            if (value == NEW_ZEALAND) {
                                 if (attribute_highlight_colour == 0) {
                                     text_2 = (char *)(nation + 87);
                                 } else {
                                     text_2 = g_009e21e4;
                                 }
                             } else {
-                                if (value == g_009cf41c) {
+                                if (value == PAPUA_NEW_GUINEA) {
                                     if (attribute_highlight_colour == 0) {
                                         text_2 = (char *)(nation + 87);
                                     } else {
                                         text_2 = g_009e2770;
                                     }
                                 } else {
-                                    if (value == g_009cf4b4) {
+                                    if (value == TAHITI) {
                                         if (attribute_highlight_colour == 0) {
                                             text_2 = (char *)(nation + 87);
                                         } else {
                                             text_2 = g_009e2764;
                                         }
                                     } else {
-                                        if (value == g_009cf514) {
+                                        if (value == WESTERN_SAMOA) {
                                             if (attribute_highlight_colour == 0) {
                                                 text_2 = (char *)(nation + 87);
                                             } else {
                                                 text_2 = g_009e21d4;
                                             }
                                         } else {
-                                            if (value == g_009cf218) {
+                                            if (value == ARGENTINA) {
                                                 if (attribute_highlight_colour == 0) {
                                                     text_2 = (char *)(nation + 87);
                                                 } else {
                                                     text_2 = g_009e21c8;
                                                 }
                                             } else {
-                                                if (value == g_009cf254) {
+                                                if (value == BOLIVIA) {
                                                     if (attribute_highlight_colour == 0) {
                                                         text_2 = (char *)(nation + 87);
                                                     } else {
                                                         text_2 = g_009e21bc;
                                                     }
                                                 } else {
-                                                    if (value == g_009cf260) {
+                                                    if (value == BRAZIL) {
                                                         if (attribute_highlight_colour == 0) {
                                                             text_2 = (char *)(nation + 87);
                                                         } else {
                                                             text_2 = g_009e21b0;
                                                         }
                                                     } else {
-                                                        if (value == g_009cf294) {
+                                                        if (value == CHILE) {
                                                             if (attribute_highlight_colour == 0) {
                                                                 text_2 = (char *)(nation + 87);
                                                             } else {
                                                                 text_2 = g_009e21a4;
                                                             }
                                                         } else {
-                                                            if (value == g_009cf29c) {
+                                                            if (value == COLOMBIA) {
                                                                 if (attribute_highlight_colour == 0) {
                                                                     text_2 = (char *)(nation + 87);
                                                                 } else {
                                                                     text_2 = g_009e2198;
                                                                 }
                                                             } else {
-                                                                if (value == g_009cf2d4) {
+                                                                if (value == ECUADOR) {
                                                                     if (attribute_highlight_colour == 0) {
                                                                         text_2 = (char *)(nation + 87);
                                                                     } else {
                                                                         text_2 = g_009e2188;
                                                                     }
                                                                 } else {
-                                                                    if (value == g_009cf420) {
+                                                                    if (value == PARAGUAY) {
                                                                         if (attribute_highlight_colour == 0) {
                                                                             text_2 = (char *)(nation + 87);
                                                                         } else {
                                                                             text_2 = g_009e2178;
                                                                         }
                                                                     } else {
-                                                                        if (value == g_009cf428) {
+                                                                        if (value == PERU) {
                                                                             if (attribute_highlight_colour == 0) {
                                                                                 text_2 = (char *)(nation + 87);
                                                                             } else {
                                                                                 text_2 = g_009e216c;
                                                                             }
                                                                         } else {
-                                                                            if (value == g_009cf4f4) {
+                                                                            if (value == URUGUAY) {
                                                                                 if (attribute_highlight_colour == 0) {
                                                                                     text_2 = (char *)(nation + 87);
                                                                                 } else {
                                                                                     text_2 = g_009e2160;
                                                                                 }
                                                                             } else {
-                                                                                if (value == g_009cf504) {
+                                                                                if (value == VENEZUELA) {
                                                                                     if (attribute_highlight_colour == 0) {
                                                                                         text_2 = (char *)(nation + 87);
                                                                                     } else {
                                                                                         text_2 = g_009e2150;
                                                                                     }
                                                                                 } else {
-                                                                                    if (value == g_009cf414) {
+                                                                                    if (value == PALESTINE) {
                                                                                         if (attribute_highlight_colour == 0) {
                                                                                             text_2 = (char *)(nation + 87);
                                                                                         } else {
@@ -10454,21 +10454,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 text_2 = g_009e213c;
                                                                                             }
                                                                                         } else {
-                                                                                            if (value == g_009cf4c8) {
+                                                                                            if (value == TIMOR) {
                                                                                                 if (attribute_highlight_colour == 0) {
                                                                                                     text_2 = (char *)(nation + 87);
                                                                                                 } else {
                                                                                                     text_2 = g_009e26c4;
                                                                                                 }
                                                                                             } else {
-                                                                                                if (value == g_009cf520) {
+                                                                                                if (value == ZAIRE) {
                                                                                                     if (attribute_highlight_colour == 0) {
                                                                                                         text_2 = (char *)(nation + 87);
                                                                                                     } else {
                                                                                                         text_2 = g_009e2130;
                                                                                                     }
                                                                                                 } else {
-                                                                                                    if (value != g_009cf424) {
+                                                                                                    if (value != PAYS_BASQUE) {
                                                                                                         goto L6965_l;
                                                                                                     }
                                                                                                     text_2 = (char *)(nation + 87);
@@ -10513,7 +10513,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         attribute_highlight_colour_3 = get_attribute_highlight_colour(form, current_language_5);
         value_20 = *(s32 *)nation;
-        if (value_20 == g_009cf208) {
+        if (value_20 == ALGERIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e7acc;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10527,7 +10527,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf210) {
+        } else if (value_20 == ANGOLA) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e45fc;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10541,7 +10541,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf24c) {
+        } else if (value_20 == BENIN) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e45d0;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10555,7 +10555,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf25c) {
+        } else if (value_20 == BOTSWANA) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e45a0;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10569,7 +10569,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf26c) {
+        } else if (value_20 == BURKINO_FASO) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e4570;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10583,7 +10583,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf274) {
+        } else if (value_20 == BURUNDI) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e4558;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10597,7 +10597,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf27c) {
+        } else if (value_20 == CAMEROON) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e4528;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10611,7 +10611,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf284) {
+        } else if (value_20 == CAPE_VERDE_ISLANDS) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e44f4;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10625,7 +10625,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf28c) {
+        } else if (value_20 == CENTRAL_AFRICAN_REPUBLIC) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e44b4;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10639,7 +10639,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf290) {
+        } else if (value_20 == CHAD) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e4478;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10653,7 +10653,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf2c4) {
+        } else if (value_20 == DJIBOUTI) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e4448;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10667,7 +10667,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf2d8) {
+        } else if (value_20 == EGYPT) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e4414;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10681,7 +10681,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             } else {
                 goto L4465_l;
             }
-        } else if (value_20 == g_009cf2e8) {
+        } else if (value_20 == EQUATORIAL_GUINEA) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e43e4;
             } else if (attribute_highlight_colour_3 == 1) {
@@ -10696,7 +10696,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 goto L4465_l;
             }
         } else {
-            if (value_20 == g_009cf2f0) {
+            if (value_20 == ETHIOPIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e7954;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10712,7 +10712,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf308) {
+            if (value_20 == GABON) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e43a8;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10728,7 +10728,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf30c) {
+            if (value_20 == THE_GAMBIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e7914;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10744,7 +10744,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf318) {
+            if (value_20 == GHANA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4394;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10760,7 +10760,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf328) {
+            if (value_20 == GUINEA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4368;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10776,7 +10776,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf32c) {
+            if (value_20 == GUINEA_BISSAU) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e433c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10792,7 +10792,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf364) {
+            if (value_20 == IVORY_COAST) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4320;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10808,7 +10808,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf37c) {
+            if (value_20 == KENYA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e42f4;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10824,7 +10824,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf394) {
+            if (value_20 == LESOTHO) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009d9a40;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10840,7 +10840,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf398) {
+            if (value_20 == LIBERIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e786c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10856,7 +10856,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf39c) {
+            if (value_20 == LIBYA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e42c0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10872,7 +10872,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf3b0) {
+            if (value_20 == MADAGASCAR) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e429c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10888,7 +10888,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf3b4) {
+            if (value_20 == MALAWI) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4284;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10904,7 +10904,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf3c0) {
+            if (value_20 == MALI) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4254;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10920,7 +10920,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_29_l;
             }
-            if (value_20 == g_009cf3c8) {
+            if (value_20 == MAURITANIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e77e4;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10936,7 +10936,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf3cc) {
+            if (value_20 == MAURITIUS) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e77b4;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10952,7 +10952,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf3d8) {
+            if (value_20 == MOROCCO) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4218;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10968,7 +10968,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf3dc) {
+            if (value_20 == MOZAMBIQUE) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e41fc;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -10984,7 +10984,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf3e8) {
+            if (value_20 == NAMIBIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e41c4;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11000,7 +11000,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf3fc) {
+            if (value_20 == NIGER) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e41a0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11016,7 +11016,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf400) {
+            if (value_20 == NIGERIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e7710;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11032,7 +11032,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf44c) {
+            if (value_20 == RWANDA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4174;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11048,7 +11048,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf454) {
+            if (value_20 == SAO_TOME_PRINCIPE) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4144;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11064,7 +11064,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf460) {
+            if (value_20 == SENEGAL) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e411c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11080,7 +11080,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf464) {
+            if (value_20 == SEYCHELLES) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e40e8;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11096,7 +11096,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf468) {
+            if (value_20 == SIERRA_LEONE) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e40d8;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11112,7 +11112,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf47c) {
+            if (value_20 == SOMALIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e40a0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11128,7 +11128,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf480) {
+            if (value_20 == SOUTH_AFRICA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4088;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11144,7 +11144,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_28_l;
             }
-            if (value_20 == g_009cf49c) {
+            if (value_20 == SUDAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4054;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11160,7 +11160,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf4a4) {
+            if (value_20 == SWAZILAND) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e4024;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11176,7 +11176,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf4c0) {
+            if (value_20 == TANZANIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3fec;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11192,7 +11192,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf2a0) {
+            if (value_20 == THE_CONGO) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3fc4;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11208,7 +11208,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf4cc) {
+            if (value_20 == TOGO) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3f98;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11224,7 +11224,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf4d8) {
+            if (value_20 == TUNISIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3f68;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11240,7 +11240,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf4ec) {
+            if (value_20 == UGANDA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3f3c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11256,7 +11256,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf440) {
+            if (value_20 == DEMOCRATIC_REPUBLIC_OF_CONGO) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3f0c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11272,7 +11272,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf524) {
+            if (value_20 == ZAMBIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e7528;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11288,7 +11288,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf528) {
+            if (value_20 == ZIMBABWE) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3edc;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11304,7 +11304,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf200) {
+            if (value_20 == AFGHANISTAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3eb0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11320,7 +11320,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf234) {
+            if (value_20 == BAHRAIN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3e90;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11336,7 +11336,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf238) {
+            if (value_20 == BANGLADESH) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3e7c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11352,7 +11352,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf264) {
+            if (value_20 == BRUNEI_DARUSSALAM) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3e64;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11368,7 +11368,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_27_l;
             }
-            if (value_20 == g_009cf298) {
+            if (value_20 == CHINA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3e5c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11384,7 +11384,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf340) {
+            if (value_20 == HONG_KONG) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3e40;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11400,7 +11400,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf34c) {
+            if (value_20 == INDIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3e0c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11416,7 +11416,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf350) {
+            if (value_20 == INDONESIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3df0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11432,7 +11432,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf354) {
+            if (value_20 == IRAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3dd0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11448,7 +11448,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf358) {
+            if (value_20 == IRAQ) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3dc0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11464,7 +11464,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf36c) {
+            if (value_20 == JAPAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3dac;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11480,7 +11480,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf370) {
+            if (value_20 == JORDAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e73d0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11496,7 +11496,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf374) {
+            if (value_20 == KAMPUCHEA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3da0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11512,7 +11512,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf378) {
+            if (value_20 == KAZAKHSTAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3d74;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11528,7 +11528,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf380) {
+            if (value_20 == KUWAIT) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3d54;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11544,7 +11544,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf384) {
+            if (value_20 == KYRGYZSTAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3d3c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11560,7 +11560,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf388) {
+            if (value_20 == LAOS) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3d0c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11576,7 +11576,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf390) {
+            if (value_20 == LEBANON) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3ce0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11592,7 +11592,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_26_l;
             }
-            if (value_20 == g_009cf3ac) {
+            if (value_20 == MACAU) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3cb0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11608,7 +11608,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf3b8) {
+            if (value_20 == MALAYSIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3ca8;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11624,7 +11624,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf3bc) {
+            if (value_20 == MALDIVES) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3c88;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11640,7 +11640,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf3e0) {
+            if (value_20 == MYANMAR) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3c5c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11656,7 +11656,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf3ec) {
+            if (value_20 == NEPAL) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3c54;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11672,7 +11672,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf404) {
+            if (value_20 == NORTH_KOREA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3c3c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11688,7 +11688,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf40c) {
+            if (value_20 == OMAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3c10;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11704,7 +11704,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf410) {
+            if (value_20 == PAKISTAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3bfc;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11720,7 +11720,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf43c) {
+            if (value_20 == QATAR) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3be8;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11736,7 +11736,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf458) {
+            if (value_20 == SAUDI_ARABIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3bd4;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11752,7 +11752,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf46c) {
+            if (value_20 == SINGAPORE) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3bc0;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11768,7 +11768,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf484) {
+            if (value_20 == SOUTH_KOREA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3b88;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11784,7 +11784,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf48c) {
+            if (value_20 == SRI_LANKA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3b58;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11800,7 +11800,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf4b0) {
+            if (value_20 == SYRIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3b2c;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11816,7 +11816,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_25_l;
             }
-            if (value_20 == g_009cf4b8) {
+            if (value_20 == TAIWAN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text_167 = g_009e3b08;
                 } else if (attribute_highlight_colour_3 == 1) {
@@ -11831,7 +11831,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     goto L4465_l;
                 }
             } else {
-                if (value_20 == g_009cf4bc) {
+                if (value_20 == TAJIKISTAN) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3adc;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11847,7 +11847,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf4c4) {
+                if (value_20 == THAILAND) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3ab8;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11863,7 +11863,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf42c) {
+                if (value_20 == THE_PHILIPPINES) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e7108;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11879,7 +11879,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf4e0) {
+                if (value_20 == TURKMENISTAN) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3a88;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11895,7 +11895,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf4e4) {
+                if (value_20 == UNITED_ARAB_EMIRATES) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3a54;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11911,7 +11911,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf4fc) {
+                if (value_20 == UZBEKISTAN) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3a4c;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11927,7 +11927,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf508) {
+                if (value_20 == VIETNAM) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e7084;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11943,7 +11943,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf518) {
+                if (value_20 == YEMEN) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3a2c;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11959,7 +11959,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf214) {
+                if (value_20 == ANTIGUA_BARBUDA) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3a08;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11975,7 +11975,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf220) {
+                if (value_20 == ARUBA) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3a00;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -11991,7 +11991,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf23c) {
+                if (value_20 == BARBADOS) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e39d4;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -12007,7 +12007,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf248) {
+                if (value_20 == BELIZE) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e39bc;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -12023,7 +12023,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf250) {
+                if (value_20 == BERMUDA) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e39b0;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -12039,7 +12039,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     goto behind_24_l;
                 }
-                if (value_20 == g_009cf280) {
+                if (value_20 == CANADA) {
                     if (attribute_highlight_colour_3 == 0) {
                         text_167 = g_009e3980;
                     } else if (attribute_highlight_colour_3 == 1) {
@@ -12054,7 +12054,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         goto L4465_l;
                     }
                 } else {
-                    if (value_20 == g_009cf288) {
+                    if (value_20 == CAYMAN_ISLANDS) {
                         if (attribute_highlight_colour_3 == 0) {
                             text_167 = g_009e3960;
                         } else if (attribute_highlight_colour_3 == 1) {
@@ -12069,7 +12069,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             goto L4465_l;
                         }
                     } else {
-                        if (value_20 == g_009cf2a8) {
+                        if (value_20 == COSTA_RICA) {
                             if (attribute_highlight_colour_3 == 0) {
                                 text_167 = g_009e3950;
                             } else if (attribute_highlight_colour_3 == 1) {
@@ -12084,7 +12084,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 goto L4465_l;
                             }
                         } else {
-                            if (value_20 == g_009cf2b0) {
+                            if (value_20 == CUBA) {
                                 if (attribute_highlight_colour_3 == 0) {
                                     text_167 = g_009e7000;
                                 } else if (attribute_highlight_colour_3 == 1) {
@@ -12099,7 +12099,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     goto L4465_l;
                                 }
                             } else {
-                                if (value_20 == g_009cf2c8) {
+                                if (value_20 == DOMINICA) {
                                     if (attribute_highlight_colour_3 == 0) {
                                         text_167 = g_009e3934;
                                     } else if (attribute_highlight_colour_3 == 1) {
@@ -12114,7 +12114,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         goto L4465_l;
                                     }
                                 } else {
-                                    if (value_20 == g_009cf2cc) {
+                                    if (value_20 == DOMINICAN_REPUBLIC) {
                                         if (attribute_highlight_colour_3 == 0) {
                                             text_167 = g_009e6fdc;
                                         } else if (attribute_highlight_colour_3 == 1) {
@@ -12129,7 +12129,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             goto L4465_l;
                                         }
                                     } else {
-                                        if (value_20 == g_009cf2e0) {
+                                        if (value_20 == EL_SALVADOR) {
                                             if (attribute_highlight_colour_3 == 0) {
                                                 text_167 = g_009e3928;
                                             } else if (attribute_highlight_colour_3 == 1) {
@@ -12144,7 +12144,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 goto L4465_l;
                                             }
                                         } else {
-                                            if (value_20 == g_009cf320) {
+                                            if (value_20 == GRENADA) {
                                                 if (attribute_highlight_colour_3 == 0) {
                                                     text_167 = g_009e38f0;
                                                 } else if (attribute_highlight_colour_3 == 1) {
@@ -12159,7 +12159,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     goto L4465_l;
                                                 }
                                             } else {
-                                                if (value_20 == g_009cf324) {
+                                                if (value_20 == GUATEMALA) {
                                                     if (attribute_highlight_colour_3 == 0) {
                                                         text_167 = g_009e38bc;
                                                     } else if (attribute_highlight_colour_3 == 1) {
@@ -12174,7 +12174,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         goto L4465_l;
                                                     }
                                                 } else {
-                                                    if (value_20 == g_009cf330) {
+                                                    if (value_20 == GUYANA) {
                                                         if (attribute_highlight_colour_3 == 0) {
                                                             text_167 = g_009e3884;
                                                         } else if (attribute_highlight_colour_3 == 1) {
@@ -12189,7 +12189,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             goto L4465_l;
                                                         }
                                                     } else {
-                                                        if (value_20 == g_009cf334) {
+                                                        if (value_20 == HAITI) {
                                                             if (attribute_highlight_colour_3 == 0) {
                                                                 text_167 = g_009e6f34;
                                                             } else if (attribute_highlight_colour_3 == 1) {
@@ -12204,7 +12204,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 goto L4465_l;
                                                             }
                                                         } else {
-                                                            if (value_20 == g_009cf33c) {
+                                                            if (value_20 == HONDURAS) {
                                                                 if (attribute_highlight_colour_3 == 0) {
                                                                     text_167 = g_009e3854;
                                                                 } else if (attribute_highlight_colour_3 == 1) {
@@ -12219,7 +12219,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     goto L4465_l;
                                                                 }
                                                             } else {
-                                                                if (value_20 == g_009cf368) {
+                                                                if (value_20 == JAMAICA) {
                                                                     if (attribute_highlight_colour_3 == 0) {
                                                                         text_167 = g_009e6ed4;
                                                                     } else if (attribute_highlight_colour_3 == 1) {
@@ -12234,7 +12234,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         goto L4465_l;
                                                                     }
                                                                 } else {
-                                                                    if (value_20 == g_009cf3d0) {
+                                                                    if (value_20 == MEXICO) {
                                                                         if (attribute_highlight_colour_3 == 0) {
                                                                             text_167 = g_009e6ea4;
                                                                         } else if (attribute_highlight_colour_3 == 1) {
@@ -12249,7 +12249,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                             goto L4465_l;
                                                                         }
                                                                     } else {
-                                                                        if (value_20 == g_009cf3f0) {
+                                                                        if (value_20 == NETHERLANDS_ANTILLES) {
                                                                             if (attribute_highlight_colour_3 == 0) {
                                                                                 text_167 = g_009e3824;
                                                                             } else if (attribute_highlight_colour_3 == 1) {
@@ -12264,7 +12264,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 goto L4465_l;
                                                                             }
                                                                         } else {
-                                                                            if (value_20 != g_009cf3f8) {
+                                                                            if (value_20 != NICARAGUA) {
                                                                                 goto L4465_l;
                                                                             }
                                                                             if (attribute_highlight_colour_3 == 0) {
@@ -12316,7 +12316,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
     L4465_l:;
         ;
         value_19 = *(s32 *)nation;
-        if (value_19 == g_009cf418) {
+        if (value_19 == PANAMA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e37d4;
             } else {
@@ -12340,7 +12340,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf438) {
+        if (value_19 == PUERTO_RICO) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e37a0);
                 return 1;
@@ -12364,7 +12364,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf494) {
+        if (value_19 == SAINT_LUCIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3760;
             } else {
@@ -12388,7 +12388,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf490) {
+        if (value_19 == ST_KITTS_NEVIS) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3738);
                 return 1;
@@ -12412,7 +12412,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf498) {
+        if (value_19 == ST_VINCENT_THE_GRENADINES) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3728;
             } else {
@@ -12436,7 +12436,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf4a0) {
+        if (value_19 == SURINAM) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e36ec);
                 return 1;
@@ -12460,7 +12460,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf230) {
+        if (value_19 == THE_BAHAMAS) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e36bc;
             } else {
@@ -12484,7 +12484,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf4d4) {
+        if (value_19 == TRINIDAD_TOBAGO) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e368c);
                 return 1;
@@ -12508,7 +12508,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf4f8) {
+        if (value_19 == UNITED_STATES) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3670;
             } else {
@@ -12532,7 +12532,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_30_l;
         }
-        if (value_19 == g_009cf278) {
+        if (value_19 == COMMONWEALTH_OF_SOVIET_STATES) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3650);
                 return 1;
@@ -12556,7 +12556,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf2bc) {
+        if (value_19 == CZECHOSLOVAKIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e6d98;
             } else {
@@ -12580,7 +12580,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf2d0) {
+        if (value_19 == EAST_GERMANY) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3640);
                 return 1;
@@ -12604,7 +12604,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf4e8) {
+        if (value_19 == SOVIET_UNION) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e6d5c;
             } else {
@@ -12628,7 +12628,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf50c) {
+        if (value_19 == WEST_GERMANY) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e35f0);
                 return 1;
@@ -12652,7 +12652,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf204) {
+        if (value_19 == ALBANIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e35a4;
             } else {
@@ -12676,7 +12676,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf20c) {
+        if (value_19 == ANDORRA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e6d00);
                 return 1;
@@ -12700,7 +12700,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf21c) {
+        if (value_19 == ARMENIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3578;
             } else {
@@ -12724,7 +12724,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf228) {
+        if (value_19 == AUSTRIA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e6ca8);
                 return 1;
@@ -12748,7 +12748,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf22c) {
+        if (value_19 == AZERBAIJAN) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3558;
             } else {
@@ -12772,7 +12772,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf244) {
+        if (value_19 == BELGIUM) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e6c6c);
                 return 1;
@@ -12796,7 +12796,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf240) {
+        if (value_19 == BELARUS) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3544;
             } else {
@@ -12820,7 +12820,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf258) {
+        if (value_19 == BOSNIA_HERZEGOVINA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3518);
                 return 1;
@@ -12844,7 +12844,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf268) {
+        if (value_19 == BULGARIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e6c0c;
             } else {
@@ -12868,7 +12868,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf2ac) {
+        if (value_19 == CROATIA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e6be4);
                 return 1;
@@ -12892,7 +12892,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf2b4) {
+        if (value_19 == CYPRUS) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e34f4;
             } else {
@@ -12916,7 +12916,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_22_l;
         }
-        if (value_19 == g_009cf2b8) {
+        if (value_19 == CZECH_REPUBLIC) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e6bbc);
                 return 1;
@@ -12940,7 +12940,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf2c0) {
+        if (value_19 == DENMARK) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e34e0;
             } else {
@@ -12964,7 +12964,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf2e4) {
+        if (value_19 == ENGLAND) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e34c0);
                 return 1;
@@ -12988,7 +12988,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf2ec) {
+        if (value_19 == ESTONIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e34b8;
             } else {
@@ -13012,7 +13012,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf2f4) {
+        if (value_19 == FAROE_ISLANDS) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3498);
                 return 1;
@@ -13036,7 +13036,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf2fc) {
+        if (value_19 == FINLAND) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e346c;
             } else {
@@ -13060,7 +13060,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf300) {
+        if (value_19 == FRANCE) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3440);
                 return 1;
@@ -13084,7 +13084,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf310) {
+        if (value_19 == GEORGIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e6abc;
             } else {
@@ -13108,7 +13108,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf314) {
+        if (value_19 == GERMANY) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3438);
                 return 1;
@@ -13132,7 +13132,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf31c) {
+        if (value_19 == GREECE) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3410;
             } else {
@@ -13156,7 +13156,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf344) {
+        if (value_19 == HUNGARY) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e6a50);
                 return 1;
@@ -13180,7 +13180,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf348) {
+        if (value_19 == ICELAND) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e33ec;
             } else {
@@ -13204,7 +13204,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf35c) {
+        if (value_19 == ISRAEL) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e33c0);
                 return 1;
@@ -13228,7 +13228,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf360) {
+        if (value_19 == ITALY) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e69dc;
             } else {
@@ -13252,7 +13252,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf38c) {
+        if (value_19 == LATVIA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e33ac);
                 return 1;
@@ -13276,7 +13276,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf3a0) {
+        if (value_19 == LIECHTENSTEIN) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3384;
             } else {
@@ -13300,7 +13300,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_21_l;
         }
-        if (value_19 == g_009cf3a4) {
+        if (value_19 == LITHUANIA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e6998);
                 return 1;
@@ -13324,7 +13324,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf3a8) {
+        if (value_19 == LUXEMBOURG) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3360;
             } else {
@@ -13348,7 +13348,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf304) {
+        if (value_19 == FYR_OF_MACEDONIA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3324);
                 return 1;
@@ -13372,7 +13372,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf3c4) {
+        if (value_19 == MALTA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e32f8;
             } else {
@@ -13396,7 +13396,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf3d4) {
+        if (value_19 == MOLDOVA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e68d8);
                 return 1;
@@ -13420,7 +13420,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf338) {
+        if (value_19 == HOLLAND) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e32cc;
             } else {
@@ -13444,7 +13444,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf3e4) {
+        if (value_19 == NORTHERN_IRELAND) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e32c0);
                 return 1;
@@ -13468,7 +13468,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf408) {
+        if (value_19 == NORWAY) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3288;
             } else {
@@ -13492,7 +13492,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf430) {
+        if (value_19 == POLAND) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e6808);
                 return 1;
@@ -13516,7 +13516,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf434) {
+        if (value_19 == PORTUGAL) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e325c;
             } else {
@@ -13540,7 +13540,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf2dc) {
+        if (value_19 == REPUBLIC_OF_IRELAND) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3250);
                 return 1;
@@ -13564,7 +13564,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf444) {
+        if (value_19 == ROMANIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e3224;
             } else {
@@ -13588,7 +13588,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf448) {
+        if (value_19 == RUSSIA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e3204);
                 return 1;
@@ -13612,7 +13612,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf450) {
+        if (value_19 == SAN_MARINO) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e31e0;
             } else {
@@ -13636,7 +13636,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf45c) {
+        if (value_19 == SCOTLAND) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e31ac);
                 return 1;
@@ -13660,7 +13660,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf470) {
+        if (value_19 == SLOVAKIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e6718;
             } else {
@@ -13684,7 +13684,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             goto behind_20_l;
         }
-        if (value_19 == g_009cf474) {
+        if (value_19 == SLOVENIA) {
             if (attribute_highlight_colour_3 == 0) {
                 strcpy((char *)(s8 *)out, g_009e66e8);
                 return 1;
@@ -13707,7 +13707,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
             }
         } else {
-            if (value_19 == g_009cf488) {
+            if (value_19 == SPAIN) {
                 if (attribute_highlight_colour_3 == 0) {
                     text = g_009e3180;
                 } else {
@@ -13731,7 +13731,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf4a8) {
+            if (value_19 == SWEDEN) {
                 if (attribute_highlight_colour_3 == 0) {
                     strcpy((char *)(s8 *)out, g_009e668c);
                     return 1;
@@ -13755,7 +13755,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf4ac) {
+            if (value_19 == SWITZERLAND) {
                 if (attribute_highlight_colour_3 == 0) {
                     text = g_009e3154;
                 } else {
@@ -13779,7 +13779,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf4dc) {
+            if (value_19 == TURKEY) {
                 if (attribute_highlight_colour_3 == 0) {
                     strcpy((char *)(s8 *)out, g_009e664c);
                     return 1;
@@ -13803,7 +13803,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf4f0) {
+            if (value_19 == UKRAINE) {
                 if (attribute_highlight_colour_3 == 0) {
                     text = g_009e6628;
                 } else {
@@ -13827,7 +13827,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf510) {
+            if (value_19 == WALES) {
                 if (attribute_highlight_colour_3 == 0) {
                     strcpy((char *)(s8 *)out, g_009e3134);
                     return 1;
@@ -13851,7 +13851,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf51c) {
+            if (value_19 == YUGOSLAVIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text = g_009e3110;
                 } else {
@@ -13875,7 +13875,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf224) {
+            if (value_19 == AUSTRALIA) {
                 if (attribute_highlight_colour_3 == 0) {
                     strcpy((char *)(s8 *)out, g_009e65a8);
                     return 1;
@@ -13899,7 +13899,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf2a4) {
+            if (value_19 == COOK_ISLANDS) {
                 if (attribute_highlight_colour_3 == 0) {
                     text = g_009e30dc;
                 } else {
@@ -13923,7 +13923,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf2f8) {
+            if (value_19 == FIJI) {
                 if (attribute_highlight_colour_3 == 0) {
                     strcpy((char *)(s8 *)out, g_009e30d4);
                     return 1;
@@ -13947,7 +13947,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf3f4) {
+            if (value_19 == NEW_ZEALAND) {
                 if (attribute_highlight_colour_3 == 0) {
                     text = g_009e30a8;
                 } else {
@@ -13971,7 +13971,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf41c) {
+            if (value_19 == PAPUA_NEW_GUINEA) {
                 if (attribute_highlight_colour_3 == 0) {
                     strcpy((char *)(s8 *)out, g_009e3070);
                     return 1;
@@ -13995,7 +13995,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf478) {
+            if (value_19 == SOLOMON_ISLANDS) {
                 if (attribute_highlight_colour_3 == 0) {
                     text = g_009e3040;
                 } else {
@@ -14019,7 +14019,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf4b4) {
+            if (value_19 == TAHITI) {
                 if (attribute_highlight_colour_3 == 0) {
                     strcpy((char *)(s8 *)out, g_009e6528);
                     return 1;
@@ -14043,7 +14043,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf4d0) {
+            if (value_19 == TONGA) {
                 if (attribute_highlight_colour_3 == 0) {
                     text = g_009e3038;
                 } else {
@@ -14067,7 +14067,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 }
                 goto behind_19_l;
             }
-            if (value_19 == g_009cf500) {
+            if (value_19 == VANUATU) {
                 if (attribute_highlight_colour_3 == 0) {
                     strcpy((char *)(s8 *)out, g_009e3008);
                     return 1;
@@ -14090,7 +14090,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                 }
             } else {
-                if (value_19 == g_009cf514) {
+                if (value_19 == WESTERN_SAMOA) {
                     if (attribute_highlight_colour_3 == 0) {
                         text = g_009e64fc;
                     } else {
@@ -14113,7 +14113,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                     }
                 } else {
-                    if (value_19 == g_009cf218) {
+                    if (value_19 == ARGENTINA) {
                         if (attribute_highlight_colour_3 == 0) {
                             strcpy((char *)(s8 *)out, g_009e64d0);
                             return 1;
@@ -14136,7 +14136,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                         }
                     } else {
-                        if (value_19 == g_009cf254) {
+                        if (value_19 == BOLIVIA) {
                             if (attribute_highlight_colour_3 == 0) {
                                 text = g_009e64ac;
                             } else {
@@ -14159,7 +14159,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 }
                             }
                         } else {
-                            if (value_19 == g_009cf260) {
+                            if (value_19 == BRAZIL) {
                                 if (attribute_highlight_colour_3 == 0) {
                                     strcpy((char *)(s8 *)out, g_009e2fdc);
                                     return 1;
@@ -14182,7 +14182,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     }
                                 }
                             } else {
-                                if (value_19 == g_009cf294) {
+                                if (value_19 == CHILE) {
                                     if (attribute_highlight_colour_3 == 0) {
                                         text = g_009e6450;
                                     } else {
@@ -14205,7 +14205,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         }
                                     }
                                 } else {
-                                    if (value_19 == g_009cf29c) {
+                                    if (value_19 == COLOMBIA) {
                                         if (attribute_highlight_colour_3 == 0) {
                                             strcpy((char *)(s8 *)out, g_009e6424);
                                             return 1;
@@ -14228,7 +14228,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             }
                                         }
                                     } else {
-                                        if (value_19 == g_009cf2d4) {
+                                        if (value_19 == ECUADOR) {
                                             if (attribute_highlight_colour_3 == 0) {
                                                 text = g_009e2f88;
                                             } else {
@@ -14251,7 +14251,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 }
                                             }
                                         } else {
-                                            if (value_19 == g_009cf420) {
+                                            if (value_19 == PARAGUAY) {
                                                 if (attribute_highlight_colour_3 == 0) {
                                                     strcpy((char *)(s8 *)out, g_009e2f50);
                                                     return 1;
@@ -14274,7 +14274,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     }
                                                 }
                                             } else {
-                                                if (value_19 == g_009cf428) {
+                                                if (value_19 == PERU) {
                                                     if (attribute_highlight_colour_3 == 0) {
                                                         text = g_009e6390;
                                                     } else {
@@ -14297,7 +14297,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         }
                                                     }
                                                 } else {
-                                                    if (value_19 == g_009cf4f4) {
+                                                    if (value_19 == URUGUAY) {
                                                         if (attribute_highlight_colour_3 == 0) {
                                                             strcpy((char *)(s8 *)out, g_009e2f20);
                                                             return 1;
@@ -14320,7 +14320,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             }
                                                         }
                                                     } else {
-                                                        if (value_19 == g_009cf504) {
+                                                        if (value_19 == VENEZUELA) {
                                                             if (attribute_highlight_colour_3 == 0) {
                                                                 text = g_009e2ef0;
                                                             } else {
@@ -14343,7 +14343,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 }
                                                             }
                                                         } else {
-                                                            if (value_19 == g_009cf414) {
+                                                            if (value_19 == PALESTINE) {
                                                                 if (attribute_highlight_colour_3 == 0) {
                                                                     strcpy((char *)(s8 *)out, g_009e62fc);
                                                                     return 1;
@@ -14389,7 +14389,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         }
                                                                     }
                                                                 } else {
-                                                                    if (value_19 == g_009cf4c8) {
+                                                                    if (value_19 == TIMOR) {
                                                                         if (attribute_highlight_colour_3 == 0) {
                                                                             strcpy((char *)(s8 *)out, g_009e2e98);
                                                                             return 1;
@@ -14412,7 +14412,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                             }
                                                                         }
                                                                     } else {
-                                                                        if (value_19 == g_009cf520) {
+                                                                        if (value_19 == ZAIRE) {
                                                                             if (attribute_highlight_colour_3 == 0) {
                                                                                 text = g_009e2e90;
                                                                             } else {
@@ -14435,7 +14435,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 }
                                                                             }
                                                                         } else {
-                                                                            if (value_19 != g_009cf424) {
+                                                                            if (value_19 != PAYS_BASQUE) {
                                                                                 goto L6969_l;
                                                                             }
                                                                             if (attribute_highlight_colour_3 == 0) {

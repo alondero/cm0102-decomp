@@ -21,7 +21,7 @@ void Discipline::record_match_discipline(Preferences *fixture, char *match_recor
             }
         }
     }
-    if (((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)fixture->disliked_clubs[1]) != 0 || *(s32 *)fixture == g_009cf684) {
+    if (((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)fixture->disliked_clubs[1]) != 0 || *(s32 *)fixture == RESERVE) {
         s32 ambition = *(s32 *)&fixture->favourite_staff[0]->ambition;
         if (ambition != 0) {
             s32 value_4 = ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)ambition];

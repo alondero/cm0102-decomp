@@ -15,7 +15,7 @@ u32 format_record_name(s32 record, char *out_name, s16 size, u8 style)
     second = (char *)*(s32 *)(record + 8);
     *out_name = 0;
     value_2 = *(s32 *)(record + 22);
-    if (value_2 == 0 || *(s32 *)value_2 != g_009cf488) {
+    if (value_2 == 0 || *(s32 *)value_2 != SPAIN) {
         value = style - 1;
         switch ((s32)value) {
         case 0:

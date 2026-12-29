@@ -30,14 +30,14 @@ u32 UefaSeeding::allocate_nation_places()
             row = i * 18 + (s32)this;
             nation_id = *(s32 *)row;
             record = row;
-            if (nation_id == g_009cf2fc) {
+            if (nation_id == FINLAND) {
                 first_bonus = (u8)i;
-            } else if (nation_id == g_009cf470) {
+            } else if (nation_id == SLOVAKIA) {
                 second_bonus = (u8)i;
-            } else if (nation_id == g_009cf240) {
+            } else if (nation_id == BELARUS) {
                 third_bonus = (u8)i;
             }
-            if (nation_id == g_009cf3a0) {
+            if (nation_id == LIECHTENSTEIN) {
                 *(s8 *)(record + 12) = 0;
             }
             if (i < 3) {
@@ -52,7 +52,7 @@ u32 UefaSeeding::allocate_nation_places()
                 *(s8 *)(record + 12) = 0;
             }
             second_id = *(s32 *)record;
-            if (second_id == g_009cf3a0 || second_id == g_009cf450) {
+            if (second_id == LIECHTENSTEIN || second_id == SAN_MARINO) {
                 *(s8 *)(record + 13) = 0;
             }
             if (i < 6) {
@@ -69,31 +69,31 @@ u32 UefaSeeding::allocate_nation_places()
                 *(s8 *)(record + 13) = 1;
             }
             third_id = *(s32 *)record;
-            if (third_id != g_009cf3d4 && third_id != g_009cf450 && third_id != g_009cf20c && third_id != g_009cf258 && third_id != g_009cf3a0) {
-                if (third_id == g_009cf45c) {
+            if (third_id != MOLDOVA && third_id != SAN_MARINO && third_id != ANDORRA && third_id != BOSNIA_HERZEGOVINA && third_id != LIECHTENSTEIN) {
+                if (third_id == SCOTLAND) {
                     *(s8 *)(record + 14) = 1;
                     goto L66_l;
                 }
                 game_year_2 = game_year;
-                if (third_id == g_009cf300 && game_year_2 == 2001) {
+                if (third_id == FRANCE && game_year_2 == 2001) {
                     *(s8 *)(record + 14) = 4;
                     goto L66_l;
                 }
-                if (third_id == g_009cf314 && game_year_2 == 2001) {
+                if (third_id == GERMANY && game_year_2 == 2001) {
                     *(s8 *)(record + 14) = 3;
                     goto L66_l;
                 }
-                value = g_009cf434;
-                if (third_id != value && third_id != g_009cf408 && third_id != g_009cf488 && third_id != g_009cf448 || game_year_2 != 2001) {
-                    if (third_id == g_009cf2e4 && game_year_2 != 2001) {
+                value = PORTUGAL;
+                if (third_id != value && third_id != NORWAY && third_id != SPAIN && third_id != RUSSIA || game_year_2 != 2001) {
+                    if (third_id == ENGLAND && game_year_2 != 2001) {
                         *(s8 *)(record + 14) = 1;
                         goto L66_l;
                     }
-                    if ((third_id == g_009cf360 || third_id == value) && game_year_2 == 2001) {
+                    if ((third_id == ITALY || third_id == value) && game_year_2 == 2001) {
                         *(s8 *)(record + 14) = 1;
                         goto L66_l;
                     }
-                    if (intertoto_count >= 16 && (third_id != g_009cf244 || game_year_2 != 2000)) {
+                    if (intertoto_count >= 16 && (third_id != BELGIUM || game_year_2 != 2000)) {
                         if (intertoto_count < 43) {
                             intertoto_count++;
                             *(s8 *)(record + 14) = 1;
@@ -135,7 +135,7 @@ L73_l:;
 L74_l:;
     ;
     if (first_pick != -1 && second_pick != -1 && third_pick != -1 && first_pick != second_pick && first_pick != third_pick && second_pick != third_pick) {
-        excluded_id = g_009cf360;
+        excluded_id = ITALY;
         if (*(s32 *)((s32)this + first_pick * 18) != excluded_id && *(s32 *)((s32)this + second_pick * 18) != excluded_id && *(s32 *)((s32)this + third_pick * 18) != excluded_id) {
             result = (s32)this + third_pick * 18 + 13;
             *(s8 *)((s32)this + first_pick * 18 + 13) += 1;

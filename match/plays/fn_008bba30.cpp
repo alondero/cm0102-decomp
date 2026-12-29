@@ -72,13 +72,13 @@ fn_008bba30::fn_008bba30(s32 file)
                             ((ClubRecords2 *)&self->field_84d)->copy_date((Date *)(u32)&Date(0, 0));
                             self->field_855 = 0;
                             self->setup_transfer_rules();
-                            player_data = (char *)absolute_value(person_count, 8);
+                            player_data = (char *)allocate_zeroed(person_count, 8);
                             self->person_flags = player_data;
                             if (player_data == 0) {
                                 split_path(transfer_manager_source, 0, 0, frame.file_name, frame.file_type);
                                 print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 163, g_00a8d4cc);
                             } else {
-                                club_data = (char *)absolute_value(club_count, 16);
+                                club_data = (char *)allocate_zeroed(club_count, 16);
                                 self->field_91c = club_data;
                                 if (club_data == 0) {
                                     split_path(transfer_manager_source, 0, 0, frame.file_name, frame.file_type);

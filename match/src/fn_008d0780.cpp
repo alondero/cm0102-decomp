@@ -49,7 +49,7 @@ u32 TransferManager::get_compensation_amount(Person *person, Club *club, s32 ign
                     } else {
                         ((ClubRecords2 *)&date)->copy_date(&game_date);
                     }
-                    s32 home_nation = g_009cf4a8;
+                    s32 home_nation = SWEDEN;
                     if (*(s32 *)old_club->nation == home_nation && *(s32 *)club->nation == home_nation) {
                         return ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)old_club, 1, -1, 0) / 2;
                     }

@@ -141,9 +141,9 @@ u32 T::get_wage_limit_for_person(s32 person, s8 squad_status)
     nation_6 = club->nation;
     if (nation_6 != 0) {
         value_42 = *(s32 *)nation_6;
-        if (value_42 != g_009cf510 && value_42 != g_009cf2dc && value_42 != g_009cf3e4 && value_42 != g_009cf224) {
-            if (value_42 != g_009cf36c && value_42 != g_009cf4a8 && value_42 != g_009cf2ac && value_42 != g_009cf430 && value_42 != g_009cf408 && value_42 != g_009cf4f8 && value_42 != g_009cf434 && value_42 != g_009cf2c0 && value_42 != g_009cf2fc && value_42 != g_009cf45c && value_42 != g_009cf314) {
-                if (value_42 == g_009cf300) {
+        if (value_42 != WALES && value_42 != REPUBLIC_OF_IRELAND && value_42 != NORTHERN_IRELAND && value_42 != AUSTRALIA) {
+            if (value_42 != JAPAN && value_42 != SWEDEN && value_42 != CROATIA && value_42 != POLAND && value_42 != NORWAY && value_42 != UNITED_STATES && value_42 != PORTUGAL && value_42 != DENMARK && value_42 != FINLAND && value_42 != SCOTLAND && value_42 != GERMANY) {
+                if (value_42 == FRANCE) {
                     value_23 = (u32)g_009c85f8;
                     goto L30_l;
                 }
@@ -273,14 +273,14 @@ L45_l:;
             number = (double)value_3 / (double)(state_of_development * 20);
             if (state_of_development == 1) {
                 value_39 = *(s32 *)nation;
-                if (value_39 != g_009cf2e4 && value_39 != g_009cf360 && value_39 != g_009cf488 && value_39 != g_009cf36c) {
-                    if (value_39 == g_009cf4f8) {
+                if (value_39 != ENGLAND && value_39 != ITALY && value_39 != SPAIN && value_39 != JAPAN) {
+                    if (value_39 == UNITED_STATES) {
                         number_2 = 0.75;
                         goto L128_l;
                     }
-                    if (value_39 != g_009cf314 && value_39 != g_009cf300 && value_39 != g_009cf45c && value_39 != g_009cf338) {
-                        if (value_39 != g_009cf260 && value_39 != g_009cf218 && value_39 != g_009cf4a8 && value_39 != g_009cf244 && value_39 != g_009cf434) {
-                            if (value_39 != g_009cf2c0 && value_39 != g_009cf408 && value_39 != g_009cf2fc) {
+                    if (value_39 != GERMANY && value_39 != FRANCE && value_39 != SCOTLAND && value_39 != HOLLAND) {
+                        if (value_39 != BRAZIL && value_39 != ARGENTINA && value_39 != SWEDEN && value_39 != BELGIUM && value_39 != PORTUGAL) {
+                            if (value_39 != DENMARK && value_39 != NORWAY && value_39 != FINLAND) {
                                 number_2 = 0.3;
                                 value_13 = (s16)value_7;
                                 if (value_13 > value_3 * 10) {
@@ -410,12 +410,12 @@ L45_l:;
         L150_l:;
             ;
             nation_4 = club->nation;
-            value_37 = g_009cf360;
-            value_35 = g_009cf488;
+            value_37 = ITALY;
+            value_35 = SPAIN;
             if (nation_4 != 0) {
                 value_38 = *(s32 *)nation_4;
                 if (value_38 != value_37 && value_38 != value_35) {
-                    if (value_38 == g_009cf2e4 && club->reputation > 0x1e46) {
+                    if (value_38 == ENGLAND && club->reputation > 0x1e46) {
                         number_12 = (double)contract_wage_2 * 1.025;
                     } else {
                         goto L159_l;
@@ -443,9 +443,9 @@ L68_l:;
     result_2 = 0;
     if (nation_5 != 0) {
         value_40 = *(s32 *)nation_5;
-        if (value_40 != g_009cf2e4 && value_40 != g_009cf360) {
+        if (value_40 != ENGLAND && value_40 != ITALY) {
             result_2 = 0;
-            if (value_40 != g_009cf488) {
+            if (value_40 != SPAIN) {
                 goto L180_l;
             }
         }
@@ -593,7 +593,7 @@ L180_l:;
             nation_3 = club->nation;
             if (nation_3 != 0) {
                 value_34 = *(s32 *)nation_3;
-                if (value_34 == g_009cf360 || value_34 == g_009cf2e4 || value_34 == g_009cf314 || value_34 == g_009cf300 || value_34 == g_009cf488) {
+                if (value_34 == ITALY || value_34 == ENGLAND || value_34 == GERMANY || value_34 == FRANCE || value_34 == SPAIN) {
                     if (is_special_english_club(club) != 0) {
                         wage = (s32)((double)wage * 1.05);
                     }
@@ -794,10 +794,10 @@ L180_l:;
             result_2 = contract_wage_2;
             if (nation_2 != 0) {
                 value_33 = *(s32 *)nation_2;
-                if (value_33 != g_009cf314 && value_33 != g_009cf300) {
-                    if (value_33 != g_009cf360 && value_33 != g_009cf2e4) {
+                if (value_33 != GERMANY && value_33 != FRANCE) {
+                    if (value_33 != ITALY && value_33 != ENGLAND) {
                         result_2 = contract_wage_2;
-                        if (value_33 != g_009cf488) {
+                        if (value_33 != SPAIN) {
                             goto L272_l;
                         }
                     }

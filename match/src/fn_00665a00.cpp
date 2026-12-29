@@ -26,7 +26,7 @@ u32 JapJCup::pick_cup_entrants()
         s32 value = 0;
         do {
             division_2 = club->division;
-            if (division_2 != 0 && *(s32 *)division_2 == g_009cf768 && added < *(s16 *)(self + 62)) {
+            if (division_2 != 0 && *(s32 *)division_2 == JAPANESE_J_LEAGUE_2 && added < *(s16 *)(self + 62)) {
                 added++;
                 *(s32 *)(value + *(s32 *)(self + 167)) = (s32)club;
                 *(s8 *)(value + *(s32 *)(self + 167) + 4) = 0;
@@ -46,7 +46,7 @@ u32 JapJCup::pick_cup_entrants()
         s32 value_2 = added * 6;
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == g_009cf65c && added < *(s16 *)(self + 62)) {
+            if (division != 0 && *(s32 *)division == JAPANESE_J_LEAGUE_1 && added < *(s16 *)(self + 62)) {
                 *(s32 *)(value_2 + *(s32 *)(self + 167)) = (s32)clubs_2;
                 *(s8 *)(value_2 + *(s32 *)(self + 167) + 4) = random_below(20);
                 added++;

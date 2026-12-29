@@ -38,7 +38,7 @@ u32 ClubHistory::record_season(s32 competition)
     if (has_club_league_table(*(s32 *)*(s32 *)(competition + 4)) != 0) {
         s32 stage_2 = competition;
         while (1) {
-            if (*(s16 *)(stage_2 + 169) > 7 && *(s32 *)*(s32 *)(competition + 4) != g_009cf858 || *(s32 *)*(s32 *)(competition + 4) == g_009cf858 && *(s8 *)(stage_2 + 68) == 1) {
+            if (*(s16 *)(stage_2 + 169) > 7 && *(s32 *)*(s32 *)(competition + 4) != POLISH_FIRST_DIVISION || *(s32 *)*(s32 *)(competition + 4) == POLISH_FIRST_DIVISION && *(s8 *)(stage_2 + 68) == 1) {
                 ((League *)stage_2)->clear_table(news_object2);
                 s32 value = *(s32 *)*(s32 *)(competition + 4);
                 *(s16 *)&frame.record_2[4] = *(s16 *)(competition + 64);
@@ -54,7 +54,7 @@ u32 ClubHistory::record_season(s32 competition)
                         *(s32 *)&frame.record_2[7] = *(s32 *)(value_2 + (s32)text_2 + 13);
                         *(Words2 *)(s32)&frame.record_2[11] = *(Words2 *)(value_3 + 4);
                         *(s16 *)&frame.record_2[19] = *(s16 *)(value_3 + 12);
-                        if (*(s32 *)*(s32 *)(stage_2 + 4) == g_009cf858) {
+                        if (*(s32 *)*(s32 *)(stage_2 + 4) == POLISH_FIRST_DIVISION) {
                             frame.record_2[11] += 14;
                         }
                         ((FileLlist *)*(s32 *)this)->append_file_record(first_offset, first_offset + 4, frame.record_2);
@@ -78,7 +78,7 @@ u32 ClubHistory::record_season(s32 competition)
         if (*(s32 *)(competition + 69) == 0) {
             return 0;
         }
-        result = (char *)absolute_value(club_count, 4);
+        result = (char *)allocate_zeroed(club_count, 4);
         if (result == 0) {
             REPORT_ERROR(club_history_source, 253);
             return 0;

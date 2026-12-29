@@ -28,7 +28,7 @@ u32 EngFaTrophy::select_cup_entrants()
         division_2 = club->division;
         if (division_2 != 0 && (s32)club->nation == *(s32 *)(*(s32 *)(self + 4) + 93)) {
             s32 value = *(s32 *)division_2;
-            if (value != g_009cf5bc && value != g_009cf5c0 && value != g_009cf5c4 && value != g_009cf5c8 && value != g_009cf69c && value != g_009cf764 && lower_count < 100) {
+            if (value != ENGLISH_PREMIER_DIVISION && value != ENGLISH_FIRST_DIVISION && value != ENGLISH_SECOND_DIVISION && value != ENGLISH_THIRD_DIVISION && value != ENGLISH_CONFERENCE && value != A_LOWER_DIVISION && lower_count < 100) {
                 frame.values[lower_count++] = (s32)club;
             }
         }
@@ -54,7 +54,7 @@ u32 EngFaTrophy::select_cup_entrants()
         count_3 = 10;
         do {
             division = top_club->division;
-            if (division != 0 && *(s32 *)division == g_009cf69c) {
+            if (division != 0 && *(s32 *)division == ENGLISH_CONFERENCE) {
                 count_3++;
                 *(s32 *)(value_5 + *(s32 *)(self + 167)) = (s32)top_club;
                 *(s8 *)(value_5 + *(s32 *)(self + 167) + 4) = 0;

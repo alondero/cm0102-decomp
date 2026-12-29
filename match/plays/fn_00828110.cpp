@@ -15,10 +15,10 @@ extern "C" s8 g_009b5981;
 extern "C" s8 current_language;  // g_009b5984
 extern "C" u8 g_009cc2ac[];
 extern "C" s32 g_009cd1fc;
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf31c;
-extern "C" s32 g_009cf86c;
-extern "C" s32 g_009cf870;
+extern "C" s32 ENGLAND;  // g_009cf2e4
+extern "C" s32 GREECE;  // g_009cf31c
+extern "C" s32 GREEK_PREMIER_DIVISION;  // g_009cf86c
+extern "C" s32 GREEK_SECOND_DIVISION;  // g_009cf870
 extern "C" u8 setup_source[];  // g_00a801dc
 extern "C" u8 g_00a80340[];
 extern "C" u8 g_00a81354[];
@@ -395,9 +395,9 @@ u32 fn_00828110(u32 silent)
                                     g_00dd7114 = database_size;
                                     prepare_staff_table(database_size);
                                     compact_club_table(g_00dd7114);
-                                    if (*(s8 *)(g_00ae23a8 + g_009cf31c * 290 + 284) != 0) {
-                                        set_division_team_count(g_009cf86c, 14);
-                                        set_division_team_count(g_009cf870, 14);
+                                    if (*(s8 *)(g_00ae23a8 + GREECE * 290 + 284) != 0) {
+                                        set_division_team_count(GREEK_PREMIER_DIVISION, 14);
+                                        set_division_team_count(GREEK_SECOND_DIVISION, 14);
                                     }
                                     merge_reserves_into_parents();
                                     club_list = allocate(*(s32 *)club_count * 4);
@@ -459,7 +459,7 @@ u32 fn_00828110(u32 silent)
                                                 }
                                                 *(s8 *)(memory_2 + 10) = value_65 - limit - result_2;
                                                 if (*(s32 *)(value_59 + 43 - 17) == 0) {
-                                                    *(s32 *)(value_59 + 43 - 17) = g_00ae23a8 + g_009cf2e4 * 290;
+                                                    *(s32 *)(value_59 + 43 - 17) = g_00ae23a8 + ENGLAND * 290;
                                                 }
                                                 if (days_since < 275 && is_foreign_player(person, *(s32 *)(value_59 + 43 - 17), 1) != 0) {
                                                     *(s8 *)(memory_2 + 10) += random_below(5) + 5;

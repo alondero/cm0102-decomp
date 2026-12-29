@@ -23,7 +23,7 @@ u32 League::build_swe_second_entries()
         division = club->division;
         if (division != 0) {
             reserve_division = club->reserve_division;
-            if (reserve_division != 0 && *(s32 *)reserve_division == g_009cf5f8 && division == this->competition) {
+            if (reserve_division != 0 && *(s32 *)reserve_division == SWEDISH_SECOND_DIVISION_NORTH && division == this->competition) {
                 if (count >= this->team_count) {
                     REPORT_ERROR(swe_second_source, 425);
                     club->division = 0;

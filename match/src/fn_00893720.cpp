@@ -14,7 +14,7 @@ fn_00893720::fn_00893720(u32 arg)
     : fn_00768290_007682b0()
 {
     u32 *self = (u32 *)this;
-    *(u32 *)((u8 *)self + 0x0e) = *(u32 *)g_00ae23a8 + (u32)g_009cf4a8 * 0x122u;
+    *(u32 *)((u8 *)self + 0x0e) = *(u32 *)g_00ae23a8 + (u32)SWEDEN * 0x122u;
     *(u32 *)((u8 *)self + 0x13) = 0x13;
     *((u8 *)self + 0x12) = 1;
     if (arg == 0 || ((NationAwards *)self)->load_from_file((char *)arg) == 0) {

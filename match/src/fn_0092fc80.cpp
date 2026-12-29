@@ -21,8 +21,8 @@ u32 WorldCupAwards2::create_awards(char *load_file)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->field_4 = (s32)(u32)(new fn_0092fe80((((((((flag = 1)))))), database), 0, g_009cfc60, 0x2328, 0x1b58, g_009cf79c, 0, 0, 1, (s32)load_file, 1));
-        result = (u32)(new fn_008af520(database, flag, g_009cfc64, 0x2134, 0x1a5e, g_009cf79c, 0, 0, (s32)load_file, 1));
+        *(s32 *)this->field_4 = (s32)(u32)(new fn_0092fe80((((((((flag = 1)))))), database), 0, g_009cfc60, 0x2328, 0x1b58, FIFA_WORLD_CUP, 0, 0, 1, (s32)load_file, 1));
+        result = (u32)(new fn_008af520(database, flag, g_009cfc64, 0x2134, 0x1a5e, FIFA_WORLD_CUP, 0, 0, (s32)load_file, 1));
         *(s32 *)(this->field_4 + 4) = result;
     }
     return result;

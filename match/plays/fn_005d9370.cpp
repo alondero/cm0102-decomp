@@ -59,15 +59,15 @@ u32 GerCup::select_cup_entrants()
         do {
             division_3 = club->division;
             if (division_3 != 0) {
-                if (club->reserve_division == 0 || *(s32 *)division_3 != g_009cf564) {
+                if (club->reserve_division == 0 || *(s32 *)division_3 != GERMAN_REGIONAL) {
                     nation = club->nation;
-                    if (nation == 0 || *(s32 *)nation != g_009cf314 || *(s32 *)division_3 != g_009cf764) {
+                    if (nation == 0 || *(s32 *)nation != GERMANY || *(s32 *)division_3 != A_LOWER_DIVISION) {
                         goto L20_l;
                     }
                 }
                 if (get_linked_club(club, (Person *)&frame.out_info, 1) == 0 || frame.out_info != 0) {
                     last_division_2 = club->last_division;
-                    if (last_division_2 != 0 && *(s32 *)last_division_2 == g_009cf550 && value_7 < 24) {
+                    if (last_division_2 != 0 && *(s32 *)last_division_2 == GERMAN_SECOND_DIVISION && value_7 < 24) {
                         entrant_count++;
                         *(s32 *)(this->entry_records + value_7) = (s32)club;
                         *(s8 *)(this->entry_records + value_7 + 4) = 2;
@@ -128,11 +128,11 @@ u32 GerCup::select_cup_entrants()
         value_2 = entrant_count * 6;
         do {
             division_2 = clubs_3->division;
-            if (division_2 != 0 && *(s32 *)division_2 == g_009cf550 && entrant_count < this->team_count) {
+            if (division_2 != 0 && *(s32 *)division_2 == GERMAN_SECOND_DIVISION && entrant_count < this->team_count) {
                 last_division = clubs_3->last_division;
                 if (last_division != 0) {
                     value_3 = *(s32 *)last_division;
-                    if (value_3 != g_009cf550 && value_3 != g_009cf54c) {
+                    if (value_3 != GERMAN_SECOND_DIVISION && value_3 != GERMAN_FIRST_DIVISION) {
                         *(s8 *)(value_2 + this->entry_records + 4) = 2;
                         goto L42_l;
                     }
@@ -158,7 +158,7 @@ u32 GerCup::select_cup_entrants()
         value = entrant_count * 6;
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == g_009cf54c && entrant_count < this->team_count) {
+            if (division != 0 && *(s32 *)division == GERMAN_FIRST_DIVISION && entrant_count < this->team_count) {
                 entrant_count++;
                 *(s32 *)(value + this->entry_records) = (s32)clubs_2;
                 *(s8 *)(value + this->entry_records + 4) = 1;

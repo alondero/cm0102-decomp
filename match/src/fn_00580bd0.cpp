@@ -4,55 +4,55 @@ extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 euro_champ_qual_source[];  // g_009c4674
 extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" s32 g_009cf204;
-extern "C" s32 g_009cf20c;
-extern "C" s32 g_009cf21c;
-extern "C" s32 g_009cf228;
-extern "C" s32 g_009cf22c;
-extern "C" s32 g_009cf240;
-extern "C" s32 g_009cf258;
-extern "C" s32 g_009cf268;
-extern "C" s32 g_009cf2ac;
-extern "C" s32 g_009cf2b4;
-extern "C" s32 g_009cf2b8;
-extern "C" s32 g_009cf2c0;
-extern "C" s32 g_009cf2dc;
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf2ec;
-extern "C" s32 g_009cf2f4;
-extern "C" s32 g_009cf2fc;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf304;
-extern "C" s32 g_009cf310;
-extern "C" s32 g_009cf314;
-extern "C" s32 g_009cf31c;
-extern "C" s32 g_009cf344;
-extern "C" s32 g_009cf348;
-extern "C" s32 g_009cf35c;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf38c;
-extern "C" s32 g_009cf3a0;
-extern "C" s32 g_009cf3a4;
-extern "C" s32 g_009cf3a8;
-extern "C" s32 g_009cf3c4;
-extern "C" s32 g_009cf3d4;
-extern "C" s32 g_009cf3e4;
-extern "C" s32 g_009cf408;
-extern "C" s32 g_009cf430;
-extern "C" s32 g_009cf434;
-extern "C" s32 g_009cf444;
-extern "C" s32 g_009cf448;
-extern "C" s32 g_009cf450;
-extern "C" s32 g_009cf45c;
-extern "C" s32 g_009cf470;
-extern "C" s32 g_009cf474;
-extern "C" s32 g_009cf488;
-extern "C" s32 g_009cf4a8;
-extern "C" s32 g_009cf4ac;
-extern "C" s32 g_009cf4dc;
-extern "C" s32 g_009cf4f0;
-extern "C" s32 g_009cf510;
-extern "C" s32 g_009cf51c;
+extern "C" s32 ALBANIA;  // g_009cf204
+extern "C" s32 ANDORRA;  // g_009cf20c
+extern "C" s32 ARMENIA;  // g_009cf21c
+extern "C" s32 AUSTRIA;  // g_009cf228
+extern "C" s32 AZERBAIJAN;  // g_009cf22c
+extern "C" s32 BELARUS;  // g_009cf240
+extern "C" s32 BOSNIA_HERZEGOVINA;  // g_009cf258
+extern "C" s32 BULGARIA;  // g_009cf268
+extern "C" s32 CROATIA;  // g_009cf2ac
+extern "C" s32 CYPRUS;  // g_009cf2b4
+extern "C" s32 CZECH_REPUBLIC;  // g_009cf2b8
+extern "C" s32 DENMARK;  // g_009cf2c0
+extern "C" s32 REPUBLIC_OF_IRELAND;  // g_009cf2dc
+extern "C" s32 ENGLAND;  // g_009cf2e4
+extern "C" s32 ESTONIA;  // g_009cf2ec
+extern "C" s32 FAROE_ISLANDS;  // g_009cf2f4
+extern "C" s32 FINLAND;  // g_009cf2fc
+extern "C" s32 FRANCE;  // g_009cf300
+extern "C" s32 FYR_OF_MACEDONIA;  // g_009cf304
+extern "C" s32 GEORGIA;  // g_009cf310
+extern "C" s32 GERMANY;  // g_009cf314
+extern "C" s32 GREECE;  // g_009cf31c
+extern "C" s32 HUNGARY;  // g_009cf344
+extern "C" s32 ICELAND;  // g_009cf348
+extern "C" s32 ISRAEL;  // g_009cf35c
+extern "C" s32 ITALY;  // g_009cf360
+extern "C" s32 LATVIA;  // g_009cf38c
+extern "C" s32 LIECHTENSTEIN;  // g_009cf3a0
+extern "C" s32 LITHUANIA;  // g_009cf3a4
+extern "C" s32 LUXEMBOURG;  // g_009cf3a8
+extern "C" s32 MALTA;  // g_009cf3c4
+extern "C" s32 MOLDOVA;  // g_009cf3d4
+extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
+extern "C" s32 NORWAY;  // g_009cf408
+extern "C" s32 POLAND;  // g_009cf430
+extern "C" s32 PORTUGAL;  // g_009cf434
+extern "C" s32 ROMANIA;  // g_009cf444
+extern "C" s32 RUSSIA;  // g_009cf448
+extern "C" s32 SAN_MARINO;  // g_009cf450
+extern "C" s32 SCOTLAND;  // g_009cf45c
+extern "C" s32 SLOVAKIA;  // g_009cf470
+extern "C" s32 SLOVENIA;  // g_009cf474
+extern "C" s32 SPAIN;  // g_009cf488
+extern "C" s32 SWEDEN;  // g_009cf4a8
+extern "C" s32 SWITZERLAND;  // g_009cf4ac
+extern "C" s32 TURKEY;  // g_009cf4dc
+extern "C" s32 UKRAINE;  // g_009cf4f0
+extern "C" s32 WALES;  // g_009cf510
+extern "C" s32 YUGOSLAVIA;  // g_009cf51c
 struct Club {
     s8 bytes[290];
 };
@@ -112,15 +112,15 @@ struct T {
 void T::add_historic_qualifying_results()
 {
     s32 clubs[9][6] = {
-        {g_009cf360, g_009cf2c0, g_009cf4ac, g_009cf510, g_009cf240, -1},
-        {g_009cf408, g_009cf474, g_009cf38c, g_009cf31c, g_009cf310, g_009cf204},
-        {g_009cf314, g_009cf4dc, g_009cf2fc, g_009cf3e4, g_009cf3d4, -1},
-        {g_009cf4f0, g_009cf448, g_009cf300, g_009cf348, g_009cf21c, g_009cf20c},
-        {g_009cf4a8, g_009cf430, g_009cf2e4, g_009cf268, g_009cf3a8, -1},
-        {g_009cf488, g_009cf35c, g_009cf228, g_009cf2b4, g_009cf450, -1},
-        {g_009cf434, g_009cf444, g_009cf470, g_009cf344, g_009cf22c, g_009cf3a0},
-        {g_009cf51c, g_009cf2dc, g_009cf304, g_009cf2ac, g_009cf3c4, -1},
-        {g_009cf2b8, g_009cf45c, g_009cf258, g_009cf3a4, g_009cf2ec, g_009cf2f4}
+        {ITALY, DENMARK, SWITZERLAND, WALES, BELARUS, -1},
+        {NORWAY, SLOVENIA, LATVIA, GREECE, GEORGIA, ALBANIA},
+        {GERMANY, TURKEY, FINLAND, NORTHERN_IRELAND, MOLDOVA, -1},
+        {UKRAINE, RUSSIA, FRANCE, ICELAND, ARMENIA, ANDORRA},
+        {SWEDEN, POLAND, ENGLAND, BULGARIA, LUXEMBOURG, -1},
+        {SPAIN, ISRAEL, AUSTRIA, CYPRUS, SAN_MARINO, -1},
+        {PORTUGAL, ROMANIA, SLOVAKIA, HUNGARY, AZERBAIJAN, LIECHTENSTEIN},
+        {YUGOSLAVIA, REPUBLIC_OF_IRELAND, FYR_OF_MACEDONIA, CROATIA, MALTA, -1},
+        {CZECH_REPUBLIC, SCOTLAND, BOSNIA_HERZEGOVINA, LITHUANIA, ESTONIA, FAROE_ISLANDS}
     };
     s32 group[6];
     kind = 2;
@@ -168,224 +168,224 @@ void T::add_historic_qualifying_results()
     free_memory(teams);
     teams = 0;
     ready = 1;
-    add_historic_result(-1, 5, 8, 1998, g_009cf510, 0, g_009cf360, 2);
-    add_historic_result(-1, 5, 8, 1998, g_009cf240, 0, g_009cf2c0, 0);
-    add_historic_result(-1, 10, 9, 1998, g_009cf2c0, 1, g_009cf510, 2);
-    add_historic_result(-1, 10, 9, 1998, g_009cf360, 2, g_009cf4ac, 0);
-    add_historic_result(-1, 14, 9, 1998, g_009cf510, 3, g_009cf240, 2);
-    add_historic_result(-1, 14, 9, 1998, g_009cf4ac, 1, g_009cf2c0, 1);
-    add_historic_result(-1, 27, 2, 1999, g_009cf240, 0, g_009cf4ac, 1);
-    add_historic_result(-1, 27, 2, 1999, g_009cf2c0, 1, g_009cf360, 2);
-    add_historic_result(-1, 31, 2, 1999, g_009cf4ac, 2, g_009cf510, 0);
-    add_historic_result(-1, 31, 2, 1999, g_009cf360, 1, g_009cf240, 1);
-    add_historic_result(-1, 5, 5, 1999, g_009cf2c0, 1, g_009cf240, 0);
-    add_historic_result(-1, 5, 5, 1999, g_009cf360, 4, g_009cf510, 0);
-    add_historic_result(-1, 9, 5, 1999, g_009cf510, 0, g_009cf2c0, 2);
-    add_historic_result(-1, 9, 5, 1999, g_009cf4ac, 0, g_009cf360, 0);
-    add_historic_result(-1, 4, 8, 1999, g_009cf240, 1, g_009cf510, 2);
-    add_historic_result(-1, 4, 8, 1999, g_009cf2c0, 2, g_009cf4ac, 1);
-    add_historic_result(-1, 8, 8, 1999, g_009cf360, 2, g_009cf2c0, 3);
-    add_historic_result(-1, 8, 8, 1999, g_009cf4ac, 2, g_009cf240, 0);
-    add_historic_result(-1, 9, 9, 1999, g_009cf240, 0, g_009cf360, 0);
-    add_historic_result(-1, 9, 9, 1999, g_009cf510, 0, g_009cf4ac, 2);
-    add_historic_result(0, 5, 8, 1998, g_009cf310, 1, g_009cf204, 0);
-    add_historic_result(0, 6, 8, 1998, g_009cf31c, 2, g_009cf474, 2);
-    add_historic_result(0, 6, 8, 1998, g_009cf408, 1, g_009cf38c, 3);
-    add_historic_result(0, 10, 9, 1998, g_009cf38c, 1, g_009cf310, 0);
-    add_historic_result(0, 10, 9, 1998, g_009cf474, 1, g_009cf408, 2);
-    add_historic_result(0, 14, 9, 1998, g_009cf31c, 3, g_009cf310, 0);
-    add_historic_result(0, 14, 9, 1998, g_009cf408, 2, g_009cf204, 2);
-    add_historic_result(0, 14, 9, 1998, g_009cf474, 1, g_009cf38c, 0);
-    add_historic_result(0, 18, 10, 1998, g_009cf204, 0, g_009cf31c, 0);
-    add_historic_result(0, 27, 2, 1999, g_009cf31c, 0, g_009cf408, 2);
-    add_historic_result(0, 27, 2, 1999, g_009cf310, 1, g_009cf474, 1);
-    add_historic_result(0, 31, 2, 1999, g_009cf38c, 0, g_009cf31c, 0);
-    add_historic_result(0, 28, 3, 1999, g_009cf38c, 0, g_009cf204, 0);
-    add_historic_result(0, 28, 3, 1999, g_009cf310, 1, g_009cf408, 4);
-    add_historic_result(0, 30, 4, 1999, g_009cf408, 1, g_009cf310, 0);
-    add_historic_result(0, 5, 5, 1999, g_009cf204, 1, g_009cf408, 2);
-    add_historic_result(0, 5, 5, 1999, g_009cf38c, 1, g_009cf474, 2);
-    add_historic_result(0, 5, 5, 1999, g_009cf310, 1, g_009cf31c, 2);
-    add_historic_result(0, 9, 5, 1999, g_009cf204, 0, g_009cf474, 1);
-    add_historic_result(0, 9, 5, 1999, g_009cf31c, 1, g_009cf38c, 2);
-    add_historic_result(0, 18, 7, 1999, g_009cf474, 2, g_009cf204, 0);
-    add_historic_result(0, 4, 8, 1999, g_009cf204, 3, g_009cf38c, 3);
-    add_historic_result(0, 4, 8, 1999, g_009cf474, 2, g_009cf310, 1);
-    add_historic_result(0, 4, 8, 1999, g_009cf408, 1, g_009cf31c, 0);
-    add_historic_result(0, 8, 8, 1999, g_009cf310, 2, g_009cf38c, 2);
-    add_historic_result(0, 8, 8, 1999, g_009cf408, 4, g_009cf474, 0);
-    add_historic_result(0, 8, 8, 1999, g_009cf31c, 2, g_009cf204, 0);
-    add_historic_result(0, 9, 9, 1999, g_009cf474, 0, g_009cf31c, 3);
-    add_historic_result(0, 9, 9, 1999, g_009cf38c, 1, g_009cf408, 2);
-    add_historic_result(0, 9, 9, 1999, g_009cf204, 2, g_009cf310, 1);
-    add_historic_result(1, 5, 8, 1998, g_009cf2fc, 3, g_009cf3d4, 2);
-    add_historic_result(1, 5, 8, 1998, g_009cf4dc, 3, g_009cf3e4, 0);
-    add_historic_result(1, 10, 9, 1998, g_009cf3e4, 1, g_009cf2fc, 0);
-    add_historic_result(1, 10, 9, 1998, g_009cf4dc, 1, g_009cf314, 0);
-    add_historic_result(1, 14, 9, 1998, g_009cf4dc, 1, g_009cf2fc, 3);
-    add_historic_result(1, 14, 9, 1998, g_009cf3d4, 1, g_009cf314, 3);
-    add_historic_result(1, 18, 10, 1998, g_009cf3e4, 2, g_009cf3d4, 2);
-    add_historic_result(1, 27, 2, 1999, g_009cf3e4, 0, g_009cf314, 3);
-    add_historic_result(1, 27, 2, 1999, g_009cf4dc, 2, g_009cf3d4, 0);
-    add_historic_result(1, 31, 2, 1999, g_009cf3d4, 0, g_009cf3e4, 0);
-    add_historic_result(1, 31, 2, 1999, g_009cf314, 2, g_009cf2fc, 0);
-    add_historic_result(1, 4, 5, 1999, g_009cf314, 6, g_009cf3d4, 1);
-    add_historic_result(1, 5, 5, 1999, g_009cf2fc, 2, g_009cf4dc, 4);
-    add_historic_result(1, 9, 5, 1999, g_009cf3d4, 0, g_009cf2fc, 0);
-    add_historic_result(1, 4, 8, 1999, g_009cf3e4, 0, g_009cf4dc, 3);
-    add_historic_result(1, 4, 8, 1999, g_009cf2fc, 1, g_009cf314, 2);
-    add_historic_result(1, 8, 8, 1999, g_009cf314, 4, g_009cf3e4, 0);
-    add_historic_result(1, 8, 8, 1999, g_009cf3d4, 1, g_009cf4dc, 1);
-    add_historic_result(1, 9, 9, 1999, g_009cf2fc, 4, g_009cf3e4, 1);
-    add_historic_result(1, 9, 9, 1999, g_009cf314, 0, g_009cf4dc, 0);
-    add_historic_result(2, 5, 8, 1998, g_009cf21c, 3, g_009cf20c, 1);
-    add_historic_result(2, 5, 8, 1998, g_009cf348, 1, g_009cf300, 1);
-    add_historic_result(2, 5, 8, 1998, g_009cf4f0, 3, g_009cf448, 2);
-    add_historic_result(2, 10, 9, 1998, g_009cf20c, 0, g_009cf4f0, 2);
-    add_historic_result(2, 10, 9, 1998, g_009cf21c, 0, g_009cf348, 0);
-    add_historic_result(2, 10, 9, 1998, g_009cf448, 2, g_009cf300, 3);
-    add_historic_result(2, 14, 9, 1998, g_009cf348, 1, g_009cf448, 0);
-    add_historic_result(2, 14, 9, 1998, g_009cf4f0, 2, g_009cf21c, 0);
-    add_historic_result(2, 14, 9, 1998, g_009cf300, 2, g_009cf20c, 0);
-    add_historic_result(2, 27, 2, 1999, g_009cf20c, 0, g_009cf348, 2);
-    add_historic_result(2, 27, 2, 1999, g_009cf21c, 0, g_009cf448, 3);
-    add_historic_result(2, 27, 2, 1999, g_009cf300, 0, g_009cf4f0, 0);
-    add_historic_result(2, 31, 2, 1999, g_009cf448, 6, g_009cf20c, 1);
-    add_historic_result(2, 31, 2, 1999, g_009cf4f0, 1, g_009cf348, 1);
-    add_historic_result(2, 31, 2, 1999, g_009cf300, 2, g_009cf21c, 0);
-    add_historic_result(2, 5, 5, 1999, g_009cf348, 2, g_009cf21c, 0);
-    add_historic_result(2, 5, 5, 1999, g_009cf4f0, 4, g_009cf20c, 0);
-    add_historic_result(2, 5, 5, 1999, g_009cf300, 2, g_009cf448, 3);
-    add_historic_result(2, 9, 5, 1999, g_009cf448, 1, g_009cf348, 0);
-    add_historic_result(2, 9, 5, 1999, g_009cf21c, 0, g_009cf4f0, 0);
-    add_historic_result(2, 9, 5, 1999, g_009cf20c, 0, g_009cf300, 1);
-    add_historic_result(2, 4, 8, 1999, g_009cf4f0, 0, g_009cf300, 0);
-    add_historic_result(2, 4, 8, 1999, g_009cf448, 2, g_009cf21c, 0);
-    add_historic_result(2, 4, 8, 1999, g_009cf348, 3, g_009cf20c, 0);
-    add_historic_result(2, 8, 8, 1999, g_009cf21c, 2, g_009cf300, 3);
-    add_historic_result(2, 8, 8, 1999, g_009cf348, 0, g_009cf4f0, 1);
-    add_historic_result(2, 8, 8, 1999, g_009cf20c, 1, g_009cf448, 2);
-    add_historic_result(2, 9, 9, 1999, g_009cf300, 3, g_009cf348, 2);
-    add_historic_result(2, 9, 9, 1999, g_009cf448, 1, g_009cf4f0, 1);
-    add_historic_result(2, 9, 9, 1999, g_009cf20c, 0, g_009cf21c, 3);
-    add_historic_result(3, 5, 8, 1998, g_009cf4a8, 2, g_009cf2e4, 1);
-    add_historic_result(3, 6, 8, 1998, g_009cf268, 0, g_009cf430, 3);
-    add_historic_result(3, 10, 9, 1998, g_009cf2e4, 0, g_009cf268, 0);
-    add_historic_result(3, 10, 9, 1998, g_009cf430, 3, g_009cf3a8, 0);
-    add_historic_result(3, 14, 9, 1998, g_009cf268, 0, g_009cf4a8, 1);
-    add_historic_result(3, 14, 9, 1998, g_009cf3a8, 0, g_009cf2e4, 3);
-    add_historic_result(3, 27, 2, 1999, g_009cf2e4, 3, g_009cf430, 1);
-    add_historic_result(3, 27, 2, 1999, g_009cf4a8, 2, g_009cf3a8, 0);
-    add_historic_result(3, 31, 2, 1999, g_009cf3a8, 0, g_009cf268, 2);
-    add_historic_result(3, 31, 2, 1999, g_009cf430, 0, g_009cf4a8, 1);
-    add_historic_result(3, 4, 5, 1999, g_009cf430, 2, g_009cf268, 0);
-    add_historic_result(3, 5, 5, 1999, g_009cf2e4, 0, g_009cf4a8, 0);
-    add_historic_result(3, 9, 5, 1999, g_009cf268, 1, g_009cf2e4, 1);
-    add_historic_result(3, 9, 5, 1999, g_009cf3a8, 2, g_009cf430, 3);
-    add_historic_result(3, 4, 8, 1999, g_009cf4a8, 1, g_009cf268, 0);
-    add_historic_result(3, 4, 8, 1999, g_009cf2e4, 6, g_009cf3a8, 0);
-    add_historic_result(3, 8, 8, 1999, g_009cf430, 0, g_009cf2e4, 0);
-    add_historic_result(3, 8, 8, 1999, g_009cf3a8, 0, g_009cf4a8, 1);
-    add_historic_result(3, 9, 9, 1999, g_009cf4a8, 2, g_009cf430, 0);
-    add_historic_result(3, 10, 9, 1999, g_009cf268, 3, g_009cf3a8, 0);
-    add_historic_result(4, 5, 8, 1998, g_009cf228, 1, g_009cf35c, 1);
-    add_historic_result(4, 5, 8, 1998, g_009cf2b4, 3, g_009cf488, 2);
-    add_historic_result(4, 10, 9, 1998, g_009cf2b4, 0, g_009cf228, 3);
-    add_historic_result(4, 10, 9, 1998, g_009cf450, 0, g_009cf35c, 5);
-    add_historic_result(4, 14, 9, 1998, g_009cf450, 1, g_009cf228, 4);
-    add_historic_result(4, 14, 9, 1998, g_009cf35c, 1, g_009cf488, 2);
-    add_historic_result(4, 18, 10, 1998, g_009cf450, 0, g_009cf2b4, 1);
-    add_historic_result(4, 10, 1, 1999, g_009cf2b4, 4, g_009cf450, 0);
-    add_historic_result(4, 27, 2, 1999, g_009cf488, 9, g_009cf228, 0);
-    add_historic_result(4, 28, 2, 1999, g_009cf35c, 3, g_009cf2b4, 0);
-    add_historic_result(4, 31, 2, 1999, g_009cf450, 0, g_009cf488, 6);
-    add_historic_result(4, 28, 3, 1999, g_009cf228, 7, g_009cf450, 0);
-    add_historic_result(4, 5, 5, 1999, g_009cf488, 9, g_009cf450, 0);
-    add_historic_result(4, 6, 5, 1999, g_009cf35c, 5, g_009cf228, 0);
-    add_historic_result(4, 4, 8, 1999, g_009cf228, 1, g_009cf488, 3);
-    add_historic_result(4, 5, 8, 1999, g_009cf2b4, 3, g_009cf35c, 2);
-    add_historic_result(4, 8, 8, 1999, g_009cf488, 8, g_009cf2b4, 0);
-    add_historic_result(4, 8, 8, 1999, g_009cf35c, 8, g_009cf450, 0);
-    add_historic_result(4, 9, 9, 1999, g_009cf488, 3, g_009cf35c, 0);
-    add_historic_result(4, 10, 9, 1999, g_009cf228, 3, g_009cf2b4, 1);
-    add_historic_result(5, 2, 8, 1998, g_009cf444, 7, g_009cf3a0, 0);
-    add_historic_result(5, 5, 8, 1998, g_009cf470, 3, g_009cf22c, 0);
-    add_historic_result(5, 6, 8, 1998, g_009cf344, 1, g_009cf434, 3);
-    add_historic_result(5, 10, 9, 1998, g_009cf3a0, 0, g_009cf470, 4);
-    add_historic_result(5, 10, 9, 1998, g_009cf22c, 0, g_009cf344, 4);
-    add_historic_result(5, 10, 9, 1998, g_009cf434, 0, g_009cf444, 1);
-    add_historic_result(5, 14, 9, 1998, g_009cf3a0, 2, g_009cf22c, 1);
-    add_historic_result(5, 14, 9, 1998, g_009cf344, 1, g_009cf444, 1);
-    add_historic_result(5, 14, 9, 1998, g_009cf470, 0, g_009cf434, 3);
-    add_historic_result(5, 26, 2, 1999, g_009cf434, 7, g_009cf22c, 0);
-    add_historic_result(5, 27, 2, 1999, g_009cf344, 5, g_009cf3a0, 0);
-    add_historic_result(5, 27, 2, 1999, g_009cf444, 0, g_009cf470, 0);
-    add_historic_result(5, 31, 2, 1999, g_009cf470, 0, g_009cf344, 0);
-    add_historic_result(5, 31, 2, 1999, g_009cf22c, 0, g_009cf444, 1);
-    add_historic_result(5, 31, 2, 1999, g_009cf3a0, 0, g_009cf434, 5);
-    add_historic_result(5, 5, 5, 1999, g_009cf22c, 4, g_009cf3a0, 0);
-    add_historic_result(5, 5, 5, 1999, g_009cf434, 1, g_009cf470, 0);
-    add_historic_result(5, 5, 5, 1999, g_009cf444, 2, g_009cf344, 0);
-    add_historic_result(5, 9, 5, 1999, g_009cf344, 0, g_009cf470, 1);
-    add_historic_result(5, 9, 5, 1999, g_009cf434, 8, g_009cf3a0, 0);
-    add_historic_result(5, 9, 5, 1999, g_009cf444, 4, g_009cf22c, 0);
-    add_historic_result(5, 3, 8, 1999, g_009cf22c, 1, g_009cf434, 1);
-    add_historic_result(5, 4, 8, 1999, g_009cf3a0, 0, g_009cf344, 0);
-    add_historic_result(5, 4, 8, 1999, g_009cf470, 1, g_009cf444, 5);
-    add_historic_result(5, 8, 8, 1999, g_009cf470, 2, g_009cf3a0, 0);
-    add_historic_result(5, 8, 8, 1999, g_009cf444, 1, g_009cf434, 1);
-    add_historic_result(5, 8, 8, 1999, g_009cf344, 3, g_009cf22c, 0);
-    add_historic_result(5, 9, 9, 1999, g_009cf3a0, 0, g_009cf444, 3);
-    add_historic_result(5, 9, 9, 1999, g_009cf22c, 0, g_009cf470, 1);
-    add_historic_result(5, 10, 9, 1999, g_009cf434, 3, g_009cf344, 0);
-    add_historic_result(6, 5, 8, 1998, g_009cf2dc, 2, g_009cf2ac, 0);
-    add_historic_result(6, 6, 8, 1998, g_009cf304, 4, g_009cf3c4, 0);
-    add_historic_result(6, 10, 9, 1998, g_009cf3c4, 1, g_009cf2ac, 4);
-    add_historic_result(6, 14, 9, 1998, g_009cf2ac, 3, g_009cf304, 2);
-    add_historic_result(6, 14, 9, 1998, g_009cf2dc, 5, g_009cf3c4, 0);
-    add_historic_result(6, 18, 10, 1998, g_009cf51c, 1, g_009cf2dc, 0);
-    add_historic_result(6, 18, 10, 1998, g_009cf3c4, 1, g_009cf304, 2);
-    add_historic_result(6, 10, 1, 1999, g_009cf3c4, 0, g_009cf51c, 3);
-    add_historic_result(6, 5, 5, 1999, g_009cf304, 1, g_009cf2ac, 1);
-    add_historic_result(6, 8, 5, 1999, g_009cf51c, 4, g_009cf3c4, 1);
-    add_historic_result(6, 9, 5, 1999, g_009cf2dc, 1, g_009cf304, 0);
-    add_historic_result(6, 18, 7, 1999, g_009cf51c, 0, g_009cf2ac, 0);
-    add_historic_result(6, 21, 7, 1999, g_009cf2ac, 2, g_009cf3c4, 1);
-    add_historic_result(6, 1, 8, 1999, g_009cf2dc, 2, g_009cf51c, 1);
-    add_historic_result(6, 4, 8, 1999, g_009cf2ac, 1, g_009cf2dc, 0);
-    add_historic_result(6, 4, 8, 1999, g_009cf51c, 3, g_009cf304, 1);
-    add_historic_result(6, 8, 8, 1999, g_009cf3c4, 2, g_009cf2dc, 3);
-    add_historic_result(6, 8, 8, 1999, g_009cf304, 2, g_009cf51c, 4);
-    add_historic_result(6, 10, 9, 1999, g_009cf2ac, 2, g_009cf51c, 2);
-    add_historic_result(6, 10, 9, 1999, g_009cf304, 1, g_009cf2dc, 1);
-    add_historic_result(7, 4, 5, 1998, g_009cf2ec, 5, g_009cf2f4, 0);
-    add_historic_result(7, 19, 7, 1998, g_009cf258, 1, g_009cf2f4, 0);
-    add_historic_result(7, 5, 8, 1998, g_009cf3a4, 0, g_009cf45c, 0);
-    add_historic_result(7, 5, 8, 1998, g_009cf258, 1, g_009cf2ec, 1);
-    add_historic_result(7, 6, 8, 1998, g_009cf2f4, 0, g_009cf2b8, 1);
-    add_historic_result(7, 10, 9, 1998, g_009cf45c, 3, g_009cf2ec, 2);
-    add_historic_result(7, 10, 9, 1998, g_009cf258, 1, g_009cf2b8, 3);
-    add_historic_result(7, 10, 9, 1998, g_009cf3a4, 0, g_009cf2f4, 0);
-    add_historic_result(7, 14, 9, 1998, g_009cf2b8, 4, g_009cf2ec, 1);
-    add_historic_result(7, 14, 9, 1998, g_009cf45c, 2, g_009cf2f4, 1);
-    add_historic_result(7, 14, 9, 1998, g_009cf3a4, 4, g_009cf258, 2);
-    add_historic_result(7, 27, 2, 1999, g_009cf2b8, 2, g_009cf3a4, 0);
-    add_historic_result(7, 31, 2, 1999, g_009cf3a4, 1, g_009cf2ec, 2);
-    add_historic_result(7, 31, 2, 1999, g_009cf45c, 1, g_009cf2b8, 2);
-    add_historic_result(7, 5, 5, 1999, g_009cf2f4, 1, g_009cf45c, 1);
-    add_historic_result(7, 5, 5, 1999, g_009cf2ec, 0, g_009cf2b8, 2);
-    add_historic_result(7, 5, 5, 1999, g_009cf258, 2, g_009cf3a4, 0);
-    add_historic_result(7, 9, 5, 1999, g_009cf2f4, 2, g_009cf258, 2);
-    add_historic_result(7, 9, 5, 1999, g_009cf2ec, 1, g_009cf3a4, 2);
-    add_historic_result(7, 9, 5, 1999, g_009cf2b8, 3, g_009cf45c, 2);
-    add_historic_result(7, 4, 8, 1999, g_009cf258, 1, g_009cf45c, 2);
-    add_historic_result(7, 4, 8, 1999, g_009cf2f4, 0, g_009cf2ec, 2);
-    add_historic_result(7, 4, 8, 1999, g_009cf3a4, 0, g_009cf2b8, 4);
-    add_historic_result(7, 8, 8, 1999, g_009cf2ec, 0, g_009cf45c, 0);
-    add_historic_result(7, 8, 8, 1999, g_009cf2f4, 0, g_009cf3a4, 1);
-    add_historic_result(7, 8, 8, 1999, g_009cf2b8, 3, g_009cf258, 0);
-    add_historic_result(7, 5, 9, 1999, g_009cf45c, 1, g_009cf258, 0);
-    add_historic_result(7, 9, 9, 1999, g_009cf2b8, 2, g_009cf2f4, 0);
-    add_historic_result(7, 9, 9, 1999, g_009cf45c, 3, g_009cf3a4, 0);
-    add_historic_result(7, 9, 9, 1999, g_009cf2ec, 1, g_009cf258, 4);
+    add_historic_result(-1, 5, 8, 1998, WALES, 0, ITALY, 2);
+    add_historic_result(-1, 5, 8, 1998, BELARUS, 0, DENMARK, 0);
+    add_historic_result(-1, 10, 9, 1998, DENMARK, 1, WALES, 2);
+    add_historic_result(-1, 10, 9, 1998, ITALY, 2, SWITZERLAND, 0);
+    add_historic_result(-1, 14, 9, 1998, WALES, 3, BELARUS, 2);
+    add_historic_result(-1, 14, 9, 1998, SWITZERLAND, 1, DENMARK, 1);
+    add_historic_result(-1, 27, 2, 1999, BELARUS, 0, SWITZERLAND, 1);
+    add_historic_result(-1, 27, 2, 1999, DENMARK, 1, ITALY, 2);
+    add_historic_result(-1, 31, 2, 1999, SWITZERLAND, 2, WALES, 0);
+    add_historic_result(-1, 31, 2, 1999, ITALY, 1, BELARUS, 1);
+    add_historic_result(-1, 5, 5, 1999, DENMARK, 1, BELARUS, 0);
+    add_historic_result(-1, 5, 5, 1999, ITALY, 4, WALES, 0);
+    add_historic_result(-1, 9, 5, 1999, WALES, 0, DENMARK, 2);
+    add_historic_result(-1, 9, 5, 1999, SWITZERLAND, 0, ITALY, 0);
+    add_historic_result(-1, 4, 8, 1999, BELARUS, 1, WALES, 2);
+    add_historic_result(-1, 4, 8, 1999, DENMARK, 2, SWITZERLAND, 1);
+    add_historic_result(-1, 8, 8, 1999, ITALY, 2, DENMARK, 3);
+    add_historic_result(-1, 8, 8, 1999, SWITZERLAND, 2, BELARUS, 0);
+    add_historic_result(-1, 9, 9, 1999, BELARUS, 0, ITALY, 0);
+    add_historic_result(-1, 9, 9, 1999, WALES, 0, SWITZERLAND, 2);
+    add_historic_result(0, 5, 8, 1998, GEORGIA, 1, ALBANIA, 0);
+    add_historic_result(0, 6, 8, 1998, GREECE, 2, SLOVENIA, 2);
+    add_historic_result(0, 6, 8, 1998, NORWAY, 1, LATVIA, 3);
+    add_historic_result(0, 10, 9, 1998, LATVIA, 1, GEORGIA, 0);
+    add_historic_result(0, 10, 9, 1998, SLOVENIA, 1, NORWAY, 2);
+    add_historic_result(0, 14, 9, 1998, GREECE, 3, GEORGIA, 0);
+    add_historic_result(0, 14, 9, 1998, NORWAY, 2, ALBANIA, 2);
+    add_historic_result(0, 14, 9, 1998, SLOVENIA, 1, LATVIA, 0);
+    add_historic_result(0, 18, 10, 1998, ALBANIA, 0, GREECE, 0);
+    add_historic_result(0, 27, 2, 1999, GREECE, 0, NORWAY, 2);
+    add_historic_result(0, 27, 2, 1999, GEORGIA, 1, SLOVENIA, 1);
+    add_historic_result(0, 31, 2, 1999, LATVIA, 0, GREECE, 0);
+    add_historic_result(0, 28, 3, 1999, LATVIA, 0, ALBANIA, 0);
+    add_historic_result(0, 28, 3, 1999, GEORGIA, 1, NORWAY, 4);
+    add_historic_result(0, 30, 4, 1999, NORWAY, 1, GEORGIA, 0);
+    add_historic_result(0, 5, 5, 1999, ALBANIA, 1, NORWAY, 2);
+    add_historic_result(0, 5, 5, 1999, LATVIA, 1, SLOVENIA, 2);
+    add_historic_result(0, 5, 5, 1999, GEORGIA, 1, GREECE, 2);
+    add_historic_result(0, 9, 5, 1999, ALBANIA, 0, SLOVENIA, 1);
+    add_historic_result(0, 9, 5, 1999, GREECE, 1, LATVIA, 2);
+    add_historic_result(0, 18, 7, 1999, SLOVENIA, 2, ALBANIA, 0);
+    add_historic_result(0, 4, 8, 1999, ALBANIA, 3, LATVIA, 3);
+    add_historic_result(0, 4, 8, 1999, SLOVENIA, 2, GEORGIA, 1);
+    add_historic_result(0, 4, 8, 1999, NORWAY, 1, GREECE, 0);
+    add_historic_result(0, 8, 8, 1999, GEORGIA, 2, LATVIA, 2);
+    add_historic_result(0, 8, 8, 1999, NORWAY, 4, SLOVENIA, 0);
+    add_historic_result(0, 8, 8, 1999, GREECE, 2, ALBANIA, 0);
+    add_historic_result(0, 9, 9, 1999, SLOVENIA, 0, GREECE, 3);
+    add_historic_result(0, 9, 9, 1999, LATVIA, 1, NORWAY, 2);
+    add_historic_result(0, 9, 9, 1999, ALBANIA, 2, GEORGIA, 1);
+    add_historic_result(1, 5, 8, 1998, FINLAND, 3, MOLDOVA, 2);
+    add_historic_result(1, 5, 8, 1998, TURKEY, 3, NORTHERN_IRELAND, 0);
+    add_historic_result(1, 10, 9, 1998, NORTHERN_IRELAND, 1, FINLAND, 0);
+    add_historic_result(1, 10, 9, 1998, TURKEY, 1, GERMANY, 0);
+    add_historic_result(1, 14, 9, 1998, TURKEY, 1, FINLAND, 3);
+    add_historic_result(1, 14, 9, 1998, MOLDOVA, 1, GERMANY, 3);
+    add_historic_result(1, 18, 10, 1998, NORTHERN_IRELAND, 2, MOLDOVA, 2);
+    add_historic_result(1, 27, 2, 1999, NORTHERN_IRELAND, 0, GERMANY, 3);
+    add_historic_result(1, 27, 2, 1999, TURKEY, 2, MOLDOVA, 0);
+    add_historic_result(1, 31, 2, 1999, MOLDOVA, 0, NORTHERN_IRELAND, 0);
+    add_historic_result(1, 31, 2, 1999, GERMANY, 2, FINLAND, 0);
+    add_historic_result(1, 4, 5, 1999, GERMANY, 6, MOLDOVA, 1);
+    add_historic_result(1, 5, 5, 1999, FINLAND, 2, TURKEY, 4);
+    add_historic_result(1, 9, 5, 1999, MOLDOVA, 0, FINLAND, 0);
+    add_historic_result(1, 4, 8, 1999, NORTHERN_IRELAND, 0, TURKEY, 3);
+    add_historic_result(1, 4, 8, 1999, FINLAND, 1, GERMANY, 2);
+    add_historic_result(1, 8, 8, 1999, GERMANY, 4, NORTHERN_IRELAND, 0);
+    add_historic_result(1, 8, 8, 1999, MOLDOVA, 1, TURKEY, 1);
+    add_historic_result(1, 9, 9, 1999, FINLAND, 4, NORTHERN_IRELAND, 1);
+    add_historic_result(1, 9, 9, 1999, GERMANY, 0, TURKEY, 0);
+    add_historic_result(2, 5, 8, 1998, ARMENIA, 3, ANDORRA, 1);
+    add_historic_result(2, 5, 8, 1998, ICELAND, 1, FRANCE, 1);
+    add_historic_result(2, 5, 8, 1998, UKRAINE, 3, RUSSIA, 2);
+    add_historic_result(2, 10, 9, 1998, ANDORRA, 0, UKRAINE, 2);
+    add_historic_result(2, 10, 9, 1998, ARMENIA, 0, ICELAND, 0);
+    add_historic_result(2, 10, 9, 1998, RUSSIA, 2, FRANCE, 3);
+    add_historic_result(2, 14, 9, 1998, ICELAND, 1, RUSSIA, 0);
+    add_historic_result(2, 14, 9, 1998, UKRAINE, 2, ARMENIA, 0);
+    add_historic_result(2, 14, 9, 1998, FRANCE, 2, ANDORRA, 0);
+    add_historic_result(2, 27, 2, 1999, ANDORRA, 0, ICELAND, 2);
+    add_historic_result(2, 27, 2, 1999, ARMENIA, 0, RUSSIA, 3);
+    add_historic_result(2, 27, 2, 1999, FRANCE, 0, UKRAINE, 0);
+    add_historic_result(2, 31, 2, 1999, RUSSIA, 6, ANDORRA, 1);
+    add_historic_result(2, 31, 2, 1999, UKRAINE, 1, ICELAND, 1);
+    add_historic_result(2, 31, 2, 1999, FRANCE, 2, ARMENIA, 0);
+    add_historic_result(2, 5, 5, 1999, ICELAND, 2, ARMENIA, 0);
+    add_historic_result(2, 5, 5, 1999, UKRAINE, 4, ANDORRA, 0);
+    add_historic_result(2, 5, 5, 1999, FRANCE, 2, RUSSIA, 3);
+    add_historic_result(2, 9, 5, 1999, RUSSIA, 1, ICELAND, 0);
+    add_historic_result(2, 9, 5, 1999, ARMENIA, 0, UKRAINE, 0);
+    add_historic_result(2, 9, 5, 1999, ANDORRA, 0, FRANCE, 1);
+    add_historic_result(2, 4, 8, 1999, UKRAINE, 0, FRANCE, 0);
+    add_historic_result(2, 4, 8, 1999, RUSSIA, 2, ARMENIA, 0);
+    add_historic_result(2, 4, 8, 1999, ICELAND, 3, ANDORRA, 0);
+    add_historic_result(2, 8, 8, 1999, ARMENIA, 2, FRANCE, 3);
+    add_historic_result(2, 8, 8, 1999, ICELAND, 0, UKRAINE, 1);
+    add_historic_result(2, 8, 8, 1999, ANDORRA, 1, RUSSIA, 2);
+    add_historic_result(2, 9, 9, 1999, FRANCE, 3, ICELAND, 2);
+    add_historic_result(2, 9, 9, 1999, RUSSIA, 1, UKRAINE, 1);
+    add_historic_result(2, 9, 9, 1999, ANDORRA, 0, ARMENIA, 3);
+    add_historic_result(3, 5, 8, 1998, SWEDEN, 2, ENGLAND, 1);
+    add_historic_result(3, 6, 8, 1998, BULGARIA, 0, POLAND, 3);
+    add_historic_result(3, 10, 9, 1998, ENGLAND, 0, BULGARIA, 0);
+    add_historic_result(3, 10, 9, 1998, POLAND, 3, LUXEMBOURG, 0);
+    add_historic_result(3, 14, 9, 1998, BULGARIA, 0, SWEDEN, 1);
+    add_historic_result(3, 14, 9, 1998, LUXEMBOURG, 0, ENGLAND, 3);
+    add_historic_result(3, 27, 2, 1999, ENGLAND, 3, POLAND, 1);
+    add_historic_result(3, 27, 2, 1999, SWEDEN, 2, LUXEMBOURG, 0);
+    add_historic_result(3, 31, 2, 1999, LUXEMBOURG, 0, BULGARIA, 2);
+    add_historic_result(3, 31, 2, 1999, POLAND, 0, SWEDEN, 1);
+    add_historic_result(3, 4, 5, 1999, POLAND, 2, BULGARIA, 0);
+    add_historic_result(3, 5, 5, 1999, ENGLAND, 0, SWEDEN, 0);
+    add_historic_result(3, 9, 5, 1999, BULGARIA, 1, ENGLAND, 1);
+    add_historic_result(3, 9, 5, 1999, LUXEMBOURG, 2, POLAND, 3);
+    add_historic_result(3, 4, 8, 1999, SWEDEN, 1, BULGARIA, 0);
+    add_historic_result(3, 4, 8, 1999, ENGLAND, 6, LUXEMBOURG, 0);
+    add_historic_result(3, 8, 8, 1999, POLAND, 0, ENGLAND, 0);
+    add_historic_result(3, 8, 8, 1999, LUXEMBOURG, 0, SWEDEN, 1);
+    add_historic_result(3, 9, 9, 1999, SWEDEN, 2, POLAND, 0);
+    add_historic_result(3, 10, 9, 1999, BULGARIA, 3, LUXEMBOURG, 0);
+    add_historic_result(4, 5, 8, 1998, AUSTRIA, 1, ISRAEL, 1);
+    add_historic_result(4, 5, 8, 1998, CYPRUS, 3, SPAIN, 2);
+    add_historic_result(4, 10, 9, 1998, CYPRUS, 0, AUSTRIA, 3);
+    add_historic_result(4, 10, 9, 1998, SAN_MARINO, 0, ISRAEL, 5);
+    add_historic_result(4, 14, 9, 1998, SAN_MARINO, 1, AUSTRIA, 4);
+    add_historic_result(4, 14, 9, 1998, ISRAEL, 1, SPAIN, 2);
+    add_historic_result(4, 18, 10, 1998, SAN_MARINO, 0, CYPRUS, 1);
+    add_historic_result(4, 10, 1, 1999, CYPRUS, 4, SAN_MARINO, 0);
+    add_historic_result(4, 27, 2, 1999, SPAIN, 9, AUSTRIA, 0);
+    add_historic_result(4, 28, 2, 1999, ISRAEL, 3, CYPRUS, 0);
+    add_historic_result(4, 31, 2, 1999, SAN_MARINO, 0, SPAIN, 6);
+    add_historic_result(4, 28, 3, 1999, AUSTRIA, 7, SAN_MARINO, 0);
+    add_historic_result(4, 5, 5, 1999, SPAIN, 9, SAN_MARINO, 0);
+    add_historic_result(4, 6, 5, 1999, ISRAEL, 5, AUSTRIA, 0);
+    add_historic_result(4, 4, 8, 1999, AUSTRIA, 1, SPAIN, 3);
+    add_historic_result(4, 5, 8, 1999, CYPRUS, 3, ISRAEL, 2);
+    add_historic_result(4, 8, 8, 1999, SPAIN, 8, CYPRUS, 0);
+    add_historic_result(4, 8, 8, 1999, ISRAEL, 8, SAN_MARINO, 0);
+    add_historic_result(4, 9, 9, 1999, SPAIN, 3, ISRAEL, 0);
+    add_historic_result(4, 10, 9, 1999, AUSTRIA, 3, CYPRUS, 1);
+    add_historic_result(5, 2, 8, 1998, ROMANIA, 7, LIECHTENSTEIN, 0);
+    add_historic_result(5, 5, 8, 1998, SLOVAKIA, 3, AZERBAIJAN, 0);
+    add_historic_result(5, 6, 8, 1998, HUNGARY, 1, PORTUGAL, 3);
+    add_historic_result(5, 10, 9, 1998, LIECHTENSTEIN, 0, SLOVAKIA, 4);
+    add_historic_result(5, 10, 9, 1998, AZERBAIJAN, 0, HUNGARY, 4);
+    add_historic_result(5, 10, 9, 1998, PORTUGAL, 0, ROMANIA, 1);
+    add_historic_result(5, 14, 9, 1998, LIECHTENSTEIN, 2, AZERBAIJAN, 1);
+    add_historic_result(5, 14, 9, 1998, HUNGARY, 1, ROMANIA, 1);
+    add_historic_result(5, 14, 9, 1998, SLOVAKIA, 0, PORTUGAL, 3);
+    add_historic_result(5, 26, 2, 1999, PORTUGAL, 7, AZERBAIJAN, 0);
+    add_historic_result(5, 27, 2, 1999, HUNGARY, 5, LIECHTENSTEIN, 0);
+    add_historic_result(5, 27, 2, 1999, ROMANIA, 0, SLOVAKIA, 0);
+    add_historic_result(5, 31, 2, 1999, SLOVAKIA, 0, HUNGARY, 0);
+    add_historic_result(5, 31, 2, 1999, AZERBAIJAN, 0, ROMANIA, 1);
+    add_historic_result(5, 31, 2, 1999, LIECHTENSTEIN, 0, PORTUGAL, 5);
+    add_historic_result(5, 5, 5, 1999, AZERBAIJAN, 4, LIECHTENSTEIN, 0);
+    add_historic_result(5, 5, 5, 1999, PORTUGAL, 1, SLOVAKIA, 0);
+    add_historic_result(5, 5, 5, 1999, ROMANIA, 2, HUNGARY, 0);
+    add_historic_result(5, 9, 5, 1999, HUNGARY, 0, SLOVAKIA, 1);
+    add_historic_result(5, 9, 5, 1999, PORTUGAL, 8, LIECHTENSTEIN, 0);
+    add_historic_result(5, 9, 5, 1999, ROMANIA, 4, AZERBAIJAN, 0);
+    add_historic_result(5, 3, 8, 1999, AZERBAIJAN, 1, PORTUGAL, 1);
+    add_historic_result(5, 4, 8, 1999, LIECHTENSTEIN, 0, HUNGARY, 0);
+    add_historic_result(5, 4, 8, 1999, SLOVAKIA, 1, ROMANIA, 5);
+    add_historic_result(5, 8, 8, 1999, SLOVAKIA, 2, LIECHTENSTEIN, 0);
+    add_historic_result(5, 8, 8, 1999, ROMANIA, 1, PORTUGAL, 1);
+    add_historic_result(5, 8, 8, 1999, HUNGARY, 3, AZERBAIJAN, 0);
+    add_historic_result(5, 9, 9, 1999, LIECHTENSTEIN, 0, ROMANIA, 3);
+    add_historic_result(5, 9, 9, 1999, AZERBAIJAN, 0, SLOVAKIA, 1);
+    add_historic_result(5, 10, 9, 1999, PORTUGAL, 3, HUNGARY, 0);
+    add_historic_result(6, 5, 8, 1998, REPUBLIC_OF_IRELAND, 2, CROATIA, 0);
+    add_historic_result(6, 6, 8, 1998, FYR_OF_MACEDONIA, 4, MALTA, 0);
+    add_historic_result(6, 10, 9, 1998, MALTA, 1, CROATIA, 4);
+    add_historic_result(6, 14, 9, 1998, CROATIA, 3, FYR_OF_MACEDONIA, 2);
+    add_historic_result(6, 14, 9, 1998, REPUBLIC_OF_IRELAND, 5, MALTA, 0);
+    add_historic_result(6, 18, 10, 1998, YUGOSLAVIA, 1, REPUBLIC_OF_IRELAND, 0);
+    add_historic_result(6, 18, 10, 1998, MALTA, 1, FYR_OF_MACEDONIA, 2);
+    add_historic_result(6, 10, 1, 1999, MALTA, 0, YUGOSLAVIA, 3);
+    add_historic_result(6, 5, 5, 1999, FYR_OF_MACEDONIA, 1, CROATIA, 1);
+    add_historic_result(6, 8, 5, 1999, YUGOSLAVIA, 4, MALTA, 1);
+    add_historic_result(6, 9, 5, 1999, REPUBLIC_OF_IRELAND, 1, FYR_OF_MACEDONIA, 0);
+    add_historic_result(6, 18, 7, 1999, YUGOSLAVIA, 0, CROATIA, 0);
+    add_historic_result(6, 21, 7, 1999, CROATIA, 2, MALTA, 1);
+    add_historic_result(6, 1, 8, 1999, REPUBLIC_OF_IRELAND, 2, YUGOSLAVIA, 1);
+    add_historic_result(6, 4, 8, 1999, CROATIA, 1, REPUBLIC_OF_IRELAND, 0);
+    add_historic_result(6, 4, 8, 1999, YUGOSLAVIA, 3, FYR_OF_MACEDONIA, 1);
+    add_historic_result(6, 8, 8, 1999, MALTA, 2, REPUBLIC_OF_IRELAND, 3);
+    add_historic_result(6, 8, 8, 1999, FYR_OF_MACEDONIA, 2, YUGOSLAVIA, 4);
+    add_historic_result(6, 10, 9, 1999, CROATIA, 2, YUGOSLAVIA, 2);
+    add_historic_result(6, 10, 9, 1999, FYR_OF_MACEDONIA, 1, REPUBLIC_OF_IRELAND, 1);
+    add_historic_result(7, 4, 5, 1998, ESTONIA, 5, FAROE_ISLANDS, 0);
+    add_historic_result(7, 19, 7, 1998, BOSNIA_HERZEGOVINA, 1, FAROE_ISLANDS, 0);
+    add_historic_result(7, 5, 8, 1998, LITHUANIA, 0, SCOTLAND, 0);
+    add_historic_result(7, 5, 8, 1998, BOSNIA_HERZEGOVINA, 1, ESTONIA, 1);
+    add_historic_result(7, 6, 8, 1998, FAROE_ISLANDS, 0, CZECH_REPUBLIC, 1);
+    add_historic_result(7, 10, 9, 1998, SCOTLAND, 3, ESTONIA, 2);
+    add_historic_result(7, 10, 9, 1998, BOSNIA_HERZEGOVINA, 1, CZECH_REPUBLIC, 3);
+    add_historic_result(7, 10, 9, 1998, LITHUANIA, 0, FAROE_ISLANDS, 0);
+    add_historic_result(7, 14, 9, 1998, CZECH_REPUBLIC, 4, ESTONIA, 1);
+    add_historic_result(7, 14, 9, 1998, SCOTLAND, 2, FAROE_ISLANDS, 1);
+    add_historic_result(7, 14, 9, 1998, LITHUANIA, 4, BOSNIA_HERZEGOVINA, 2);
+    add_historic_result(7, 27, 2, 1999, CZECH_REPUBLIC, 2, LITHUANIA, 0);
+    add_historic_result(7, 31, 2, 1999, LITHUANIA, 1, ESTONIA, 2);
+    add_historic_result(7, 31, 2, 1999, SCOTLAND, 1, CZECH_REPUBLIC, 2);
+    add_historic_result(7, 5, 5, 1999, FAROE_ISLANDS, 1, SCOTLAND, 1);
+    add_historic_result(7, 5, 5, 1999, ESTONIA, 0, CZECH_REPUBLIC, 2);
+    add_historic_result(7, 5, 5, 1999, BOSNIA_HERZEGOVINA, 2, LITHUANIA, 0);
+    add_historic_result(7, 9, 5, 1999, FAROE_ISLANDS, 2, BOSNIA_HERZEGOVINA, 2);
+    add_historic_result(7, 9, 5, 1999, ESTONIA, 1, LITHUANIA, 2);
+    add_historic_result(7, 9, 5, 1999, CZECH_REPUBLIC, 3, SCOTLAND, 2);
+    add_historic_result(7, 4, 8, 1999, BOSNIA_HERZEGOVINA, 1, SCOTLAND, 2);
+    add_historic_result(7, 4, 8, 1999, FAROE_ISLANDS, 0, ESTONIA, 2);
+    add_historic_result(7, 4, 8, 1999, LITHUANIA, 0, CZECH_REPUBLIC, 4);
+    add_historic_result(7, 8, 8, 1999, ESTONIA, 0, SCOTLAND, 0);
+    add_historic_result(7, 8, 8, 1999, FAROE_ISLANDS, 0, LITHUANIA, 1);
+    add_historic_result(7, 8, 8, 1999, CZECH_REPUBLIC, 3, BOSNIA_HERZEGOVINA, 0);
+    add_historic_result(7, 5, 9, 1999, SCOTLAND, 1, BOSNIA_HERZEGOVINA, 0);
+    add_historic_result(7, 9, 9, 1999, CZECH_REPUBLIC, 2, FAROE_ISLANDS, 0);
+    add_historic_result(7, 9, 9, 1999, SCOTLAND, 3, LITHUANIA, 0);
+    add_historic_result(7, 9, 9, 1999, ESTONIA, 1, BOSNIA_HERZEGOVINA, 4);
 }

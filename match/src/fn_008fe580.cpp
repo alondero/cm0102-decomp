@@ -12,19 +12,19 @@ void League::split_clubs_into_groups()
     Competition *group_b;
     Competition *group_a;
     Club *club;
-    group_a = &competitions[g_009cf8e4];
-    group_b = &competitions[g_009cf8e8];
+    group_a = &competitions[TURKISH_2_DIVISION_CATEGORY_B_G1];
+    group_b = &competitions[TURKISH_2_DIVISION_CATEGORY_B_G2];
     s8 count = 0;
     count = 0;
-    group_c = &competitions[g_009cf8ec];
-    group_d = &competitions[g_009cf8f0];
-    group_e = &competitions[g_009cf8f4];
+    group_c = &competitions[TURKISH_2_DIVISION_CATEGORY_B_G3];
+    group_d = &competitions[TURKISH_2_DIVISION_CATEGORY_B_G4];
+    group_e = &competitions[TURKISH_2_DIVISION_CATEGORY_B_G5];
     club = clubs;
     for (s16 i = 0; i < club_count; i = i + 1, club = club + 1) {
         if (count >= 50) {
             break;
         }
-        if (club->division != 0 && *(s32 *)club->division == g_009cf8e0) {
+        if (club->division != 0 && *(s32 *)club->division == TURKISH_2_DIVISION_CATEGORY_B) {
             list[count++] = club;
         }
     }

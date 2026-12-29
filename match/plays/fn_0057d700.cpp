@@ -36,7 +36,7 @@ s8 EuroChampQual::write_outcome_news(s32 club, s32 round, s32 stage, s16 leg, s3
                 if (is_alternate != 0) {
                     return (s32)format_cup_result_news(club, match_info, match_extra, round, score, text_out);
                 }
-                value = g_009cf7a4;
+                value = EUROPEAN_FOOTBALL_CHAMPIONSHIP;
                 value_2 = value * 3;
                 if ((s8)round == 1) {
                     format_text(text_buffer, g_009c470c, clubs[club].short_name_gender, clubs[club].short_name_gender, *(s8 *)(value_2 * 36 + (s32)competitions - value + 82), *(s8 *)(value_2 * 36 + (s32)competitions - value + 82), clubs[club].short_name, value_2 * 36 + (s32)competitions - value + 56);
@@ -48,10 +48,10 @@ s8 EuroChampQual::write_outcome_news(s32 club, s32 round, s32 stage, s16 leg, s3
         }
         return match_info;
     }
-    format_text(text_buffer, g_009c470c, clubs[club].short_name_gender, clubs[club].short_name_gender, competitions[g_009cf7a4].short_name_gender, competitions[g_009cf7a4].short_name_gender, clubs[club].short_name, competitions[g_009cf7a4].short_name);
+    format_text(text_buffer, g_009c470c, clubs[club].short_name_gender, clubs[club].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, clubs[club].short_name, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name);
 L29_l:;
     ;
     text_out->set_text(text_buffer);
     text_out->add_replacement(clubs[club].short_name, 2005, (s32)&clubs[club]);
-    return (s32)text_out->add_replacement(competitions[g_009cf7a4].short_name, 2000, (s32)&competitions[g_009cf7a4]);
+    return (s32)text_out->add_replacement(competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name, 2000, (s32)&competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP]);
 }

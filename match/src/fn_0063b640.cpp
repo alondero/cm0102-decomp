@@ -11,7 +11,7 @@ fn_0063b640::fn_0063b640(s32 file)
     : fn_00768290_007682b0()
 {
     s32 self = (s32)this;
-    *(s32 *)(self + 14) = *(s32 *)g_00ae23a8 + g_009cf2dc * 290;
+    *(s32 *)(self + 14) = *(s32 *)g_00ae23a8 + REPUBLIC_OF_IRELAND * 290;
     *(s32 *)(self + 19) = 12;
     *(s8 *)(self + 18) = 1;
     if (file == 0 || abs(save_version) < 0x3e028 || ((NationAwards *)self)->load_from_file((char *)file) == 0) {

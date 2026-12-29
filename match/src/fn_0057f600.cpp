@@ -23,14 +23,14 @@ u32 League::select_qualifying_nations()
     if (host_countries_2 == 0) {
         REPORT_ERROR(euro_champ_qual_source, 1219);
     } else {
-        s8 host_nations = host_countries_2->get_host_nations(g_009cf7a4, (s16)(this->year + 2), (u32)&host_a, (u32)&host_b, 1);
+        s8 host_nations = host_countries_2->get_host_nations(EUROPEAN_FOOTBALL_CHAMPIONSHIP, (s16)(this->year + 2), (u32)&host_a, (u32)&host_b, 1);
         s8 count_2 = 0;
         if (host_nations > 0) {
             while (1) {
                 s32 value = (&host_a)[count_2];
                 if (value != -1) {
                     continent_2 = (Continent *)*(s32 *)(*(s32 *)g_00ae23a8 + value * 290 + 113);
-                    if (continent_2 != 0 && *(s32 *)continent_2 == g_009cfa10) {
+                    if (continent_2 != 0 && *(s32 *)continent_2 == EUROPE) {
                         this->host_count++;
                     }
                     count_2++;
@@ -61,7 +61,7 @@ u32 League::select_qualifying_nations()
     nation = (Nation *)*(s32 *)g_00ae23a8;
     for (s16 i = 0; i < nation_count; i = i + 1, nation = nation + 1) {
         continent = nation->continent;
-        if (continent != 0 && *(s32 *)continent == g_009cfa10 && count < (s32)this->entrant_count) {
+        if (continent != 0 && *(s32 *)continent == EUROPE && count < (s32)this->entrant_count) {
             national_team = get_national_team(nation);
             s32 value_2 = *(s32 *)nation;
             if (value_2 != host_a && value_2 != host_b) {

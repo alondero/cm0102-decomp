@@ -11,7 +11,7 @@ s32 PolSecond::create_playoff()
     s32 value_2;
     s32 result;
     s32 *teams;
-    teams = (s32 *)absolute_value(4, 4);
+    teams = (s32 *)allocate_zeroed(4, 4);
     s32 zero = 0;
     if (teams == 0) {
         {
@@ -33,7 +33,7 @@ s32 PolSecond::create_playoff()
             }
         }
     }
-    s32 other_league = *(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf858] + 12) + 4);
+    s32 other_league = *(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[POLISH_FIRST_DIVISION] + 12) + 4);
     for (s32 j = 0; j < *(s16 *)(other_league + 62); j++) {
         if (*(s8 *)(((WcAsiaLeague *)other_league)->get_team_entry(j) + 55) == 2) {
             if (teams[1] == 0) {

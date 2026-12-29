@@ -3,431 +3,431 @@
 void set_nation_index(char *name, s32 index)
 {
     if (string_length_checked(name, g_009d9e30) == 0) {
-        g_009cf200 = index;
+        AFGHANISTAN = index;
     } else {
         if (string_length_checked(name, g_009d9e28) == 0) {
-            g_009cf204 = index;
+            ALBANIA = index;
         } else {
             if (string_length_checked(name, g_009d9e20) == 0) {
-                g_009cf208 = index;
+                ALGERIA = index;
             } else {
                 if (string_length_checked(name, g_009d9e18) == 0) {
-                    g_009cf20c = index;
+                    ANDORRA = index;
                 } else {
                     if (string_length_checked(name, g_009d9e10) == 0) {
-                        g_009cf210 = index;
+                        ANGOLA = index;
                     } else {
                         if (string_length_checked(name, g_009d9dfc) == 0) {
-                            g_009cf214 = index;
+                            ANTIGUA_BARBUDA = index;
                         } else {
                             if (string_length_checked(name, g_009b1698) == 0) {
-                                g_009cf218 = index;
+                                ARGENTINA = index;
                             } else {
                                 if (string_length_checked(name, g_009d9df4) == 0) {
-                                    g_009cf21c = index;
+                                    ARMENIA = index;
                                 } else {
                                     if (string_length_checked(name, g_009d9dec) == 0) {
-                                        g_009cf220 = index;
+                                        ARUBA = index;
                                     } else {
                                         if (string_length_checked(name, g_009b167c) == 0) {
-                                            g_009cf224 = index;
+                                            AUSTRALIA = index;
                                         } else {
                                             if (string_length_checked(name, g_009b1664) == 0) {
-                                                g_009cf228 = index;
+                                                AUSTRIA = index;
                                             } else {
                                                 if (string_length_checked(name, g_009d9de0) == 0) {
-                                                    g_009cf22c = index;
+                                                    AZERBAIJAN = index;
                                                 } else {
                                                     if (string_length_checked(name, g_009d9dd4) == 0 || string_length_checked(name, g_009d9dcc) == 0) {
-                                                        g_009cf230 = index;
+                                                        THE_BAHAMAS = index;
                                                     } else {
                                                         if (string_length_checked(name, g_009d9dc4) == 0) {
-                                                            g_009cf234 = index;
+                                                            BAHRAIN = index;
                                                         } else {
                                                             if (string_length_checked(name, g_009d9db8) == 0) {
-                                                                g_009cf238 = index;
+                                                                BANGLADESH = index;
                                                             } else {
                                                                 if (string_length_checked(name, g_009d9dac) == 0) {
-                                                                    g_009cf23c = index;
+                                                                    BARBADOS = index;
                                                                 } else {
                                                                     if (string_length_checked(name, g_009d9da4) == 0) {
-                                                                        g_009cf240 = index;
+                                                                        BELARUS = index;
                                                                     } else {
                                                                         if (string_length_checked(name, g_009b164c) == 0) {
-                                                                            g_009cf244 = index;
+                                                                            BELGIUM = index;
                                                                         } else {
                                                                             if (string_length_checked(name, g_009d9d9c) == 0) {
-                                                                                g_009cf248 = index;
+                                                                                BELIZE = index;
                                                                             } else {
                                                                                 if (string_length_checked(name, g_009d9d94) == 0) {
-                                                                                    g_009cf24c = index;
+                                                                                    BENIN = index;
                                                                                 } else {
                                                                                     if (string_length_checked(name, g_009d9d8c) == 0) {
-                                                                                        g_009cf250 = index;
+                                                                                        BERMUDA = index;
                                                                                     } else {
                                                                                         if (string_length_checked(name, g_009d9d84) == 0) {
-                                                                                            g_009cf254 = index;
+                                                                                            BOLIVIA = index;
                                                                                         } else {
                                                                                             if (string_length_checked(name, g_009d9d70) == 0) {
-                                                                                                g_009cf258 = index;
+                                                                                                BOSNIA_HERZEGOVINA = index;
                                                                                             } else {
                                                                                                 if (string_length_checked(name, g_009d9d64) == 0) {
-                                                                                                    g_009cf25c = index;
+                                                                                                    BOTSWANA = index;
                                                                                                 } else {
                                                                                                     if (string_length_checked(name, g_009b1620) == 0) {
-                                                                                                        g_009cf260 = index;
+                                                                                                        BRAZIL = index;
                                                                                                     } else {
                                                                                                         if (string_length_checked(name, g_009d9d50) == 0) {
-                                                                                                            g_009cf264 = index;
+                                                                                                            BRUNEI_DARUSSALAM = index;
                                                                                                         } else {
                                                                                                             if (string_length_checked(name, g_009d9d44) == 0) {
-                                                                                                                g_009cf268 = index;
+                                                                                                                BULGARIA = index;
                                                                                                             } else {
                                                                                                                 if (string_length_checked(name, g_009d9d34) == 0 || string_length_checked(name, g_009d9d24) == 0) {
-                                                                                                                    g_009cf26c = index;
+                                                                                                                    BURKINO_FASO = index;
                                                                                                                 } else {
                                                                                                                     if (string_length_checked(name, g_009d9d1c) == 0) {
-                                                                                                                        g_009cf274 = index;
+                                                                                                                        BURUNDI = index;
                                                                                                                     } else {
                                                                                                                         if (string_length_checked(name, g_009d9cfc) == 0) {
-                                                                                                                            g_009cf278 = index;
+                                                                                                                            COMMONWEALTH_OF_SOVIET_STATES = index;
                                                                                                                         } else {
                                                                                                                             if (string_length_checked(name, g_009d9cf0) == 0) {
-                                                                                                                                g_009cf27c = index;
+                                                                                                                                CAMEROON = index;
                                                                                                                             } else {
                                                                                                                                 if (string_length_checked(name, g_009d9ce8) == 0) {
-                                                                                                                                    g_009cf280 = index;
+                                                                                                                                    CANADA = index;
                                                                                                                                 } else {
                                                                                                                                     if (string_length_checked(name, g_009d9cd4) == 0) {
-                                                                                                                                        g_009cf284 = index;
+                                                                                                                                        CAPE_VERDE_ISLANDS = index;
                                                                                                                                     } else {
                                                                                                                                         if (string_length_checked(name, g_009d9cc4) == 0) {
-                                                                                                                                            g_009cf288 = index;
+                                                                                                                                            CAYMAN_ISLANDS = index;
                                                                                                                                         } else {
                                                                                                                                             if (string_length_checked(name, g_009d9ca8) == 0) {
-                                                                                                                                                g_009cf28c = index;
+                                                                                                                                                CENTRAL_AFRICAN_REPUBLIC = index;
                                                                                                                                             } else {
                                                                                                                                                 if (string_length_checked(name, g_009d9ca0) == 0) {
-                                                                                                                                                    g_009cf290 = index;
+                                                                                                                                                    CHAD = index;
                                                                                                                                                 } else {
                                                                                                                                                     if (string_length_checked(name, g_009d9c98) == 0) {
-                                                                                                                                                        g_009cf294 = index;
+                                                                                                                                                        CHILE = index;
                                                                                                                                                     } else {
                                                                                                                                                         if (string_length_checked(name, g_009b1608) == 0 || string_length_checked(name, g_009d9c8c) == 0) {
-                                                                                                                                                            g_009cf298 = index;
+                                                                                                                                                            CHINA = index;
                                                                                                                                                         } else {
                                                                                                                                                             if (string_length_checked(name, g_009d9c80) == 0) {
-                                                                                                                                                                g_009cf29c = index;
+                                                                                                                                                                COLOMBIA = index;
                                                                                                                                                             } else {
                                                                                                                                                                 if (string_length_checked(name, g_009d9c74) == 0) {
-                                                                                                                                                                    g_009cf2a0 = index;
+                                                                                                                                                                    THE_CONGO = index;
                                                                                                                                                                 } else {
                                                                                                                                                                     if (string_length_checked(name, g_009d9c64) == 0) {
-                                                                                                                                                                        g_009cf2a4 = index;
+                                                                                                                                                                        COOK_ISLANDS = index;
                                                                                                                                                                     } else {
                                                                                                                                                                         if (string_length_checked(name, g_009d9c58) == 0) {
-                                                                                                                                                                            g_009cf2a8 = index;
+                                                                                                                                                                            COSTA_RICA = index;
                                                                                                                                                                         } else {
                                                                                                                                                                             if (string_length_checked(name, g_009b15f4) == 0) {
-                                                                                                                                                                                g_009cf2ac = index;
+                                                                                                                                                                                CROATIA = index;
                                                                                                                                                                             } else {
                                                                                                                                                                                 if (string_length_checked(name, g_009d9c50) == 0) {
-                                                                                                                                                                                    g_009cf2b0 = index;
+                                                                                                                                                                                    CUBA = index;
                                                                                                                                                                                 } else {
                                                                                                                                                                                     if (string_length_checked(name, g_009d9c48) == 0) {
-                                                                                                                                                                                        g_009cf2b4 = index;
+                                                                                                                                                                                        CYPRUS = index;
                                                                                                                                                                                     } else {
                                                                                                                                                                                         if (string_length_checked(name, g_009b15d0) == 0) {
-                                                                                                                                                                                            g_009cf2b8 = index;
+                                                                                                                                                                                            CZECH_REPUBLIC = index;
                                                                                                                                                                                         } else {
                                                                                                                                                                                             if (string_length_checked(name, g_009d9c38) == 0) {
-                                                                                                                                                                                                g_009cf2bc = index;
+                                                                                                                                                                                                CZECHOSLOVAKIA = index;
                                                                                                                                                                                             } else {
                                                                                                                                                                                                 if (string_length_checked(name, g_009b15b8) == 0) {
-                                                                                                                                                                                                    g_009cf2c0 = index;
+                                                                                                                                                                                                    DENMARK = index;
                                                                                                                                                                                                 } else {
                                                                                                                                                                                                     if (string_length_checked(name, g_009d9c2c) == 0) {
-                                                                                                                                                                                                        g_009cf2c4 = index;
+                                                                                                                                                                                                        DJIBOUTI = index;
                                                                                                                                                                                                     } else {
                                                                                                                                                                                                         if (string_length_checked(name, g_009d9c20) == 0) {
-                                                                                                                                                                                                            g_009cf2c8 = index;
+                                                                                                                                                                                                            DOMINICA = index;
                                                                                                                                                                                                         } else {
                                                                                                                                                                                                             if (string_length_checked(name, g_009d9c0c) == 0) {
-                                                                                                                                                                                                                g_009cf2cc = index;
+                                                                                                                                                                                                                DOMINICAN_REPUBLIC = index;
                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                 if (string_length_checked(name, g_009d9bfc) == 0) {
-                                                                                                                                                                                                                    g_009cf2d0 = index;
+                                                                                                                                                                                                                    EAST_GERMANY = index;
                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9bf4) == 0) {
-                                                                                                                                                                                                                        g_009cf2d4 = index;
+                                                                                                                                                                                                                        ECUADOR = index;
                                                                                                                                                                                                                     } else {
                                                                                                                                                                                                                         if (string_length_checked(name, g_009d9bec) == 0) {
-                                                                                                                                                                                                                            g_009cf2d8 = index;
+                                                                                                                                                                                                                            EGYPT = index;
                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                             if (string_length_checked(name, g_009d9bd8) == 0) {
-                                                                                                                                                                                                                                g_009cf2dc = index;
+                                                                                                                                                                                                                                REPUBLIC_OF_IRELAND = index;
                                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                                 if (string_length_checked(name, g_009d9bcc) == 0) {
-                                                                                                                                                                                                                                    g_009cf2e0 = index;
+                                                                                                                                                                                                                                    EL_SALVADOR = index;
                                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9bc4) == 0) {
-                                                                                                                                                                                                                                        g_009cf2e4 = index;
+                                                                                                                                                                                                                                        ENGLAND = index;
                                                                                                                                                                                                                                     } else {
                                                                                                                                                                                                                                         if (string_length_checked(name, g_009d9bb0) == 0) {
-                                                                                                                                                                                                                                            g_009cf2e8 = index;
+                                                                                                                                                                                                                                            EQUATORIAL_GUINEA = index;
                                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                                             if (string_length_checked(name, g_009d9ba8) == 0) {
-                                                                                                                                                                                                                                                g_009cf2ec = index;
+                                                                                                                                                                                                                                                ESTONIA = index;
                                                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                                                 if (string_length_checked(name, g_009d9b9c) == 0) {
-                                                                                                                                                                                                                                                    g_009cf2f0 = index;
+                                                                                                                                                                                                                                                    ETHIOPIA = index;
                                                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b8c) == 0) {
-                                                                                                                                                                                                                                                        g_009cf2f4 = index;
+                                                                                                                                                                                                                                                        FAROE_ISLANDS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b84) == 0) {
-                                                                                                                                                                                                                                                        g_009cf2f8 = index;
+                                                                                                                                                                                                                                                        FIJI = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b159c) == 0) {
-                                                                                                                                                                                                                                                        g_009cf2fc = index;
+                                                                                                                                                                                                                                                        FINLAND = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b1584) == 0) {
-                                                                                                                                                                                                                                                        g_009cf300 = index;
+                                                                                                                                                                                                                                                        FRANCE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b70) == 0) {
-                                                                                                                                                                                                                                                        g_009cf304 = index;
+                                                                                                                                                                                                                                                        FYR_OF_MACEDONIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b68) == 0) {
-                                                                                                                                                                                                                                                        g_009cf308 = index;
+                                                                                                                                                                                                                                                        GABON = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b5c) == 0) {
-                                                                                                                                                                                                                                                        g_009cf30c = index;
+                                                                                                                                                                                                                                                        THE_GAMBIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b54) == 0) {
-                                                                                                                                                                                                                                                        g_009cf310 = index;
+                                                                                                                                                                                                                                                        GEORGIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b1568) == 0) {
-                                                                                                                                                                                                                                                        g_009cf314 = index;
+                                                                                                                                                                                                                                                        GERMANY = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b4c) == 0) {
-                                                                                                                                                                                                                                                        g_009cf318 = index;
+                                                                                                                                                                                                                                                        GHANA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b1550) == 0) {
-                                                                                                                                                                                                                                                        g_009cf31c = index;
+                                                                                                                                                                                                                                                        GREECE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b44) == 0) {
-                                                                                                                                                                                                                                                        g_009cf320 = index;
+                                                                                                                                                                                                                                                        GRENADA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b38) == 0) {
-                                                                                                                                                                                                                                                        g_009cf324 = index;
+                                                                                                                                                                                                                                                        GUATEMALA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b30) == 0) {
-                                                                                                                                                                                                                                                        g_009cf328 = index;
+                                                                                                                                                                                                                                                        GUINEA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b20) == 0) {
-                                                                                                                                                                                                                                                        g_009cf32c = index;
+                                                                                                                                                                                                                                                        GUINEA_BISSAU = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b18) == 0) {
-                                                                                                                                                                                                                                                        g_009cf330 = index;
+                                                                                                                                                                                                                                                        GUYANA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b10) == 0) {
-                                                                                                                                                                                                                                                        g_009cf334 = index;
+                                                                                                                                                                                                                                                        HAITI = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b1534) == 0) {
-                                                                                                                                                                                                                                                        g_009cf338 = index;
+                                                                                                                                                                                                                                                        HOLLAND = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9b04) == 0) {
-                                                                                                                                                                                                                                                        g_009cf33c = index;
+                                                                                                                                                                                                                                                        HONDURAS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9af8) == 0) {
-                                                                                                                                                                                                                                                        g_009cf340 = index;
+                                                                                                                                                                                                                                                        HONG_KONG = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9af0) == 0) {
-                                                                                                                                                                                                                                                        g_009cf344 = index;
+                                                                                                                                                                                                                                                        HUNGARY = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9ae8) == 0) {
-                                                                                                                                                                                                                                                        g_009cf348 = index;
+                                                                                                                                                                                                                                                        ICELAND = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9ae0) == 0) {
-                                                                                                                                                                                                                                                        g_009cf34c = index;
+                                                                                                                                                                                                                                                        INDIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9ad4) == 0) {
-                                                                                                                                                                                                                                                        g_009cf350 = index;
+                                                                                                                                                                                                                                                        INDONESIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9acc) == 0) {
-                                                                                                                                                                                                                                                        g_009cf354 = index;
+                                                                                                                                                                                                                                                        IRAN = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9ac4) == 0) {
-                                                                                                                                                                                                                                                        g_009cf358 = index;
+                                                                                                                                                                                                                                                        IRAQ = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9abc) == 0) {
-                                                                                                                                                                                                                                                        g_009cf35c = index;
+                                                                                                                                                                                                                                                        ISRAEL = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b150c) == 0) {
-                                                                                                                                                                                                                                                        g_009cf360 = index;
+                                                                                                                                                                                                                                                        ITALY = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9ab0) == 0) {
-                                                                                                                                                                                                                                                        g_009cf364 = index;
+                                                                                                                                                                                                                                                        IVORY_COAST = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9aa8) == 0) {
-                                                                                                                                                                                                                                                        g_009cf368 = index;
+                                                                                                                                                                                                                                                        JAMAICA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b14ec) == 0) {
-                                                                                                                                                                                                                                                        g_009cf36c = index;
+                                                                                                                                                                                                                                                        JAPAN = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9aa0) == 0) {
-                                                                                                                                                                                                                                                        g_009cf370 = index;
+                                                                                                                                                                                                                                                        JORDAN = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a94) == 0 || string_length_checked(name, g_009d9a88) == 0) {
-                                                                                                                                                                                                                                                        g_009cf374 = index;
+                                                                                                                                                                                                                                                        KAMPUCHEA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a7c) == 0) {
-                                                                                                                                                                                                                                                        g_009cf378 = index;
+                                                                                                                                                                                                                                                        KAZAKHSTAN = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a74) == 0) {
-                                                                                                                                                                                                                                                        g_009cf37c = index;
+                                                                                                                                                                                                                                                        KENYA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a6c) == 0) {
-                                                                                                                                                                                                                                                        g_009cf380 = index;
+                                                                                                                                                                                                                                                        KUWAIT = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a60) == 0) {
-                                                                                                                                                                                                                                                        g_009cf384 = index;
+                                                                                                                                                                                                                                                        KYRGYZSTAN = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a58) == 0) {
-                                                                                                                                                                                                                                                        g_009cf388 = index;
+                                                                                                                                                                                                                                                        LAOS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a50) == 0) {
-                                                                                                                                                                                                                                                        g_009cf38c = index;
+                                                                                                                                                                                                                                                        LATVIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a48) == 0) {
-                                                                                                                                                                                                                                                        g_009cf390 = index;
+                                                                                                                                                                                                                                                        LEBANON = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a40) == 0) {
-                                                                                                                                                                                                                                                        g_009cf394 = index;
+                                                                                                                                                                                                                                                        LESOTHO = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a38) == 0) {
-                                                                                                                                                                                                                                                        g_009cf398 = index;
+                                                                                                                                                                                                                                                        LIBERIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a30) == 0) {
-                                                                                                                                                                                                                                                        g_009cf39c = index;
+                                                                                                                                                                                                                                                        LIBYA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a20) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3a0 = index;
+                                                                                                                                                                                                                                                        LIECHTENSTEIN = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a14) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3a4 = index;
+                                                                                                                                                                                                                                                        LITHUANIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a08) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3a8 = index;
+                                                                                                                                                                                                                                                        LUXEMBOURG = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9a00) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3ac = index;
+                                                                                                                                                                                                                                                        MACAU = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99f4) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3b0 = index;
+                                                                                                                                                                                                                                                        MADAGASCAR = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99ec) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3b4 = index;
+                                                                                                                                                                                                                                                        MALAWI = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99e0) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3b8 = index;
+                                                                                                                                                                                                                                                        MALAYSIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99d4) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3bc = index;
+                                                                                                                                                                                                                                                        MALDIVES = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99cc) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3c0 = index;
+                                                                                                                                                                                                                                                        MALI = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99c4) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3c4 = index;
+                                                                                                                                                                                                                                                        MALTA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99b8) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3c8 = index;
+                                                                                                                                                                                                                                                        MAURITANIA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99ac) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3cc = index;
+                                                                                                                                                                                                                                                        MAURITIUS = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b14bc) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3d0 = index;
+                                                                                                                                                                                                                                                        MEXICO = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d99a4) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3d4 = index;
+                                                                                                                                                                                                                                                        MOLDOVA = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d999c) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3d8 = index;
+                                                                                                                                                                                                                                                        MOROCCO = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9990) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3dc = index;
+                                                                                                                                                                                                                                                        MOZAMBIQUE = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9988) == 0 || string_length_checked(name, g_009d9978) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3e0 = index;
+                                                                                                                                                                                                                                                        MYANMAR = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009b1494) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3e4 = index;
+                                                                                                                                                                                                                                                        NORTHERN_IRELAND = index;
                                                                                                                                                                                                                                                         goto behind_1_l;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                     if (string_length_checked(name, g_009d9970) == 0) {
-                                                                                                                                                                                                                                                        g_009cf3e8 = index;
+                                                                                                                                                                                                                                                        NAMIBIA = index;
                                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                             }
@@ -492,351 +492,351 @@ void set_nation_index(char *name, s32 index)
 behind_1_l:;
     ;
     if (string_length_checked(name, g_009d9968) == 0) {
-        g_009cf3ec = index;
+        NEPAL = index;
         return;
     }
     if (string_length_checked(name, g_009d9950) == 0) {
-        g_009cf3f0 = index;
+        NETHERLANDS_ANTILLES = index;
         return;
     }
     if (string_length_checked(name, g_009d9944) == 0) {
-        g_009cf3f4 = index;
+        NEW_ZEALAND = index;
         return;
     }
     if (string_length_checked(name, g_009d9938) == 0) {
-        g_009cf3f8 = index;
+        NICARAGUA = index;
         return;
     }
     if (string_length_checked(name, g_009d9930) == 0) {
-        g_009cf3fc = index;
+        NIGER = index;
         return;
     }
     if (string_length_checked(name, g_009d9928) == 0) {
-        g_009cf400 = index;
+        NIGERIA = index;
         return;
     }
     if (string_length_checked(name, g_009d991c) == 0) {
-        g_009cf404 = index;
+        NORTH_KOREA = index;
         return;
     }
     if (string_length_checked(name, g_009b147c) == 0) {
-        g_009cf408 = index;
+        NORWAY = index;
         return;
     }
     if (string_length_checked(name, g_009d9914) == 0) {
-        g_009cf40c = index;
+        OMAN = index;
         return;
     }
     if (string_length_checked(name, g_009d9908) == 0) {
-        g_009cf410 = index;
+        PAKISTAN = index;
         return;
     }
     if (string_length_checked(name, g_009d98fc) == 0) {
-        g_009cf414 = index;
+        PALESTINE = index;
         return;
     }
     if (string_length_checked(name, g_009d98f4) == 0) {
-        g_009cf418 = index;
+        PANAMA = index;
         return;
     }
     if (string_length_checked(name, g_009d98e0) == 0) {
-        g_009cf41c = index;
+        PAPUA_NEW_GUINEA = index;
         return;
     }
     if (string_length_checked(name, g_009d98d4) == 0) {
-        g_009cf420 = index;
+        PARAGUAY = index;
         return;
     }
     if (string_length_checked(name, g_009d98c8) == 0) {
-        g_009cf424 = index;
+        PAYS_BASQUE = index;
         return;
     }
     if (string_length_checked(name, g_009d98c0) == 0) {
-        g_009cf428 = index;
+        PERU = index;
         return;
     }
     if (string_length_checked(name, g_009d98b0) == 0) {
-        g_009cf42c = index;
+        THE_PHILIPPINES = index;
         return;
     }
     if (string_length_checked(name, g_009b1450) == 0) {
-        g_009cf430 = index;
+        POLAND = index;
         return;
     }
     if (string_length_checked(name, g_009b1430) == 0) {
-        g_009cf434 = index;
+        PORTUGAL = index;
         return;
     }
     if (string_length_checked(name, g_009d98a4) == 0) {
-        g_009cf438 = index;
+        PUERTO_RICO = index;
         return;
     }
     if (string_length_checked(name, g_009d989c) == 0) {
-        g_009cf43c = index;
+        QATAR = index;
         return;
     }
     if (string_length_checked(name, g_009d987c) == 0) {
-        g_009cf440 = index;
+        DEMOCRATIC_REPUBLIC_OF_CONGO = index;
         return;
     }
     if (string_length_checked(name, g_009d9874) == 0) {
-        g_009cf444 = index;
+        ROMANIA = index;
         return;
     }
     if (string_length_checked(name, g_009b13ec) == 0) {
-        g_009cf448 = index;
+        RUSSIA = index;
         return;
     }
     if (string_length_checked(name, g_009d986c) == 0) {
-        g_009cf44c = index;
+        RWANDA = index;
         return;
     }
     if (string_length_checked(name, g_009d9860) == 0) {
-        g_009cf450 = index;
+        SAN_MARINO = index;
         return;
     }
     if (string_length_checked(name, g_009d984c) != 0 && string_length_checked(name, g_009d9838) != 0) {
         if (string_length_checked(name, g_009d9828) == 0) {
-            g_009cf458 = index;
+            SAUDI_ARABIA = index;
             return;
         }
         if (string_length_checked(name, g_009b13bc) == 0) {
-            g_009cf45c = index;
+            SCOTLAND = index;
             return;
         }
         if (string_length_checked(name, g_009d9820) == 0) {
-            g_009cf460 = index;
+            SENEGAL = index;
             return;
         }
         if (string_length_checked(name, g_009d9814) == 0) {
-            g_009cf464 = index;
+            SEYCHELLES = index;
             return;
         }
         if (string_length_checked(name, g_009d9804) == 0) {
-            g_009cf468 = index;
+            SIERRA_LEONE = index;
             return;
         }
         if (string_length_checked(name, g_009d97f8) == 0) {
-            g_009cf46c = index;
+            SINGAPORE = index;
             return;
         }
         if (string_length_checked(name, g_009d97ec) == 0) {
-            g_009cf470 = index;
+            SLOVAKIA = index;
             return;
         }
         if (string_length_checked(name, g_009d97e0) == 0) {
-            g_009cf474 = index;
+            SLOVENIA = index;
             return;
         }
         if (string_length_checked(name, g_009d97d0) == 0) {
-            g_009cf478 = index;
+            SOLOMON_ISLANDS = index;
             return;
         }
         if (string_length_checked(name, g_009d97c8) == 0) {
-            g_009cf47c = index;
+            SOMALIA = index;
             return;
         }
         if (string_length_checked(name, g_009b1384) == 0) {
-            g_009cf480 = index;
+            SOUTH_AFRICA = index;
             return;
         }
         if (string_length_checked(name, g_009b14d0) == 0) {
-            g_009cf484 = index;
+            SOUTH_KOREA = index;
             return;
         }
         if (string_length_checked(name, g_009b136c) == 0) {
-            g_009cf488 = index;
+            SPAIN = index;
             return;
         }
         if (string_length_checked(name, g_009d97bc) == 0) {
-            g_009cf48c = index;
+            SRI_LANKA = index;
             return;
         }
         if (string_length_checked(name, g_009d97a8) == 0) {
-            g_009cf490 = index;
+            ST_KITTS_NEVIS = index;
             return;
         }
         if (string_length_checked(name, g_009d979c) == 0) {
-            g_009cf494 = index;
+            SAINT_LUCIA = index;
             return;
         }
         if (string_length_checked(name, g_009d9780) == 0) {
-            g_009cf498 = index;
+            ST_VINCENT_THE_GRENADINES = index;
             return;
         }
         if (string_length_checked(name, g_009d9778) == 0) {
-            g_009cf49c = index;
+            SUDAN = index;
             return;
         }
         if (string_length_checked(name, g_009d9770) == 0) {
-            g_009cf4a0 = index;
+            SURINAM = index;
             return;
         }
         if (string_length_checked(name, g_009d9764) == 0) {
-            g_009cf4a4 = index;
+            SWAZILAND = index;
             return;
         }
         if (string_length_checked(name, g_009b1334) == 0) {
-            g_009cf4a8 = index;
+            SWEDEN = index;
             return;
         }
         if (string_length_checked(name, g_009b1304) == 0) {
-            g_009cf4ac = index;
+            SWITZERLAND = index;
             return;
         }
         if (string_length_checked(name, g_009d975c) == 0) {
-            g_009cf4b0 = index;
+            SYRIA = index;
             return;
         }
         if (string_length_checked(name, g_009d9754) == 0) {
-            g_009cf4b4 = index;
+            TAHITI = index;
             return;
         }
         if (string_length_checked(name, g_009d974c) == 0 || string_length_checked(name, g_009d973c) == 0) {
-            g_009cf4b8 = index;
+            TAIWAN = index;
             return;
         }
         if (string_length_checked(name, g_009d9730) == 0) {
-            g_009cf4bc = index;
+            TAJIKISTAN = index;
             return;
         }
         if (string_length_checked(name, g_009d9724) == 0) {
-            g_009cf4c0 = index;
+            TANZANIA = index;
             return;
         }
         if (string_length_checked(name, g_009d9718) == 0) {
-            g_009cf4c4 = index;
+            THAILAND = index;
             return;
         }
         if (string_length_checked(name, g_009d9710) == 0) {
-            g_009cf4c8 = index;
+            TIMOR = index;
             return;
         }
         if (string_length_checked(name, g_009d9708) == 0) {
-            g_009cf4cc = index;
+            TOGO = index;
             return;
         }
         if (string_length_checked(name, g_009d9700) == 0) {
-            g_009cf4d0 = index;
+            TONGA = index;
             return;
         }
         if (string_length_checked(name, g_009d96ec) == 0) {
-            g_009cf4d4 = index;
+            TRINIDAD_TOBAGO = index;
             return;
         }
         if (string_length_checked(name, g_009d96e4) == 0) {
-            g_009cf4d8 = index;
+            TUNISIA = index;
             return;
         }
         if (string_length_checked(name, g_009b12ec) == 0) {
-            g_009cf4dc = index;
+            TURKEY = index;
             return;
         }
         if (string_length_checked(name, g_009d96d4) == 0) {
-            g_009cf4e0 = index;
+            TURKMENISTAN = index;
             return;
         }
         if (string_length_checked(name, g_009d96bc) == 0) {
-            g_009cf4e4 = index;
+            UNITED_ARAB_EMIRATES = index;
             return;
         }
         if (string_length_checked(name, g_009d96ac) == 0) {
-            g_009cf4e8 = index;
+            SOVIET_UNION = index;
             return;
         }
         if (string_length_checked(name, g_009d96a4) == 0) {
-            g_009cf4ec = index;
+            UGANDA = index;
             return;
         }
         if (string_length_checked(name, g_009d969c) == 0) {
-            g_009cf4f0 = index;
+            UKRAINE = index;
             return;
         }
         if (string_length_checked(name, g_009d9694) == 0) {
-            g_009cf4f4 = index;
+            URUGUAY = index;
             return;
         }
         if (string_length_checked(name, g_009d9684) == 0) {
-            g_009cf4f8 = index;
+            UNITED_STATES = index;
             return;
         }
         if (string_length_checked(name, g_009d9678) == 0) {
-            g_009cf4fc = index;
+            UZBEKISTAN = index;
             return;
         }
         if (string_length_checked(name, g_009d9670) == 0) {
-            g_009cf500 = index;
+            VANUATU = index;
             return;
         }
         if (string_length_checked(name, g_009d9664) == 0) {
-            g_009cf504 = index;
+            VENEZUELA = index;
             return;
         }
         if (string_length_checked(name, g_009d965c) == 0) {
-            g_009cf508 = index;
+            VIETNAM = index;
             return;
         }
         if (string_length_checked(name, g_009d964c) == 0) {
-            g_009cf50c = index;
+            WEST_GERMANY = index;
             return;
         }
         if (string_length_checked(name, g_009b12c0) == 0) {
-            g_009cf510 = index;
+            WALES = index;
             return;
         }
         if (string_length_checked(name, g_009d963c) == 0 || string_length_checked(name, g_009d9634) == 0) {
-            g_009cf514 = index;
+            WESTERN_SAMOA = index;
             return;
         }
         if (string_length_checked(name, g_009d962c) == 0) {
-            g_009cf518 = index;
+            YEMEN = index;
             return;
         }
         if (string_length_checked(name, g_009b12a4) == 0) {
-            g_009cf51c = index;
+            YUGOSLAVIA = index;
             return;
         }
         if (string_length_checked(name, g_009d9624) == 0) {
-            g_009cf520 = index;
+            ZAIRE = index;
             return;
         }
         if (string_length_checked(name, g_009d961c) == 0) {
-            g_009cf524 = index;
+            ZAMBIA = index;
             return;
         }
         if (string_length_checked(name, g_009d9610) == 0) {
-            g_009cf528 = index;
+            ZIMBABWE = index;
             return;
         }
         if (string_length_checked(name, g_009d9600) == 0) {
-            g_009cf52c = index;
+            AMERICAN_SAMOA = index;
             return;
         }
         if (string_length_checked(name, g_009d95f0) == 0) {
-            g_009cf530 = index;
+            NEW_CALEDONIA = index;
             return;
         }
         if (string_length_checked(name, g_009d95d8) == 0) {
-            g_009cf534 = index;
+            BRITISH_VIRGIN_ISLANDS = index;
             return;
         }
         if (string_length_checked(name, g_009d95bc) == 0) {
-            g_009cf538 = index;
+            TURKS_AND_CAICOS_ISLANDS = index;
             return;
         }
         if (string_length_checked(name, g_009d95a8) == 0) {
-            g_009cf53c = index;
+            US_VIRGIN_ISLANDS = index;
             return;
         }
         if (string_length_checked(name, g_009d959c) == 0) {
-            g_009cf540 = index;
+            ANGUILLA = index;
             return;
         }
         if (string_length_checked(name, g_009d9590) == 0) {
-            g_009cf544 = index;
+            MONTSERRAT = index;
             return;
         }
     } else {
-        g_009cf454 = index;
+        SAO_TOME_PRINCIPE = index;
     }
 }

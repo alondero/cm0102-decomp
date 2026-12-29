@@ -11,8 +11,8 @@ void HolFirst::advance_stage()
         REPORT_ERROR(hol_first_source, 611);
         return;
     }
-    if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf568])->call(0, 1) != 0) {
-        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf568])->call();
+    if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[DUTCH_KPN_TELECOMPETITION])->call(0, 1) != 0) {
+        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[DUTCH_KPN_TELECOMPETITION])->call();
         s32 value = this->current_stage += 1;
         if (value == 4) {
             create_playoff_groups();

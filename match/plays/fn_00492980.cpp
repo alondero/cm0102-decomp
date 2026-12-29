@@ -464,7 +464,7 @@ void draw_cup_draw_view(s32 stage, s32 top, s32 bottom)
                     } while (count_4 != 0);
                     value_5 = value_6;
                 }
-                result = (char *)absolute_value(1, value_5);
+                result = (char *)allocate_zeroed(1, value_5);
                 for (i = 0; i < *(s16 *)(value_3 + *(s32 *)(stage + 163) + 26); i++) {
                     tie_side_teams_2 = ((Cup2 *)stage)->get_tie_side_teams(round_index, i, 1, (u32)frame.out_teams_2);
                     tie_side_teams = ((Cup2 *)stage)->get_tie_side_teams(round_index, i, 0, (u32)frame.out_teams);

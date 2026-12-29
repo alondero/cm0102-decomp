@@ -6,7 +6,7 @@ s32 next_team_index(s32 index, s32 pattern_state, s32 competition_id, s16 team_t
     s32 result_2;
     s32 result_3;
     s32 result_4;
-    if (competition_id == g_009cf6e8) {
+    if (competition_id == EUROPEAN_CHAMPIONS_CUP) {
         if (index == 2) {
             return 4;
         }

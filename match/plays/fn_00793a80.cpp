@@ -79,7 +79,7 @@ void NorwayAwards::create_norway_awards(char *save_file)
         *(s32 *)(this->field_4 + 12) = value_16;
         value_15 = (u32)(new fn_0092fe80(owner, award_count++, g_009cfb64, 4000, 1750, -1, 0, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->field_4 + 16) = value_15;
-        value_14 = (u32)(new fn_008af520(owner, award_count++, g_009cfb68, 3000, 500, g_009cf6bc, 0, 1, (s32)save_file, 1));
+        value_14 = (u32)(new fn_008af520(owner, award_count++, g_009cfb68, 3000, 500, NORWEGIAN_PREMIER_DIVISION, 0, 1, (s32)save_file, 1));
         *(s32 *)(this->field_4 + 20) = value_14;
         if (abs(save_version) < 0x3e009 && old_save != 0) {
             value_13 = (u32)(new fn_0092fe80(owner, award_count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1));
@@ -90,12 +90,12 @@ void NorwayAwards::create_norway_awards(char *save_file)
             if (value_12 != 0) {
                 ((V0_0 *)value_12)->call(1);
             }
-            value_11 = (u32)(new struct fn_00766e10(owner, award_count++, g_009cfdb4, 3000, 1500, g_009cf6bc, 3, year, 9, year, 0, 0));
+            value_11 = (u32)(new struct fn_00766e10(owner, award_count++, g_009cfdb4, 3000, 1500, NORWEGIAN_PREMIER_DIVISION, 3, year, 9, year, 0, 0));
             *(s32 *)(this->field_4 + 24) = value_11;
             object_3 = allocate_object(162);
             if (object_3 != 0) {
                 count = award_count + 1;
-                value_9 = ((T *)object_3)->fn_00766e10(owner, award_count, g_009cfdb8, 3000, 1500, g_009cf6bc, 3, year, 9, year, 0, 1);
+                value_9 = ((T *)object_3)->fn_00766e10(owner, award_count, g_009cfdb8, 3000, 1500, NORWEGIAN_PREMIER_DIVISION, 3, year, 9, year, 0, 1);
             } else {
                 goto L47_l;
             }
@@ -103,7 +103,7 @@ void NorwayAwards::create_norway_awards(char *save_file)
             object_4 = allocate_object(162);
             if (object_4 != 0) {
                 value_3 = award_count + 1;
-                value_10 = ((T *)object_4)->fn_00766e10(owner, award_count, g_009cfdb4, 3000, 1500, g_009cf6bc, 3, year, 9, year, (s32)old_save, 0);
+                value_10 = ((T *)object_4)->fn_00766e10(owner, award_count, g_009cfdb4, 3000, 1500, NORWEGIAN_PREMIER_DIVISION, 3, year, 9, year, (s32)old_save, 0);
             } else {
                 value_10 = 0;
                 value_3 = award_count;
@@ -113,7 +113,7 @@ void NorwayAwards::create_norway_awards(char *save_file)
             award_count = value_3;
             if (object_2 != 0) {
                 count = value_3 + 1;
-                value_9 = ((T *)object_2)->fn_00766e10(owner, value_3, g_009cfdb8, 3000, 1500, g_009cf6bc, 3, year, 9, year, (s32)old_save, 1);
+                value_9 = ((T *)object_2)->fn_00766e10(owner, value_3, g_009cfdb8, 3000, 1500, NORWEGIAN_PREMIER_DIVISION, 3, year, 9, year, (s32)old_save, 1);
             } else {
                 goto L47_l;
             }
@@ -126,7 +126,7 @@ void NorwayAwards::create_norway_awards(char *save_file)
     L48_l:;
         ;
         *(s32 *)(this->field_4 + 28) = value_9;
-        value_8 = (u32)(new fn_008af520(owner, count++, g_009cfb6c, 1000, 100, g_009cf6c0, 0, 1, (s32)save_file, 1));
+        value_8 = (u32)(new fn_008af520(owner, count++, g_009cfb6c, 1000, 100, NORWEGIAN_FIRST_DIVISION, 0, 1, (s32)save_file, 1));
         *(s32 *)(this->field_4 + 32) = value_8;
         if (abs(save_version) < 0x3e009 && old_save != 0) {
             value_7 = (u32)(new fn_0092fe80(owner, count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1));
@@ -137,20 +137,20 @@ void NorwayAwards::create_norway_awards(char *save_file)
             if (value_6 != 0) {
                 ((V0_0 *)value_6)->call(1);
             }
-            value_5 = (u32)(new struct fn_00766e10(owner, count++, g_009cfdbc, 1500, 750, g_009cf6c0, 3, year, 9, year, 0, 0));
+            value_5 = (u32)(new struct fn_00766e10(owner, count++, g_009cfdbc, 1500, 750, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, 0, 0));
             *(s32 *)(this->field_4 + 36) = value_5;
-            *(s32 *)(this->field_4 + 40) = (u32)(new struct fn_00766e10(owner, count, g_009cfdc0, 1000, 500, g_009cf6c0, 3, year, 9, year, 0, 1));
+            *(s32 *)(this->field_4 + 40) = (u32)(new struct fn_00766e10(owner, count, g_009cfdc0, 1000, 500, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, 0, 1));
         } else {
             object = allocate_object(162);
             if (object != 0) {
                 value_2 = count + 1;
-                value_4 = ((T *)object)->fn_00766e10(owner, count, g_009cfdbc, 1500, 750, g_009cf6c0, 3, year, 9, year, (s32)old_save, 0);
+                value_4 = ((T *)object)->fn_00766e10(owner, count, g_009cfdbc, 1500, 750, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, (s32)old_save, 0);
             } else {
                 value_4 = 0;
                 value_2 = count;
             }
             *(s32 *)(this->field_4 + 36) = value_4;
-            value = (u32)(new struct fn_00766e10(owner, value_2, g_009cfdc0, 1000, 500, g_009cf6c0, 3, year, 9, year, (s32)old_save, 1));
+            value = (u32)(new struct fn_00766e10(owner, value_2, g_009cfdc0, 1000, 500, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, (s32)old_save, 1));
             *(s32 *)(this->field_4 + 40) = value;
         }
     }

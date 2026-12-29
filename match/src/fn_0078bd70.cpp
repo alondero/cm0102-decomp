@@ -19,7 +19,7 @@ u32 NirFirst::set_up_rules_3()
     base[0xbf] = 1;
     base[0xc0] = 0;
     base[0xc1] = 0;
-    *(u32 *)(base + 28) = *(u32 *)&g_009cf8b0;
+    *(u32 *)(base + 28) = *(u32 *)&NORTHERN_IRELAND_PREMIER_DIVISION;
     base[0x49] = 3;
     base[0x4a] = 3;
     *(u32 *)(base + 32) = 0xffffffffu;

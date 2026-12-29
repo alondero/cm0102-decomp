@@ -5,7 +5,7 @@ void before() {}
 struct Words2 {
     u32 at[2];
 };
-extern "C" s32 g_009cf6f8;
+extern "C" s32 INTER_TOTO_CUP;  // g_009cf6f8
 extern "C" s32 g_00adadfc;
 extern "C" u8 g_00ae23b4[];  // clubs
 extern "C" u8 game_date[];  // g_00ae2c90
@@ -189,7 +189,7 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                     }
                                     if (is_managed_by_human(club_4, 1, 1, 0, 0) == 0) {
                                         value_54 = *(s32 *)value_39;
-                                        if (*(s32 *)(value_54 + 18) == 0 && (*(s16 *)game_date != *(u16 *)(self + 0x34e8) || *(s32 *)(*(s32 *)g_00ae23b4 + *(s32 *)value_54 * 581 + 475) != g_009cf6f8)) {
+                                        if (*(s32 *)(value_54 + 18) == 0 && (*(s16 *)game_date != *(u16 *)(self + 0x34e8) || *(s32 *)(*(s32 *)g_00ae23b4 + *(s32 *)value_54 * 581 + 475) != INTER_TOTO_CUP)) {
                                             result_2 = random_below(*(s8 *)(value_54 + 5));
                                             if (result_2 > (s8)value_53) {
                                                 club_3 = *(s32 *)value_39;
@@ -386,7 +386,7 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                 }
                                 if (is_managed_by_human(value_17 + *(s32 *)value_16 * 581, 1, 1, 0, 0) == 0) {
                                     value_9 = *(s32 *)g_00ae23b4;
-                                    if (*(s16 *)game_date != (u16)*(s16 *)(self + 0x34e8) || *(s32 *)(*(s32 *)*(s32 *)value_3 * 581 + value_9 + 475) != g_009cf6f8) {
+                                    if (*(s16 *)game_date != (u16)*(s16 *)(self + 0x34e8) || *(s32 *)(*(s32 *)*(s32 *)value_3 * 581 + value_9 + 475) != INTER_TOTO_CUP) {
                                         club = *(s32 *)value_3;
                                         if (*(s32 *)(club + 10) == 0) {
                                             value_7 = *(s32 *)club;

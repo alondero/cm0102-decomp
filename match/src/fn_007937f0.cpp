@@ -9,7 +9,7 @@ s8 BrazilRules::is_cup_tied_northern_ireland_rules(Person *person, Preferences *
     disliked_club = rules->disliked_clubs[1];
     if (disliked_club != 0) {
         s32 value = *(s32 *)disliked_club;
-        if (value == g_009cf8c0 || value == g_009cf8c8 || value == g_009cf8c4) {
+        if (value == NORTHERN_IRISH_CUP || value == NORTHERN_IRISH_LEAGUE_CUP || value == NORTHERN_IRISH_GOLD_CUP) {
             player = person->player;
             if (player != 0) {
                 s32 record = ((CompStats *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[value] + 8))->find_player_record(player);

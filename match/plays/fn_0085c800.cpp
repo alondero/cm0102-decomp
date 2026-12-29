@@ -104,7 +104,7 @@ L18_l:;
                         goto L64_l;
                     }
                 } else if (entry[2] == 0) {
-                    if ((rotate_flag != 0 && tried % 9 == 0 || (s8)(choice & 128) != 0 && tried % 9 == 1 || (choice & 256) != 0 && tried % 9 == 2 || (choice & 512) != 0 && tried % 9 == 3 || (choice & 1024) != 0 && tried % 9 == 4 || (choice & 2048) != 0 && tried % 9 == 5 || (choice & 0x1000) != 0 && tried % 9 == 6 || (choice & 0x2000) != 0 && tried % 9 == 7 || (choice & 0x4000) != 0 && tried % 9 == 8) && (fixture != 0 && *(s32 *)fixture == g_009cf76c || is_stadium_free(entry[3], date) != 0)) {
+                    if ((rotate_flag != 0 && tried % 9 == 0 || (s8)(choice & 128) != 0 && tried % 9 == 1 || (choice & 256) != 0 && tried % 9 == 2 || (choice & 512) != 0 && tried % 9 == 3 || (choice & 1024) != 0 && tried % 9 == 4 || (choice & 2048) != 0 && tried % 9 == 5 || (choice & 0x1000) != 0 && tried % 9 == 6 || (choice & 0x2000) != 0 && tried % 9 == 7 || (choice & 0x4000) != 0 && tried % 9 == 8) && (fixture != 0 && *(s32 *)fixture == WORLD_CUP_OCEANIA_QUALIFYING_SECTION || is_stadium_free(entry[3], date) != 0)) {
                         book_stadium(entry[3], date);
                         return (Stadium *)entry[3];
                     }

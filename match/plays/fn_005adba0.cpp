@@ -9,13 +9,13 @@ struct Words2 {
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 fix_man_source[];  // g_009cc208
-extern "C" s32 g_009cf31c;
-extern "C" s32 g_009cf36c;
-extern "C" s32 g_009cf3e4;
-extern "C" s32 g_009cf408;
-extern "C" s32 g_009cf590;
-extern "C" s32 g_009cf690;
-extern "C" u8 g_009cf76c[];
+extern "C" s32 GREECE;  // g_009cf31c
+extern "C" s32 JAPAN;  // g_009cf36c
+extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
+extern "C" s32 NORWAY;  // g_009cf408
+extern "C" s32 AMERICAN_MAJOR_LEAGUE;  // g_009cf590
+extern "C" s32 AMERICAN_MLS_ALL_STARS;  // g_009cf690
+extern "C" u8 WORLD_CUP_OCEANIA_QUALIFYING_SECTION[];  // g_009cf76c
 extern "C" s32 g_00adadfc;
 extern "C" s32 g_00ae23a8;
 extern "C" u8 message_text[];  // g_00ae24d0
@@ -133,7 +133,7 @@ L8_l:;
         value_38 = *(s32 *)(fixture + 20);
         if (value_38 != 0) {
             value_37 = *(s32 *)(value_38 + 93);
-            if (value_37 == 0 || *(s32 *)value_37 != g_009cf36c) {
+            if (value_37 == 0 || *(s32 *)value_37 != JAPAN) {
                 goto L13_l;
             }
         } else {
@@ -143,7 +143,7 @@ L8_l:;
     value_36 = *(s32 *)(fixture + 20);
     if (value_36 != 0) {
         value_35 = *(s32 *)(value_36 + 93);
-        if (value_35 != 0 && *(s32 *)value_35 == g_009cf3e4) {
+        if (value_35 != 0 && *(s32 *)value_35 == NORTHERN_IRELAND) {
             if (((T *)(u32)(u8 *)&result)->weekday() == 6) {
                 goto L13_l;
             }
@@ -153,7 +153,7 @@ L8_l:;
     value_34 = *(s32 *)(fixture + 20);
     if (value_34 != 0) {
         value_33 = *(s32 *)(value_34 + 93);
-        if (value_33 != 0 && *(s32 *)value_33 == g_009cf31c) {
+        if (value_33 != 0 && *(s32 *)value_33 == GREECE) {
             Date o_frame_10_2(10, 3, year, -1);
             value_32 = (u32)&o_frame_10_2;
             year = *(s32 *)((u8 *)&result + 2);
@@ -183,7 +183,7 @@ L13_l:;
     }
 L31_l:;
     ;
-    value_31 = g_00ae23a8 + g_009cf408 * 290;
+    value_31 = g_00ae23a8 + NORWAY * 290;
     if (*(s32 *)(*(s32 *)(fixture + 28) + 83) == value_31 || *(s32 *)(*(s32 *)(fixture + 32) + 83) == value_31) {
         Date o_frame_10_2_3(17, 4, year, -1);
         value_30 = (u32)&o_frame_10_2_3;
@@ -245,7 +245,7 @@ L31_l:;
                                             if (offset == 0) {
                                                 value_23 = *(s32 *)(item + 24);
                                                 if (value_23 != 0 && *(s32 *)(fixture + 24) == value_23) {
-                                                    value_22 = *(s32 *)g_009cf76c;
+                                                    value_22 = *(s32 *)WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
                                                     if (*(s32 *)item != value_22 && *(s32 *)fixture != value_22) {
                                                         if (*(s8 *)(item + 67) != -1) {
                                                             *(s32 *)codes = 22;
@@ -285,8 +285,8 @@ L31_l:;
                                             if (value_16 != national_team) {
                                                 value_14 = *(s32 *)(item + 32);
                                                 if (value_14 != national_team_2 && value_14 != national_team) {
-                                                    value_17 = g_009cf690;
-                                                    value_12 = g_009cf590;
+                                                    value_17 = AMERICAN_MLS_ALL_STARS;
+                                                    value_12 = AMERICAN_MAJOR_LEAGUE;
                                                     if (*(s32 *)item == value_17) {
                                                         value_19 = *(s32 *)(*(s32 *)(fixture + 28) + 87);
                                                         if (value_19 == 0 || *(s32 *)value_19 != value_12) {

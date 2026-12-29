@@ -24,7 +24,7 @@ u32 CroA1::set_up_rules_2()
     p[0xc0] = 0;
     p[0xc1] = 2;
     *(u32 *)(p + 28) = 0xffffffffu;
-    *(u32 *)(p + 32) = (u32)g_009cf8a8;
+    *(u32 *)(p + 32) = (u32)CROATIAN_A2_A_DIVISION;
     p[0xd9] |= 0x40;
     p[0x52] = 2;
     p[0x4a] = 3;

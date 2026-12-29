@@ -5369,560 +5369,560 @@ extern char g_009cf14c[];
 extern char g_009cf154[];
 extern char g_009cf15c[];
 extern char g_009cf164[];
-extern s32 g_009cf178;
-extern s32 g_009cf17c;
-extern s32 g_009cf180;
-extern s32 g_009cf184;
-extern s32 g_009cf188;
-extern s32 g_009cf18c;
-extern s32 g_009cf190;
-extern s32 g_009cf194;
-extern s32 g_009cf198;
-extern s32 g_009cf19c;
-extern s32 g_009cf1a0;
-extern s32 g_009cf1a4;
-extern s32 g_009cf1a8;
-extern s32 g_009cf1ac;
-extern s32 g_009cf1b0;
-extern s32 g_009cf1b4;
-extern s32 g_009cf1b8;
-extern s32 g_009cf1bc;
-extern s32 g_009cf1c0;
-extern s32 g_009cf1c4;
-extern s32 g_009cf1c8;
-extern s32 g_009cf1cc;
-extern s32 g_009cf1d0;
-extern s32 g_009cf1d4;
-extern s32 g_009cf1d8;
-extern s32 g_009cf1dc;
-extern s32 g_009cf1e0;
-extern s32 g_009cf1e4;
-extern s32 g_009cf1e8;
-extern s32 g_009cf1ec;
-extern s32 g_009cf1f0;
-extern s32 g_009cf1f4;
-extern s32 g_009cf1f8;
-extern s32 g_009cf1fc;
-extern s32 g_009cf200;
-extern s32 g_009cf204;
-extern s32 g_009cf208;
-extern s32 g_009cf20c;
-extern s32 g_009cf210;
-extern s32 g_009cf214;
-extern s32 g_009cf218;
-extern s32 g_009cf21c;
-extern s32 g_009cf220;
-extern s32 g_009cf224;
-extern s32 g_009cf228;
-extern s32 g_009cf22c;
-extern s32 g_009cf230;
-extern s32 g_009cf234;
-extern s32 g_009cf238;
-extern s32 g_009cf23c;
-extern s32 g_009cf240;
-extern s32 g_009cf244;
-extern s32 g_009cf248;
-extern s32 g_009cf24c;
-extern s32 g_009cf250;
-extern s32 g_009cf254;
-extern s32 g_009cf258;
-extern s32 g_009cf25c;
-extern s32 g_009cf260;
-extern s32 g_009cf264;
-extern s32 g_009cf268;
-extern s32 g_009cf26c;
+extern s32 COLOUR_BLACK; // g_009cf178
+extern s32 COLOUR_WHITE; // g_009cf17c
+extern s32 COLOUR_GREY_1; // g_009cf180
+extern s32 COLOUR_GREY_2; // g_009cf184
+extern s32 COLOUR_GREY_3; // g_009cf188
+extern s32 COLOUR_RED_1; // g_009cf18c
+extern s32 COLOUR_RED_2; // g_009cf190
+extern s32 COLOUR_RED_3; // g_009cf194
+extern s32 COLOUR_RED_4; // g_009cf198
+extern s32 COLOUR_ORANGE_1; // g_009cf19c
+extern s32 COLOUR_ORANGE_2; // g_009cf1a0
+extern s32 COLOUR_YELLOW_1; // g_009cf1a4
+extern s32 COLOUR_YELLOW_2; // g_009cf1a8
+extern s32 COLOUR_GREEN_1; // g_009cf1ac
+extern s32 COLOUR_GREEN_2; // g_009cf1b0
+extern s32 COLOUR_GREEN_3; // g_009cf1b4
+extern s32 COLOUR_GREEN_4; // g_009cf1b8
+extern s32 COLOUR_GREEN_5; // g_009cf1bc
+extern s32 COLOUR_BLUE_1; // g_009cf1c0
+extern s32 COLOUR_BLUE_2; // g_009cf1c4
+extern s32 COLOUR_BLUE_3; // g_009cf1c8
+extern s32 COLOUR_BLUE_4; // g_009cf1cc
+extern s32 COLOUR_BLUE_5; // g_009cf1d0
+extern s32 COLOUR_PURPLE_1; // g_009cf1d4
+extern s32 COLOUR_PURPLE_2; // g_009cf1d8
+extern s32 COLOUR_PURPLE_3; // g_009cf1dc
+extern s32 COLOUR_PURPLE_4; // g_009cf1e0
+extern s32 COLOUR_BROWN_1; // g_009cf1e4
+extern s32 COLOUR_BROWN_2; // g_009cf1e8
+extern s32 COLOUR_PINK; // g_009cf1ec
+extern s32 COLOUR_GOLD; // g_009cf1f0
+extern s32 COLOUR_CYAN_1; // g_009cf1f4
+extern s32 COLOUR_CYAN_2; // g_009cf1f8
+extern s32 COLOUR_AMBER; // g_009cf1fc
+extern s32 AFGHANISTAN; // g_009cf200
+extern s32 ALBANIA; // g_009cf204
+extern s32 ALGERIA; // g_009cf208
+extern s32 ANDORRA; // g_009cf20c
+extern s32 ANGOLA; // g_009cf210
+extern s32 ANTIGUA_BARBUDA; // g_009cf214
+extern s32 ARGENTINA; // g_009cf218
+extern s32 ARMENIA; // g_009cf21c
+extern s32 ARUBA; // g_009cf220
+extern s32 AUSTRALIA; // g_009cf224
+extern s32 AUSTRIA; // g_009cf228
+extern s32 AZERBAIJAN; // g_009cf22c
+extern s32 THE_BAHAMAS; // g_009cf230
+extern s32 BAHRAIN; // g_009cf234
+extern s32 BANGLADESH; // g_009cf238
+extern s32 BARBADOS; // g_009cf23c
+extern s32 BELARUS; // g_009cf240
+extern s32 BELGIUM; // g_009cf244
+extern s32 BELIZE; // g_009cf248
+extern s32 BENIN; // g_009cf24c
+extern s32 BERMUDA; // g_009cf250
+extern s32 BOLIVIA; // g_009cf254
+extern s32 BOSNIA_HERZEGOVINA; // g_009cf258
+extern s32 BOTSWANA; // g_009cf25c
+extern s32 BRAZIL; // g_009cf260
+extern s32 BRUNEI_DARUSSALAM; // g_009cf264
+extern s32 BULGARIA; // g_009cf268
+extern s32 BURKINO_FASO; // g_009cf26c
 extern s32 g_009cf270;
-extern s32 g_009cf274;
-extern s32 g_009cf278;
-extern s32 g_009cf27c;
-extern s32 g_009cf280;
-extern s32 g_009cf284;
-extern s32 g_009cf288;
-extern s32 g_009cf28c;
-extern s32 g_009cf290;
-extern s32 g_009cf294;
-extern s32 g_009cf298;
-extern s32 g_009cf29c;
-extern s32 g_009cf2a0;
-extern s32 g_009cf2a4;
-extern s32 g_009cf2a8;
-extern s32 g_009cf2ac;
-extern s32 g_009cf2b0;
-extern s32 g_009cf2b4;
-extern s32 g_009cf2b8;
-extern s32 g_009cf2bc;
-extern s32 g_009cf2c0;
-extern s32 g_009cf2c4;
-extern s32 g_009cf2c8;
-extern s32 g_009cf2cc;
-extern s32 g_009cf2d0;
-extern s32 g_009cf2d4;
-extern s32 g_009cf2d8;
-extern s32 g_009cf2dc;
-extern s32 g_009cf2e0;
-extern s32 g_009cf2e4;
-extern s32 g_009cf2e8;
-extern s32 g_009cf2ec;
-extern s32 g_009cf2f0;
-extern s32 g_009cf2f4;
-extern s32 g_009cf2f8;
-extern s32 g_009cf2fc;
-extern s32 g_009cf300;
-extern s32 g_009cf304;
-extern s32 g_009cf308;
-extern s32 g_009cf30c;
-extern s32 g_009cf310;
-extern s32 g_009cf314;
-extern s32 g_009cf318;
-extern s32 g_009cf31c;
-extern s32 g_009cf320;
-extern s32 g_009cf324;
-extern s32 g_009cf328;
-extern s32 g_009cf32c;
-extern s32 g_009cf330;
-extern s32 g_009cf334;
-extern s32 g_009cf338;
-extern s32 g_009cf33c;
-extern s32 g_009cf340;
-extern s32 g_009cf344;
-extern s32 g_009cf348;
-extern s32 g_009cf34c;
-extern s32 g_009cf350;
-extern s32 g_009cf354;
-extern s32 g_009cf358;
-extern s32 g_009cf35c;
-extern s32 g_009cf360;
-extern s32 g_009cf364;
-extern s32 g_009cf368;
-extern s32 g_009cf36c;
-extern s32 g_009cf370;
-extern s32 g_009cf374;
-extern s32 g_009cf378;
-extern s32 g_009cf37c;
-extern s32 g_009cf380;
-extern s32 g_009cf384;
-extern s32 g_009cf388;
-extern s32 g_009cf38c;
-extern s32 g_009cf390;
-extern s32 g_009cf394;
-extern s32 g_009cf398;
-extern s32 g_009cf39c;
-extern s32 g_009cf3a0;
-extern s32 g_009cf3a4;
-extern s32 g_009cf3a8;
-extern s32 g_009cf3ac;
-extern s32 g_009cf3b0;
-extern s32 g_009cf3b4;
-extern s32 g_009cf3b8;
-extern s32 g_009cf3bc;
-extern s32 g_009cf3c0;
-extern s32 g_009cf3c4;
-extern s32 g_009cf3c8;
-extern s32 g_009cf3cc;
-extern s32 g_009cf3d0;
-extern s32 g_009cf3d4;
-extern s32 g_009cf3d8;
-extern s32 g_009cf3dc;
-extern s32 g_009cf3e0;
-extern s32 g_009cf3e4;
-extern s32 g_009cf3e8;
-extern s32 g_009cf3ec;
-extern s32 g_009cf3f0;
-extern s32 g_009cf3f4;
-extern s32 g_009cf3f8;
-extern s32 g_009cf3fc;
-extern s32 g_009cf400;
-extern s32 g_009cf404;
-extern s32 g_009cf408;
-extern s32 g_009cf40c;
-extern s32 g_009cf410;
-extern s32 g_009cf414;
-extern s32 g_009cf418;
-extern s32 g_009cf41c;
-extern s32 g_009cf420;
-extern s32 g_009cf424;
-extern s32 g_009cf428;
-extern s32 g_009cf42c;
-extern s32 g_009cf430;
-extern s32 g_009cf434;
-extern s32 g_009cf438;
-extern s32 g_009cf43c;
-extern s32 g_009cf440;
-extern s32 g_009cf444;
-extern s32 g_009cf448;
-extern s32 g_009cf44c;
-extern s32 g_009cf450;
-extern s32 g_009cf454;
-extern s32 g_009cf458;
-extern s32 g_009cf45c;
-extern s32 g_009cf460;
-extern s32 g_009cf464;
-extern s32 g_009cf468;
-extern s32 g_009cf46c;
-extern s32 g_009cf470;
-extern s32 g_009cf474;
-extern s32 g_009cf478;
-extern s32 g_009cf47c;
-extern s32 g_009cf480;
-extern s32 g_009cf484;
-extern s32 g_009cf488;
-extern s32 g_009cf48c;
-extern s32 g_009cf490;
-extern s32 g_009cf494;
-extern s32 g_009cf498;
-extern s32 g_009cf49c;
-extern s32 g_009cf4a0;
-extern s32 g_009cf4a4;
-extern s32 g_009cf4a8;
-extern s32 g_009cf4ac;
-extern s32 g_009cf4b0;
-extern s32 g_009cf4b4;
-extern s32 g_009cf4b8;
-extern s32 g_009cf4bc;
-extern s32 g_009cf4c0;
-extern s32 g_009cf4c4;
-extern s32 g_009cf4c8;
-extern s32 g_009cf4cc;
-extern s32 g_009cf4d0;
-extern s32 g_009cf4d4;
-extern s32 g_009cf4d8;
-extern s32 g_009cf4dc;
-extern s32 g_009cf4e0;
-extern s32 g_009cf4e4;
-extern s32 g_009cf4e8;
-extern s32 g_009cf4ec;
-extern s32 g_009cf4f0;
-extern s32 g_009cf4f4;
-extern s32 g_009cf4f8;
-extern s32 g_009cf4fc;
-extern s32 g_009cf500;
-extern s32 g_009cf504;
-extern s32 g_009cf508;
-extern s32 g_009cf50c;
-extern s32 g_009cf510;
-extern s32 g_009cf514;
-extern s32 g_009cf518;
-extern s32 g_009cf51c;
-extern s32 g_009cf520;
-extern s32 g_009cf524;
-extern s32 g_009cf528;
-extern s32 g_009cf52c;
-extern s32 g_009cf530;
-extern s32 g_009cf534;
-extern s32 g_009cf538;
-extern s32 g_009cf53c;
-extern s32 g_009cf540;
-extern s32 g_009cf544;
-extern s32 g_009cf548;
-extern s32 g_009cf54c;
-extern s32 g_009cf550;
-extern s32 g_009cf554;
-extern s32 g_009cf558;
-extern s32 g_009cf55c;
-extern s32 g_009cf560;
-extern s32 g_009cf564;
-extern s32 g_009cf568;
-extern s32 g_009cf56c;
-extern s32 g_009cf570;
-extern s32 g_009cf574;
-extern s32 g_009cf578;
-extern s32 g_009cf57c;
-extern s32 g_009cf580;
-extern s32 g_009cf584;
-extern s32 g_009cf588;
-extern s32 g_009cf58c;
-extern s32 g_009cf590;
-extern s32 g_009cf594;
-extern s32 g_009cf598;
-extern s32 g_009cf59c;
-extern s32 g_009cf5a0;
-extern s32 g_009cf5a4;
-extern s32 g_009cf5a8;
-extern s32 g_009cf5ac;
-extern s32 g_009cf5b0;
-extern s32 g_009cf5b4;
-extern s32 g_009cf5b8;
-extern s32 g_009cf5bc;
-extern s32 g_009cf5c0;
-extern s32 g_009cf5c4;
-extern s32 g_009cf5c8;
-extern s32 g_009cf5cc;
-extern s32 g_009cf5d0;
-extern s32 g_009cf5d4;
-extern s32 g_009cf5d8;
-extern s32 g_009cf5dc;
-extern s32 g_009cf5e0;
-extern s32 g_009cf5e4;
-extern s32 g_009cf5e8;
-extern s32 g_009cf5ec;
-extern s32 g_009cf5f0;
-extern s32 g_009cf5f4;
-extern s32 g_009cf5f8;
-extern s32 g_009cf5fc;
-extern s32 g_009cf600;
-extern s32 g_009cf604;
-extern s32 g_009cf608;
-extern s32 g_009cf60c;
-extern s32 g_009cf610;
-extern s32 g_009cf614;
-extern s32 g_009cf618;
-extern s32 g_009cf61c;
-extern s32 g_009cf620;
-extern s32 g_009cf624;
-extern s32 g_009cf628;
-extern s32 g_009cf62c;
-extern s32 g_009cf630;
-extern s32 g_009cf634;
-extern s32 g_009cf638;
-extern s32 g_009cf63c;
-extern s32 g_009cf640;
-extern s32 g_009cf644;
-extern s32 g_009cf648;
-extern s32 g_009cf64c;
-extern s32 g_009cf650;
-extern s32 g_009cf654;
-extern s32 g_009cf658;
-extern s32 g_009cf65c;
-extern s32 g_009cf660;
-extern s32 g_009cf664;
-extern s32 g_009cf668;
-extern s32 g_009cf66c;
-extern s32 g_009cf670;
-extern s32 g_009cf674;
-extern s32 g_009cf678;
-extern s32 g_009cf67c;
-extern s32 g_009cf680;
-extern s32 g_009cf684;
-extern s32 g_009cf688;
-extern s32 g_009cf68c;
-extern s32 g_009cf690;
-extern s32 g_009cf694;
-extern s32 g_009cf698;
-extern s32 g_009cf69c;
-extern s32 g_009cf6a0;
-extern s32 g_009cf6a4;
-extern s32 g_009cf6a8;
-extern s32 g_009cf6ac;
-extern s32 g_009cf6b0;
-extern s32 g_009cf6b4;
-extern s32 g_009cf6b8;
-extern s32 g_009cf6bc;
-extern s32 g_009cf6c0;
-extern s32 g_009cf6c4;
-extern s32 g_009cf6c8;
-extern s32 g_009cf6cc;
-extern s32 g_009cf6d0;
-extern s32 g_009cf6d4;
-extern s32 g_009cf6d8;
-extern s32 g_009cf6dc;
-extern s32 g_009cf6e0;
-extern s32 g_009cf6e4;
-extern s32 g_009cf6e8;
-extern s32 g_009cf6ec;
-extern s32 g_009cf6f0;
-extern s32 g_009cf6f4;
-extern s32 g_009cf6f8;
-extern s32 g_009cf6fc;
-extern s32 g_009cf700;
-extern s32 g_009cf704;
-extern s32 g_009cf708;
-extern s32 g_009cf70c;
-extern s32 g_009cf710;
-extern s32 g_009cf714;
-extern s32 g_009cf718;
-extern s32 g_009cf71c;
-extern s32 g_009cf720;
-extern s32 g_009cf724;
-extern s32 g_009cf728;
-extern s32 g_009cf72c;
-extern s32 g_009cf730;
-extern s32 g_009cf734;
-extern s32 g_009cf738;
-extern s32 g_009cf73c;
-extern s32 g_009cf740;
-extern s32 g_009cf744;
-extern s32 g_009cf748;
-extern s32 g_009cf74c;
-extern s32 g_009cf750;
-extern s32 g_009cf754;
-extern s32 g_009cf758;
-extern s32 g_009cf75c;
-extern s32 g_009cf760;
-extern s32 g_009cf764;
-extern s32 g_009cf768;
-extern s32 g_009cf76c;
-extern s32 g_009cf770;
-extern s32 g_009cf774;
-extern s32 g_009cf778;
-extern s32 g_009cf77c;
-extern s32 g_009cf780;
-extern s32 g_009cf784;
-extern s32 g_009cf788;
-extern s32 g_009cf78c;
-extern s32 g_009cf790;
-extern s32 g_009cf794;
-extern s32 g_009cf798;
-extern s32 g_009cf79c;
-extern s32 g_009cf7a0;
-extern s32 g_009cf7a4;
-extern s32 g_009cf7a8;
-extern s32 g_009cf7ac;
-extern s32 g_009cf7b0;
-extern s32 g_009cf7b4;
-extern s32 g_009cf7b8;
-extern s32 g_009cf7bc;
-extern s32 g_009cf7c0;
-extern s32 g_009cf7c4;
-extern s32 g_009cf7c8;
-extern s32 g_009cf7cc;
-extern s32 g_009cf7d0;
-extern s32 g_009cf7d4;
-extern s32 g_009cf7d8;
-extern s32 g_009cf7dc;
-extern s32 g_009cf7e0;
-extern s32 g_009cf7e4;
-extern s32 g_009cf7e8;
-extern s32 g_009cf7ec;
-extern s32 g_009cf7f0;
-extern s32 g_009cf7f4;
-extern s32 g_009cf7f8;
-extern s32 g_009cf7fc;
-extern s32 g_009cf800;
-extern s32 g_009cf804;
-extern s32 g_009cf808;
-extern s32 g_009cf80c;
-extern s32 g_009cf810;
-extern s32 g_009cf814;
-extern s32 g_009cf818;
-extern s32 g_009cf81c;
-extern s32 g_009cf820;
-extern s32 g_009cf824;
+extern s32 BURUNDI; // g_009cf274
+extern s32 COMMONWEALTH_OF_SOVIET_STATES; // g_009cf278
+extern s32 CAMEROON; // g_009cf27c
+extern s32 CANADA; // g_009cf280
+extern s32 CAPE_VERDE_ISLANDS; // g_009cf284
+extern s32 CAYMAN_ISLANDS; // g_009cf288
+extern s32 CENTRAL_AFRICAN_REPUBLIC; // g_009cf28c
+extern s32 CHAD; // g_009cf290
+extern s32 CHILE; // g_009cf294
+extern s32 CHINA; // g_009cf298
+extern s32 COLOMBIA; // g_009cf29c
+extern s32 THE_CONGO; // g_009cf2a0
+extern s32 COOK_ISLANDS; // g_009cf2a4
+extern s32 COSTA_RICA; // g_009cf2a8
+extern s32 CROATIA; // g_009cf2ac
+extern s32 CUBA; // g_009cf2b0
+extern s32 CYPRUS; // g_009cf2b4
+extern s32 CZECH_REPUBLIC; // g_009cf2b8
+extern s32 CZECHOSLOVAKIA; // g_009cf2bc
+extern s32 DENMARK; // g_009cf2c0
+extern s32 DJIBOUTI; // g_009cf2c4
+extern s32 DOMINICA; // g_009cf2c8
+extern s32 DOMINICAN_REPUBLIC; // g_009cf2cc
+extern s32 EAST_GERMANY; // g_009cf2d0
+extern s32 ECUADOR; // g_009cf2d4
+extern s32 EGYPT; // g_009cf2d8
+extern s32 REPUBLIC_OF_IRELAND; // g_009cf2dc
+extern s32 EL_SALVADOR; // g_009cf2e0
+extern s32 ENGLAND; // g_009cf2e4
+extern s32 EQUATORIAL_GUINEA; // g_009cf2e8
+extern s32 ESTONIA; // g_009cf2ec
+extern s32 ETHIOPIA; // g_009cf2f0
+extern s32 FAROE_ISLANDS; // g_009cf2f4
+extern s32 FIJI; // g_009cf2f8
+extern s32 FINLAND; // g_009cf2fc
+extern s32 FRANCE; // g_009cf300
+extern s32 FYR_OF_MACEDONIA; // g_009cf304
+extern s32 GABON; // g_009cf308
+extern s32 THE_GAMBIA; // g_009cf30c
+extern s32 GEORGIA; // g_009cf310
+extern s32 GERMANY; // g_009cf314
+extern s32 GHANA; // g_009cf318
+extern s32 GREECE; // g_009cf31c
+extern s32 GRENADA; // g_009cf320
+extern s32 GUATEMALA; // g_009cf324
+extern s32 GUINEA; // g_009cf328
+extern s32 GUINEA_BISSAU; // g_009cf32c
+extern s32 GUYANA; // g_009cf330
+extern s32 HAITI; // g_009cf334
+extern s32 HOLLAND; // g_009cf338
+extern s32 HONDURAS; // g_009cf33c
+extern s32 HONG_KONG; // g_009cf340
+extern s32 HUNGARY; // g_009cf344
+extern s32 ICELAND; // g_009cf348
+extern s32 INDIA; // g_009cf34c
+extern s32 INDONESIA; // g_009cf350
+extern s32 IRAN; // g_009cf354
+extern s32 IRAQ; // g_009cf358
+extern s32 ISRAEL; // g_009cf35c
+extern s32 ITALY; // g_009cf360
+extern s32 IVORY_COAST; // g_009cf364
+extern s32 JAMAICA; // g_009cf368
+extern s32 JAPAN; // g_009cf36c
+extern s32 JORDAN; // g_009cf370
+extern s32 KAMPUCHEA; // g_009cf374
+extern s32 KAZAKHSTAN; // g_009cf378
+extern s32 KENYA; // g_009cf37c
+extern s32 KUWAIT; // g_009cf380
+extern s32 KYRGYZSTAN; // g_009cf384
+extern s32 LAOS; // g_009cf388
+extern s32 LATVIA; // g_009cf38c
+extern s32 LEBANON; // g_009cf390
+extern s32 LESOTHO; // g_009cf394
+extern s32 LIBERIA; // g_009cf398
+extern s32 LIBYA; // g_009cf39c
+extern s32 LIECHTENSTEIN; // g_009cf3a0
+extern s32 LITHUANIA; // g_009cf3a4
+extern s32 LUXEMBOURG; // g_009cf3a8
+extern s32 MACAU; // g_009cf3ac
+extern s32 MADAGASCAR; // g_009cf3b0
+extern s32 MALAWI; // g_009cf3b4
+extern s32 MALAYSIA; // g_009cf3b8
+extern s32 MALDIVES; // g_009cf3bc
+extern s32 MALI; // g_009cf3c0
+extern s32 MALTA; // g_009cf3c4
+extern s32 MAURITANIA; // g_009cf3c8
+extern s32 MAURITIUS; // g_009cf3cc
+extern s32 MEXICO; // g_009cf3d0
+extern s32 MOLDOVA; // g_009cf3d4
+extern s32 MOROCCO; // g_009cf3d8
+extern s32 MOZAMBIQUE; // g_009cf3dc
+extern s32 MYANMAR; // g_009cf3e0
+extern s32 NORTHERN_IRELAND; // g_009cf3e4
+extern s32 NAMIBIA; // g_009cf3e8
+extern s32 NEPAL; // g_009cf3ec
+extern s32 NETHERLANDS_ANTILLES; // g_009cf3f0
+extern s32 NEW_ZEALAND; // g_009cf3f4
+extern s32 NICARAGUA; // g_009cf3f8
+extern s32 NIGER; // g_009cf3fc
+extern s32 NIGERIA; // g_009cf400
+extern s32 NORTH_KOREA; // g_009cf404
+extern s32 NORWAY; // g_009cf408
+extern s32 OMAN; // g_009cf40c
+extern s32 PAKISTAN; // g_009cf410
+extern s32 PALESTINE; // g_009cf414
+extern s32 PANAMA; // g_009cf418
+extern s32 PAPUA_NEW_GUINEA; // g_009cf41c
+extern s32 PARAGUAY; // g_009cf420
+extern s32 PAYS_BASQUE; // g_009cf424
+extern s32 PERU; // g_009cf428
+extern s32 THE_PHILIPPINES; // g_009cf42c
+extern s32 POLAND; // g_009cf430
+extern s32 PORTUGAL; // g_009cf434
+extern s32 PUERTO_RICO; // g_009cf438
+extern s32 QATAR; // g_009cf43c
+extern s32 DEMOCRATIC_REPUBLIC_OF_CONGO; // g_009cf440
+extern s32 ROMANIA; // g_009cf444
+extern s32 RUSSIA; // g_009cf448
+extern s32 RWANDA; // g_009cf44c
+extern s32 SAN_MARINO; // g_009cf450
+extern s32 SAO_TOME_PRINCIPE; // g_009cf454
+extern s32 SAUDI_ARABIA; // g_009cf458
+extern s32 SCOTLAND; // g_009cf45c
+extern s32 SENEGAL; // g_009cf460
+extern s32 SEYCHELLES; // g_009cf464
+extern s32 SIERRA_LEONE; // g_009cf468
+extern s32 SINGAPORE; // g_009cf46c
+extern s32 SLOVAKIA; // g_009cf470
+extern s32 SLOVENIA; // g_009cf474
+extern s32 SOLOMON_ISLANDS; // g_009cf478
+extern s32 SOMALIA; // g_009cf47c
+extern s32 SOUTH_AFRICA; // g_009cf480
+extern s32 SOUTH_KOREA; // g_009cf484
+extern s32 SPAIN; // g_009cf488
+extern s32 SRI_LANKA; // g_009cf48c
+extern s32 ST_KITTS_NEVIS; // g_009cf490
+extern s32 SAINT_LUCIA; // g_009cf494
+extern s32 ST_VINCENT_THE_GRENADINES; // g_009cf498
+extern s32 SUDAN; // g_009cf49c
+extern s32 SURINAM; // g_009cf4a0
+extern s32 SWAZILAND; // g_009cf4a4
+extern s32 SWEDEN; // g_009cf4a8
+extern s32 SWITZERLAND; // g_009cf4ac
+extern s32 SYRIA; // g_009cf4b0
+extern s32 TAHITI; // g_009cf4b4
+extern s32 TAIWAN; // g_009cf4b8
+extern s32 TAJIKISTAN; // g_009cf4bc
+extern s32 TANZANIA; // g_009cf4c0
+extern s32 THAILAND; // g_009cf4c4
+extern s32 TIMOR; // g_009cf4c8
+extern s32 TOGO; // g_009cf4cc
+extern s32 TONGA; // g_009cf4d0
+extern s32 TRINIDAD_TOBAGO; // g_009cf4d4
+extern s32 TUNISIA; // g_009cf4d8
+extern s32 TURKEY; // g_009cf4dc
+extern s32 TURKMENISTAN; // g_009cf4e0
+extern s32 UNITED_ARAB_EMIRATES; // g_009cf4e4
+extern s32 SOVIET_UNION; // g_009cf4e8
+extern s32 UGANDA; // g_009cf4ec
+extern s32 UKRAINE; // g_009cf4f0
+extern s32 URUGUAY; // g_009cf4f4
+extern s32 UNITED_STATES; // g_009cf4f8
+extern s32 UZBEKISTAN; // g_009cf4fc
+extern s32 VANUATU; // g_009cf500
+extern s32 VENEZUELA; // g_009cf504
+extern s32 VIETNAM; // g_009cf508
+extern s32 WEST_GERMANY; // g_009cf50c
+extern s32 WALES; // g_009cf510
+extern s32 WESTERN_SAMOA; // g_009cf514
+extern s32 YEMEN; // g_009cf518
+extern s32 YUGOSLAVIA; // g_009cf51c
+extern s32 ZAIRE; // g_009cf520
+extern s32 ZAMBIA; // g_009cf524
+extern s32 ZIMBABWE; // g_009cf528
+extern s32 AMERICAN_SAMOA; // g_009cf52c
+extern s32 NEW_CALEDONIA; // g_009cf530
+extern s32 BRITISH_VIRGIN_ISLANDS; // g_009cf534
+extern s32 TURKS_AND_CAICOS_ISLANDS; // g_009cf538
+extern s32 US_VIRGIN_ISLANDS; // g_009cf53c
+extern s32 ANGUILLA; // g_009cf540
+extern s32 MONTSERRAT; // g_009cf544
+extern s32 FRENCH_LOWER_DIVISION; // g_009cf548
+extern s32 GERMAN_FIRST_DIVISION; // g_009cf54c
+extern s32 GERMAN_SECOND_DIVISION; // g_009cf550
+extern s32 GERMAN_REGIONAL_DIVISION_WEST_SOUTHWEST; // g_009cf554
+extern s32 GERMAN_REGIONAL_DIVISION_EAST; // g_009cf558
+extern s32 GERMAN_REGIONAL_DIVISION_NORTH; // g_009cf55c
+extern s32 GERMAN_REGIONAL_DIVISION_SOUTH; // g_009cf560
+extern s32 GERMAN_REGIONAL; // g_009cf564
+extern s32 DUTCH_KPN_TELECOMPETITION; // g_009cf568
+extern s32 DUTCH_TOTO_DIVISION; // g_009cf56c
+extern s32 ITALIAN_SERIE_A; // g_009cf570
+extern s32 ITALIAN_SERIE_B; // g_009cf574
+extern s32 ITALIAN_SERIE_C1_A; // g_009cf578
+extern s32 ITALIAN_SERIE_C1_B; // g_009cf57c
+extern s32 ITALIAN_SERIE_C2_A; // g_009cf580
+extern s32 ITALIAN_SERIE_C2_B; // g_009cf584
+extern s32 ITALIAN_SERIE_C2_C; // g_009cf588
+extern s32 ITALIAN_SERIE_D; // g_009cf58c
+extern s32 AMERICAN_MAJOR_LEAGUE; // g_009cf590
+extern s32 AMERICAN_A_LEAGUE; // g_009cf594
+extern s32 AMERICAN_USISL; // g_009cf598
+extern s32 BELGIAN_FIRST_DIVISION; // g_009cf59c
+extern s32 BELGIAN_SECOND_DIVISION; // g_009cf5a0
+extern s32 BELGIAN_THIRD_DIVISION_A; // g_009cf5a4
+extern s32 BELGIAN_THIRD_DIVISION_B; // g_009cf5a8
+extern s32 DANISH_PREMIER_DIVISION; // g_009cf5ac
+extern s32 DANISH_FIRST_DIVISION; // g_009cf5b0
+extern s32 DANISH_SECOND_DIVISION; // g_009cf5b4
+extern s32 DANISH_KVALIFIKATIONSRAKKEN; // g_009cf5b8
+extern s32 ENGLISH_PREMIER_DIVISION; // g_009cf5bc
+extern s32 ENGLISH_FIRST_DIVISION; // g_009cf5c0
+extern s32 ENGLISH_SECOND_DIVISION; // g_009cf5c4
+extern s32 ENGLISH_THIRD_DIVISION; // g_009cf5c8
+extern s32 FRENCH_FIRST_DIVISION; // g_009cf5cc
+extern s32 FRENCH_SECOND_DIVISION; // g_009cf5d0
+extern s32 FRENCH_NATIONAL; // g_009cf5d4
+extern s32 FRENCH_CFA; // g_009cf5d8
+extern s32 SCOTTISH_PREMIER_DIVISION; // g_009cf5dc
+extern s32 SCOTTISH_FIRST_DIVISION; // g_009cf5e0
+extern s32 SCOTTISH_SECOND_DIVISION; // g_009cf5e4
+extern s32 SCOTTISH_THIRD_DIVISION; // g_009cf5e8
+extern s32 SWEDISH_PREMIER_DIVISION; // g_009cf5ec
+extern s32 SWEDISH_FIRST_DIVISION; // g_009cf5f0
+extern s32 SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND; // g_009cf5f4
+extern s32 SWEDISH_SECOND_DIVISION_NORTH; // g_009cf5f8
+extern s32 SWEDISH_SECOND_DIVISION_EAST_SVEALAND; // g_009cf5fc
+extern s32 SWEDISH_SECOND_DIVISION_EAST_GOTALAND; // g_009cf600
+extern s32 SWEDISH_SECOND_DIVISION_WEST_SVEALAND; // g_009cf604
+extern s32 SWEDISH_SECOND_DIVISION_WEST_GOTALAND; // g_009cf608
+extern s32 PORTUGUESE_PREMIER_DIVISION; // g_009cf60c
+extern s32 PORTUGUESE_SECOND_DIVISION; // g_009cf610
+extern s32 PORTUGUESE_SECOND_DIVISION_B_NORTH; // g_009cf614
+extern s32 PORTUGUESE_SECOND_DIVISION_B_CENTRAL; // g_009cf618
+extern s32 PORTUGUESE_SECOND_DIVISION_B_SOUTH; // g_009cf61c
+extern s32 PORTUGUESE_THIRD_DIVISION; // g_009cf620
+extern s32 SPANISH_FIRST_DIVISION; // g_009cf624
+extern s32 SPANISH_SECOND_DIVISION; // g_009cf628
+extern s32 SPANISH_SECOND_DIVISION_B1; // g_009cf62c
+extern s32 SPANISH_SECOND_DIVISION_B2; // g_009cf630
+extern s32 SPANISH_SECOND_DIVISION_B3; // g_009cf634
+extern s32 SPANISH_SECOND_DIVISION_B4; // g_009cf638
+extern s32 SOUTH_AMERICAN_COPA_LIBERTADORES; // g_009cf63c
+extern s32 SOUTH_AMERICAN_SUPER_CUP; // g_009cf640
+extern s32 SOUTH_AMERICAN_CONMEBOL_CUP; // g_009cf644
+extern s32 SOUTH_AMERICAN_RECOPA; // g_009cf648
+extern s32 ASIAN_CHAMPIONS_CUP; // g_009cf64c
+extern s32 ASIAN_CUP_WINNERS_CUP; // g_009cf650
+extern s32 ARGENTINE_PREMIER_DIVISION; // g_009cf654
+extern s32 ARGENTINE_SECOND_DIVISION; // g_009cf658
+extern s32 JAPANESE_J_LEAGUE_1; // g_009cf65c
+extern s32 JAPANESE_EMPEROR_S_CUP; // g_009cf660
+extern s32 JAPANESE_YAMAZAKI_NABISCO_CUP; // g_009cf664
+extern s32 FRIENDLY; // g_009cf668
+extern s32 JAPANESE_XEROX_SUPER_CUP; // g_009cf66c
+extern s32 JAPANESE_FOOTBALL_LEAGUE; // g_009cf670
+extern s32 JAPANESE_UNIVERSITY_LEAGUE; // g_009cf674
+extern s32 JAPANESE_ADMINISTRATIVE_DIVISION; // g_009cf678
+extern s32 ARGENTINE_METROPOLITAN_ZONE; // g_009cf67c
+extern s32 ARGENTINE_INTERIOR_ZONE; // g_009cf680
+extern s32 RESERVE; // g_009cf684
+extern s32 ARGENTINE_THIRD_DIVISION; // g_009cf688
+extern s32 CONCACAF_MERCONORTE_CUP; // g_009cf68c
+extern s32 AMERICAN_MLS_ALL_STARS; // g_009cf690
+extern s32 GERMAN_LEAGUE_CUP; // g_009cf694
+extern s32 SOUTH_AMERICAN_COPA_MERCOSUR; // g_009cf698
+extern s32 ENGLISH_CONFERENCE; // g_009cf69c
+extern s32 ENGLISH_FA_TROPHY; // g_009cf6a0
+extern s32 ENGLISH_CONFERENCE_CUP; // g_009cf6a4
+extern s32 FRENCH_CHAMPIONS_TROPHY; // g_009cf6a8
+extern s32 SWEDISH_LOWER_DIVISION; // g_009cf6ac
+extern s32 SPANISH_LOWER_DIVISION; // g_009cf6b0
+extern s32 PORTUGUESE_SUPER_CUP; // g_009cf6b4
+extern s32 A_PREMIER_DIVISION; // g_009cf6b8
+extern s32 NORWEGIAN_PREMIER_DIVISION; // g_009cf6bc
+extern s32 NORWEGIAN_FIRST_DIVISION; // g_009cf6c0
+extern s32 NORWEGIAN_SECOND_DIVISION_GROUP_1; // g_009cf6c4
+extern s32 NORWEGIAN_SECOND_DIVISION_GROUP_2; // g_009cf6c8
+extern s32 NORWEGIAN_SECOND_DIVISION_GROUP_3; // g_009cf6cc
+extern s32 NORWEGIAN_SECOND_DIVISION_GROUP_4; // g_009cf6d0
+extern s32 NORWEGIAN_SECOND_DIVISION_GROUP_5; // g_009cf6d4
+extern s32 NORWEGIAN_SECOND_DIVISION_GROUP_6; // g_009cf6d8
+extern s32 NORWEGIAN_SECOND_DIVISION_GROUP_7; // g_009cf6dc
+extern s32 NORWEGIAN_SECOND_DIVISION_GROUP_8; // g_009cf6e0
+extern s32 WORLD_CLUB_CUP; // g_009cf6e4
+extern s32 EUROPEAN_CHAMPIONS_CUP; // g_009cf6e8
+extern s32 EUROPEAN_CUP_WINNERS_CUP; // g_009cf6ec
+extern s32 UEFA_CUP; // g_009cf6f0
+extern s32 EUROPEAN_SUPER_CUP; // g_009cf6f4
+extern s32 INTER_TOTO_CUP; // g_009cf6f8
+extern s32 BELGIAN_SUPER_CUP; // g_009cf6fc
+extern s32 BELGIAN_CUP; // g_009cf700
+extern s32 BELGIAN_LEAGUE_CUP; // g_009cf704
+extern s32 DANISH_CUP; // g_009cf708
+extern s32 FRENCH_CUP; // g_009cf70c
+extern s32 FRENCH_LEAGUE_CUP; // g_009cf710
+extern s32 GERMAN_CUP; // g_009cf714
+extern s32 DUTCH_AMSTEL_CUP; // g_009cf718
+extern s32 ITALIAN_CUP; // g_009cf71c
+extern s32 ITALIAN_SERIE_C_CUP; // g_009cf720
+extern s32 ITALIAN_SUPER_CUP; // g_009cf724
+extern s32 US_OPEN_CUP; // g_009cf728
+extern s32 CONCACAF_CHAMPIONS_CUP; // g_009cf72c
+extern s32 CONCACAF_CUP_WINNERS_CUP; // g_009cf730
+extern s32 NORWEGIAN_CUP; // g_009cf734
+extern s32 NORWEGIAN_THIRD_DIVISION; // g_009cf738
+extern s32 PORTUGUESE_CUP; // g_009cf73c
+extern s32 SPANISH_CUP; // g_009cf740
+extern s32 SPANISH_SUPER_CUP; // g_009cf744
+extern s32 SWEDISH_CUP; // g_009cf748
+extern s32 ENGLISH_FA_CUP; // g_009cf74c
+extern s32 ENGLISH_LEAGUE_CUP; // g_009cf750
+extern s32 ENGLISH_CHARITY_SHIELD; // g_009cf754
+extern s32 ENGLISH_AUTOGLASS_TROPHY; // g_009cf758
+extern s32 SCOTTISH_CUP; // g_009cf75c
+extern s32 SCOTTISH_LEAGUE_CUP; // g_009cf760
+extern s32 A_LOWER_DIVISION; // g_009cf764
+extern s32 JAPANESE_J_LEAGUE_2; // g_009cf768
+extern s32 WORLD_CUP_OCEANIA_QUALIFYING_SECTION; // g_009cf76c
+extern s32 WORLD_CUP_CONCACAF_QUALIFYING_SECTION; // g_009cf770
+extern s32 WORLD_CUP_ASIAN_QUALIFYING_SECTION; // g_009cf774
+extern s32 WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION; // g_009cf778
+extern s32 WORLD_CUP_AFRICAN_QUALIFYING_SECTION; // g_009cf77c
+extern s32 WORLD_CUP_EUROPEAN_QUALIFYING_SECTION; // g_009cf780
+extern s32 EUROPEAN_CHAMPIONSHIP_QUALIFYING; // g_009cf784
+extern s32 ASIAN_CUP_QUALIFYING; // g_009cf788
+extern s32 FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES; // g_009cf78c
+extern s32 ASIAN_CUP; // g_009cf790
+extern s32 _B_INTERNATIONAL; // g_009cf794
+extern s32 UNDER_21_INTERNATIONAL; // g_009cf798
+extern s32 FIFA_WORLD_CUP; // g_009cf79c
+extern s32 FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES; // g_009cf7a0
+extern s32 EUROPEAN_FOOTBALL_CHAMPIONSHIP; // g_009cf7a4
+extern s32 COPA_AMERICA; // g_009cf7a8
+extern s32 AFRICAN_CUP_OF_NATIONS; // g_009cf7ac
+extern s32 DUTCH_SUPER_CUP; // g_009cf7b0
+extern s32 SCOTTISH_LEAGUE_CHALLENGE_CUP; // g_009cf7b4
+extern s32 SPANISH_SECOND_DIVISION_B; // g_009cf7b8
+extern s32 FIFA_CLUB_WORLD_CHAMPIONSHIP; // g_009cf7bc
+extern s32 PORTUGUESE_SECOND_DIVISION_B; // g_009cf7c0
+extern s32 BELGIAN_THIRD_DIVISION; // g_009cf7c4
+extern s32 SWEDISH_SECOND_DIVISION; // g_009cf7c8
+extern s32 OCEANIA_CLUB_CHAMPIONSHIP; // g_009cf7cc
+extern s32 ASIAN_SUPER_CUP; // g_009cf7d0
+extern s32 BELGIAN_FOURTH_DIVISION_A; // g_009cf7d4
+extern s32 BELGIAN_FOURTH_DIVISION_B; // g_009cf7d8
+extern s32 BELGIAN_FOURTH_DIVISION_C; // g_009cf7dc
+extern s32 BELGIAN_FOURTH_DIVISION_D; // g_009cf7e0
+extern s32 FINNISH_CUP; // g_009cf7e4
+extern s32 FINNISH_PREMIER_DIVISION; // g_009cf7e8
+extern s32 FINNISH_FIRST_DIVISION_NORTH; // g_009cf7ec
+extern s32 FINNISH_FIRST_DIVISION_SOUTH; // g_009cf7f0
+extern s32 FINNISH_LOWER_DIVISION; // g_009cf7f4
+extern s32 FINNISH_FIRST_DIVISION; // g_009cf7f8
+extern s32 FINNISH_SECOND_DIVISION_NORTH; // g_009cf7fc
+extern s32 FINNISH_SECOND_DIVISION_WEST; // g_009cf800
+extern s32 FINNISH_SECOND_DIVISION_SOUTH; // g_009cf804
+extern s32 FINNISH_SECOND_DIVISION_EAST; // g_009cf808
+extern s32 IRISH_PREMIER_DIVISION; // g_009cf80c
+extern s32 IRISH_FIRST_DIVISION; // g_009cf810
+extern s32 IRISH_GROUP_A; // g_009cf814
+extern s32 IRISH_GROUP_B; // g_009cf818
+extern s32 IRISH_GROUP_C; // g_009cf81c
+extern s32 IRISH_GROUP_D; // g_009cf820
+extern s32 IRISH_GROUP_E; // g_009cf824
 extern s32 g_009cf828;
-extern s32 g_009cf82c;
-extern s32 g_009cf830;
-extern s32 g_009cf834;
-extern s32 g_009cf838;
-extern s32 g_009cf83c;
-extern s32 g_009cf840;
-extern s32 g_009cf844;
-extern s32 g_009cf848;
-extern s32 g_009cf84c;
-extern s32 g_009cf850;
-extern s32 g_009cf854;
-extern s32 g_009cf858;
-extern s32 g_009cf85c;
-extern s32 g_009cf860;
-extern s32 g_009cf864;
-extern s32 g_009cf868;
-extern s32 g_009cf86c;
-extern s32 g_009cf870;
-extern s32 g_009cf874;
-extern s32 g_009cf878;
-extern s32 g_009cf87c;
-extern s32 g_009cf880;
-extern s32 g_009cf884;
-extern s32 g_009cf888;
-extern s32 g_009cf88c;
-extern s32 g_009cf890;
-extern s32 g_009cf894;
-extern s32 g_009cf898;
-extern s32 g_009cf89c;
-extern s32 g_009cf8a0;
-extern s32 g_009cf8a4;
-extern s32 g_009cf8a8;
-extern s32 g_009cf8ac;
-extern s32 g_009cf8b0;
-extern s32 g_009cf8b4;
-extern s32 g_009cf8b8;
-extern s32 g_009cf8bc;
-extern s32 g_009cf8c0;
-extern s32 g_009cf8c4;
-extern s32 g_009cf8c8;
-extern s32 g_009cf8cc;
+extern s32 NORTHERN_IRISH_GROUP_A; // g_009cf82c
+extern s32 NORTHERN_IRISH_GROUP_B; // g_009cf830
+extern s32 NORTHERN_IRISH_GROUP_C; // g_009cf834
+extern s32 NORTHERN_IRISH_GROUP_D; // g_009cf838
+extern s32 IRISH_LEAGUE_CUP; // g_009cf83c
+extern s32 IRISH_SENIOR_CHALLENGE_CUP; // g_009cf840
+extern s32 IRISH_SUPER_CUP; // g_009cf844
+extern s32 IRISH_CONNACHT_SENIOR_LEAGUE; // g_009cf848
+extern s32 IRISH_ULSTER_SENIOR_LEAGUE; // g_009cf84c
+extern s32 IRISH_MUNSTER_SENIOR_LEAGUE; // g_009cf850
+extern s32 IRISH_LEINSTER_SENIOR_LEAGUE; // g_009cf854
+extern s32 POLISH_FIRST_DIVISION; // g_009cf858
+extern s32 POLISH_SECOND_DIVISION; // g_009cf85c
+extern s32 POLISH_LEAGUE_CUP; // g_009cf860
+extern s32 POLISH_FA_CUP; // g_009cf864
+extern s32 POLISH_LOWER_DIVISION; // g_009cf868
+extern s32 GREEK_PREMIER_DIVISION; // g_009cf86c
+extern s32 GREEK_SECOND_DIVISION; // g_009cf870
+extern s32 GREEK_LOWER_DIVISION; // g_009cf874
+extern s32 GREEK_CUP; // g_009cf878
+extern s32 CROATIAN_FIRST_DIVISION; // g_009cf87c
+extern s32 CROATIAN_SECOND_DIVISION; // g_009cf880
+extern s32 CROATIAN_THIRD_DIVISION_CENTRAL; // g_009cf884
+extern s32 CROATIAN_THIRD_DIVISION_NORTH; // g_009cf888
+extern s32 CROATIAN_THIRD_DIVISION_SOUTH; // g_009cf88c
+extern s32 CROATIAN_THIRD_DIVISION_EAST; // g_009cf890
+extern s32 CROATIAN_THIRD_DIVISION_WEST; // g_009cf894
+extern s32 CROATIAN_CUP; // g_009cf898
+extern s32 AUSTRALIAN_NATIONAL_SOCCER_LEAGUE; // g_009cf89c
+extern s32 OCEANIA_NATIONS_CUP; // g_009cf8a0
+extern s32 CROATIAN_A1_DIVISION; // g_009cf8a4
+extern s32 CROATIAN_A2_A_DIVISION; // g_009cf8a8
+extern s32 CROATIAN_A2_B_DIVISION; // g_009cf8ac
+extern s32 NORTHERN_IRELAND_PREMIER_DIVISION; // g_009cf8b0
+extern s32 NORTHERN_IRELAND_FIRST_DIVISION; // g_009cf8b4
+extern s32 NORTHERN_IRELAND_LOWER_DIVISION; // g_009cf8b8
+extern s32 NORTHERN_IRISH_CHARITY_SHIELD; // g_009cf8bc
+extern s32 NORTHERN_IRISH_CUP; // g_009cf8c0
+extern s32 NORTHERN_IRISH_GOLD_CUP; // g_009cf8c4
+extern s32 NORTHERN_IRISH_LEAGUE_CUP; // g_009cf8c8
+extern s32 TURKISH_LOWER_DIVISION; // g_009cf8cc
 extern s32 g_009cf8d0;
 extern s32 g_009cf8d4;
-extern s32 g_009cf8d8;
-extern s32 g_009cf8dc;
-extern s32 g_009cf8e0;
-extern s32 g_009cf8e4;
-extern s32 g_009cf8e8;
-extern s32 g_009cf8ec;
-extern s32 g_009cf8f0;
-extern s32 g_009cf8f4;
-extern s32 g_009cf8f8;
+extern s32 TURKISH_PREMIER_DIVISION; // g_009cf8d8
+extern s32 TURKISH_2_DIVISION_CATEGORY_A; // g_009cf8dc
+extern s32 TURKISH_2_DIVISION_CATEGORY_B; // g_009cf8e0
+extern s32 TURKISH_2_DIVISION_CATEGORY_B_G1; // g_009cf8e4
+extern s32 TURKISH_2_DIVISION_CATEGORY_B_G2; // g_009cf8e8
+extern s32 TURKISH_2_DIVISION_CATEGORY_B_G3; // g_009cf8ec
+extern s32 TURKISH_2_DIVISION_CATEGORY_B_G4; // g_009cf8f0
+extern s32 TURKISH_2_DIVISION_CATEGORY_B_G5; // g_009cf8f4
+extern s32 TURKISH_CUP; // g_009cf8f8
 extern s32 g_009cf8fc;
-extern s32 g_009cf900;
-extern s32 g_009cf904;
-extern s32 g_009cf908;
-extern s32 g_009cf90c;
-extern s32 g_009cf910;
-extern s32 g_009cf914;
-extern s32 g_009cf918;
-extern s32 g_009cf91c;
-extern s32 g_009cf920;
-extern s32 g_009cf924;
-extern s32 g_009cf928;
-extern s32 g_009cf92c;
-extern s32 g_009cf930;
-extern s32 g_009cf934;
-extern s32 g_009cf938;
-extern s32 g_009cf93c;
-extern s32 g_009cf940;
-extern s32 g_009cf944;
-extern s32 g_009cf948;
-extern s32 g_009cf94c;
-extern s32 g_009cf950;
-extern s32 g_009cf954;
-extern s32 g_009cf958;
-extern s32 g_009cf95c;
-extern s32 g_009cf960;
-extern s32 g_009cf964;
-extern s32 g_009cf968;
-extern s32 g_009cf96c;
-extern s32 g_009cf970;
-extern s32 g_009cf974;
-extern s32 g_009cf978;
-extern s32 g_009cf97c;
-extern s32 g_009cf980;
-extern s32 g_009cf984;
-extern s32 g_009cf988;
-extern s32 g_009cf98c;
-extern s32 g_009cf990;
-extern s32 g_009cf994;
-extern s32 g_009cf998;
-extern s32 g_009cf99c;
-extern s32 g_009cf9a0;
-extern s32 g_009cf9a4;
-extern s32 g_009cf9a8;
-extern s32 g_009cf9ac;
-extern s32 g_009cf9b0;
-extern s32 g_009cf9b4;
-extern s32 g_009cf9b8;
-extern s32 g_009cf9bc;
-extern s32 g_009cf9c0;
-extern s32 g_009cf9c4;
-extern s32 g_009cf9c8;
-extern s32 g_009cf9cc;
-extern s32 g_009cf9d0;
-extern s32 g_009cf9d4;
-extern s32 g_009cf9d8;
-extern s32 g_009cf9dc;
-extern s32 g_009cf9e0;
-extern s32 g_009cf9e4;
-extern s32 g_009cf9e8;
-extern s32 g_009cf9ec;
-extern s32 g_009cf9f0;
-extern s32 g_009cf9f4;
-extern s32 g_009cf9f8;
-extern s32 g_009cf9fc;
-extern s32 g_009cfa00;
-extern s32 g_009cfa04;
-extern s32 g_009cfa08;
-extern s32 g_009cfa0c;
-extern s32 g_009cfa10;
-extern s32 g_009cfa14;
-extern s32 g_009cfa18;
-extern s32 g_009cfa1c;
+extern s32 TURKISH_SECOND_DIVISION_GROUP_1; // g_009cf900
+extern s32 TURKISH_SECOND_DIVISION_GROUP_2; // g_009cf904
+extern s32 TURKISH_SECOND_DIVISION_GROUP_3; // g_009cf908
+extern s32 TURKISH_SECOND_DIVISION_GROUP_4; // g_009cf90c
+extern s32 TURKISH_SECOND_DIVISION_GROUP_5; // g_009cf910
+extern s32 RUSSIAN_SECOND_DIVISION_WEST; // g_009cf914
+extern s32 RUSSIAN_SECOND_DIVISION_CENTRAL; // g_009cf918
+extern s32 RUSSIAN_SECOND_DIVISION_SOUTH; // g_009cf91c
+extern s32 RUSSIAN_SECOND_DIVISION_VOLGA; // g_009cf920
+extern s32 RUSSIAN_SECOND_DIVISION_URAL; // g_009cf924
+extern s32 RUSSIAN_SECOND_DIVISION_EAST; // g_009cf928
+extern s32 RUSSIAN_FIRST_DIVISION; // g_009cf92c
+extern s32 RUSSIAN_PREMIER_DIVISION; // g_009cf930
+extern s32 RUSSIAN_CUP; // g_009cf934
+extern s32 ITALIAN_SERIE_C1_SUPER_CUP; // g_009cf938
+extern s32 GREEK_SUPER_CUP; // g_009cf93c
+extern s32 CROATIAN_SUPER_CUP; // g_009cf940
+extern s32 POLISH_SUPER_CUP; // g_009cf944
+extern s32 IRISH_PRESIDENTS_CUP; // g_009cf948
+extern s32 WELSH_PREMIER_DIVISION; // g_009cf94c
+extern s32 WELSH_LEAGUE_CUP; // g_009cf950
+extern s32 WELSH_CUP; // g_009cf954
+extern s32 WELSH_PREMIER_CUP; // g_009cf958
+extern s32 INTER_AMERICAN_CUP; // g_009cf95c
+extern s32 WELSH_LOWER_DIVISION; // g_009cf960
+extern s32 CONFEDERATIONS_CUP; // g_009cf964
+extern s32 BRAZILIAN_BAHIA_LOWER_DIVISION; // g_009cf968
+extern s32 BRAZILIAN_CENTRAL_LOWER_DIVISION; // g_009cf96c
+extern s32 BRAZILIAN_SANTA_CATARINA_LOWER_DIVISION; // g_009cf970
+extern s32 BRAZILIAN_PERNAMBUCO_LOWER_DIVISION; // g_009cf974
+extern s32 BRAZILIAN_NORTH_LOWER_DIVISION; // g_009cf978
+extern s32 BRAZILIAN_RIO_DE_JANEIRO_LOWER_DIVISION; // g_009cf97c
+extern s32 BRAZILIAN_NORTHEAST_LOWER_DIVISION; // g_009cf980
+extern s32 BRAZILIAN_GOIAS_LOWER_DIVISION; // g_009cf984
+extern s32 BRAZILIAN_MINAS_GERAIS_LOWER_DIVISION; // g_009cf988
+extern s32 BRAZILIAN_PARANA_LOWER_DIVISION; // g_009cf98c
+extern s32 BRAZILIAN_GAUCHO_LOWER_DIVISION; // g_009cf990
+extern s32 BRAZILIAN_NORTH_STATE_CHAMPIONSHIP; // g_009cf994
+extern s32 BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP; // g_009cf998
+extern s32 BRAZILIAN_SAO_PAULO_LOWER_DIVISION; // g_009cf99c
+extern s32 BRAZILIAN_CENTRAL_REGIONAL_CUP; // g_009cf9a0
+extern s32 BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP; // g_009cf9a4
+extern s32 BRAZILIAN_NORTH_REGIONAL_CUP; // g_009cf9a8
+extern s32 BRAZILIAN_NATIONAL_THIRD_DIVISION; // g_009cf9ac
+extern s32 BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP; // g_009cf9b0
+extern s32 BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP; // g_009cf9b4
+extern s32 BRAZILIAN_CHAMPIONS_CUP; // g_009cf9b8
+extern s32 BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP; // g_009cf9bc
+extern s32 BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP; // g_009cf9c0
+extern s32 BRAZILIAN_NORTHEAST_REGIONAL_CUP; // g_009cf9c4
+extern s32 BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP; // g_009cf9c8
+extern s32 BRAZILIAN_SOUTH_MINAS_REGIONAL_CUP; // g_009cf9cc
+extern s32 BRAZILIAN_PARANA_STATE_CHAMPIONSHIP; // g_009cf9d0
+extern s32 BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP; // g_009cf9d4
+extern s32 BRAZILIAN_RIO_SAO_PAULO_TOURNEMENT; // g_009cf9d8
+extern s32 BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP; // g_009cf9dc
+extern s32 BRAZILIAN_NATIONAL_SECOND_DIVISION; // g_009cf9e0
+extern s32 BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP; // g_009cf9e4
+extern s32 BRAZILIAN_CUP; // g_009cf9e8
+extern s32 BRAZILIAN_NATIONAL_FIRST_DIVISION; // g_009cf9ec
+extern s32 IRISH_MUNSTER_SENIOR_CUP; // g_009cf9f0
+extern s32 IRISH_LEINSTER_SENIOR_CUP; // g_009cf9f4
+extern s32 SOUTH_KOREA_SUPER_CUP; // g_009cf9f8
+extern s32 SOUTH_KOREA_LEAGUE_CUP; // g_009cf9fc
+extern s32 SOUTH_KOREA_LEAGUE; // g_009cfa00
+extern s32 SOUTH_KOREA_FA_CUP; // g_009cfa04
+extern s32 AFRICA; // g_009cfa08
+extern s32 ASIA; // g_009cfa0c
+extern s32 EUROPE; // g_009cfa10
+extern s32 NORTH_AMERICA; // g_009cfa14
+extern s32 OCEANIA; // g_009cfa18
+extern s32 SOUTH_AMERICA; // g_009cfa1c
 extern s32 g_009cfa20;
 extern s32 g_009cfa24;
 extern s32 g_009cfa28;
@@ -6340,293 +6340,293 @@ extern s32 g_009d0094;
 extern s32 g_009d0098;
 extern s32 g_009d009c;
 extern s32 g_009d00a0;
-extern s32 g_009d00a4;
-extern s32 g_009d00a8;
-extern s32 g_009d00ac;
-extern s32 g_009d00b0;
-extern s32 g_009d00b4;
-extern s32 g_009d00b8;
-extern s32 g_009d00bc;
-extern s32 g_009d00c0;
-extern s32 g_009d00c4;
-extern s32 g_009d00c8;
-extern s32 g_009d00cc;
-extern s32 g_009d00d0;
-extern s32 g_009d00d4;
-extern s32 g_009d00d8;
-extern s32 g_009d00dc;
-extern s32 g_009d00e0;
-extern s32 g_009d00e4;
-extern s32 g_009d00e8;
-extern s32 g_009d00ec;
-extern s32 g_009d00f0;
-extern s32 g_009d00f4;
-extern s32 g_009d00f8;
-extern s32 g_009d00fc;
-extern s32 g_009d0100;
-extern s32 g_009d0104;
-extern s32 g_009d0108;
-extern s32 g_009d010c;
-extern s32 g_009d0110;
-extern s32 g_009d0114;
-extern s32 g_009d0118;
-extern s32 g_009d011c;
-extern s32 g_009d0120;
-extern s32 g_009d0124;
-extern s32 g_009d0128;
-extern s32 g_009d012c;
-extern s32 g_009d0130;
-extern s32 g_009d0134;
-extern s32 g_009d0138;
-extern s32 g_009d013c;
-extern s32 g_009d0140;
-extern s32 g_009d0144;
-extern s32 g_009d0148;
-extern s32 g_009d014c;
-extern s32 g_009d0150;
-extern s32 g_009d0154;
-extern s32 g_009d0158;
-extern s32 g_009d015c;
-extern s32 g_009d0160;
-extern s32 g_009d0164;
-extern s32 g_009d0168;
-extern s32 g_009d016c;
-extern s32 g_009d0170;
-extern s32 g_009d0174;
-extern s32 g_009d0178;
-extern s32 g_009d017c;
-extern s32 g_009d0180;
-extern s32 g_009d0184;
-extern s32 g_009d0188;
-extern s32 g_009d018c;
-extern s32 g_009d0190;
-extern s32 g_009d0194;
-extern s32 g_009d0198;
-extern s32 g_009d019c;
-extern s32 g_009d01a0;
-extern s32 g_009d01a4;
-extern s32 g_009d01a8;
-extern s32 g_009d01ac;
-extern s32 g_009d01b0;
-extern s32 g_009d01b4;
-extern s32 g_009d01b8;
-extern s32 g_009d01bc;
-extern s32 g_009d01c0;
-extern s32 g_009d01c4;
-extern s32 g_009d01c8;
-extern s32 g_009d01cc;
-extern s32 g_009d01d0;
-extern s32 g_009d01d4;
-extern s32 g_009d01d8;
-extern s32 g_009d01dc;
-extern s32 g_009d01e0;
-extern s32 g_009d01e4;
-extern s32 g_009d01e8;
-extern s32 g_009d01ec;
-extern s32 g_009d01f0;
-extern s32 g_009d01f4;
-extern s32 g_009d01f8;
-extern s32 g_009d01fc;
-extern s32 g_009d0200;
-extern s32 g_009d0204;
-extern s32 g_009d0208;
-extern s32 g_009d020c;
-extern s32 g_009d0210;
-extern s32 g_009d0214;
-extern s32 g_009d0218;
-extern s32 g_009d021c;
-extern s32 g_009d0220;
-extern s32 g_009d0224;
-extern s32 g_009d0228;
-extern s32 g_009d022c;
-extern s32 g_009d0230;
-extern s32 g_009d0234;
-extern s32 g_009d0238;
-extern s32 g_009d023c;
-extern s32 g_009d0240;
-extern s32 g_009d0244;
-extern s32 g_009d0248;
-extern s32 g_009d024c;
-extern s32 g_009d0250;
-extern s32 g_009d0254;
-extern s32 g_009d0258;
-extern s32 g_009d025c;
-extern s32 g_009d0260;
-extern s32 g_009d0264;
-extern s32 g_009d0268;
-extern s32 g_009d026c;
-extern s32 g_009d0270;
-extern s32 g_009d0274;
-extern s32 g_009d0278;
-extern s32 g_009d027c;
-extern s32 g_009d0280;
-extern s32 g_009d0284;
-extern s32 g_009d0288;
-extern s32 g_009d028c;
-extern s32 g_009d0290;
-extern s32 g_009d0294;
-extern s32 g_009d0298;
-extern s32 g_009d029c;
-extern s32 g_009d02a0;
-extern s32 g_009d02a4;
-extern s32 g_009d02a8;
-extern s32 g_009d02ac;
-extern s32 g_009d02b0;
-extern s32 g_009d02b4;
-extern s32 g_009d02b8;
-extern s32 g_009d02bc;
-extern s32 g_009d02c0;
-extern s32 g_009d02c4;
-extern s32 g_009d02c8;
-extern s32 g_009d02cc;
-extern s32 g_009d02d0;
-extern s32 g_009d02d4;
-extern s32 g_009d02d8;
-extern s32 g_009d02dc;
-extern s32 g_009d02e0;
-extern s32 g_009d02e4;
-extern s32 g_009d02e8;
-extern s32 g_009d02ec;
-extern s32 g_009d02f0;
-extern s32 g_009d02f4;
-extern s32 g_009d02f8;
-extern s32 g_009d02fc;
-extern s32 g_009d0304;
-extern s32 g_009d0308;
-extern s32 g_009d030c;
-extern s32 g_009d0310;
-extern s32 g_009d0314;
-extern s32 g_009d0318;
-extern s32 g_009d031c;
-extern s32 g_009d0320;
-extern s32 g_009d0324;
-extern s32 g_009d0328;
-extern s32 g_009d032c;
-extern s32 g_009d0330;
-extern s32 g_009d0334;
-extern s32 g_009d0338;
-extern s32 g_009d033c;
-extern s32 g_009d0340;
-extern s32 g_009d0344;
-extern s32 g_009d0348;
-extern s32 g_009d0350;
-extern s32 g_009d0354;
-extern s32 g_009d0358;
-extern s32 g_009d035c;
-extern s32 g_009d0360;
-extern s32 g_009d0364;
-extern s32 g_009d0368;
-extern s32 g_009d036c;
-extern s32 g_009d0370;
-extern s32 g_009d0374;
-extern s32 g_009d0378;
-extern s32 g_009d037c;
-extern s32 g_009d0380;
-extern s32 g_009d0384;
-extern s32 g_009d0388;
-extern s32 g_009d038c;
-extern s32 g_009d0390;
-extern s32 g_009d0394;
-extern s32 g_009d0398;
-extern s32 g_009d039c;
-extern s32 g_009d03a0;
-extern s32 g_009d03a4;
-extern s32 g_009d03a8;
-extern s32 g_009d03ac;
-extern s32 g_009d03b0;
-extern s32 g_009d03b4;
-extern s32 g_009d03b8;
-extern s32 g_009d03bc;
-extern s32 g_009d03c0;
-extern s32 g_009d03c4;
-extern s32 g_009d03c8;
-extern s32 g_009d03cc;
-extern s32 g_009d03d0;
-extern s32 g_009d03d4;
-extern s32 g_009d03d8;
-extern s32 g_009d03dc;
-extern s32 g_009d03e0;
-extern s32 g_009d03e4;
-extern s32 g_009d03e8;
-extern s32 g_009d03ec;
-extern s32 g_009d03f0;
-extern s32 g_009d03f4;
-extern s32 g_009d03f8;
-extern s32 g_009d03fc;
-extern s32 g_009d0400;
-extern s32 g_009d0404;
-extern s32 g_009d0408;
-extern s32 g_009d040c;
-extern s32 g_009d0410;
-extern s32 g_009d0414;
-extern s32 g_009d0418;
-extern s32 g_009d041c;
-extern s32 g_009d0420;
-extern s32 g_009d0424;
-extern s32 g_009d0428;
-extern s32 g_009d042c;
-extern s32 g_009d0430;
-extern s32 g_009d0434;
-extern s32 g_009d0438;
-extern s32 g_009d043c;
-extern s32 g_009d0440;
-extern s32 g_009d0444;
-extern s32 g_009d0448;
-extern s32 g_009d044c;
-extern s32 g_009d0450;
-extern s32 g_009d0454;
-extern s32 g_009d0458;
-extern s32 g_009d045c;
-extern s32 g_009d0460;
-extern s32 g_009d0464;
-extern s32 g_009d0468;
-extern s32 g_009d046c;
-extern s32 g_009d0470;
-extern s32 g_009d0474;
-extern s32 g_009d0478;
-extern s32 g_009d047c;
-extern s32 g_009d0480;
-extern s32 g_009d0484;
-extern s32 g_009d0488;
-extern s32 g_009d048c;
-extern s32 g_009d0490;
-extern s32 g_009d0494;
-extern s32 g_009d0498;
-extern s32 g_009d049c;
-extern s32 g_009d04a0;
-extern s32 g_009d04a4;
-extern s32 g_009d04a8;
-extern s32 g_009d04ac;
-extern s32 g_009d04b0;
-extern s32 g_009d04b4;
-extern s32 g_009d04b8;
-extern s32 g_009d04bc;
-extern s32 g_009d04c0;
-extern s32 g_009d04c4;
-extern s32 g_009d04c8;
-extern s32 g_009d04cc;
-extern s32 g_009d04d0;
-extern s32 g_009d04d4;
-extern s32 g_009d04d8;
-extern s32 g_009d04dc;
-extern s32 g_009d04e0;
-extern s32 g_009d04e4;
-extern s32 g_009d04e8;
-extern s32 g_009d04ec;
-extern s32 g_009d04f0;
-extern s32 g_009d04f4;
-extern s32 g_009d04f8;
-extern s32 g_009d04fc;
-extern s32 g_009d0500;
-extern s32 g_009d0504;
-extern s32 g_009d0508;
-extern s32 g_009d050c;
-extern s32 g_009d0510;
-extern s32 g_009d0514;
-extern s32 g_009d0518;
-extern s32 g_009d051c;
-extern s32 g_009d0520;
-extern s32 g_009d0524;
+extern s32 MLS_ALL_STARS_EAST; // g_009d00a4
+extern s32 MLS_ALL_STARS_WEST; // g_009d00a8
+extern s32 RIVER_PLATE; // g_009d00ac
+extern s32 VELEZ_SARSFIELD; // g_009d00b0
+extern s32 INDEPENDIENTE; // g_009d00b4
+extern s32 INDEPENDIENTE_RIVADAVIA_DE_MENDOZA; // g_009d00b8
+extern s32 RACING_DE_CORDOBA; // g_009d00bc
+extern s32 VILLA_MITRE_DE_BAHIA_BLANCA; // g_009d00c0
+extern s32 ARGENTINO_DE_ROSARIO; // g_009d00c4
+extern s32 TEMPERLEY; // g_009d00c8
+extern s32 LANUS; // g_009d00cc
+extern s32 BOCA_JUNIORS; // g_009d00d0
+extern s32 GIMNASIA_Y_ESGRIMA_DE_LA_PLATA; // g_009d00d4
+extern s32 SAN_LORENZO_DE_ALMAGRO; // g_009d00d8
+extern s32 ARGENTINOS_JUNIORS; // g_009d00dc
+extern s32 ROSARIO_CENTRAL; // g_009d00e0
+extern s32 NEWELL_S_OLD_BOYS; // g_009d00e4
+extern s32 RACING_CLUB; // g_009d00e8
+extern s32 COLON_DE_SANTA_FE; // g_009d00ec
+extern s32 PLATENSE; // g_009d00f0
+extern s32 FERRO_CARRIL_OESTE; // g_009d00f4
+extern s32 ESTUDIANTES_DE_LA_PLATA; // g_009d00f8
+extern s32 GIMNASIA_Y_ESGRIMA_DE_JUJUY; // g_009d00fc
+extern s32 UNION_DE_SANTA_FE; // g_009d0100
+extern s32 HURACAN; // g_009d0104
+extern s32 TALLERES_DE_CORDOBA; // g_009d0108
+extern s32 BELGRANO_DE_CORDOBA; // g_009d010c
+extern s32 ARSENAL; // g_009d0110
+extern s32 CRYSTAL_PALACE; // g_009d0114
+extern s32 GLASGOW_CELTIC; // g_009d0118
+extern s32 GLASGOW_RANGERS; // g_009d011c
+extern s32 ATHLETIC_CLUB_DE_BILBAO; // g_009d0120
+extern s32 C_D_ALAVES; // g_009d0124
+extern s32 REAL_SOCIEDAD_C_F; // g_009d0128
+extern s32 ATLETICO_DE_MADRID; // g_009d012c
+extern s32 ATLETICO_DE_MADRID_B; // g_009d0130
+extern s32 ATHLETIC_CLUB_DE_BILBAO_B; // g_009d0134
+extern s32 F_C_BARCELONA; // g_009d0138
+extern s32 F_C_BARCELONA_B; // g_009d013c
+extern s32 REAL_VALLADOLID; // g_009d0140
+extern s32 REAL_VALLADOLID_B; // g_009d0144
+extern s32 MALAGA_C_F; // g_009d0148
+extern s32 MALAGA_C_F_B; // g_009d014c
+extern s32 REAL_BETIS_BALOMPIE; // g_009d0150
+extern s32 REAL_BETIS_BALOMPIE_B; // g_009d0154
+extern s32 REAL_CLUB_CELTA_DE_VIGO; // g_009d0158
+extern s32 REAL_CLUB_CELTA_DE_VIGO_B; // g_009d015c
+extern s32 DEPORTIVO_DE_LA_CORUNA; // g_009d0160
+extern s32 DEPORTIVO_DE_LA_CORUNA_B; // g_009d0164
+extern s32 R_C_D_ESPANYOL; // g_009d0168
+extern s32 R_C_D_ESPANYOL_B; // g_009d016c
+extern s32 C_D_LOGRONES; // g_009d0170
+extern s32 C_D_LOGRONES_B; // g_009d0174
+extern s32 R_C_D_MALLORCA; // g_009d0178
+extern s32 R_C_D_MALLORCA_B; // g_009d017c
+extern s32 CLUB_ATLETICO_OSASUNA; // g_009d0180
+extern s32 CLUB_ATLETICO_OSASUNA_B; // g_009d0184
+extern s32 REAL_OVIEDO_C_F; // g_009d0188
+extern s32 REAL_OVIEDO_C_F_B; // g_009d018c
+extern s32 REAL_MADRID_C_F; // g_009d0190
+extern s32 REAL_MADRID_C_F_B; // g_009d0194
+extern s32 SEVILLA_C_F; // g_009d0198
+extern s32 SEVILLA_C_F_B; // g_009d019c
+extern s32 REAL_SOCIEDAD_C_F_B; // g_009d01a0
+extern s32 INSTITUTO_DE_CORDOBA; // g_009d01a4
+extern s32 SAN_MARTIN_DE_SAN_JUAN; // g_009d01a8
+extern s32 GIMNASIA_Y_TIRO_DE_SALTA; // g_009d01ac
+extern s32 ATLETICO_RAFAELA; // g_009d01b0
+extern s32 SAN_MARTIN_DE_TUCUMAN; // g_009d01b4
+extern s32 ALMIRANTE_BROWN_DE_ARRECIFES; // g_009d01b8
+extern s32 ATLETICO_TUCUMAN; // g_009d01bc
+extern s32 OLIMPO_DE_BAHIA_BLANCA; // g_009d01c0
+extern s32 HURACAN_DE_CORRIENTES; // g_009d01c4
+extern s32 ALDOSIVI; // g_009d01c8
+extern s32 CIPOLLETTI_DE_RIO_NEGRO; // g_009d01cc
+extern s32 SAN_MARTIN_DE_MENDOZA; // g_009d01d0
+extern s32 DOUGLAS_HAIG; // g_009d01d4
+extern s32 GIMNASIA_Y_ESGRIMA_DE_CONCEPCION_DEL_URUGUAY; // g_009d01d8
+extern s32 JUVENTUD_ANTONIANA_DE_SALTA; // g_009d01dc
+extern s32 GODOY_CRUZ_DE_MENDOZA; // g_009d01e0
+extern s32 BANFIELD; // g_009d01e4
+extern s32 LOS_ANDES; // g_009d01e8
+extern s32 QUILMES; // g_009d01ec
+extern s32 CENTRAL_CORDOBA_DE_ROSARIO; // g_009d01f0
+extern s32 CHACARITA_JUNIORS; // g_009d01f4
+extern s32 ALL_BOYS; // g_009d01f8
+extern s32 SAN_MIGUEL; // g_009d01fc
+extern s32 NUEVA_CHICAGO; // g_009d0200
+extern s32 DEFENSA_Y_JUSTICIA; // g_009d0204
+extern s32 ARSENAL_DE_SARANDI; // g_009d0208
+extern s32 HURACAN_DE_TRES_ARROYOS; // g_009d020c
+extern s32 DEFENSORES_DE_BELGRANO; // g_009d0210
+extern s32 DEPORTIVO_MORON; // g_009d0214
+extern s32 ESTUDIANTES_DE_BUENOS_AIRES; // g_009d0218
+extern s32 ALMAGRO; // g_009d021c
+extern s32 ATLANTA; // g_009d0220
+extern s32 DEPORTIVO_ESPANOL; // g_009d0224
+extern s32 EL_PORVENIR; // g_009d0228
+extern s32 TIGRE; // g_009d022c
+extern s32 MIDDLESBROUGH; // g_009d0230
+extern s32 NEWCASTLE_UNITED; // g_009d0234
+extern s32 SUNDERLAND; // g_009d0238
+extern s32 ASTON_VILLA; // g_009d023c
+extern s32 MANCHESTER_UNITED; // g_009d0240
+extern s32 LIVERPOOL; // g_009d0244
+extern s32 EVERTON; // g_009d0248
+extern s32 TOTTENHAM_HOTSPUR; // g_009d024c
+extern s32 CHELSEA; // g_009d0250
+extern s32 VALENCIA_C_F; // g_009d0254
+extern s32 VALENCIA_C_F_B; // g_009d0258
+extern s32 BRIGHTON_AND_HOVE_ALBION; // g_009d025c
+extern s32 SOUTHAMPTON; // g_009d0260
+extern s32 AS_MONACO; // g_009d0264
+extern s32 METZ; // g_009d0268
+extern s32 CRUZEIRO_ESPORTE_CLUBE; // g_009d026c
+extern s32 SAO_PAULO_FUTEBOL_CLUBE; // g_009d0270
+extern s32 SOCIEDADE_ESPORTIVA_PALMEIRAS; // g_009d0274
+extern s32 SPORT_CLUB_CORINTHIANS_PAULISTA; // g_009d0278
+extern s32 GREMIO_FOOT_BALL_PORTO_ALEGRE; // g_009d027c
+extern s32 COLO_COLO; // g_009d0280
+extern s32 UNIV_DE_CHILE; // g_009d0284
+extern s32 UNIV_CATOLICA; // g_009d0288
+extern s32 NACIONAL_MONTEVIDEO; // g_009d028c
+extern s32 OLIMPIA; // g_009d0290
+extern s32 CERRO_PORTENO; // g_009d0294
+extern s32 PENAROL; // g_009d0298
+extern s32 ELGIN_CITY; // g_009d029c
+extern s32 PETERHEAD; // g_009d02a0
+extern s32 EINTRACHT_FRANKFURT; // g_009d02a4
+extern s32 EINTRACHT_FRANKFURT_A; // g_009d02a8
+extern s32 FC_HANSA_ROSTOCK; // g_009d02ac
+extern s32 FC_HANSA_ROSTOCK_A; // g_009d02b0
+extern s32 FC_SCHALKE_04; // g_009d02b4
+extern s32 FC_SCHALKE_04_A; // g_009d02b8
+extern s32 SG_WATTENSCHEID_09; // g_009d02bc
+extern s32 SG_WATTENSCHEID_09_A; // g_009d02c0
+extern s32 SPORT_LISBOA_E_BENFICA; // g_009d02c4
+extern s32 SPORT_LISBOA_E_BENFICA_B; // g_009d02c8
+extern s32 SPORTING_CLUBE_DE_BRAGE; // g_009d02cc
+extern s32 SPORTING_CLUBE_DE_BRAGE_B; // g_009d02d0
+extern s32 CLUBE_SPORT_MARITIMO; // g_009d02d4
+extern s32 CLUBE_SPORT_MARITIMO_B; // g_009d02d8
+extern s32 FUTEBOL_CLUBE_DO_PORTO; // g_009d02dc
+extern s32 FUTEBOL_CLUBE_DO_PORTO_B; // g_009d02e0
+extern s32 S_D_EIBAR; // g_009d02e4
+extern s32 AMURRIO_C_F; // g_009d02e8
+extern s32 C_D_AURRERA_VITORIA; // g_009d02ec
+extern s32 BARAKALDO_C_F; // g_009d02f0
+extern s32 S_D_BEASAIN; // g_009d02f4
+extern s32 BERMEO_CLUB; // g_009d02f8
+extern s32 GERNIKA_CLUB; // g_009d02fc
+extern s32 S_D_LEMONA; // g_009d0304
+extern s32 ELGOIBAR_C_D; // g_009d0308
+extern s32 HERNANI_C_D; // g_009d030c
+extern s32 ZALLA_U_C; // g_009d0310
+extern s32 CULTURAL_DURANGO; // g_009d0314
+extern s32 S_D_AMOREBIETA; // g_009d0318
+extern s32 ARENAS_GETXO_BILBAO; // g_009d031c
+extern s32 AURRERA_ONDARROA_C_D; // g_009d0320
+extern s32 BASKONIA_C_D; // g_009d0324
+extern s32 S_D_EIBAR_B; // g_009d0328
+extern s32 SAN_PEDRO_U_D; // g_009d032c
+extern s32 SANTURTZI_C_D; // g_009d0330
+extern s32 SESTAO_RIVER_CLUB; // g_009d0334
+extern s32 TOLOSA_C_F; // g_009d0338
+extern s32 CORITIBA_FOOTBALL_CLUB; // g_009d033c
+extern s32 SANTOS_FUTEBOL_CLUBE; // g_009d0340
+extern s32 SPORT_CLUB_DO_RECIFE; // g_009d0344
+extern s32 ASSOCIACAO_PORTUGESA_DE_DESPORTOS; // g_009d0348
+extern s32 CLUBE_ATLETICO_MINEIRO; // g_009d0350
+extern s32 CLUBE_DE_REGATAS_VASCO_DA_GAMA; // g_009d0354
+extern s32 CLUBE_DE_REGATAS_FLAMENGO; // g_009d0358
+extern s32 SPORT_CLUB_INTERNACIONAL; // g_009d035c
+extern s32 ESPORTE_CLUBE_VITORIA; // g_009d0360
+extern s32 BOTAFOGO_FUTEBOL_CLUBE; // g_009d0364
+extern s32 CLUBE_ATLETICO_PARANAENSE; // g_009d0368
+extern s32 ASSOCIACAO_ATLETICA_PONTE_PRETA; // g_009d036c
+extern s32 ESPORTE_CLUBE_JUVENTUDE; // g_009d0370
+extern s32 GUARANI_FUTEBOL_CLUBE; // g_009d0374
+extern s32 PARANA_CLUBE; // g_009d0378
+extern s32 CHICAGO_FIRE; // g_009d037c
+extern s32 MIAMI_FUSION_FC; // g_009d0380
+extern s32 WASHINGTON_DC_UNITED; // g_009d0384
+extern s32 TAMPA_BAY_MUTINY; // g_009d0388
+extern s32 SAN_JOSE_CLASH; // g_009d038c
+extern s32 NEW_ENGLAND_REVOLUTION; // g_009d0390
+extern s32 NY_NJ_METROSTARS; // g_009d0394
+extern s32 LOS_ANGELES_GALAXY; // g_009d0398
+extern s32 KANSAS_CITY_WIZARDS; // g_009d039c
+extern s32 DALLAS_BURN; // g_009d03a0
+extern s32 COLUMBUS_CREW; // g_009d03a4
+extern s32 COLORADO_RAPIDS; // g_009d03a8
+extern s32 ALBACETE_BALOMPIE; // g_009d03ac
+extern s32 ALBACETE_BALOMPIE_B; // g_009d03b0
+extern s32 C_D_BADAJOZ; // g_009d03b4
+extern s32 C_D_BADAJOZ_B; // g_009d03b8
+extern s32 C_D_LEGANES; // g_009d03bc
+extern s32 C_D_LEGANES_B; // g_009d03c0
+extern s32 C_D_TENERIFE; // g_009d03c4
+extern s32 C_D_TENERIFE_B; // g_009d03c8
+extern s32 C_P_MERIDA; // g_009d03cc
+extern s32 C_P_MERIDA_B; // g_009d03d0
+extern s32 DEPORTIVO_ALAVES_B; // g_009d03d4
+extern s32 EXTREMADURA_C_F; // g_009d03d8
+extern s32 EXTREMADURA_C_F_B; // g_009d03dc
+extern s32 RACING_CLUB_DE_SANTANDER; // g_009d03e0
+extern s32 RACING_CLUB_DE_SANTANDER_B; // g_009d03e4
+extern s32 RAYO_VALLECANO_DE_MADRID; // g_009d03e8
+extern s32 RAYO_VALLECANO_DE_MADRID_B; // g_009d03ec
+extern s32 REAL_MURCIA_C_F; // g_009d03f0
+extern s32 REAL_MURCIA_C_F_B; // g_009d03f4
+extern s32 REAL_SPORTING_DE_GIJON; // g_009d03f8
+extern s32 REAL_SPORTING_DE_GIJON_B; // g_009d03fc
+extern s32 REAL_ZARAGOZA; // g_009d0400
+extern s32 REAL_ZARAGOZA_B; // g_009d0404
+extern s32 S_D_COMPOSTELA; // g_009d0408
+extern s32 S_D_COMPOSTELA_B; // g_009d040c
+extern s32 U_D_LAS_PALMAS; // g_009d0410
+extern s32 U_D_LAS_PALMAS_B; // g_009d0414
+extern s32 U_D_SALAMANCA; // g_009d0418
+extern s32 U_D_SALAMANCA_B; // g_009d041c
+extern s32 GALATASARAY; // g_009d0420
+extern s32 BESIKTAS; // g_009d0424
+extern s32 FENERBAHCE; // g_009d0428
+extern s32 GENERAL_PAZ_JUNIORS_DE_CORDOBA; // g_009d042c
+extern s32 SWANSEA_CITY; // g_009d0430
+extern s32 CARDIFF_CITY; // g_009d0434
+extern s32 MERTHYR_TYDFIL; // g_009d0438
+extern s32 WREXHAM; // g_009d043c
+extern s32 SPORTING_CLUBE_DE_PORTUGAL; // g_009d0440
+extern s32 SPORTING_CLUBE_DE_PORTUGAL_B; // g_009d0444
+extern s32 ARMINIA_BIELEFELD; // g_009d0448
+extern s32 ARMINIA_BIELEFELD_AMATEURE; // g_009d044c
+extern s32 FC_ENERGIE_COTTBUS; // g_009d0450
+extern s32 FC_ENERGIE_COTTBUS_AMATEURE; // g_009d0454
+extern s32 MSV_DUISBURG; // g_009d0458
+extern s32 MSV_DUISBURG_AMATEURE; // g_009d045c
+extern s32 HANNOVER_96; // g_009d0460
+extern s32 HANNOVER_96_AMATEURE; // g_009d0464
+extern s32 _1_FC_KOLN; // g_009d0468
+extern s32 _1_FC_KOLN_AMATEURE; // g_009d046c
+extern s32 BORUSSIA_M_GLADBACH; // g_009d0470
+extern s32 BOR_M_GLADBACH_AMATEURE; // g_009d0474
+extern s32 _1_FC_NURNBERG; // g_009d0478
+extern s32 _1_FC_NURNBERG_AMATEURE; // g_009d047c
+extern s32 ROT_WEISS_OBERHAUSEN; // g_009d0480
+extern s32 RW_OBERHAUSEN_AMATEURE; // g_009d0484
+extern s32 SC_FREIBURG; // g_009d0488
+extern s32 SC_FREIBURG_AMATEURE; // g_009d048c
+extern s32 _1_FC_SAARBRUCKEN; // g_009d0490
+extern s32 _1_FC_SAARBRUCKEN_AMATEURE; // g_009d0494
+extern s32 SSV_ULM_1846; // g_009d0498
+extern s32 SSV_ULM_1846_AMATEURE; // g_009d049c
+extern s32 SPVGG_UNTERHACHING; // g_009d04a0
+extern s32 SPVGG_UNTERHACHING_AMATEURE; // g_009d04a4
+extern s32 VFB_LEIPZIG; // g_009d04a8
+extern s32 VFB_LEIPZIG_AMATEURE; // g_009d04ac
+extern s32 VFL_WOLFSBURG; // g_009d04b0
+extern s32 VFL_WOLFSBURG_AMATEURE; // g_009d04b4
+extern s32 C_D_CASTELLON; // g_009d04b8
+extern s32 C_D_CASTELLON_B; // g_009d04bc
+extern s32 C_D_BADAJOZ_2; // g_009d04c0
+extern s32 C_D_BADAJOZ_B_2; // g_009d04c4
+extern s32 C_D_LOGRONES_2; // g_009d04c8
+extern s32 C_D_LOGRONES_B_2; // g_009d04cc
+extern s32 C_D_OURENSE; // g_009d04d0
+extern s32 C_D_OURENSE_B; // g_009d04d4
+extern s32 CORDOBA_C_F; // g_009d04d8
+extern s32 CORDOBA_C_F_B; // g_009d04dc
+extern s32 CULTURAL_LEONESA; // g_009d04e0
+extern s32 CULTURAL_LEONESA_B; // g_009d04e4
+extern s32 ELCHE_C_F; // g_009d04e8
+extern s32 ELCHE_C_F_B; // g_009d04ec
+extern s32 LEVANTE_U_D; // g_009d04f0
+extern s32 LEVANTE_U_D_B; // g_009d04f4
+extern s32 REAL_UNION_DE_IRUN; // g_009d04f8
+extern s32 REAL_UNION_DE_IRUN_B; // g_009d04fc
+extern s32 RECREATIVO_DE_HUELVA; // g_009d0500
+extern s32 RECREATIVO_DE_HUELVA_B; // g_009d0504
+extern s32 FORTUNA_DUSSELDORF; // g_009d0508
+extern s32 FORTUNA_DUSSELDORF_II; // g_009d050c
+extern s32 SG_HOECHST; // g_009d0510
+extern s32 SG_HOECHST_II; // g_009d0514
+extern s32 FSV_MAINZ_05; // g_009d0518
+extern s32 FSV_MAINZ_05_II; // g_009d051c
+extern s32 STUTTGARTER_KICKERS; // g_009d0520
+extern s32 STUTTGARTER_KICKERS_II; // g_009d0524
 extern u8 g_009d05f8[];
 extern u8 g_009d06d4[];
 extern char g_009d082c[];
@@ -19965,7 +19965,7 @@ extern s8 g_00ae233c;
 extern s32 g_00ae2340;
 extern u8 g_00ae2344[];
 extern u8 g_00ae2348[];
-extern s32 g_00ae234c;
+extern s32 continent_count; // g_00ae234c
 extern s32 nation_count; // g_00ae2350
 extern s32 city_count; // g_00ae2354
 extern s32 stadium_count; // g_00ae2358
@@ -19980,10 +19980,10 @@ extern s32 competition_count_2; // g_00ae2378
 extern s32 competition_history_count; // g_00ae237c
 extern s32 g_00ae2380;
 extern s32 g_00ae2384;
-extern s32 g_00ae2388;
+extern s32 total_awards; // g_00ae2388
 extern s32 g_00ae238c;
 extern s32 official_count; // g_00ae2390
-extern s32 city_count_2; // g_00ae2394
+extern s32 colour_count; // g_00ae2394
 extern s32 first_name_count; // g_00ae2398
 extern s32 second_name_count; // g_00ae239c
 extern s32 common_name_count; // g_00ae23a0
@@ -20000,10 +20000,10 @@ extern Competition *competitions; // g_00ae23d0
 extern char *competition_history; // g_00ae23d4
 extern Competition *competition_table; // g_00ae23d8
 extern char *g_00ae23dc;
-extern char *g_00ae23e0;
+extern char *all_awards; // g_00ae23e0
 extern char *g_00ae23e4;
 extern char *officials; // g_00ae23e8
-extern char *cities; // g_00ae23ec
+extern char *colours; // g_00ae23ec
 extern PersonName *first_names; // g_00ae23f0
 extern PersonName *second_names; // g_00ae23f4
 extern PersonName *common_names; // g_00ae23f8
@@ -20166,32 +20166,32 @@ extern HostCountry *host_countries; // g_00b5e134
 extern u8 g_00b5e138[];
 extern u8 g_00b61e22[];
 extern u8 g_00b63c97[];
-extern s32 g_00b63c9c;
-extern s32 g_00b63ca0;
-extern s32 g_00b63ca4;
-extern s32 g_00b63ca8;
-extern s32 g_00b63cac;
-extern s32 g_00b63cb0;
-extern s32 g_00b63cb4;
-extern s32 g_00b63cb8;
-extern s32 g_00b63cbc;
-extern s32 g_00b63cc0;
-extern s32 g_00b63cc4;
-extern s32 g_00b63cc8;
-extern s32 g_00b63ccc;
-extern s32 g_00b63cd0;
-extern s32 g_00b63cd4;
-extern s32 g_00b63cd8;
-extern s32 g_00b63cdc;
-extern s32 g_00b63ce0;
-extern s32 g_00b63ce4;
-extern s32 g_00b63ce8;
-extern s32 g_00b63cec;
-extern s32 g_00b63cf0;
-extern s32 g_00b63cf4;
-extern s32 g_00b63cf8;
-extern s32 g_00b63cfc;
-extern s32 g_00b63d00;
+extern s32 _1_FC_KAISERLAUTERN_A; // g_00b63c9c
+extern s32 BAYER_04_LEVERKUSEN_A; // g_00b63ca0
+extern s32 VFL_BOCHUM_A; // g_00b63ca4
+extern s32 HAMBURGER_SV_A; // g_00b63ca8
+extern s32 BORUSSIA_DORTMUND_A; // g_00b63cac
+extern s32 FC_ST_PAULI_A; // g_00b63cb0
+extern s32 FC_ST_PAULI; // g_00b63cb4
+extern s32 TENNIS_BORUSSIA_BERLIN_A; // g_00b63cb8
+extern s32 BAYER_04_LEVERKUSEN; // g_00b63cbc
+extern s32 SV_WERDER_BREMEN; // g_00b63cc0
+extern s32 VFB_STUTTGART; // g_00b63cc4
+extern s32 TSV_MUNCHEN_1860; // g_00b63cc8
+extern s32 TSV_MUNCHEN_1860_A; // g_00b63ccc
+extern s32 FC_BAYERN_MUNCHEN_A; // g_00b63cd0
+extern s32 HAMBURGER_SV; // g_00b63cd4
+extern s32 FC_BAYERN_MUNCHEN; // g_00b63cd8
+extern s32 _1_FC_KAISERLAUTERN; // g_00b63cdc
+extern s32 TENNIS_BORUSSIA_BERLIN; // g_00b63ce0
+extern s32 HERTHA_BSC_BERLIN; // g_00b63ce4
+extern s32 BORUSSIA_DORTMUND; // g_00b63ce8
+extern s32 HERTHA_BSC_BERLIN_A; // g_00b63cec
+extern s32 KARLSRUHER_SC; // g_00b63cf0
+extern s32 VFB_STUTTGART_A; // g_00b63cf4
+extern s32 KARLSRUHER_SC_A; // g_00b63cf8
+extern s32 VFL_BOCHUM; // g_00b63cfc
+extern s32 SV_WERDER_BREMEN_A; // g_00b63d00
 extern Date g_00b63d08;
 extern s16 g_00b63d0a;
 extern s8 g_00b63d10;

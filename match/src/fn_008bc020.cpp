@@ -105,7 +105,7 @@ u32 TransferManager::load_transfers(char *path)
             } else {
                 count_2 = *(s32 *)count_ptr;
                 if (count_2 != 0) {
-                    offers = (char *)absolute_value(count_2, 4);
+                    offers = (char *)allocate_zeroed(count_2, 4);
                     *(s32 *)self = (s32)offers;
                     if (offers == 0) {
                         {
@@ -160,7 +160,7 @@ u32 TransferManager::load_transfers(char *path)
                             } else {
                                 value_8 = *(s32 *)out_8;
                                 if (value_8 != 0) {
-                                    result_3 = (char *)absolute_value(value_8, 4);
+                                    result_3 = (char *)allocate_zeroed(value_8, 4);
                                     *(s32 *)(self + 12) = (s32)result_3;
                                     if (result_3 == 0) {
                                         {

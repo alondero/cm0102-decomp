@@ -22,7 +22,7 @@ char *Comp::set_club_status(Club *club, s32 stage, s32 first_zone, s32 second_zo
         third = third_zone;
         first = first_zone;
     } else if ((s8)stage == 0) {
-        s32 premier_id = g_009cf5dc;
+        s32 premier_id = SCOTTISH_PREMIER_DIVISION;
         if (*(s32 *)club->division == premier_id) {
             row = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + premier_id * 4) + 8))->find_club_record(club);
             second = second_zone;

@@ -33,7 +33,7 @@ void SweFirst::build_swe_first_playoff()
                 }
             }
         }
-        s32 other_league = ((s32 *)*(s32 *)g_00adadfc)[g_009cf5ec];
+        s32 other_league = ((s32 *)*(s32 *)g_00adadfc)[SWEDISH_PREMIER_DIVISION];
         s32 j = 0;
         if (*(s16 *)(other_league + 62) > 0) {
             while (1) {

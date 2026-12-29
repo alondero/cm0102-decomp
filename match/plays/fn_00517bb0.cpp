@@ -24,7 +24,7 @@ u32 CroCup::pick_cup_entrants()
             division_2 = club->division;
             if (division_2 != 0) {
                 s32 value_2 = *(s32 *)division_2;
-                if (value_2 == g_009cf8a8 || value_2 == g_009cf8ac) {
+                if (value_2 == CROATIAN_A2_A_DIVISION || value_2 == CROATIAN_A2_B_DIVISION) {
                     *(s32 *)(this->entrant_records + value) = (s32)club;
                     *(s8 *)(this->entrant_records + value + 5) = 0;
                     *(s8 *)(this->entrant_records + value + 4) = random_below(50);
@@ -44,7 +44,7 @@ u32 CroCup::pick_cup_entrants()
         s32 value_3 = picked_count * 6;
         do {
             division = other_club->division;
-            if (division != 0 && *(s32 *)division == g_009cf8a4) {
+            if (division != 0 && *(s32 *)division == CROATIAN_A1_DIVISION) {
                 value_3 += 6;
                 *(s32 *)(value_3 + this->entrant_records - 6) = (s32)other_club;
                 *(s8 *)(value_3 + this->entrant_records - 1) = 0;

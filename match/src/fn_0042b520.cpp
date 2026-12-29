@@ -15,7 +15,7 @@ void League::promote_lower_clubs()
     Club *club_3;
     Nation *nation;
     s32 count = 0;
-    wc_asia_league = (WcAsiaLeague *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9ac];
+    wc_asia_league = (WcAsiaLeague *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_NATIONAL_THIRD_DIVISION];
     s32 candidates = allocate(640);
     if (candidates == 0) {
         REPORT_ERROR(bra_nat_first_source, 1082);
@@ -27,7 +27,7 @@ void League::promote_lower_clubs()
             break;
         }
         nation = club_3->nation;
-        if (nation != 0 && club_3->division == 0 && *(s32 *)nation == g_009cf260) {
+        if (nation != 0 && club_3->division == 0 && *(s32 *)nation == BRAZIL) {
             ((s32 *)candidates)[(s16)count++] = (s32)club_3;
         }
     }
@@ -38,7 +38,7 @@ void League::promote_lower_clubs()
     here::fn_004afbd0(candidates, count, 16);
     club_2 = (Club **)candidates;
     for (s32 left = 16; left != 0; left--) {
-        (*club_2)->division = &competitions[g_009cf9ac];
+        (*club_2)->division = &competitions[BRAZILIAN_NATIONAL_THIRD_DIVISION];
         club = *club_2;
         if (club->reserve_division != 0 && club->manager == 0) {
             manager_manager->open_manager_vacancy(club, 0);

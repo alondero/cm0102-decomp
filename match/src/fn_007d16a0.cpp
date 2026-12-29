@@ -22,11 +22,11 @@ u32 PorSecond::set_up_rules_2()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 3;
-    *(u32 *)(base + 28) = *(u32 *)&g_009cf60c;
+    *(u32 *)(base + 28) = *(u32 *)&PORTUGUESE_PREMIER_DIVISION;
     chain = (u8 *)(*(u8 **)(s32)(base + 4));
     chain = (u8 *)(*(u8 **)(s32)(chain + 93));
     if ((*(chain + 284) & 4) != 0) {
-        *(u32 *)(base + 32) = *(u32 *)&g_009cf7c0;
+        *(u32 *)(base + 32) = *(u32 *)&PORTUGUESE_SECOND_DIVISION_B;
     } else {
         *(u32 *)(base + 32) = 0xffffffffu;
     }

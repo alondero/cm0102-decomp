@@ -481,7 +481,7 @@ s32 click_search_screen(s32 widget)
             command = 0;
             pending_command = 0;
             if (answer == 2) {
-                fallback = (Nation *)(g_00ae23a8 + g_009cf2e4 * 290);
+                fallback = (Nation *)(g_00ae23a8 + ENGLAND * 290);
                 ((PlayerSearch *)(*(s8 *)session * 688 + session + 1))->get_scout();
                 ((PlayerSearch *)(*(s8 *)session * 688 + session + 1))->set_report_club(-2);
                 manager = (Person *)*(s32 *)&frame.text_c[4];
@@ -1095,7 +1095,7 @@ L259_l:;
     }
     value_92 = row_first_or_usual((u32)&screens, (s16)widget);
     if (value_92 == 32) {
-        nation_2 = (Nation *)(g_00ae23a8 + g_009cf2e4 * 290);
+        nation_2 = (Nation *)(g_00ae23a8 + ENGLAND * 290);
         scout_4 = ((PlayerSearch *)(*(s8 *)session * 688 + session + 1))->get_scout();
         value_91 = session + *(s8 *)session * 688;
         if (*(s32 *)(value_91 + 677) == 0) {

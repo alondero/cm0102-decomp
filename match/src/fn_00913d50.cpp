@@ -39,7 +39,7 @@ void WcAsiaLeague::build_playoff()
         }
     L10_l:;
         ;
-        teams[1] = ((WcOceaniaLeague *)((s32 *)*(s32 *)g_00adadfc)[g_009cf780])->find_unqualified_club();
+        teams[1] = ((WcOceaniaLeague *)((s32 *)*(s32 *)g_00adadfc)[WORLD_CUP_EUROPEAN_QUALIFYING_SECTION])->find_unqualified_club();
         fixtures = ((V3c_0 *)(s32)this)->call(12, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
         *(s32 *)(this->stages + 48) = (s32)(u32)(new fn_00522e00((s32)this, 2, (s32)teams, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 12, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
         free_memory((s32)teams);

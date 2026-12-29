@@ -71,9 +71,9 @@ void League::apply_promotion_and_relegation_spa_first()
     Competition *division_2;
     s32 value_25;
     text = (char *)(g_00adadfc);
-    league = ((s32 *)text)[g_009cf628];
+    league = ((s32 *)text)[SPANISH_SECOND_DIVISION];
     i_2 = 0;
-    other_league = ((s32 *)text)[g_009cf7b8];
+    other_league = ((s32 *)text)[SPANISH_SECOND_DIVISION_B];
     league_2 = (League **)*(s32 *)(other_league + 12);
     first_group = *league_2;
     second_group = league_2[1];
@@ -92,7 +92,7 @@ void League::apply_promotion_and_relegation_spa_first()
             if (linked_club_2 != 0 && *(s32 *)frame.out_info != 0) {
                 division_2 = linked_club_2->division;
                 if (division_2 != 0) {
-                    if (*(s32 *)division_2 == g_009cf628) {
+                    if (*(s32 *)division_2 == SPANISH_SECOND_DIVISION) {
                         table_row = (s32)((League *)league)->find_table_row(linked_club_2, 0);
                         if (table_row == 0) {
                             split_path(spa_first_source, (char *)table_row, (char *)table_row, frame.file_name_2, frame.file_type_2);
@@ -121,15 +121,15 @@ void League::apply_promotion_and_relegation_spa_first()
                         }
                     } else if (division_2 != 0) {
                         reserve_division_5 = linked_club_2->reserve_division;
-                        if (reserve_division_5 != 0 && *(s32 *)division_2 == g_009cf7b8 && *(s8 *)((s32)this->table_entries + value_24 + 55) == 3) {
+                        if (reserve_division_5 != 0 && *(s32 *)division_2 == SPANISH_SECOND_DIVISION_B && *(s8 *)((s32)this->table_entries + value_24 + 55) == 3) {
                             value_23 = *(s32 *)reserve_division_5;
-                            if (value_23 == g_009cf62c) {
+                            if (value_23 == SPANISH_SECOND_DIVISION_B1) {
                                 table_row = (s32)((League *)other_league)->find_table_row(linked_club_2, 0);
-                            } else if (value_23 == g_009cf630) {
+                            } else if (value_23 == SPANISH_SECOND_DIVISION_B2) {
                                 table_row = (s32)first_group->find_table_row(linked_club_2, 0);
-                            } else if (value_23 == g_009cf634) {
+                            } else if (value_23 == SPANISH_SECOND_DIVISION_B3) {
                                 table_row = (s32)second_group->find_table_row(linked_club_2, 0);
-                            } else if (value_23 == g_009cf638) {
+                            } else if (value_23 == SPANISH_SECOND_DIVISION_B4) {
                                 table_row = (s32)third_group->find_table_row(linked_club_2, 0);
                             }
                             if (table_row == 0) {
@@ -145,16 +145,16 @@ void League::apply_promotion_and_relegation_spa_first()
                                 if (value_22 != 3) {
                                     if (value_22 == 0) {
                                         reserve_division_4 = *(s32 *)linked_club_2->reserve_division;
-                                        if (reserve_division_4 == g_009cf62c) {
+                                        if (reserve_division_4 == SPANISH_SECOND_DIVISION_B1) {
                                             count_4++;
                                         } else {
-                                            if (reserve_division_4 == g_009cf630) {
+                                            if (reserve_division_4 == SPANISH_SECOND_DIVISION_B2) {
                                                 count_3++;
                                             } else {
-                                                if (reserve_division_4 == g_009cf634) {
+                                                if (reserve_division_4 == SPANISH_SECOND_DIVISION_B3) {
                                                     count_2++;
                                                 } else {
-                                                    if (reserve_division_4 == g_009cf638) {
+                                                    if (reserve_division_4 == SPANISH_SECOND_DIVISION_B4) {
                                                         count++;
                                                     }
                                                 }
@@ -200,15 +200,15 @@ void League::apply_promotion_and_relegation_spa_first()
                 division = linked_club->division;
                 if (division != 0) {
                     reserve_division_3 = linked_club->reserve_division;
-                    if (reserve_division_3 != 0 && *(s32 *)division == g_009cf7b8) {
+                    if (reserve_division_3 != 0 && *(s32 *)division == SPANISH_SECOND_DIVISION_B) {
                         value_21 = *(s32 *)reserve_division_3;
-                        if (value_21 == g_009cf62c) {
+                        if (value_21 == SPANISH_SECOND_DIVISION_B1) {
                             table_row = (s32)((League *)other_league)->find_table_row(linked_club, 0);
-                        } else if (value_21 == g_009cf630) {
+                        } else if (value_21 == SPANISH_SECOND_DIVISION_B2) {
                             table_row = (s32)first_group->find_table_row(linked_club, 0);
-                        } else if (value_21 == g_009cf634) {
+                        } else if (value_21 == SPANISH_SECOND_DIVISION_B3) {
                             table_row = (s32)second_group->find_table_row(linked_club, 0);
-                        } else if (value_21 == g_009cf638) {
+                        } else if (value_21 == SPANISH_SECOND_DIVISION_B4) {
                             table_row = (s32)third_group->find_table_row(linked_club, 0);
                         }
                         if (table_row == 0) {
@@ -228,13 +228,13 @@ void League::apply_promotion_and_relegation_spa_first()
                                 if (*(s8 *)value_19 != 3) {
                                     if (*(s8 *)value_19 == 0) {
                                         reserve_division_2 = *(s32 *)linked_club->reserve_division;
-                                        if (reserve_division_2 == g_009cf62c) {
+                                        if (reserve_division_2 == SPANISH_SECOND_DIVISION_B1) {
                                             count_4++;
-                                        } else if (reserve_division_2 == g_009cf630) {
+                                        } else if (reserve_division_2 == SPANISH_SECOND_DIVISION_B2) {
                                             count_3++;
-                                        } else if (reserve_division_2 == g_009cf634) {
+                                        } else if (reserve_division_2 == SPANISH_SECOND_DIVISION_B3) {
                                             count_2++;
-                                        } else if (reserve_division_2 == g_009cf638) {
+                                        } else if (reserve_division_2 == SPANISH_SECOND_DIVISION_B4) {
                                             count++;
                                         }
                                     }
@@ -244,13 +244,13 @@ void League::apply_promotion_and_relegation_spa_first()
                             } else if (*(s8 *)value_19 != 3) {
                                 if (*(s8 *)value_19 == 0) {
                                     reserve_division = *(s32 *)linked_club->reserve_division;
-                                    if (reserve_division == g_009cf62c) {
+                                    if (reserve_division == SPANISH_SECOND_DIVISION_B1) {
                                         count_4++;
-                                    } else if (reserve_division == g_009cf630) {
+                                    } else if (reserve_division == SPANISH_SECOND_DIVISION_B2) {
                                         count_3++;
-                                    } else if (reserve_division == g_009cf634) {
+                                    } else if (reserve_division == SPANISH_SECOND_DIVISION_B3) {
                                         count_2++;
-                                    } else if (reserve_division == g_009cf638) {
+                                    } else if (reserve_division == SPANISH_SECOND_DIVISION_B4) {
                                         count++;
                                     }
                                 }

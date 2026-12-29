@@ -65,7 +65,7 @@ L4_l:;
         if (nation_award->field_12 == 1) {
             get_club_colours(get_national_team((Nation *)nation_award->field_e), 1, (u32)&frame.value_2, (u32)&frame.value);
         } else {
-            get_competition_colours(&competitions[g_009cf79c], (u32)&frame.value_2, (u32)&frame.value);
+            get_competition_colours(&competitions[FIFA_WORLD_CUP], (u32)&frame.value_2, (u32)&frame.value);
         }
     }
     screens.draw_title_bar(frame.value, frame.value_2, page_value_2->competition->name);

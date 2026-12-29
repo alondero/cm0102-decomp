@@ -19,7 +19,7 @@ u32 Cup::create_table_entries()
         left_button_down = 0;
         return -1;
     }
-    *(s32 *)this->entrants = (s32)get_latest_placed_club(&competitions[g_009cf64c], 0);
+    *(s32 *)this->entrants = (s32)get_latest_placed_club(&competitions[ASIAN_CHAMPIONS_CUP], 0);
     if (*(s32 *)this->entrants == 0) {
         {
             char file_name_2[256];
@@ -33,7 +33,7 @@ u32 Cup::create_table_entries()
         left_button_down = 0;
         return 0;
     }
-    *(s32 *)(this->entrants + 6) = (s32)get_latest_placed_club(&competitions[g_009cf650], 0);
+    *(s32 *)(this->entrants + 6) = (s32)get_latest_placed_club(&competitions[ASIAN_CUP_WINNERS_CUP], 0);
     s32 entrants = (s32)this->entrants;
     s32 value = *(s32 *)(entrants + 6);
     if (value == 0) {
@@ -50,7 +50,7 @@ u32 Cup::create_table_entries()
         return 0;
     }
     if (*(s32 *)entrants == value) {
-        *(s32 *)this->entrants = (s32)get_latest_placed_club(&competitions[g_009cf64c], 1);
+        *(s32 *)this->entrants = (s32)get_latest_placed_club(&competitions[ASIAN_CHAMPIONS_CUP], 1);
     }
     *(this->entrants + 4) = 0;
     *(this->entrants + 5) = 0;

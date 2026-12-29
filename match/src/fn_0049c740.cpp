@@ -9,9 +9,9 @@ extern "C" u8 g_0099c8fc[];
 extern "C" u8 g_0099c904[];
 extern "C" u8 g_0099c908[];
 extern "C" u8 g_0099c924[];
-extern "C" u8 g_009cf6e8[];
-extern "C" u8 g_009cf6f0[];
-extern "C" u8 g_009cf6f8[];
+extern "C" u8 EUROPEAN_CHAMPIONS_CUP[];  // g_009cf6e8
+extern "C" u8 UEFA_CUP[];  // g_009cf6f0
+extern "C" u8 INTER_TOTO_CUP[];  // g_009cf6f8
 extern "C" u8 empty_text[];  // g_00ad9c64
 extern "C" u8 competitions[];  // g_00ae23d0
 extern "C" u8 grey_colour[];  // g_00ae317e
@@ -69,8 +69,8 @@ u32 fn_0049c740()
     *(s8 *)(local_10 + 3) = 6;
     *(s8 *)(local_10 + 4) = 6;
     *(s8 *)(local_10 + 5) = 7;
-    set_competition_background(*(s32 *)g_009cf6e8 * 107 + *(s32 *)competitions, 0, 0);
-    get_competition_colours(*(s32 *)g_009cf6e8 * 107 + *(s32 *)competitions, (u32)&value_2, (u32)local_18);
+    set_competition_background(*(s32 *)EUROPEAN_CHAMPIONS_CUP * 107 + *(s32 *)competitions, 0, 0);
+    get_competition_colours(*(s32 *)EUROPEAN_CHAMPIONS_CUP * 107 + *(s32 *)competitions, (u32)&value_2, (u32)local_18);
     format_text((u32)text_buffer, (u32)g_0099c924);
     ((T *)(u32)screens)->draw_title_bar(*(s32 *)local_18, *&value_2, (u32)text_buffer);
     draw_menubar(4, 0);
@@ -79,11 +79,11 @@ u32 fn_0049c740()
     *(s8 *)(local_18 + 4) = 374 / get_font_height(3);
     list = ((T *)*(s32 *)((u32)page_displays + *(s16 *)current_page * 768))->draw_text(110, 145, 780, 535, 6, (u32)local_10, *(s32 *)(local_18 + 4), 0, 2, 0, -1);
     format_text((u32)text_buffer, (u32)g_0099c904);
-    ((T *)(u32)screens)->add_button(list, 2, 0, 48, *(s16 *)grey_colour, 12, 1, *(s16 *)light_grey_colour, (u32)text_buffer, 2000, *(s32 *)g_009cf6e8 * 107 + *(s32 *)competitions);
+    ((T *)(u32)screens)->add_button(list, 2, 0, 48, *(s16 *)grey_colour, 12, 1, *(s16 *)light_grey_colour, (u32)text_buffer, 2000, *(s32 *)EUROPEAN_CHAMPIONS_CUP * 107 + *(s32 *)competitions);
     format_text((u32)text_buffer, (u32)g_0099c8fc);
-    ((T *)(u32)screens)->add_button(list, 3, 0, 48, *(s16 *)grey_colour, 12, 1, *(s16 *)light_grey_colour, (u32)text_buffer, 2000, *(s32 *)g_009cf6f0 * 107 + *(s32 *)competitions);
+    ((T *)(u32)screens)->add_button(list, 3, 0, 48, *(s16 *)grey_colour, 12, 1, *(s16 *)light_grey_colour, (u32)text_buffer, 2000, *(s32 *)UEFA_CUP * 107 + *(s32 *)competitions);
     format_text((u32)text_buffer, (u32)g_0099c8c8, (u32)empty_text);
-    ((T *)(u32)screens)->add_button(list, 4, 0, 48, *(s16 *)grey_colour, 12, 1, *(s16 *)light_grey_colour, (u32)text_buffer, 2000, *(s32 *)g_009cf6f8 * 107 + *(s32 *)competitions);
+    ((T *)(u32)screens)->add_button(list, 4, 0, 48, *(s16 *)grey_colour, 12, 1, *(s16 *)light_grey_colour, (u32)text_buffer, 2000, *(s32 *)INTER_TOTO_CUP * 107 + *(s32 *)competitions);
     format_text((u32)text_buffer, (u32)g_0099c8c0);
     ((T *)(u32)screens)->add_label(list, 5, 0, 48, *(s16 *)grey_colour, 12, 1, *(s16 *)light_grey_colour, (u32)text_buffer);
     nation_total = (s8)((T *)*(s32 *)g_00de1f58)->get_nation_records((u32)&value);

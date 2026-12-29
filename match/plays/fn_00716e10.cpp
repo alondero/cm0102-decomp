@@ -139,7 +139,7 @@ L51_l:;
                         if (disliked_club != 0) {
                             value = *(s32 *)(disliked_club + 93);
                             if (value != 0) {
-                                if (*(s32 *)value == g_009cf2e4) {
+                                if (*(s32 *)value == ENGLAND) {
                                     ball_row_3 = match_engine_2->ball_row;
                                     if (team_side != 0) {
                                         ball_row_4 = ball_row_3 - 1;

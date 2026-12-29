@@ -26,7 +26,7 @@ u32 VirtualStaff::count_available_players(Club *club, u32 unused_value, s32 comp
         use_second_flag = 0;
         is_human = 0;
     }
-    position_counts = (char *)absolute_value(8, 1);
+    position_counts = (char *)allocate_zeroed(8, 1);
     entry = club->squad;
     for (i = 50; i != 0; i--) {
         if (*entry != 0) {

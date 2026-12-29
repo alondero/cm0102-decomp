@@ -32,7 +32,7 @@ u32 League::enter_division_clubs_spa_second()
             competition = club->division;
             if (competition) {
                 u32 number = *(u32 *)competition;
-                u32 target = *(u32 *)&g_009cf628;
+                u32 target = *(u32 *)&SPANISH_SECOND_DIVISION;
                 if (number == target) {
                     ((League *)self)->set_table_entry(found, club, 0, 0);
                     other = get_linked_club(club, (Person *)scratch_4, 1);
@@ -40,7 +40,7 @@ u32 League::enter_division_clubs_spa_second()
                         other_competition = other->division;
                         if (other_competition) {
                             u32 other_number = *(u32 *)other_competition;
-                            u32 other_target = *(u32 *)&g_009cf624;
+                            u32 other_target = *(u32 *)&SPANISH_FIRST_DIVISION;
                             if (other_number == other_target) {
                                 u32 position = (u32)(s32)(s8)found * 59;
                                 table = (char *)*(u32 *)(self + 0xb1);

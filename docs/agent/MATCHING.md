@@ -42,6 +42,13 @@ jump. `sort` plays groups of functions side by side, compares every random numbe
 differ and plays each suspect alone. First it asks the emulator (`match/same.py`) which of the drafts of a function do the same
 as the game's. `OUT/verdicts.tsv` keeps the answers per source text, so a new start only plays what changed.
 
+`py -3.13 match/whole.py check [OUT] [SCENARIO ...]` plays the game with **all** its code from `match/`: each exact source back at its old address as the
+compiler made it, the others behind their jumps, and int3 wherever no source put anything. A build stops if a source names a function
+that has no source, and the rig ends a run that comes to erased code (`stray_entries`). `whole` in the manifest names what was left out and the aligned
+numbers in the data that may point there; pointers into the middle of a replaced function are not listed. Data are still the user's own game.
+
+A new line in a header can change the registers of functions that do not use it: Visual C++ 6 does that. `carry` names them, and they play again.
+
 `match/plays` holds the C++ that is not exact, and `seen.tsv` there what each source was seen to do: `plays` in a scenario, `same`
 in the emulator, or `partly` where the inputs compared less than 80% of it or fewer than ten came to the end. `idle` means that
 nothing has checked the function. An answer holds for one source text with its headers, and for one state of the scenario with its

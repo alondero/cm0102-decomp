@@ -22,7 +22,7 @@ u32 IrePrm::set_up_rules_2()
     s[0xc0] = 1;
     s[0xc1] = 1;
     *(u32 *)(s + 28) = 0xffffffffu;
-    *(u32 *)(s + 32) = *(u32 *)&g_009cf810;
+    *(u32 *)(s + 32) = *(u32 *)&IRISH_FIRST_DIVISION;
     s[0x4a] = 3;
     s[0x52] = 0;
     u32 vtable = *(u32 *)s;

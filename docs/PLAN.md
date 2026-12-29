@@ -76,7 +76,8 @@ zero for R1.
    Done when no function is `wrong` and a full season matches with every draft in the game.
 3. **Idle to plays**: longer and different scenarios reach the rest; what no scenario
    reaches is read beside its listing.
-4. **One program from source**: link all C++ into a game of its own, without the generated code.
+4. **One program from source**: `match/whole.py` builds the game with all its code from `match/`, and
+   int3 where the original's code was. The data are still the user's own game.
 5. **Names, types and structure**, by script, with a run of the game as the safety net.
 6. **At most three small patches**, off by default, then the modern port.
 
@@ -113,4 +114,5 @@ zero for R1.
 | 2026-12-23 | The three number lists (function addresses and sizes, body ranges, data ranges) may be published |
 | 2026-12-24 | 100 times faster and cheaper, a working base to extend; every rule may be challenged (ADR 0039) |
 | 2026-12-28 | Every function is readable: names, records and plain structure (ADR 0040) |
+| 2026-12-29 | Nations, competitions and clubs may have their names in the source (ADR 0040) |
 | 2026-12-14 | Recompiled C stays local; the recompiler is published and users generate from their own executable (ADR 0036) |

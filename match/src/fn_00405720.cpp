@@ -18,7 +18,7 @@ void League::start_new_season_arg_prm()
     rank_promotion_candidates();
     adjust_club_values(1, 3, -3, 1);
     ((League *)*(s32 *)this->child_stages)->adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf658])->adjust_club_values(1, 3, -3, 1);
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_SECOND_DIVISION])->adjust_club_values(1, 3, -3, 1);
     this->field_4c = 0;
     free_table(0);
     fixture_list = this->fixture_list;
@@ -55,7 +55,7 @@ void League::start_new_season_arg_prm()
         return;
     }
     create_stages();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf658])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_SECOND_DIVISION])->call();
     ((V5c_5 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

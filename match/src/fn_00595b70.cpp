@@ -27,7 +27,7 @@ u32 League::select_league_clubs_fin_prm()
             candidate = club->division;
             if (candidate != 0) {
                 candidate = (Competition *)*(u32 *)candidate;
-                group = (Competition *)*(u32 *)&g_009cf7e8;
+                group = (Competition *)*(u32 *)&FINNISH_PREMIER_DIVISION;
                 if (candidate == group) {
                     ((League *)self)->set_table_entry(selected++, club, 0, 0);
                     if ((s16)(s8)selected == *(s16 *)(self + 0x3e)) {

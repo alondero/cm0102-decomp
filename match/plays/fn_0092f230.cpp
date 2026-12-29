@@ -79,7 +79,7 @@ void League::seed_qualifiers()
             }
         }
         here::fn_00945333((s32)this->qualified, this->qualified_count, 6, (u32)compare_listed_reputation_descending);
-        ((T *)host_countries)->get_host_nations(g_009cf79c, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
+        ((T *)host_countries)->get_host_nations(FIFA_WORLD_CUP, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
         first_host_id = frame.value_2;
         if (first_host_id != -1) {
             first_host = get_national_team((Nation *)(g_00ae23a8 + first_host_id * 290));
@@ -92,7 +92,7 @@ void League::seed_qualifiers()
         } else {
             second_host = 0;
         }
-        holder = get_latest_placed_club(&competitions[g_009cf79c], 0);
+        holder = get_latest_placed_club(&competitions[FIFA_WORLD_CUP], 0);
         offset = 0;
         for (left = 32; left != 0; left--) {
             list = (s32)this->qualified;
@@ -168,13 +168,13 @@ void League::seed_qualifiers()
                     value_4 = *(s32 *)(nation + 113);
                     if (value_4 != 0) {
                         value_3 = *(s32 *)value_4;
-                        if (value_3 == g_009cfa10) {
+                        if (value_3 == EUROPE) {
                             *(s8 *)pot_slot = 1;
                             *(s8 *)((s32)this->qualified + k * 6 + 4) = 10;
                             goto L46_l;
                         }
-                        if (value_3 != g_009cfa18 && value_3 != g_009cfa0c && value_3 != g_009cfa1c) {
-                            if (value_3 != g_009cfa08 && value_3 != g_009cfa14) {
+                        if (value_3 != OCEANIA && value_3 != ASIA && value_3 != SOUTH_AMERICA) {
+                            if (value_3 != AFRICA && value_3 != NORTH_AMERICA) {
                                 goto L46_l;
                             }
                             *(s8 *)pot_slot = 3;

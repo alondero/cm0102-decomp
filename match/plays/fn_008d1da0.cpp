@@ -478,12 +478,12 @@ s8 T::collect_clubs_for_person(s32 person, s32 mask, s32 out_clubs, s8 max_clubs
                                 if (nation_3 == 0 || nation_3 != nation_4 && nation_3 != nation) {
                                     if (nation_5 != 0) {
                                         value_5 = *(s32 *)nation_5;
-                                        value_3 = g_009cf2e4;
-                                        if (value_5 == value_3 && (nation_4 != 0 && *(s32 *)nation_4 == g_009cf45c || nation != 0 && *(s32 *)nation == g_009cf45c)) {
+                                        value_3 = ENGLAND;
+                                        if (value_5 == value_3 && (nation_4 != 0 && *(s32 *)nation_4 == SCOTLAND || nation != 0 && *(s32 *)nation == SCOTLAND)) {
                                             ((s32 *)out_clubs)[count] = (s32)club;
                                             goto L142_l;
                                         }
-                                        if (value_5 == g_009cf45c) {
+                                        if (value_5 == SCOTLAND) {
                                             if (nation_4 != 0 && *(s32 *)nation_4 == value_3) {
                                                 goto L138_l;
                                             }

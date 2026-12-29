@@ -52,7 +52,7 @@ u32 ShortlistManager::judge_transfer_bid(Club *club, Person *person, s64 bid, Cl
                     }
                 }
                 if ((double)person->player->current_reputation * 0.75 < (double)buyer->reputation && contract->short_name[5] < -50) {
-                    player = g_009cf6e8;
+                    player = EUROPEAN_CHAMPIONS_CUP;
                     contract = (Club *)player;
                     if (club->euro_flag != player) {
                         goto L45_l;

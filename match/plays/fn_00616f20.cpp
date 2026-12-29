@@ -18,7 +18,7 @@ u32 get_region_name(s8 region, s32 out, s16 size, s32 form)
         if ((s8)form != -1) {
             current_language_5 = get_current_language();
             if (current_language_5 == 4) {
-                text = (char *)*(s32 *)((u32)&g_009d0518 + (here::fn_00545a60(form, current_language_5) * 4 + region * 16));
+                text = (char *)*(s32 *)((u32)&FSV_MAINZ_05 + (here::fn_00545a60(form, current_language_5) * 4 + region * 16));
             } else {
                 current_language_4 = get_current_language();
                 if (current_language_4 == 5) {

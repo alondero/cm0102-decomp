@@ -66,100 +66,100 @@ PersonName *pick_second_name(Nation *nation)
             value_10 = first_language - 1;
             switch ((s32)value_10) {
             case 0:
-                nation_2 = (Nation *)(g_00ae23a8 + g_009cf204 * 290);
+                nation_2 = (Nation *)(g_00ae23a8 + ALBANIA * 290);
                 goto L49_l;
             case 1:
-                value_6 = g_009cf458;
+                value_6 = SAUDI_ARABIA;
                 break;
             case 3:
-                value_6 = g_009cf298;
+                value_6 = CHINA;
                 break;
             case 5:
-                value_6 = g_009cf2b8;
+                value_6 = CZECH_REPUBLIC;
                 break;
             case 6:
-                value_6 = g_009cf338;
+                value_6 = HOLLAND;
                 break;
             case 7:
-                value_6 = g_009cf2e4;
+                value_6 = ENGLAND;
                 break;
             case 8:
-                value_6 = g_009cf2fc;
+                value_6 = FINLAND;
                 break;
             case 9:
-                value_6 = g_009cf300;
+                value_6 = FRANCE;
                 break;
             case 10:
-                value_6 = g_009cf314;
+                value_6 = GERMANY;
                 break;
             case 11:
-                value_6 = g_009cf31c;
+                value_6 = GREECE;
                 break;
             case 12:
-                value_6 = g_009cf35c;
+                value_6 = ISRAEL;
                 break;
             case 13:
-                value_6 = g_009cf344;
+                value_6 = HUNGARY;
                 break;
             case 14:
-                value_6 = g_009cf360;
+                value_6 = ITALY;
                 break;
             case 15:
-                value_6 = g_009cf36c;
+                value_6 = JAPAN;
                 break;
             case 16:
                 if ((s32)((s64)here::fn_00946a04() * 2 / 0x8000) != 0) {
-                    value_6 = g_009cf484;
+                    value_6 = SOUTH_KOREA;
                 } else {
-                    value_6 = g_009cf404;
+                    value_6 = NORTH_KOREA;
                 }
                 break;
             case 17:
-                value_6 = g_009cf430;
+                value_6 = POLAND;
                 break;
             case 18:
-                value_6 = g_009cf434;
+                value_6 = PORTUGAL;
                 break;
             case 19:
-                value_6 = g_009cf444;
+                value_6 = ROMANIA;
                 break;
             case 2:
             case 20:
-                value_6 = g_009cf448;
+                value_6 = RUSSIA;
                 break;
             case 21:
-                value_6 = g_009cf408;
+                value_6 = NORWAY;
                 break;
             case 4:
             case 22:
-                value_6 = g_009cf2ac;
+                value_6 = CROATIA;
                 break;
             case 23:
-                value_6 = g_009cf488;
+                value_6 = SPAIN;
                 break;
             case 24:
-                value_6 = g_009cf4dc;
+                value_6 = TURKEY;
                 break;
             case 25:
                 value_6 = g_009cf270;
                 break;
             case 26:
-                value_6 = g_009cf3b8;
+                value_6 = MALAYSIA;
                 break;
             case 27:
-                value_6 = g_009cf428;
+                value_6 = PERU;
                 break;
             case 28:
-                value_6 = g_009cf470;
+                value_6 = SLOVAKIA;
                 break;
             case 29:
-                value_6 = g_009cf4a8;
+                value_6 = SWEDEN;
                 break;
             case 30:
-                value_6 = g_009cf348;
+                value_6 = ICELAND;
                 break;
             case 31:
-                value_6 = g_009cf2c0;
+                value_6 = DENMARK;
                 break;
             default:
                 goto L51_l;

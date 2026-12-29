@@ -8,7 +8,7 @@ struct Date {
 };
 struct DayPair { u32 lo, hi; };
 inline s32 operator<(const Date &x, const Date &b) { DayPair p = *(const DayPair *)&x; Date &a = *(Date *)&p; if ((u16)a.year < (u16)b.year) return 1; if ((u16)a.year > (u16)b.year) return 0; return a.day < b.day; }
-extern "C" u8 g_009cfa10[];
+extern "C" u8 EUROPE[];  // g_009cfa10
 extern "C" u8 main_nation[];  // g_00ae2d08
 extern "C" u8 nation_season_table[];  // g_00b63d60
 extern "C" u8 g_00b63d8a[];
@@ -25,7 +25,7 @@ u32 fn_00830520()
         if (nation != 0) {
             if (nation == chosen_nation) {
                 ((Date *)g_00dd6ec8)->fn_00417c10(*(Date *)((u32)g_00b63d8a + i * 72));
-                if (*(s32 *)*(s32 *)(nation + 113) == *(s32 *)g_009cfa10 && ((Date *)g_00dd6ec8)->year == 2001) {
+                if (*(s32 *)*(s32 *)(nation + 113) == *(s32 *)EUROPE && ((Date *)g_00dd6ec8)->year == 2001) {
                     if (Date(1, 8, 2001, -1) < *(Date *)g_00dd6ec8) {
                         ((Date *)g_00dd6ec8)->fn_00417c10(Date(1, 8, 2001, -1));
                     }

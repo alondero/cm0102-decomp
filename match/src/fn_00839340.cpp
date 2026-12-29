@@ -9,9 +9,9 @@ s32 matches_nation_group(Nation *nation, char *group_name)
         if (here::fn_00945a60((s32)group_name, (u32)g_00a82508) == 0 && here::fn_00945a60((s32)group_name, (u32)g_00a82500) == 0 && here::fn_00945a60((s32)group_name, (u32)g_009d6814) != (s32)group_name) {
             if (here::fn_00945a60((s32)group_name, (u32)g_00a824f0) != 0) {
                 s32 value = *(s32 *)nation;
-                if (value != g_009cf448) {
-                    if (value != g_009cf2ac) {
-                        if (value != g_009cf430) {
+                if (value != RUSSIA) {
+                    if (value != CROATIA) {
+                        if (value != POLAND) {
                             return 0;
                         }
                     }
@@ -20,10 +20,10 @@ s32 matches_nation_group(Nation *nation, char *group_name)
             }
             if (here::fn_00945a60((s32)group_name, (u32)g_00a824e4) != 0) {
                 s32 value_2 = *(s32 *)nation;
-                if (value_2 != g_009cf4a8) {
-                    if (value_2 != g_009cf408) {
-                        if (value_2 != g_009cf2fc) {
-                            if (value_2 != g_009cf2c0) {
+                if (value_2 != SWEDEN) {
+                    if (value_2 != NORWAY) {
+                        if (value_2 != FINLAND) {
+                            if (value_2 != DENMARK) {
                                 return 0;
                             }
                         }
@@ -33,9 +33,9 @@ s32 matches_nation_group(Nation *nation, char *group_name)
             }
             if (here::fn_00945a60((s32)group_name, (u32)g_00a824d8) != 0) {
                 s32 value_3 = *(s32 *)nation;
-                if (value_3 != g_009cf260) {
-                    if (value_3 != g_009cf218) {
-                        if (value_3 != g_009cf4f8) {
+                if (value_3 != BRAZIL) {
+                    if (value_3 != ARGENTINA) {
+                        if (value_3 != UNITED_STATES) {
                             return 0;
                         }
                     }
@@ -44,8 +44,8 @@ s32 matches_nation_group(Nation *nation, char *group_name)
             }
             if (here::fn_00945a60((s32)group_name, (u32)g_009d681c) != 0) {
                 s32 value_4 = *(s32 *)nation;
-                if (value_4 != g_009cf224) {
-                    if (value_4 != g_009cf36c) {
+                if (value_4 != AUSTRALIA) {
+                    if (value_4 != JAPAN) {
                         return 0;
                     }
                 }
@@ -54,20 +54,20 @@ s32 matches_nation_group(Nation *nation, char *group_name)
             return 0;
         }
         s32 value_5 = *(s32 *)nation;
-        if (value_5 != g_009cf2e4) {
-            if (value_5 != g_009cf45c) {
-                if (value_5 != g_009cf3e4) {
-                    if (value_5 != g_009cf2dc) {
-                        if (value_5 != g_009cf510) {
-                            if (value_5 != g_009cf300) {
-                                if (value_5 != g_009cf488) {
-                                    if (value_5 != g_009cf360) {
-                                        if (value_5 != g_009cf314) {
-                                            if (value_5 != g_009cf338) {
-                                                if (value_5 != g_009cf244) {
-                                                    if (value_5 != g_009cf434) {
-                                                        if (value_5 != g_009cf4dc) {
-                                                            if (value_5 != g_009cf31c) {
+        if (value_5 != ENGLAND) {
+            if (value_5 != SCOTLAND) {
+                if (value_5 != NORTHERN_IRELAND) {
+                    if (value_5 != REPUBLIC_OF_IRELAND) {
+                        if (value_5 != WALES) {
+                            if (value_5 != FRANCE) {
+                                if (value_5 != SPAIN) {
+                                    if (value_5 != ITALY) {
+                                        if (value_5 != GERMANY) {
+                                            if (value_5 != HOLLAND) {
+                                                if (value_5 != BELGIUM) {
+                                                    if (value_5 != PORTUGAL) {
+                                                        if (value_5 != TURKEY) {
+                                                            if (value_5 != GREECE) {
                                                                 return 0;
                                                             }
                                                         }

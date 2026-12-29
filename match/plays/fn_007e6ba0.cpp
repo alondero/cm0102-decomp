@@ -52,7 +52,7 @@ u32 RecordUtils::can_both_sides_play(s32 a1, s32 a2)
     if (a2 != 0) {
         if (*(s16 *)(a1 + 48) == 0) {
             v32 = (Club *)*(s32 *)(a1 + 28);
-            if (*(s32 *)v32->nation == g_009cf4dc) {
+            if (*(s32 *)v32->nation == TURKEY) {
                 v31 = v32->division;
                 if (v31 == 0 || *(s32 *)v31 != g_009cf8d4) {
                     goto L64_l;
@@ -93,9 +93,9 @@ u32 RecordUtils::can_both_sides_play(s32 a1, s32 a2)
         v22 = v21->division;
         v2 = 255;
         if (v22 != 0) {
-            if (*(s32 *)v22 != g_009cf5dc) {
+            if (*(s32 *)v22 != SCOTTISH_PREMIER_DIVISION) {
                 v2 = 255;
-                if (*(s32 *)v21->nation != g_009cf4dc) {
+                if (*(s32 *)v21->nation != TURKEY) {
                     goto L18_l;
                 }
             }

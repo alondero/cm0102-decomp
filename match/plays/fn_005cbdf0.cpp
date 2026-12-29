@@ -5,7 +5,7 @@ void before() {}
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 friendly_source[];  // g_009cd0a0
-extern "C" s32 g_009cfa08;
+extern "C" s32 AFRICA;  // g_009cfa08
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" s32 fixture_manager;  // g_00ae2a58
@@ -17,7 +17,7 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 struct Plain { s16 day, year; s32 leap; Plain fn_0054c8e0(s32); Plain fn_0054c5b0(s16); };
 struct T {
     Date copy_date(s32);  // fn_00417c10
@@ -73,7 +73,7 @@ void T::build_friendly_day_pairs(s32 record, s16 count)
     Date date;
     index = 0;
     Date date_2;
-    nation_flags = absolute_value(*(s32 *)nation_count, 1);
+    nation_flags = allocate_zeroed(*(s32 *)nation_count, 1);
     if (nation_flags == 0) {
         {
             u8 file_name[256];
@@ -152,7 +152,7 @@ void T::build_friendly_day_pairs(s32 record, s16 count)
                         ;
                         if (*(s8 *)(record + 2) == 1) {
                             value_10 = *(s32 *)(nation + 113);
-                            if (value_10 != 0 && *(s32 *)value_10 == g_009cfa08) {
+                            if (value_10 != 0 && *(s32 *)value_10 == AFRICA) {
                                 goto L59_l;
                             }
                         }
@@ -184,7 +184,7 @@ void T::build_friendly_day_pairs(s32 record, s16 count)
                                         ;
                                         if (*(s8 *)(record + 2) == 1) {
                                             value_6 = *(s32 *)(nation_2 + 113);
-                                            if (value_6 != 0 && *(s32 *)value_6 == g_009cfa08) {
+                                            if (value_6 != 0 && *(s32 *)value_6 == AFRICA) {
                                                 goto L55_l;
                                             }
                                         }

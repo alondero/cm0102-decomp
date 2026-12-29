@@ -313,7 +313,7 @@ void draw_player_comparison()
         v168 = v167->second_nation;
         v166 = v167->nation;
         if (v168 != v166 && v168 != 0 && v167->international_caps == 0) {
-            if (*(s32 *)v168 != g_009cf434) {
+            if (*(s32 *)v168 != PORTUGAL) {
                 get_nation_adjective(v166, frame.text_60, 200, 12);
                 *(s8 *)(u8 (*)[200])(s32)frame.text_60 = fn_009471cd(*(s8 *)(u8 (*)[200])(s32)frame.text_60);
                 get_nation_adjective((Nation *)*(s32 *)(*(s32 *)frame.text_8 + 30), frame.text_da8, 200, 12);
@@ -335,7 +335,7 @@ void draw_player_comparison()
 L30_l:;
     ;
     v163 = v105->nation;
-    if ((s32)v163 != v83 && (((((((((((((((((v164 = v105->second_nation)))))))))))))))), v164 != v163 && (s32)v164 != v83 && v105->international_caps == 0 && *(s32 *)v164 != g_009cf434)) {
+    if ((s32)v163 != v83 && (((((((((((((((((v164 = v105->second_nation)))))))))))))))), v164 != v163 && (s32)v164 != v83 && v105->international_caps == 0 && *(s32 *)v164 != PORTUGAL)) {
         get_nation_adjective(v163, frame.text_128, 200, 12);
         *(s8 *)(u8 (*)[200])(s32)frame.text_128 = fn_009471cd(*(s8 *)(u8 (*)[200])(s32)frame.text_128);
         get_nation_adjective(v105->second_nation, frame.text_830, 200, 12);

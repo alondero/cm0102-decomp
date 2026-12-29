@@ -12,7 +12,7 @@ void FranceRules::post_france_transfer_news(s32 record, s8 club, s32 date)
         ((NewsObject *)&message)->set_value(2, *(s8 *)(record + 1));
         ((NewsObject *)&message)->set_value(3, date_2.day);
         ((NewsObject *)&message)->set_value(4, (u16)*(s32 *)&date_2.year);
-        ((NewsObject *)&message)->set_value(5, g_009cf300);
-        ((NewsObject *)*(s32 *)g_00b7431c)->send_to_nation_clubs((char *)&message, (Nation *)(*(s32 *)g_00ae23a8 + g_009cf300 * 290));
+        ((NewsObject *)&message)->set_value(5, FRANCE);
+        ((NewsObject *)*(s32 *)g_00b7431c)->send_to_nation_clubs((char *)&message, (Nation *)(*(s32 *)g_00ae23a8 + FRANCE * 290));
     }
 }

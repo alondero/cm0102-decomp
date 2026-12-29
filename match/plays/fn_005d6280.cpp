@@ -87,9 +87,9 @@ void update_match_attendance(s32 fixture)
         value_39 = *(s32 *)(value_40 + 93);
         if (value_39 != 0) {
             value_38 = *(s32 *)value_39;
-            if (value_38 != g_009cf510 && value_38 != g_009cf2dc && value_38 != g_009cf3e4 && value_38 != g_009cf224) {
-                if (value_38 != g_009cf2c0 && value_38 != g_009cf2fc && value_38 != g_009cf408 && value_38 != g_009cf4a8 && value_38 != g_009cf4f8) {
-                    value_37 = g_009cf45c;
+            if (value_38 != WALES && value_38 != REPUBLIC_OF_IRELAND && value_38 != NORTHERN_IRELAND && value_38 != AUSTRALIA) {
+                if (value_38 != DENMARK && value_38 != FINLAND && value_38 != NORWAY && value_38 != SWEDEN && value_38 != UNITED_STATES) {
+                    value_37 = SCOTLAND;
                     *(s32 *)&out_count[12] = 0;
                     if (value_38 == value_37) {
                         *(s32 *)&out_count[16] = 0x3fe00000;

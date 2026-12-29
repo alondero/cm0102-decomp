@@ -20,7 +20,7 @@ u32 League::fill_entrant_clubs_hol_first()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf56c) {
+            if (division != 0 && *(s32 *)division == DUTCH_TOTO_DIVISION) {
                 set_table_entry(count++, club, 0, 0);
                 if (count == this->team_count) {
                     break;

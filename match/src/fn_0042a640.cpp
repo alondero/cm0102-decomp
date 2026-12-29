@@ -18,7 +18,7 @@ void League::start_new_season_bra_nat_first()
     promote_lower_clubs();
     swap_state_divisions();
     adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9e0])->adjust_club_values(1, 3, -3, 1);
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_NATIONAL_SECOND_DIVISION])->adjust_club_values(1, 3, -3, 1);
     free_table(0);
     schedule = this->fixture_list;
     if (schedule != 0) {
@@ -54,20 +54,20 @@ void League::start_new_season_bra_nat_first()
         return;
     }
     ((V5c_3 *)(s32)this)->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9e0])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9ac])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9c0])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf998])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9c8])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9b4])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9d4])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf994])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9a4])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9d0])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9bc])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9dc])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9b0])->call();
-    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9e4])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_NATIONAL_SECOND_DIVISION])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_NATIONAL_THIRD_DIVISION])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_NORTH_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_PARANA_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP])->call();
+    ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP])->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

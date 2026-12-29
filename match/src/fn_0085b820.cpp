@@ -20,19 +20,19 @@ void StadiumObject::update_daily(Date *today)
         build_stadium_list();
     }
     if (*(u16 *)&today->year < 2003) {
-        new_stadium = (Stadium *)*(s32 *)(g_009cf2e4 * 290 + *(s32 *)g_00ae23a8 + 128);
+        new_stadium = (Stadium *)*(s32 *)(ENGLAND * 290 + *(s32 *)g_00ae23a8 + 128);
         if (new_stadium != 0) {
             *(s32 *)special_stadium_index = *(s32 *)new_stadium;
-            *(s32 *)(g_009cf2e4 * 290 + *(s32 *)g_00ae23a8 + 128) = 0;
-            get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf2e4 * 290))->stadium = 0;
+            *(s32 *)(ENGLAND * 290 + *(s32 *)g_00ae23a8 + 128) = 0;
+            get_national_team((Nation *)(*(s32 *)g_00ae23a8 + ENGLAND * 290))->stadium = 0;
         }
     }
     *(Words2 *)(s32)text = *(Words2 *)&Date(1, 6, 2003, -1);
     if (*(Date *)(s32)text == *(Date *)(s32)today) {
         s32 saved_capacity_index = *(s32 *)special_stadium_index;
         if (saved_capacity_index != -1) {
-            *(s32 *)(*(s32 *)g_00ae23a8 + g_009cf2e4 * 290 + 128) = (s32)&stadiums[saved_capacity_index];
-            nation = (Nation *)(*(s32 *)g_00ae23a8 + g_009cf2e4 * 290);
+            *(s32 *)(*(s32 *)g_00ae23a8 + ENGLAND * 290 + 128) = (s32)&stadiums[saved_capacity_index];
+            nation = (Nation *)(*(s32 *)g_00ae23a8 + ENGLAND * 290);
             get_national_team(nation)->stadium = nation->national_stadium;
             stadiums[*(s32 *)special_stadium_index].capacity = 0x15f90;
             stadiums[*(s32 *)special_stadium_index].seating_capacity = 0x15f90;

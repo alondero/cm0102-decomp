@@ -9,10 +9,10 @@ struct Bits0_1 {
 };
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" s32 g_009cf684;
-extern "C" s32 g_009cf6e8;
-extern "C" s32 g_009cf6f0;
-extern "C" s32 g_009cf6f8;
+extern "C" s32 RESERVE;  // g_009cf684
+extern "C" s32 EUROPEAN_CHAMPIONS_CUP;  // g_009cf6e8
+extern "C" s32 UEFA_CUP;  // g_009cf6f0
+extern "C" s32 INTER_TOTO_CUP;  // g_009cf6f8
 extern "C" u8 g_00a15934[];
 extern "C" u8 g_00a1593c[];
 extern "C" u8 g_00a1594c[];
@@ -49,7 +49,7 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -358,8 +358,8 @@ s8 T::select_match_squad(s32 opponent, s32 mode)
                                 value_93 = *(s32 *)(self + 55);
                                 value_92 = *(s32 *)(value_93 + 20);
                                 value_128 = *(s32 *)value_92;
-                                if (value_128 == g_009cf6f8) {
-                                    value_91 = *(s16 *)(opponent + 128) / 3 + *(s16 *)(g_009cf6f0 * 107 + competitions + 105) * 333;
+                                if (value_128 == INTER_TOTO_CUP) {
+                                    value_91 = *(s16 *)(opponent + 128) / 3 + *(s16 *)(UEFA_CUP * 107 + competitions + 105) * 333;
                                 } else {
                                     value_91 = *(s16 *)(opponent + 128) / 3 + *(s16 *)(value_92 + 105) * 333;
                                     if (*(s8 *)(value_93 + 58) == 8) {
@@ -371,7 +371,7 @@ s8 T::select_match_squad(s32 opponent, s32 mode)
                                                 }
                                             }
                                         }
-                                    } else if (value_128 != g_009cf6e8 || *(s8 *)(value_93 + 66) != -1) {
+                                    } else if (value_128 != EUROPEAN_CHAMPIONS_CUP || *(s8 *)(value_93 + 66) != -1) {
                                         goto L34_l;
                                     }
                                     *(s8 *)(self + 22) = 1;
@@ -413,8 +413,8 @@ s8 T::select_match_squad(s32 opponent, s32 mode)
                                     value_112 = *(s32 *)(item + 20);
                                     if (away_club == home_club) {
                                         home_club_2 = *(s32 *)(item + 32);
-                                        if (*(s32 *)value_112 == g_009cf6f8) {
-                                            value_114 = *(s16 *)(g_009cf6f0 * 107 + competitions + 105) * 333;
+                                        if (*(s32 *)value_112 == INTER_TOTO_CUP) {
+                                            value_114 = *(s16 *)(UEFA_CUP * 107 + competitions + 105) * 333;
                                             value_115 = *(s16 *)(home_club_2 + 128) / 3;
                                         } else {
                                             value_114 = *(s16 *)(value_112 + 105) * 333;
@@ -443,8 +443,8 @@ s8 T::select_match_squad(s32 opponent, s32 mode)
                                             goto L78_l;
                                         }
                                     } else {
-                                        if (*(s32 *)value_112 == g_009cf6f8) {
-                                            value_111 = *(s16 *)(g_009cf6f0 * 107 + competitions + 105) * 333;
+                                        if (*(s32 *)value_112 == INTER_TOTO_CUP) {
+                                            value_111 = *(s16 *)(UEFA_CUP * 107 + competitions + 105) * 333;
                                             value_113 = *(s16 *)(home_club + 128) / 3;
                                         } else {
                                             value_111 = *(s16 *)(value_112 + 105) * 333;
@@ -664,7 +664,7 @@ s8 T::select_match_squad(s32 opponent, s32 mode)
                             goto L166_l;
                         }
                     }
-                    if (*(s32 *)*(s32 *)(self + 55) == g_009cf684) {
+                    if (*(s32 *)*(s32 *)(self + 55) == RESERVE) {
                         if (((T *)competition_manager)->get_international_duty_team(person_5, (u32)(u8 *)&result_4, *(s32 *)(self + 47), 0, 0) == 0) {
                         } else {
                             goto L166_l;
@@ -1104,7 +1104,7 @@ L271_l:;
                 value_38 = value_38 + 1;
                 memcpy((s32 *)(*(u8 (*)[44])(whole_frame + 752)), (s32 *)(*(u8 (*)[44])(whole_frame + 252)), 44);
                 if (value_18 > 11) {
-                    *(s32 *)&o_frame_c_plain = absolute_value(value_17 - 11, 4);
+                    *(s32 *)&o_frame_c_plain = allocate_zeroed(value_17 - 11, 4);
                     if (value_18 > 11) {
                         value_37 = *(s32 *)&o_frame_c_plain - (u32)(*(u8 (*)[156])(whole_frame + 296));
                         value_35 = value_17 - 11;
@@ -1120,7 +1120,7 @@ L271_l:;
                 }
                 reserve_count = 0;
                 if (*(s8 *)text > value_18) {
-                    result_2 = absolute_value(50, 4);
+                    result_2 = allocate_zeroed(50, 4);
                     value_34 = *(s8 *)text;
                     value_26 = value_18;
                     if (value_34 > 0) {

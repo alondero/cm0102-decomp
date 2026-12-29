@@ -275,7 +275,7 @@ void Media::apply_departure_reaction(Person *person, Club *club, Club *new_club,
                     nation = new_club->nation;
                     if (nation != 0) {
                         value_7 = *(s32 *)nation;
-                        if (value_7 == g_009cf31c || value_7 == g_009cf4a8 || value_7 == g_009cf510 || value_7 == g_009cf2fc || value_7 == g_009cf2dc || value_7 == g_009cf3e4 || value_7 == g_009cf224) {
+                        if (value_7 == GREECE || value_7 == SWEDEN || value_7 == WALES || value_7 == FINLAND || value_7 == REPUBLIC_OF_IRELAND || value_7 == NORTHERN_IRELAND || value_7 == AUSTRALIA) {
                             value_4 = 25;
                             value_3 = 45;
                             goto L117_l;

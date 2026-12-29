@@ -35,20 +35,20 @@ extern "C" u8 language_names_file[];  // g_009b632c
 extern "C" u8 g_009b6334[];
 extern "C" u8 g_009b633c[];
 extern "C" u8 g_009b6344[];
-extern "C" s32 g_00ae234c;
+extern "C" s32 continent_count;  // g_00ae234c
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" s32 city_count;  // g_00ae2354
 extern "C" s32 stadium_count;  // g_00ae2358
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" s32 competition_count_2;  // g_00ae2378
-extern "C" s32 g_00ae2388;
+extern "C" s32 total_awards;  // g_00ae2388
 extern "C" s32 continents;  // g_00ae23a4
 extern "C" s32 g_00ae23a8;
 extern "C" s32 g_00ae23ac;
 extern "C" s32 stadiums;  // g_00ae23b0
 extern "C" u8 clubs[];  // g_00ae23b4
 extern "C" s32 competitions;  // g_00ae23d0
-extern "C" s32 g_00ae23e0;
+extern "C" s32 all_awards;  // g_00ae23e0
 extern "C" s32 g_00ae23fc;
 extern "C" s32 g_00ae2408;
 extern "C" u8 message_text[];  // g_00ae24d0
@@ -377,7 +377,7 @@ void fn_005339a0(u32 language, s32 is_nested)
         value_123 = *(s32 *)((u8 *)&frame__0 + 8);
         value_124 = *(s32 *)((u8 *)&frame__0 + 20);
         value_125 = *(s32 *)((u8 *)&frame__0 + 12);
-        if (*(s32 *)((u8 *)&frame__0 + 4) == g_00ae234c && value_125 == *(s32 *)nation_count && *(s32 *)((u8 *)&frame__0 + 16) == city_count && value_124 + value_123 == competition_count_2 - 127 && *(s32 *)((u8 *)&frame__0 + 24) == stadium_count && *(s32 *)((u8 *)&frame__0 + 28) == g_00ae2388) {
+        if (*(s32 *)((u8 *)&frame__0 + 4) == continent_count && value_125 == *(s32 *)nation_count && *(s32 *)((u8 *)&frame__0 + 16) == city_count && value_124 + value_123 == competition_count_2 - 127 && *(s32 *)((u8 *)&frame__0 + 24) == stadium_count && *(s32 *)((u8 *)&frame__0 + 28) == total_awards) {
             if (g_00ae23fc != frame__0_2) {
                 memory_9 = allocate(frame__0_3 * 79);
                 if (memory_9 != 0) {
@@ -947,24 +947,24 @@ void fn_005339a0(u32 language, s32 is_nested)
                 value_25 = memory_2;
                 for (m = 0; m < *(s32 *)((u8 *)&frame__0 + 28); m = m + 1, value_25 = value_25 + 79) {
                     if (*(s8 *)(value_25 + 52 - 52) != 0) {
-                        fn_009466d0(value_22 + g_00ae23e0 + 4, value_25 + 52 - 52, 51);
+                        fn_009466d0(value_22 + all_awards + 4, value_25 + 52 - 52, 51);
                     }
-                    *(s8 *)(value_22 + g_00ae23e0 + 55) = *(s8 *)(value_25 + 52 - 1);
+                    *(s8 *)(value_22 + all_awards + 55) = *(s8 *)(value_25 + 52 - 1);
                     if (*(s8 *)(value_25 + 52) != 0) {
-                        fn_009466d0(value_22 + g_00ae23e0 + 56, value_25 + 52, 26);
-                        *(s8 *)(value_22 + g_00ae23e0 + 82) = *(s8 *)(value_25 + 52 + 26);
+                        fn_009466d0(value_22 + all_awards + 56, value_25 + 52, 26);
+                        *(s8 *)(value_22 + all_awards + 82) = *(s8 *)(value_25 + 52 + 26);
                     } else {
-                        fn_009466d0(value_22 + g_00ae23e0 + 56, value_22 + g_00ae23e0 + 4, 26);
-                        *(s8 *)(value_22 + g_00ae23e0 + 81) = 0;
-                        *(s8 *)(value_22 + g_00ae23e0 + 82) = *(s8 *)(value_22 + g_00ae23e0 + 55);
+                        fn_009466d0(value_22 + all_awards + 56, value_22 + all_awards + 4, 26);
+                        *(s8 *)(value_22 + all_awards + 81) = 0;
+                        *(s8 *)(value_22 + all_awards + 82) = *(s8 *)(value_22 + all_awards + 55);
                     }
-                    value_24 = g_00ae23e0;
+                    value_24 = all_awards;
                     value_23 = *(s8 *)(value_22 + value_24 + 55);
                     if (value_23 <= 0) {
                         value_23 = 0;
                     }
                     *(s8 *)(value_22 + value_24 + 55) = value_23;
-                    value_21 = g_00ae23e0;
+                    value_21 = all_awards;
                     value_20 = *(s8 *)(value_22 + value_21 + 82);
                     if (value_20 <= 0) {
                         value_20 = 0;
@@ -978,24 +978,24 @@ void fn_005339a0(u32 language, s32 is_nested)
                 for (k = 0; k < *(s32 *)((u8 *)&frame__0 + 28); k = k + 1, value_17 = value_17 + 101) {
                     read_file((u32)((u8 *)&frame__0 + 392), 79, 1, file);
                     if (*(s8 *)((u8 *)&frame__0 + 392) != 0) {
-                        fn_009466d0(value_17 + g_00ae23e0 + 4, (u32)((u8 *)&frame__0 + 392), 51);
+                        fn_009466d0(value_17 + all_awards + 4, (u32)((u8 *)&frame__0 + 392), 51);
                     }
-                    *(s8 *)(value_17 + g_00ae23e0 + 55) = *(s8 *)((u8 *)&frame__0 + 443);
+                    *(s8 *)(value_17 + all_awards + 55) = *(s8 *)((u8 *)&frame__0 + 443);
                     if (*(s8 *)((u8 *)&frame__0 + 444) != 0) {
-                        fn_009466d0(value_17 + g_00ae23e0 + 56, (u32)((u8 *)&frame__0 + 444), 26);
-                        *(s8 *)(value_17 + g_00ae23e0 + 82) = *(s8 *)((u8 *)&frame__0 + 470);
+                        fn_009466d0(value_17 + all_awards + 56, (u32)((u8 *)&frame__0 + 444), 26);
+                        *(s8 *)(value_17 + all_awards + 82) = *(s8 *)((u8 *)&frame__0 + 470);
                     } else {
-                        fn_009466d0(value_17 + g_00ae23e0 + 56, value_17 + g_00ae23e0 + 4, 26);
-                        *(s8 *)(value_17 + g_00ae23e0 + 81) = 0;
-                        *(s8 *)(value_17 + g_00ae23e0 + 82) = *(s8 *)(value_17 + g_00ae23e0 + 55);
+                        fn_009466d0(value_17 + all_awards + 56, value_17 + all_awards + 4, 26);
+                        *(s8 *)(value_17 + all_awards + 81) = 0;
+                        *(s8 *)(value_17 + all_awards + 82) = *(s8 *)(value_17 + all_awards + 55);
                     }
-                    value_19 = g_00ae23e0;
+                    value_19 = all_awards;
                     value_18 = *(s8 *)(value_17 + value_19 + 55);
                     if (value_18 <= 0) {
                         value_18 = 0;
                     }
                     *(s8 *)(value_17 + value_19 + 55) = value_18;
-                    value_16 = g_00ae23e0;
+                    value_16 = all_awards;
                     value_15 = *(s8 *)(value_17 + value_16 + 82);
                     if (value_15 <= 0) {
                         value_15 = 0;

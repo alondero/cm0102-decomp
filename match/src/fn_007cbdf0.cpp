@@ -25,7 +25,7 @@ u32 League::enter_division_clubs()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf85c) {
+            if (division != 0 && *(s32 *)division == POLISH_SECOND_DIVISION) {
                 set_table_entry(added++, club, 0, 0);
                 if (added == this->team_count) {
                     break;

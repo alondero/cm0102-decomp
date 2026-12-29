@@ -9,5 +9,5 @@ void RbRussia::get_russia_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_russia_source, 183);
         return;
     }
-    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf448 * 290), out, size, form);
+    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + RUSSIA * 290), out, size, form);
 }

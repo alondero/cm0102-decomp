@@ -31,7 +31,7 @@ fn_0056c2a0_0056c4a0::fn_0056c2a0_0056c4a0(u16 year, u32 competition)
         return;
     }
     *(u16 *)(self + 0x3e) = 0x5c;
-    value = (char *)absolute_value(0x5c, 6);
+    value = (char *)allocate_zeroed(0x5c, 6);
     *(u32 *)(self + 0xa7) = (u32)value;
     if (value == 0) {
         {

@@ -13,7 +13,7 @@ void League::assign_promotion_places()
     Club *clubs_2;
     Competition *reserve_division;
     Competition *division;
-    s32 competition_obj = *(s32 *)(g_00adadfc + g_009cf5d4 * 4);
+    s32 competition_obj = *(s32 *)(g_00adadfc + FRENCH_NATIONAL * 4);
     s32 count = 0;
     s32 club_list = allocate(club_count * 4);
     if (club_list == 0) {
@@ -27,7 +27,7 @@ void League::assign_promotion_places()
             division = clubs_2->division;
             if (division != 0 && clubs_2->nation != 0) {
                 reserve_division = clubs_2->reserve_division;
-                if (reserve_division != 0 && *(s32 *)division == g_009cf764 && *(s32 *)reserve_division == g_009cf5d8) {
+                if (reserve_division != 0 && *(s32 *)division == A_LOWER_DIVISION && *(s32 *)reserve_division == FRENCH_CFA) {
                     ((s32 *)club_list)[(s16)count++] = (s32)clubs_2;
                 }
             }
@@ -44,16 +44,16 @@ void League::assign_promotion_places()
             if (places_left > 0) {
                 club_slot = (Club **)club_list;
                 do {
-                    move_club_to_division(*club_slot, &competitions[g_009cf5d4], 1);
+                    move_club_to_division(*club_slot, &competitions[FRENCH_NATIONAL], 1);
                     club_slot++;
                     places_left--;
                 } while (places_left != 0);
             }
             for (s32 team_index = 0; team_index < *(s16 *)(competition_obj + 62); team_index++) {
                 if (*(s8 *)(((WcAsiaLeague *)competition_obj)->get_team_entry(team_index) + 55) == 3) {
-                    competition_2 = &competitions[g_009cf764];
+                    competition_2 = &competitions[A_LOWER_DIVISION];
                     relegate_club((Club *)*(s32 *)((WcAsiaLeague *)competition_obj)->get_team_entry(team_index), competition_2, 1);
-                    competition = &competitions[g_009cf5d8];
+                    competition = &competitions[FRENCH_CFA];
                     *(s32 *)(*(s32 *)((WcAsiaLeague *)competition_obj)->get_team_entry(team_index) + 96) = (s32)competition;
                 }
             }

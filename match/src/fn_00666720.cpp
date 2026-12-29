@@ -25,10 +25,10 @@ u32 JapanAwards::create_awards(char *file)
         *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation, award_count++, g_009cfc4c, 0x157c, 1500, -1, 0, 0, 0, (s32)file, 1));
         *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation, award_count++, g_009cfc50, 0x1388, 500, -1, 0, 0, 0, (s32)file, 1));
         *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation, award_count++, g_009cfc54, 3000, 100, -1, 0, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_008af520(nation, award_count++, g_009cfcac, 2000, 0, g_009cf65c, 1, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_008af520(nation, award_count++, g_009cfc5c, 3000, 100, g_009cf65c, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation, award_count++, g_009cfcb0, 1000, 0, g_009cf768, 1, 0, (s32)file, 1));
-        result = (u32)(new fn_008af520(nation, award_count, g_009cfd38, 1500, 50, g_009cf768, 0, 0, (s32)file, 1));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_008af520(nation, award_count++, g_009cfcac, 2000, 0, JAPANESE_J_LEAGUE_1, 1, 0, (s32)file, 1));
+        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_008af520(nation, award_count++, g_009cfc5c, 3000, 100, JAPANESE_J_LEAGUE_1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation, award_count++, g_009cfcb0, 1000, 0, JAPANESE_J_LEAGUE_2, 1, 0, (s32)file, 1));
+        result = (u32)(new fn_008af520(nation, award_count, g_009cfd38, 1500, 50, JAPANESE_J_LEAGUE_2, 0, 0, (s32)file, 1));
         *(s32 *)(this->awards + 28) = result;
     }
     return result;

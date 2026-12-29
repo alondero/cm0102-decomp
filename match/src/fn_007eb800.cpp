@@ -50,8 +50,8 @@ void League::start_new_season_rus_prm()
         REPORT_ERROR(rus_prm_source, 456);
         return;
     }
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf92c])->adjust_club_values(1, 3, -3, 1);
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf92c])->call();
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[RUSSIAN_FIRST_DIVISION])->adjust_club_values(1, 3, -3, 1);
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[RUSSIAN_FIRST_DIVISION])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

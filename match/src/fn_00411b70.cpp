@@ -21,7 +21,7 @@ u32 League::pick_league_clubs_aus_nsl()
             break;
         }
         division = club->division;
-        if (division != 0 && *(s32 *)division == g_009cf89c) {
+        if (division != 0 && *(s32 *)division == AUSTRALIAN_NATIONAL_SOCCER_LEAGUE) {
             set_table_entry((s8)picked++, club, 0, 0);
         }
     }

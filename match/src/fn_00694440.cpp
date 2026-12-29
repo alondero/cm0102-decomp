@@ -8,35 +8,35 @@ char *ManagerManager::format_board_reaction(Club *club, s16 flags, char *out, u3
     if ((s8)(flags & 1) != 0) {
         if ((s16)(flags & 1024) != 0) {
             if ((s16)(flags & 2048) != 0) {
-                if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != g_009cfa10) {
+                if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != EUROPE) {
                     return format_text(out, g_00a04c4c, club->name_gender, club->name_gender, club->name);
                 }
                 return format_text(out, g_00a04b80, club->name_gender, club->name_gender, club->name);
             }
-            if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != g_009cfa10) {
+            if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != EUROPE) {
                 return format_text(out, g_00a04ae8, club->name_gender, club->name_gender, club->name);
             }
             return format_text(out, g_00a04a60, club->name_gender, club->name_gender, club->name);
         }
         if ((s16)(flags & 256) != 0) {
             if ((s16)(flags & 2048) != 0) {
-                if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != g_009cfa10) {
+                if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != EUROPE) {
                     return format_text(out, g_00a049b4, club->name_gender, club->name_gender, club->name);
                 }
                 return format_text(out, g_00a0490c, club->name_gender, club->name_gender, club->name);
             }
-            if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != g_009cfa10) {
+            if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != EUROPE) {
                 return format_text(out, g_00a048a4, club->name_gender, club->name_gender, club->name);
             }
             return format_text(out, g_00a04840, club->name_gender, club->name_gender, club->name);
         }
         if ((s16)(flags & 2048) != 0) {
-            if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != g_009cfa10) {
+            if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != EUROPE) {
                 return format_text(out, g_00a047c0, club->name_gender, club->name_gender, club->name);
             }
             return format_text(out, g_00a04744, club->name_gender, club->name_gender, club->name);
         }
-        if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != g_009cfa10) {
+        if (club->nation != 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent != EUROPE) {
             return format_text(out, g_00a046f0, club->name_gender, club->name_gender, club->name);
         }
         return format_text(out, g_00a046a0, club->name_gender, club->name_gender, club->name);

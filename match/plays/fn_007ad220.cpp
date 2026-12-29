@@ -113,22 +113,22 @@ L26_l:;
         score += 1000;
     }
     value_6 = *(s32 *)club;
-    value_4 = g_009cf510;
-    if (value_6 == g_009d0430 || value_6 == g_009d0434 || value_6 == g_009d043c && person_nation != 0) {
+    value_4 = WALES;
+    if (value_6 == SWANSEA_CITY || value_6 == CARDIFF_CITY || value_6 == WREXHAM && person_nation != 0) {
         value_5 = *(s32 *)person_nation;
         if (value_5 == value_4) {
             score += 1000;
-        } else if (value_5 == g_009cf2e4) {
+        } else if (value_5 == ENGLAND) {
             score -= 750;
         }
     }
-    value_2 = g_009cf45c;
+    value_2 = SCOTLAND;
     if (*(s32 *)club_nation == value_2) {
         value_3 = *(s32 *)person_nation;
         if (value_3 == value_4) {
             return random_below((s16)(score - 750));
         }
-        if (value_3 == g_009cf2e4) {
+        if (value_3 == ENGLAND) {
             return random_below((s16)(score - 750));
         }
         if (value_3 == value_2) {

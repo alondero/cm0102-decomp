@@ -130,7 +130,7 @@ extern "C" u8 g_0098eeb4[];
 extern "C" u8 g_0098eec4[];
 extern "C" u8 g_0098eed0[];
 extern "C" u8 g_0098eedc[];
-extern "C" s32 g_009cfa10;
+extern "C" s32 EUROPE;  // g_009cfa10
 extern "C" u8 empty_text[];  // g_00ad9c64
 extern "C" u8 club_screens[];  // g_00ad9db8
 extern "C" u8 g_00ad9f0c[];
@@ -827,7 +827,7 @@ void fn_00456900(s32 top, s32 bottom)
         value_32 = *(s32 *)(club_2 + 83);
         if (value_32 != 0) {
             value_31 = *(s32 *)(value_32 + 113);
-            if (value_31 != 0 && *(s32 *)value_31 == g_009cfa10) {
+            if (value_31 != 0 && *(s32 *)value_31 == EUROPE) {
                 if (*(s32 *)(club_2 + 475) == -1) {
                     linked_club = get_linked_club(club_2, 0, 1);
                     if (linked_club == 0 || *(s32 *)(linked_club + 475) == -1) {

@@ -27,7 +27,7 @@ void FinFirst::create_playoff_groups()
             division = club_2->division;
             if (division != 0) {
                 s32 value_3 = *(s32 *)division;
-                if (value_3 == g_009cf7fc || value_3 == g_009cf804 || value_3 == g_009cf800 || value_3 == g_009cf808) {
+                if (value_3 == FINNISH_SECOND_DIVISION_NORTH || value_3 == FINNISH_SECOND_DIVISION_SOUTH || value_3 == FINNISH_SECOND_DIVISION_WEST || value_3 == FINNISH_SECOND_DIVISION_EAST) {
                     club[(s16)found++] = club_2;
                     if ((s16)found == 50) {
                         break;

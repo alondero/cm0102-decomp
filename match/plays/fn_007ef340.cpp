@@ -38,7 +38,7 @@ void ScoFirst::create_scottish_playoff()
             i++;
         } while (i < *(s16 *)(self + 62));
         if (count == 2) {
-            s32 other_league = *(s32 *)(g_00adadfc + g_009cf5dc * 4);
+            s32 other_league = *(s32 *)(g_00adadfc + SCOTTISH_PREMIER_DIVISION * 4);
             s32 j = 0;
             if (*(s16 *)(other_league + 62) > 0) {
                 do {

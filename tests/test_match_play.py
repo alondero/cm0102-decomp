@@ -1095,14 +1095,14 @@ def called(answered, monkeypatch):
     def report(calls) -> dict:
         return {"outcome": {}, "reach": {"reached": [{"fn": f"fn_{n:08x}", "date": date} for n, date in calls.items()]}}
 
-    def ask(ours: dict, theirs: dict, watched: dict | None = None, verdict: str = "match", steps=(), again: dict | None = None) -> tuple[str, str]:
+    def ask(ours: dict, theirs: dict, watched: dict | None = None, verdict: str = "match", steps=(), asked=None, again: dict | None = None) -> tuple[str, str]:
         (play.env.ROOT / "cmre/rig_scenarios/any.json").write_text(json.dumps(list(steps)))
         kept = play.originals("any")
         kept.mkdir(parents=True, exist_ok=True)
         (kept / "run-original-1.json").write_text(json.dumps(report(theirs)))
         (kept / "run-original-2.json").write_text(json.dumps(report(theirs if again is None else again)))
         if watched is not None:
-            (kept / "run-watched.json").write_text(json.dumps(report(watched)))
+            (kept / "run-watched.json").write_text(json.dumps(report(watched) | ({} if asked is None else {"asked": asked})))
         monkeypatch.setattr(play, "run_rig", lambda *_: ({"verdict": verdict, "runs": [], "reference": {}}, report(ours), ""))
         said = play.play(play.env.ROOT / "out", "any")
         return said["verdict"], said["where"]
@@ -1180,6 +1180,15 @@ def test_a_function_that_the_original_was_not_watched_for_says_nothing_until_it_
     assert called({1: day, 9: day}, {1: day}) == ("match", "")
     assert called({1: day, 9: day}, {1: day}, watched={1: day}) == ("calls-differ", "only the build calls fn_00000009")
     assert called({1: day}, {1: day}, watched={1: day, 9: day}) == ("calls-differ", "only the original calls fn_00000009")
+
+
+def test_a_function_listed_after_the_recording_says_nothing_until_the_original_is_watched_again(called, monkeypatch):
+    """29 Dec: twelve functions of the C library came into functions.tsv, and every build seemed to call more than the original."""
+    day = "d300d107"
+    assert called({1: day, 9: day}, {1: day}, watched={1: day}, asked=[]) == ("match", "")
+    assert called({1: day, 9: day}, {1: day}, watched={1: day}, asked=[9]) == ("calls-differ", "only the build calls fn_00000009")
+    monkeypatch.setattr(play, "LISTED_LATER", {9})
+    assert called({1: day, 9: day}, {1: day}, watched={1: day}) == ("match", "")
 
 
 def test_an_answer_of_a_run_with_a_last_day_holds_for_the_rule_of_that_day(answered, monkeypatch):

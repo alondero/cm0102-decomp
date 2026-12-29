@@ -15,11 +15,11 @@ void UefaSeeding::update_uefa_seeding(s32 is_daily)
     if (is_daily != 0) {
         if (game_date.day == 100) {
             objects = (char *)*(s32 *)g_00adadfc;
-            s32 cup = ((s32 *)objects)[g_009cf5bc];
+            s32 cup = ((s32 *)objects)[ENGLISH_PREMIER_DIVISION];
             if (cup == 0) {
                 return;
             }
-            if (((s32 *)objects)[g_009cf6f8] != 0) {
+            if (((s32 *)objects)[INTER_TOTO_CUP] != 0) {
                 Message message(22, 0);
                 ((NewsObject *)&message)->set_value(0, 0);
                 ((NewsObject *)&message)->set_value(2, this->year);

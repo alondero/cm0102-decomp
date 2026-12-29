@@ -14,7 +14,7 @@ s32 show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 #define PUT(i, x) *((i) + ((T *)((s32)this))->m36) = x
 struct T {
     u8 pad[36];
@@ -53,7 +53,7 @@ void T::mark_clubs_with_fixtures(s32 date)
     s32 marks;
     club_total = *(s32 *)club_count - *(s32 *)nation_count * 2;
     if (*(s32 *)(((s32)this) + 36) == 0) {
-        marks = absolute_value(club_total, 1);
+        marks = allocate_zeroed(club_total, 1);
         *(s32 *)(((s32)this) + 36) = marks;
         if (marks == 0) {
             {

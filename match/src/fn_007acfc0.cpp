@@ -40,7 +40,7 @@ u32 PlayerRegen::build_club_lists()
                 L15_l:;
                     ;
                     value = *(s32 *)club;
-                    if (value != g_009d00a4 && value != g_009d00a8) {
+                    if (value != MLS_ALL_STARS_EAST && value != MLS_ALL_STARS_WEST) {
                         ((LinkedList *)((s32 *)*(s32 *)self)[*(s32 *)nation])->append_item((s32)club, 4);
                     }
                 }

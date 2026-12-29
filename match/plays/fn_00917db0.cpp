@@ -22,7 +22,7 @@ void WcConcacafCup::rank_entrants()
     }
     memcpy((s32 *)sorted, (s32 *)this->entrant_list, this->entrant_count * 4);
     here::fn_00945333(sorted, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    competition_manager->clear_continent_competitions(&continents[g_009cfa14], 0);
+    competition_manager->clear_continent_competitions(&continents[NORTH_AMERICA], 0);
     if (-this->host_count + 3 > 0) {
         do {
             this->statistics->add_club_result((Club *)((s32 *)sorted)[i++], 1);

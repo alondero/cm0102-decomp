@@ -18,7 +18,7 @@ u32 RusFirst::set_up_rules_2()
     this->field_bf = 0;
     this->field_c0 = 0;
     this->field_c1 = 3;
-    s32 next_id = g_009cf930;
+    s32 next_id = RUSSIAN_PREMIER_DIVISION;
     this->field_1c = next_id;
     this->field_20 = -1;
     this->field_52 = 2;

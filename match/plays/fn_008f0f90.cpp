@@ -80,18 +80,18 @@ s16 draw_bid_refused_screen()
                 if (reason != 25 && reason != 40) {
                     if (reason == 26) {
                         if (deal_type == 0) {
-                            get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf488 * 290), out, 100, 13);
+                            get_nation_adjective((Nation *)(g_00ae23a8 + SPAIN * 290), out, 100, 13);
                             format_text(text_buffer, g_00a9f4ac, club->short_name_gender, club->short_name_gender, 100, 100, club->short_name, out);
                         } else {
                             if (deal_type == 1) {
-                                get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf488 * 290), out, 100, 13);
+                                get_nation_adjective((Nation *)(g_00ae23a8 + SPAIN * 290), out, 100, 13);
                                 format_text(text_buffer, g_00a9f444, club->short_name_gender, club->short_name_gender, 100, 100, club->short_name, out);
                             } else {
                                 if (deal_type == 2) {
-                                    get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf488 * 290), out, 100, 13);
+                                    get_nation_adjective((Nation *)(g_00ae23a8 + SPAIN * 290), out, 100, 13);
                                     format_text(text_buffer, g_00a9f3dc, club->short_name_gender, club->short_name_gender, 100, 100, club->short_name, out);
                                 } else {
-                                    get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf488 * 290), out, 100, 13);
+                                    get_nation_adjective((Nation *)(g_00ae23a8 + SPAIN * 290), out, 100, 13);
                                     format_text(text_buffer, g_00a9f374, club->short_name_gender, club->short_name_gender, 100, 100, club->short_name, out);
                                 }
                             }
@@ -100,7 +100,7 @@ s16 draw_bid_refused_screen()
                 } else {
                     if (deal_type == 0) {
                         if (reason == 25) {
-                            get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf424 * 290), out, 100, 13);
+                            get_nation_adjective((Nation *)(g_00ae23a8 + PAYS_BASQUE * 290), out, 100, 13);
                         } else {
                             get_nation_adjective(club->nation, out, 100, 13);
                         }
@@ -108,7 +108,7 @@ s16 draw_bid_refused_screen()
                     } else {
                         if (deal_type == 1) {
                             if (reason == 25) {
-                                get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf424 * 290), out, 100, 13);
+                                get_nation_adjective((Nation *)(g_00ae23a8 + PAYS_BASQUE * 290), out, 100, 13);
                             } else {
                                 get_nation_adjective(club->nation, out, 100, 13);
                             }
@@ -116,14 +116,14 @@ s16 draw_bid_refused_screen()
                         } else {
                             if (deal_type == 2) {
                                 if (reason == 25) {
-                                    get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf424 * 290), out, 100, 13);
+                                    get_nation_adjective((Nation *)(g_00ae23a8 + PAYS_BASQUE * 290), out, 100, 13);
                                 } else {
                                     get_nation_adjective(club->nation, out, 100, 13);
                                 }
                                 format_text(text_buffer, g_00a9f29c, club->short_name_gender, club->short_name_gender, 100, 100, club->short_name, out);
                             } else {
                                 if (reason == 25) {
-                                    get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf424 * 290), out, 100, 13);
+                                    get_nation_adjective((Nation *)(g_00ae23a8 + PAYS_BASQUE * 290), out, 100, 13);
                                 } else {
                                     get_nation_adjective(club->nation, out, 100, 13);
                                 }

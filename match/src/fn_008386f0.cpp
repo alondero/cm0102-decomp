@@ -10,7 +10,7 @@ u32 build_competition_index()
     char *table;
     s32 count = competition_count_2;
     competition_count = count;
-    table = (char *)absolute_value(count * 4, 1);
+    table = (char *)allocate_zeroed(count * 4, 1);
     *(s32 *)g_00adadfc = (s32)table;
     if (table == 0) {
         split_path(setup_source, table, table, file_name, file_type);

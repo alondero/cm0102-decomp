@@ -24,13 +24,13 @@ char *load_image_file(char *path, char *reuse)
     if (reuse != 0 && *(s32 *)reuse == values[0] && *(s32 *)(reuse + 4) == values[1]) {
         image = (s32 *)reuse;
     } else {
-        image = (s32 *)absolute_value(1, 48);
+        image = (s32 *)allocate_zeroed(1, 48);
         if (image == 0) {
             close_file((s32)file);
             return 0;
         }
         memcpy(image, values, 48);
-        result = (char *)absolute_value(1, image[2]);
+        result = (char *)allocate_zeroed(1, image[2]);
         image[3] = (s32)result;
         if (result == 0) {
             free_memory((s32)image);

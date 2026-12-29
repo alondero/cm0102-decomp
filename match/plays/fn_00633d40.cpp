@@ -10,7 +10,7 @@ s8 Cup::update_for_date_intertoto_cup(s32 date, s32 news)
     if (*(s32 *)((s32)this + 178) == 0) {
         s32 value = 1;
         if (((V10_0 *)(s32)this)->call(0, 1) != 0) {
-            s32 value_2 = *(s32 *)(g_00adadfc + g_009cf6f0 * 4);
+            s32 value_2 = *(s32 *)(g_00adadfc + UEFA_CUP * 4);
             if (value_2 == 0) {
                 REPORT_ERROR(intertoto_cup_source, 670);
                 *(s32 *)((s32)this + 178) = 1;
@@ -39,7 +39,7 @@ s8 Cup::update_for_date_intertoto_cup(s32 date, s32 news)
                 }
                 ((V5c_1 *)value_2)->call();
                 *(s32 *)((s32)this + 178) = value;
-                ((V5c_1 *)*(s32 *)(g_00adadfc + g_009cf6f0 * 4))->call();
+                ((V5c_1 *)*(s32 *)(g_00adadfc + UEFA_CUP * 4))->call();
             }
         }
     }

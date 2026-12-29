@@ -9,5 +9,5 @@ void RbFrance::get_france_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_france_source, 230);
         return;
     }
-    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf300 * 290), out, size, form);
+    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + FRANCE * 290), out, size, form);
 }

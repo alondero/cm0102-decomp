@@ -21,9 +21,9 @@ void League::rebalance_two_divisions()
     Competition *division;
     competitions_2 = competitions;
     s32 club_count_2 = club_count;
-    first_division = &competitions_2[g_009cf578];
+    first_division = &competitions_2[ITALIAN_SERIE_C1_A];
     clubs_2 = clubs;
-    second_division = &competitions_2[g_009cf57c];
+    second_division = &competitions_2[ITALIAN_SERIE_C1_B];
     s16 count = 0;
     if (club_count_2 > 0) {
         club_total = 0;

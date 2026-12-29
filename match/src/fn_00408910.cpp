@@ -29,8 +29,8 @@ void League::create_playoff_cups()
         REPORT_ERROR(arg_second_source, 1031);
         return;
     }
-    ((V34_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf654])->call(0);
-    *pair = &clubs[*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf654] + 24) + 323)];
+    ((V34_0 *)((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_PREMIER_DIVISION])->call(0);
+    *pair = &clubs[*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_PREMIER_DIVISION] + 24) + 323)];
     for (i = 0; i < *(s16 *)(cup + 62); i++) {
         if (*(s8 *)(*(s32 *)(cup + 167) + i * 6 + 5) == 2) {
             pair[1] = (Club *)*(s32 *)(*(s32 *)(cup + 167) + i * 6);
@@ -46,7 +46,7 @@ void League::create_playoff_cups()
     }
     ((Cup *)*(s32 *)(this->child_stages + 16))->advance_to_round(0);
     free_memory(fixtures);
-    *pair = &clubs[*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf654] + 24) + 304)];
+    *pair = &clubs[*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_PREMIER_DIVISION] + 24) + 304)];
     g_00adae04 = 2;
     here::fn_00945333(this->average_table, this->average_count, 19, (u32)compare_by_sort_column);
     for (place = 0; place < this->average_count; place++) {

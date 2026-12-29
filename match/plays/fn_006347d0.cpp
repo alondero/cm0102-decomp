@@ -55,14 +55,14 @@ s32 IreChalCup::draw_cup_entrants()
             if (division != 0) {
                 if (pool_count < 200) {
                     value_18 = *(s32 *)division;
-                    if (value_18 == g_009cf850 || value_18 == g_009cf854 || value_18 == g_009cf848 || value_18 == g_009cf84c) {
+                    if (value_18 == IRISH_MUNSTER_SENIOR_LEAGUE || value_18 == IRISH_LEINSTER_SENIOR_LEAGUE || value_18 == IRISH_CONNACHT_SENIOR_LEAGUE || value_18 == IRISH_ULSTER_SENIOR_LEAGUE) {
                         frame.values[pool_count++] = (s32)club;
                         goto L15_l;
                     }
                 }
                 if (division != 0) {
                     value_17 = *(s32 *)division;
-                    if (value_17 == g_009cf80c || value_17 == g_009cf810) {
+                    if (value_17 == IRISH_PREMIER_DIVISION || value_17 == IRISH_FIRST_DIVISION) {
                         seeded_offset += 6;
                         *(s32 *)(seeded_offset + *(s32 *)(self + 167) + 114) = (s32)club;
                         *(s8 *)(seeded_offset + *(s32 *)(self + 167) + 119) = 0;
@@ -80,7 +80,7 @@ s32 IreChalCup::draw_cup_entrants()
     while (1) {
         result_4 = random_below(pool_size);
         value_16 = frame.values[result_4];
-        if (value_16 != 0 && *(s32 *)*(s32 *)(value_16 + 87) == g_009cf850) {
+        if (value_16 != 0 && *(s32 *)*(s32 *)(value_16 + 87) == IRISH_MUNSTER_SENIOR_LEAGUE) {
             value_15 = (s32)&frame.values[result_4];
             *(s32 *)(value_13 + *(s32 *)(self + 167)) = frame.values[result_4];
             value_14 = *(s32 *)(self + 167);
@@ -96,7 +96,7 @@ s32 IreChalCup::draw_cup_entrants()
     while (1) {
         result_3 = random_below(pool_size);
         value_12 = frame.values[result_3];
-        if (value_12 != 0 && *(s32 *)*(s32 *)(value_12 + 87) == g_009cf854) {
+        if (value_12 != 0 && *(s32 *)*(s32 *)(value_12 + 87) == IRISH_LEINSTER_SENIOR_LEAGUE) {
             value_11 = (s32)&frame.values[result_3];
             *(s32 *)(value_9 + *(s32 *)(self + 167) + 30) = frame.values[result_3];
             value_10 = *(s32 *)(self + 167);
@@ -112,7 +112,7 @@ s32 IreChalCup::draw_cup_entrants()
     while (1) {
         result_2 = random_below(pool_size);
         value_8 = frame.values[result_2];
-        if (value_8 != 0 && *(s32 *)*(s32 *)(value_8 + 87) == g_009cf84c) {
+        if (value_8 != 0 && *(s32 *)*(s32 *)(value_8 + 87) == IRISH_ULSTER_SENIOR_LEAGUE) {
             value_7 = (s32)&frame.values[result_2];
             *(s32 *)(value_5 + *(s32 *)(self + 167) + 60) = frame.values[result_2];
             value_6 = *(s32 *)(self + 167);
@@ -128,7 +128,7 @@ s32 IreChalCup::draw_cup_entrants()
     while (1) {
         result = random_below(pool_size);
         value_4 = frame.values[result];
-        if (value_4 != 0 && *(s32 *)*(s32 *)(value_4 + 87) == g_009cf848) {
+        if (value_4 != 0 && *(s32 *)*(s32 *)(value_4 + 87) == IRISH_CONNACHT_SENIOR_LEAGUE) {
             value_3 = (s32)&frame.values[result];
             *(s32 *)(value + *(s32 *)(self + 167) + 90) = frame.values[result];
             value_2 = *(s32 *)(self + 167);

@@ -16,7 +16,7 @@ s8 BrazilRules::check_signing_eligibility(Person *person, s32 offer)
     Date *joined_date;
     Competition *competition;
     competition = (Competition *)*(s32 *)(offer + 20);
-    if (competition != 0 && *(s32 *)competition != g_009cf684 && ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0) {
+    if (competition != 0 && *(s32 *)competition != RESERVE && ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0) {
         Date deadline = ((T *)(this->field_4 + 6))->get_date_in_year(*(s16 *)(offer + 44));
         joined_date = &person->joined_club;
         if (date_earlier((u32)&deadline, (s32)joined_date) != 0) {

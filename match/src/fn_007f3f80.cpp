@@ -1,7 +1,7 @@
 #include "match.h"
 
-extern "C" u8 g_009cf5e0[];
-extern "C" u8 g_009cf5e8[];
+extern "C" u8 SCOTTISH_FIRST_DIVISION[];  // g_009cf5e0
+extern "C" u8 SCOTTISH_THIRD_DIVISION[];  // g_009cf5e8
 struct T {
     u32 fn_007f3f80();  // set_up_rules_2
 };
@@ -32,8 +32,8 @@ u32 T::fn_007f3f80()
         self[0xc1] = 2;
         self[0xc0] = 0;
     }
-    *(u32 *)(self + 0x1c) = *(u32 *)g_009cf5e0;
-    *(u32 *)(self + 0x20) = *(u32 *)g_009cf5e8;
+    *(u32 *)(self + 0x1c) = *(u32 *)SCOTTISH_FIRST_DIVISION;
+    *(u32 *)(self + 0x20) = *(u32 *)SCOTTISH_THIRD_DIVISION;
     self[0x4a] = 3;
     u32 vtable = *(u32 *)object;
     self[0x49] = 5;

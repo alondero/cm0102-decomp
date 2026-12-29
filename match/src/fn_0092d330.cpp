@@ -11,12 +11,12 @@ void League::start_new_season_world_cup()
     CompStats *compstats;
     char *fixtures;
     this->field_4c = 0;
-    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf770])->call();
-    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf76c])->call();
-    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf774])->call();
-    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf778])->call();
-    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf77c])->call();
-    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf780])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[WORLD_CUP_CONCACAF_QUALIFYING_SECTION])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[WORLD_CUP_OCEANIA_QUALIFYING_SECTION])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[WORLD_CUP_ASIAN_QUALIFYING_SECTION])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[WORLD_CUP_AFRICAN_QUALIFYING_SECTION])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[WORLD_CUP_EUROPEAN_QUALIFYING_SECTION])->call();
     free_table(0);
     fixtures = this->fixture_list;
     this->team_count = 0;

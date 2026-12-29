@@ -123,9 +123,9 @@ extern "C" u8 g_00990584[];
 extern "C" u8 g_0099058c[];
 extern "C" u8 g_00990598[];
 extern "C" s32 current_language;  // g_009b5984
-extern "C" s32 g_009d0430;
-extern "C" s32 g_009d0434;
-extern "C" s32 g_009d043c;
+extern "C" s32 SWANSEA_CITY;  // g_009d0430
+extern "C" s32 CARDIFF_CITY;  // g_009d0434
+extern "C" s32 WREXHAM;  // g_009d043c
 extern "C" u8 empty_text[];  // g_00ad9c64
 extern "C" s8 g_00adab32;
 extern "C" s8 name_style;  // g_00adab33
@@ -548,7 +548,7 @@ void fn_00460590(s32 top, s32 bottom)
             format_text((u32)text_buffer, (u32)g_00990538);
             ((T *)(u32)screens)->add_label(table_4, 0, 0, 1, black_colour, 1, 3, light_grey_colour, (u32)text_buffer);
             value_76 = *(s32 *)club;
-            if (value_76 != g_009d0430 && value_76 != g_009d0434 && value_76 != g_009d043c) {
+            if (value_76 != SWANSEA_CITY && value_76 != CARDIFF_CITY && value_76 != WREXHAM) {
                 nation = *(s32 *)(club + 83);
                 if (nation != 0) {
                     ((T *)(u32)screens)->add_button(table_4, 1, 0, 1, black_colour, 1, 2, yellow_colour, *(s32 *)(club + 83) + 4, 2005, get_national_team(nation));

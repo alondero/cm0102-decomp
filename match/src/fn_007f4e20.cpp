@@ -20,7 +20,7 @@ u32 League::fill_entrant_clubs_sco_third()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf5e8) {
+            if (division != 0 && *(s32 *)division == SCOTTISH_THIRD_DIVISION) {
                 set_table_entry(count++, club, 0, 0);
                 if (count == this->team_count) {
                     break;

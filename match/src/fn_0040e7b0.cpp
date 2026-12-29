@@ -7,7 +7,7 @@ s32 is_club_in_main_table(Club *club)
         s16 active_nation_count_2 = active_nation_count;
         s16 index = 0;
         if (active_nation_count_2 > 0) {
-            s32 value = g_009cfa0c;
+            s32 value = ASIA;
             while (index < active_nation_count_2) {
                 s32 value_2 = index * 72;
                 s32 value_3 = *(s32 *)((u32)nation_slot_continents + value_2);

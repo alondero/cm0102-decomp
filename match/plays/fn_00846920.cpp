@@ -525,8 +525,8 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
             rating = rating * 0.75;
         }
         if (current_club != 0 && (s32)current_club != club) {
-            value_114 = g_009d0118;
-            value_112 = g_009d011c;
+            value_114 = GLASGOW_CELTIC;
+            value_112 = GLASGOW_RANGERS;
             value_115 = *(s32 *)club;
             if (value_115 == value_114 || value_115 == value_112) {
                 value_113 = *(s32 *)current_club;
@@ -544,8 +544,8 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                     goto L125_l;
                 }
             }
-            nation_12 = g_009cf2ac;
-            nation_11 = g_009cf51c;
+            nation_12 = CROATIA;
+            nation_11 = YUGOSLAVIA;
             value_111 = *(s32 *)*(s32 *)(club + 83);
             if (value_111 == nation_11) {
                 if (*(s32 *)current_club->nation == nation_12 && *(s32 *)*(s32 *)(person + 26) == nation_12) {
@@ -563,7 +563,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                 }
             } else {
                 if (club == (s32)current_club->rivals[0] || club == (s32)current_club->rivals[1] || club == (s32)current_club->rivals[2]) {
-                    if (value_111 == g_009cf360) {
+                    if (value_111 == ITALY) {
                         mood = *(s8 *)(person + 89);
                         number_6 = 1.0 - (double)mood * 0.02;
                     } else {
@@ -583,7 +583,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                     }
                 }
                 if (get_table_clash_type((Club *)club, current_club) != 0) {
-                    if (*(s32 *)*(s32 *)(club + 83) == g_009cf360) {
+                    if (*(s32 *)*(s32 *)(club + 83) == ITALY) {
                         mood = *(s8 *)(person + 89);
                         number_7 = 1.0 - (double)mood * 0.02;
                     } else {
@@ -980,7 +980,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                 value_36 = value_35;
             }
             value_43 = *(s32 *)(club + 475);
-            if (value_43 <= -1 || value_43 == g_009cf6f8 && value_35 >= 0x1388) {
+            if (value_43 <= -1 || value_43 == INTER_TOTO_CUP && value_35 >= 0x1388) {
                 value_43 = *(s32 *)(*(s32 *)&g_00ae2d14 + *(s32 *)club * 6);
                 competition_2 = 0;
                 if (value_43 <= -1) {
@@ -990,7 +990,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
             competition_2 = (Competition *)(value_43 * 107 + *(s32 *)&competitions);
             if (competition_2 != 0) {
                 value_105 = *(s32 *)competition_2;
-                if (value_105 == g_009cf6e8) {
+                if (value_105 == EUROPEAN_CHAMPIONS_CUP) {
                     value_42 = 0x3a98;
                 } else {
                     value_42 = (u16)(competition_2->reputation * 600);
@@ -1144,9 +1144,9 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                     }
                     if (current_club != 0) {
                         nation_9 = (Nation *)*(s32 *)(club + 83);
-                        if (nation_9 != 0 && *(s32 *)nation_9 == g_009cf360 && *(s8 *)(person + 24) < 24) {
+                        if (nation_9 != 0 && *(s32 *)nation_9 == ITALY && *(s8 *)(person + 24) < 24) {
                             division_3 = current_club->division;
-                            if (division_3 != 0 && *(s32 *)division_3 == g_009cf570) {
+                            if (division_3 != 0 && *(s32 *)division_3 == ITALIAN_SERIE_A) {
                                 rating = rating * 3.0;
                             }
                         }
@@ -1238,7 +1238,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                         nation_7 = person_3->nation;
                         if (nation_7 != 0 && is_foreign_player((Person *)person, nation_7, 1) == 0) {
                             nation_6 = (Nation *)*(s32 *)(club + 83);
-                            if (nation_6 != 0 && *(s32 *)nation_6 == g_009cf314) {
+                            if (nation_6 != 0 && *(s32 *)nation_6 == GERMANY) {
                                 rating = rating * 0.75;
                             }
                             if (check_status != 0) {
@@ -1283,7 +1283,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                         }
                     }
                     nation_5 = (Nation *)*(s32 *)(club + 83);
-                    if (nation_5 != 0 && *(s32 *)nation_5 == g_009cf314) {
+                    if (nation_5 != 0 && *(s32 *)nation_5 == GERMANY) {
                         rating = rating * 0.75;
                     }
                     if (check_status != 0) {
@@ -1622,7 +1622,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                 value_42 = value_49;
             }
             euro_flag = current_club->euro_flag;
-            if (euro_flag <= -1 || euro_flag == g_009cf6f8 && (s16)value_49 >= 0x1388) {
+            if (euro_flag <= -1 || euro_flag == INTER_TOTO_CUP && (s16)value_49 >= 0x1388) {
                 euro_flag = *(s32 *)(*(s32 *)&g_00ae2d14 + *(s32 *)current_club * 6);
                 competition_3 = 0;
                 if (euro_flag <= -1) {
@@ -1632,7 +1632,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
             competition_3 = (Competition *)(euro_flag * 107 + *(s32 *)&competitions);
             if (competition_3 != 0) {
                 value_91 = *(s32 *)competition_3;
-                if (value_91 == g_009cf6e8) {
+                if (value_91 == EUROPEAN_CHAMPIONS_CUP) {
                     value_53 = 0x3a98;
                 } else {
                     value_53 = competition_3->reputation * 600;
@@ -1789,7 +1789,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
         ;
         if (club != (s32)current_club) {
             competition_5 = (Competition *)*(s32 *)(club + 87);
-            if (competition_5 != 0 && *(s32 *)competition_5 != g_009cf764) {
+            if (competition_5 != 0 && *(s32 *)competition_5 != A_LOWER_DIVISION) {
                 if (*(s32 *)(person + 57) == club) {
                     player = (Player *)*(s32 *)(person + 97);
                     if (player != 0) {
@@ -2007,7 +2007,7 @@ double T::rate_player_interest(s32 person, s32 club, s32 is_signing, s8 check_st
                 } else {
                     continent_2 = (Continent *)*(s32 *)(*(s32 *)(person + 26) + 113);
                     if (continent_2 != 0) {
-                        value_81 = g_009cfa10;
+                        value_81 = EUROPE;
                         if (*(s32 *)continent_2 == value_81) {
                             continent = (Continent *)*(s32 *)(*(s32 *)(club + 83) + 113);
                             if (continent != 0 && *(s32 *)continent != value_81 && continent != current_club->nation->continent) {

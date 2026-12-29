@@ -15,7 +15,7 @@ s32 version_text();  // fn_0090d130
 extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" s32 fn_00945667(s32, s32);
 extern "C" s32 *memset(s32 *, s32, u32);
 struct fn_008e5680 { u8 body[0x41]; fn_008e5680(); };
@@ -88,7 +88,7 @@ u32 T::add_counter_offer(s32 offer, s32 counter, s32 mark_read)
                 *(s32 *)(self + 12) = value;
                 memset((s32 *)(value + *(s32 *)(self + 16) * 4 - 200), 0, 200);
             } else {
-                *(s32 *)(self + 12) = absolute_value(new_capacity, 4);
+                *(s32 *)(self + 12) = allocate_zeroed(new_capacity, 4);
             }
         }
         idx = ((T *)self)->find_free();
