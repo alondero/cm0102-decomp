@@ -21,7 +21,7 @@ u32 League::select_league_clubs_eng_prm()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf5bc) {
+            if (division != 0 && *(s32 *)division == ENGLISH_PREMIER_DIVISION) {
                 set_table_entry(count++, club, 0, 0);
                 if (count == this->team_count) {
                     break;

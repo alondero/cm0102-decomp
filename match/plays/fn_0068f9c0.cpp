@@ -365,7 +365,7 @@ void ManagerManager::update_managers_daily()
                             person_3->club = club_2;
                             if (player != 0 && player->current_reputation + 750 > club_2->reputation && count_club_squad(club_2, 0, 0) < 45) {
                                 nation = club_2->nation;
-                                if (nation != 0 && *(s32 *)nation != g_009cf360) {
+                                if (nation != 0 && *(s32 *)nation != ITALY) {
                                     count = 0;
                                     squad = (s32 *)club_2->squad;
                                     while (count < 50) {

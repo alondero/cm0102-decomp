@@ -12,7 +12,7 @@ void League::swap_in_regional_clubs()
     Club *club;
     Competition *division;
     Nation *nation;
-    s32 league = *(s32 *)(g_00adadfc + g_009cf7c0 * 4);
+    s32 league = *(s32 *)(g_00adadfc + PORTUGUESE_SECOND_DIVISION_B * 4);
     s32 count = 0;
     s32 i = 0;
     s8 down_count = 0;
@@ -27,9 +27,9 @@ void League::swap_in_regional_clubs()
             division = club->division;
             if (division != 0) {
                 nation = club->nation;
-                if (nation != 0 && *(s32 *)nation == g_009cf434) {
+                if (nation != 0 && *(s32 *)nation == PORTUGAL) {
                     s32 division_id = *(s32 *)division;
-                    if (division_id == g_009cf620 || division_id == g_009cf764) {
+                    if (division_id == PORTUGUESE_THIRD_DIVISION || division_id == A_LOWER_DIVISION) {
                         ((s32 *)clubs_list)[(s16)count++] = (s32)club;
                     }
                 }
@@ -48,7 +48,7 @@ void League::swap_in_regional_clubs()
                 for (s32 j = 0; j < *(s16 *)(target + 62); j = j + 1) {
                     s32 entry = *(s32 *)(target + 177) + j * 59;
                     if (*(s8 *)(entry + 55) == 3) {
-                        relegate_club((Club *)*(s32 *)entry, (Competition *)(g_009cf620 * 36 + g_009cf620 * 72 + (s32)competitions - g_009cf620), 1);
+                        relegate_club((Club *)*(s32 *)entry, (Competition *)(PORTUGUESE_THIRD_DIVISION * 36 + PORTUGUESE_THIRD_DIVISION * 72 + (s32)competitions - PORTUGUESE_THIRD_DIVISION), 1);
                         down_count = down_count + 1;
                     }
                 }
@@ -63,7 +63,7 @@ void League::swap_in_regional_clubs()
             if (left > 0) {
                 slot = (Club **)clubs_list;
                 do {
-                    move_club_to_division(*slot, &competitions[g_009cf7c0], 1);
+                    move_club_to_division(*slot, &competitions[PORTUGUESE_SECOND_DIVISION_B], 1);
                     slot = slot + 1;
                     left = left - 1;
                 } while (left != 0);

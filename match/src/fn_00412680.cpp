@@ -16,14 +16,14 @@ void AustraliaAwards::create_awards(char *record)
     if (awards == 0) {
         REPORT_ERROR(australia_awards_source, 116);
     } else {
-        *(s32 *)this->awards = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfe7c, 0x3e8, 0x1f4, g_009cf89c, 1, 0, (s32)record, 1));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_00766e10(nation, award_index++, g_009cfe80, 0x5dc, 0x2bc, g_009cf89c, 9, game_year_2, 4, early_1, (s32)record, 0));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_00766e10(nation, award_index++, g_009cfe84, 0x3e8, 0x1f4, g_009cf89c, 9, game_year_2, 4, early_1, (s32)record, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_00766e10(nation, award_index++, g_009cfe88, 0x320, 0x190, g_009cf89c, 9, game_year_2, 4, early_1, (s32)record, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe8c, 0x7d0, 0x3e8, g_009cf89c, 1, 0, 0, (s32)record, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe90, 0x5dc, 0x2ee, g_009cf89c, 1, 0, 0, (s32)record, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe94, 0x5dc, 0x2ee, g_009cf89c, 1, 0, 0, (s32)record, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe98, 0x5dc, 0x2ee, g_009cf89c, 1, 0, 1, (s32)record, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation, award_index, g_009cfe9c, 0x5dc, 0x2ee, g_009cf89c, 1, 0, 0, (s32)record, 0));
+        *(s32 *)this->awards = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfe7c, 0x3e8, 0x1f4, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 1, 0, (s32)record, 1));
+        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_00766e10(nation, award_index++, g_009cfe80, 0x5dc, 0x2bc, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 9, game_year_2, 4, early_1, (s32)record, 0));
+        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_00766e10(nation, award_index++, g_009cfe84, 0x3e8, 0x1f4, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 9, game_year_2, 4, early_1, (s32)record, 1));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_00766e10(nation, award_index++, g_009cfe88, 0x320, 0x190, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 9, game_year_2, 4, early_1, (s32)record, 1));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe8c, 0x7d0, 0x3e8, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 1, 0, 0, (s32)record, 1));
+        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe90, 0x5dc, 0x2ee, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 1, 0, 0, (s32)record, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe94, 0x5dc, 0x2ee, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 1, 0, 0, (s32)record, 1));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe98, 0x5dc, 0x2ee, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 1, 0, 1, (s32)record, 1));
+        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation, award_index, g_009cfe9c, 0x5dc, 0x2ee, AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, 1, 0, 0, (s32)record, 0));
     }
 }

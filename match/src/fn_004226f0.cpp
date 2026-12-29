@@ -1,6 +1,6 @@
 #include "match.h"
 
-extern "C" u8 g_009cf5a0[];
+extern "C" u8 BELGIAN_SECOND_DIVISION[];  // g_009cf5a0
 struct T {
     u32 fn_004226f0();  // set_up_rules_2
 };
@@ -26,7 +26,7 @@ u32 T::fn_004226f0()
     self[0xbf] = 0;
     self[0xc0] = 1;
     self[0xc1] = 2;
-    u32 global_val = *(u32 *)g_009cf5a0;
+    u32 global_val = *(u32 *)BELGIAN_SECOND_DIVISION;
     self[0x102] = 0;
     self[0x100] = 0;
     self[0xfe] = 0;

@@ -14,7 +14,7 @@ void Cup::draw_quarter_finals()
     s8 result_2;
     s8 value;
     s8 value_2;
-    pairings = (Preferences *)absolute_value(8, 4);
+    pairings = (Preferences *)allocate_zeroed(8, 4);
     if (pairings == 0) {
         REPORT_ERROR(european_cup_source, 1890);
         return;

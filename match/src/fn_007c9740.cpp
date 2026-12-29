@@ -42,7 +42,7 @@ void League::start_new_season_pol_first()
         return;
     }
     create_championship_group();
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf85c])->call();
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[POLISH_SECOND_DIVISION])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

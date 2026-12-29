@@ -17,7 +17,7 @@ fn_005b91c0_005b9460::fn_005b91c0_005b9460(s16 year)
     Competition *division;
     Competition *competitions_2;
     *(s16 *)(self + 64) = year;
-    s32 competition_id = g_009cf5d8;
+    s32 competition_id = FRENCH_CFA;
     competitions_2 = competitions;
     s16 count = 0;
     s16 value = 0;
@@ -39,10 +39,10 @@ fn_005b91c0_005b9460::fn_005b91c0_005b9460(s16 year)
         division = clubs_2->division;
         if (division != 0) {
             s32 value_3 = *(s32 *)division;
-            if (value_3 != g_009cf5cc && value_3 != g_009cf5d0) {
-                if (division != 0 && *(s32 *)division == g_009cf764) {
+            if (value_3 != FRENCH_FIRST_DIVISION && value_3 != FRENCH_SECOND_DIVISION) {
+                if (division != 0 && *(s32 *)division == A_LOWER_DIVISION) {
                     reserve_division = clubs_2->reserve_division;
-                    if (reserve_division != 0 && *(s32 *)reserve_division == g_009cf5d8 && count_2 < 34) {
+                    if (reserve_division != 0 && *(s32 *)reserve_division == FRENCH_CFA && count_2 < 34) {
                         value = count + 1;
                         club[count] = clubs_2;
                         count_2++;

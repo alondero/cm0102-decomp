@@ -12,11 +12,11 @@ void League::start_new_season_por_prm()
     CompStats *stats;
     char *rounds;
     this->field_4c = 0;
-    if (((s32 *)*(s32 *)g_00adadfc)[g_009cf7c0] != 0) {
+    if (((s32 *)*(s32 *)g_00adadfc)[PORTUGUESE_SECOND_DIVISION_B] != 0) {
         move_reserve_teams();
     }
     ((Vb0_0 *)(s32)this)->call(1);
-    if (((s32 *)*(s32 *)g_00adadfc)[g_009cf7c0] != 0) {
+    if (((s32 *)*(s32 *)g_00adadfc)[PORTUGUESE_SECOND_DIVISION_B] != 0) {
         swap_in_regional_clubs();
         share_clubs_between_divisions();
     } else {
@@ -49,8 +49,8 @@ void League::start_new_season_por_prm()
         REPORT_ERROR(por_prm_source, 571);
         return;
     }
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf610])->call();
-    s32 other = ((s32 *)*(s32 *)g_00adadfc)[g_009cf7c0];
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[PORTUGUESE_SECOND_DIVISION])->call();
+    s32 other = ((s32 *)*(s32 *)g_00adadfc)[PORTUGUESE_SECOND_DIVISION_B];
     if (other != 0) {
         ((V8_2 *)other)->call();
     }

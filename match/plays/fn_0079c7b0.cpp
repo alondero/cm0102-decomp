@@ -127,7 +127,7 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
                                 goto L31_l;
                             }
                         }
-                        continent_id = random_below(g_00ae234c);
+                        continent_id = random_below(continent_count);
                     }
                 L31_l:;
                     ;

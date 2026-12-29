@@ -32,7 +32,7 @@ u32 Cup::select_cup_entrants()
     if (club_count > 0) {
         s32 value_3 = 0;
         do {
-            if (club->division != 0 && count != *(s16 *)(self + 62) && *(s32 *)club->division == g_009cf5c8 && club->euro_flag == -1) {
+            if (club->division != 0 && count != *(s16 *)(self + 62) && *(s32 *)club->division == ENGLISH_THIRD_DIVISION && club->euro_flag == -1) {
                 count++;
                 *(s32 *)(*(s32 *)(self + 167) + value_3) = (s32)club;
                 *(s8 *)(*(s32 *)(self + 167) + value_3 + 4) = 0;
@@ -51,7 +51,7 @@ u32 Cup::select_cup_entrants()
     if (club_count > 0) {
         value_2 = count * 6;
         do {
-            if (club_b->division != 0 && count != *(s16 *)(self + 62) && *(s32 *)club_b->division == g_009cf5c4 && club_b->euro_flag == -1) {
+            if (club_b->division != 0 && count != *(s16 *)(self + 62) && *(s32 *)club_b->division == ENGLISH_SECOND_DIVISION && club_b->euro_flag == -1) {
                 count++;
                 *(s32 *)(*(s32 *)(self + 167) + value_2) = (s32)club_b;
                 *(s8 *)(*(s32 *)(self + 167) + value_2 + 4) = 0;
@@ -70,13 +70,13 @@ u32 Cup::select_cup_entrants()
     if (club_count > 0) {
         value_2 = count * 6;
         do {
-            if (club_c->division != 0 && count != *(s16 *)(self + 62) && *(s32 *)club_c->division == g_009cf5c0 && club_c->euro_flag == -1) {
+            if (club_c->division != 0 && count != *(s16 *)(self + 62) && *(s32 *)club_c->division == ENGLISH_FIRST_DIVISION && club_c->euro_flag == -1) {
                 *(s32 *)(*(s32 *)(self + 167) + value_2) = (s32)club_c;
                 *(s8 *)(*(s32 *)(self + 167) + value_2 + 5) = 0;
-                if (club_c->last_division != 0 && *(s32 *)club_c->last_division == g_009cf5bc) {
+                if (club_c->last_division != 0 && *(s32 *)club_c->last_division == ENGLISH_PREMIER_DIVISION) {
                     *(s8 *)(value_2 + *(s32 *)(self + 167) + 4) = 70 - club_c->last_position;
                 } else {
-                    if (club_c->last_division != 0 && *(s32 *)club_c->last_division == g_009cf5c0) {
+                    if (club_c->last_division != 0 && *(s32 *)club_c->last_division == ENGLISH_FIRST_DIVISION) {
                         *(s8 *)(value_2 + *(s32 *)(self + 167) + 4) = 40 - club_c->last_position;
                     } else {
                         *(s8 *)(*(s32 *)(self + 167) + value_2 + 4) = 0;
@@ -96,13 +96,13 @@ u32 Cup::select_cup_entrants()
     s16 count_5 = 0;
     if (club_count > 0) {
         do {
-            if (clubs_3->division != 0 && count != *(s16 *)(self + 62) && *(s32 *)clubs_3->division == g_009cf5bc && clubs_3->euro_flag == -1) {
+            if (clubs_3->division != 0 && count != *(s16 *)(self + 62) && *(s32 *)clubs_3->division == ENGLISH_PREMIER_DIVISION && clubs_3->euro_flag == -1) {
                 (*(Rec6 **)(self + 167))[count].who = (s32)clubs_3;
                 (*(Rec6 **)(self + 167))[count].flag = 0;
-                if (clubs_3->last_division != 0 && *(s32 *)clubs_3->last_division == g_009cf5bc) {
+                if (clubs_3->last_division != 0 && *(s32 *)clubs_3->last_division == ENGLISH_PREMIER_DIVISION) {
                     (*(Rec6 **)(self + 167))[count].value = 120 - clubs_3->last_position;
                 } else {
-                    if (clubs_3->last_division != 0 && *(s32 *)clubs_3->last_division == g_009cf5c0) {
+                    if (clubs_3->last_division != 0 && *(s32 *)clubs_3->last_division == ENGLISH_FIRST_DIVISION) {
                         (*(Rec6 **)(self + 167))[count].value = 100 - clubs_3->last_position;
                     } else {
                         (*(Rec6 **)(self + 167))[count].value = 0;
@@ -121,7 +121,7 @@ u32 Cup::select_cup_entrants()
     s16 count_6 = 0;
     if (club_count > 0) {
         do {
-            if (clubs_2->division != 0 && count != *(s16 *)(self + 62) && (*(s32 *)clubs_2->division == g_009cf5bc || *(s32 *)clubs_2->division == g_009cf5c0 || *(s32 *)clubs_2->division == g_009cf5c4 || *(s32 *)clubs_2->division == g_009cf5c8) && clubs_2->euro_flag != -1) {
+            if (clubs_2->division != 0 && count != *(s16 *)(self + 62) && (*(s32 *)clubs_2->division == ENGLISH_PREMIER_DIVISION || *(s32 *)clubs_2->division == ENGLISH_FIRST_DIVISION || *(s32 *)clubs_2->division == ENGLISH_SECOND_DIVISION || *(s32 *)clubs_2->division == ENGLISH_THIRD_DIVISION) && clubs_2->euro_flag != -1) {
                 *(s8 *)(self + 178) += 1;
                 (*(Rec6 **)(self + 167))[count].who = (s32)clubs_2;
                 (*(Rec6 **)(self + 167))[count].value = 120;
@@ -140,10 +140,10 @@ u32 Cup::select_cup_entrants()
     if (count > 0) {
         s32 value_4 = 0;
         do {
-            if (*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) != 0 && *(s32 *)(*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) + 87) != 0 && *(s32 *)*(s32 *)(*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) + 87) == g_009cf5bc) {
+            if (*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) != 0 && *(s32 *)(*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) + 87) != 0 && *(s32 *)*(s32 *)(*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) + 87) == ENGLISH_PREMIER_DIVISION) {
                 *(s8 *)(*(s32 *)(self + 167) + value_4 * 6 + 4) = 1;
             } else {
-                if (*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) != 0 && *(s32 *)(*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) + 87) != 0 && *(s32 *)*(s32 *)(*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) + 87) == g_009cf5c0) {
+                if (*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) != 0 && *(s32 *)(*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) + 87) != 0 && *(s32 *)*(s32 *)(*(s32 *)(*(s32 *)(self + 167) + value_4 * 6) + 87) == ENGLISH_FIRST_DIVISION) {
                     *(s8 *)(*(s32 *)(self + 167) + value_4 * 6 + 4) = 2;
                 } else {
                     *(s8 *)(*(s32 *)(self + 167) + value_4 * 6 + 4) = 3;

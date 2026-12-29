@@ -25,7 +25,7 @@ s32 create_french_comps(s32 nation)
     *(s16 *)(nation + 68) = game_year + 1;
     s16 year = game_year;
     *(s32 *)(nation + 12) = 6;
-    list = (char *)absolute_value(24, 1);
+    list = (char *)allocate_zeroed(24, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, list, list, file_name, file_type);
@@ -35,16 +35,16 @@ s32 create_french_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_005bb160(year, (s32)&competitions[g_009cf5cc]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_005be330(year, (s32)&competitions[g_009cf5d0]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_005bfb40(year, (s32)&competitions[g_009cf5d4]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_005ba130(year, (s32)&competitions[g_009cf70c]));
-    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_005bc980(year, (s32)&competitions[g_009cf710]));
-    *(s32 *)(*(s32 *)(nation + 16) + 20) = (s32)(u32)(new fn_005bf320(year, (s32)&competitions[g_009cf6a8]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_005bb160(year, (s32)&competitions[FRENCH_FIRST_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_005be330(year, (s32)&competitions[FRENCH_SECOND_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_005bfb40(year, (s32)&competitions[FRENCH_NATIONAL]));
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_005ba130(year, (s32)&competitions[FRENCH_CUP]));
+    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_005bc980(year, (s32)&competitions[FRENCH_LEAGUE_CUP]));
+    *(s32 *)(*(s32 *)(nation + 16) + 20) = (s32)(u32)(new fn_005bf320(year, (s32)&competitions[FRENCH_CHAMPIONS_TROPHY]));
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;
     *(s8 *)(nation + 29) = 1;
-    *(s32 *)(nation + 38) = (s32)&competitions[g_009cf6a8];
+    *(s32 *)(nation + 38) = (s32)&competitions[FRENCH_CHAMPIONS_TROPHY];
     return 1;
 }

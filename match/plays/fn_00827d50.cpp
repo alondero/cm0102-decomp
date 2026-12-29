@@ -24,85 +24,85 @@ u32 select_default_league()
     case 0:
     case 1:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf2e4 * 290 + 284) = 2;
-        nation_id = g_009cf2e4;
+        *(s8 *)(g_00ae23a8 + ENGLAND * 290 + 284) = 2;
+        nation_id = ENGLAND;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 2:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf300 * 290 + 284) = 2;
-        nation_id = g_009cf300;
+        *(s8 *)(g_00ae23a8 + FRANCE * 290 + 284) = 2;
+        nation_id = FRANCE;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 3:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf314 * 290 + 284) = 2;
-        nation_id = g_009cf314;
+        *(s8 *)(g_00ae23a8 + GERMANY * 290 + 284) = 2;
+        nation_id = GERMANY;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 4:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf360 * 290 + 284) = 2;
-        nation_id = g_009cf360;
+        *(s8 *)(g_00ae23a8 + ITALY * 290 + 284) = 2;
+        nation_id = ITALY;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 5:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf488 * 290 + 284) = 2;
-        nation_id = g_009cf488;
+        *(s8 *)(g_00ae23a8 + SPAIN * 290 + 284) = 2;
+        nation_id = SPAIN;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 6:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf2c0 * 290 + 284) = 2;
-        nation_id = g_009cf2c0;
+        *(s8 *)(g_00ae23a8 + DENMARK * 290 + 284) = 2;
+        nation_id = DENMARK;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 7:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf338 * 290 + 284) = 2;
-        nation_id = g_009cf338;
+        *(s8 *)(g_00ae23a8 + HOLLAND * 290 + 284) = 2;
+        nation_id = HOLLAND;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 8:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf408 * 290 + 284) = 2;
-        nation_id = g_009cf408;
+        *(s8 *)(g_00ae23a8 + NORWAY * 290 + 284) = 2;
+        nation_id = NORWAY;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 9:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf434 * 290 + 284) = 2;
-        nation_id = g_009cf434;
+        *(s8 *)(g_00ae23a8 + PORTUGAL * 290 + 284) = 2;
+        nation_id = PORTUGAL;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 10:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf4a8 * 290 + 284) = 2;
-        nation_id = g_009cf4a8;
+        *(s8 *)(g_00ae23a8 + SWEDEN * 290 + 284) = 2;
+        nation_id = SWEDEN;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 12:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf484 * 290 + 284) = 2;
-        nation_id = g_009cf484;
+        *(s8 *)(g_00ae23a8 + SOUTH_KOREA * 290 + 284) = 2;
+        nation_id = SOUTH_KOREA;
         selected_league_count = 1;
         background_league_count = 1;
         break;
     case 11:
         result = 1;
-        *(s8 *)(g_00ae23a8 + g_009cf36c * 290 + 284) = 2;
-        nation_id = g_009cf36c;
+        *(s8 *)(g_00ae23a8 + JAPAN * 290 + 284) = 2;
+        nation_id = JAPAN;
         selected_league_count = 1;
         background_league_count = 1;
         break;

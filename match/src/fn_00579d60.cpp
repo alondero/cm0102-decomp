@@ -13,7 +13,7 @@ s32 ItalyRules::can_loan_player(Club *club, s32 person, char *reason_text, s32 r
         s32 value = (s32)club_of((Person *)person);
         division = club->division;
         if ((s32)division == *(s32 *)(value + 87) && division != 0) {
-            s32 value_2 = g_009cf5bc;
+            s32 value_2 = ENGLISH_PREMIER_DIVISION;
             if (*(s32 *)division == value_2) {
                 if (reason_text != 0) {
                     format_text(reason_text, g_009c4590, competitions[value_2].name_gender, competitions[value_2].name_gender, competitions[value_2].name);

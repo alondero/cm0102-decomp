@@ -29,7 +29,7 @@ void RuleBook::record_fixture_discipline(Preferences *fixture, char *stats, s32 
     use_filter = 0;
     human = 0;
     if (((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)fixture->disliked_clubs[1]) == 0) {
-        if (*(s32 *)fixture != g_009cf684) {
+        if (*(s32 *)fixture != RESERVE) {
             goto L3_l;
         }
     }
@@ -93,7 +93,7 @@ L3_l:;
                             goto L56_l;
                         }
                     }
-                    if (use_filter == 0 || *(s32 *)fixture == g_009cf684 && *(s8 *)(entry - 5) != 0 && *(u8 *)(entry - 6) < 2 && (*(u8 *)(entry - 4) >= 10 || *(u8 *)(entry - 3) >= 10)) {
+                    if (use_filter == 0 || *(s32 *)fixture == RESERVE && *(s8 *)(entry - 5) != 0 && *(u8 *)(entry - 6) < 2 && (*(u8 *)(entry - 4) >= 10 || *(u8 *)(entry - 3) >= 10)) {
                         ((V8_0 *)(s32)this)->call(entry - 50, (s32)fixture);
                     }
                 }

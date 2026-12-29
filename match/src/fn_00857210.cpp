@@ -25,12 +25,12 @@ u32 League::build_group_stage(s32 group)
     s8 needed = 20;
     s32 rounds = ((V3c_0 *)(s32)this)->call(group, (u32)&value_3, (u32)&value_2, 0);
     if ((s8)group == 0) {
-        division_id = g_009cf630;
+        division_id = SPANISH_SECOND_DIVISION_B2;
     } else {
         if ((s8)group == 1) {
-            division_id = g_009cf634;
+            division_id = SPANISH_SECOND_DIVISION_B3;
         } else {
-            division_id = g_009cf638;
+            division_id = SPANISH_SECOND_DIVISION_B4;
         }
     }
     s32 club_list = allocate(80);
@@ -52,7 +52,7 @@ u32 League::build_group_stage(s32 group)
             division = club->division;
             if (division != 0) {
                 reserve_division = club->reserve_division;
-                if (reserve_division != 0 && *(s32 *)reserve_division == division_id && *(s32 *)division == g_009cf7b8) {
+                if (reserve_division != 0 && *(s32 *)reserve_division == division_id && *(s32 *)division == SPANISH_SECOND_DIVISION_B) {
                     if (count >= 20) {
                         REPORT_ERROR(spa_second_b_source, 690);
                         club->division = 0;

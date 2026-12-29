@@ -24,18 +24,18 @@ void League::assign_regional_divisions()
     Club *club;
     Competition *division;
     competition_table_2 = competitions;
-    competition_3 = &competition_table_2[g_009cf62c];
-    competition_2 = &competition_table_2[g_009cf630];
+    competition_3 = &competition_table_2[SPANISH_SECOND_DIVISION_B1];
+    competition_2 = &competition_table_2[SPANISH_SECOND_DIVISION_B2];
     count = 0;
-    competition = &competition_table_2[g_009cf634];
+    competition = &competition_table_2[SPANISH_SECOND_DIVISION_B3];
     i = 0;
-    competition_4 = &competition_table_2[g_009cf638];
+    competition_4 = &competition_table_2[SPANISH_SECOND_DIVISION_B4];
     club = clubs;
     club_total = club_count - nation_count * 2;
     if (club_total > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf7b8) {
+            if (division != 0 && *(s32 *)division == SPANISH_SECOND_DIVISION_B) {
                 frame.values[count] = (s32)club;
                 count++;
                 if (count == 80) {

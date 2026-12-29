@@ -104,7 +104,7 @@ void draw_winners_history_view(Comp *comp, s32 top, s32 bottom)
 L18_l:;
     ;
     list = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, top, 780, bottom, *(s32 *)&frame.text[4], row_data, *(s32 *)&frame.text[12], 0, 2, 0, -1);
-    if (*(s32 *)comp->competition == g_009cf7a0) {
+    if (*(s32 *)comp->competition == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
         format_text(text_buffer, g_0099c80c, empty_text);
         ((SearchEditSession *)&screens)->add_label(list, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer);
         format_text(text_buffer, g_0099c7dc, empty_text);
@@ -117,7 +117,7 @@ L18_l:;
         format_text(text_buffer, g_0099c7a0);
         ((SearchEditSession *)&screens)->add_label(list, 2, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer);
         if (placings == 3) {
-            if (*(s32 *)comp->competition == g_009cf89c) {
+            if (*(s32 *)comp->competition == AUSTRALIAN_NATIONAL_SOCCER_LEAGUE) {
                 format_text(text_buffer, g_0099c790);
             } else {
                 format_text(text_buffer, g_0099c784);

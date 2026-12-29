@@ -20,7 +20,7 @@ void HostCountry::pick_random_hosts()
         }
         if (nation->league_standard >= 13) {
             s32 value_3 = *(s32 *)nation;
-            if (value_3 != g_009cf2e4 && value_3 != g_009cf488 && nation->continent != &continents[g_009cfa18]) {
+            if (value_3 != ENGLAND && value_3 != SPAIN && nation->continent != &continents[OCEANIA]) {
                 candidate_count = value_2 + 1;
                 frame.values[value_2] = (s32)nation;
                 value_2 = candidate_count;
@@ -34,11 +34,11 @@ void HostCountry::pick_random_hosts()
         s32 value_4 = *(s32 *)this;
         for (s32 j = 0; j < this->host_count; j = j + 1, value_4 = value_4 + 34) {
             s32 value_5 = *(s32 *)value_4;
-            if (value_5 != g_009cf7bc && value_5 != g_009cf964) {
-                if (value_5 == g_009cf76c) {
-                    s32 value_6 = g_009cf224;
+            if (value_5 != FIFA_CLUB_WORLD_CHAMPIONSHIP && value_5 != CONFEDERATIONS_CUP) {
+                if (value_5 == WORLD_CUP_OCEANIA_QUALIFYING_SECTION) {
+                    s32 value_6 = AUSTRALIA;
                     if (*(s32 *)(value_4 + 6) == value_6) {
-                        value = g_009cf3f4;
+                        value = NEW_ZEALAND;
                     } else {
                         *(s32 *)(value_4 + 6) = value_6;
                         continue;

@@ -4,7 +4,7 @@ void before() {}
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 g_009cf5bc[];
+extern "C" u8 ENGLISH_PREMIER_DIVISION[];  // g_009cf5bc
 extern "C" u8 uefa_seeding_source[];  // g_00aa1a1c
 extern "C" u8 g_00adadfc[];
 extern "C" u8 clubs[];  // g_00ae23b4
@@ -82,7 +82,7 @@ s32 T::pick_fair_play_club()
     if (objects == 0) {
         goto none;
     }
-    cup = *(s32 *)(objects + *(s32 *)g_009cf5bc * 4);
+    cup = *(s32 *)(objects + *(s32 *)ENGLISH_PREMIER_DIVISION * 4);
     if (cup == 0) {
     none:
         return 0;

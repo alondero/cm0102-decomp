@@ -15,7 +15,7 @@ s32 WcConcacafCup::load_extra_data(char *file)
         REPORT_ERROR(wc_concacaf_cup_source, 1890);
         return 0;
     }
-    memory = (char *)absolute_value(35, 4);
+    memory = (char *)allocate_zeroed(35, 4);
     this->entrant_list = memory;
     if (memory == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1898);

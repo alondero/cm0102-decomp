@@ -5,7 +5,7 @@ void before() {}
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 european_cup_source[];  // g_009c4900
-extern "C" s32 g_009cf6f0;
+extern "C" s32 UEFA_CUP;  // g_009cf6f0
 extern "C" s32 g_00adadfc;
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" s32 g_00ae2a38;
@@ -20,7 +20,7 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, u8, u8, u16, u16, s16, s32, u8); };
 void compare_clubs_by_seeding();  // fn_00586f60
@@ -123,7 +123,7 @@ void T::draw_first_group_stage()
     *(s8 *)((u8 *)&(*(s32 *)(whole_frame + 8)) + 3) = 0;
     drive = 0;
     count = 0;
-    draw = absolute_value(32, 9);
+    draw = allocate_zeroed(32, 9);
     if (draw == 0) {
         {
             u8 file_name[256];
@@ -193,7 +193,7 @@ void T::draw_first_group_stage()
                 }
                 value_49 = value_50;
             }
-            result = absolute_value(32, 4);
+            result = allocate_zeroed(32, 4);
             if (result == 0) {
                 {
                     u8 file_name_3[256];
@@ -387,7 +387,7 @@ void T::draw_first_group_stage()
                 value_8 = value_8 + 1;
             }
             free_memory(result);
-            value = *(s32 *)(g_00adadfc + g_009cf6f0 * 4);
+            value = *(s32 *)(g_00adadfc + UEFA_CUP * 4);
             if (value == 0) {
                 {
                     u8 file_name_7[256];
@@ -414,7 +414,7 @@ void T::draw_first_group_stage()
                             *(s32 *)(*(s32 *)(value + 20) + *(s16 *)(value + 54) * 6) = *(s32 *)value_3;
                             *(s8 *)(*(s32 *)(value + 20) + *(s16 *)(value + 54) * 6 + 4) = 5;
                             *(s16 *)(value + 54) += 1;
-                            *(s32 *)(*(s32 *)value_3 + 475) = g_009cf6f0;
+                            *(s32 *)(*(s32 *)value_3 + 475) = UEFA_CUP;
                         }
                         value_2 = value_2 + 1;
                     } while (value_2 < *(s16 *)(self + 62));

@@ -3,7 +3,7 @@
 void before() {}
 #include "disc.h"
 
-extern "C" u8 g_009cf684[];
+extern "C" u8 RESERVE[];  // g_009cf684
 extern "C" u8 competitions[];  // g_00ae23d0
 struct T {
 };
@@ -27,5 +27,5 @@ fn_007e5fc0_007e6150::fn_007e5fc0_007e6150(s32 date)
     check_disc();
 L9_l:;
     ;
-    *(s32 *)(self + 4) = *(s32 *)g_009cf684 * 107 + *(s32 *)competitions;
+    *(s32 *)(self + 4) = *(s32 *)RESERVE * 107 + *(s32 *)competitions;
 }

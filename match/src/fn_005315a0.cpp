@@ -18,7 +18,7 @@ extern "C" u8 g_009b6218[];
 extern "C" u8 g_009b6240[];
 extern "C" u8 g_009b6274[];
 extern "C" u8 g_009b62b0[];
-extern "C" u8 g_00ae234c[];
+extern "C" u8 continent_count[];  // g_00ae234c
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 city_count[];  // g_00ae2354
 extern "C" u8 stadium_count[];  // g_00ae2358
@@ -30,9 +30,9 @@ extern "C" u8 preference_count[];  // g_00ae2370
 extern "C" u8 g_00ae2374[];
 extern "C" u8 competition_count_2[];  // g_00ae2378
 extern "C" u8 competition_history_count[];  // g_00ae237c
-extern "C" u8 g_00ae2388[];
+extern "C" u8 total_awards[];  // g_00ae2388
 extern "C" u8 official_count[];  // g_00ae2390
-extern "C" u8 city_count_2[];  // g_00ae2394
+extern "C" u8 colour_count[];  // g_00ae2394
 extern "C" u8 continents[];  // g_00ae23a4
 extern "C" u8 g_00ae23a8[];
 extern "C" u8 g_00ae23ac[];
@@ -45,9 +45,9 @@ extern "C" u8 preferences[];  // g_00ae23c8
 extern "C" u8 g_00ae23cc[];
 extern "C" u8 competitions[];  // g_00ae23d0
 extern "C" u8 competition_history[];  // g_00ae23d4
-extern "C" u8 g_00ae23e0[];
+extern "C" u8 all_awards[];  // g_00ae23e0
 extern "C" u8 officials[];  // g_00ae23e8
-extern "C" u8 cities[];  // g_00ae23ec
+extern "C" u8 colours[];  // g_00ae23ec
 extern "C" u8 first_names[];  // g_00ae23f0
 extern "C" u8 second_names[];  // g_00ae23f4
 extern "C" u8 common_names[];  // g_00ae23f8
@@ -153,55 +153,55 @@ void fn_005315a0(s32 is_after_save)
             if (*(s32 *)(index * 581 + *(s32 *)clubs + 131) < 0) {
                 *(s32 *)(index * 581 + *(s32 *)clubs + 131) = 0;
             } else {
-                if (*(s32 *)(index * 581 + *(s32 *)clubs + 131) > *(s32 *)city_count_2) {
+                if (*(s32 *)(index * 581 + *(s32 *)clubs + 131) > *(s32 *)colour_count) {
                     *(s32 *)(index * 581 + *(s32 *)clubs + 131) = 0;
                 } else {
-                    *(s32 *)(index * 581 + *(s32 *)clubs + 131) = *(s32 *)cities + *(s32 *)(index * 581 + *(s32 *)clubs + 131) * 58;
+                    *(s32 *)(index * 581 + *(s32 *)clubs + 131) = *(s32 *)colours + *(s32 *)(index * 581 + *(s32 *)clubs + 131) * 58;
                 }
             }
             if (*(s32 *)(index * 581 + *(s32 *)clubs + 139) < 0) {
                 *(s32 *)(index * 581 + *(s32 *)clubs + 139) = 0;
             } else {
-                if (*(s32 *)(index * 581 + *(s32 *)clubs + 139) > *(s32 *)city_count_2) {
+                if (*(s32 *)(index * 581 + *(s32 *)clubs + 139) > *(s32 *)colour_count) {
                     *(s32 *)(index * 581 + *(s32 *)clubs + 139) = 0;
                 } else {
-                    *(s32 *)(index * 581 + *(s32 *)clubs + 139) = *(s32 *)cities + *(s32 *)(index * 581 + *(s32 *)clubs + 139) * 58;
+                    *(s32 *)(index * 581 + *(s32 *)clubs + 139) = *(s32 *)colours + *(s32 *)(index * 581 + *(s32 *)clubs + 139) * 58;
                 }
             }
             if (*(s32 *)(index * 581 + *(s32 *)clubs + 147) < 0) {
                 *(s32 *)(index * 581 + *(s32 *)clubs + 147) = 0;
             } else {
-                if (*(s32 *)(index * 581 + *(s32 *)clubs + 147) > *(s32 *)city_count_2) {
+                if (*(s32 *)(index * 581 + *(s32 *)clubs + 147) > *(s32 *)colour_count) {
                     *(s32 *)(index * 581 + *(s32 *)clubs + 147) = 0;
                 } else {
-                    *(s32 *)(index * 581 + *(s32 *)clubs + 147) = *(s32 *)cities + *(s32 *)(index * 581 + *(s32 *)clubs + 147) * 58;
+                    *(s32 *)(index * 581 + *(s32 *)clubs + 147) = *(s32 *)colours + *(s32 *)(index * 581 + *(s32 *)clubs + 147) * 58;
                 }
             }
             if (*(s32 *)(index * 581 + *(s32 *)clubs + 135) < 0) {
                 *(s32 *)(index * 581 + *(s32 *)clubs + 135) = 0;
             } else {
-                if (*(s32 *)(index * 581 + *(s32 *)clubs + 135) > *(s32 *)city_count_2) {
+                if (*(s32 *)(index * 581 + *(s32 *)clubs + 135) > *(s32 *)colour_count) {
                     *(s32 *)(index * 581 + *(s32 *)clubs + 135) = 0;
                 } else {
-                    *(s32 *)(index * 581 + *(s32 *)clubs + 135) = *(s32 *)cities + *(s32 *)(index * 581 + *(s32 *)clubs + 135) * 58;
+                    *(s32 *)(index * 581 + *(s32 *)clubs + 135) = *(s32 *)colours + *(s32 *)(index * 581 + *(s32 *)clubs + 135) * 58;
                 }
             }
             if (*(s32 *)(index * 581 + *(s32 *)clubs + 143) < 0) {
                 *(s32 *)(index * 581 + *(s32 *)clubs + 143) = 0;
             } else {
-                if (*(s32 *)(index * 581 + *(s32 *)clubs + 143) > *(s32 *)city_count_2) {
+                if (*(s32 *)(index * 581 + *(s32 *)clubs + 143) > *(s32 *)colour_count) {
                     *(s32 *)(index * 581 + *(s32 *)clubs + 143) = 0;
                 } else {
-                    *(s32 *)(index * 581 + *(s32 *)clubs + 143) = *(s32 *)cities + *(s32 *)(index * 581 + *(s32 *)clubs + 143) * 58;
+                    *(s32 *)(index * 581 + *(s32 *)clubs + 143) = *(s32 *)colours + *(s32 *)(index * 581 + *(s32 *)clubs + 143) * 58;
                 }
             }
             if (*(s32 *)(index * 581 + *(s32 *)clubs + 151) < 0) {
                 *(s32 *)(index * 581 + *(s32 *)clubs + 151) = 0;
             } else {
-                if (*(s32 *)(index * 581 + *(s32 *)clubs + 151) > *(s32 *)city_count_2) {
+                if (*(s32 *)(index * 581 + *(s32 *)clubs + 151) > *(s32 *)colour_count) {
                     *(s32 *)(index * 581 + *(s32 *)clubs + 151) = 0;
                 } else {
-                    *(s32 *)(index * 581 + *(s32 *)clubs + 151) = *(s32 *)cities + *(s32 *)(index * 581 + *(s32 *)clubs + 151) * 58;
+                    *(s32 *)(index * 581 + *(s32 *)clubs + 151) = *(s32 *)colours + *(s32 *)(index * 581 + *(s32 *)clubs + 151) * 58;
                 }
             }
             if (*(s32 *)(index * 581 + *(s32 *)clubs + 155) < 0) {
@@ -420,37 +420,37 @@ void fn_005315a0(s32 is_after_save)
             if (k < 0) {
                 *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 144) = 0;
             } else {
-                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 144) = *(s32 *)cities + k * 58;
+                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 144) = *(s32 *)colours + k * 58;
             }
             k = *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 152);
             if (k < 0) {
                 *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 152) = 0;
             } else {
-                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 152) = *(s32 *)cities + k * 58;
+                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 152) = *(s32 *)colours + k * 58;
             }
             k = *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 160);
             if (k < 0) {
                 *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 160) = 0;
             } else {
-                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 160) = *(s32 *)cities + k * 58;
+                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 160) = *(s32 *)colours + k * 58;
             }
             k = *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 148);
             if (k < 0) {
                 *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 148) = 0;
             } else {
-                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 148) = *(s32 *)cities + k * 58;
+                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 148) = *(s32 *)colours + k * 58;
             }
             k = *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 156);
             if (k < 0) {
                 *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 156) = 0;
             } else {
-                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 156) = *(s32 *)cities + k * 58;
+                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 156) = *(s32 *)colours + k * 58;
             }
             k = *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 164);
             if (k < 0) {
                 *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 164) = 0;
             } else {
-                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 164) = *(s32 *)cities + k * 58;
+                *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 164) = *(s32 *)colours + k * 58;
             }
             k = *(s32 *)(count_10 * 290 + *(s32 *)g_00ae23a8 + 272);
             if (k < 0) {
@@ -754,46 +754,46 @@ void fn_005315a0(s32 is_after_save)
         } while (arguments < *(s32 *)person_count);
     }
     count_5 = 0;
-    if (*(s32 *)g_00ae2388 > 0) {
+    if (*(s32 *)total_awards > 0) {
         do {
-            if (*(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 83) < 0) {
-                *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 83) = 0;
+            if (*(s32 *)(*(s32 *)all_awards + count_5 * 101 + 83) < 0) {
+                *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 83) = 0;
             } else {
-                if (*(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 83) >= *(s32 *)g_00ae234c) {
-                    *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 83) = 0;
+                if (*(s32 *)(*(s32 *)all_awards + count_5 * 101 + 83) >= *(s32 *)continent_count) {
+                    *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 83) = 0;
                 } else {
-                    *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 83) = *(s32 *)continents + *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 83) * 198;
+                    *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 83) = *(s32 *)continents + *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 83) * 198;
                 }
             }
-            if (*(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 87) < 0) {
-                *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 87) = 0;
+            if (*(s32 *)(*(s32 *)all_awards + count_5 * 101 + 87) < 0) {
+                *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 87) = 0;
             } else {
-                if (*(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 87) >= *(s32 *)nation_count) {
-                    *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 87) = 0;
+                if (*(s32 *)(*(s32 *)all_awards + count_5 * 101 + 87) >= *(s32 *)nation_count) {
+                    *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 87) = 0;
                 } else {
-                    *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 87) = *(s32 *)g_00ae23a8 + *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 87) * 290;
+                    *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 87) = *(s32 *)g_00ae23a8 + *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 87) * 290;
                 }
             }
-            if (*(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 91) < 0) {
-                *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 91) = 0;
+            if (*(s32 *)(*(s32 *)all_awards + count_5 * 101 + 91) < 0) {
+                *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 91) = 0;
             } else {
-                if (*(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 91) >= *(s32 *)city_count_2) {
-                    *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 91) = 0;
+                if (*(s32 *)(*(s32 *)all_awards + count_5 * 101 + 91) >= *(s32 *)colour_count) {
+                    *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 91) = 0;
                 } else {
-                    *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 91) = *(s32 *)cities + *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 91) * 58;
+                    *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 91) = *(s32 *)colours + *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 91) * 58;
                 }
             }
-            if (*(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 95) < 0) {
-                *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 95) = 0;
+            if (*(s32 *)(*(s32 *)all_awards + count_5 * 101 + 95) < 0) {
+                *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 95) = 0;
             } else {
-                if (*(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 95) >= *(s32 *)city_count_2) {
-                    *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 95) = 0;
+                if (*(s32 *)(*(s32 *)all_awards + count_5 * 101 + 95) >= *(s32 *)colour_count) {
+                    *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 95) = 0;
                 } else {
-                    *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 95) = *(s32 *)cities + *(s32 *)(*(s32 *)g_00ae23e0 + count_5 * 101 + 95) * 58;
+                    *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 95) = *(s32 *)colours + *(s32 *)(*(s32 *)all_awards + count_5 * 101 + 95) * 58;
                 }
             }
             count_5++;
-        } while (count_5 < *(s32 *)g_00ae2388);
+        } while (count_5 < *(s32 *)total_awards);
     }
     count_4 = 0;
     if (*(s32 *)g_00ae2374 > 0) {
@@ -877,12 +877,12 @@ void fn_005315a0(s32 is_after_save)
             if (*(s32 *)(count * 107 + *(s32 *)competitions + 97) < 0) {
                 *(s32 *)(count * 107 + *(s32 *)competitions + 97) = 0;
             } else {
-                *(s32 *)(count * 107 + *(s32 *)competitions + 97) = *(s32 *)cities + *(s32 *)(count * 107 + *(s32 *)competitions + 97) * 58;
+                *(s32 *)(count * 107 + *(s32 *)competitions + 97) = *(s32 *)colours + *(s32 *)(count * 107 + *(s32 *)competitions + 97) * 58;
             }
             if (*(s32 *)(count * 107 + *(s32 *)competitions + 101) < 0) {
                 *(s32 *)(count * 107 + *(s32 *)competitions + 101) = 0;
             } else {
-                *(s32 *)(count * 107 + *(s32 *)competitions + 101) = *(s32 *)cities + *(s32 *)(count * 107 + *(s32 *)competitions + 101) * 58;
+                *(s32 *)(count * 107 + *(s32 *)competitions + 101) = *(s32 *)colours + *(s32 *)(count * 107 + *(s32 *)competitions + 101) * 58;
             }
             count++;
         } while (count < *(s32 *)competition_count_2);

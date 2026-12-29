@@ -22,8 +22,8 @@ u32 CroA2a::set_up_rules_2()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 2;
-    *(u32 *)(base + 28) = (u32)g_009cf8a4;
-    *(u32 *)(base + 32) = (u32)g_009cf8ac;
+    *(u32 *)(base + 28) = (u32)CROATIAN_A1_DIVISION;
+    *(u32 *)(base + 32) = (u32)CROATIAN_A2_B_DIVISION;
     base[0xd9] |= 0x40;
     base[0x52] = 2;
     base[0x4a] = 3;

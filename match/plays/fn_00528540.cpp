@@ -30,7 +30,7 @@ extern "C" u8 g_00ae2079[];
 extern "C" s32 g_00ae2340;
 extern "C" u8 g_00ae2344[];
 extern "C" u8 g_00ae2348[];
-extern "C" s32 g_00ae234c;
+extern "C" s32 continent_count;  // g_00ae234c
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" s32 city_count;  // g_00ae2354
 extern "C" s32 stadium_count;  // g_00ae2358
@@ -45,10 +45,10 @@ extern "C" s32 competition_count_2;  // g_00ae2378
 extern "C" s32 competition_history_count;  // g_00ae237c
 extern "C" s32 g_00ae2380;
 extern "C" s32 g_00ae2384;
-extern "C" s32 g_00ae2388;
+extern "C" s32 total_awards;  // g_00ae2388
 extern "C" s32 g_00ae238c;
 extern "C" s32 official_count;  // g_00ae2390
-extern "C" s32 city_count_2;  // g_00ae2394
+extern "C" s32 colour_count;  // g_00ae2394
 extern "C" s32 first_name_count;  // g_00ae2398
 extern "C" s32 second_name_count;  // g_00ae239c
 extern "C" s32 common_name_count;  // g_00ae23a0
@@ -67,10 +67,10 @@ extern "C" s32 competitions;  // g_00ae23d0
 extern "C" s32 competition_history;  // g_00ae23d4
 extern "C" s32 competition_table;  // g_00ae23d8
 extern "C" s32 g_00ae23dc;
-extern "C" s32 g_00ae23e0;
+extern "C" s32 all_awards;  // g_00ae23e0
 extern "C" s32 g_00ae23e4;
 extern "C" s32 officials;  // g_00ae23e8
-extern "C" s32 cities;  // g_00ae23ec
+extern "C" s32 colours;  // g_00ae23ec
 extern "C" s32 first_names;  // g_00ae23f0
 extern "C" s32 second_names;  // g_00ae23f4
 extern "C" s32 common_names;  // g_00ae23f8
@@ -545,7 +545,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                             switch ((s32)value_143) {
                             case 3:
                                 value_142 = *(s32 *)value_113;
-                                g_00ae234c += value_142;
+                                continent_count += value_142;
                                 memory_32 = allocate(value_142 * 198);
                                 continents = memory_32;
                                 if (memory_32 == 0) {
@@ -709,9 +709,9 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                             case 11:
                                 value_134 = *(s32 *)value_113;
                                 value_133 = value_134 * 3;
-                                g_00ae2388 += value_134;
+                                total_awards += value_134;
                                 memory_24 = allocate(value_134 * 5 + value_133 * 32);
-                                g_00ae23e0 = memory_24;
+                                all_awards = memory_24;
                                 if (memory_24 == 0) {
                                     *&(*(s32 *)(whole_frame + 20)) = count_7;
                                     {
@@ -770,9 +770,9 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                                 break;
                             case 2:
                                 value_129 = *(s32 *)value_113;
-                                city_count_2 += value_129;
+                                colour_count += value_129;
                                 memory_21 = allocate(value_129 * 58);
-                                cities = memory_21;
+                                colours = memory_21;
                                 if (memory_21 == 0) {
                                     *&(*(s32 *)(whole_frame + 20)) = count_7;
                                     {
@@ -1028,7 +1028,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                             switch ((s32)value_112) {
                             case 3:
                                 value_92 = *(s32 *)value_76;
-                                g_00ae234c += value_92;
+                                continent_count += value_92;
                                 value_74 += value_92 * 198;
                                 break;
                             case 7:
@@ -1073,7 +1073,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                             case 11:
                                 value_83 = *(s32 *)value_76;
                                 value_84 = value_83 * 3;
-                                g_00ae2388 += value_83;
+                                total_awards += value_83;
                                 value_74 = value_74 + value_83 * 5 + value_84 * 32;
                                 break;
                             case 12:
@@ -1091,7 +1091,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                                 break;
                             case 2:
                                 value_78 = *(s32 *)value_76;
-                                city_count_2 += value_78;
+                                colour_count += value_78;
                                 value_74 += value_78 * 58;
                                 break;
                             case 4:
@@ -1230,7 +1230,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                             if (value_59 != 0 && *(s32 *)clubs != 0 && *(s32 *)g_00ae23bc != 0 && players != 0 && non_players != 0 && g_00ae23e4 != 0) {
                                 value_58 = competition_history;
                                 if (value_58 != 0 && memory_2 != 0) {
-                                    value_69 = g_00ae234c * 198;
+                                    value_69 = continent_count * 198;
                                     first_names = value_69 + value_59;
                                     value_68 = value_69 + first_name_count * 60;
                                     second_names = value_68 + value_59;
@@ -1239,15 +1239,15 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                                     value_66 = value_67 + common_name_count * 60;
                                     g_00ae23ac = value_66 + value_59;
                                     value_65 = value_66 + city_count * 56;
-                                    g_00ae23e0 = value_65 + value_59;
-                                    value_64 = g_00ae2388 * 101 + value_65;
+                                    all_awards = value_65 + value_59;
+                                    value_64 = total_awards * 101 + value_65;
                                     competitions = value_64 + value_59;
                                     value_62 = g_00ae2380 * 107 + 0x3515;
                                     value_63 = value_64 + competition_count_2 * 108 - competition_count_2 - value_62;
                                     value_61 = value_63 + value_62;
                                     competition_table = value_63 + value_59;
-                                    cities = value_61 + value_59;
-                                    value_60 = value_61 + city_count_2 * 58;
+                                    colours = value_61 + value_59;
+                                    value_60 = value_61 + colour_count * 58;
                                     g_00ae23a8 = value_60 + value_59;
                                     stadiums = value_60 + *(s32 *)nation_count * 290 + value_59;
                                     g_00ae23dc = value_58 + competition_history_count * 26 - g_00ae2384 * 26;
@@ -1762,7 +1762,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                             }
                             goto L483_l;
                         case 11:
-                            if (g_00ae23e0 != 0) {
+                            if (all_awards != 0) {
                                 if (is_packed != 0) {
                                     result_19 = open_zip_entry(path, entry_name, 0, 21, 4);
                                 } else {
@@ -1775,7 +1775,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                                     } else {
                                         fn_00946a22(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)), *(s32 *)(entry_name + 59), 0);
                                     }
-                                    if (read_101_byte_records(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)), is_packed, g_00ae23e0, entry_name) != 0) {
+                                    if (read_101_byte_records(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)), is_packed, all_awards, entry_name) != 0) {
                                         if (is_packed != 0) {
                                             *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(s32 *)(*(u8 (*)[8])(whole_frame + 0));
                                             flush_buffered((u32)(*(u8 (*)[8])(whole_frame + 8)));
@@ -2021,7 +2021,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                             }
                             break;
                         case 2:
-                            if (cities != 0) {
+                            if (colours != 0) {
                                 if (is_packed != 0) {
                                     result_13 = open_zip_entry(path, entry_name, 0, 21, 4);
                                 } else {
@@ -2036,7 +2036,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                                 } else {
                                     fn_00946a22(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)), *(s32 *)(entry_name + 59), 0);
                                 }
-                                if (read_157_byte_records_3(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)), is_packed, cities, entry_name) != 0) {
+                                if (read_157_byte_records_3(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)), is_packed, colours, entry_name) != 0) {
                                     if (is_packed != 0) {
                                         *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(s32 *)(*(u8 (*)[8])(whole_frame + 0));
                                         flush_buffered((u32)(*(u8 (*)[8])(whole_frame + 8)));

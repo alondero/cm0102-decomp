@@ -11,11 +11,11 @@ s8 find_nation_slot(Club *club)
         return 0xffu;
     }
     u32 q = *(u32 *)p;
-    u32 g1 = *(u32 *)&g_009cf2e4;
+    u32 g1 = *(u32 *)&ENGLAND;
     if (q == g1) {
-        sel = *(u32 *)&g_009cf510;
+        sel = *(u32 *)&WALES;
     } else {
-        if (q != *(u32 *)&g_009cf510) {
+        if (q != *(u32 *)&WALES) {
             return g1 | 0xffu;
         }
         sel = g1;

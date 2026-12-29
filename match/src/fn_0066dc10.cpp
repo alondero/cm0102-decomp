@@ -11,7 +11,7 @@ u32 KorSuperCup::select_super_cup_entrants()
         REPORT_ERROR(kor_super_cup_source, 193);
         return -1;
     }
-    *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cfa00], 0);
+    *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[SOUTH_KOREA_LEAGUE], 0);
     if (*(s32 *)this->entry_records == 0) {
         for (s32 i = 0; i < club_count; i++) {
             if ((s32)clubs[i].nation == *(s32 *)(this->competition + 93)) {
@@ -20,7 +20,7 @@ u32 KorSuperCup::select_super_cup_entrants()
             }
         }
     }
-    *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cfa04], 0);
+    *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[SOUTH_KOREA_FA_CUP], 0);
     if (*(s32 *)(this->entry_records + 6) == 0) {
         for (s32 j = 0; j < club_count; j++) {
             if ((s32)clubs[j].nation == *(s32 *)(this->competition + 93) && j != *(s32 *)*(s32 *)this->entry_records) {
@@ -30,7 +30,7 @@ u32 KorSuperCup::select_super_cup_entrants()
         }
     }
     if (*(s32 *)this->entry_records == *(s32 *)(this->entry_records + 6)) {
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cfa04], 1);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[SOUTH_KOREA_FA_CUP], 1);
         if (*(s32 *)(this->entry_records + 6) == 0) {
             REPORT_ERROR(kor_super_cup_source, 239);
             return 0;

@@ -21,15 +21,15 @@ extern "C" u8 g_00990b5c[];
 extern "C" u8 g_00990b6c[];
 extern "C" u8 g_00990b7c[];
 extern "C" u8 g_00990b90[];
-extern "C" s32 g_009cf314;
-extern "C" s32 g_009cf50c;
-extern "C" u8 g_009cf76c[];
-extern "C" u8 g_009cf770[];
-extern "C" u8 g_009cf774[];
-extern "C" u8 g_009cf778[];
-extern "C" u8 g_009cf77c[];
-extern "C" u8 g_009cf780[];
-extern "C" s32 g_009cf784;
+extern "C" s32 GERMANY;  // g_009cf314
+extern "C" s32 WEST_GERMANY;  // g_009cf50c
+extern "C" u8 WORLD_CUP_OCEANIA_QUALIFYING_SECTION[];  // g_009cf76c
+extern "C" u8 WORLD_CUP_CONCACAF_QUALIFYING_SECTION[];  // g_009cf770
+extern "C" u8 WORLD_CUP_ASIAN_QUALIFYING_SECTION[];  // g_009cf774
+extern "C" u8 WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION[];  // g_009cf778
+extern "C" u8 WORLD_CUP_AFRICAN_QUALIFYING_SECTION[];  // g_009cf77c
+extern "C" u8 WORLD_CUP_EUROPEAN_QUALIFYING_SECTION[];  // g_009cf780
+extern "C" s32 EUROPEAN_CHAMPIONSHIP_QUALIFYING;  // g_009cf784
 extern "C" u8 empty_text[];  // g_00ad9c64
 extern "C" s32 club_history;  // g_00ad9da8
 extern "C" s32 g_00adadfc;
@@ -258,7 +258,7 @@ L29_l:;
                         if (v36 != 0) {
                             do {
                                 if (*(s32 *)v36 == v14) {
-                                    if (v14 != *(s32 *)g_009cf76c && v14 != *(s32 *)g_009cf770 && v14 != *(s32 *)g_009cf774 && v14 != *(s32 *)g_009cf778 && v14 != *(s32 *)g_009cf77c && v14 != *(s32 *)g_009cf780 && v14 != g_009cf784) {
+                                    if (v14 != *(s32 *)WORLD_CUP_OCEANIA_QUALIFYING_SECTION && v14 != *(s32 *)WORLD_CUP_CONCACAF_QUALIFYING_SECTION && v14 != *(s32 *)WORLD_CUP_ASIAN_QUALIFYING_SECTION && v14 != *(s32 *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION && v14 != *(s32 *)WORLD_CUP_AFRICAN_QUALIFYING_SECTION && v14 != *(s32 *)WORLD_CUP_EUROPEAN_QUALIFYING_SECTION && v14 != EUROPEAN_CHAMPIONSHIP_QUALIFYING) {
                                         v39 = *(s16 *)(v36 + 4);
                                     } else {
                                         v39 = *(s16 *)(v36 + 4) + 2;
@@ -300,10 +300,10 @@ L29_l:;
             v25 = v26;
             if (v33 != v26) {
                 v25 = v26;
-                if (*(s32 *)v33 == g_009cf314) {
+                if (*(s32 *)v33 == GERMANY) {
                     v25 = v26;
                     if (is_youth_national_team(v13) == 0) {
-                        v25 = get_national_team(g_00ae23a8 + g_009cf50c * 290);
+                        v25 = get_national_team(g_00ae23a8 + WEST_GERMANY * 290);
                     }
                 }
             }

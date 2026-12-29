@@ -81,70 +81,70 @@ u32 AsiaClubChamp::pick_qualifiers()
     s32 value_37;
     s32 value_38;
     this->field_b6 = 32;
-    value_38 = g_009cf264;
-    value_37 = g_009cf298;
-    frame.values[0] = g_009cf238;
-    value_36 = g_009cf340;
+    value_38 = BRUNEI_DARUSSALAM;
+    value_37 = CHINA;
+    frame.values[0] = BANGLADESH;
+    value_36 = HONG_KONG;
     frame.values[1] = value_38;
     frame.values[2] = value_37;
     frame.values[3] = value_36;
-    value_35 = g_009cf36c;
-    value_34 = g_009cf374;
-    *(Words2 *)(s32)&frame.values[4] = *(Words2 *)(s32)&g_009cf34c;
-    value_33 = g_009cf388;
+    value_35 = JAPAN;
+    value_34 = KAMPUCHEA;
+    *(Words2 *)(s32)&frame.values[4] = *(Words2 *)(s32)&INDIA;
+    value_33 = LAOS;
     frame.values[6] = value_35;
-    value_32 = g_009cf3ac;
+    value_32 = MACAU;
     frame.values[7] = value_34;
     frame.values[8] = value_33;
     frame.values[9] = value_32;
-    value_31 = g_009cf3e0;
-    value_30 = g_009cf3ec;
-    *(Words2 *)(s32)frame.text_3 = *(Words2 *)(s32)&g_009cf3b8;
-    value_29 = g_009cf404;
+    value_31 = MYANMAR;
+    value_30 = NEPAL;
+    *(Words2 *)(s32)frame.text_3 = *(Words2 *)(s32)&MALAYSIA;
+    value_29 = NORTH_KOREA;
     frame.values_2[0] = value_31;
-    value_28 = g_009cf46c;
+    value_28 = SINGAPORE;
     frame.values_2[1] = value_30;
-    value_27 = g_009cf484;
+    value_27 = SOUTH_KOREA;
     frame.values_2[2] = value_29;
-    value_26 = g_009cf48c;
+    value_26 = SRI_LANKA;
     frame.values_2[3] = value_28;
-    value_25 = g_009cf4b8;
+    value_25 = TAIWAN;
     frame.values_2[4] = value_27;
-    value_24 = g_009cf4c4;
+    value_24 = THAILAND;
     frame.values_2[5] = value_26;
-    value_23 = g_009cf42c;
+    value_23 = THE_PHILIPPINES;
     frame.values_2[6] = value_25;
-    value_22 = g_009cf508;
+    value_22 = VIETNAM;
     frame.values_2[7] = value_24;
-    value_21 = g_009cf410;
+    value_21 = PAKISTAN;
     frame.values_2[8] = value_23;
-    value_20 = g_009cf200;
+    value_20 = AFGHANISTAN;
     frame.values_2[9] = value_22;
-    value_19 = g_009cf234;
+    value_19 = BAHRAIN;
     frame.values_2[10] = value_21;
     frame.values_2[11] = value_20;
     frame.values_2[12] = value_19;
-    value_18 = g_009cf370;
-    value_17 = g_009cf378;
-    *(Words2 *)(s32)&frame.values_2[13] = *(Words2 *)(s32)&g_009cf354;
+    value_18 = JORDAN;
+    value_17 = KAZAKHSTAN;
+    *(Words2 *)(s32)&frame.values_2[13] = *(Words2 *)(s32)&IRAN;
     frame.values_2[15] = value_18;
     frame.values_2[16] = value_17;
-    value_16 = g_009cf390;
-    value_15 = g_009cf40c;
-    *(Words2 *)(s32)&frame.values_2[17] = *(Words2 *)(s32)&g_009cf380;
-    value_14 = g_009cf414;
+    value_16 = LEBANON;
+    value_15 = OMAN;
+    *(Words2 *)(s32)&frame.values_2[17] = *(Words2 *)(s32)&KUWAIT;
+    value_14 = PALESTINE;
     frame.values_2[19] = value_16;
-    value_13 = g_009cf43c;
+    value_13 = QATAR;
     frame.values_2[20] = value_15;
-    value_12 = g_009cf458;
+    value_12 = SAUDI_ARABIA;
     frame.values_2[21] = value_14;
-    value_11 = g_009cf4b0;
+    value_11 = SYRIA;
     frame.values_2[22] = value_13;
-    value_10 = g_009cf4bc;
+    value_10 = TAJIKISTAN;
     frame.values_2[23] = value_12;
     frame.values_2[24] = value_11;
     frame.values_2[25] = value_10;
-    frame.values_3[0] = g_009cf4fc;
+    frame.values_3[0] = UZBEKISTAN;
     *(s32 *)frame.text_2 = 0;
     *(s32 *)&frame.text_2[4] = 0;
     *(s32 *)frame.text = 0;
@@ -154,14 +154,14 @@ u32 AsiaClubChamp::pick_qualifiers()
     *(s32 *)&frame.text[8] = 0;
     *(s32 *)&frame.text_2[16] = 0;
     *(s32 *)&frame.text[12] = 0;
-    *(Words2 *)(s32)frame.text_4 = *(Words2 *)(s32)&g_009cf4e0;
-    value_9 = g_009cf518;
+    *(Words2 *)(s32)frame.text_4 = *(Words2 *)(s32)&TURKMENISTAN;
+    value_9 = YEMEN;
     *(s16 *)&frame.text_2[20] = 0;
     *(s16 *)&frame.text[16] = 0;
     frame.values_3[1] = value_9;
     frame.text_2[22] = 0;
     frame.text[18] = 0;
-    result = (char *)absolute_value(32, 4);
+    result = (char *)allocate_zeroed(32, 4);
     this->qualifiers = result;
     if (result == 0) {
         REPORT_ERROR(asia_club_champ_source, 649);
@@ -191,27 +191,27 @@ u32 AsiaClubChamp::pick_qualifiers()
 L9_l:;
     ;
     count_2 = 0;
-    if (*(s8 *)(g_00ae23a8 + g_009cf36c * 290 + 284) != 0) {
-        latest_placed_club_3 = get_latest_placed_club(&competitions[g_009cf65c], 0);
+    if (*(s8 *)(g_00ae23a8 + JAPAN * 290 + 284) != 0) {
+        latest_placed_club_3 = get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 0);
         qualifiers_4 = (Club **)this->qualifiers;
         if (latest_placed_club_3 == *qualifiers_4 || latest_placed_club_3 == qualifiers_4[16]) {
-            latest_placed_club_3 = get_latest_placed_club(&competitions[g_009cf65c], 1);
+            latest_placed_club_3 = get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 1);
         }
         frame.value = (s32)latest_placed_club_3;
         count_2 = 1;
     }
-    if (*(s8 *)(g_00ae23a8 + g_009cf484 * 290 + 284) != 0) {
-        latest_placed_club_2 = get_latest_placed_club(&competitions[g_009cfa00], 0);
+    if (*(s8 *)(g_00ae23a8 + SOUTH_KOREA * 290 + 284) != 0) {
+        latest_placed_club_2 = get_latest_placed_club(&competitions[SOUTH_KOREA_LEAGUE], 0);
         qualifiers_3 = (Club **)this->qualifiers;
         if (latest_placed_club_2 == *qualifiers_3 || latest_placed_club_2 == qualifiers_3[16]) {
-            latest_placed_club_2 = get_latest_placed_club(&competitions[g_009cfa00], 1);
+            latest_placed_club_2 = get_latest_placed_club(&competitions[SOUTH_KOREA_LEAGUE], 1);
         }
         (&frame.value)[(s16)count_2++] = (s32)latest_placed_club_2;
     }
     clubs_2 = clubs;
     count_8 = club_count - nation_count * 2;
     if (count_8 > 0) {
-        value_7 = g_009cfa0c;
+        value_7 = ASIA;
         do {
             nation = clubs_2->nation;
             if (nation != 0) {

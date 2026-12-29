@@ -39,7 +39,7 @@ void EngCcCup::start_new_season_2()
     this->field_ab = 0;
     this->field_b1 = 0;
     this->field_45 = 0;
-    result = (char *)absolute_value(this->team_count, 6);
+    result = (char *)allocate_zeroed(this->team_count, 6);
     this->field_a7 = result;
     if (result == 0) {
         REPORT_ERROR(eng_cc_cup_source, 685);

@@ -29,7 +29,7 @@ s8 League::update_for_date_wc_south_american_league(s32 date, NewsObject2 *news)
         }
         this->is_stage_created = (NewsObject2 *)1;
         ((V5c_0 *)(s32)this)->call();
-        competition_manager->clear_continent_competitions(&continents[g_009cfa1c], 0);
+        competition_manager->clear_continent_competitions(&continents[SOUTH_AMERICA], 0);
         s16 i = 0;
         if (this->team_count > 0) {
             do {

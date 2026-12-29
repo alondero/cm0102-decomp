@@ -10,7 +10,7 @@ u32 League::collect_cup_entrants_kor_league_cup()
     char *result;
     s32 added = 0;
     this->entrant_count = (char *)10;
-    result = (char *)absolute_value(4, 10);
+    result = (char *)allocate_zeroed(4, 10);
     this->entry_list = result;
     if (result == 0) {
         {
@@ -27,7 +27,7 @@ u32 League::collect_cup_entrants_kor_league_cup()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cfa00) {
+            if (division != 0 && *(s32 *)division == SOUTH_KOREA_LEAGUE) {
                 added++;
                 ((s32 *)this->entry_list)[added - 1] = (s32)club;
             }

@@ -13,9 +13,9 @@ void UefaSeeding::compose_europe_qualifiers_news(s32 news, u32 full_text, CompTe
         ((CompText *)*(s32 *)(&full_text + 1))->set_text(text_buffer);
         return;
     }
-    s32 local_c_2 = g_009cf6f0;
-    s32 local_c_3 = g_009cf6f8;
-    local_c[0] = g_009cf6e8;
+    s32 local_c_2 = UEFA_CUP;
+    s32 local_c_3 = INTER_TOTO_CUP;
+    local_c[0] = EUROPEAN_CHAMPIONS_CUP;
     local_c[1] = local_c_2;
     local_c[2] = local_c_3;
     *(s8 *)&full_text = 0;

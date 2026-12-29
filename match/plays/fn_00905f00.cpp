@@ -2,10 +2,10 @@
 #include "classes.h"
 void before() {}
 
-extern "C" s32 g_009cf6e8;
-extern "C" s32 g_009cf6f0;
-extern "C" s32 g_009cf6f8;
-extern "C" s32 g_009cfa10;
+extern "C" s32 EUROPEAN_CHAMPIONS_CUP;  // g_009cf6e8
+extern "C" s32 UEFA_CUP;  // g_009cf6f0
+extern "C" s32 INTER_TOTO_CUP;  // g_009cf6f8
+extern "C" s32 EUROPE;  // g_009cfa10
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" u8 clubs[];  // g_00ae23b4
@@ -47,7 +47,7 @@ u32 T::send_europe_qualifiers_news()
     v8 = 0;
     v3 = 0;
     if (v11 > 0) {
-        v13 = g_009cfa10;
+        v13 = EUROPE;
         do {
             v15 = *(s32 *)(v12 + 83);
             if (v15 != 0 && *(s32 *)(v12 + 475) != -1 && *(s8 *)(v15 + 284) != 0) {
@@ -82,12 +82,12 @@ u32 T::send_europe_qualifiers_news()
                 ((T *)(u32)(u8 *)&o_frame)->set_value(31, *(s32 *)v4);
             }
             v10 = *(s32 *)(v5 + 475);
-            if (v10 == g_009cf6e8) {
+            if (v10 == EUROPEAN_CHAMPIONS_CUP) {
                 ((T *)(u32)(u8 *)&o_frame)->set_value(v9++, *(s32 *)v5);
-            } else if (v10 == g_009cf6f0) {
+            } else if (v10 == UEFA_CUP) {
                 ((T *)(u32)(u8 *)&o_frame)->set_value((s8)(v8 + 10), *(s32 *)v5);
                 v8 = v8 + 1;
-            } else if (v10 == g_009cf6f8) {
+            } else if (v10 == INTER_TOTO_CUP) {
                 ((T *)(u32)(u8 *)&o_frame)->set_value((s8)(v7 + 20), *(s32 *)v5);
                 v7 = v7 + 1;
             }

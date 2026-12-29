@@ -23,18 +23,18 @@ extern "C" u8 g_009b63d0[];
 extern "C" u8 g_009b63e0[];
 extern "C" u8 g_009b63f0[];
 extern "C" u8 g_009b6414[];
-extern "C" s32 g_009cf2dc;
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf314;
-extern "C" s32 g_009cf338;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf3e4;
-extern "C" s32 g_009cf408;
-extern "C" s32 g_009cf45c;
-extern "C" s32 g_009cf488;
-extern "C" s32 g_009cf510;
-extern "C" s32 g_009cfa10;
+extern "C" s32 REPUBLIC_OF_IRELAND;  // g_009cf2dc
+extern "C" s32 ENGLAND;  // g_009cf2e4
+extern "C" s32 FRANCE;  // g_009cf300
+extern "C" s32 GERMANY;  // g_009cf314
+extern "C" s32 HOLLAND;  // g_009cf338
+extern "C" s32 ITALY;  // g_009cf360
+extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
+extern "C" s32 NORWAY;  // g_009cf408
+extern "C" s32 SCOTLAND;  // g_009cf45c
+extern "C" s32 SPAIN;  // g_009cf488
+extern "C" s32 WALES;  // g_009cf510
+extern "C" s32 EUROPE;  // g_009cfa10
 extern "C" u8 g_00ae18bc[];
 extern "C" u8 g_00ae18be[];
 extern "C" u8 g_00ae2044[];
@@ -509,7 +509,7 @@ void fn_00535a80(s32 date)
             value_253 = *(s32 *)(person_2 + 57);
             if (value_253 != 0) {
                 nation = *(s32 *)(value_253 + 83);
-                if (nation != 0 && *(s32 *)*(s32 *)(nation + 113) == g_009cfa10 && is_eu_person(person_2, nation) == 0) {
+                if (nation != 0 && *(s32 *)*(s32 *)(nation + 113) == EUROPE && is_eu_person(person_2, nation) == 0) {
                     value_252 = *(s16 *)(date + 2);
                     ((T *)(person_2 + 62))->copy_date((u32)(*(u8 (*)[8])(whole_frame + 352)), ((T *)(u32)(*(u8 (*)[8])(whole_frame + 288)))->init_year_day(1, (s16)(value_252 - random_below(2) - 1)));
                 }
@@ -1009,7 +1009,7 @@ void fn_00535a80(s32 date)
                 value_183 = *(s32 *)(person_2 + 26);
                 if (value_183 != 0) {
                     value_182 = *(s32 *)value_183;
-                    if (value_182 == g_009cf2e4 || value_182 == g_009cf300 || value_182 == g_009cf314 || value_182 == g_009cf360 || value_182 == g_009cf488 || value_182 == g_009cf338) {
+                    if (value_182 == ENGLAND || value_182 == FRANCE || value_182 == GERMANY || value_182 == ITALY || value_182 == SPAIN || value_182 == HOLLAND) {
                         goto L301_l;
                     }
                 }
@@ -1942,7 +1942,7 @@ void fn_00535a80(s32 date)
             value_82 = *(s32 *)(person_2 + 26);
             if (value_82 != 0 && *(s8 *)(value_25 + 19) == 0) {
                 value_81 = *(s32 *)value_82;
-                if (value_81 != g_009cf2dc && value_81 != g_009cf2e4 && value_81 != g_009cf45c && value_81 != g_009cf3e4 && value_81 != g_009cf510 && value_81 != g_009cf408) {
+                if (value_81 != REPUBLIC_OF_IRELAND && value_81 != ENGLAND && value_81 != SCOTLAND && value_81 != NORTHERN_IRELAND && value_81 != WALES && value_81 != NORWAY) {
                     value_80 = 5 - random_below(5);
                     result_4 = random_below(7);
                 } else {
@@ -1971,7 +1971,7 @@ void fn_00535a80(s32 date)
                                 value_75 = *(s8 *)(value_25 + 19);
                                 if (value_75 < 1 || value_75 > 20) {
                                     value_74 = *(s32 *)(person_2 + 26);
-                                    if (value_74 != 0 && *(s32 *)value_74 == g_009cf360) {
+                                    if (value_74 != 0 && *(s32 *)value_74 == ITALY) {
                                         value_73 = random_below(16) + 1;
                                     } else {
                                         value_73 = random_below(14) + 7;
@@ -1982,7 +1982,7 @@ void fn_00535a80(s32 date)
                                 if (value_72 < 1 || value_72 > 20) {
                                     if (*(s16 *)(*(s32 *)(person_2 + 57) + 128) > 0x1e46) {
                                         value_71 = *(s32 *)(person_2 + 26);
-                                        if (value_71 != 0 && *(s32 *)value_71 == g_009cf360) {
+                                        if (value_71 != 0 && *(s32 *)value_71 == ITALY) {
                                             value_70 = random_below(4) + 13;
                                         } else {
                                             value_70 = random_below(8) + 13;
@@ -2004,7 +2004,7 @@ void fn_00535a80(s32 date)
                                 if (value_67 < 1 || value_67 > 20) {
                                     if (*(s16 *)(*(s32 *)(person_2 + 57) + 128) > 0x1e46) {
                                         value_66 = *(s32 *)(person_2 + 26);
-                                        if (value_66 != 0 && *(s32 *)value_66 == g_009cf360) {
+                                        if (value_66 != 0 && *(s32 *)value_66 == ITALY) {
                                             value_65 = random_below(7) + 14;
                                         } else {
                                             value_65 = random_below(9) + 12;

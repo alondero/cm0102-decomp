@@ -1715,8 +1715,9 @@ extern "C" s32 fn_00945286();
 extern "C" void free_memory(s32); // fn_009452ca
 extern "C" void fn_00945487(u32, u32, s32, s32);
 extern "C" void fn_009454d5(char *, char *, u32);
-extern "C" s32 absolute_value(s32, s32); // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32); // fn_00945501
 extern "C" void fn_009455b2();
+extern "C" void do_nothing_about_numbers(); // fn_009455c9
 extern "C" u32 fn_009455ca();
 extern "C" s32 fn_00945640();
 extern "C" u32 fn_00945667(s32, s32);
@@ -1737,9 +1738,12 @@ extern "C" void fn_00946012();
 extern "C" void fn_009461e5();
 extern "C" u32 fn_0094620d(u32);
 extern "C" u32 at_exit(s32); // fn_0094627a
+extern "C" void make_exit_table(); // fn_0094628c
 extern "C" void fn_00946323();
 extern "C" s32 fn_00946399(u32);
+extern "C" s32 end_if_thrown_by_cpp(u32 **); // fn_00946399
 extern "C" void fn_00946419();
+extern "C" void call_missing_virtual_function(); // fn_00946431
 extern "C" u32 fn_0094643a(char *);
 extern "C" s32 print_to_file(s32, char *, ...); // fn_009464f0
 extern "C" u32 fn_009465fc(u32);
@@ -1805,6 +1809,7 @@ extern "C" u32 fn_00949f9e(char *, s32, s32, s32, s32, s32, s32, s32);
 extern "C" u32 fn_0094a046(u32, u32, u32);
 extern "C" void fn_0094a141(char *, u32, u32, u32, u32, u32, u32, s32 *, u32, u32, u32);
 extern "C" u32 fn_0094a1bc(char *, u32, u32, u32, u32, u32, u32);
+extern "C" s32 is_rethrown(u32); // fn_0094a2c8
 extern "C" char *fn_0094a51d(char *, s32);
 extern "C" s32 fn_0094a58c();
 extern "C" s32 fn_0094a5e2();
@@ -1827,6 +1832,7 @@ extern "C" u32 fn_0094ae85(s32);
 extern "C" u32 fn_0094af38(s32);
 extern "C" u32 fn_0094af63(s32);
 extern "C" u32 fn_0094af9e(s32);
+extern "C" s32 write_out_all_files(); // fn_0094affa
 extern "C" s32 fn_0094b003(s32);
 extern "C" u8 *fn_0094b258(u8 *, u8 *);
 extern "C" u32 fn_0094b2a0(s32);
@@ -1857,6 +1863,8 @@ extern "C" void fn_0094cdcd(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s3
 extern "C" u32 fn_0094da2b(s32);
 extern "C" void fn_0094da7c(s32, char *);
 extern "C" u32 fn_0094da93(s32, char *);
+extern "C" void make_file_table(); // fn_0094db28
+extern "C" void finish_files(); // fn_0094dbcd
 extern "C" s32 fn_0094dbe1(s32, char *, s32, s32);
 extern "C" s32 fn_0094dd44(s32, char *, char **, char **);
 extern "C" s32 fn_0094de8d(u32, char *, u32, u32);
@@ -1882,6 +1890,8 @@ extern "C" u32 fn_0094ec7b(s32);
 extern "C" u32 fn_0094eca1(s16, s16);
 extern "C" u32 fn_0094eece(s32, s32, s32);
 extern "C" u32 fn_0094eee5(u8 *, u8 **, s32, s32);
+extern "C" void watch_uncaught_exceptions(); // fn_0094f46b
+extern "C" void restore_exception_filter(); // fn_0094f47c
 extern "C" u32 fn_0094f489(char *, s32);
 extern "C" u32 fn_0094f4a5(s32, s32);
 extern "C" u32 fn_0094f4c1(s32);
@@ -1917,6 +1927,7 @@ extern "C" s32 fn_00950fc4(double);
 extern "C" double fn_0095101e(double, s32 *);
 extern "C" double fn_009510df(double);
 extern "C" s32 fn_009510f1(double);
+extern "C" s32 close_all_files(); // fn_00951234
 extern "C" char *fn_0095128c(char *, char *, s32);
 extern "C" u8 *fn_00951300(u8 *, u32);
 extern "C" u32 fn_00951373(s32, char *, u32, u32);

@@ -28,8 +28,8 @@ void BraChampCup::pick_qualifying_clubs()
         reserve_division = clubs_2->reserve_division;
         if (reserve_division != 0) {
             s32 value = *(s32 *)reserve_division;
-            if (value != g_009cf9c0 && value != g_009cf998) {
-                if (value != g_009cf9c8 && value != g_009cf9b4 && value != g_009cf9d4 && value != g_009cf994 && value != g_009cf9a4 && value != g_009cf9d0 && value != g_009cf9bc && value != g_009cf9dc && value != g_009cf9b0 && value != g_009cf9e4) {
+            if (value != BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP && value != BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP) {
+                if (value != BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP && value != BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP && value != BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP && value != BRAZILIAN_NORTH_STATE_CHAMPIONSHIP && value != BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP && value != BRAZILIAN_PARANA_STATE_CHAMPIONSHIP && value != BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP && value != BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP && value != BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP && value != BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP) {
                     continue;
                 }
             }
@@ -42,7 +42,7 @@ void BraChampCup::pick_qualifying_clubs()
     this->field_4b = -1;
     this->field_38 = 9;
     this->field_36 = 9;
-    result = (char *)absolute_value(6, 9);
+    result = (char *)allocate_zeroed(6, 9);
     this->entrant_clubs = result;
     if (result == 0) {
         REPORT_ERROR(bra_champ_cup_source, 983);
@@ -52,7 +52,7 @@ void BraChampCup::pick_qualifying_clubs()
     club_2 = entrant_clubs_3;
     for (s16 j = 0; j < club_count; j = j + 1, club_2 = club_2 + 1) {
         nation = club_2->nation;
-        if (nation != 0 && *(s32 *)nation == g_009cf260) {
+        if (nation != 0 && *(s32 *)nation == BRAZIL) {
             if (strcmp(club_2->name, g_0098a398) == 0) {
                 *(s32 *)this->entrant_clubs = (s32)entrant_clubs_3;
             }
@@ -99,62 +99,62 @@ void BraChampCup::pick_qualifying_clubs()
         do {
             s32 value_2 = *count;
             s32 value_3 = *(s32 *)*(s32 *)(value_2 + 96);
-            if (value_3 == g_009cf9c0) {
+            if (value_3 == BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_4 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_4 + 48) == 0) {
                     *(s32 *)(entrant_clubs_4 + 48) = value_2;
                 }
-            } else if (value_3 == g_009cf998) {
+            } else if (value_3 == BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_5 = (s32)this->entrant_clubs;
                 if (*(s32 *)entrant_clubs_5 == 0) {
                     *(s32 *)entrant_clubs_5 = value_2;
                 }
-            } else if (value_3 == g_009cf9c8) {
+            } else if (value_3 == BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_6 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_6 + 36) == 0) {
                     *(s32 *)(entrant_clubs_6 + 36) = value_2;
                 }
-            } else if (value_3 == g_009cf9b4) {
+            } else if (value_3 == BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP) {
                 entrant_clubs = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs + 6) == 0) {
                     *(s32 *)(entrant_clubs + 6) = value_2;
                 }
-            } else if (value_3 == g_009cf9d4) {
+            } else if (value_3 == BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_7 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_7 + 30) == 0) {
                     *(s32 *)(entrant_clubs_7 + 30) = value_2;
                 }
-            } else if (value_3 == g_009cf994) {
+            } else if (value_3 == BRAZILIAN_NORTH_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_8 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_8 + 0) == 0) {
                     *(s32 *)(entrant_clubs_8 + 0) = value_2;
                 }
-            } else if (value_3 == g_009cf9a4) {
+            } else if (value_3 == BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_9 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_9 + 0) == 0) {
                     *(s32 *)(entrant_clubs_9 + 0) = value_2;
                 }
-            } else if (value_3 == g_009cf9d0) {
+            } else if (value_3 == BRAZILIAN_PARANA_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_10 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_10 + 42) == 0) {
                     *(s32 *)(entrant_clubs_10 + 42) = value_2;
                 }
-            } else if (value_3 == g_009cf9bc) {
+            } else if (value_3 == BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_11 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_11 + 12) == 0) {
                     *(s32 *)(entrant_clubs_11 + 12) = value_2;
                 }
-            } else if (value_3 == g_009cf9dc) {
+            } else if (value_3 == BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_12 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_12 + 18) == 0) {
                     *(s32 *)(entrant_clubs_12 + 18) = value_2;
                 }
-            } else if (value_3 == g_009cf9b0) {
+            } else if (value_3 == BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP) {
                 entrant_clubs = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs + 6) == 0) {
                     *(s32 *)(entrant_clubs + 6) = value_2;
                 }
-            } else if (value_3 == g_009cf9e4) {
+            } else if (value_3 == BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP) {
                 s32 entrant_clubs_13 = (s32)this->entrant_clubs;
                 if (*(s32 *)(entrant_clubs_13 + 24) == 0) {
                     *(s32 *)(entrant_clubs_13 + 24) = value_2;

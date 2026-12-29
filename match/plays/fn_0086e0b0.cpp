@@ -169,15 +169,15 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
                 }
                 v74 = frame.part_7;
                 if (v74 == 1) {
-                    format_text(text_buffer, g_00a84750, *(s8 *)(v29 * 101 + (s32)g_00ae23e0 + 55), *(s8 *)(v29 * 101 + (s32)g_00ae23e0 + 55), frame.text_1c, v29 * 101 + (s32)g_00ae23e0 + 4);
+                    format_text(text_buffer, g_00a84750, *(s8 *)(v29 * 101 + (s32)all_awards + 55), *(s8 *)(v29 * 101 + (s32)all_awards + 55), frame.text_1c, v29 * 101 + (s32)all_awards + 4);
                 } else if (v74 == 2) {
-                    format_text(text_buffer, g_00a846e4, *(s8 *)(v29 * 101 + (s32)g_00ae23e0 + 55), *(s8 *)(v29 * 101 + (s32)g_00ae23e0 + 55), frame.text_1c, v29 * 101 + (s32)g_00ae23e0 + 4);
+                    format_text(text_buffer, g_00a846e4, *(s8 *)(v29 * 101 + (s32)all_awards + 55), *(s8 *)(v29 * 101 + (s32)all_awards + 55), frame.text_1c, v29 * 101 + (s32)all_awards + 4);
                 } else {
-                    format_text(text_buffer, g_00a84678, *(s8 *)(v29 * 101 + (s32)g_00ae23e0 + 55), *(s8 *)(v29 * 101 + (s32)g_00ae23e0 + 55), frame.text_1c, v29 * 101 + (s32)g_00ae23e0 + 4);
+                    format_text(text_buffer, g_00a84678, *(s8 *)(v29 * 101 + (s32)all_awards + 55), *(s8 *)(v29 * 101 + (s32)all_awards + 55), frame.text_1c, v29 * 101 + (s32)all_awards + 4);
                 }
                 v28 = v29 * 101;
                 a2->set_text(text_buffer);
-                v1 = (s32)a2->add_replacement((char *)(v28 + (s32)g_00ae23e0 + 4), 2004, v28 + (s32)g_00ae23e0);
+                v1 = (s32)a2->add_replacement((char *)(v28 + (s32)all_awards + 4), 2004, v28 + (s32)all_awards);
                 return v1;
             }
             if (v2 == 50) {
@@ -190,21 +190,21 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
                     print_to_text(frame.text_1c, number_format, v72);
                 }
                 v26 = v27 * 101;
-                format_text(text_buffer, g_00a84610, *(s8 *)(v26 + (s32)g_00ae23e0 + 55), *(s8 *)(v26 + (s32)g_00ae23e0 + 55), frame.text_1c, v26 + (s32)g_00ae23e0 + 4);
+                format_text(text_buffer, g_00a84610, *(s8 *)(v26 + (s32)all_awards + 55), *(s8 *)(v26 + (s32)all_awards + 55), frame.text_1c, v26 + (s32)all_awards + 4);
                 a2->set_text(text_buffer);
-                v1 = (s32)a2->add_replacement((char *)(v26 + (s32)g_00ae23e0 + 4), 2004, v26 + (s32)g_00ae23e0);
+                v1 = (s32)a2->add_replacement((char *)(v26 + (s32)all_awards + 4), 2004, v26 + (s32)all_awards);
                 return v1;
             }
             if (v2 == 51) {
                 v25 = *(s32 *)((s32)a1 + 13);
                 *(s8 *)&local_10001c__4 = *(s8 *)((s32)a1 + 17);
-                v70 = g_00ae23e0;
+                v70 = all_awards;
                 v24 = v25 * 101;
                 v71 = *(s8 *)(v24 + (s32)v70 + 55);
                 v69 = v24 + (s32)v70;
                 format_text(text_buffer, g_00a845b0, v71, v71, v69 + 4, get_month_name(*(s32 *)&local_10001c__4));
                 a2->set_text(text_buffer);
-                v1 = (s32)a2->add_replacement((char *)(v24 + (s32)g_00ae23e0 + 4), 2004, v24 + (s32)g_00ae23e0);
+                v1 = (s32)a2->add_replacement((char *)(v24 + (s32)all_awards + 4), 2004, v24 + (s32)all_awards);
                 return v1;
             }
             if (v2 == 53) {

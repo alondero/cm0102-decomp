@@ -19,7 +19,7 @@ u32 BraNatThird::set_league_rules()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 2;
-    u32 global = *(u32 *)&g_009cf9e0;
+    u32 global = *(u32 *)&BRAZILIAN_NATIONAL_SECOND_DIVISION;
     vtable = (u8 *)(*(u8 **)base);
     *(u32 *)(base + 28) = global;
     base[0x4a] = 3;

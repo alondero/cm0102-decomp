@@ -37,12 +37,12 @@ AwardShortlist *AwardShortlist::construct_awol_manager(char *save_file)
             delete_object((s32)comp_screens);
             *self = 0;
         }
-        self[3] = absolute_value(person_count, 1);
+        self[3] = allocate_zeroed(person_count, 1);
         *self = (s32)(u32)(new fn_0068d020());
         self[1] = (s32)(u32)(new fn_0068d020());
         linked_list = (LinkedList *)(u32)(new fn_0068d020());
     } else {
-        self[3] = absolute_value(person_count, 1);
+        self[3] = allocate_zeroed(person_count, 1);
         *self = (s32)(u32)(new fn_0068d020());
         self[1] = (s32)(u32)(new fn_0068d020());
         linked_list = (LinkedList *)(u32)(new fn_0068d020());

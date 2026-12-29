@@ -40,8 +40,8 @@ void League::start_new_season_hol_prm()
         REPORT_ERROR(hol_prm_source, 511);
         return;
     }
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf56c])->adjust_club_values(1, 3, -3, 1);
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf56c])->call();
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[DUTCH_TOTO_DIVISION])->adjust_club_values(1, 3, -3, 1);
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[DUTCH_TOTO_DIVISION])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

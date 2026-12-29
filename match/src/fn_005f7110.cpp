@@ -7,7 +7,7 @@ void ArgSecond::write_outcome_news_hol_prm(s32 club, s32 outcome, s32 stage, s32
         return;
     }
     if ((s8)outcome == 0) {
-        if (competition_id == g_009cf56c) {
+        if (competition_id == DUTCH_TOTO_DIVISION) {
             if (fixture != 0) {
                 format_text(text_buffer, g_009cef4c, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club].short_name, this->competition->short_name);
             } else {

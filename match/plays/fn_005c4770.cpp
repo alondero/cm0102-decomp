@@ -110,7 +110,7 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
                                     if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
                                         match = *(s32 *)value_3;
                                         clubs_3 = clubs;
-                                        if (clubs_3[*(s32 *)match].euro_flag != g_009cf6f8) {
+                                        if (clubs_3[*(s32 *)match].euro_flag != INTER_TOTO_CUP) {
                                             value_9 = *(s32 *)match;
                                             value_10 = (s32)clubs_3 + value_9;
                                             value_8 = value_9 * 580 + value_10;

@@ -21,11 +21,11 @@ u32 EngThird::set_up_rules_2()
     base[0xbf] = 4;
     base[0xc0] = 0;
     base[0xc1] = 1;
-    *(u32 *)(base + 28) = *(u32 *)&g_009cf5c4;
+    *(u32 *)(base + 28) = *(u32 *)&ENGLISH_SECOND_DIVISION;
     first = (u8 *)(*(u8 **)(s32)(base + 4));
     second = (u8 *)(*(u8 **)(s32)(first + 93));
     if ((second[0x11c] & 4) != 0) {
-        *(u32 *)(base + 32) = *(u32 *)&g_009cf69c;
+        *(u32 *)(base + 32) = *(u32 *)&ENGLISH_CONFERENCE;
     } else {
         *(u32 *)(base + 32) = 0xffffffffu;
     }

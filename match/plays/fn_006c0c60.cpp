@@ -619,11 +619,11 @@ void MatchEng::calculate_team_strengths(s8 team)
                 value_4 = *(s32 *)(favourite_staff_6 + 83);
                 if (*(s32 *)(disliked_club_2 + 93) == value_4 && value_4 != 0) {
                     value_3 = *(s32 *)value_4;
-                    if (value_3 != g_009cf314 && value_3 != g_009cf45c && value_3 != g_009cf244) {
-                        if (value_3 == g_009cf4a8) {
+                    if (value_3 != GERMANY && value_3 != SCOTLAND && value_3 != BELGIUM) {
+                        if (value_3 == SWEDEN) {
                             number = (double)this->field_1de * 1.25;
-                        } else if (value_3 != g_009cf408 && value_3 != g_009cf2e4) {
-                            if (value_3 != g_009cf338 && value_3 != g_009cf2c0 && value_3 != g_009cf434 && value_3 != g_009cf300) {
+                        } else if (value_3 != NORWAY && value_3 != ENGLAND) {
+                            if (value_3 != HOLLAND && value_3 != DENMARK && value_3 != PORTUGAL && value_3 != FRANCE) {
                                 goto L267_l;
                             }
                             number = (double)this->field_1de * 1.100000023841858;

@@ -171,8 +171,8 @@ void Finance::update_finances_for_date(Date *date)
         *(Words2 *)(s32)frame.text = *(Words2 *)(u32)&Date(16, 5, 2004, -1);
         day = *(s32 *)frame.text;
         if (*(s16 *)&frame.text[2] == date->year && (s16)day == (*date).day) {
-            value_42 = g_009d025c;
-            if (value_42 != -1 && g_009d0248 != -1) {
+            value_42 = BRIGHTON_AND_HOVE_ALBION;
+            if (value_42 != -1 && EVERTON != -1) {
                 club_4 = (s32)&clubs[value_42];
                 value_51 = 0;
                 for (m = 0; m < stadium_count; m = m + 1, value_51 = value_51 + 78) {
@@ -226,7 +226,7 @@ void Finance::update_finances_for_date(Date *date)
                             }
                             {
                             List list;
-                            ((T *)fixture_manager)->collect_club_fixtures((*date).day, date->year, 200, (s16)(date->year + 1), g_009d025c, (u32)&list, -1, -2, -1);
+                            ((T *)fixture_manager)->collect_club_fixtures((*date).day, date->year, 200, (s16)(date->year + 1), BRIGHTON_AND_HOVE_ALBION, (u32)&list, -1, -2, -1);
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
                             item_2 = (Preferences *)((LinkedList *)&list)->next_item();
                             if (item_2 != 0) {
@@ -246,7 +246,7 @@ void Finance::update_finances_for_date(Date *date)
                         break;
                     }
                 }
-                club_3 = (s32)clubs + g_009d0248 + g_009d0248 * 64 + g_009d0248 * 512 + g_009d0248 * 4;
+                club_3 = (s32)clubs + EVERTON + EVERTON * 64 + EVERTON * 512 + EVERTON * 4;
                 value_41 = 0;
                 for (k = 0; k < stadium_count; k = k + 1, value_41 = value_41 + 78) {
                     if (*(s32 *)((s32)stadiums + value_41 + 60) < -0x2710) {
@@ -301,7 +301,7 @@ void Finance::update_finances_for_date(Date *date)
                                 }
                                 {
                                 List list_2;
-                                ((T *)fixture_manager)->collect_club_fixtures((*date).day, date->year, 200, (s16)(date->year + 1), g_009d0260, (u32)&list_2, -1, -2, -1);
+                                ((T *)fixture_manager)->collect_club_fixtures((*date).day, date->year, 200, (s16)(date->year + 1), SOUTHAMPTON, (u32)&list_2, -1, -2, -1);
                                 *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
                                 item = (Preferences *)((LinkedList *)&list_2)->next_item();
                                 if (item != 0) {
@@ -334,7 +334,7 @@ void Finance::update_finances_for_date(Date *date)
                     if (division_3 != 0) {
                         league_selected_3 = club_2->nation->league_selected;
                         if (league_selected_3 != 0) {
-                            if (*(s32 *)division_3 != g_009cf764) {
+                            if (*(s32 *)division_3 != A_LOWER_DIVISION) {
                                 if (league_selected_3 != 0) {
                                     goto L69_l;
                                 }
@@ -442,7 +442,7 @@ void Finance::update_finances_for_date(Date *date)
                     if (nation_3 != 0) {
                         league_selected_2 = nation_3->league_selected;
                         if (league_selected_2 != 0) {
-                            if (*(s32 *)division_2 != g_009cf764) {
+                            if (*(s32 *)division_2 != A_LOWER_DIVISION) {
                                 if (league_selected_2 != 0) {
                                     goto L126_l;
                                 }
@@ -764,7 +764,7 @@ void Finance::update_finances_for_date(Date *date)
                                 L258_l:;
                                     ;
                                     nation_2 = club->nation;
-                                    if (nation_2 != 0 && *(s32 *)nation_2 == g_009cf314) {
+                                    if (nation_2 != 0 && *(s32 *)nation_2 == GERMANY) {
                                         capacity = (s32)((double)capacity * 0.8);
                                     }
                                     reputation = club->reputation;
@@ -857,7 +857,7 @@ void Finance::update_finances_for_date(Date *date)
                         if (nation != 0) {
                             league_selected = nation->league_selected;
                             if (league_selected != 0) {
-                                if (*(s32 *)division != g_009cf764) {
+                                if (*(s32 *)division != A_LOWER_DIVISION) {
                                     if (league_selected != 0) {
                                         goto L294_l;
                                     }

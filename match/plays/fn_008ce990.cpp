@@ -24,7 +24,7 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
     {
     List list_2;
     nation = person->nation;
-    if (nation != 0 && *(s32 *)nation == g_009cf458) {
+    if (nation != 0 && *(s32 *)nation == SAUDI_ARABIA) {
         own_club = person->club;
         if ((own_club == 0 || own_club->nation == nation) && club != 0 && club->nation != nation) {
             if (out_reason != 0) {
@@ -111,7 +111,7 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
     }
     if (club != 0 && person != 0 && person->player != 0) {
         if (is_special_english_club(club) != 0) {
-            if (is_foreign_player(person, (Nation *)(g_00ae23a8 + g_009cf424 * 290), 1) != 0) {
+            if (is_foreign_player(person, (Nation *)(g_00ae23a8 + PAYS_BASQUE * 290), 1) != 0) {
                 if (out_reason != 0) {
                     *(s16 *)out_reason = 25;
                 }
@@ -120,9 +120,9 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
             }
         } else {
             club_nation = club->nation;
-            if (club_nation != 0 && *(s32 *)club_nation == g_009cf4dc) {
+            if (club_nation != 0 && *(s32 *)club_nation == TURKEY) {
                 division = club->division;
-                if (division == 0 || *(s32 *)division != g_009cf8d8) {
+                if (division == 0 || *(s32 *)division != TURKISH_PREMIER_DIVISION) {
                     if (is_foreign_player(person, club_nation, 1) != 0) {
                         if (out_reason != 0) {
                             *(s16 *)out_reason = 40;
@@ -134,11 +134,11 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
                 }
             }
             club_id = *(s32 *)club;
-            if (club_id == g_009d0128 || club_id == g_009d01a0) {
+            if (club_id == REAL_SOCIEDAD_C_F || club_id == REAL_SOCIEDAD_C_F_B) {
                 home_nation = person->nation;
-                if (home_nation == 0 || *(s32 *)home_nation == g_009cf488) {
+                if (home_nation == 0 || *(s32 *)home_nation == SPAIN) {
                     other_nation = person->second_nation;
-                    if (other_nation == 0 || *(s32 *)other_nation != g_009cf424) {
+                    if (other_nation == 0 || *(s32 *)other_nation != PAYS_BASQUE) {
                         if (out_reason != 0) {
                             *(s16 *)out_reason = 26;
                         }

@@ -43,7 +43,7 @@ u32 League::pick_league_teams()
     if (entry_list != 0) {
         free_memory((s32)entry_list);
     }
-    result = (char *)absolute_value(16, 4);
+    result = (char *)allocate_zeroed(16, 4);
     this->entry_list = result;
     if (result == 0) {
         REPORT_ERROR(pol_first_source, 326);
@@ -52,7 +52,7 @@ u32 League::pick_league_teams()
     club = clubs;
     for (i_2 = 0; i_2 < club_count; i_2 = i_2 + 1, club = club + 1) {
         division = club->division;
-        if (division != 0 && *(s32 *)division == g_009cf858) {
+        if (division != 0 && *(s32 *)division == POLISH_FIRST_DIVISION) {
             position = club->last_position;
             if (club->last_division != this->competition) {
                 if (position != 1 && position != 2) {

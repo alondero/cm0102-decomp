@@ -118,7 +118,7 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
                 }
                 if (reason != 18 && reason != 19) {
                     if (reason == 25) {
-                        get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf424 * 290), frame.out, 100, 13);
+                        get_nation_adjective((Nation *)(g_00ae23a8 + PAYS_BASQUE * 290), frame.out, 100, 13);
                         short_name_gender = club->short_name_gender;
                         value_9 = (u32)frame.out;
                     } else if (reason == 40) {
@@ -126,7 +126,7 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
                         short_name_gender = club->short_name_gender;
                         value_9 = (u32)frame.out;
                     } else if (reason == 26) {
-                        get_nation_adjective((Nation *)(g_00ae23a8 + g_009cf488 * 290), frame.out, 100, 13);
+                        get_nation_adjective((Nation *)(g_00ae23a8 + SPAIN * 290), frame.out, 100, 13);
                         short_name_gender = club->short_name_gender;
                         value_9 = (u32)frame.out;
                     } else {

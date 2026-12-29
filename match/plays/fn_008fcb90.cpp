@@ -29,12 +29,12 @@ u32 TurCup::set_up_teams()
     club = clubs;
     for (s32 i = 0; i < club_count - nation_count * 2; i++) {
         division = club->division;
-        if (division != 0 && first_count < 30 && *(s32 *)division == g_009cf8e0) {
+        if (division != 0 && first_count < 30 && *(s32 *)division == TURKISH_2_DIVISION_CATEGORY_B) {
             frame.values[first_count++] = (s32)club;
         } else if (division != 0) {
-            if (*(s32 *)division == g_009cf8dc && second_count < 20) {
+            if (*(s32 *)division == TURKISH_2_DIVISION_CATEGORY_A && second_count < 20) {
                 frame.values_2[second_count++] = (s32)club;
-            } else if (division != 0 && *(s32 *)division == g_009cf8d8) {
+            } else if (division != 0 && *(s32 *)division == TURKISH_PREMIER_DIVISION) {
                 other_count++;
                 *(s32 *)(this->entry_records + this->team_count * 6 - other_count * 6) = (s32)club;
                 *(s8 *)(this->entry_records + this->team_count * 6 - other_count * 6 + 5) = 0;

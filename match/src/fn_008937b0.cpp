@@ -28,9 +28,9 @@ u32 SwedenAwards::create_swedish_awards(char *file)
         *(s32 *)(this->competition + 16) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfd14, 3000, 1000, -1, 1, 0, 0, (s32)file, 1));
         *(s32 *)(this->competition + 20) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfd20, 300, 1000, -1, 1, 0, 0, (s32)file, 1));
         *(s32 *)(this->competition + 24) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfd18, 3000, 100, -1, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 28) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfcb4, 1000, 0, g_009cf5ec, 1, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 32) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfb8c, 0x1388, 2500, g_009cf5ec, 1, 0, 1, (s32)file, 1));
-        result = (u32)(new fn_008af520(nation, award_index, g_009cfcb8, 500, 0, g_009cf5f0, 1, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 28) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfcb4, 1000, 0, SWEDISH_PREMIER_DIVISION, 1, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 32) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfb8c, 0x1388, 2500, SWEDISH_PREMIER_DIVISION, 1, 0, 1, (s32)file, 1));
+        result = (u32)(new fn_008af520(nation, award_index, g_009cfcb8, 500, 0, SWEDISH_FIRST_DIVISION, 1, 0, (s32)file, 1));
         *(s32 *)(this->competition + 36) = result;
     }
     return result;

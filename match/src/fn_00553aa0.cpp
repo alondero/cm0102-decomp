@@ -15,8 +15,8 @@ void League::start_new_season_den_prm()
     ((Vb0_0 *)(s32)this)->call(1);
     move_den_promoted_clubs();
     adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5b0])->adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5b4])->adjust_club_values(2, -3, 3, 0);
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[DANISH_FIRST_DIVISION])->adjust_club_values(1, 3, -3, 1);
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[DANISH_SECOND_DIVISION])->adjust_club_values(2, -3, 3, 0);
     free_table(0);
     fixture_list = this->fixture_list;
     if (fixture_list != 0) {
@@ -44,8 +44,8 @@ void League::start_new_season_den_prm()
         REPORT_ERROR(den_prm_source, 559);
         return;
     }
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5b0])->call();
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5b4])->call();
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[DANISH_FIRST_DIVISION])->call();
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[DANISH_SECOND_DIVISION])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

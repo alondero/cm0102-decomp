@@ -40,7 +40,7 @@ void ScoLgeCup::start_new_season_2()
     this->field_b1 = 0;
     this->field_45 = 0;
     this->team_count = 40;
-    slots = (char *)absolute_value(40, 6);
+    slots = (char *)allocate_zeroed(40, 6);
     this->field_a7 = slots;
     if (slots == 0) {
         REPORT_ERROR(sco_lge_cup_source, 641);

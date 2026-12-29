@@ -10,7 +10,7 @@ u32 League::collect_entrants_wel_lge_cup()
     char *memory;
     s32 count = 0;
     this->entrant_count = (char *)18;
-    memory = (char *)absolute_value(4, 18);
+    memory = (char *)allocate_zeroed(4, 18);
     this->entry_list = memory;
     if (memory == 0) {
         {
@@ -27,7 +27,7 @@ u32 League::collect_entrants_wel_lge_cup()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf94c) {
+            if (division != 0 && *(s32 *)division == WELSH_PREMIER_DIVISION) {
                 count++;
                 ((s32 *)this->entry_list)[count - 1] = (s32)club;
             }

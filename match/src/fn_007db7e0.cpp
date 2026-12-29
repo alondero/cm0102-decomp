@@ -9,5 +9,5 @@ void RbAustralia::get_australia_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_australia_source, 173);
         return;
     }
-    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf224 * 290), out, size, form);
+    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + AUSTRALIA * 290), out, size, form);
 }

@@ -21,8 +21,8 @@ fn_005525e0_00552870::fn_005525e0_00552870(s16 year, s32 competition)
         club = 0;
         do {
             s32 value = *(s32 *)((s32)club + (s32)clubs_2 + 87);
-            if (value != 0 && *(s32 *)value == g_009cf5b8) {
-                *(s32 *)((s32)club + (s32)clubs_2 + 87) = (s32)&competitions[g_009cf764];
+            if (value != 0 && *(s32 *)value == DANISH_KVALIFIKATIONSRAKKEN) {
+                *(s32 *)((s32)club + (s32)clubs_2 + 87) = (s32)&competitions[A_LOWER_DIVISION];
                 clubs_2 = clubs;
             }
             count++;

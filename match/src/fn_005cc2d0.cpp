@@ -15,12 +15,12 @@ void Friendly::init_friendly_rivals()
         this->field_3506 = 0;
         return;
     }
-    *(s32 *)list = g_009cf354;
-    *(s32 *)(this->rival_pairs + 4) = g_009cf4f8;
-    *(s32 *)(this->rival_pairs + 8) = g_009cf358;
+    *(s32 *)list = IRAN;
+    *(s32 *)(this->rival_pairs + 4) = UNITED_STATES;
+    *(s32 *)(this->rival_pairs + 8) = IRAQ;
     *(s32 *)(this->rival_pairs + 12) = -1;
-    *(s32 *)(this->rival_pairs + 16) = g_009cf508;
-    *(s32 *)(this->rival_pairs + 20) = g_009cf4f8;
-    *(s32 *)(this->rival_pairs + 24) = g_009cf404;
-    *(s32 *)(this->rival_pairs + 28) = g_009cf484;
+    *(s32 *)(this->rival_pairs + 16) = VIETNAM;
+    *(s32 *)(this->rival_pairs + 20) = UNITED_STATES;
+    *(s32 *)(this->rival_pairs + 24) = NORTH_KOREA;
+    *(s32 *)(this->rival_pairs + 28) = SOUTH_KOREA;
 }

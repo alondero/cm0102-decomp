@@ -17,7 +17,7 @@ void League::promote_and_relegate()
     Club *club;
     Competition *division;
     Nation *nation;
-    s32 lower_league = *(s32 *)(g_00adadfc + g_009cf85c * 4);
+    s32 lower_league = *(s32 *)(g_00adadfc + POLISH_SECOND_DIVISION * 4);
     s32 club_count_in_top = 0;
     s32 list = allocate(club_count * 4);
     if (list == 0) {
@@ -27,9 +27,9 @@ void League::promote_and_relegate()
     club = clubs;
     for (s32 i = 0; i < club_count; i++) {
         nation = club->nation;
-        if (nation != 0 && *(s32 *)nation == g_009cf430) {
+        if (nation != 0 && *(s32 *)nation == POLAND) {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf868) {
+            if (division != 0 && *(s32 *)division == POLISH_LOWER_DIVISION) {
                 ((s32 *)list)[(s16)club_count_in_top++] = (s32)club;
                 club->last_division = club->division;
             }
@@ -41,14 +41,14 @@ void League::promote_and_relegate()
         here::fn_004afbd0(list, club_count_in_top, 4);
         cursor = (Club **)list;
         for (s32 remaining = 4; remaining != 0; remaining--) {
-            move_club_to_division(*cursor, &competitions[g_009cf85c], 1);
+            move_club_to_division(*cursor, &competitions[POLISH_SECOND_DIVISION], 1);
             cursor++;
         }
         s32 team_count = *(s16 *)(lower_league + 62);
         s32 index = team_count - *(s8 *)(lower_league + 193);
         if (index < team_count) {
             do {
-                competition = &competitions[g_009cf868];
+                competition = &competitions[POLISH_LOWER_DIVISION];
                 relegate_club((Club *)*(s32 *)((WcAsiaLeague *)lower_league)->get_team_entry(index), competition, 1);
                 index++;
             } while (index < team_count);

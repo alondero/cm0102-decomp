@@ -12,8 +12,8 @@ fn_007dcf90::fn_007dcf90(s32 file)
     *(s8 *)&self->field_4 = 0;
     *(s8 *)&self->field_5 = 9;
     *(s8 *)&self->field_6 = 5;
-    *(s32 *)&self->field_17 = g_009cf2e4;
-    *(s32 *)&self->field_1b = g_009cfa10;
+    *(s32 *)&self->field_17 = ENGLAND;
+    *(s32 *)&self->field_1b = EUROPE;
     *(s8 *)&self->field_1f = 9;
     *(s8 *)&self->field_20 = -1;
     *(s8 *)&self->field_21 = 1;

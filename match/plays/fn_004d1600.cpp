@@ -486,8 +486,8 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                         }
                     }
                     value_89 = *(s32 *)buying_club;
-                    value_88 = g_009d0118;
-                    value_86 = g_009d011c;
+                    value_88 = GLASGOW_CELTIC;
+                    value_86 = GLASGOW_RANGERS;
                     if (value_89 == value_88 || value_89 == value_86) {
                         value_87 = *(s32 *)club;
                         if (value_87 == value_88 || value_87 == value_86) {
@@ -536,7 +536,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                     }
                     if (buying_club != *(s32 *)(club + 179) && buying_club != *(s32 *)(club + 183) && buying_club != *(s32 *)(club + 187)) {
                         competition_3 = (Competition *)*(s32 *)(buying_club + 87);
-                        if (competition_3 != 0 && *(s32 *)competition_3 != g_009cf764 && (s32)competition_3 == *(s32 *)(club + 87)) {
+                        if (competition_3 != 0 && *(s32 *)competition_3 != A_LOWER_DIVISION && (s32)competition_3 == *(s32 *)(club + 87)) {
                             number_77 = (double)value_81 * 0.005 + 1.0;
                             *(double *)&out_info[4] = number_77;
                             if (number_77 < 1.0) {
@@ -789,7 +789,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                     nation_2 = (Nation *)*(s32 *)(club + 83);
                     if (nation_2 != 0) {
                         value_74 = *(s32 *)nation_2;
-                        if ((value_74 == g_009cf2e4 || value_74 == g_009cf360 || value_74 == g_009cf488 || value_74 == g_009cf300 || value_74 == g_009cf314 || value_74 == g_009cf45c || value_74 == g_009cf4f8 || value_74 == g_009cf36c || value_74 == g_009cf338 || value_74 == g_009cf434) && (nation_2->league_standard > 12 || value_73 >= 0x1b58) && club_finances != 0 && ((T *)club_finances)->get_wealth_rating() != -1 && ((T *)club_finances)->get_wealth_rating() != -2) {
+                        if ((value_74 == ENGLAND || value_74 == ITALY || value_74 == SPAIN || value_74 == FRANCE || value_74 == GERMANY || value_74 == SCOTLAND || value_74 == UNITED_STATES || value_74 == JAPAN || value_74 == HOLLAND || value_74 == PORTUGAL) && (nation_2->league_standard > 12 || value_73 >= 0x1b58) && club_finances != 0 && ((T *)club_finances)->get_wealth_rating() != -1 && ((T *)club_finances)->get_wealth_rating() != -2) {
                             has_first_contract_flag_2 = (Club *)has_first_contract_flag((Person *)person, 0);
                             if (has_first_contract_flag_2 == 0 && has_contract_status_flags_2((Person *)person, has_first_contract_flag_2) == 0) {
                                 if ((shortlist_slot == 0 || *(s32 *)(shortlist_slot + 15) != *(s32 *)person) && (*(s8 *)(person + 109) != 2 || *(s32 *)(club + 475) <= -1)) {
@@ -1590,7 +1590,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                 }
                 nation = (Nation *)*(s32 *)(club + 83);
                 if (nation != 0) {
-                    if (*(s32 *)nation == g_009cf434) {
+                    if (*(s32 *)nation == PORTUGAL) {
                         if (price > player_value) {
                             number = (double)player_value;
                             number_66 = (double)price;
@@ -1608,7 +1608,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                         } else {
                             goto L691_l;
                         }
-                    } else if (nation != 0 && *(s32 *)nation == g_009cf484 && price > player_value && price > 0xc350) {
+                    } else if (nation != 0 && *(s32 *)nation == SOUTH_KOREA && price > player_value && price > 0xc350) {
                         number = (double)(price - 0xc350) * 0.15 + 50000.0;
                     } else {
                         goto L691_l;

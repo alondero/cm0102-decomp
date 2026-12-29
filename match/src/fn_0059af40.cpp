@@ -100,21 +100,21 @@ u32 Finance::get_match_takings(Preferences *fixture, s32 ticket_price)
     case 1:
         ;
     }
-    if (*(s32 *)&fixture->favourite_staff[0]->ambition != 0 && *(s32 *)*(s32 *)&fixture->favourite_staff[0]->ambition == g_009cf570) {
+    if (*(s32 *)&fixture->favourite_staff[0]->ambition != 0 && *(s32 *)*(s32 *)&fixture->favourite_staff[0]->ambition == ITALIAN_SERIE_A) {
         number = (float)takings * 1.25;
-    } else if (*(s32 *)fixture->favourite_staff[0] == g_009d0250) {
+    } else if (*(s32 *)fixture->favourite_staff[0] == CHELSEA) {
         number = (float)takings * 1.5;
     } else {
-        if (*(s32 *)fixture->favourite_staff[0] != g_009d0110) {
-            if (*(s32 *)fixture->favourite_staff[0] == g_009d0248) {
+        if (*(s32 *)fixture->favourite_staff[0] != ARSENAL) {
+            if (*(s32 *)fixture->favourite_staff[0] == EVERTON) {
                 number = (float)takings * 0.75;
                 goto L50_l;
             }
-            if (*(s32 *)fixture->favourite_staff[0] == g_009d0244) {
+            if (*(s32 *)fixture->favourite_staff[0] == LIVERPOOL) {
                 number = (float)takings * 0.9;
                 goto L50_l;
             }
-            if (*(s32 *)fixture->favourite_staff[0] != g_009d024c) {
+            if (*(s32 *)fixture->favourite_staff[0] != TOTTENHAM_HOTSPUR) {
                 goto L51_l;
             }
         }
@@ -125,7 +125,7 @@ L50_l:;
     takings = (s32)number;
 L51_l:;
     ;
-    if (*(s32 *)((s32)fixture->favourite_staff[0] + 83) != 0 && *(s32 *)*(s32 *)((s32)fixture->favourite_staff[0] + 83) == g_009cf314) {
+    if (*(s32 *)((s32)fixture->favourite_staff[0] + 83) != 0 && *(s32 *)*(s32 *)((s32)fixture->favourite_staff[0] + 83) == GERMANY) {
         takings = (s32)((float)takings * 1.2);
     }
     return takings;

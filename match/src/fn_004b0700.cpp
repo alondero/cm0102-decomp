@@ -6,9 +6,9 @@ u32 has_club_league_table(s32 competition_id)
     Competition *competition;
     League *league;
     Club *club;
-    if (competition_id != g_009cf6b0) {
-        if (competition_id != g_009cf5d8) {
-            if (competition_id != g_009cf548) {
+    if (competition_id != SPANISH_LOWER_DIVISION) {
+        if (competition_id != FRENCH_CFA) {
+            if (competition_id != FRENCH_LOWER_DIVISION) {
                 if (competitions[competition_id].nation == 0) {
                     return 0;
                 }

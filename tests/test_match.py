@@ -318,7 +318,7 @@ def test_status_counts_exact_code_against_all_code_of_the_game(monkeypatch, caps
 
 def test_the_list_holds_functions_only():
     rows = [line.split("\t") for line in (match.HERE / "functions.tsv").read_text().splitlines() if line[0] != "#"]
-    assert len(rows) == 7067 and sum(int(n) + int(more) for _, n, more in rows) == 5520141
+    assert len(rows) == 7079 and sum(int(n) + int(more) for _, n, more in rows) == 5520621
 
 
 HANGS = """

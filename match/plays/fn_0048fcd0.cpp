@@ -229,7 +229,7 @@ L23_l:;
         *(s32 *)((u32)((u8 *)&o_frame_14c + 208) + value_18) = *(s32 *)(award + 5);
         tab_count++;
     }
-    if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)comp->competition) == 0 && *(s32 *)comp->competition != g_009cf6f8) {
+    if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)comp->competition) == 0 && *(s32 *)comp->competition != INTER_TOTO_CUP) {
         value_17 = tab_count * 212;
         format_text((char *)((u32)((u8 *)&o_frame_14c + 4) + value_17), g_0099c074, empty_text);
         *(s32 *)((u32)((u8 *)&o_frame_14c + 204) + value_17) = 4;

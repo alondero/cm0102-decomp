@@ -32,7 +32,7 @@ fn_0084cf50_0084d150::fn_0084cf50_0084d150(u16 year, u32 competition)
         return;
     }
     *(u16 *)(self + 0x3e) = 0x53;
-    value = (char *)absolute_value(0x53, 6);
+    value = (char *)allocate_zeroed(0x53, 6);
     *(u32 *)(self + 0xa7) = (u32)value;
     if (value == 0) {
         {

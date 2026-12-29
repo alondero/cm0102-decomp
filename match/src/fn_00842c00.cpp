@@ -23,7 +23,7 @@ void ShortlistManager::alert_clubs_to_player(Person *person, s32 forced)
     player = person->player;
     if (player != 0 && (forced != 0 || player->current_reputation >= 0x157c) && (s8)(*(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 48) != 16 && person->club_job == 11 && (person->national_job_nation == 0 || person->national_job != 5)) {
         nation = person->nation;
-        if ((nation == 0 || *(s32 *)nation != g_009cf458) && ((TransferManager *)*(s32 *)g_00de1f54)->get_agreed_future_move(person, 0) == 0) {
+        if ((nation == 0 || *(s32 *)nation != SAUDI_ARABIA) && ((TransferManager *)*(s32 *)g_00de1f54)->get_agreed_future_move(person, 0) == 0) {
             if (person->club != 0) {
                 char text[8];
                 *(Words2 *)(s32)text = *(Words2 *)&((T *)&game_date)->fn_0054c8e0(200);

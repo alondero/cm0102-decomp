@@ -23,7 +23,7 @@ s32 create_oceanian_club_comps(s32 continent)
         *(s8 *)(continent + 67) = 6;
         if (is_continent_selected((Continent *)*(s32 *)(continent + 4)) != 0) {
             *(s32 *)(continent + 12) = 1;
-            list = (char *)absolute_value(4, 1);
+            list = (char *)allocate_zeroed(4, 1);
             *(s32 *)(continent + 16) = (s32)list;
             if (list == 0) {
                 split_path(setup_source, 0, 0, file_name, file_type);
@@ -33,7 +33,7 @@ s32 create_oceanian_club_comps(s32 continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            *(s32 *)*(s32 *)(continent + 16) = (u32)(new fn_00796fd0(Yr(game_year), (s32)&competitions[g_009cf7cc]));
+            *(s32 *)*(s32 *)(continent + 16) = (u32)(new fn_00796fd0(Yr(game_year), (s32)&competitions[OCEANIA_CLUB_CHAMPIONSHIP]));
         } else {
             *(s32 *)(continent + 12) = 0;
             *(s32 *)(continent + 16) = 0;

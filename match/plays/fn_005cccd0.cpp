@@ -13,7 +13,7 @@ extern "C" u8 g_009cd274[];
 extern "C" u8 g_009cd27c[];
 extern "C" u8 g_009cd28c[];
 extern "C" u8 g_009cd298[];
-extern "C" s32 g_009cf764;
+extern "C" s32 A_LOWER_DIVISION;  // g_009cf764
 extern "C" s8 g_00a83608;
 extern "C" s32 award_manager;  // g_00ad9c60
 extern "C" s32 g_00ad9c6c;
@@ -771,7 +771,7 @@ L39_l:;
                         }
                     } else {
                         value_5 = *(s32 *)(club + 87);
-                        if ((value_5 == 0 || *(s32 *)value_5 == g_009cf764) && (result + value_3) % 7 != 0) {
+                        if ((value_5 == 0 || *(s32 *)value_5 == A_LOWER_DIVISION) && (result + value_3) % 7 != 0) {
                             continue;
                         }
                     }

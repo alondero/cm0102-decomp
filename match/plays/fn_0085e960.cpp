@@ -8,28 +8,28 @@ struct Bits0_4 {
 struct Bits0_7 {
     u8 field : 7;
 };
-extern "C" s32 g_009cf224;
-extern "C" s32 g_009cf244;
-extern "C" s32 g_009cf2ac;
-extern "C" s32 g_009cf2c0;
-extern "C" s32 g_009cf2dc;
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf2fc;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf314;
-extern "C" s32 g_009cf338;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf36c;
-extern "C" s32 g_009cf3e4;
-extern "C" s32 g_009cf408;
-extern "C" s32 g_009cf430;
-extern "C" s32 g_009cf434;
-extern "C" s32 g_009cf45c;
-extern "C" s32 g_009cf484;
-extern "C" s32 g_009cf488;
-extern "C" s32 g_009cf4a8;
-extern "C" s32 g_009cf4f8;
-extern "C" s32 g_009cf510;
+extern "C" s32 AUSTRALIA;  // g_009cf224
+extern "C" s32 BELGIUM;  // g_009cf244
+extern "C" s32 CROATIA;  // g_009cf2ac
+extern "C" s32 DENMARK;  // g_009cf2c0
+extern "C" s32 REPUBLIC_OF_IRELAND;  // g_009cf2dc
+extern "C" s32 ENGLAND;  // g_009cf2e4
+extern "C" s32 FINLAND;  // g_009cf2fc
+extern "C" s32 FRANCE;  // g_009cf300
+extern "C" s32 GERMANY;  // g_009cf314
+extern "C" s32 HOLLAND;  // g_009cf338
+extern "C" s32 ITALY;  // g_009cf360
+extern "C" s32 JAPAN;  // g_009cf36c
+extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
+extern "C" s32 NORWAY;  // g_009cf408
+extern "C" s32 POLAND;  // g_009cf430
+extern "C" s32 PORTUGAL;  // g_009cf434
+extern "C" s32 SCOTLAND;  // g_009cf45c
+extern "C" s32 SOUTH_KOREA;  // g_009cf484
+extern "C" s32 SPAIN;  // g_009cf488
+extern "C" s32 SWEDEN;  // g_009cf4a8
+extern "C" s32 UNITED_STATES;  // g_009cf4f8
+extern "C" s32 WALES;  // g_009cf510
 extern "C" s32 g_00adadfc;
 extern "C" u8 contract_manager_2[];  // g_00ae1050
 extern "C" u8 g_00ae23bc[];
@@ -456,7 +456,7 @@ void T::set_new_contract(s32 person, s32 wage)
                 value_5 = *(s32 *)(club + 83);
                 if (value_5 != 0) {
                     value_4 = *(s32 *)value_5;
-                    if (value_4 == g_009cf484) {
+                    if (value_4 == SOUTH_KOREA) {
                         price_12 = (double)(level * level);
                         if (price < price_12) {
                             price = price_12;
@@ -468,7 +468,7 @@ void T::set_new_contract(s32 person, s32 wage)
                             price = (price - 2500.0) * 0.5 + 2500.0;
                         }
                     } else {
-                        if (value_4 == g_009cf45c) {
+                        if (value_4 == SCOTLAND) {
                             price_11 = (double)(level * level * 5);
                             if (price < price_11) {
                                 price = price_11;
@@ -484,19 +484,19 @@ void T::set_new_contract(s32 person, s32 wage)
                                 goto L146_l;
                             }
                         } else {
-                            if (value_4 == g_009cf2ac) {
+                            if (value_4 == CROATIA) {
                                 price_10 = (double)(level * level * 10);
                                 if (price < price_10) {
                                     price = price_10;
                                 }
                                 goto L146_l;
                             }
-                            if (value_4 != g_009cf314 && value_4 != g_009cf300 && value_4 != g_009cf338) {
-                                if (value_4 != g_009cf4a8 && value_4 != g_009cf224) {
-                                    if (value_4 != g_009cf510 && value_4 != g_009cf2fc && value_4 != g_009cf2dc && value_4 != g_009cf3e4) {
-                                        if (value_4 != g_009cf2c0 && value_4 != g_009cf430 && value_4 != g_009cf408) {
-                                            if (value_4 != g_009cf244 && value_4 != g_009cf434) {
-                                                if (value_4 != g_009cf36c && value_4 != g_009cf2e4 && value_4 != g_009cf360 && value_4 != g_009cf488 && value_4 != g_009cf4f8) {
+                            if (value_4 != GERMANY && value_4 != FRANCE && value_4 != HOLLAND) {
+                                if (value_4 != SWEDEN && value_4 != AUSTRALIA) {
+                                    if (value_4 != WALES && value_4 != FINLAND && value_4 != REPUBLIC_OF_IRELAND && value_4 != NORTHERN_IRELAND) {
+                                        if (value_4 != DENMARK && value_4 != POLAND && value_4 != NORWAY) {
+                                            if (value_4 != BELGIUM && value_4 != PORTUGAL) {
+                                                if (value_4 != JAPAN && value_4 != ENGLAND && value_4 != ITALY && value_4 != SPAIN && value_4 != UNITED_STATES) {
                                                     price_9 = (double)(level * level * 10);
                                                     if (price < price_9) {
                                                         price = price_9;

@@ -27,7 +27,7 @@ u32 League::pick_division_clubs()
             candidate = club->division;
             if (candidate != 0) {
                 candidate = (Competition *)*(u32 *)candidate;
-                group = (Competition *)*(u32 *)&g_009cf5b0;
+                group = (Competition *)*(u32 *)&DANISH_FIRST_DIVISION;
                 if (candidate == group) {
                     ((League *)self)->set_table_entry(selected++, club, 0, 0);
                     if ((s16)(s8)selected == *(s16 *)(self + 0x3e)) {

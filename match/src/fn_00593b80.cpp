@@ -20,7 +20,7 @@ u32 FinFirst::set_up_rules_2()
     base[0xbf] = 0;
     base[0xc0] = 1;
     base[0xc1] = 2;
-    s32 global_value = g_009cf7e8;
+    s32 global_value = FINNISH_PREMIER_DIVISION;
     *(s32 *)(base + 28) = global_value;
     base[0x4a] = 3;
     base[0x52] = 2;

@@ -20,7 +20,7 @@ u32 League::collect_division_clubs_por_prm()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf60c) {
+            if (division != 0 && *(s32 *)division == PORTUGUESE_PREMIER_DIVISION) {
                 set_table_entry(added++, club, 0, 0);
                 if (added == this->team_count) {
                     break;

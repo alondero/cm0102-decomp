@@ -20,7 +20,7 @@ u32 League::fill_entrant_clubs_bra_reg_central()
     if (club_count > 0) {
         do {
             division = club->reserve_division;
-            if (division != 0 && *(s32 *)division == g_009cf998) {
+            if (division != 0 && *(s32 *)division == BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP) {
                 set_table_entry(count++, club, 0, 0);
                 if (count == this->team_count) {
                     break;

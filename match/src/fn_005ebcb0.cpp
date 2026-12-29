@@ -28,7 +28,7 @@ u32 League::pick_league_clubs_gre_second()
             profile = club->division;
             if (profile != 0) {
                 u32 country = *(u32 *)profile;
-                u32 wanted = *(u32 *)&g_009cf870;
+                u32 wanted = *(u32 *)&GREEK_SECOND_DIVISION;
                 if (country == wanted) {
                     ((League *)self)->set_table_entry(selected++, club, 0, 0);
                     if ((u16)(s16)(s8)selected == *(u16 *)(self + 0x3e)) {

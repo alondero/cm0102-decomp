@@ -85,7 +85,7 @@ void draw_club_search_results(s32 top, s32 bottom)
             }
             if (club->division != 0) {
                 if (club->division->nation != 0 && club->division->nation->league_selected != 0 && ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] == 0) {
-                    ((T *)&screens)->add_label(list, 2, row_2, 1, 0, 1, 2, orange_colour, (s32)competitions[g_009cf764].short_name);
+                    ((T *)&screens)->add_label(list, 2, row_2, 1, 0, 1, 2, orange_colour, (s32)competitions[A_LOWER_DIVISION].short_name);
                 } else {
                     if (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] != 0) {
                         ((T *)&screens)->add_button(list, 2, row_2, 1, 0, 1, 2, orange_colour, (s32)club->division->short_name, 2000, (s32)club->division);

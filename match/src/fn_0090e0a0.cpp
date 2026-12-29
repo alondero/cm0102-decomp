@@ -65,10 +65,10 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
     person->year_of_birth = get_age_on_date(person, (u32)&game_date);
     person->nation = club->nation;
     club_id = *(s32 *)club;
-    if (club_id != g_009d0120 && club_id != g_009d0134 && club_id != g_009d0128 && club_id != g_009d01a0 && club_id != g_009d0124) {
+    if (club_id != ATHLETIC_CLUB_DE_BILBAO && club_id != ATHLETIC_CLUB_DE_BILBAO_B && club_id != REAL_SOCIEDAD_C_F && club_id != REAL_SOCIEDAD_C_F_B && club_id != C_D_ALAVES) {
         person->second_nation = 0;
     } else {
-        person->second_nation = (Nation *)(*(s32 *)g_00ae23a8 + g_009cf424 * 290);
+        person->second_nation = (Nation *)(*(s32 *)g_00ae23a8 + PAYS_BASQUE * 290);
     }
     person->international_caps = 0;
     person->international_goals = 0;

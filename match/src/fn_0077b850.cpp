@@ -23,7 +23,7 @@ s32 second_colour;
     tab = screens.get_page_value(0);
     is_current = screens.get_page_value(1);
     human = *(s32 *)((u32)page_managers + current_page * 768);
-    team = (Club *)(*(s32 *)(human + 57) != 0 ? *(s32 *)(human + 57) : (s32)&clubs[g_009d025c]);
+    team = (Club *)(*(s32 *)(human + 57) != 0 ? *(s32 *)(human + 57) : (s32)&clubs[BRIGHTON_AND_HOVE_ALBION]);
     draw_menubar(4, 0);
     get_club_colours(team, 1, (u32)&second_colour, (u32)&first_colour);
     if (*(s32 *)(human + 57) != 0) {

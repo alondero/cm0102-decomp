@@ -24,7 +24,7 @@ u32 GerRegional::set_up_rules_3()
     } else {
         base[0xc1] = 4;
     }
-    u32 global_value = *(u32 *)&g_009cf550;
+    u32 global_value = *(u32 *)&GERMAN_SECOND_DIVISION;
     u32 vtable = *(u32 *)base;
     *(u32 *)(base + 28) = global_value;
     *(u32 *)(base + 32) = 0xffffffffu;

@@ -2,7 +2,7 @@
 extern "C" __declspec(dllimport) s32 __stdcall HeapAlloc(s32, s32, s32);
 extern "C" s32 g_00de4400;
 
-extern "C" s32 absolute_value(s32 value, s32 value_2)
+extern "C" s32 allocate_zeroed(s32 value, s32 value_2)
 {
     char *result;
     u32 small_block_threshold_2 = value * value_2;

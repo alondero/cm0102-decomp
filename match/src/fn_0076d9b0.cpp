@@ -58,7 +58,7 @@ u32 __stdcall fn_0076d9b0(u32 record, u32 candidate)
     if (first_owner != candidate_owner_4 && *(u32 *)(record + 0x1eu) != (u32)candidate_owner_4) {
         return 0;
     }
-    u32 forbidden_id = *(u32 *)&g_009cf434;
+    u32 forbidden_id = *(u32 *)&PORTUGAL;
     if (*(u32 *)candidate_owner_4 == forbidden_id) {
         other = (Nation *)*(u32 *)(record + 0x1eu);
         if (other != 0 && *(u32 *)other == forbidden_id) {

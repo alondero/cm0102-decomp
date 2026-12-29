@@ -41,7 +41,7 @@ u32 League::choose_oceania_entrants()
         REPORT_ERROR(oceania_club_champ_source, 775);
         return 0;
     }
-    champion = get_latest_placed_club(&competitions[g_009cf89c], 0);
+    champion = get_latest_placed_club(&competitions[AUSTRALIAN_NATIONAL_SOCCER_LEAGUE], 0);
     club_9 = clubs;
     s32 i = 0;
     if (club_count - nation_count * 2 > 0) {
@@ -53,15 +53,15 @@ u32 League::choose_oceania_entrants()
             nation = club_9->nation;
             if (nation != 0) {
                 continent = nation->continent;
-                if (continent != 0 && *(s32 *)continent == g_009cfa18) {
+                if (continent != 0 && *(s32 *)continent == OCEANIA) {
                     s32 value = *(s32 *)nation;
-                    if (value == g_009cf3f4 && (s16)first_count < 20) {
+                    if (value == NEW_ZEALAND && (s16)first_count < 20) {
                         frame.values[(s16)first_count++] = (s32)club_9;
-                    } else if (value == g_009cf224 && (s16)second_count < 20) {
+                    } else if (value == AUSTRALIA && (s16)second_count < 20) {
                         frame.values_6[(s16)second_count++] = (s32)club_9;
-                    } else if (value == g_009cf4b4 && (s16)third_count < 20) {
+                    } else if (value == TAHITI && (s16)third_count < 20) {
                         frame.values_3[(s16)third_count++] = (s32)club_9;
-                    } else if (value == g_009cf2f8 && (s16)fourth_count < 20) {
+                    } else if (value == FIJI && (s16)fourth_count < 20) {
                         frame.values_2[(s16)fourth_count++] = (s32)club_9;
                     } else if (is_in_nation_group(nation) != 0 && (s16)other_count < 20) {
                         frame.values_4[(s16)other_count++] = (s32)club_9;

@@ -22,7 +22,7 @@ fn_00906980::fn_00906980(u32 input)
     u32 base;
     u32 offset;
     u32 result;
-    *(u32 *)(self + 0x0e) = *(u32 *)g_00ae23a8 + *(u32 *)&g_009cf4f8 * 0x122u;
+    *(u32 *)(self + 0x0e) = *(u32 *)g_00ae23a8 + *(u32 *)&UNITED_STATES * 0x122u;
     *(u32 *)(self + 0x13) = 0x14;
     *(u8 *)(self + 0x12) = 1;
     if (input != 0) {

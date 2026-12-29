@@ -16,9 +16,9 @@ u32 SpaSecond::set_up_rules_2()
     this->field_bf = 0;
     this->field_c0 = 0;
     this->field_c1 = 4;
-    this->field_1c = g_009cf624;
+    this->field_1c = SPANISH_FIRST_DIVISION;
     if ((s8)(*(s8 *)(*(s32 *)(this->competition + 93) + 284) & 4) != 0) {
-        this->field_20 = g_009cf7b8;
+        this->field_20 = SPANISH_SECOND_DIVISION_B;
     } else {
         this->field_20 = -1;
     }

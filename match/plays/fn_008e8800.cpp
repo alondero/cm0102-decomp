@@ -24,9 +24,9 @@ u32 ItalyRules::can_complete_offer(s32 offer, Club *club, Date *date, s32 reason
     foreign_limit = this->field_13;
     nation = club->nation;
     value_2 = 0;
-    if (*(s32 *)nation == g_009cf4dc) {
+    if (*(s32 *)nation == TURKEY) {
         division = club->division;
-        if (division == 0 || *(s32 *)division != g_009cf8d8) {
+        if (division == 0 || *(s32 *)division != TURKISH_PREMIER_DIVISION) {
             foreign_limit = 0;
         }
     }

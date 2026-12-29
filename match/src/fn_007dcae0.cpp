@@ -8,9 +8,9 @@ RbArgentina *RbArgentina::construct_denmark_rules(u32 input)
     *(u8 *)(self + 4) = 0;
     *(u8 *)(self + 5) = 8;
     *(u8 *)(self + 6) = 1;
-    u32 value = *(u32 *)&g_009cf2c0;
+    u32 value = *(u32 *)&DENMARK;
     *(u32 *)(self + 0x17) = value;
-    value = *(u32 *)&g_009cfa10;
+    value = *(u32 *)&EUROPE;
     *(u32 *)(self + 0x1b) = value;
     *(u8 *)(self + 0x21) = 1;
     *(u8 *)(self + 0x1f) = 8;

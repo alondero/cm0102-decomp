@@ -20,7 +20,7 @@ u32 League::fill_entrant_clubs_ita_ser_c2c()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf588) {
+            if (division != 0 && *(s32 *)division == ITALIAN_SERIE_C2_C) {
                 set_table_entry(count++, club, 0, 0);
                 if (count == this->team_count) {
                     break;

@@ -69,7 +69,7 @@ void StadiumObject::assign_match_stadium(s32 choice, s32 fixture, s32 value)
         *(s32 *)(fixture + 4) = -1;
         ((T *)frame)->copy_date((u32)&frame[32], ((T *)&frame[20])->init_year_day(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40)));
         if (choice == 0x8000) {
-            value_12 = g_009d0264;
+            value_12 = AS_MONACO;
             if (*(s32 *)*(s32 *)(fixture + 28) != value_12 && *(s32 *)*(s32 *)(fixture + 32) != value_12) {
                 stadium_5 = clubs[value_12].stadium;
                 *(s32 *)(fixture + 24) = (s32)stadium_5;
@@ -79,14 +79,14 @@ void StadiumObject::assign_match_stadium(s32 choice, s32 fixture, s32 value)
             choice = 4;
         } else if (choice != 4) {
             if (choice == 0) {
-                if (*(u16 *)&frame[2] < 2003 && is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 && *(s32 *)*(s32 *)(*(s32 *)(fixture + 28) + 83) == g_009cf2e4) {
+                if (*(u16 *)&frame[2] < 2003 && is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 && *(s32 *)*(s32 *)(*(s32 *)(fixture + 28) + 83) == ENGLAND) {
                     choice = 32;
                 }
                 home_club = (Club *)*(s32 *)(fixture + 28);
                 home_nation = home_club->nation;
                 if (home_nation != 0) {
-                    value_9 = g_009cf2fc;
-                    if (*(s32 *)home_nation == value_9 && *(s8 *)(fixture + 66) != -1 && *(s32 *)fixture == g_009cf6e8 && home_club->stadium != 0) {
+                    value_9 = FINLAND;
+                    if (*(s32 *)home_nation == value_9 && *(s8 *)(fixture + 66) != -1 && *(s32 *)fixture == EUROPEAN_CHAMPIONS_CUP && home_club->stadium != 0) {
                         national_stadium = (Stadium *)*(s32 *)(g_00ae23a8 + value_9 * 290 + 128);
                         ((Date *)&frame[24])->init_default_date_2();
                         if (*(s32 *)this != 0) {
@@ -106,7 +106,7 @@ void StadiumObject::assign_match_stadium(s32 choice, s32 fixture, s32 value)
                         ;
                         if (*(s32 *)(*(s32 *)(*(s32 *)(fixture + 28) + 105) + 60) < 0x9c40) {
                             *(s8 *)(fixture + 60) = 1;
-                            stadium_3 = (Stadium *)*(s32 *)(g_00ae23a8 + g_009cf2fc * 290 + 128);
+                            stadium_3 = (Stadium *)*(s32 *)(g_00ae23a8 + FINLAND * 290 + 128);
                             *(s32 *)(fixture + 24) = (s32)stadium_3;
                             value_6 = *(s32 *)stadium_3;
                             *(s8 *)(fixture + 60) = 1;
@@ -125,7 +125,7 @@ void StadiumObject::assign_match_stadium(s32 choice, s32 fixture, s32 value)
                         nation_3 = host_club->nation;
                         if ((s32)nation_3 != stadium_2) {
                             value_8 = *(s32 *)nation_3;
-                            if ((value_8 == g_009cf360 || value_8 == g_009cf300) && ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(fixture + 20)) != 0) {
+                            if ((value_8 == ITALY || value_8 == FRANCE) && ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(fixture + 20)) != 0) {
                                 goto L40_l;
                             }
                         }
@@ -147,9 +147,9 @@ void StadiumObject::assign_match_stadium(s32 choice, s32 fixture, s32 value)
         value_11 = *(s32 *)(fixture + 20);
         if (value_11 != 0) {
             value_10 = *(s32 *)(value_11 + 93);
-            if (value_10 != 0 && *(s32 *)value_10 == g_009cf2e4 && is_human_club((Club *)*(s32 *)(fixture + 28)) == 0 && *(s32 *)special_stadium_index != -1) {
+            if (value_10 != 0 && *(s32 *)value_10 == ENGLAND && is_human_club((Club *)*(s32 *)(fixture + 28)) == 0 && *(s32 *)special_stadium_index != -1) {
                 *(s8 *)(fixture + 60) = 1;
-                stadium_4 = (Stadium *)*(s32 *)(g_00ae23a8 + g_009cf510 * 290 + 128);
+                stadium_4 = (Stadium *)*(s32 *)(g_00ae23a8 + WALES * 290 + 128);
                 *(s32 *)(fixture + 24) = (s32)stadium_4;
                 *(s32 *)(fixture + 4) = *(s32 *)stadium_4;
                 return;

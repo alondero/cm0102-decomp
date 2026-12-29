@@ -49,7 +49,7 @@ void NationalTeams::call_up_replacement(Nation *nation, s32 squad_type, s8 posit
                 rules = player_regen;
                 if (rules == 0 || rules->get_retirement_flags(candidate) == 0 || (s8)squad_type == 0) {
                     other_team = (s32)candidate->national_job_nation;
-                    if ((other_team == 0 || *(s32 *)(other_team + 83) == (s32)nation) && (candidate->nation == nation || other_team == 0 && candidate->international_caps == 0 && (s8)(*(s8 *)(*(s32 *)candidate * 79 + (s32)person_contract_index + 12) & 2) == 0 && candidate->second_nation == nation) && ((Discipline *)(T *)g_00ae28f0)->check_player_suspended(candidate, (s32)&competitions[g_009cf79c], 1, 0) == 0 && (s8)(get_player_position_mask(candidate->player) & positions & 127) != 0) {
+                    if ((other_team == 0 || *(s32 *)(other_team + 83) == (s32)nation) && (candidate->nation == nation || other_team == 0 && candidate->international_caps == 0 && (s8)(*(s8 *)(*(s32 *)candidate * 79 + (s32)person_contract_index + 12) & 2) == 0 && candidate->second_nation == nation) && ((Discipline *)(T *)g_00ae28f0)->check_player_suspended(candidate, (s32)&competitions[FIFA_WORLD_CUP], 1, 0) == 0 && (s8)(get_player_position_mask(candidate->player) & positions & 127) != 0) {
                         current_team = (s32)candidate->national_job_nation;
                         if (current_team != 0) {
                             if (candidate->national_job == 11) {

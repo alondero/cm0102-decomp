@@ -11,7 +11,7 @@ void League::start_new_season_euro_champ()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf784])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[EUROPEAN_CHAMPIONSHIP_QUALIFYING])->call();
     free_table(0);
     fixture_list = this->fixture_list;
     this->team_count = 0;

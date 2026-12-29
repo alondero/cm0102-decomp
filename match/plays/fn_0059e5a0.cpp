@@ -14,7 +14,7 @@ u32 Finance::invest_in_club(Club *club, Finance *account)
             nation = club->nation;
             if (nation != 0) {
                 s32 value_3 = *(s32 *)nation;
-                if (value_3 == g_009cf510 || value_3 == g_009cf2dc || value_3 == g_009cf3e4) {
+                if (value_3 == WALES || value_3 == REPUBLIC_OF_IRELAND || value_3 == NORTHERN_IRELAND) {
                     return 0;
                 }
             }

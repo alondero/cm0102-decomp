@@ -147,16 +147,16 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                     ((SBits6_1 *)(s32)&contract->contract_type)->field = ((SBits6_1 *)(*self + value_12 + 53))->field;
                     contract->field_3b = *(s16 *)(*self + value_12 + 59);
                     nation_2 = club->nation;
-                    if (nation_2 != 0 && *(s32 *)nation_2 == g_009cf434 && is_eu_person(person, 0) == 0) {
+                    if (nation_2 != 0 && *(s32 *)nation_2 == PORTUGAL && is_eu_person(person, 0) == 0) {
                         *(Words2 *)(s32)frame.text_2 = *(Words2 *)((T *)&game_date)->fn_0054cab0((u32)text_5, 100);
                         if (date_later((u32)frame.text_2, (s32)&person->joined_club) != 0) {
                             nation = person->nation;
-                            if (nation == 0 || *(s32 *)nation != g_009cf260) {
+                            if (nation == 0 || *(s32 *)nation != BRAZIL) {
                                 if (random_below(3) != 0) {
                                     goto L38_l;
                                 }
                             }
-                            person->second_nation = (Nation *)(g_00ae23a8 + g_009cf434 * 290);
+                            person->second_nation = (Nation *)(g_00ae23a8 + PORTUGAL * 290);
                         }
                     }
                 } else {

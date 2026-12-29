@@ -59,7 +59,7 @@ u32 Friendly::find_friendly_opponent_in_nation(s32 club, char *entries, s32 coun
                     break;
                 }
                 club_2 = &clubs_2[*(s32 *)result];
-                if (*(s8 *)(result + 5) <= max_reputation_gap && (*(s16 *)&game_date != this->field_34e8 || club_2->euro_flag != g_009cf6f8) && club_3 != club_2) {
+                if (*(s8 *)(result + 5) <= max_reputation_gap && (*(s16 *)&game_date != this->field_34e8 || club_2->euro_flag != INTER_TOTO_CUP) && club_3 != club_2) {
                     value_5 = *(s32 *)(result + 10);
                     if (value_5 != 0) {
                         *(s32 *)(value_5 + 10) = *(s32 *)(value_5 + 2);

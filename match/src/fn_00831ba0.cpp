@@ -25,7 +25,7 @@ s32 create_asian_club_comps(s32 continent)
         *(s8 *)(continent + 67) = 6;
         if (is_continent_selected((Continent *)*(s32 *)(continent + 4)) != 0) {
             *(s32 *)(continent + 12) = 3;
-            list = (char *)absolute_value(12, 1);
+            list = (char *)allocate_zeroed(12, 1);
             *(s32 *)(continent + 16) = (s32)list;
             if (list == 0) {
                 split_path(setup_source, 0, 0, file_name, file_type);
@@ -35,11 +35,11 @@ s32 create_asian_club_comps(s32 continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            s32 competition = (u32)(new fn_0040aae0(Yr(game_year), (s32)&competitions[g_009cf64c]));
+            s32 competition = (u32)(new fn_0040aae0(Yr(game_year), (s32)&competitions[ASIAN_CHAMPIONS_CUP]));
             value = -1;
             *(s32 *)*(s32 *)(continent + 16) = competition;
-            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0040cbe0(Yr(game_year), (s32)&competitions[g_009cf650]));
-            *(s32 *)(*(s32 *)(continent + 16) + 8) = (u32)(new fn_00410650(Yr(game_year), (s32)&competitions[g_009cf7d0]));
+            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0040cbe0(Yr(game_year), (s32)&competitions[ASIAN_CUP_WINNERS_CUP]));
+            *(s32 *)(*(s32 *)(continent + 16) + 8) = (u32)(new fn_00410650(Yr(game_year), (s32)&competitions[ASIAN_SUPER_CUP]));
         } else {
             *(s32 *)(continent + 12) = 0;
             *(s32 *)(continent + 16) = 0;

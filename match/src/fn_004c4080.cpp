@@ -29,10 +29,10 @@ s32 ConmebolLiber::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 v
             }
             if (fate == 1) {
                 staff_records->record_cup_win(club, (Preferences *)match, extra);
-                s32 value_2 = ((s32 *)*(s32 *)g_00adadfc)[g_009cf6e4];
+                s32 value_2 = ((s32 *)*(s32 *)g_00adadfc)[WORLD_CLUB_CUP];
                 s32 value_3 = *(s32 *)(value_2 + 167);
                 nation = (Nation *)*(s32 *)(*(s32 *)value_3 + 83);
-                if (nation != 0 && *(s32 *)nation->continent == g_009cfa1c) {
+                if (nation != 0 && *(s32 *)nation->continent == SOUTH_AMERICA) {
                     *(s32 *)value_3 = (s32)club;
                 } else {
                     *(s32 *)(value_3 + 6) = (s32)club;

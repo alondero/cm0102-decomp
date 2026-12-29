@@ -13,10 +13,10 @@ void FinFirst::advance_stage()
         return;
     }
     if (current_stage == 2) {
-        if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7e8])->call(0, 1) == 0) {
+        if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[FINNISH_PREMIER_DIVISION])->call(0, 1) == 0) {
             return;
         }
-        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7e8])->call();
+        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[FINNISH_PREMIER_DIVISION])->call();
     }
     switch (++this->current_stage) {
     case 1:

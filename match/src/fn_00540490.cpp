@@ -11,7 +11,7 @@ s8 do_colours_clash(Colour *first, Colour *second)
         return 1;
     }
     if ((colour_group != 8 || colour_group_2 != 7) && (colour_group_2 != 8 || colour_group != 7)) {
-        s32 value = g_009cf1dc;
+        s32 value = COLOUR_PURPLE_3;
         if ((colour_group != 6 || *(s32 *)second != value) && (colour_group_2 != 6 || *(s32 *)first != value) && (colour_group == 6 && colour_group_2 == 7 || colour_group_2 == 6 && colour_group == 7)) {
             return 1;
         }

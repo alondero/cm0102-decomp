@@ -16,7 +16,7 @@ u32 ScoutManager::report_fixture_to_scouts(s32 fixture, char *text)
         person_2 = &person_3[person_count - i - 1];
         person = person_2;
         if (person_2->classification == 1) {
-            used = (char *)absolute_value(10, 4);
+            used = (char *)allocate_zeroed(10, 4);
             s8 tried = 0;
             while (1) {
                 s8 slot = random_below(10);

@@ -6,8 +6,8 @@ struct Bits0_1 {
 struct Bits0_3 {
     u8 field : 3;
 };
-extern "C" s32 g_009cf224;
-extern "C" s32 g_009cf6f8;
+extern "C" s32 AUSTRALIA;  // g_009cf224
+extern "C" s32 INTER_TOTO_CUP;  // g_009cf6f8
 extern "C" s32 g_00adadfc;
 extern "C" u8 person_count[];  // g_00ae2364
 extern "C" s32 competitions;  // g_00ae23d0
@@ -245,7 +245,7 @@ L23_l:;
                         club_record = 0;
                         if (value_96 > -1) {
                             club_record = 0;
-                            if (value_96 != g_009cf6f8) {
+                            if (value_96 != INTER_TOTO_CUP) {
                                 club_record = ((T *)*(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)(value_96 * 107 + competitions) * 4) + 8))->find_club_record(current_club);
                             }
                         }
@@ -446,7 +446,7 @@ L23_l:;
                                     }
                                 }
                                 value_40 = *(s32 *)(current_club + 83);
-                                if (value_40 != 0 && *(s32 *)value_40 != g_009cf224 && ((V98_1 *)*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(current_club + 87) * 4))->call() == 0) {
+                                if (value_40 != 0 && *(s32 *)value_40 != AUSTRALIA && ((V98_1 *)*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(current_club + 87) * 4))->call() == 0) {
                                     value_39 = *(s32 *)self + *(s32 *)current_club * 73;
                                     if (*(s32 *)(value_39 + 44) <= *(s8 *)&club + *&(*(s8 *)(whole_frame + 3))) {
                                         *(s8 *)(value_39 + 14) = *(s8 *)(value_39 + 14) | 1;

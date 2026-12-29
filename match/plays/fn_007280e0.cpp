@@ -18,7 +18,7 @@ extern "C" u8 g_00990b1c[];
 extern "C" u8 g_00990b3c[];
 extern "C" u8 g_0099c24c[];
 extern "C" u8 g_0099c2e8[];
-extern "C" s32 g_009cf590;
+extern "C" s32 AMERICAN_MAJOR_LEAGUE;  // g_009cf590
 extern "C" u8 match_screens_source[];  // g_00a161d4
 extern "C" u8 g_00a17b74[];
 extern "C" u8 empty_text[];  // g_00ad9c64
@@ -264,7 +264,7 @@ void fn_007280e0(s32 competition, s32 top, s32 left, u32 value)
     ((T *)(u32)screens)->draw_label(110, top, 780, top + 35, 2, short_form, 12, 3, yellow_colour, (u32)(*(u8 (*)[2000])(whole_frame + 2948)), 1);
     value_10 = *(s16 *)(competition + 62);
     top_2 = top + 40;
-    if (value_10 <= 8 && *(s16 *)(competition + 60) > 0 && *(s32 *)*(s32 *)(competition + 4) != g_009cf590) {
+    if (value_10 <= 8 && *(s16 *)(competition + 60) > 0 && *(s32 *)*(s32 *)(competition + 4) != AMERICAN_MAJOR_LEAGUE) {
         columns = value_10 + 1;
         if (*(s8 *)(competition + 190) != 0 || ((Bits0_1 *)(competition + 217))->field != 0) {
             columns = value_10 + 2;

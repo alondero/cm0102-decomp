@@ -22,7 +22,7 @@ fn_00792d80::fn_00792d80(u32 input)
     u32 base;
     u32 offset;
     u32 result;
-    *(u32 *)(self + 0x0e) = *(u32 *)g_00ae23a8 + *(u32 *)&g_009cf3e4 * 0x122u;
+    *(u32 *)(self + 0x0e) = *(u32 *)g_00ae23a8 + *(u32 *)&NORTHERN_IRELAND * 0x122u;
     *(u32 *)(self + 0x13) = 0x19;
     *(u8 *)(self + 0x12) = 1;
     if (input != 0) {

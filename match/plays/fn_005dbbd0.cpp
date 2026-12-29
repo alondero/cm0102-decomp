@@ -66,10 +66,10 @@ void League::split_clubs_into_regions()
     Club *club;
     Competition *division;
     competitions_2 = competitions;
-    competition_2 = &competitions_2[g_009cf55c];
+    competition_2 = &competitions_2[GERMAN_REGIONAL_DIVISION_NORTH];
     south_count = 0;
     club_count_found = 0;
-    competition = &competitions_2[g_009cf560];
+    competition = &competitions_2[GERMAN_REGIONAL_DIVISION_SOUTH];
     north_count = 0;
     located_count = 0;
     count_10 = 0;
@@ -83,7 +83,7 @@ void League::split_clubs_into_regions()
             }
             division = club->division;
             if (division != 0) {
-                if (*(s32 *)division == g_009cf564) {
+                if (*(s32 *)division == GERMAN_REGIONAL) {
                     frame.values_3[club_count_found++] = (s32)club;
                     stadium = club->stadium;
                     if (stadium != 0 && stadium->city != 0) {

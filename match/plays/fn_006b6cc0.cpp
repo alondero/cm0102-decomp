@@ -166,7 +166,7 @@ u32 apply_match_player_results(Person *fixture, char *match_stats_2)
                             nation_2 = club->nation;
                             if (nation_2 != 0 && nation->actual_region != nation_2->actual_region) {
                                 player = person_3->player;
-                                if (player != 0 && player->current_reputation > 0x1676 && person_3->ambition > 10 && person_3->loyalty < 15 && (person_3->sportsmanship < 10 || person_3->temperament < 10) && (*(s32 *)nation == g_009cf300 && random_below(3) == 0 || random_below(10) == 0)) {
+                                if (player != 0 && player->current_reputation > 0x1676 && person_3->ambition > 10 && person_3->loyalty < 15 && (person_3->sportsmanship < 10 || person_3->temperament < 10) && (*(s32 *)nation == FRANCE && random_below(3) == 0 || random_below(10) == 0)) {
                                     contract = contract_manager_2->find_contract_with_club(person_3, club);
                                     if (contract != 0 && (s8)(((StaffContracts *)contract)->get_concerns() & 32) == 0) {
                                         ((StaffContracts *)contract)->add_concern(32);

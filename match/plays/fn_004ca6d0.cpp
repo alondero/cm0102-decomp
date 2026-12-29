@@ -188,7 +188,7 @@ void ContractManager::apply_match_to_contracts(s32 match, char *match_stats_2)
                                 contract_2 = find_contract_with_club(person_4, club_2);
                                 if (contract_2 != 0) {
                                     competition = (Competition *)*(s32 *)(match + 20);
-                                    if (competition == 0 || ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0 && *(s32 *)match != g_009cf684) {
+                                    if (competition == 0 || ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0 && *(s32 *)match != RESERVE) {
                                         value_32 = ((Bits0_6 *)(contract_2 + 53))->field;
                                         if (value_32 != 6 && value_32 != 5) {
                                             value_31 = *(u8 *)&match_screens->field_21;

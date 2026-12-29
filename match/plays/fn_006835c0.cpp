@@ -138,7 +138,7 @@ u32 League::make_fixture_list()
         competition_2 = (Competition *)*(s32 *)(self + 4);
         if ((s32)competition_2 != count_5) {
             value_64 = *(s32 *)competition_2;
-            if (value_64 == g_009cf79c || value_64 == g_009cf7a4) {
+            if (value_64 == FIFA_WORLD_CUP || value_64 == EUROPEAN_FOOTBALL_CHAMPIONSHIP) {
                 goto L11_l;
             }
         }

@@ -16,7 +16,7 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
     Nation *nation;
     Competition *competitions_2;
     *(s16 *)(self + 64) = year;
-    s32 value = g_009cf548;
+    s32 value = FRENCH_LOWER_DIVISION;
     competitions_2 = competitions;
     s32 left_button_down_2 = 0;
     s16 count = 0;
@@ -36,7 +36,7 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
     s32 value_4 = club_count - nation_count * 2;
     for (s32 i = 0; i < value_4; i++) {
         division = clubs_2->division;
-        if ((s32)division != left_button_down_2 && *(s32 *)division == g_009cf5d4) {
+        if ((s32)division != left_button_down_2 && *(s32 *)division == FRENCH_NATIONAL) {
             *(s32 *)((u32)((u8 *)&text + 4) + count_2++ * 4) = (s32)clubs_2;
             if (count_2 == 40) {
                 break;
@@ -44,10 +44,10 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
         } else {
             nation = clubs_2->nation;
             if ((s32)nation != left_button_down_2) {
-                if (*(s32 *)nation == g_009cf300) {
+                if (*(s32 *)nation == FRANCE) {
                     left_button_down_2 = 0;
                     if (clubs_2->reserve_division == 0) {
-                        if (division != 0 && *(s32 *)division == g_009cf764 && count < 20) {
+                        if (division != 0 && *(s32 *)division == A_LOWER_DIVISION && count < 20) {
                             s16 value_5 = count_2 + 1;
                             count++;
                             *(s32 *)((u32)((u8 *)&text + 4) + count_2 * 4) = (s32)clubs_2;

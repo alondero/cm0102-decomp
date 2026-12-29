@@ -285,7 +285,7 @@ s32 on_person_screen_click(s32 click)
                                 if (award->field_12 == 1) {
                                     get_club_colours(get_national_team((Nation *)award->field_e), 1, (u32)&frame.page_value_2, (u32)&frame.page_value);
                                 } else {
-                                    get_competition_colours(&competitions[g_009cf79c], (u32)&frame.page_value_2, (u32)&frame.page_value);
+                                    get_competition_colours(&competitions[FIFA_WORLD_CUP], (u32)&frame.page_value_2, (u32)&frame.page_value);
                                 }
                             }
                             param_b_6 = frame.page_value;

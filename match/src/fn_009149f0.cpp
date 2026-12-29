@@ -19,7 +19,7 @@ fn_009149f0_00914cc0::fn_009149f0_00914cc0(s16 year, s32 id)
     *(s32 *)(self + 4) = id;
     *(s8 *)(self + 66) = 4;
     *(s32 *)(self + 28) = -1;
-    *(s32 *)(self + 32) = g_009cf774;
+    *(s32 *)(self + 32) = WORLD_CUP_ASIAN_QUALIFYING_SECTION;
     *(s8 *)(self + 73) = 7;
     *(s8 *)(self + 74) = 3;
     *(s8 *)(self + 80) = 0;

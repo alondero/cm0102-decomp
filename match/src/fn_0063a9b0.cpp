@@ -40,7 +40,7 @@ void League::start_new_season_ire_prm()
         REPORT_ERROR(ire_prm_source, 519);
         return;
     }
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf810])->call();
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[IRISH_FIRST_DIVISION])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

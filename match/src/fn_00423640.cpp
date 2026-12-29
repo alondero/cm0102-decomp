@@ -10,7 +10,7 @@ void BelThird::advance_stage()
         REPORT_ERROR(bel_third_source, 1383);
         return;
     }
-    if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5a0])->call(0, 1) != 0) {
+    if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[BELGIAN_SECOND_DIVISION])->call(0, 1) != 0) {
         s32 value = this->current_stage += 1;
         if (value == 7) {
             create_champions_playoff();

@@ -2,8 +2,8 @@
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 g_009cf8e0[];
-extern "C" u8 g_009cf8e4[];
+extern "C" u8 TURKISH_2_DIVISION_CATEGORY_B[];  // g_009cf8e0
+extern "C" u8 TURKISH_2_DIVISION_CATEGORY_B_G1[];  // g_009cf8e4
 extern "C" u8 tur_second_b_source[];  // g_00aa18b8
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 club_count[];  // g_00ae235c
@@ -61,10 +61,10 @@ u32 T::set_up_teams_tur_second_b()
             group = *(u32 *)(club + 0x60);
             if (group) {
                 group_id = *(u32 *)group;
-                group_target = *(u32 *)g_009cf8e4;
+                group_target = *(u32 *)TURKISH_2_DIVISION_CATEGORY_B_G1;
                 if (group_id == group_target) {
                     competition_id = *(u32 *)competition;
-                    competition_target = *(u32 *)g_009cf8e0;
+                    competition_target = *(u32 *)TURKISH_2_DIVISION_CATEGORY_B;
                     if (competition_id == competition_target) {
                         if ((s16)(s8)found >= (s16)*(u16 *)(self + 0x3e)) {
                             goto overflow_l;

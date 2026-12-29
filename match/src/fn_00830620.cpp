@@ -26,7 +26,7 @@ s32 create_world_cup_comps(s32 continent)
     *(s8 *)(continent + 67) = 6;
     *(s16 *)(continent + 70) = 5;
     *(s32 *)(continent + 12) = 7;
-    list = (char *)absolute_value(28, 1);
+    list = (char *)allocate_zeroed(28, 1);
     *(s32 *)(continent + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -36,13 +36,13 @@ s32 create_world_cup_comps(s32 continent)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(continent + 16) = (s32)(u32)(new fn_0092bf50(year = game_year, (s32)&competitions[g_009cf79c]));
-    *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0090f210(year = game_year, (s32)&competitions[g_009cf77c]));
-    *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(u32)(new fn_00911bf0(year = game_year, (s32)&competitions[g_009cf774]));
-    *(s32 *)(*(s32 *)(continent + 16) + 12) = (s32)(u32)(new fn_009149f0(year = game_year, (s32)&competitions[g_009cf770]));
-    *(s32 *)(*(s32 *)(continent + 16) + 16) = (s32)(u32)(new fn_00918200(year = game_year, (s32)&competitions[g_009cf780]));
-    *(s32 *)(*(s32 *)(continent + 16) + 20) = (s32)(u32)(new fn_0091df90(year = game_year, (s32)&competitions[g_009cf76c]));
-    *(s32 *)(*(s32 *)(continent + 16) + 24) = (s32)(u32)(new fn_009202b0(year = game_year, (s32)&competitions[g_009cf778]));
+    *(s32 *)*(s32 *)(continent + 16) = (s32)(u32)(new fn_0092bf50(year = game_year, (s32)&competitions[FIFA_WORLD_CUP]));
+    *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0090f210(year = game_year, (s32)&competitions[WORLD_CUP_AFRICAN_QUALIFYING_SECTION]));
+    *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(u32)(new fn_00911bf0(year = game_year, (s32)&competitions[WORLD_CUP_ASIAN_QUALIFYING_SECTION]));
+    *(s32 *)(*(s32 *)(continent + 16) + 12) = (s32)(u32)(new fn_009149f0(year = game_year, (s32)&competitions[WORLD_CUP_CONCACAF_QUALIFYING_SECTION]));
+    *(s32 *)(*(s32 *)(continent + 16) + 16) = (s32)(u32)(new fn_00918200(year = game_year, (s32)&competitions[WORLD_CUP_EUROPEAN_QUALIFYING_SECTION]));
+    *(s32 *)(*(s32 *)(continent + 16) + 20) = (s32)(u32)(new fn_0091df90(year = game_year, (s32)&competitions[WORLD_CUP_OCEANIA_QUALIFYING_SECTION]));
+    *(s32 *)(*(s32 *)(continent + 16) + 24) = (s32)(u32)(new fn_009202b0(year = game_year, (s32)&competitions[WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION]));
     Date date(25, 6, 2001, -1);
     *(s16 *)(continent + 21) = date.day;
     *(s16 *)(continent + 27) = 1996;

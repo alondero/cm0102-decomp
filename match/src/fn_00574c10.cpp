@@ -14,7 +14,7 @@ void League::start_new_season_eng_prm()
     char *fixture_list;
     this->field_4c = 0;
     ((Vb0_0 *)(s32)this)->call(1);
-    if (((s32 *)*(s32 *)g_00adadfc)[g_009cf69c] != 0) {
+    if (((s32 *)*(s32 *)g_00adadfc)[ENGLISH_CONFERENCE] != 0) {
         replace_relegated_with_non_league();
     } else {
         promote_one_conference_club();
@@ -47,15 +47,15 @@ void League::start_new_season_eng_prm()
         return;
     }
     ((V5c_2 *)(s32)this)->call();
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5c8])->adjust_club_values(1, 3, -3, 1);
-    league = (League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf69c];
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[ENGLISH_THIRD_DIVISION])->adjust_club_values(1, 3, -3, 1);
+    league = (League *)((s32 *)*(s32 *)g_00adadfc)[ENGLISH_CONFERENCE];
     if (league != 0) {
         league->adjust_club_values(2, 0, -3, 1);
     }
-    ((V8_3 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5c0])->call();
-    ((V8_3 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5c4])->call();
-    ((V8_3 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5c8])->call();
-    s32 value = ((s32 *)*(s32 *)g_00adadfc)[g_009cf69c];
+    ((V8_3 *)((s32 *)*(s32 *)g_00adadfc)[ENGLISH_FIRST_DIVISION])->call();
+    ((V8_3 *)((s32 *)*(s32 *)g_00adadfc)[ENGLISH_SECOND_DIVISION])->call();
+    ((V8_3 *)((s32 *)*(s32 *)g_00adadfc)[ENGLISH_THIRD_DIVISION])->call();
+    s32 value = ((s32 *)*(s32 *)g_00adadfc)[ENGLISH_CONFERENCE];
     if (value != 0) {
         ((V8_3 *)value)->call();
     }

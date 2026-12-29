@@ -176,7 +176,7 @@ void WcEuropeLeague::build_playoffs()
                             ;
                             *(s8 *)(value_3 + 55) = 1;
                             if (((s32 *)teams)[m] == (s32)bye_club) {
-                                competition = &competitions[g_009cf774];
+                                competition = &competitions[WORLD_CUP_ASIAN_QUALIFYING_SECTION];
                             } else {
                                 competition = this->competition;
                             }

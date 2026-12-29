@@ -12,7 +12,7 @@ void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     u32 get_scratch_buffer(s16);  // fn_0055f1c0
@@ -25,7 +25,7 @@ u32 T::get_scratch_buffer(s16 size)
     u8 file_name[256];
     s32 existing = *(s32 *)shared_buffer;
     if (existing == 0) {
-        s32 result = absolute_value(0x74042, size);
+        s32 result = allocate_zeroed(0x74042, size);
         *(s32 *)shared_buffer = result;
         if (result == 0) {
             split_path((u32)display_source, result, result, (u32)file_name, (u32)file_type);

@@ -9,8 +9,8 @@ void League::split_reserve_divisions()
     Competition *competition;
     Competition *competition_2;
     Club *clubs_2;
-    competition = &competitions[g_009cf7ec];
-    competition_2 = &competitions[g_009cf7f0];
+    competition = &competitions[FINNISH_FIRST_DIVISION_NORTH];
+    competition_2 = &competitions[FINNISH_FIRST_DIVISION_SOUTH];
     clubs_2 = clubs;
     s8 found = 0;
     found = 0;
@@ -18,7 +18,7 @@ void League::split_reserve_divisions()
         if (found >= 20) {
             break;
         }
-        if (clubs_2->division != 0 && *(s32 *)clubs_2->division == g_009cf7f8) {
+        if (clubs_2->division != 0 && *(s32 *)clubs_2->division == FINNISH_FIRST_DIVISION) {
             club[found++] = clubs_2;
         }
     }

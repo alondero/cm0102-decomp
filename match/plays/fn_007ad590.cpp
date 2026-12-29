@@ -28,8 +28,8 @@ Club *PlayerRegen::pick_club_in_nation(Person *person)
     nation_index = *(s32 *)person->nation;
     i = 0;
     best_score = -0x61a8;
-    if (nation_index == g_009cf510 || nation_index == g_009cf2dc || nation_index == g_009cf3e4 && random_below(5) < 2) {
-        nation_index = g_009cf2e4;
+    if (nation_index == WALES || nation_index == REPUBLIC_OF_IRELAND || nation_index == NORTHERN_IRELAND && random_below(5) < 2) {
+        nation_index = ENGLAND;
     }
     value_4 = ((s32 *)*(s32 *)this)[nation_index];
     if (value_4 != 0 && *(s16 *)value_4 != 0) {
@@ -46,9 +46,9 @@ Club *PlayerRegen::pick_club_in_nation(Person *person)
                 }
                 second_nation = person->second_nation;
                 club = &clubs[*(s32 *)item];
-                if (second_nation != 0 && *(s32 *)second_nation == g_009cf424) {
+                if (second_nation != 0 && *(s32 *)second_nation == PAYS_BASQUE) {
                     value_3 = *(s32 *)club;
-                    if (value_3 != g_009d0120 && value_3 != g_009d0134 && value_3 != g_009d0128 && value_3 != g_009d01a0 && value_3 != g_009d0124) {
+                    if (value_3 != ATHLETIC_CLUB_DE_BILBAO && value_3 != ATHLETIC_CLUB_DE_BILBAO_B && value_3 != REAL_SOCIEDAD_C_F && value_3 != REAL_SOCIEDAD_C_F_B && value_3 != C_D_ALAVES) {
                         goto L21_l;
                     }
                 }

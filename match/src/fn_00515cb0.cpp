@@ -28,7 +28,7 @@ u32 League::pick_league_clubs_cro_a2a()
             profile = club->division;
             if (profile != 0) {
                 u32 country = *(u32 *)profile;
-                u32 wanted = *(u32 *)&g_009cf8a8;
+                u32 wanted = *(u32 *)&CROATIAN_A2_A_DIVISION;
                 if (country == wanted) {
                     ((League *)self)->set_table_entry(selected++, club, 0, 0);
                     if ((u16)(s16)(s8)selected == *(u16 *)(self + 0x3e)) {

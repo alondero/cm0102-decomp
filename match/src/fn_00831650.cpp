@@ -24,7 +24,7 @@ s32 create_north_american_club_comps(s32 continent)
         s16 year = g_00dd6eca;
         if (is_continent_selected((Continent *)*(s32 *)(continent + 4)) != 0) {
             *(s32 *)(continent + 12) = 2;
-            list = (char *)absolute_value(8, 1);
+            list = (char *)allocate_zeroed(8, 1);
             *(s32 *)(continent + 16) = (s32)list;
             if (list == 0) {
                 split_path(setup_source, 0, 0, file_name, file_type);
@@ -34,8 +34,8 @@ s32 create_north_american_club_comps(s32 continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            *(s32 *)*(s32 *)(continent + 16) = (s32)(new fn_004c0c40(year, (s32)&competitions[g_009cf72c]));
-            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(new fn_004c16f0(year, (s32)&competitions[g_009cf68c]));
+            *(s32 *)*(s32 *)(continent + 16) = (s32)(new fn_004c0c40(year, (s32)&competitions[CONCACAF_CHAMPIONS_CUP]));
+            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(new fn_004c16f0(year, (s32)&competitions[CONCACAF_MERCONORTE_CUP]));
         } else {
             *(s32 *)(continent + 12) = 0;
             *(s32 *)(continent + 16) = 0;

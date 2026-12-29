@@ -42,7 +42,7 @@ void League::start_new_season_nor_prm()
         REPORT_ERROR(nor_prm_source, 550);
         return;
     }
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf6c0])->call();
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[NORWEGIAN_FIRST_DIVISION])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

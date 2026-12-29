@@ -2,9 +2,9 @@
 
 u32 is_in_nation_group_database(Nation *argument)
 {
-    u32 first = *(u32 *)&g_009cf4d0;
+    u32 first = *(u32 *)&TONGA;
     u32 value = *(u32 *)argument;
-    if (value == first || value == *(u32 *)&g_009cf52c || value == *(u32 *)&g_009cf4b4 || value == *(u32 *)&g_009cf2a4 || value == *(u32 *)&g_009cf514) {
+    if (value == first || value == *(u32 *)&AMERICAN_SAMOA || value == *(u32 *)&TAHITI || value == *(u32 *)&COOK_ISLANDS || value == *(u32 *)&WESTERN_SAMOA) {
         return 1;
     }
     return 0;

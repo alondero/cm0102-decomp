@@ -27,13 +27,13 @@ void ArgSecond::describe_placing_news_bel_third(s32 club_index, char *round, s32
             }
             if ((s8)(s32)round == 1) {
                 value = club_index * 9;
-                if (competition_id == g_009cf5a0) {
+                if (competition_id == BELGIAN_SECOND_DIVISION) {
                     format_text(text_buffer, g_00987594, *(s8 *)(club_index * 5 + value * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + value * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + value * 64]);
                 } else {
                     format_text(text_buffer, g_00989c18, *(s8 *)(club_index * 5 + value * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + value * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + value * 64]);
                 }
             } else {
-                if (competition_id == g_009cf5a0) {
+                if (competition_id == BELGIAN_SECOND_DIVISION) {
                     format_text(text_buffer, placing_news_format_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
                     text_out->set_text(text_buffer);
                     goto L27_l;

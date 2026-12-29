@@ -4,7 +4,7 @@ TeamAward *TeamAward::construct_team_award(s32 first_value, s32 second_value, s3
 {
     s32 self = (s32)this;
     *(s32 *)self = (u32)g_00967864;
-    *(s32 *)(self + 5) = (s32)g_00ae23e0 + name_index * 101;
+    *(s32 *)(self + 5) = (s32)all_awards + name_index * 101;
     if (competition_id != -1) {
         *(s32 *)(self + 9) = (s32)&competitions[competition_id];
     } else {

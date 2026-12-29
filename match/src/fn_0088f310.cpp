@@ -11,8 +11,8 @@ void SweFirst::advance_stage()
         REPORT_ERROR(swe_first_source, 474);
         return;
     }
-    if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5ec])->call(0, 1) != 0) {
-        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf5ec])->call();
+    if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[SWEDISH_PREMIER_DIVISION])->call(0, 1) != 0) {
+        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[SWEDISH_PREMIER_DIVISION])->call();
         s32 value = this->current_stage += 1;
         if (value == 0) {
             build_swe_first_playoff();

@@ -22,7 +22,7 @@ s32 create_finnish_comps(s32 nation)
     *(s16 *)(nation + 68) = game_year + 1;
     s16 year = g_00dd6eca;
     *(s32 *)(nation + 12) = 3;
-    list = (char *)absolute_value(12, 1);
+    list = (char *)allocate_zeroed(12, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -32,9 +32,9 @@ s32 create_finnish_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_00595170(year, (s32)&competitions[g_009cf7e8]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_00592eb0(year, (s32)&competitions[g_009cf7f8]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_00592250(year, (s32)&competitions[g_009cf7e4]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_00595170(year, (s32)&competitions[FINNISH_PREMIER_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_00592eb0(year, (s32)&competitions[FINNISH_FIRST_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_00592250(year, (s32)&competitions[FINNISH_CUP]));
     Date date(27, 11, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

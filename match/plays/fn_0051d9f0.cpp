@@ -24,7 +24,7 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 void compare_draw_seed();  // fn_0051ebc0
 struct T {
@@ -90,7 +90,7 @@ void T::draw_round_by_nation(s16 round)
     s16 value_43;
     team_count = 0;
     value_6 = 0;
-    nation_counts = absolute_value(*(s32 *)nation_count, 1);
+    nation_counts = allocate_zeroed(*(s32 *)nation_count, 1);
     if (nation_counts == 0) {
         {
             u8 file_name[256];

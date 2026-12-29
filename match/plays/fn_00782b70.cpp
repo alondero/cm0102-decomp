@@ -341,7 +341,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
             goto L313_l;
         }
         if (transfer_type == 40) {
-            if (*(s8 *)(*(s32 *)(g_00adadfc + g_009cf74c * 4) + 178) == 1 && *(s32 *)(self + 5) == 1) {
+            if (*(s8 *)(*(s32 *)(g_00adadfc + ENGLISH_FA_CUP * 4) + 178) == 1 && *(s32 *)(self + 5) == 1) {
                 format_text(label, g_00a69488);
                 *(s32 *)action = (u32)open_apply_confirm_screen_eng_fa_trophy;
                 result = 2;

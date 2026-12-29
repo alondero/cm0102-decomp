@@ -44,7 +44,7 @@ u32 Finance::float_or_invest_club(Club *club, Finance *account)
         nation_4 = club->nation;
         if (nation_4 != 0) {
             value_10 = *(s32 *)nation_4;
-            if (value_10 != g_009cf510 && value_10 != g_009cf2dc && value_10 != g_009cf3e4 && value_10 != g_009cf408 && value_10 != g_009cf2c0 && value_10 != g_009cf4a8 && value_10 != g_009cf244) {
+            if (value_10 != WALES && value_10 != REPUBLIC_OF_IRELAND && value_10 != NORTHERN_IRELAND && value_10 != NORWAY && value_10 != DENMARK && value_10 != SWEDEN && value_10 != BELGIUM) {
                 professional_status = club->professional_status;
                 if (professional_status == 2 || professional_status == 3) {
                     goto L104_l;
@@ -134,7 +134,7 @@ L35_l:;
                         nation_3 = club->nation;
                         if (nation_3 != 0) {
                             value_8 = *(s32 *)nation_3;
-                            if (value_8 == g_009cf4a8 || value_8 == g_009cf408 || value_8 == g_009cf2c0) {
+                            if (value_8 == SWEDEN || value_8 == NORWAY || value_8 == DENMARK) {
                                 amount_2 = amount_2 / 3;
                             }
                         }
@@ -166,7 +166,7 @@ L35_l:;
                         } else {
                             if (club->is_plc == 0 && club->reputation > 0x128e && random_below(4) == 0) {
                                 nation_2 = club->nation;
-                                if (nation_2 != 0 && *(s32 *)nation_2 != g_009cf360) {
+                                if (nation_2 != 0 && *(s32 *)nation_2 != ITALY) {
                                     post_club_money_news(club, amount_2, balance_2, 7);
                                     club->is_plc = 1;
                                     goto L76_l;
@@ -196,7 +196,7 @@ L35_l:;
         amount = club->reputation * 1000 + 0xf4240;
         if (nation != 0) {
             value_2 = *(s32 *)nation;
-            if (value_2 == g_009cf4a8 || value_2 == g_009cf408 || value_2 == g_009cf2c0) {
+            if (value_2 == SWEDEN || value_2 == NORWAY || value_2 == DENMARK) {
                 amount = amount / 3;
             }
         }

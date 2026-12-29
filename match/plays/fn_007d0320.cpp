@@ -63,8 +63,8 @@ void League::move_reserve_teams()
     Competition *division_2;
     s8 status;
     table = (char *)(g_00adadfc);
-    second = ((s32 *)table)[g_009cf7c0];
-    first = ((s32 *)table)[g_009cf610];
+    second = ((s32 *)table)[PORTUGUESE_SECOND_DIVISION_B];
+    first = ((s32 *)table)[PORTUGUESE_SECOND_DIVISION];
     sub_leagues = (League **)*(s32 *)(second + 12);
     third = sub_leagues[1];
     fourth = *sub_leagues;
@@ -83,7 +83,7 @@ void League::move_reserve_teams()
             if (parent != 0 && frame.out_info != 0) {
                 division_2 = parent->division;
                 if (division_2 != 0) {
-                    if (*(s32 *)division_2 == g_009cf610) {
+                    if (*(s32 *)division_2 == PORTUGUESE_SECOND_DIVISION) {
                         entry = (s32)((League *)first)->find_table_row(parent, 0);
                         if (entry == 0) {
                             split_path(por_prm_source, (char *)entry, (char *)entry, frame.file_name_2, frame.file_type_2);
@@ -112,13 +112,13 @@ void League::move_reserve_teams()
                         }
                     } else if (division_2 != 0) {
                         reserve = parent->reserve_division;
-                        if (reserve != 0 && *(s32 *)division_2 == g_009cf7c0 && *(s8 *)((s32)this->table_entries + offset + 55) == 3) {
+                        if (reserve != 0 && *(s32 *)division_2 == PORTUGUESE_SECOND_DIVISION_B && *(s8 *)((s32)this->table_entries + offset + 55) == 3) {
                             reserve_id = *(s32 *)reserve;
-                            if (reserve_id == g_009cf614) {
+                            if (reserve_id == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
                                 entry = (s32)((League *)second)->find_table_row(parent, 0);
-                            } else if (reserve_id == g_009cf618) {
+                            } else if (reserve_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
                                 entry = (s32)fourth->find_table_row(parent, 0);
-                            } else if (reserve_id == g_009cf61c) {
+                            } else if (reserve_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
                                 entry = (s32)third->find_table_row(parent, 0);
                             }
                             if (entry == 0) {
@@ -134,13 +134,13 @@ void League::move_reserve_teams()
                                 if (value_17 != 3) {
                                     if (value_17 == 0) {
                                         reserve_division_4 = *(s32 *)parent->reserve_division;
-                                        if (reserve_division_4 == g_009cf614) {
+                                        if (reserve_division_4 == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
                                             count_3++;
                                         } else {
-                                            if (reserve_division_4 == g_009cf618) {
+                                            if (reserve_division_4 == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
                                                 count_2++;
                                             } else {
-                                                if (reserve_division_4 == g_009cf61c) {
+                                                if (reserve_division_4 == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
                                                     count++;
                                                 }
                                             }
@@ -182,13 +182,13 @@ void League::move_reserve_teams()
             division = linked_club->division;
             if (division != 0) {
                 reserve_division_3 = linked_club->reserve_division;
-                if (reserve_division_3 != 0 && *(s32 *)division == g_009cf7c0) {
+                if (reserve_division_3 != 0 && *(s32 *)division == PORTUGUESE_SECOND_DIVISION_B) {
                     value_16 = *(s32 *)reserve_division_3;
-                    if (value_16 == g_009cf614) {
+                    if (value_16 == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
                         entry = (s32)((League *)second)->find_table_row(linked_club, 0);
-                    } else if (value_16 == g_009cf618) {
+                    } else if (value_16 == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
                         entry = (s32)fourth->find_table_row(linked_club, 0);
-                    } else if (value_16 == g_009cf61c) {
+                    } else if (value_16 == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
                         entry = (s32)third->find_table_row(linked_club, 0);
                     }
                     if (entry == 0) {
@@ -208,11 +208,11 @@ void League::move_reserve_teams()
                             if (*(s8 *)value_14 != 3) {
                                 if (*(s8 *)value_14 == 0) {
                                     reserve_division_2 = *(s32 *)linked_club->reserve_division;
-                                    if (reserve_division_2 == g_009cf614) {
+                                    if (reserve_division_2 == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
                                         count_3++;
-                                    } else if (reserve_division_2 == g_009cf618) {
+                                    } else if (reserve_division_2 == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
                                         count_2++;
-                                    } else if (reserve_division_2 == g_009cf61c) {
+                                    } else if (reserve_division_2 == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
                                         count++;
                                     }
                                 }
@@ -222,11 +222,11 @@ void League::move_reserve_teams()
                         } else if (*(s8 *)value_14 != 3) {
                             if (*(s8 *)value_14 == 0) {
                                 reserve_division = *(s32 *)linked_club->reserve_division;
-                                if (reserve_division == g_009cf614) {
+                                if (reserve_division == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
                                     count_3++;
-                                } else if (reserve_division == g_009cf618) {
+                                } else if (reserve_division == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
                                     count_2++;
-                                } else if (reserve_division == g_009cf61c) {
+                                } else if (reserve_division == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
                                     count++;
                                 }
                             }

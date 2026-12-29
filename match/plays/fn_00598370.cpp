@@ -3,8 +3,8 @@
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf360;
+extern "C" s32 ENGLAND;  // g_009cf2e4
+extern "C" s32 ITALY;  // g_009cf360
 extern "C" u8 contract_manager_2[];  // g_00ae1050
 extern "C" u8 clubs[];  // g_00ae23b4
 struct T {
@@ -155,7 +155,7 @@ u32 T::calculate_wage_budget()
         value_4 = *(s32 *)(club + 83);
         if (value_4 != 0) {
             value_3 = *(s32 *)value_4;
-            if (value_3 == g_009cf2e4 || value_3 == g_009cf360) {
+            if (value_3 == ENGLAND || value_3 == ITALY) {
                 value_2 = *(s16 *)(club + 128);
                 if (value_2 > 0x1482) {
                     number = (double)(value_2 * value_2) * 0.001;

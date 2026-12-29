@@ -35,7 +35,7 @@ u32 ScoPrm::set_up_rules_2()
     this->field_c6 = 2;
     this->field_c7 = 3;
     this->field_1c = -1;
-    this->field_20 = g_009cf5e0;
+    this->field_20 = SCOTTISH_FIRST_DIVISION;
     s32 name_buffer = (s32)this + 169;
     this->field_4a = 3;
     this->field_52 = 2;

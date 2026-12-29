@@ -21,7 +21,7 @@ u32 Friendly::is_friendly_rival_pair(s32 club_a, s32 club_b)
             return 1;
         }
     }
-    nation_id = g_009cf224;
+    nation_id = AUSTRALIA;
     nations = (Nation *)(g_00ae23a8);
     if (club_a == nation_id || club_b == nation_id) {
         if (nation_id != 0) {
@@ -30,11 +30,11 @@ u32 Friendly::is_friendly_rival_pair(s32 club_a, s32 club_b)
         nation_2 = &nations[club_a];
         continent_2 = nation_2->continent;
         nation = nation_2;
-        if (continent_2 != 0 && *(s32 *)continent_2 == g_009cfa18) {
-            if (club_a != g_009cf3f4) {
+        if (continent_2 != 0 && *(s32 *)continent_2 == OCEANIA) {
+            if (club_a != NEW_ZEALAND) {
                 return 0;
             }
-        } else if (club_a != g_009cf3f4 && nation->reputation < nations[nation_id].reputation) {
+        } else if (club_a != NEW_ZEALAND && nation->reputation < nations[nation_id].reputation) {
             goto L27_l;
         }
     }

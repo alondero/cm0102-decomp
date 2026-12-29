@@ -31,7 +31,7 @@ u32 GerLgeCup::select_league_cup_entrants()
     s8 last_position;
     *(s16 *)(self + 62) = 6;
     competitions_2 = competitions;
-    value_6 = g_009cf54c * 107;
+    value_6 = GERMAN_FIRST_DIVISION * 107;
     memset(frame.values, 0, 24);
     club_count_2 = club_count;
     club_3 = clubs;
@@ -79,7 +79,7 @@ u32 GerLgeCup::select_league_cup_entrants()
                 break;
             }
             nation = clubs_2->nation;
-            if (nation != 0 && *(s32 *)nation == g_009cf314 && clubs_2->last_division == top_division && clubs_2->last_position > 6) {
+            if (nation != 0 && *(s32 *)nation == GERMANY && clubs_2->last_division == top_division && clubs_2->last_position > 6) {
                 value_5 = 0;
                 pointer = frame.values;
                 while (value_5 < 6) {
@@ -98,13 +98,13 @@ u32 GerLgeCup::select_league_cup_entrants()
     }
 L22_l:;
     ;
-    result = (char *)absolute_value(*(s16 *)(self + 62), 6);
+    result = (char *)allocate_zeroed(*(s16 *)(self + 62), 6);
     *(s32 *)(self + 167) = (s32)result;
     if (result == 0) {
         REPORT_ERROR(ger_lge_cup_source, 317);
         return -1;
     }
-    *(s32 *)(*(s32 *)(self + 167) + 30) = (s32)get_latest_placed_club(&competitions[g_009cf714], 0);
+    *(s32 *)(*(s32 *)(self + 167) + 30) = (s32)get_latest_placed_club(&competitions[GERMAN_CUP], 0);
     if (*(s32 *)(*(s32 *)(self + 167) + 30) == 0) {
         REPORT_ERROR(ger_lge_cup_source, 326);
         return 0;

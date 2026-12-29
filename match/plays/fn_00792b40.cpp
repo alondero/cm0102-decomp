@@ -22,15 +22,15 @@ u32 League::split_clubs_into_divisions_nor_prm()
     Competition *division;
     s8 club_total = 0;
     all_competitions = competitions;
-    competition_9 = &all_competitions[g_009cf6c4];
-    competition_8 = &all_competitions[g_009cf6c8];
-    competition_7 = &all_competitions[g_009cf6cc];
-    competition_6 = &all_competitions[g_009cf6d0];
-    competition_5 = &all_competitions[g_009cf6d4];
-    competition_4 = &all_competitions[g_009cf6d8];
-    competition_3 = &all_competitions[g_009cf6dc];
+    competition_9 = &all_competitions[NORWEGIAN_SECOND_DIVISION_GROUP_1];
+    competition_8 = &all_competitions[NORWEGIAN_SECOND_DIVISION_GROUP_2];
+    competition_7 = &all_competitions[NORWEGIAN_SECOND_DIVISION_GROUP_3];
+    competition_6 = &all_competitions[NORWEGIAN_SECOND_DIVISION_GROUP_4];
+    competition_5 = &all_competitions[NORWEGIAN_SECOND_DIVISION_GROUP_5];
+    competition_4 = &all_competitions[NORWEGIAN_SECOND_DIVISION_GROUP_6];
+    competition_3 = &all_competitions[NORWEGIAN_SECOND_DIVISION_GROUP_7];
     club_2 = clubs;
-    competition_2 = &all_competitions[g_009cf6e0];
+    competition_2 = &all_competitions[NORWEGIAN_SECOND_DIVISION_GROUP_8];
     club_total = 0;
     for (s16 i = 0; i < club_count; i++) {
         if (club_total >= 96) {

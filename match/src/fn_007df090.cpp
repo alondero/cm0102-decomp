@@ -9,5 +9,5 @@ void RbHolland::get_holland_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_holland_source, 188);
         return;
     }
-    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf338 * 290), out, size, form);
+    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + HOLLAND * 290), out, size, form);
 }

@@ -145,7 +145,7 @@ u32 SearchFilters::does_person_pass_filters(s32 a1)
             }
             if ((v57 & 8) != 0) {
                 v62 = v9->second_nation;
-                if (v62 == 0 || *(s32 *)v62 != g_009cf424) {
+                if (v62 == 0 || *(s32 *)v62 != PAYS_BASQUE) {
                     goto L217_l;
                 }
             }

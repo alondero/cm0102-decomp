@@ -8,6 +8,6 @@ SLOT(41, Va4_0, void, ());
 u32 League::link_divisions_pol_lge_cup(u32 date)
 {
     ((Va4_0 *)*(s32 *)(this->child_stages + 4))->call();
-    ((Va4_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf85c])->call();
-    return ((T *)this)->swap_promoted_clubs(*(s32 *)(this->child_stages + 4), ((s32 *)*(s32 *)g_00adadfc)[g_009cf85c], 1, 1, -1, -1);
+    ((Va4_0 *)((s32 *)*(s32 *)g_00adadfc)[POLISH_SECOND_DIVISION])->call();
+    return ((T *)this)->swap_promoted_clubs(*(s32 *)(this->child_stages + 4), ((s32 *)*(s32 *)g_00adadfc)[POLISH_SECOND_DIVISION], 1, 1, -1, -1);
 }

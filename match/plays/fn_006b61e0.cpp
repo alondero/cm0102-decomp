@@ -39,8 +39,8 @@ u32 is_match_relevant_to_humans(s32 fixture)
     s32 value_3;
     competition_3 = (Competition *)*(s32 *)(fixture + 20);
     value_3 = *(s32 *)competition_3;
-    if (value_3 != g_009cf668 && value_3 != g_009cf684) {
-        if (value_3 != g_009cf794 && value_3 != g_009cf798) {
+    if (value_3 != FRIENDLY && value_3 != RESERVE) {
+        if (value_3 != _B_INTERNATIONAL && value_3 != UNDER_21_INTERNATIONAL) {
             if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition_3) != 0) {
                 count_3 = 0;
                 result = 1;
@@ -58,7 +58,7 @@ u32 is_match_relevant_to_humans(s32 fixture)
                     }
                 }
             } else {
-                if (*(s32 *)*(s32 *)(fixture + 20) == g_009cf6f8 && here::fn_004b0870(*(s16 *)(fixture + 48)) != 150) {
+                if (*(s32 *)*(s32 *)(fixture + 20) == INTER_TOTO_CUP && here::fn_004b0870(*(s16 *)(fixture + 48)) != 150) {
                     goto L10_l;
                 }
                 competition = (Competition *)*(s32 *)(fixture + 20);
@@ -98,25 +98,25 @@ u32 is_match_relevant_to_humans(s32 fixture)
                 continent = competition->continent;
                 if (continent == 0) {
                     value_2 = *(s32 *)competition;
-                    if (value_2 != g_009cf77c && value_2 != g_009cf7ac) {
-                        if (value_2 == g_009cf774) {
-                            value = g_009cfa0c;
-                        } else if (value_2 == g_009cf770) {
-                            value = g_009cfa14;
-                        } else if (value_2 != g_009cf780 && value_2 != g_009cf7a4 && value_2 != g_009cf784) {
-                            if (value_2 == g_009cf76c) {
-                                value = g_009cfa18;
+                    if (value_2 != WORLD_CUP_AFRICAN_QUALIFYING_SECTION && value_2 != AFRICAN_CUP_OF_NATIONS) {
+                        if (value_2 == WORLD_CUP_ASIAN_QUALIFYING_SECTION) {
+                            value = ASIA;
+                        } else if (value_2 == WORLD_CUP_CONCACAF_QUALIFYING_SECTION) {
+                            value = NORTH_AMERICA;
+                        } else if (value_2 != WORLD_CUP_EUROPEAN_QUALIFYING_SECTION && value_2 != EUROPEAN_FOOTBALL_CHAMPIONSHIP && value_2 != EUROPEAN_CHAMPIONSHIP_QUALIFYING) {
+                            if (value_2 == WORLD_CUP_OCEANIA_QUALIFYING_SECTION) {
+                                value = OCEANIA;
                             } else {
-                                if (value_2 != g_009cf778 && value_2 != g_009cf7a8) {
+                                if (value_2 != WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION && value_2 != COPA_AMERICA) {
                                     goto L47_l;
                                 }
-                                value = g_009cfa1c;
+                                value = SOUTH_AMERICA;
                             }
                         } else {
-                            value = g_009cfa10;
+                            value = EUROPE;
                         }
                     } else {
-                        value = g_009cfa08;
+                        value = AFRICA;
                     }
                     continent = &continents[value];
                     if (continent != 0) {
@@ -124,7 +124,7 @@ u32 is_match_relevant_to_humans(s32 fixture)
                     }
                 L47_l:;
                     ;
-                    if (value_2 != g_009cf7a0) {
+                    if (value_2 != FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
                         return 1;
                     }
                 }

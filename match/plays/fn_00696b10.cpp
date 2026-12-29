@@ -134,7 +134,7 @@ L21_l:;
                 nation = club->nation;
                 if (nation != 0 && nation->league_selected != 0) {
                     division = club->division;
-                    if (division != 0 && *(s32 *)division != g_009cf764 && count_club_squad(club, 0, 0) < 15) {
+                    if (division != 0 && *(s32 *)division != A_LOWER_DIVISION && count_club_squad(club, 0, 0) < 15) {
                         *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 1250;
                         *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 1250;
                         *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 500;

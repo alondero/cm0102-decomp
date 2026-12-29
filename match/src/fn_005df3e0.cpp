@@ -21,11 +21,11 @@ u32 GerSecond::set_up_rules_2()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 4;
-    *(u32 *)(base + 28) = *(u32 *)&g_009cf54c;
+    *(u32 *)(base + 28) = *(u32 *)&GERMAN_FIRST_DIVISION;
     first = (u8 *)(*(u8 **)(s32)(base + 4));
     second = (u8 *)(*(u8 **)(s32)(first + 93));
     if ((second[0x11c] & 4) != 0) {
-        *(u32 *)(base + 32) = *(u32 *)&g_009cf564;
+        *(u32 *)(base + 32) = *(u32 *)&GERMAN_REGIONAL;
     } else {
         *(u32 *)(base + 32) = 0xffffffffu;
     }

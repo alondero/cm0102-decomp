@@ -24,8 +24,8 @@ u32 ScoFirst::set_up_rules_2()
         this->field_bf = 0;
         this->field_c0 = 0;
     }
-    this->field_1c = g_009cf5dc;
-    this->field_20 = g_009cf5e4;
+    this->field_1c = SCOTTISH_PREMIER_DIVISION;
+    this->field_20 = SCOTTISH_SECOND_DIVISION;
     this->field_4a = 3;
     this->field_49 = 5;
     this->rounds = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)this + 58, flags);

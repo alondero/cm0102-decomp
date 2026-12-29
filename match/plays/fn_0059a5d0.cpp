@@ -3,9 +3,9 @@
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 finance_source[];  // g_009c8784
-extern "C" s32 g_009cf2dc;
-extern "C" s32 g_009cf3e4;
-extern "C" s32 g_009cf510;
+extern "C" s32 REPUBLIC_OF_IRELAND;  // g_009cf2dc
+extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
+extern "C" s32 WALES;  // g_009cf510
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 left_button_down[];  // g_00b67a34
 s32 is_human_club(s32);  // fn_0053b900
@@ -309,7 +309,7 @@ L77_l:;
     }
     if (*(s32 *)(fixture + 28) != 0 && value_34 != 0) {
         value_33 = *(s32 *)value_34;
-        if (value_33 == g_009cf510 || value_33 == g_009cf2dc || value_33 == g_009cf3e4) {
+        if (value_33 == WALES || value_33 == REPUBLIC_OF_IRELAND || value_33 == NORTHERN_IRELAND) {
             value_17 = value_17 / 5;
             value_14 = value_14 / 2;
             value_4 = value_4 / 4;

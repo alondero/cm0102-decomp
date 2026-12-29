@@ -32,7 +32,7 @@ void EuroChampQual::rank_entrants()
         return;
     }
     here::fn_00945333(this->qualifying_clubs, this->qualifying_count, 4, (u32)compare_club_reputation_nulls_last);
-    competition_manager->clear_continent_competitions(&continents[g_009cfa10], 1);
+    competition_manager->clear_continent_competitions(&continents[EUROPE], 1);
     index = 0;
     if (this->qualifying_count > 0) {
         value = 0;

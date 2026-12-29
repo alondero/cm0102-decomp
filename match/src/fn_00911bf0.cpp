@@ -13,8 +13,8 @@ fn_00911bf0_00911e10::fn_00911bf0_00911e10(s16 year, s32 id)
     *(s16 *)(self + 64) = year;
     *(s32 *)(self + 4) = id;
     *(s8 *)(self + 66) = 4;
-    *(s32 *)(self + 28) = g_009cf770;
-    *(s32 *)(self + 32) = g_009cf76c;
+    *(s32 *)(self + 28) = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    *(s32 *)(self + 32) = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     *(s8 *)(self + 73) = 7;
     *(s8 *)(self + 74) = 3;
     *(s32 *)(self + 247) = 0;

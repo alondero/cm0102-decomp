@@ -64,7 +64,7 @@ L21_l:;
                                 }
                             }
                             if (continent != -1) {
-                                if (continent == g_009cfa1c) {
+                                if (continent == SOUTH_AMERICA) {
                                     club = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)entry * 110 + 57);
                                     if (club != 0) {
                                         nation = club->nation;

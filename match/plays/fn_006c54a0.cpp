@@ -3,13 +3,13 @@
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 g_009b63a8[];
-extern "C" s32 g_009d0230;
-extern "C" s32 g_009d0234;
-extern "C" s32 g_009d0238;
-extern "C" s32 g_009d023c;
-extern "C" s32 g_009d0240;
-extern "C" s32 g_009d0244;
-extern "C" s32 g_009d0268;
+extern "C" s32 MIDDLESBROUGH;  // g_009d0230
+extern "C" s32 NEWCASTLE_UNITED;  // g_009d0234
+extern "C" s32 SUNDERLAND;  // g_009d0238
+extern "C" s32 ASTON_VILLA;  // g_009d023c
+extern "C" s32 MANCHESTER_UNITED;  // g_009d0240
+extern "C" s32 LIVERPOOL;  // g_009d0244
+extern "C" s32 METZ;  // g_009d0268
 extern "C" u8 match_eng_source[];  // g_00a15884
 extern "C" u8 g_00a15934[];
 extern "C" u8 g_00a1593c[];
@@ -607,19 +607,19 @@ void T::restart_play()
                         club = *(s32 *)(*(s32 *)(self + 0x4792) + 32);
                         if (((T *)manager_manager)->is_club_in_crisis(club) != 0 && *(s8 *)(*(s32 *)(club + 83) + 119) == 8) {
                             ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2129, self, -1, 1, -1, -1, 0);
-                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == g_009d0230) {
+                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == MIDDLESBROUGH) {
                             ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2127, self, -1, 0, -1, -1, 0);
-                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == g_009d0234) {
+                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == NEWCASTLE_UNITED) {
                             ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2128, self, -1, 0, -1, -1, 0);
-                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == g_009d0238) {
+                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == SUNDERLAND) {
                             ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2163, self, -1, 0, -1, -1, 0);
-                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == g_009d0268) {
+                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == METZ) {
                             ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2166, self, -1, 0, -1, -1, 0);
-                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == g_009d023c) {
+                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == ASTON_VILLA) {
                             ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x212b, self, -1, 0, -1, -1, 0);
-                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == g_009d0240) {
+                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == MANCHESTER_UNITED) {
                             ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x212c, self, -1, 0, -1, -1, 0);
-                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == g_009d0244) {
+                        } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 28) == LIVERPOOL) {
                             ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x212d, self, -1, 0, -1, -1, 0);
                         } else {
                             value_2 = *(s8 *)(*(s32 *)(*(s32 *)(*(s32 *)(self + 0x4792) + 28) + 83) + 118) - 4;
@@ -649,19 +649,19 @@ void T::restart_play()
                     club_2 = *(s32 *)(*(s32 *)(self + 0x4792) + 28);
                     if (((T *)manager_manager)->is_club_in_crisis(club_2) != 0 && *(s8 *)(*(s32 *)(club_2 + 83) + 119) == 8) {
                         ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2129, self, -1, 0, -1, -1, 0);
-                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == g_009d0230) {
+                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == MIDDLESBROUGH) {
                         ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2127, self, -1, 1, -1, -1, 0);
-                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == g_009d0234) {
+                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == NEWCASTLE_UNITED) {
                         ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2128, self, -1, 1, -1, -1, 0);
-                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == g_009d0238) {
+                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == SUNDERLAND) {
                         ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2163, self, -1, 1, -1, -1, 0);
-                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == g_009d0268) {
+                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == METZ) {
                         ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x2166, self, -1, 1, -1, -1, 0);
-                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == g_009d023c) {
+                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == ASTON_VILLA) {
                         ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x212b, self, -1, 1, -1, -1, 0);
-                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == g_009d0240) {
+                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == MANCHESTER_UNITED) {
                         ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x212c, self, -1, 1, -1, -1, 0);
-                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == g_009d0244) {
+                    } else if (random_below(2) == 0 && *(s32 *)*(s32 *)(*(s32 *)(self + 0x4792) + 32) == LIVERPOOL) {
                         ((T *)*(s32 *)(self + 0x8f7a))->add_match_event(0x212d, self, -1, 1, -1, -1, 0);
                     } else {
                         value_3 = *(s8 *)(*(s32 *)(*(s32 *)(*(s32 *)(self + 0x4792) + 32) + 83) + 118) - 4;

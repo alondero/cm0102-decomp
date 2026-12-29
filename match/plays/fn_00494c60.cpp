@@ -96,9 +96,9 @@ void draw_seedings_view(Comp *comp, s32 top, s32 bottom)
                 }
                 s8 value_6 = *(s8 *)(comp->entry_records + value_4 + 4);
                 if (value_6 == 4) {
-                    ((SearchEditSession *)&screens)->add_button(list, column + 1, row, 2, 0, 12, 2, yellow_colour, text_buffer, 2000, (s32)&competitions[g_009cf6f8]);
+                    ((SearchEditSession *)&screens)->add_button(list, column + 1, row, 2, 0, 12, 2, yellow_colour, text_buffer, 2000, (s32)&competitions[INTER_TOTO_CUP]);
                 } else if (value_6 == 5) {
-                    ((SearchEditSession *)&screens)->add_button(list, column + 1, row, 2, 0, 12, 2, yellow_colour, text_buffer, 2000, (s32)&competitions[g_009cf6e8]);
+                    ((SearchEditSession *)&screens)->add_button(list, column + 1, row, 2, 0, 12, 2, yellow_colour, text_buffer, 2000, (s32)&competitions[EUROPEAN_CHAMPIONS_CUP]);
                 } else {
                     ((SearchEditSession *)&screens)->add_label(list, column + 1, row, 2, 0, 12, 2, yellow_colour, text_buffer);
                 }

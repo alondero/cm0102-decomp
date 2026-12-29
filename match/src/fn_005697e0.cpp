@@ -27,10 +27,10 @@ Dispute *Dispute::construct_dispute_list(char *save_name)
             delete_object(value);
             *self = 0;
         }
-        self[1] = absolute_value(person_count, 1);
+        self[1] = allocate_zeroed(person_count, 1);
         linked_list = (LinkedList *)(u32)(new fn_0068d020());
     } else {
-        self[1] = absolute_value(person_count, 1);
+        self[1] = allocate_zeroed(person_count, 1);
         linked_list = (LinkedList *)(u32)(new fn_0068d020());
     }
 L11_l:;

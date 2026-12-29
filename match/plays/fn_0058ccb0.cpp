@@ -7,24 +7,24 @@ Club *League::pick_entrant_nation(s32 competition, char *chosen, s16 chosen_coun
     Club *latest_placed_club;
     Club *national_team;
     Club *national_team_2;
-    s32 value = g_009cf360;
-    values[0] = g_009cf260;
-    values[2] = g_009cf488;
-    values[5] = g_009cf224;
-    values[6] = g_009cf300;
-    s32 value_2 = g_009cf314;
+    s32 value = ITALY;
+    values[0] = BRAZIL;
+    values[2] = SPAIN;
+    values[5] = AUSTRALIA;
+    values[6] = FRANCE;
+    s32 value_2 = GERMANY;
     values[1] = value;
-    s32 value_3 = g_009cf218;
+    s32 value_3 = ARGENTINA;
     values[7] = value_2;
     values[3] = value_3;
-    s32 value_4 = g_009cf4f8;
+    s32 value_4 = UNITED_STATES;
     values[4] = value_4;
     if (competition == -1) {
-        s32 value_5 = g_009cf280;
+        s32 value_5 = CANADA;
         s16 year = this->year;
         values[0] = value_4;
-        values[2] = g_009cf3d0;
-        s32 value_6 = g_009cf368;
+        values[2] = MEXICO;
+        s32 value_6 = JAMAICA;
         values[1] = value_5;
         values[3] = value_6;
         if (year < 2002) {

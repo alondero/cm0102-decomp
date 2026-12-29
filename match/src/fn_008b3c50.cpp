@@ -7,7 +7,7 @@ Player *TrainingManager::reset_player_training()
     Player *player;
     Player *result;
     char *result_2;
-    result_2 = (char *)absolute_value(player_count, 6);
+    result_2 = (char *)allocate_zeroed(player_count, 6);
     this->player_schedules = result_2;
     if (result_2 == 0) {
         split_path(training_manager_source, result_2, result_2, file_name, file_type);

@@ -334,7 +334,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
         memset((s32 *)*(u8 (*)[400])(s32)&whole_frame[175], 0, 400);
         memset((s32 *)*(u8 (*)[200])(s32)&whole_frame[450], 0, 200);
         competition_id = club->euro_flag;
-        if (competition_id <= -1 || competition_id == g_009cf6f8 && club->reputation >= 0x1388) {
+        if (competition_id <= -1 || competition_id == INTER_TOTO_CUP && club->reputation >= 0x1388) {
             competition_id = *(s32 *)(*(s32 *)&g_00ae2d14 + *(s32 *)club * 6);
             competition_2 = 0;
             if (competition_id <= -1) {

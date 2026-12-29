@@ -7,7 +7,7 @@ void League::rank_head_to_head(char *table)
 {
     u8 whole_frame[512];
     char *mini_table;
-    mini_table = (char *)absolute_value(this->team_count, 59);
+    mini_table = (char *)allocate_zeroed(this->team_count, 59);
     if (mini_table == 0) {
         REPORT_ERROR(league_source, 381);
         return;

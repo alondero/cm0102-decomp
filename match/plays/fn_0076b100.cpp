@@ -105,7 +105,7 @@ L10_l:;
                     competition = *(s32 *)(fixture + 20);
                     if (competition != 0) {
                         competition_id = *(s32 *)competition;
-                        if (competition_id == g_009cf79c || competition_id == g_009cf7a0 || competition_id == g_009cf7a4 || competition_id == g_009cf7a8 || competition_id == g_009cf7ac || competition_id == g_009cf790 || competition_id == g_009cf8a0 || competition_id == g_009cf78c || competition_id == g_009cf964) {
+                        if (competition_id == FIFA_WORLD_CUP || competition_id == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES || competition_id == EUROPEAN_FOOTBALL_CHAMPIONSHIP || competition_id == COPA_AMERICA || competition_id == AFRICAN_CUP_OF_NATIONS || competition_id == ASIAN_CUP || competition_id == OCEANIA_NATIONS_CUP || competition_id == FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES || competition_id == CONFEDERATIONS_CUP) {
                             goto L39_l;
                         }
                     }
@@ -137,7 +137,7 @@ L10_l:;
                     value_2 = *(s32 *)(match + 20);
                     if (value_2 != 0) {
                         value = *(s32 *)value_2;
-                        if (value == g_009cf79c || value == g_009cf7a0 || value == g_009cf7a4 || value == g_009cf7a8 || value == g_009cf7ac || value == g_009cf790 || value == g_009cf8a0 || value == g_009cf78c || value == g_009cf964) {
+                        if (value == FIFA_WORLD_CUP || value == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES || value == EUROPEAN_FOOTBALL_CHAMPIONSHIP || value == COPA_AMERICA || value == AFRICAN_CUP_OF_NATIONS || value == ASIAN_CUP || value == OCEANIA_NATIONS_CUP || value == FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES || value == CONFEDERATIONS_CUP) {
                             goto L61_l;
                         }
                     }

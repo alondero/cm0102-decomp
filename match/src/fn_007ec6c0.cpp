@@ -9,7 +9,7 @@ void RussiaRules::pick_russian_month_awards()
     Club *club;
     s32 month_data = (s32)this->monthly_ratings;
     if (*(s8 *)(month_data + 12) != 5) {
-        s32 best = ((MonthRatings *)month_data)->find_best_rated(g_009cf930, -1);
+        s32 best = ((MonthRatings *)month_data)->find_best_rated(RUSSIAN_PREMIER_DIVISION, -1);
         if (best != 0) {
             s32 person_id = *(s32 *)best;
             club = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + person_id * 110 + 57);
@@ -20,7 +20,7 @@ void RussiaRules::pick_russian_month_awards()
             }
             ((MonthAward *)*(s32 *)(this->transfer_windows + 12))->record_winner(person_id, club_id, this->monthly_ratings->field_c, this->monthly_ratings->field_d);
         }
-        s32 second_best = this->monthly_ratings->find_best_rated(g_009cf92c, -1);
+        s32 second_best = this->monthly_ratings->find_best_rated(RUSSIAN_FIRST_DIVISION, -1);
         if (second_best != 0) {
             s32 second_person = *(s32 *)second_best;
             second_club = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + second_person * 110 + 57);

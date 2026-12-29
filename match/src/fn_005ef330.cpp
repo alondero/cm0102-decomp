@@ -10,85 +10,85 @@ s32 HallOfFame::add_nation_entry(Person *person, s32 nation, s32 score)
         REPORT_ERROR(hall_of_fame_source, 283);
     } else {
         if (*(s32 *)person >= person_count - 16) {
-            if (nation == g_009cf218) {
+            if (nation == ARGENTINA) {
                 category = 1;
             } else {
-                if (nation == g_009cf224) {
+                if (nation == AUSTRALIA) {
                     category = 2;
                 } else {
-                    if (nation == g_009cf244) {
+                    if (nation == BELGIUM) {
                         category = 3;
                     } else {
-                        if (nation == g_009cf260) {
+                        if (nation == BRAZIL) {
                             category = 4;
                         } else {
-                            if (nation == g_009cf2ac) {
+                            if (nation == CROATIA) {
                                 category = 5;
                             } else {
-                                if (nation == g_009cf2c0) {
+                                if (nation == DENMARK) {
                                     category = 6;
                                 } else {
-                                    if (nation == g_009cf2e4) {
+                                    if (nation == ENGLAND) {
                                         category = 7;
                                     } else {
-                                        if (nation == g_009cf2fc) {
+                                        if (nation == FINLAND) {
                                             category = 8;
                                         } else {
-                                            if (nation == g_009cf300) {
+                                            if (nation == FRANCE) {
                                                 category = 9;
                                             } else {
-                                                if (nation == g_009cf314) {
+                                                if (nation == GERMANY) {
                                                     category = 10;
                                                 } else {
-                                                    if (nation == g_009cf31c) {
+                                                    if (nation == GREECE) {
                                                         category = 11;
                                                     } else {
-                                                        if (nation == g_009cf338) {
+                                                        if (nation == HOLLAND) {
                                                             category = 12;
                                                         } else {
-                                                            if (nation == g_009cf2dc) {
+                                                            if (nation == REPUBLIC_OF_IRELAND) {
                                                                 category = 13;
                                                             } else {
-                                                                if (nation == g_009cf360) {
+                                                                if (nation == ITALY) {
                                                                     category = 14;
                                                                 } else {
-                                                                    if (nation == g_009cf36c) {
+                                                                    if (nation == JAPAN) {
                                                                         category = 15;
                                                                     } else {
-                                                                        if (nation == g_009cf3e4) {
+                                                                        if (nation == NORTHERN_IRELAND) {
                                                                             category = 16;
                                                                         } else {
-                                                                            if (nation == g_009cf408) {
+                                                                            if (nation == NORWAY) {
                                                                                 category = 17;
                                                                             } else {
-                                                                                if (nation == g_009cf430) {
+                                                                                if (nation == POLAND) {
                                                                                     category = 18;
                                                                                 } else {
-                                                                                    if (nation == g_009cf434) {
+                                                                                    if (nation == PORTUGAL) {
                                                                                         category = 19;
                                                                                     } else {
-                                                                                        if (nation == g_009cf448) {
+                                                                                        if (nation == RUSSIA) {
                                                                                             category = 20;
                                                                                         } else {
-                                                                                            if (nation == g_009cf45c) {
+                                                                                            if (nation == SCOTLAND) {
                                                                                                 category = 21;
                                                                                             } else {
-                                                                                                if (nation == g_009cf488) {
+                                                                                                if (nation == SPAIN) {
                                                                                                     category = 22;
                                                                                                 } else {
-                                                                                                    if (nation == g_009cf4a8) {
+                                                                                                    if (nation == SWEDEN) {
                                                                                                         category = 23;
                                                                                                     } else {
-                                                                                                        if (nation == g_009cf4dc) {
+                                                                                                        if (nation == TURKEY) {
                                                                                                             category = 24;
                                                                                                         } else {
-                                                                                                            if (nation == g_009cf4f8) {
+                                                                                                            if (nation == UNITED_STATES) {
                                                                                                                 category = 25;
                                                                                                             } else {
-                                                                                                                if (nation == g_009cf510) {
+                                                                                                                if (nation == WALES) {
                                                                                                                     category = 26;
                                                                                                                 } else {
-                                                                                                                    category = nation == g_009cf484 ? 27 : -1;
+                                                                                                                    category = nation == SOUTH_KOREA ? 27 : -1;
                                                                                                                 }
                                                                                                             }
                                                                                                         }

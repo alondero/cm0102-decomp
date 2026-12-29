@@ -10,7 +10,7 @@ char *ArgSecond::write_outcome_news_sco_lge_cup(s32 club_id, s32 outcome, s32 st
                 format_text(text_buffer, g_00a7aea4, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club_id].short_name, this->competition->name);
             } else {
                 other_offset = club_id * 9;
-                if (division_id == g_009cf5dc) {
+                if (division_id == SCOTTISH_PREMIER_DIVISION) {
                     format_text(text_buffer, g_00987594, *(s8 *)(club_id * 5 + other_offset * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + other_offset * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + other_offset * 64]);
                     goto L19_l;
                 }
@@ -25,7 +25,7 @@ char *ArgSecond::write_outcome_news_sco_lge_cup(s32 club_id, s32 outcome, s32 st
             format_text(text_buffer, g_00a7ae20, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club_id].short_name, this->competition->name);
         } else {
             record_offset = club_id * 9;
-            if (division_id == g_009cf5dc) {
+            if (division_id == SCOTTISH_PREMIER_DIVISION) {
                 format_text(text_buffer, placing_news_format_2, *(s8 *)(club_id * 5 + record_offset * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + record_offset * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + record_offset * 64]);
                 goto L19_l;
             }

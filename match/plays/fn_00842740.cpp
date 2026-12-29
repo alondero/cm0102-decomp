@@ -55,15 +55,15 @@ u32 ShortlistManager::offer_loan_for_player(Person *person, u32 club)
             }
             if (*(s16 *)frame.text <= months_left) {
                 nation = target_club->nation;
-                if (!(nation != 0 && *(s32 *)nation == g_009cf408 && (month >= 10 || month <= 2))) {
+                if (!(nation != 0 && *(s32 *)nation == NORWAY && (month >= 10 || month <= 2))) {
                     if (rate_player_interest(person, target_club, 0, 0, 1, 0) >= 2.75) {
                         s32 nation_2 = *(s32 *)target_club->nation;
                         duration = value_7;
-                        if (nation_2 != g_009cf488) {
+                        if (nation_2 != SPAIN) {
                             duration = value_6;
-                            if (nation_2 != g_009cf434) {
+                            if (nation_2 != PORTUGAL) {
                                 duration = value_5;
-                                if (nation_2 != g_009cf360) {
+                                if (nation_2 != ITALY) {
                                     duration = frame.text[0];
                                 }
                             }

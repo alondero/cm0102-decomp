@@ -41,7 +41,7 @@ u32 PolCup::pick_cup_entrants()
             if (last_division_5 != 0) {
                 division = club->division;
                 if (division != 0) {
-                    if ((s16)lower_count < 70 && *(s32 *)last_division_5 == g_009cf868 && division != last_division_5) {
+                    if ((s16)lower_count < 70 && *(s32 *)last_division_5 == POLISH_LOWER_DIVISION && division != last_division_5) {
                         frame.values[(s16)lower_count++] = (s32)club;
                     }
                 }
@@ -55,7 +55,7 @@ u32 PolCup::pick_cup_entrants()
         team_count = lower_count;
         do {
             last_division_4 = club_cursor->last_division;
-            if (last_division_4 != 0 && (s16)team_count < 70 && *(s32 *)last_division_4 == g_009cf868 && club_cursor->division == last_division_4) {
+            if (last_division_4 != 0 && (s16)team_count < 70 && *(s32 *)last_division_4 == POLISH_LOWER_DIVISION && club_cursor->division == last_division_4) {
                 frame.values[(s16)team_count++] = (s32)club_cursor;
             }
             club_cursor++;
@@ -69,7 +69,7 @@ u32 PolCup::pick_cup_entrants()
         s32 value = 0;
         do {
             last_division_3 = finished_club->last_division;
-            if (last_division_3 != 0 && *(s32 *)last_division_3 == g_009cf85c) {
+            if (last_division_3 != 0 && *(s32 *)last_division_3 == POLISH_SECOND_DIVISION) {
                 s8 last_position = finished_club->last_position;
                 if (last_position >= 13 && last_position < 21) {
                     entrant_count++;
@@ -89,7 +89,7 @@ u32 PolCup::pick_cup_entrants()
         s32 value_2 = entrant_count * 6;
         do {
             last_division_2 = top_club->last_division;
-            if (last_division_2 != 0 && *(s32 *)last_division_2 == g_009cf85c && top_club->last_position <= 12) {
+            if (last_division_2 != 0 && *(s32 *)last_division_2 == POLISH_SECOND_DIVISION && top_club->last_position <= 12) {
                 entrant_count++;
                 *(s32 *)(value_2 + this->entry_records) = (s32)top_club;
                 *(s8 *)(value_2 + this->entry_records + 5) = 0;
@@ -124,7 +124,7 @@ u32 PolCup::pick_cup_entrants()
         s32 value_6 = entrant_count * 6;
         do {
             last_division = other_club->last_division;
-            if (last_division != 0 && value_6 < 312 && *(s32 *)last_division == g_009cf858) {
+            if (last_division != 0 && value_6 < 312 && *(s32 *)last_division == POLISH_FIRST_DIVISION) {
                 value_6 += 6;
                 *(s32 *)(value_6 + this->entry_records - 6) = (s32)other_club;
                 *(s8 *)(value_6 + this->entry_records - 1) = 0;

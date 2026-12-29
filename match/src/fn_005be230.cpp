@@ -16,7 +16,7 @@ u32 League::fill_league_clubs_flagged(s32 club_list)
     }
     for (s16 index = 0; index < this->team_count; index++) {
         club = (Club *)((s32 *)club_list)[index];
-        if (*(s32 *)club->division == g_009cf5d4) {
+        if (*(s32 *)club->division == FRENCH_NATIONAL) {
             set_table_entry(count++, club, 1, 0);
         } else {
             set_table_entry(count++, club, 0, 0);

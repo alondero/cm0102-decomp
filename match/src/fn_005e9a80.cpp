@@ -18,7 +18,7 @@ u32 League::choose_entrant_clubs()
     char *result;
     s8 club_total = 0;
     this->entrant_count = (char *)44;
-    result = (char *)absolute_value(4, 44);
+    result = (char *)allocate_zeroed(4, 44);
     this->entry_list = result;
     if (result == 0) {
         REPORT_ERROR(gre_cup_source, 754);
@@ -28,7 +28,7 @@ u32 League::choose_entrant_clubs()
     s32 club_count_2 = club_count;
     s16 count = 0;
     if (club_count_2 > 0) {
-        s32 value = g_009cf874;
+        s32 value = GREEK_LOWER_DIVISION;
         do {
             division_3 = clubs_4->division;
             if (division_3 != 0 && *(s32 *)division_3 == value && club_total < 100) {
@@ -47,7 +47,7 @@ u32 League::choose_entrant_clubs()
     if (club_count > 0) {
         do {
             division_2 = clubs_3->division;
-            if (division_2 != 0 && *(s32 *)division_2 == g_009cf870 && i < (s32)this->entrant_count) {
+            if (division_2 != 0 && *(s32 *)division_2 == GREEK_SECOND_DIVISION && i < (s32)this->entrant_count) {
                 i++;
                 ((s32 *)this->entry_list)[i - 1] = (s32)clubs_3;
             }
@@ -60,7 +60,7 @@ u32 League::choose_entrant_clubs()
     if (club_count > 0) {
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == g_009cf86c && i < (s32)this->entrant_count) {
+            if (division != 0 && *(s32 *)division == GREEK_PREMIER_DIVISION && i < (s32)this->entrant_count) {
                 i++;
                 ((s32 *)this->entry_list)[i - 1] = (s32)clubs_2;
             }

@@ -53,7 +53,7 @@ void ArgSecond::write_outcome_news_fin_first(s32 club, s32 round, s8 stage, s32 
         if ((s8)round != 1) {
             return;
         }
-        if (value == g_009cf7e8) {
+        if (value == FINNISH_PREMIER_DIVISION) {
             format_text(text_buffer, g_00987594, clubs[club].short_name_gender, clubs[club].short_name_gender, clubs[club].short_name);
         } else {
             format_text(text_buffer, g_00989c18, clubs[club].short_name_gender, clubs[club].short_name_gender, clubs[club].short_name);

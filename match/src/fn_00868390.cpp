@@ -21,7 +21,7 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" s32 *memset(s32 *, s32, u32);
 struct fn_0058e280 { u8 body[0x8]; fn_0058e280(s32, s32); };
 struct E210 { u8 b[210]; };
@@ -40,7 +40,7 @@ s32 T::fn_00868390(s32 file_name_2)
     *(s16 *)(self + 20) = 0;
     *(s32 *)self = (s32)(u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)g_00a83bbc), 53);
     *(s32 *)(self + 4) = (s32)(u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)g_00a83ba8), 49);
-    s32 records = absolute_value(*(s32 *)non_player_count + 16, 210);
+    s32 records = allocate_zeroed(*(s32 *)non_player_count + 16, 210);
     *(s32 *)(self + 8) = records;
     if (records == 0) {
         {

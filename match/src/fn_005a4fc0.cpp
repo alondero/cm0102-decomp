@@ -5,7 +5,7 @@ void before() {}
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" s32 allocate_object(s32);  // fn_00944cf1
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
 struct T {
     u32 fn_005a4fc0(s32);
@@ -37,11 +37,11 @@ u32 T::fn_005a4fc0(s32 path)
         }
         *(s32 *)self = (s32)(u32)new struct fn_0068d020();
         *(s32 *)(self + 4) = (s32)(u32)new struct fn_0068d020();
-        result = absolute_value(*(s32 *)club_count, 1);
+        result = allocate_zeroed(*(s32 *)club_count, 1);
     } else {
         *(s32 *)self = (s32)(u32)new struct fn_0068d020();
         *(s32 *)(self + 4) = (s32)(u32)new struct fn_0068d020();
-        result = absolute_value(*(s32 *)club_count, 1);
+        result = allocate_zeroed(*(s32 *)club_count, 1);
     }
     *(s32 *)(self + 8) = result;
     return self;

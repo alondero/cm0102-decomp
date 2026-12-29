@@ -31,7 +31,7 @@ void League::seed_finals_draw()
     }
     memcpy((s32 *)seeds, (s32 *)this->qualified, this->qualified_count * 6);
     here::fn_00945333(seeds, this->qualified_count, 6, (u32)compare_listed_reputation_descending);
-    ((T *)host_countries)->get_host_nations(g_009cf7a4, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
+    ((T *)host_countries)->get_host_nations(EUROPEAN_FOOTBALL_CHAMPIONSHIP, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
     s32 value_3 = frame.value_2;
     if (value_3 != -1) {
         host_a = get_national_team((Nation *)(g_00ae23a8 + value_3 * 290));
@@ -44,7 +44,7 @@ void League::seed_finals_draw()
     } else {
         host_b = 0;
     }
-    holder = get_latest_placed_club(&competitions[g_009cf7a4], 0);
+    holder = get_latest_placed_club(&competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP], 0);
     s32 value_5 = 0;
     for (s32 left = 16; left != 0; left--) {
         s32 value_6 = value_5 + seeds;

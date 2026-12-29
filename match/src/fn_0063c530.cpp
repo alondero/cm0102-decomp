@@ -7,7 +7,7 @@ char out_2[100];
  if (date == 0) date = &game_date;
  if (!is_window_open(date, 0)) {
  if (out) {
- get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf2dc * 290), out_2, 100, 10);
+ get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + REPUBLIC_OF_IRELAND * 290), out_2, 100, 10);
  if (club == *(s32 *)(person + 57)) format_text(out, g_009cd030, 100, 100, out_2);
  else format_text(out, g_009ccfbc, 100, 100, out_2);
  }

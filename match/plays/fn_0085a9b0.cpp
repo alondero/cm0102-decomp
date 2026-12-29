@@ -31,13 +31,13 @@ u32 SquadManager::select_continental_squads(s32 phase)
         s32 value_2 = pass - count;
         switch (value_2) {
         case 2:
-            competition_id = g_009cf6f8;
+            competition_id = INTER_TOTO_CUP;
             break;
         case 1:
-            competition_id = g_009cf6f0;
+            competition_id = UEFA_CUP;
             break;
         case 0:
-            competition_id = g_009cf6e8;
+            competition_id = EUROPEAN_CHAMPIONS_CUP;
             break;
         }
         s32 competition = *(s32 *)(g_00adadfc + competition_id * 4);

@@ -10,9 +10,9 @@ s32 ItalyRules::check_signing_allowed(Club *club, Person *person, Club *from_clu
         if (division != 0) {
             s32 value_2 = *(s32 *)division;
             is_top_division = 1;
-            if (value_2 != g_009cf624) {
+            if (value_2 != SPANISH_FIRST_DIVISION) {
                 is_top_division = 1;
-                if (value_2 != g_009cf628) {
+                if (value_2 != SPANISH_SECOND_DIVISION) {
                     is_top_division = 0;
                 }
             }

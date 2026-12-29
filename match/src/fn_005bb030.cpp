@@ -9,15 +9,15 @@ s32 FraFirst::choose_winner(s32 person, s32 candidate)
 {
     Man *m = (Man *)person;
     Man *o = (Man *)candidate;
-    if (at(m, g_009cf5cc)) {
+    if (at(m, FRENCH_FIRST_DIVISION)) {
         if (o->club == 0) return candidate;
-        if (o->club->id != g_009cf5cc && o->club->id != g_009cf5d0) return candidate;
-    } else if (at(m, g_009cf5d0)) {
+        if (o->club->id != FRENCH_FIRST_DIVISION && o->club->id != FRENCH_SECOND_DIVISION) return candidate;
+    } else if (at(m, FRENCH_SECOND_DIVISION)) {
         if (o->club == 0) return candidate;
-        if (o->club->rep < competitions[g_009cf5d4].reputation) return candidate;
-    } else if (at(m, g_009cf5d4)) {
+        if (o->club->rep < competitions[FRENCH_NATIONAL].reputation) return candidate;
+    } else if (at(m, FRENCH_NATIONAL)) {
         if (o->club == 0) return candidate;
-        if (o->club->rep < competitions[g_009cf5d8].reputation) return candidate;
+        if (o->club->rep < competitions[FRENCH_CFA].reputation) return candidate;
     }
     return 0;
 }

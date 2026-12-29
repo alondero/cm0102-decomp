@@ -8,12 +8,12 @@ s32 ShortlistManager::reputation_times_job_factor(Club *club, u16 positions, s8 
     switch ((s32)value_2) {
     case 3:
         nation = club->nation;
-        if (nation != 0 && (((((((value = *(s32 *)nation)))))), value == g_009cf360 || value == g_009cf2e4 || value == g_009cf488)) {
+        if (nation != 0 && (((((((value = *(s32 *)nation)))))), value == ITALY || value == ENGLAND || value == SPAIN)) {
             return club->reputation * 550;
         }
         if (nation != 0) {
             s32 nation_id = *(s32 *)nation;
-            if (nation_id == g_009cf314 || nation_id == g_009cf300) {
+            if (nation_id == GERMANY || nation_id == FRANCE) {
                 return club->reputation * 475;
             }
         }

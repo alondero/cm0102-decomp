@@ -301,7 +301,7 @@ void Media::format_press_question_news(s32 a1, s32 a2, CompText *a3)
             if ((s32)v224->club->nation == *(s32 *)((s32)v226 + v2 * 5 + v225 * 64 + 83)) {
                 v49 = 1;
                 v222 = 0;
-                if (*(s32 *)v224->club->nation == g_009cf2e4) {
+                if (*(s32 *)v224->club->nation == ENGLAND) {
                     v222 = 1;
                     v49 = 1;
                 }
@@ -313,7 +313,7 @@ void Media::format_press_question_news(s32 a1, s32 a2, CompText *a3)
             if (*(s32 *)((s32)v226 + v2 * 5 + v225 * 64 + 83) == (s32)v223) {
                 v49 = 1;
                 v222 = 0;
-                if (*(s32 *)v223 == g_009cf2e4) {
+                if (*(s32 *)v223 == ENGLAND) {
                     v222 = 1;
                     v49 = 1;
                 }

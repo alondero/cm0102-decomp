@@ -12,11 +12,11 @@ void League::start_new_season_spa_first()
     CompStats *stats;
     char *block;
     this->field_4c = 0;
-    if (*(s32 *)(g_00adadfc + g_009cf7b8 * 4) != 0) {
+    if (*(s32 *)(g_00adadfc + SPANISH_SECOND_DIVISION_B * 4) != 0) {
         apply_promotion_and_relegation_spa_first();
     }
     ((Vb0_0 *)(s32)this)->call(1);
-    if (*(s32 *)(g_00adadfc + g_009cf7b8 * 4) != 0) {
+    if (*(s32 *)(g_00adadfc + SPANISH_SECOND_DIVISION_B * 4) != 0) {
         relegate_into_sub_groups();
         assign_regional_divisions();
     } else {
@@ -49,11 +49,11 @@ void League::start_new_season_spa_first()
         REPORT_ERROR(spa_first_source, 750);
         return;
     }
-    ((V8_2 *)*(s32 *)(g_00adadfc + g_009cf628 * 4))->call();
+    ((V8_2 *)*(s32 *)(g_00adadfc + SPANISH_SECOND_DIVISION * 4))->call();
     table = (char *)(g_00adadfc);
-    s32 other_league = ((s32 *)table)[g_009cf7b8];
+    s32 other_league = ((s32 *)table)[SPANISH_SECOND_DIVISION_B];
     if (other_league == 0) {
-        other_league = ((s32 *)table)[g_009cf6b0];
+        other_league = ((s32 *)table)[SPANISH_LOWER_DIVISION];
     }
     ((V8_2 *)other_league)->call();
     ((V5c_3 *)(s32)this)->call();

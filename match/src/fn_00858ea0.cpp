@@ -10,7 +10,7 @@ fn_00858ea0::fn_00858ea0(s32 file)
 {
     s32 self = (s32)this;
     char frame[12];
-    *(s32 *)(self + 14) = *(s32 *)g_00ae23a8 + g_009cf488 * 290;
+    *(s32 *)(self + 14) = *(s32 *)g_00ae23a8 + SPAIN * 290;
     *(s32 *)(self + 19) = 18;
     *(s8 *)(self + 18) = 1;
     if (file == 0 || ((NationAwards *)self)->load_from_file((char *)file) == 0) {

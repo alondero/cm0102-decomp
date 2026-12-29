@@ -27,7 +27,7 @@ s32 create_other_international_comps(s32 continent)
     *(s8 *)(continent + 67) = 6;
     *(s16 *)(continent + 70) = 5;
     *(s32 *)(continent + 12) = 8;
-    list = (char *)absolute_value(32, 1);
+    list = (char *)allocate_zeroed(32, 1);
     *(s32 *)(continent + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -37,15 +37,15 @@ s32 create_other_international_comps(s32 continent)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(continent + 16) = (s32)(u32)(new fn_0079f530(year = game_year, (s32)&competitions[g_009cf7a0]));
-    *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0057a890(year = game_year, (s32)&competitions[g_009cf7a4]));
-    *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(u32)(new fn_0057ce10(year = game_year, (s32)&competitions[g_009cf784]));
-    *(s32 *)(*(s32 *)(continent + 16) + 12) = (s32)(u32)(new fn_00401000(year = game_year, (s32)&competitions[g_009cf7ac]));
-    *(s32 *)(*(s32 *)(continent + 16) + 16) = (s32)(u32)(new fn_005e0660(year = game_year, (s32)&competitions[g_009cf7a8]));
-    *(s32 *)(*(s32 *)(continent + 16) + 20) = (s32)(u32)(new fn_007988b0(year = game_year, (s32)&competitions[g_009cf8a0]));
-    *(s32 *)(*(s32 *)(continent + 16) + 24) = (s32)(u32)(new fn_0040e860(year = game_year, (s32)&competitions[g_009cf790]));
-    if (g_009cf964 != -1) {
-        *(s32 *)(*(s32 *)(continent + 16) + 28) = (u32)(new fn_0058b310(year = game_year, (s32)&competitions[g_009cf964]));
+    *(s32 *)*(s32 *)(continent + 16) = (s32)(u32)(new fn_0079f530(year = game_year, (s32)&competitions[FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES]));
+    *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0057a890(year = game_year, (s32)&competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP]));
+    *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(u32)(new fn_0057ce10(year = game_year, (s32)&competitions[EUROPEAN_CHAMPIONSHIP_QUALIFYING]));
+    *(s32 *)(*(s32 *)(continent + 16) + 12) = (s32)(u32)(new fn_00401000(year = game_year, (s32)&competitions[AFRICAN_CUP_OF_NATIONS]));
+    *(s32 *)(*(s32 *)(continent + 16) + 16) = (s32)(u32)(new fn_005e0660(year = game_year, (s32)&competitions[COPA_AMERICA]));
+    *(s32 *)(*(s32 *)(continent + 16) + 20) = (s32)(u32)(new fn_007988b0(year = game_year, (s32)&competitions[OCEANIA_NATIONS_CUP]));
+    *(s32 *)(*(s32 *)(continent + 16) + 24) = (s32)(u32)(new fn_0040e860(year = game_year, (s32)&competitions[ASIAN_CUP]));
+    if (CONFEDERATIONS_CUP != -1) {
+        *(s32 *)(*(s32 *)(continent + 16) + 28) = (u32)(new fn_0058b310(year = game_year, (s32)&competitions[CONFEDERATIONS_CUP]));
     } else {
         *(s32 *)(continent + 12) -= 1;
     }

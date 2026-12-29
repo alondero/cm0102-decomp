@@ -16,7 +16,7 @@ void League::build_second_regional_group(s32 group)
     *(s8 *)((u8 *)whole_frame + 2) = 0;
     *(s8 *)((u8 *)whole_frame + 3) = 4;
     s32 value = ((V3c_0 *)(s32)this)->call(group, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
-    s32 value_2 = g_009cf560;
+    s32 value_2 = GERMAN_REGIONAL_DIVISION_SOUTH;
     s32 teams = allocate(72);
     if (teams == 0) {
         REPORT_ERROR(ger_regional_source, 498);

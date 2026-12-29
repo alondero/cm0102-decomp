@@ -1,6 +1,6 @@
 #include "match.h"
 
-extern "C" s32 g_009cf658;
+extern "C" s32 ARGENTINE_SECOND_DIVISION;  // g_009cf658
 extern "C" u8 g_00adadfc[];
 extern "C" u8 contract_manager_2[];  // g_00ae1050
 extern "C" u8 competitions[];  // g_00ae23d0
@@ -23,7 +23,7 @@ struct T {
 
 void T::expire_contracts(s32 value)
 {
-    T *o = ((T **)*(s32 *)g_00adadfc)[g_009cf658];
+    T *o = ((T **)*(s32 *)g_00adadfc)[ARGENTINE_SECOND_DIVISION];
     call();
     o->call();
     for (s16 i = 0; i < o->count; i++) {
@@ -36,7 +36,7 @@ void T::expire_contracts(s32 value)
     }
     for (s16 j = 0; j < count; j++) {
         if (men[j].kind == 3) {
-            relegate_club(men[j].id, &(*(Club **)competitions)[g_009cf658], 0);
+            relegate_club(men[j].id, &(*(Club **)competitions)[ARGENTINE_SECOND_DIVISION], 0);
         }
     }
 }

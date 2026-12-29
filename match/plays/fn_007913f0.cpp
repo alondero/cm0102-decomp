@@ -17,7 +17,7 @@ char *NorPrm::set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b, u8 code
             return record;
         }
     } else if (mode == 0) {
-        s32 division = g_009cf6bc;
+        s32 division = NORWEGIAN_PREMIER_DIVISION;
         if (*(s32 *)club->division == division) {
             record = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + division * 4) + 8))->find_club_record(club);
             switch ((u8)code_b) {

@@ -21,9 +21,9 @@ void League::split_clubs_into_divisions()
     Competition *division;
     competitions_2 = competitions;
     s32 club_count_2 = club_count;
-    first_division = &competitions_2[g_009cf8a8];
+    first_division = &competitions_2[CROATIAN_A2_A_DIVISION];
     club_3 = clubs;
-    second_division = &competitions_2[g_009cf8ac];
+    second_division = &competitions_2[CROATIAN_A2_B_DIVISION];
     s32 count = 0;
     if (club_count_2 > 0) {
         found_count = 0;

@@ -11,15 +11,15 @@ extern "C" u8 g_009b5ab0[];
 extern "C" u8 g_009b5ab8[];
 extern "C" u8 g_009b5ac0[];
 extern "C" u8 database_source[];  // g_009b5ac8
-extern "C" s32 g_009cf228;
-extern "C" s32 g_009cf298;
-extern "C" s32 g_009cf2b8;
-extern "C" s32 g_009cf3d0;
-extern "C" s32 g_009cf480;
-extern "C" s32 g_009cf484;
-extern "C" s32 g_009cf4ac;
-extern "C" s32 g_009cf51c;
-extern "C" s32 g_009cf764;
+extern "C" s32 AUSTRIA;  // g_009cf228
+extern "C" s32 CHINA;  // g_009cf298
+extern "C" s32 CZECH_REPUBLIC;  // g_009cf2b8
+extern "C" s32 MEXICO;  // g_009cf3d0
+extern "C" s32 SOUTH_AFRICA;  // g_009cf480
+extern "C" s32 SOUTH_KOREA;  // g_009cf484
+extern "C" s32 SWITZERLAND;  // g_009cf4ac
+extern "C" s32 YUGOSLAVIA;  // g_009cf51c
+extern "C" s32 A_LOWER_DIVISION;  // g_009cf764
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" u8 person_count[];  // g_00ae2364
@@ -50,7 +50,7 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" s32 allocate_object(s32);  // fn_00944cf1
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" s32 fn_00945667(s32, s32);
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 fn_00946a04();
@@ -363,7 +363,7 @@ void fn_00524d70(s32 database_size)
                 is_reduced = 1;
             }
             generate_extra_staff();
-            *&value_7 = absolute_value(*(s32 *)person_count, 4);
+            *&value_7 = allocate_zeroed(*(s32 *)person_count, 4);
             if (*&value_7 == 0) {
                 {
                     u8 file_name_1[256];
@@ -381,7 +381,7 @@ void fn_00524d70(s32 database_size)
             staff = *(s32 *)g_00ae23bc;
             *&value_6 = staff + value_200 * 110 - 110;
             if (is_reduced == 0) {
-                nation_best_lists = absolute_value(*(s32 *)nation_count, 456);
+                nation_best_lists = allocate_zeroed(*(s32 *)nation_count, 456);
                 if (nation_best_lists == 0) {
                     {
                         u8 file_name_3[256];
@@ -629,7 +629,7 @@ void fn_00524d70(s32 database_size)
                                     value_197 = *(s32 *)(value_159 + 57);
                                     if (value_197 != 0) {
                                         value_196 = *(s32 *)(value_197 + 87);
-                                        if (value_196 != 0 && *(s32 *)value_196 != g_009cf764) {
+                                        if (value_196 != 0 && *(s32 *)value_196 != A_LOWER_DIVISION) {
                                             goto L108_l;
                                         }
                                     }
@@ -649,7 +649,7 @@ void fn_00524d70(s32 database_size)
                                     value_193 = *(s32 *)(value_159 + 57);
                                     if (value_193 != 0) {
                                         value_192 = *(s32 *)(value_193 + 87);
-                                        if (value_192 != 0 && *(s32 *)value_192 != g_009cf764 && random_below(50) == 0) {
+                                        if (value_192 != 0 && *(s32 *)value_192 != A_LOWER_DIVISION && random_below(50) == 0) {
                                             *(s32 *)(object + *(s32 *)value_159 * 4) = staff;
                                             staff += 110;
                                             goto L234_l;
@@ -661,7 +661,7 @@ void fn_00524d70(s32 database_size)
                                     value_188 = *(s32 *)(value_187 + 83);
                                     if (value_188 != 0 && *(s8 *)(value_188 + 284) != 0) {
                                         value_186 = *(s32 *)(value_187 + 87);
-                                        if (value_186 != 0 && *(s32 *)value_186 != g_009cf764 || random_below(35) == 0) {
+                                        if (value_186 != 0 && *(s32 *)value_186 != A_LOWER_DIVISION || random_below(35) == 0) {
                                             *(s32 *)(object + *(s32 *)value_159 * 4) = staff;
                                             staff += 110;
                                             goto L234_l;
@@ -823,7 +823,7 @@ void fn_00524d70(s32 database_size)
                                 value_164 = *(s32 *)(value_159 + 26);
                                 if (value_164 != 0) {
                                     value_163 = *(s32 *)value_164;
-                                    if ((value_163 == g_009cf298 || value_163 == g_009cf3d0 || value_163 == g_009cf2b8 || value_163 == g_009cf480 || value_163 == g_009cf484 || value_163 == g_009cf51c || value_163 == g_009cf228 || value_163 == g_009cf4ac) && random_below(20) != 0) {
+                                    if ((value_163 == CHINA || value_163 == MEXICO || value_163 == CZECH_REPUBLIC || value_163 == SOUTH_AFRICA || value_163 == SOUTH_KOREA || value_163 == YUGOSLAVIA || value_163 == AUSTRIA || value_163 == SWITZERLAND) && random_below(20) != 0) {
                                         *(s32 *)(object + *(s32 *)value_159 * 4) = 0;
                                         goto L234_l;
                                     }

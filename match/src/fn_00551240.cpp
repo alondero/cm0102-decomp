@@ -24,7 +24,7 @@ u32 DenCup::pick_den_cup_clubs()
     club = clubs;
     for (club_index = 0; club_index < club_count; club_index++, club += 1) {
         division_3 = club->division;
-        if (division_3 != 0 && *(s32 *)division_3 == g_009cf764 && (s32)club->nation == *(s32 *)g_00ae23a8 + g_009cf2c0 * 290 && club_total < 48) {
+        if (division_3 != 0 && *(s32 *)division_3 == A_LOWER_DIVISION && (s32)club->nation == *(s32 *)g_00ae23a8 + DENMARK * 290 && club_total < 48) {
             *(s32 *)(club_total * 6 + *(s32 *)(self + 167)) = (s32)club;
             *(s8 *)(club_total * 6 + *(s32 *)(self + 167) + 4) = 0;
             *(s8 *)(club_total * 6 + *(s32 *)(self + 167) + 5) = 0;
@@ -34,7 +34,7 @@ u32 DenCup::pick_den_cup_clubs()
     club = clubs;
     for (club_index = 0; club_index < club_count; club_index++, club += 1) {
         division_3 = club->division;
-        if (division_3 != 0 && *(s32 *)division_3 == g_009cf5b4 && (s32)club->nation == *(s32 *)g_00ae23a8 + g_009cf2c0 * 290 && club_total < *(s16 *)(self + 62)) {
+        if (division_3 != 0 && *(s32 *)division_3 == DANISH_SECOND_DIVISION && (s32)club->nation == *(s32 *)g_00ae23a8 + DENMARK * 290 && club_total < *(s16 *)(self + 62)) {
             *(s32 *)(club_total * 6 + *(s32 *)(self + 167)) = (s32)club;
             *(s8 *)(club_total * 6 + *(s32 *)(self + 167) + 4) = 0;
             *(s8 *)(club_total * 6 + *(s32 *)(self + 167) + 5) = 0;
@@ -47,7 +47,7 @@ u32 DenCup::pick_den_cup_clubs()
         s32 value = club_total * 6;
         do {
             division_2 = clubs_3->division;
-            if (division_2 != 0 && *(s32 *)division_2 == g_009cf5b0 && club_total < *(s16 *)(self + 62)) {
+            if (division_2 != 0 && *(s32 *)division_2 == DANISH_FIRST_DIVISION && club_total < *(s16 *)(self + 62)) {
                 club_total++;
                 *(s32 *)(value + *(s32 *)(self + 167)) = (s32)clubs_3;
                 *(s8 *)(value + *(s32 *)(self + 167) + 4) = 0;
@@ -67,7 +67,7 @@ u32 DenCup::pick_den_cup_clubs()
         s32 value_2 = club_total * 6;
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == g_009cf5ac && club_total < *(s16 *)(self + 62)) {
+            if (division != 0 && *(s32 *)division == DANISH_PREMIER_DIVISION && club_total < *(s16 *)(self + 62)) {
                 club_total++;
                 *(s32 *)(value_2 + *(s32 *)(self + 167)) = (s32)clubs_2;
                 *(s8 *)(value_2 + *(s32 *)(self + 167) + 4) = 0;

@@ -2,5 +2,5 @@
 
 Competition *get_finals_competition()
 {
-    return &competitions[g_009cf7a4];
+    return &competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP];
 }

@@ -9,5 +9,5 @@ void RbKorea::get_korea_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_korea_source, 187);
         return;
     }
-    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf484 * 290), out, size, form);
+    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + SOUTH_KOREA * 290), out, size, form);
 }

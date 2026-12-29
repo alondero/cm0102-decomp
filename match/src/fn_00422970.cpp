@@ -43,7 +43,7 @@ u32 League::create_second_series()
                 division = clubs_2->division;
                 if (division != 0) {
                     reserve_division = clubs_2->reserve_division;
-                    if (reserve_division != 0 && *(s32 *)reserve_division == g_009cf5a8 && division == this->competition) {
+                    if (reserve_division != 0 && *(s32 *)reserve_division == BELGIAN_THIRD_DIVISION_B && division == this->competition) {
                         if (count >= this->team_count) {
                             {
                                 char file_type_4[256];

@@ -21,7 +21,7 @@ u32 EngPrm::set_up_rules_2()
     base[0xc0] = 0;
     base[0xc1] = 3;
     *(u32 *)(base + 28) = 0xffffffffu;
-    u32 global_value = *(u32 *)&g_009cf5c0;
+    u32 global_value = *(u32 *)&ENGLISH_FIRST_DIVISION;
     *(u32 *)(base + 32) = global_value;
     base[0x52] = 2;
     u32 call_result = ((V3c_0 *)self)->call(-1, (void *)(base + 169), (void *)(base + 58), 0);

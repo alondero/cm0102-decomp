@@ -750,7 +750,7 @@ L239_l:;
     value_65 = *(s32 *)match;
     if (value_65 > -1) {
         euro_flag = club->euro_flag;
-        if (value_65 == euro_flag && value_65 != g_009cf6f8 && *(s8 *)((s32)match + 58) == 8 && *(s16 *)&match->disliked_staff[2] / 10 * 10 != 150) {
+        if (value_65 == euro_flag && value_65 != INTER_TOTO_CUP && *(s8 *)((s32)match + 58) == 8 && *(s16 *)&match->disliked_staff[2] / 10 * 10 != 150) {
             value_64 = *(s32 *)(g_00adadfc + euro_flag * 4);
             if (value_64 != 0) {
                 comp_stats = (CompStats *)*(s32 *)(value_64 + 8);

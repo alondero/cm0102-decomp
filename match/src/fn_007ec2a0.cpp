@@ -24,12 +24,12 @@ u32 RussiaAwards::create_russia_awards(char *file)
         }
     } else {
         *(s32 *)this->competition = (s32)(u32)(new fn_0092fe80(nation_id, id++, g_009cfee0, 4000, 2000, -1, 0, 0, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 4) = (s32)(u32)(new fn_008af520(nation_id, id++, g_009cfee4, 0, 0, g_009cf930, 0, 3, (s32)file, 1));
-        *(s32 *)(this->competition + 8) = (s32)(u32)(new fn_008af520(nation_id, id++, g_009cfee8, 0, 0, g_009cf930, 0, 3, (s32)file, 1));
-        *(s32 *)(this->competition + 12) = (s32)(u32)(new fn_00766e10(nation_id, id++, g_009cfeec, 4000, 2000, g_009cf930, 3, year, 10, year, (s32)file, 1));
-        *(s32 *)(this->competition + 16) = (s32)(u32)(new fn_008af520(nation_id, id++, g_009cfef0, 0, 0, g_009cf92c, 0, 3, (s32)file, 1));
-        *(s32 *)(this->competition + 20) = (s32)(u32)(new fn_008af520(nation_id, id++, g_009cfef4, 0, 0, g_009cf92c, 0, 3, (s32)file, 1));
-        result = (u32)(new fn_00766e10(nation_id, id, g_009cfef8, 1000, 500, g_009cf92c, 3, year, 10, year, (s32)file, 1));
+        *(s32 *)(this->competition + 4) = (s32)(u32)(new fn_008af520(nation_id, id++, g_009cfee4, 0, 0, RUSSIAN_PREMIER_DIVISION, 0, 3, (s32)file, 1));
+        *(s32 *)(this->competition + 8) = (s32)(u32)(new fn_008af520(nation_id, id++, g_009cfee8, 0, 0, RUSSIAN_PREMIER_DIVISION, 0, 3, (s32)file, 1));
+        *(s32 *)(this->competition + 12) = (s32)(u32)(new fn_00766e10(nation_id, id++, g_009cfeec, 4000, 2000, RUSSIAN_PREMIER_DIVISION, 3, year, 10, year, (s32)file, 1));
+        *(s32 *)(this->competition + 16) = (s32)(u32)(new fn_008af520(nation_id, id++, g_009cfef0, 0, 0, RUSSIAN_FIRST_DIVISION, 0, 3, (s32)file, 1));
+        *(s32 *)(this->competition + 20) = (s32)(u32)(new fn_008af520(nation_id, id++, g_009cfef4, 0, 0, RUSSIAN_FIRST_DIVISION, 0, 3, (s32)file, 1));
+        result = (u32)(new fn_00766e10(nation_id, id, g_009cfef8, 1000, 500, RUSSIAN_FIRST_DIVISION, 3, year, 10, year, (s32)file, 1));
         *(s32 *)(this->competition + 24) = result;
     }
     return result;

@@ -12,11 +12,11 @@ extern "C" u8 paired_text_format[];  // g_0098f6ac
 extern "C" u8 two_string_format[];  // g_00991948
 extern "C" u8 two_text_format_3[];  // g_009a3d8c
 extern "C" u8 g_009b5b40[];
-extern "C" s32 g_009cf668;
-extern "C" s32 g_009cf6f8;
-extern "C" s32 g_009cf74c;
-extern "C" s32 g_009cf7bc;
-extern "C" s32 g_009d0240;
+extern "C" s32 FRIENDLY;  // g_009cf668
+extern "C" s32 INTER_TOTO_CUP;  // g_009cf6f8
+extern "C" s32 ENGLISH_FA_CUP;  // g_009cf74c
+extern "C" s32 FIFA_CLUB_WORLD_CHAMPIONSHIP;  // g_009cf7bc
+extern "C" s32 MANCHESTER_UNITED;  // g_009d0240
 extern "C" u8 g_009db958[];
 extern "C" u8 g_00a65448[];
 extern "C" u8 g_00a65470[];
@@ -2324,7 +2324,7 @@ void T::format_news_text(s32 a1, s32 a2, s32 a3, s32 a4)
                     return;
                 }
                 if (v174 == 22) {
-                    v186 = g_009cf6f8 * 107 + competitions;
+                    v186 = INTER_TOTO_CUP * 107 + competitions;
                     v188 = *(s32 *)clubs + *(s32 *)(self + 9) * 581;
                     if (a3 != 0) {
                         v191 = *(s8 *)(v188 + 82);
@@ -2353,7 +2353,7 @@ void T::format_news_text(s32 a1, s32 a2, s32 a3, s32 a4)
                     return;
                 }
                 if (v174 == 23) {
-                    v176 = g_009cf6f8 * 107 + competitions;
+                    v176 = INTER_TOTO_CUP * 107 + competitions;
                     v178 = *(s32 *)clubs + *(s32 *)(self + 5) * 581;
                     if (a3 != 0) {
                         v184 = *(s8 *)(v176 + 55);
@@ -2396,9 +2396,9 @@ void T::format_news_text(s32 a1, s32 a2, s32 a3, s32 a4)
                 if (v174 == 40) {
                     if (a3 != 0) {
                         v170 = competitions;
-                        v169 = g_009cf7bc * 107 + v170 + 56;
-                        v171 = g_009cf74c * 107 + v170 + 56;
-                        v172 = *(s32 *)clubs + g_009d0240 * 581;
+                        v169 = FIFA_CLUB_WORLD_CHAMPIONSHIP * 107 + v170 + 56;
+                        v171 = ENGLISH_FA_CUP * 107 + v170 + 56;
+                        v172 = *(s32 *)clubs + MANCHESTER_UNITED * 581;
                         v173 = *(s8 *)(v169 + 26);
                         *&local_100100 = *(s8 *)(v171 + 26);
                         format_text((u32)text_buffer, (u32)g_00a669ac, *(s8 *)(v172 + 82), *(s8 *)(v172 + 82), *&local_100100, *&local_100100, v173, v173, v172 + 56, v171, v169);
@@ -2411,14 +2411,14 @@ void T::format_news_text(s32 a1, s32 a2, s32 a3, s32 a4)
                             format_text((u32)text_buffer, (u32)g_00a66934);
                             ((T *)a2)->append_text((u32)text_buffer);
                         }
-                        ((T *)a2)->add_replacement(*(s32 *)clubs + g_009d0240 * 581 + 56, 2005, *(s32 *)clubs + g_009d0240 * 581);
-                        ((T *)a2)->add_replacement(g_009cf74c * 107 + competitions + 56, 2000, g_009cf74c * 107 + competitions);
-                        ((T *)a2)->add_replacement(g_009cf7bc * 107 + competitions + 56, 2000, g_009cf7bc * 107 + competitions);
+                        ((T *)a2)->add_replacement(*(s32 *)clubs + MANCHESTER_UNITED * 581 + 56, 2005, *(s32 *)clubs + MANCHESTER_UNITED * 581);
+                        ((T *)a2)->add_replacement(ENGLISH_FA_CUP * 107 + competitions + 56, 2000, ENGLISH_FA_CUP * 107 + competitions);
+                        ((T *)a2)->add_replacement(FIFA_CLUB_WORLD_CHAMPIONSHIP * 107 + competitions + 56, 2000, FIFA_CLUB_WORLD_CHAMPIONSHIP * 107 + competitions);
                         return;
                     }
-                    format_text((u32)text_buffer, (u32)g_00a668f4, *(s8 *)(*(s32 *)clubs + g_009d0240 * 581 + 82), *(s8 *)(*(s32 *)clubs + g_009d0240 * 581 + 82), *(s32 *)clubs + g_009d0240 * 581 + 56);
+                    format_text((u32)text_buffer, (u32)g_00a668f4, *(s8 *)(*(s32 *)clubs + MANCHESTER_UNITED * 581 + 82), *(s8 *)(*(s32 *)clubs + MANCHESTER_UNITED * 581 + 82), *(s32 *)clubs + MANCHESTER_UNITED * 581 + 56);
                     ((T *)a2)->set_text((u32)text_buffer);
-                    v9 = *(s32 *)clubs + g_009d0240 * 581;
+                    v9 = *(s32 *)clubs + MANCHESTER_UNITED * 581;
                     goto L607_l;
                 }
                 goto L621_l;
@@ -2636,7 +2636,7 @@ void T::format_news_text(s32 a1, s32 a2, s32 a3, s32 a4)
                         v117 = competitions;
                         v124 = v72 * 107;
                         v131 = *(s8 *)(v124 + v117 + 55);
-                        if (v72 == g_009cf668) {
+                        if (v72 == FRIENDLY) {
                             v131 = 100;
                         }
                         if (v65 != 0x420e9) {

@@ -14,7 +14,7 @@ s32 ItalyRules::check_transfer_allowed_belgium_rules(Club *club, Person *person,
         if (is_date_in_window(date, this->transfer_windows + 12) != 0) {
             if (other_club != 0) {
                 division_3 = other_club->division;
-                if (division_3 == 0 || *(s32 *)division_3 != g_009cf59c) {
+                if (division_3 == 0 || *(s32 *)division_3 != BELGIAN_FIRST_DIVISION) {
                     if (other_club->nation == club->nation) {
                         division_2 = club->division;
                         if (division_2 != 0 && (division_3 == 0 || division_3->reputation <= division_2->reputation)) {
@@ -31,7 +31,7 @@ s32 ItalyRules::check_transfer_allowed_belgium_rules(Club *club, Person *person,
         }
         if (!(is_date_in_window(date, this->transfer_windows + 24) == 0)) {
             division = club->division;
-            if (division != 0 && *(s32 *)division == g_009cf59c && (other_club == 0 || other_club->nation != club->nation)) {
+            if (division != 0 && *(s32 *)division == BELGIAN_FIRST_DIVISION && (other_club == 0 || other_club->nation != club->nation)) {
                 return can_register_signing(club, person, other_club, date, reason);
             }
             if (reason != 0) {

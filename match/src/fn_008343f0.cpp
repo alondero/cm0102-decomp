@@ -28,7 +28,7 @@ s32 create_german_comps(s32 nation)
     } else {
         *(s32 *)(nation + 12) = 4;
     }
-    list = (char *)absolute_value(*(s32 *)(nation + 12) * 4, 1);
+    list = (char *)allocate_zeroed(*(s32 *)(nation + 12) * 4, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -38,15 +38,15 @@ s32 create_german_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_005d99b0(year, (s32)&competitions[g_009cf54c]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_005de2e0(year, (s32)&competitions[g_009cf550]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_005d99b0(year, (s32)&competitions[GERMAN_FIRST_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_005de2e0(year, (s32)&competitions[GERMAN_SECOND_DIVISION]));
     s8 count = 2;
     if (*(s32 *)(nation + 12) == 5) {
-        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_005dcbd0(year, (s32)&competitions[g_009cf564]));
+        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_005dcbd0(year, (s32)&competitions[GERMAN_REGIONAL]));
         count = 3;
     }
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_005d8c20(year, (s32)&competitions[g_009cf714]));
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_005dc0e0(year, (s32)&competitions[g_009cf694]));
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_005d8c20(year, (s32)&competitions[GERMAN_CUP]));
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_005dc0e0(year, (s32)&competitions[GERMAN_LEAGUE_CUP]));
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

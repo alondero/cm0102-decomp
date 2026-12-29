@@ -99,7 +99,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
     s32 value_26;
     s32 value_27;
     s32 value_28;
-    value_27 = g_009cf6f0;
+    value_27 = UEFA_CUP;
     competitions_2 = competitions;
     value_28 = value_27 * 3;
     frame.text[7] = 1;
@@ -129,7 +129,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
         if (nation_10 != 0) {
             nation_9 = 0;
             if (holder->euro_flag == -1) {
-                euro_flag_4 = g_009cf6f0;
+                euro_flag_4 = UEFA_CUP;
                 holder->euro_seeding = 1;
                 holder->euro_flag = euro_flag_4;
                 i_2 = 0;
@@ -259,7 +259,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                 }
                                 if (nation_club_2->euro_flag != -1) {
                                     nation_club_2 = get_latest_placed_club((Competition *)*(s32 *)&frame.text[20], 1);
-                                    if (nation_club_2 == 0 || nation_club_2->nation == 0 || *(s32 *)row[1] == g_009cf244) {
+                                    if (nation_club_2 == 0 || nation_club_2->nation == 0 || *(s32 *)row[1] == BELGIUM) {
                                         nation_club_2 = find_nation_club(list, count, *row, 1, 1, 0);
                                     }
                                     if (nation_club_2->euro_flag != -1) {
@@ -269,7 +269,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                             nation_slot_key_nation_2 = find_nation_slot_key_nation(nation_7);
                                             if (*(s16 *)(*(s32 *)(g_00adadfc + *(s32 *)&frame.text[20] * 4) + 64) != *(u16 *)((u32)g_00b63d7b + nation_slot_key_nation_2 * 72)) {
                                                 value_22 = *(s32 *)row[1];
-                                                if (value_22 != g_009cf488 && value_22 != g_009cf244) {
+                                                if (value_22 != SPAIN && value_22 != BELGIUM) {
                                                     value_21 = *(s32 *)&frame.text[20];
                                                     value_19 = -1;
                                                     count_6 = 0;
@@ -343,7 +343,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                             *(s32 *)&frame.text[20] = value_15;
                             if (nation_6 != 0 && nation_club_2->euro_flag == -1) {
                                 euro_seeding_3 = frame.text[9];
-                                nation_club_2->euro_flag = g_009cf6f0;
+                                nation_club_2->euro_flag = UEFA_CUP;
                                 value_18 = *(s32 *)&frame.text[12] + 1;
                                 nation_club_2->euro_seeding = euro_seeding_3;
                                 *(s32 *)&frame.text[12] = value_18;
@@ -402,7 +402,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                             nation_3 = nation_club->nation;
                             if (nation_3 != 0 && nation_club->euro_flag == -1) {
                                 euro_seeding_2 = frame.text[10];
-                                nation_club->euro_flag = g_009cf6f0;
+                                nation_club->euro_flag = UEFA_CUP;
                                 value_13 = *(s32 *)&frame.text[12] + 1;
                                 nation_club->euro_seeding = euro_seeding_2;
                                 *(s32 *)&frame.text[12] = value_13;
@@ -441,7 +441,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                             *(s32 *)&frame.text[28] = value_9;
                             if (nation_2 != 0) {
                                 value_10 = *(s32 *)&frame.text[12] + 1;
-                                club_2->euro_flag = g_009cf6f0;
+                                club_2->euro_flag = UEFA_CUP;
                                 club_2->euro_seeding = euro_seeding;
                                 *(s32 *)&frame.text[12] = value_10;
                                 if (value_9 == -1) {
@@ -460,7 +460,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                             club_3 = (Club *)*(s32 *)&frame.text[40];
                             value_3 = *(s32 *)&frame.text[36];
                             if (club_3->nation != 0 && club_3->euro_flag == -1) {
-                                euro_flag_3 = g_009cf6f0;
+                                euro_flag_3 = UEFA_CUP;
                                 club_3->euro_seeding = euro_seeding;
                                 club_3->euro_flag = euro_flag_3;
                                 *(s32 *)&frame.text[12] += 1;
@@ -495,7 +495,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                     }
                     value_2 = *(s32 *)&frame.text[36];
                     if (club != 0 && club->nation != 0 && club->euro_flag == -1) {
-                        euro_flag = g_009cf6f0;
+                        euro_flag = UEFA_CUP;
                         club->euro_seeding = frame.text[10];
                         value_6 = *(s32 *)&frame.text[12] + 1;
                         club->euro_flag = euro_flag;

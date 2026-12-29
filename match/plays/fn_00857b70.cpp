@@ -30,13 +30,13 @@ s32 SpaSecondB::award_club_outcome(Club *club, SpaSecondB *outcome, s8 stage, s3
             reserve_division_3 = club->reserve_division;
             if (reserve_division_3 != 0) {
                 value_9 = *(s32 *)reserve_division_3;
-                if (value_9 == g_009cf62c) {
+                if (value_9 == SPANISH_SECOND_DIVISION_B1) {
                     league = (SpaSecondB *)self;
-                } else if (value_9 == g_009cf630) {
+                } else if (value_9 == SPANISH_SECOND_DIVISION_B2) {
                     league = (SpaSecondB *)*(s32 *)*(s32 *)(self + 12);
-                } else if (value_9 == g_009cf634) {
+                } else if (value_9 == SPANISH_SECOND_DIVISION_B3) {
                     league = (SpaSecondB *)*(s32 *)(*(s32 *)(self + 12) + 4);
-                } else if (value_9 == g_009cf638) {
+                } else if (value_9 == SPANISH_SECOND_DIVISION_B4) {
                     league = (SpaSecondB *)*(s32 *)(*(s32 *)(self + 12) + 8);
                 } else {
                     league = outcome;
@@ -67,12 +67,12 @@ s32 SpaSecondB::award_club_outcome(Club *club, SpaSecondB *outcome, s8 stage, s3
                 reserve_division_2 = club->reserve_division;
                 if (reserve_division_2 != 0) {
                     value_8 = *(s32 *)reserve_division_2;
-                    if (value_8 != g_009cf62c) {
-                        if (value_8 == g_009cf630) {
+                    if (value_8 != SPANISH_SECOND_DIVISION_B1) {
+                        if (value_8 == SPANISH_SECOND_DIVISION_B2) {
                         self = *(s32 *)*(s32 *)(self + 12);
-                    } else if (value_8 == g_009cf634) {
+                    } else if (value_8 == SPANISH_SECOND_DIVISION_B3) {
                         self = *(s32 *)(*(s32 *)(self + 12) + 4);
-                    } else if (value_8 == g_009cf638) {
+                    } else if (value_8 == SPANISH_SECOND_DIVISION_B4) {
                         self = *(s32 *)(*(s32 *)(self + 12) + 8);
                     } else {
                         self = (s32)outcome;
@@ -99,13 +99,13 @@ s32 SpaSecondB::award_club_outcome(Club *club, SpaSecondB *outcome, s8 stage, s3
             reserve_division = club->reserve_division;
             if (reserve_division != 0) {
                 value_5 = *(s32 *)reserve_division;
-                if (value_5 == g_009cf62c) {
+                if (value_5 == SPANISH_SECOND_DIVISION_B1) {
                     league_2 = (SpaSecondB *)self;
-                } else if (value_5 == g_009cf630) {
+                } else if (value_5 == SPANISH_SECOND_DIVISION_B2) {
                     league_2 = (SpaSecondB *)*(s32 *)*(s32 *)(self + 12);
-                } else if (value_5 == g_009cf634) {
+                } else if (value_5 == SPANISH_SECOND_DIVISION_B3) {
                     league_2 = (SpaSecondB *)*(s32 *)(*(s32 *)(self + 12) + 4);
-                } else if (value_5 == g_009cf638) {
+                } else if (value_5 == SPANISH_SECOND_DIVISION_B4) {
                     league_2 = (SpaSecondB *)*(s32 *)(*(s32 *)(self + 12) + 8);
                 } else {
                     league_2 = outcome;

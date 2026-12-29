@@ -8,9 +8,9 @@ RbArgentina *RbArgentina::construct_argentina_rules_rb_korea(u32 input)
     *(u8 *)(self + 4u) = 0;
     *(u8 *)(self + 5u) = 0x24;
     *(u8 *)(self + 6u) = 5;
-    u32 first = *(u32 *)&g_009cf3e4;
+    u32 first = *(u32 *)&NORTHERN_IRELAND;
     *(u32 *)(self + 0x17u) = first;
-    u32 second = *(u32 *)&g_009cfa10;
+    u32 second = *(u32 *)&EUROPE;
     *(u32 *)(self + 0x1bu) = second;
     *(u8 *)(self + 0x1fu) = 0x24;
     *(u8 *)(self + 0x20u) = 0xff;

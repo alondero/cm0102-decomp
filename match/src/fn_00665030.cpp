@@ -26,7 +26,7 @@ u32 League::collect_division_clubs_jap_j2()
             nation = club->division;
             if (nation != 0) {
                 u32 id = *(u32 *)nation;
-                u32 target = *(u32 *)&g_009cf768;
+                u32 target = *(u32 *)&JAPANESE_J_LEAGUE_2;
                 if (id == target) {
                     if ((s16)(s8)selected < (s16)*(u16 *)(self + 0x3e)) {
                         ((League *)self)->set_table_entry(selected++, club, 0, 0);

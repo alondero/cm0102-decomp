@@ -33,7 +33,7 @@ u32 FinCup::select_entrant_clubs()
         division_4 = club->division;
         if (division_4 != 0) {
             s32 value = *(s32 *)division_4;
-            if (value == g_009cf800 || value == g_009cf808 || value == g_009cf7fc || value == g_009cf804 || value == g_009cf7f4) {
+            if (value == FINNISH_SECOND_DIVISION_WEST || value == FINNISH_SECOND_DIVISION_EAST || value == FINNISH_SECOND_DIVISION_NORTH || value == FINNISH_SECOND_DIVISION_SOUTH || value == FINNISH_LOWER_DIVISION) {
                 if ((s16)found != 80) {
                     frame.values[(s16)found++] = (s32)club;
                 } else {
@@ -64,7 +64,7 @@ u32 FinCup::select_entrant_clubs()
         team_count = 44;
         while (1) {
             division_3 = clubs_4->division;
-            if (division_3 != competition && *(s32 *)division_3 == g_009cf7f8 && team_count < this->team_count) {
+            if (division_3 != competition && *(s32 *)division_3 == FINNISH_FIRST_DIVISION && team_count < this->team_count) {
                 team_count++;
                 *(s32 *)(value_5 + this->entry_records) = (s32)clubs_4;
                 *(s8 *)(value_5 + this->entry_records + 4) = (s32)competition;
@@ -90,7 +90,7 @@ u32 FinCup::select_entrant_clubs()
         s32 value_6 = team_count * 6;
         do {
             division_2 = clubs_3->division;
-            if (division_2 != competition && *(s32 *)division_2 == g_009cf7e8 && clubs_3->last_position > 4 && team_count < this->team_count) {
+            if (division_2 != competition && *(s32 *)division_2 == FINNISH_PREMIER_DIVISION && clubs_3->last_position > 4 && team_count < this->team_count) {
                 team_count++;
                 *(s32 *)(value_6 + this->entry_records) = (s32)clubs_3;
                 *(s8 *)(value_6 + this->entry_records + 4) = 1;
@@ -109,7 +109,7 @@ u32 FinCup::select_entrant_clubs()
         s32 value_7 = team_count * 6;
         do {
             division = clubs_2->division;
-            if (division != competition && *(s32 *)division == g_009cf7e8 && clubs_2->last_position < 5 && team_count < this->team_count) {
+            if (division != competition && *(s32 *)division == FINNISH_PREMIER_DIVISION && clubs_2->last_position < 5 && team_count < this->team_count) {
                 team_count++;
                 *(s32 *)(value_7 + this->entry_records) = (s32)clubs_2;
                 *(s8 *)(value_7 + this->entry_records + 4) = 1;

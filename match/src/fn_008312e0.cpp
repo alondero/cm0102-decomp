@@ -26,7 +26,7 @@ s32 create_european_club_comps(s32 continent)
         *(s16 *)(continent + 70) = 5;
         if (is_continent_selected((Continent *)*(s32 *)(continent + 4)) != 0) {
             *(s32 *)(continent + 12) = 4;
-            list = (char *)absolute_value(16, 1);
+            list = (char *)allocate_zeroed(16, 1);
             *(s32 *)(continent + 16) = (s32)list;
             if (list == 0) {
                 split_path(setup_source, 0, 0, file_name, file_type);
@@ -36,10 +36,10 @@ s32 create_european_club_comps(s32 continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            *(s32 *)*(s32 *)(continent + 16) = (s32)(new fn_005837c0(year = game_year, (s32)&competitions[g_009cf6e8]));
-            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(new fn_009022e0(year = game_year, (s32)&competitions[g_009cf6f0]));
-            *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(new fn_00632fb0(year = game_year, (s32)&competitions[g_009cf6f8]));
-            *(s32 *)(*(s32 *)(continent + 16) + 12) = (s32)(new fn_0057a100(year = game_year, (s32)&competitions[g_009cf6f4]));
+            *(s32 *)*(s32 *)(continent + 16) = (s32)(new fn_005837c0(year = game_year, (s32)&competitions[EUROPEAN_CHAMPIONS_CUP]));
+            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(new fn_009022e0(year = game_year, (s32)&competitions[UEFA_CUP]));
+            *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(new fn_00632fb0(year = game_year, (s32)&competitions[INTER_TOTO_CUP]));
+            *(s32 *)(*(s32 *)(continent + 16) + 12) = (s32)(new fn_0057a100(year = game_year, (s32)&competitions[EUROPEAN_SUPER_CUP]));
         } else {
             *(s32 *)(continent + 12) = 0;
             *(s32 *)(continent + 16) = 0;

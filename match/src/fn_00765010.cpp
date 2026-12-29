@@ -15,7 +15,7 @@ s32 draw_continent_menu(s32 parent_box, s32 command, Continent *selected)
     Continent *continent;
     Display *plain_display;
     Display *selected_display;
-    s32 continent_total = g_00ae234c;
+    s32 continent_total = continent_count;
     s8 index_byte = 0;
     if (continent_total > 0) {
         s32 fill_slot = 0;
@@ -26,7 +26,7 @@ s32 draw_continent_menu(s32 parent_box, s32 command, Continent *selected)
         } while (fill_slot < continent_total);
     }
     here::fn_00945333((u32)order, continent_total, 1, (u32)compare_continent_names);
-    s32 row_total = g_00ae234c;
+    s32 row_total = continent_count;
     s8 row_byte = 0;
     if (row_total > 0) {
         s32 row = 0;
@@ -59,7 +59,7 @@ s32 draw_continent_menu(s32 parent_box, s32 command, Continent *selected)
             }
             row_byte++;
             row = row_byte;
-        } while (row < g_00ae234c);
+        } while (row < continent_count);
         return row;
     }
     return row_total;

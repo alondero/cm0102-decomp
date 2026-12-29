@@ -52,7 +52,7 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
         is_second_human = is_human_club((Club *)fixture->favourite_staff[1]);
         if (is_second_human != 0) {
             competition_id = *(s32 *)fixture->disliked_clubs[1];
-            if (competition_id == g_009cf794) {
+            if (competition_id == _B_INTERNATIONAL) {
                 side = 0;
                 do {
                     if (side == 0) {
@@ -77,7 +77,7 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
                     side = side + 1;
                 } while (side < 2);
                 team_index = 0;
-            } else if (competition_id == g_009cf798) {
+            } else if (competition_id == UNDER_21_INTERNATIONAL) {
                 other_side = 0;
                 do {
                     if (other_side == 0) {
@@ -107,7 +107,7 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
                 } while (other_side < 2);
                 team_index = 0;
             } else {
-                if (competition_id != g_009cf7a0) {
+                if (competition_id != FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
                     ((FifaRankings *)self[7])->add_match_ranking_points(fixture);
                     full_side = 0;
                     do {

@@ -16,7 +16,7 @@ s32 ScoThird::set_up_rules_2()
     this->field_bf = 0;
     this->field_c0 = 0;
     this->field_c1 = 0;
-    this->field_1c = g_009cf5e4;
+    this->field_1c = SCOTTISH_SECOND_DIVISION;
     this->field_4a = 3;
     this->field_20 = -1;
     this->field_49 = 5;

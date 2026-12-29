@@ -32,7 +32,7 @@ u32 League::pick_league_clubs_arg_second()
                 pointer = club->reserve_division;
                 if (pointer != 0) {
                     id = *(u32 *)nation;
-                    u32 selected = *(u32 *)&g_009cf658;
+                    u32 selected = *(u32 *)&ARGENTINE_SECOND_DIVISION;
                     if (id == selected) {
                         ((League *)self)->set_table_entry(count++, club, 0, 0);
                         if ((u16)(s16)(s8)count == *(u16 *)(self + 0x3e)) {
@@ -46,13 +46,13 @@ u32 League::pick_league_clubs_arg_second()
             club++;
         } while ((s32)(s16)scanned < (s32)total);
         if (count == 24) {
-            id = *(u32 *)&g_009d020c;
+            id = *(u32 *)&HURACAN_DE_TRES_ARROYOS;
             holder = clubs;
             pointer = (Competition *)&holder[id].division;
             competition = (Competition *)*(u32 *)(self + 4);
             if (*(u32 *)pointer != (u32)competition) {
                 *(u32 *)pointer = (u32)competition;
-                id = *(u32 *)&g_009d020c;
+                id = *(u32 *)&HURACAN_DE_TRES_ARROYOS;
                 holder = clubs;
                 club = &holder[id];
                 ((League *)self)->set_table_entry(24, club, 0, 0);

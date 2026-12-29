@@ -34,7 +34,7 @@ void T::draw_second_group_stage(s8 flag)
     *(s8 *)((u8 *)&whole_frame[2] + 1) = 0;
     *(s8 *)((u8 *)&whole_frame[2] + 2) = 0;
     *(s8 *)((u8 *)&whole_frame[2] + 3) = 0;
-    draw = (char *)absolute_value(16, 7);
+    draw = (char *)allocate_zeroed(16, 7);
     if (draw == 0) {
         REPORT_ERROR(european_cup_source, 1564);
         return;
@@ -80,12 +80,12 @@ void T::draw_second_group_stage(s8 flag)
         value_5 += 7;
         count_5--;
     } while (count_5 != 0);
-    seeded = (char *)absolute_value(16, 7);
+    seeded = (char *)allocate_zeroed(16, 7);
     if (seeded == 0) {
         REPORT_ERROR(european_cup_source, 1609);
         return;
     }
-    pots = (char *)absolute_value(16, 7);
+    pots = (char *)allocate_zeroed(16, 7);
     if (pots == 0) {
         REPORT_ERROR(european_cup_source, 1617);
         return;
@@ -274,7 +274,7 @@ void T::draw_second_group_stage(s8 flag)
     free_memory((s32)pots);
     free_memory((s32)seeded);
     free_memory(allocate_2);
-    s32 value_40 = *(s32 *)(g_00adadfc + g_009cf6f0 * 4);
+    s32 value_40 = *(s32 *)(g_00adadfc + UEFA_CUP * 4);
     if (value_40 == 0) {
         REPORT_ERROR(european_cup_source, 1833);
         return;
@@ -291,7 +291,7 @@ void T::draw_second_group_stage(s8 flag)
         *(s32 *)(*(s32 *)(value_40 + 20) + *(s16 *)(value_40 + 54) * 6) = *(s32 *)value_43;
         *(s8 *)(*(s32 *)(value_40 + 20) + *(s16 *)(value_40 + 54) * 6 + 4) = 5;
         *(s16 *)(value_40 + 54) += 1;
-        *(s32 *)(*(s32 *)value_43 + 475) = g_009cf6f0;
+        *(s32 *)(*(s32 *)value_43 + 475) = UEFA_CUP;
         s32 team_entry_3 = ((WcAsiaLeague *)*(s32 *)(*(s32 *)(self + 12) + value_42))->get_team_entry(3);
         value_42 += 4;
         *(s32 *)(*(s32 *)team_entry_3 + 475) = -1;

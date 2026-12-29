@@ -25,7 +25,7 @@ u32 Cup::choose_entrant_clubs()
         club_2 = (Club **)clubs_list;
         while (1) {
             if (count < *(s16 *)(self + 62)) {
-                if (club->euro_flag == g_009cf6f8) {
+                if (club->euro_flag == INTER_TOTO_CUP) {
                     *club_2 = club;
                     count++;
                     club_2++;

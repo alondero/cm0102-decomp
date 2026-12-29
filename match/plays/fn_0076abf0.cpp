@@ -96,7 +96,7 @@ void NationalTeams::rank_national_candidates()
                     second_nation = candidate->second_nation;
                     if (second_nation != 0 && candidate->international_caps == 0 && second_nation != candidate->nation) {
                         nation_id = *(s32 *)second_nation;
-                        if (nation_id == g_009cf434) {
+                        if (nation_id == PORTUGAL) {
                             goto L74_l;
                         }
                     } else {

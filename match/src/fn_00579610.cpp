@@ -15,24 +15,24 @@ void NationAwards::update_awards_for_date(Date *date)
     char unused[8];
     *(Words2 *)(s32)text = *(Words2 *)&Date(5, 3, year_of((Date *)(s32)date), -1);
     if (*(Date *)(s32)text == *(Date *)(s32)date) {
-        award_best_competition_players(g_009cf5bc, date, (Club *)*(s32 *)this->awards, -1, 0, 17, -1, -1, -1, -1);
-        award_best_competition_players(g_009cf5bc, date, (Club *)*(s32 *)(this->awards + 4), 21, 0, 17, -1, -1, -1, -1);
-        award_league_team(g_009cf5bc, (Club *)*(s32 *)(this->awards + 28));
-        award_league_team(g_009cf5c0, (Club *)*(s32 *)(this->awards + 52));
-        award_league_team(g_009cf5c4, (Club *)*(s32 *)(this->awards + 76));
-        award_league_team(g_009cf5c8, (Club *)*(s32 *)(this->awards + 100));
+        award_best_competition_players(ENGLISH_PREMIER_DIVISION, date, (Club *)*(s32 *)this->awards, -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(ENGLISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 4), 21, 0, 17, -1, -1, -1, -1);
+        award_league_team(ENGLISH_PREMIER_DIVISION, (Club *)*(s32 *)(this->awards + 28));
+        award_league_team(ENGLISH_FIRST_DIVISION, (Club *)*(s32 *)(this->awards + 52));
+        award_league_team(ENGLISH_SECOND_DIVISION, (Club *)*(s32 *)(this->awards + 76));
+        award_league_team(ENGLISH_THIRD_DIVISION, (Club *)*(s32 *)(this->awards + 100));
         if ((s8)(this->nation->league_selected & 4) != 0) {
-            award_league_team(g_009cf69c, (Club *)*(s32 *)(this->awards + 124));
+            award_league_team(ENGLISH_CONFERENCE, (Club *)*(s32 *)(this->awards + 124));
         }
     }
     *(Words2 *)(s32)text = *(Words2 *)&Date(30, 4, year_of((Date *)(s32)date), -1);
     if (*(Date *)(s32)text == *(Date *)(s32)date) {
-        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 24), g_009cf5bc);
-        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 48), g_009cf5c0);
-        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 72), g_009cf5c4);
-        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 96), g_009cf5c8);
+        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 24), ENGLISH_PREMIER_DIVISION);
+        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 48), ENGLISH_FIRST_DIVISION);
+        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 72), ENGLISH_SECOND_DIVISION);
+        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 96), ENGLISH_THIRD_DIVISION);
         if ((s8)(this->nation->league_selected & 4) != 0) {
-            ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 120), g_009cf69c);
+            ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 120), ENGLISH_CONFERENCE);
         }
     }
     s16 day = (*date).day;

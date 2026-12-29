@@ -786,13 +786,13 @@ L81_l:;
                 }
             }
             nation = *(s32 *)club->nation;
-            if (nation == g_009cf434) {
+            if (nation == PORTUGAL) {
                 if (number_3 < 6000000.0) {
                     { double k = number_3 * 1.6666666666666668e-07; number_3 = number_3 * (k * 0.6 + 0.3); }
                 } else {
                     number_3 = number_3 * 0.9;
                 }
-            } else if (nation == g_009cf300) {
+            } else if (nation == FRANCE) {
                 number_3 = (double)(s32)(number_3 * 0.8);
             }
             if (cap_to_budget != 0) {

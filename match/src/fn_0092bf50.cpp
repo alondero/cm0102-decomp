@@ -27,7 +27,7 @@ fn_0092bf50_0092c1d0::fn_0092bf50_0092c1d0(s16 year, s32 id)
     *(s8 *)(self + 81) = 15;
     *(s16 *)(self + 54) = 0;
     *(s16 *)(self + 56) = 32;
-    memory = (char *)absolute_value(32, 6);
+    memory = (char *)allocate_zeroed(32, 6);
     *(s32 *)(self + 20) = (s32)memory;
     if (memory == 0) {
         REPORT_ERROR(world_cup_source, 88);

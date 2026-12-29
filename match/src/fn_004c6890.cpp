@@ -6,7 +6,7 @@ u32 __stdcall fn_004c6890(u32 *arg)
         return 0;
     }
     u32 value = *arg;
-    if (value == *(u32 *)&g_009d00ac || value == *(u32 *)&g_009d00d0 || value == *(u32 *)&g_009d00b4 || value == *(u32 *)&g_009d00d8 || value == *(u32 *)&g_009d00b0 || value == *(u32 *)&g_009d026c || value == *(u32 *)&g_009d0270 || value == *(u32 *)&g_009d0274 || value == *(u32 *)&g_009d0278 || value == *(u32 *)&g_009d0358 || value == *(u32 *)&g_009d00e0 || value == *(u32 *)&g_009d0354 || value == *(u32 *)&g_009d0280 || value == *(u32 *)&g_009d0284 || value == *(u32 *)&g_009d0288 || value == *(u32 *)&g_009d0298 || value == *(u32 *)&g_009d028c || value == *(u32 *)&g_009d0290 || value == *(u32 *)&g_009d0294 || value == *(u32 *)&g_009d027c) {
+    if (value == *(u32 *)&RIVER_PLATE || value == *(u32 *)&BOCA_JUNIORS || value == *(u32 *)&INDEPENDIENTE || value == *(u32 *)&SAN_LORENZO_DE_ALMAGRO || value == *(u32 *)&VELEZ_SARSFIELD || value == *(u32 *)&CRUZEIRO_ESPORTE_CLUBE || value == *(u32 *)&SAO_PAULO_FUTEBOL_CLUBE || value == *(u32 *)&SOCIEDADE_ESPORTIVA_PALMEIRAS || value == *(u32 *)&SPORT_CLUB_CORINTHIANS_PAULISTA || value == *(u32 *)&CLUBE_DE_REGATAS_FLAMENGO || value == *(u32 *)&ROSARIO_CENTRAL || value == *(u32 *)&CLUBE_DE_REGATAS_VASCO_DA_GAMA || value == *(u32 *)&COLO_COLO || value == *(u32 *)&UNIV_DE_CHILE || value == *(u32 *)&UNIV_CATOLICA || value == *(u32 *)&PENAROL || value == *(u32 *)&NACIONAL_MONTEVIDEO || value == *(u32 *)&OLIMPIA || value == *(u32 *)&CERRO_PORTENO || value == *(u32 *)&GREMIO_FOOT_BALL_PORTO_ALEGRE) {
         return 1;
     }
     return 0;

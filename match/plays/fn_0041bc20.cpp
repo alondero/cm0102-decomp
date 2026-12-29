@@ -19,8 +19,8 @@ struct Screens {
 extern "C" Group g_00989860[];
 extern "C" char g_00989a80[], g_00989a98[], g_00989ac8[], g_00989ad8[], g_009870e0[], g_00de1f64[];
 extern "C" u8 screens[];  // g_00b74450
-extern "C" s32 g_00ae2350, g_00ae2358, g_00ae235c, g_00ae2364, g_00ae2378, g_00ae2388;
-extern "C" s32 g_00ae23a8, g_00ae23b0, g_00ae23bc, g_00ae23d0, g_00ae23e0;
+extern "C" s32 g_00ae2350, g_00ae2358, g_00ae235c, g_00ae2364, g_00ae2378, total_awards;
+extern "C" s32 g_00ae23a8, g_00ae23b0, g_00ae23bc, g_00ae23d0, all_awards;
 s32 get_nation_name(s32);  // fn_005453f0
 s32 get_competition_name(s32);  // fn_005455a0
 s32 get_localised_record_name(s32);  // fn_005456a0
@@ -80,7 +80,7 @@ void fn_0041bc20()
                 case 1: there = found(name, get_club_name, (s32 &)g_00ae23b4, g_00ae235c, 581); break;
                 case 2: there = found(name, get_stadium_name, g_00ae23b0, g_00ae2358, 78); break;
                 case 3: there = found(name, get_competition_name, g_00ae23d0, g_00ae2378, 107); break;
-                case 4: there = found(name, get_localised_record_name, g_00ae23e0, g_00ae2388, 101); break;
+                case 4: there = found(name, get_localised_record_name, all_awards, total_awards, 101); break;
                 case 5: there = person_found(name); break;
                 }
             }

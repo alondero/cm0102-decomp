@@ -11,8 +11,8 @@ void NorFirst::advance_stage()
         REPORT_ERROR(nor_first_source, 762);
         return;
     }
-    if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf6bc])->call(0, 1) != 0) {
-        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf6bc])->call();
+    if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[NORWEGIAN_PREMIER_DIVISION])->call(0, 1) != 0) {
+        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[NORWEGIAN_PREMIER_DIVISION])->call();
         s32 value = this->current_stage += 1;
         if (value == 0) {
             start_promotion_playoff();

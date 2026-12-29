@@ -19,7 +19,7 @@ u32 ItaSerA::set_up_rules_2()
     this->field_c0 = 0;
     this->field_c1 = 4;
     this->field_1c = -1;
-    this->field_20 = g_009cf574;
+    this->field_20 = ITALIAN_SERIE_B;
     this->field_d9 |= 64;
     this->field_52 = 2;
     this->field_49 = 7;

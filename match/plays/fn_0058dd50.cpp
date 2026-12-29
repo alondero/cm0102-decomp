@@ -13,7 +13,7 @@ void FifaRankings::init_fifa_rankings()
     s32 self = (s32)this;
     s32 nation_count_2;
     char *result;
-    result = (char *)absolute_value(nation_count, 44);
+    result = (char *)allocate_zeroed(nation_count, 44);
     s32 value_2 = 0;
     *(s32 *)self = (s32)result;
     if (result == 0) {

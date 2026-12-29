@@ -31,7 +31,7 @@ u32 Database2::load_language_names()
         *(s32 *)(self + 24) = (*(u32 *)(self + 24) & 0xff0000 | *(u32 *)(self + 24) >> 16) >> 8 | (*(u32 *)(self + 24) * 0x10000 | *(u32 *)(self + 24) & 0xff00) * 256;
         *(s32 *)(self + 28) = (*(u32 *)(self + 28) & 0xff0000 | *(u32 *)(self + 28) >> 16) >> 8 | (*(u32 *)(self + 28) * 0x10000 | *(u32 *)(self + 28) & 0xff00) * 256;
     }
-    if (*(s32 *)(self + 4) == g_00ae234c && *(s32 *)(self + 12) == nation_count && *(s32 *)(self + 16) == city_count && *(s32 *)(self + 8) + *(s32 *)(self + 20) == competition_count_2 - 127 && *(s32 *)(self + 24) == stadium_count && *(s32 *)(self + 28) == g_00ae2388) {
+    if (*(s32 *)(self + 4) == continent_count && *(s32 *)(self + 12) == nation_count && *(s32 *)(self + 16) == city_count && *(s32 *)(self + 8) + *(s32 *)(self + 20) == competition_count_2 - 127 && *(s32 *)(self + 24) == stadium_count && *(s32 *)(self + 28) == total_awards) {
         allocate_9 = (char *)allocate(*(s32 *)self * 79);
         *(s32 *)(self + 32) = (s32)allocate_9;
         if (allocate_9 != 0) {

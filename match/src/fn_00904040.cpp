@@ -21,7 +21,7 @@ s16 UefaSeeding::build_club_entries(s32 out_list)
     }
     club = clubs;
     for (s16 i = 0; i < club_count; i++, club = club + 1) {
-            if (club->nation != 0 && is_human_club(club) == 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent == g_009cfa10) {
+            if (club->nation != 0 && is_human_club(club) == 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent == EUROPE) {
                 club->euro_flag = -1;
                 *(s32 *)((s32)g_00ae2d14 + *(s32 *)club * 6) = -1;
                 *(s32 *)((s32)list + count * 12) = (s32)club;

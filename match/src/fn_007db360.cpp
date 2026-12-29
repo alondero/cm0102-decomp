@@ -9,7 +9,7 @@ RbArgentina *RbArgentina::construct_asia_rules(u32 input)
     *(u8 *)(self + 5) = 0x29;
     *(u8 *)(self + 6) = 0x0a;
     *(u32 *)(self + 0x17) = 0xffffffffu;
-    *(u32 *)(self + 0x1b) = *(u32 *)&g_009cfa0c;
+    *(u32 *)(self + 0x1b) = *(u32 *)&ASIA;
     *(s8 *)(self + 0x1f) = -1;
     *(s8 *)(self + 0x20) = -1;
     *(u8 *)(self + 0x21) = 0x29;

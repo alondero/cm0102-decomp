@@ -9,5 +9,5 @@ void RbPoland::get_poland_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_poland_source, 192);
         return;
     }
-    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf430 * 290), out, size, form);
+    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + POLAND * 290), out, size, form);
 }

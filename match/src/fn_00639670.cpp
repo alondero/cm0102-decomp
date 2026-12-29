@@ -15,14 +15,14 @@ u32 IrePresCup::pick_cup_entrants()
     s32 unused_3 = club_count;
     for (s32 index = 0; index < club_count; index++) {
         last_division = clubs[index].last_division;
-        if (last_division != 0 && *(s32 *)last_division == g_009cf80c) {
+        if (last_division != 0 && *(s32 *)last_division == IRISH_PREMIER_DIVISION) {
             s8 last_position = clubs[index].last_position;
             if (last_position >= 1 && last_position <= 12) {
                 finishers[last_position - 1] = &clubs[index];
             }
         }
     }
-    result = (char *)absolute_value(2, 6);
+    result = (char *)allocate_zeroed(2, 6);
     this->entrants = result;
     if (result == 0) {
         REPORT_ERROR(ire_pres_cup_source, 217);

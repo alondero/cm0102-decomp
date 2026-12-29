@@ -12,7 +12,7 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 struct T {
     s32 map_fixture_tree();  // fn_00518790
@@ -68,7 +68,7 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
     }
     memcpy((s32 *)v7, (s32 *)a6, v6);
     *(s16 *)(self + 62) = a2;
-    v5 = absolute_value(a2, 6);
+    v5 = allocate_zeroed(a2, 6);
     *(s32 *)(self + 167) = v5;
     if (v5 == 0) {
         {

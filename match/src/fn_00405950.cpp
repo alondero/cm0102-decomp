@@ -25,7 +25,7 @@ void League::create_stages()
         clubs_2 = clubs;
         for (s32 club_index = 0; club_index < club_count; club_index++) {
             division = clubs_2[club_index].division;
-            if (division != 0 && *(s32 *)division == g_009cf654) {
+            if (division != 0 && *(s32 *)division == ARGENTINE_PREMIER_DIVISION) {
                 ((s32 *)club_list)[picked++] = (s32)&clubs_2[club_index];
                 if (picked == this->team_count) {
                     break;

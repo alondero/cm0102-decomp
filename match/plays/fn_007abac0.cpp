@@ -208,10 +208,10 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             }
         }
         if (second_nation_index > 0 && second_nation_index < nation_count) {
-            if (nation_index == g_009cf488 && random_below(100) == 0) {
+            if (nation_index == SPAIN && random_below(100) == 0) {
                 goto L20_l;
             }
-            if (second_nation_index == g_009cf424 || random_below(3) == 0) {
+            if (second_nation_index == PAYS_BASQUE || random_below(3) == 0) {
                 person->second_nation = (Nation *)(g_00ae23a8 + second_nation_index * 290);
                 goto L20_l;
             }

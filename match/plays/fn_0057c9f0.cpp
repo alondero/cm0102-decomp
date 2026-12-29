@@ -17,7 +17,7 @@ void EuroChamp::rank_entrants()
         REPORT_ERROR(euro_champ_source, 1263);
         return;
     }
-    competition_manager->clear_continent_competitions(&continents[g_009cfa10], 1);
+    competition_manager->clear_continent_competitions(&continents[EUROPE], 1);
     s16 value_2 = 0;
     if (this->qualified_count > 0) {
         do {

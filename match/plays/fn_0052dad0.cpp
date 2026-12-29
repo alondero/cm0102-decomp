@@ -1163,8 +1163,8 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             }
             person_2[n].non_player = (NonPlayer *)non_player;
         }
-        for (m = 0; m < g_00ae2388; m = m + 1) {
-            text_9 = g_00ae23e0;
+        for (m = 0; m < total_awards; m = m + 1) {
+            text_9 = all_awards;
             value_94 = *(s32 *)(m * 101 + (s32)text_9 + 83);
             if (value_94 != 0) {
                 value_93 = *(s32 *)value_94;
@@ -1172,7 +1172,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
                 value_93 = -1;
             }
             *(s32 *)(m * 101 + (s32)text_9 + 83) = value_93;
-            text_8 = g_00ae23e0;
+            text_8 = all_awards;
             value_92 = *(s32 *)(m * 101 + (s32)text_8 + 87);
             if (value_92 != 0) {
                 value_91 = *(s32 *)value_92;
@@ -1180,7 +1180,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
                 value_91 = -1;
             }
             *(s32 *)(m * 101 + (s32)text_8 + 87) = value_91;
-            text_7 = g_00ae23e0;
+            text_7 = all_awards;
             value_90 = *(s32 *)(m * 101 + (s32)text_7 + 91);
             if (value_90 != 0) {
                 value_89 = *(s32 *)value_90;
@@ -1188,7 +1188,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
                 value_89 = -1;
             }
             *(s32 *)(m * 101 + (s32)text_7 + 91) = value_89;
-            text_6 = g_00ae23e0;
+            text_6 = all_awards;
             value_88 = *(s32 *)(m * 101 + (s32)text_6 + 95);
             if (value_88 != 0) {
                 value_87 = *(s32 *)value_88;
@@ -1298,7 +1298,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
                     }
                     return 0;
                 }
-                value_73 = g_00ae234c;
+                value_73 = continent_count;
                 continents_2 = continents;
                 *(s32 *)(*(u8 (*)[1476])(s32)&whole_frame[640] + 59) = 0;
                 *(s32 *)(*(u8 (*)[1476])(s32)&whole_frame[640] + 63) = 1;
@@ -1754,12 +1754,12 @@ L520_l:;
         value_48 = value_48 + 67;
         value_45 = value_45 + 1;
     }
-    if (g_00ae23e0 != 0) {
+    if (all_awards != 0) {
         if (value_45 >= 22) {
             print_to_text(text_buffer, g_009b5ebc, g_009b5c48);
             REPORT_ERROR(database_source, 0x11ca);
         }
-        if (g_00ae23e0 != 0) {
+        if (all_awards != 0) {
             if (value_45 < 22) {
                 if (is_packed != 0) {
                     result_3 = open_zip_entry(path, (char *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), 1, extra_a, extra_b);
@@ -1768,8 +1768,8 @@ L520_l:;
                 }
                 value_47 = whole_frame_2 * 67;
                 if (result_3 != 0) {
-                    value_46 = g_00ae2388;
-                    text_3 = g_00ae23e0;
+                    value_46 = total_awards;
+                    text_3 = all_awards;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 59) + value_47) = 0;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 63) + value_47) = 2;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 55) + value_47) = value_46;
@@ -2105,12 +2105,12 @@ L662_l:;
         value_23 = value_23 + 67;
         value_21 = value_21 + 1;
     }
-    if (cities != 0) {
+    if (colours != 0) {
         if (value_21 >= 22) {
             print_to_text(text_buffer, g_009b5d9c, g_009b5c48);
             REPORT_ERROR(database_source, 0x12fe);
         }
-        if (cities != 0) {
+        if (colours != 0) {
             if (value_21 < 22) {
                 if (is_packed != 0) {
                     result_3 = open_zip_entry(path, (char *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), 1, extra_a, extra_b);
@@ -2119,8 +2119,8 @@ L662_l:;
                 }
                 value_22 = whole_frame_2 * 67;
                 if (result_3 != 0) {
-                    city_count_2_2 = city_count_2;
-                    cities_2 = cities;
+                    city_count_2_2 = colour_count;
+                    cities_2 = colours;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 59) + value_22) = 0;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 63) + value_22) = 1;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 55) + value_22) = city_count_2_2;

@@ -39,7 +39,7 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
     frame.text_c[9] = 2;
     frame.text_c[10] = 2;
     frame.text_c[33] = 2;
-    cup = &competitions[g_009cf6e8];
+    cup = &competitions[EUROPEAN_CHAMPIONS_CUP];
     *(s32 *)&frame.text_c[44] = self;
     *(s32 *)&frame.text_c[40] = 0;
     frame.text_c[0] = 0;
@@ -80,7 +80,7 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
     if (holder != 0) {
         nation_2 = holder->nation;
         if (nation_2 != 0 && holder->euro_flag == -1) {
-            euro_flag_2 = g_009cf6e8;
+            euro_flag_2 = EUROPEAN_CHAMPIONS_CUP;
             holder->euro_seeding = 1;
             holder->euro_flag = euro_flag_2;
             i = 0;
@@ -161,7 +161,7 @@ L10_l:;
                             if (club != 0) {
                                 nation = club->nation;
                                 if (nation != 0 && club->euro_flag == -1) {
-                                    euro_flag = g_009cf6e8;
+                                    euro_flag = EUROPEAN_CHAMPIONS_CUP;
                                     club->euro_seeding = place;
                                     club->euro_flag = euro_flag;
                                     *(s32 *)&frame.text_c[40] += 1;

@@ -20,7 +20,7 @@ u32 FraThird::set_up_rules_2()
     }
     this->field_bf = 0;
     this->field_c0 = 0;
-    this->field_1c = g_009cf5d0;
+    this->field_1c = FRENCH_SECOND_DIVISION;
     this->field_49 = 3;
     this->field_20 = -1;
     this->field_4a = 3;

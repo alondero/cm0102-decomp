@@ -28,7 +28,7 @@ void Cup2::record_final_places()
             break;
         }
     }
-    if (this->competition != 0 && *(s32 *)this->competition == g_009cf958) {
+    if (this->competition != 0 && *(s32 *)this->competition == WELSH_PREMIER_CUP) {
         for (s16 team_b = 0; team_b < this->team_count; team_b++) {
             if (*(((CompStats *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[*(s32 *)this->competition] + 8))->find_club_record((Club *)*(s32 *)((s32)this->entry_records + team_b * 6)) + 115) == 3) {
                 third_club = *(s32 *)((s32)this->entry_records + team_b * 6);

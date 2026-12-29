@@ -6,8 +6,8 @@ namespace here {
 s32 IntertotoCup::award_club_outcome(Club *club, s8 outcome, s32 stage, s32 round, s32 fixture, s32 extra)
 {
     if (outcome == 1) {
-        staff_records->record_individual_award(club, &competitions[g_009cf6f0], 0, 10, (s8)here::fn_004bf850(60, 100, *(s16 *)(fixture + 52), this->field_3c));
-        club->euro_flag = g_009cf6f0;
+        staff_records->record_individual_award(club, &competitions[UEFA_CUP], 0, 10, (s8)here::fn_004bf850(60, 100, *(s16 *)(fixture + 52), this->field_3c));
+        club->euro_flag = UEFA_CUP;
         return 0;
     }
     if (outcome == 0) {

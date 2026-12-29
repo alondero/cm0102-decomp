@@ -13,18 +13,18 @@ void NationalTeams::set_nation_competition(Nation *nation, Competition *competit
         if (current_id == -1) {
             *(s32 *)current_slot = *(s32 *)competition;
         } else {
-            s32 first_special = g_009cf7a0;
+            s32 first_special = FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES;
             current = &competitions[current_id];
-            s32 second_special = g_009cf79c;
+            s32 second_special = FIFA_WORLD_CUP;
             if (current != 0) {
                 s32 current_type = *(s32 *)current;
-                if (current_type == second_special || current_type == first_special || current_type == g_009cf7a4 || current_type == g_009cf7a8 || current_type == g_009cf7ac || current_type == g_009cf790 || current_type == g_009cf8a0 || current_type == g_009cf78c || current_type == g_009cf964) {
+                if (current_type == second_special || current_type == first_special || current_type == EUROPEAN_FOOTBALL_CHAMPIONSHIP || current_type == COPA_AMERICA || current_type == AFRICAN_CUP_OF_NATIONS || current_type == ASIAN_CUP || current_type == OCEANIA_NATIONS_CUP || current_type == FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES || current_type == CONFEDERATIONS_CUP) {
                     ((s32 *)this->nation_competitions)[nation_id] = *(s32 *)competition;
                     return;
                 }
             }
             s32 competition_id = *(s32 *)competition;
-            if (competition_id != second_special && competition_id != first_special && competition_id != g_009cf7a4 && competition_id != g_009cf7a8 && competition_id != g_009cf7ac && competition_id != g_009cf790 && competition_id != g_009cf8a0 && competition_id != g_009cf78c && competition_id != g_009cf964) {
+            if (competition_id != second_special && competition_id != first_special && competition_id != EUROPEAN_FOOTBALL_CHAMPIONSHIP && competition_id != COPA_AMERICA && competition_id != AFRICAN_CUP_OF_NATIONS && competition_id != ASIAN_CUP && competition_id != OCEANIA_NATIONS_CUP && competition_id != FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES && competition_id != CONFEDERATIONS_CUP) {
                 *(s32 *)current_slot = competition_id;
                 if (manager_manager != 0) {
                     manager_manager->reset_club_board_state(get_national_team(nation), 1);

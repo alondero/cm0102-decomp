@@ -91,7 +91,7 @@ u32 MatchDay::apply_match_result(s32 match)
     }
     ((Injury *)(T *)g_00b63d28)->apply_match_fatigue(fixture_2, match_record);
     if (*(s8 *)(match + 71) != -3) {
-        if (*(s32 *)fixture_2 != g_009cf684) {
+        if (*(s32 *)fixture_2 != RESERVE) {
             ((V4_0 *)(s32)reserve_fixture_manager)->call(fixture_2, (s32)match_record);
         }
         ((PlayerStats2 *)player_stats)->record_match_stats(fixture_2, match_record);

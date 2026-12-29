@@ -1518,7 +1518,7 @@ L542_l:;
             second_nation_2 = person->second_nation;
             if (second_nation_2 != nation_2 && second_nation_2 != 0 && person->international_caps == 0) {
                 person_count_3 = *(s32 *)person;
-                if ((person_count_3 >= person_count || (s8)(*(s8 *)(person_count_3 * 79 + (s32)person_contract_index + 12) & 2) == 0) && *(s32 *)second_nation_2 != g_009cf434) {
+                if ((person_count_3 >= person_count || (s8)(*(s8 *)(person_count_3 * 79 + (s32)person_contract_index + 12) & 2) == 0) && *(s32 *)second_nation_2 != PORTUGAL) {
                     get_nation_adjective(nation_2, frame.out_2, 200, 12);
                     *(s8 *)(u8 (*)[200])(s32)frame.out_2 = fn_009471cd(*(s8 *)(u8 (*)[200])(s32)frame.out_2);
                     get_nation_adjective(person->second_nation, frame.out_4, 200, 12);

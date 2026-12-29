@@ -203,7 +203,7 @@ L59_l:;
         if (is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 && is_human_club((Club *)*(s32 *)(fixture + 32)) != 0 && *(s8 *)(fixture + 67) == -1) {
             competition = (Competition *)*(s32 *)(fixture + 20);
             value_3 = *(s32 *)competition;
-            if (value_3 != g_009cf794 && value_3 != g_009cf798 && ((Bits0_2 *)(fixture + 78))->field == 0 && (((T *)competition_manager)->fn_0076d940((s32)competition) == 0 || ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(fixture + 20)) != 0)) {
+            if (value_3 != _B_INTERNATIONAL && value_3 != UNDER_21_INTERNATIONAL && ((Bits0_2 *)(fixture + 78))->field == 0 && (((T *)competition_manager)->fn_0076d940((s32)competition) == 0 || ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(fixture + 20)) != 0)) {
                 reserve_fixture_manager->add_companion_fixture(fixture);
             }
             competition_manager->call_up_for_fixture(fixture);

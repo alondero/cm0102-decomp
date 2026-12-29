@@ -68,7 +68,7 @@ void FixMan::run_fixture_day()
                     if (list_node != 0) {
                         for (; list_node != 0; list_node = linked_list->field_a) {
                             s32 value_2 = *(s32 *)list_node;
-                            if (*(s32 *)value_2 != g_009cf684 || *(s8 *)(value_2 + 58) != 1) {
+                            if (*(s32 *)value_2 != RESERVE || *(s8 *)(value_2 + 58) != 1) {
                                 break;
                             }
                             is_managed_by_human_2 = (Person *)is_managed_by_human((Club *)*(s32 *)(value_2 + 28), 1, 1, 0, 0);

@@ -10,7 +10,7 @@ char *ArgSecond::write_outcome_news_swe_prm(s32 club, s32 outcome, s32 stage, s3
     if ((s8)stage == 0) {
         if ((s8)outcome == 1) {
             nine_times = club * 9;
-            if (competition == g_009cf5ec) {
+            if (competition == SWEDISH_PREMIER_DIVISION) {
                 format_text(text_buffer, g_00987594, *(s8 *)(club * 5 + nine_times * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + nine_times * 64 + (s32)clubs + 82), &clubs->short_name[club * 5 + nine_times * 64]);
             } else {
                 format_text(text_buffer, g_00989c18, *(s8 *)(club * 5 + nine_times * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + nine_times * 64 + (s32)clubs + 82), &clubs->short_name[club * 5 + nine_times * 64]);
@@ -19,7 +19,7 @@ char *ArgSecond::write_outcome_news_swe_prm(s32 club, s32 outcome, s32 stage, s3
             team = &clubs[club];
             goto L19_l;
         }
-        if (competition != g_009cf5ec) {
+        if (competition != SWEDISH_PREMIER_DIVISION) {
             return format_league_fate_news(club, outcome, 0, value, stage_id, round, 0, leg, 0, news);
         }
     } else if ((s8)stage == 1) {

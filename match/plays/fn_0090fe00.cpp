@@ -18,10 +18,10 @@ s8 WcAfricanCup::write_outcome_news(s32 club_id, s32 outcome, s8 stage, s16 roun
         } else {
             if ((s8)outcome == 7) {
                 s32 finalist_offset = club_id * 581;
-                format_text(text_buffer, g_00ad45b4, *(s8 *)(finalist_offset + (s32)clubs + 82), *(s8 *)(finalist_offset + (s32)clubs + 82), competitions[g_009cf79c].short_name_gender, competitions[g_009cf79c].short_name_gender, &clubs->short_name[finalist_offset], competitions[g_009cf79c].short_name);
+                format_text(text_buffer, g_00ad45b4, *(s8 *)(finalist_offset + (s32)clubs + 82), *(s8 *)(finalist_offset + (s32)clubs + 82), competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[finalist_offset], competitions[FIFA_WORLD_CUP].short_name);
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(&clubs->short_name[finalist_offset], 2005, finalist_offset + (s32)clubs);
-                return (s32)text_out->add_replacement(competitions[g_009cf79c].short_name, 2000, (s32)&competitions[g_009cf79c]);
+                return (s32)text_out->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
             }
             return format_qualification_news(club_id, round_code, this->competition, outcome, 0, text_out);
         }
@@ -37,7 +37,7 @@ s8 WcAfricanCup::write_outcome_news(s32 club_id, s32 outcome, s8 stage, s16 roun
                 format_text(text_buffer, g_00ad4518, *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + club_times_nine * 64]);
             }
         } else {
-            s32 cup_id = g_009cf79c;
+            s32 cup_id = FIFA_WORLD_CUP;
             s32 cup_times_three = cup_id * 3;
             if ((s8)outcome == 1) {
                 format_text(text_buffer, g_00ad44cc, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), clubs[club_id].short_name, cup_times_three * 36 + (s32)competitions - cup_id + 56);
@@ -46,7 +46,7 @@ s8 WcAfricanCup::write_outcome_news(s32 club_id, s32 outcome, s8 stage, s16 roun
             }
         }
         text_out->set_text(text_buffer);
-        text_out->add_replacement(competitions[g_009cf79c].short_name, 2000, (s32)&competitions[g_009cf79c]);
+        text_out->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
         club = &clubs[club_id];
     }
     return (s32)text_out->add_replacement(club->short_name, 2005, (s32)club);

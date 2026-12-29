@@ -33,14 +33,14 @@ void NationalTeams::set_up_nation_squads()
     Nation *nation;
     char *nation_records;
     player_total = 0;
-    nation_records = (char *)absolute_value(nation_count, 110);
+    nation_records = (char *)allocate_zeroed(nation_count, 110);
     this->nation_records = (s32)nation_records;
     if (nation_records == 0) {
         REPORT_ERROR(national_teams_source, 217);
         return;
     }
     this->nation_competitions = (char *)allocate(nation_count * 4);
-    this->field_36 = (char *)absolute_value(1, nation_count);
+    this->field_36 = (char *)allocate_zeroed(1, nation_count);
     person = (Person *)*(s32 *)g_00ae23bc;
     for (i = 0; i < person_count; i = i + 1, person = person + 1) {
         nation = person->nation;
@@ -119,14 +119,14 @@ void NationalTeams::set_up_nation_squads()
         } while (n < nation_count);
     }
     this->field_14 = player_total;
-    senior_list = (char *)absolute_value(player_total, 4);
+    senior_list = (char *)allocate_zeroed(player_total, 4);
     this->senior_candidates = senior_list;
     if (senior_list == 0) {
         REPORT_ERROR(national_teams_source, 300);
         return;
     }
     this->field_18 = player_total;
-    youth_list = (char *)absolute_value(player_total, 4);
+    youth_list = (char *)allocate_zeroed(player_total, 4);
     this->youth_candidates = youth_list;
     if (youth_list == 0) {
         REPORT_ERROR(national_teams_source, 311);

@@ -4,21 +4,21 @@ extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 database_source[];  // g_009b5ac8
 extern "C" u8 g_009b5af4[];
-extern "C" s32 g_009cf218;
-extern "C" s32 g_009cf244;
-extern "C" s32 g_009cf260;
-extern "C" s32 g_009cf2c0;
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf314;
-extern "C" s32 g_009cf338;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf36c;
-extern "C" s32 g_009cf408;
-extern "C" s32 g_009cf434;
-extern "C" s32 g_009cf45c;
-extern "C" s32 g_009cf488;
-extern "C" s32 g_009cf4a8;
+extern "C" s32 ARGENTINA;  // g_009cf218
+extern "C" s32 BELGIUM;  // g_009cf244
+extern "C" s32 BRAZIL;  // g_009cf260
+extern "C" s32 DENMARK;  // g_009cf2c0
+extern "C" s32 ENGLAND;  // g_009cf2e4
+extern "C" s32 FRANCE;  // g_009cf300
+extern "C" s32 GERMANY;  // g_009cf314
+extern "C" s32 HOLLAND;  // g_009cf338
+extern "C" s32 ITALY;  // g_009cf360
+extern "C" s32 JAPAN;  // g_009cf36c
+extern "C" s32 NORWAY;  // g_009cf408
+extern "C" s32 PORTUGAL;  // g_009cf434
+extern "C" s32 SCOTLAND;  // g_009cf45c
+extern "C" s32 SPAIN;  // g_009cf488
+extern "C" s32 SWEDEN;  // g_009cf4a8
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" s32 g_00ae2360;
@@ -48,7 +48,7 @@ extern "C" s32 allocate_object(s32);  // fn_00944cf1
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" s32 fn_00945667(s32, s32);
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -196,7 +196,7 @@ void fn_005267c0(s8 database_size)
         } else {
             is_reduced = 1;
         }
-        old_indexes = absolute_value(*(s32 *)club_count, 4);
+        old_indexes = allocate_zeroed(*(s32 *)club_count, 4);
         if (old_indexes == 0) {
             {
                 u8 file_name_1[256];
@@ -211,7 +211,7 @@ void fn_005267c0(s8 database_size)
             exit_program(-1);
         }
         value_54 = *(s32 *)clubs + *(s32 *)club_count * 581 - 581;
-        nation_counts = absolute_value(*(s32 *)nation_count, 208);
+        nation_counts = allocate_zeroed(*(s32 *)nation_count, 208);
         if (nation_counts == 0) {
             {
                 u8 file_name_3[256];
@@ -235,7 +235,7 @@ void fn_005267c0(s8 database_size)
                 if (value_85 != 0) {
                     value_84 = *(s32 *)value_85;
                     value_83 = value_84 * 208 + nation_counts;
-                    if (*(s8 *)(value_85 + 284) == 0 && value_84 != g_009cf2e4 && value_84 != g_009cf360 && value_84 != g_009cf314 && value_84 != g_009cf488 && value_84 != g_009cf300 && value_84 != g_009cf408 && value_84 != g_009cf260 && value_84 != g_009cf218 && value_84 != g_009cf2c0 && value_84 != g_009cf244 && value_84 != g_009cf338 && value_84 != g_009cf36c && value_84 != g_009cf434 && value_84 != g_009cf45c && value_84 != g_009cf4a8) {
+                    if (*(s8 *)(value_85 + 284) == 0 && value_84 != ENGLAND && value_84 != ITALY && value_84 != GERMANY && value_84 != SPAIN && value_84 != FRANCE && value_84 != NORWAY && value_84 != BRAZIL && value_84 != ARGENTINA && value_84 != DENMARK && value_84 != BELGIUM && value_84 != HOLLAND && value_84 != JAPAN && value_84 != PORTUGAL && value_84 != SCOTLAND && value_84 != SWEDEN) {
                         if (database_size == 2) {
                             if (*(s32 *)(value_83 + 200) <= 4) {
                             } else {
@@ -386,7 +386,7 @@ void fn_005267c0(s8 database_size)
                         value_57 += 581;
                     } else {
                         value_58 = *(s32 *)(value_55 + 83);
-                        if (value_58 != 0 && *(s8 *)(value_58 + 284) != 0 && (*(s32 *)value_58 != g_009cf2e4 || *(s16 *)(value_55 + 128) > 500 || is_reduced == 0)) {
+                        if (value_58 != 0 && *(s8 *)(value_58 + 284) != 0 && (*(s32 *)value_58 != ENGLAND || *(s16 *)(value_55 + 128) > 500 || is_reduced == 0)) {
                             *(s32 *)(club_map + value_56 * 4) = value_57;
                             value_57 += 581;
                         } else {

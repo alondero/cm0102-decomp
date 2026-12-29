@@ -4,7 +4,7 @@ u32 __stdcall fn_0076d940(s32 competition)
 {
     if (competition != 0) {
         s32 competition_id = *(s32 *)competition;
-        if (competition_id == g_009cf79c || competition_id == g_009cf7a0 || competition_id == g_009cf7a4 || competition_id == g_009cf7a8 || competition_id == g_009cf7ac || competition_id == g_009cf790 || competition_id == g_009cf8a0 || competition_id == g_009cf78c || competition_id == g_009cf964) {
+        if (competition_id == FIFA_WORLD_CUP || competition_id == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES || competition_id == EUROPEAN_FOOTBALL_CHAMPIONSHIP || competition_id == COPA_AMERICA || competition_id == AFRICAN_CUP_OF_NATIONS || competition_id == ASIAN_CUP || competition_id == OCEANIA_NATIONS_CUP || competition_id == FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES || competition_id == CONFEDERATIONS_CUP) {
             return 1;
         }
     }

@@ -12,11 +12,11 @@ void League::start_new_season_ger_first()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    if (((s32 *)*(s32 *)g_00adadfc)[g_009cf564] != 0) {
+    if (((s32 *)*(s32 *)g_00adadfc)[GERMAN_REGIONAL] != 0) {
         mark_reserve_side_relegations();
     }
     ((Vb0_0 *)(s32)this)->call(1);
-    if (((s32 *)*(s32 *)g_00adadfc)[g_009cf564] != 0) {
+    if (((s32 *)*(s32 *)g_00adadfc)[GERMAN_REGIONAL] != 0) {
         promote_second_division_clubs();
     } else {
         promote_regional_clubs();
@@ -49,9 +49,9 @@ void League::start_new_season_ger_first()
         REPORT_ERROR(ger_first_source, 768);
         return;
     }
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf550])->adjust_club_values(1, 3, -3, 1);
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf550])->call();
-    s32 value = ((s32 *)*(s32 *)g_00adadfc)[g_009cf564];
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[GERMAN_SECOND_DIVISION])->adjust_club_values(1, 3, -3, 1);
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[GERMAN_SECOND_DIVISION])->call();
+    s32 value = ((s32 *)*(s32 *)g_00adadfc)[GERMAN_REGIONAL];
     if (value != 0) {
         ((V8_2 *)value)->call();
     }

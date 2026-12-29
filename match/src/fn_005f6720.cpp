@@ -47,7 +47,7 @@ void HolFirst::create_playoff_groups()
                 ((s32 *)teams)[team_count++] = *(s32 *)(this->table + index * 59);
             }
         }
-        wc_asia_league = (WcAsiaLeague *)((s32 *)*(s32 *)g_00adadfc)[g_009cf568];
+        wc_asia_league = (WcAsiaLeague *)((s32 *)*(s32 *)g_00adadfc)[DUTCH_KPN_TELECOMPETITION];
         for (s32 i = 0; team_count < 8; i++) {
             if (*(s8 *)(wc_asia_league->get_team_entry(i) + 55) == 2) {
                 ((s32 *)teams)[team_count++] = *(s32 *)wc_asia_league->get_team_entry(i);

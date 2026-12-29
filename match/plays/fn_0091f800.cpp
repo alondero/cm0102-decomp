@@ -26,7 +26,7 @@ void WcAsiaLeague::build_intercontinental_playoff()
     s32 count;
     s8 *status_byte;
     value = 0;
-    other_table = *(s32 *)(g_00adadfc + g_009cf778 * 4);
+    other_table = *(s32 *)(g_00adadfc + WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION * 4);
     teams = (s32 *)allocate(8);
     if (teams == 0) {
         REPORT_ERROR(wc_oceania_league_source, 1027);

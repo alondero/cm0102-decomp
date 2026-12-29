@@ -16,19 +16,19 @@ void NationAwards::give_awards_on_date_ireland_rules(Date *date)
     *(Words2 *)(s32)text = *(Words2 *)&Date(1, 4, year_of((Date *)(s32)date), -1);
     if (*(Date *)(s32)text == *(Date *)(s32)date) {
         s32 winner_id = award_manager->recent_ratings;
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)this->awards, winner_id, g_009cf2dc, -1, -1, -1, -1, 0, -1);
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 4), winner_id, g_009cf2dc, -1, -1, -1, -1, 0, 23);
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 8), winner_id, -1, -1, -1, g_009cf2dc, -1, 5, -1);
-        award_best_competition_players(g_009cf80c, date, (Club *)*(s32 *)(this->awards + 20), -1, 0, 17, -1, -1, -1, -1);
-        award_best_competition_players(g_009cf80c, date, (Club *)*(s32 *)(this->awards + 24), 23, 0, 17, -1, -1, -1, -1);
-        award_best_competition_players(g_009cf80c, date, (Club *)*(s32 *)(this->awards + 28), -1, 0, 2, -1, -1, -1, -1);
-        award_league_team(g_009cf80c, (Club *)*(s32 *)(this->awards + 32));
-        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 36), g_009cf80c);
-        award_best_competition_players(g_009cf810, date, (Club *)*(s32 *)(this->awards + 48), -1, 0, 17, -1, -1, -1, -1);
-        award_best_competition_players(g_009cf810, date, (Club *)*(s32 *)(this->awards + 52), 23, 0, 17, -1, -1, -1, -1);
-        award_best_competition_players(g_009cf810, date, (Club *)*(s32 *)(this->awards + 56), -1, 0, 2, -1, -1, -1, -1);
-        award_league_team(g_009cf810, (Club *)*(s32 *)(this->awards + 60));
-        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 64), g_009cf810);
+        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)this->awards, winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, -1);
+        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 4), winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, 23);
+        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 8), winner_id, -1, -1, -1, REPUBLIC_OF_IRELAND, -1, 5, -1);
+        award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 20), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 24), 23, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 28), -1, 0, 2, -1, -1, -1, -1);
+        award_league_team(IRISH_PREMIER_DIVISION, (Club *)*(s32 *)(this->awards + 32));
+        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 36), IRISH_PREMIER_DIVISION);
+        award_best_competition_players(IRISH_FIRST_DIVISION, date, (Club *)*(s32 *)(this->awards + 48), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(IRISH_FIRST_DIVISION, date, (Club *)*(s32 *)(this->awards + 52), 23, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(IRISH_FIRST_DIVISION, date, (Club *)*(s32 *)(this->awards + 56), -1, 0, 2, -1, -1, -1, -1);
+        award_league_team(IRISH_FIRST_DIVISION, (Club *)*(s32 *)(this->awards + 60));
+        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 64), IRISH_FIRST_DIVISION);
     }
     s16 day = (*date).day;
     if (day == *(u16 *)((u32)g_00b63d75 + here::fn_00669340((s32)this->nation) * 72)) {

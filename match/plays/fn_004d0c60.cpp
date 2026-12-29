@@ -269,7 +269,7 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
         if (value != 0) {
             if (buying_club != 0) {
                 nation_6 = (Nation *)*(s32 *)(buying_club + 83);
-                if (nation_6 != 0 && *(s32 *)nation_6 == g_009cf434) {
+                if (nation_6 != 0 && *(s32 *)nation_6 == PORTUGAL) {
                     if (number < 6000000.0) {
                         number_20 = ((number * 1.6666666666666668e-07) * 0.6 + 0.3) * number;
                         if (number_20 < 5000.0) {
@@ -330,7 +330,7 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
                 if (number != 0.0) {
                     if (buying_club != 0) {
                         nation_5 = (Nation *)*(s32 *)(buying_club + 83);
-                        if (nation_5 != 0 && *(s32 *)nation_5 == g_009cf434) {
+                        if (nation_5 != 0 && *(s32 *)nation_5 == PORTUGAL) {
                             if (number < 6000000.0) {
                                 number_2 = number * ((number * 1.6666666666666668e-07) * 0.6 + 0.3);
                                 if (number_2 < 5000.0) {
@@ -351,9 +351,9 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
             if (buying_club != 0) {
                 nation_4 = (Nation *)*(s32 *)(buying_club + 83);
                 if (nation_4 != 0) {
-                    if (*(s32 *)nation_4 == g_009cf300) {
+                    if (*(s32 *)nation_4 == FRANCE) {
                         number_2 = number * 0.8;
-                    } else if (nation_4 != 0 && *(s32 *)nation_4 == g_009cf484) {
+                    } else if (nation_4 != 0 && *(s32 *)nation_4 == SOUTH_KOREA) {
                         number_3 = number * 0.25;
                         number = number_3;
                         if (number_3 > 125000.0) {

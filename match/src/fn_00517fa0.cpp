@@ -21,15 +21,15 @@ u32 CroatiaAwards::create_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->awards = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfe5c, 0, 0, g_009cf8a4, 1, 2, (s32)file, 1));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe58, 1500, 800, g_009cf8a4, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe60, 1200, 600, g_009cf8a4, 1, 0, 1, (s32)file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfe68, 0, 0, g_009cf8a8, 1, 2, (s32)file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe64, 700, 400, g_009cf8a8, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe6c, 700, 400, g_009cf8a8, 1, 0, 1, (s32)file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfe74, 0, 0, g_009cf8ac, 1, 2, (s32)file, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe70, 700, 400, g_009cf8ac, 1, 0, 0, (s32)file, 1));
-        result = (u32)(new fn_0092fe80(nation, award_index, g_009cfe78, 700, 400, g_009cf8ac, 1, 0, 1, (s32)file, 1));
+        *(s32 *)this->awards = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfe5c, 0, 0, CROATIAN_A1_DIVISION, 1, 2, (s32)file, 1));
+        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe58, 1500, 800, CROATIAN_A1_DIVISION, 1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe60, 1200, 600, CROATIAN_A1_DIVISION, 1, 0, 1, (s32)file, 1));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfe68, 0, 0, CROATIAN_A2_A_DIVISION, 1, 2, (s32)file, 1));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe64, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe6c, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 1, (s32)file, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cfe74, 0, 0, CROATIAN_A2_B_DIVISION, 1, 2, (s32)file, 1));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cfe70, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 0, (s32)file, 1));
+        result = (u32)(new fn_0092fe80(nation, award_index, g_009cfe78, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 1, (s32)file, 1));
         *(s32 *)(this->awards + 32) = result;
     }
     return result;

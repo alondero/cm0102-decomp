@@ -113,7 +113,7 @@ void League::shuffle_fixture_order(s32 team_slots)
             }
         } else {
             s32 count_10 = 0;
-            if (*(s32 *)*(s32 *)(self + 4) == g_009cf5dc) {
+            if (*(s32 *)*(s32 *)(self + 4) == SCOTTISH_PREMIER_DIVISION) {
                 s16 value_22 = *(s16 *)(self + 62);
                 s8 value_23 = -1;
                 s8 count_11 = 0;
@@ -123,10 +123,10 @@ void League::shuffle_fixture_order(s32 team_slots)
                     text_4 = (char *)*(s32 *)(self + 177);
                     do {
                         s32 value_25 = *(s32 *)*(s32 *)(count_11 * 59 + (s32)text_4);
-                        if (value_25 == g_009d0118) {
+                        if (value_25 == GLASGOW_CELTIC) {
                             value_24 = (u8)count_11;
                         }
-                        if (value_25 == g_009d011c) {
+                        if (value_25 == GLASGOW_RANGERS) {
                             value_23 = count_11;
                         }
                         count_11++;

@@ -13,7 +13,7 @@ u32 League::rate_club_region_fit(s32 club, s32 division_id)
         if (city != 0) {
             longitude = *(double *)(city + 43);
             latitude = *(double *)(city + 35);
-            if (division_id == g_009cf5f4) {
+            if (division_id == SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND) {
                 if (latitude < 54.0) {
                     return 100;
                 }
@@ -29,7 +29,7 @@ u32 League::rate_club_region_fit(s32 club, s32 division_id)
                 if (latitude < 59.0) {
                     return 40;
                 }
-            } else if (division_id == g_009cf5f8) {
+            } else if (division_id == SWEDISH_SECOND_DIVISION_NORTH) {
                 if (latitude > 62.0) {
                     return 100;
                 }
@@ -43,7 +43,7 @@ u32 League::rate_club_region_fit(s32 club, s32 division_id)
                     return 50;
                 }
             } else {
-                if (division_id == g_009cf600) {
+                if (division_id == SWEDISH_SECOND_DIVISION_EAST_GOTALAND) {
                     if (latitude > 57.0 && latitude < 59.0 && longitude > 14.0 && longitude < 17.0) {
                         return 100;
                     }
@@ -51,7 +51,7 @@ u32 League::rate_club_region_fit(s32 club, s32 division_id)
                         goto L61_l;
                     }
                 } else {
-                    if (division_id == g_009cf608) {
+                    if (division_id == SWEDISH_SECOND_DIVISION_WEST_GOTALAND) {
                         if (latitude > 58.0 && latitude < 58.5 && longitude < 15.0) {
                             return 100;
                         }
@@ -66,7 +66,7 @@ u32 League::rate_club_region_fit(s32 club, s32 division_id)
                         }
                         goto L61_l;
                     }
-                    if (division_id == g_009cf5fc) {
+                    if (division_id == SWEDISH_SECOND_DIVISION_EAST_SVEALAND) {
                         if (latitude > 57.0 && latitude < 59.0 && longitude > 17.0) {
                             return 100;
                         }
@@ -78,7 +78,7 @@ u32 League::rate_club_region_fit(s32 club, s32 division_id)
                         }
                         goto L61_l;
                     }
-                    if (division_id == g_009cf604) {
+                    if (division_id == SWEDISH_SECOND_DIVISION_WEST_SVEALAND) {
                         if (latitude > 59.3 && latitude < 59.7 && longitude > 14.0 && longitude < 17.0) {
                             return 100;
                         }

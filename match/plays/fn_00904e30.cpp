@@ -40,7 +40,7 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
         index = i;
         row_address = index * 18 + (s32)this;
         record = row_address;
-        if (*(s32 *)row_address == g_009cf2e4) {
+        if (*(s32 *)row_address == ENGLAND) {
             first_club = pick_fair_play_club();
             if (first_club == 0) {
                 first_club = find_nation_club(list, count, *(s32 *)record, 1, 1, 1);
@@ -49,7 +49,7 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
                 }
             }
             if (first_club->nation != 0 && first_club->euro_flag == -1) {
-                first_club->euro_flag = g_009cf6f8;
+                first_club->euro_flag = INTER_TOTO_CUP;
                 entered++;
                 first_club->euro_seeding = seeding;
                 holder_index = index;
@@ -86,7 +86,7 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
                     }
                 }
                 if (extra_club->nation != 0 && extra_club->euro_flag == -1) {
-                    extra_club->euro_flag = g_009cf6f8;
+                    extra_club->euro_flag = INTER_TOTO_CUP;
                     entered++;
                     extra_club->euro_seeding = seeding + 1;
                     if (index == -1) {
@@ -119,7 +119,7 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
                 if (club != 0) {
                     nation = club->nation;
                     if (nation != 0 && club->euro_flag == -1) {
-                        club->euro_flag = g_009cf6f8;
+                        club->euro_flag = INTER_TOTO_CUP;
                         club->euro_seeding = place + seeding;
                         entered++;
                         found_index = index;

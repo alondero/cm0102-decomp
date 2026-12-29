@@ -30,7 +30,7 @@ u32 FinPrm::set_up_rules_2()
     p[0x49] = 7;
     p[0x4a] = (u8)three;
     *(u32 *)(p + 28) = 0xffffffffu;
-    u32 global_value = (u32)g_009cf7f8;
+    u32 global_value = (u32)FINNISH_FIRST_DIVISION;
     *(u32 *)(p + 32) = global_value;
     p[0x52] = (u8)two;
     vtable = (u8 *)(*(u8 **)p);

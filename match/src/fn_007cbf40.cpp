@@ -22,7 +22,7 @@ s32 PolSecond::set_up_rules_3()
     } else {
         this->field_c1 = 4;
     }
-    s32 nation = g_009cf858;
+    s32 nation = POLISH_FIRST_DIVISION;
     this->field_1c = nation;
     this->field_52 = 0;
     this->field_4a = 3;

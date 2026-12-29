@@ -159,7 +159,7 @@ u8 Printouts::read_pundit_line(char *file, char *line)
     }
 L49_l:;
     ;
-    nation_index = g_009cf2e4;
+    nation_index = ENGLAND;
 L50_l:;
     ;
     fn_009466d0(&frame.text[2], frame.text_2, 100);

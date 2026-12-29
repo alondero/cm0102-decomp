@@ -18,9 +18,9 @@ u32 League::create_group_league(s32 group)
     s16 count = 0;
     s32 rounds = ((V3c_0 *)(s32)this)->call(group, (u32)&value_2, (u32)&value, 0);
     if ((s8)group == 0) {
-        division_id = g_009cf618;
+        division_id = PORTUGUESE_SECOND_DIVISION_B_CENTRAL;
     } else {
-        division_id = g_009cf61c;
+        division_id = PORTUGUESE_SECOND_DIVISION_B_SOUTH;
     }
     s32 clubs_list = allocate(80);
     if (clubs_list == 0) {
@@ -39,7 +39,7 @@ u32 League::create_group_league(s32 group)
         division = club->division;
         if (division != 0) {
             reserve = club->reserve_division;
-            if (reserve != 0 && *(s32 *)reserve == division_id && *(s32 *)division == g_009cf7c0) {
+            if (reserve != 0 && *(s32 *)reserve == division_id && *(s32 *)division == PORTUGUESE_SECOND_DIVISION_B) {
                 if (count >= 20) {
                     REPORT_ERROR(por_second_b_source, 599);
                     club->division = 0;

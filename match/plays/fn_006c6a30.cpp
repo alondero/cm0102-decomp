@@ -210,8 +210,8 @@ MatchPl *MatchEng::choose_cross_or_pass_option(s8 value, s8 value_2, s32 out_act
     nation = match_pl_12->person->nation;
     if (nation != 0) {
         value_110 = *(s32 *)nation;
-        if (value_110 != g_009cf2e4 && value_110 != g_009cf45c && value_110 != g_009cf510 && value_110 != g_009cf3e4 && value_110 != g_009cf2dc && value_110 != g_009cf408) {
-            if (value_110 == g_009cf4a8 || value_110 == g_009cf2c0 || value_110 == g_009cf314) {
+        if (value_110 != ENGLAND && value_110 != SCOTLAND && value_110 != WALES && value_110 != NORTHERN_IRELAND && value_110 != REPUBLIC_OF_IRELAND && value_110 != NORWAY) {
+            if (value_110 == SWEDEN || value_110 == DENMARK || value_110 == GERMANY) {
                 *(s32 *)&frame.out_penalty[46] = 0x3f19999a;
             }
         } else {

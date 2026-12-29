@@ -195,7 +195,7 @@ void TransferManager::compose_transfer_offer_news(s32 news, s32 full_text, CompT
                 if (nation_3 != 0) {
                     continent_3 = nation_3->continent;
                     if (continent_3 != 0) {
-                        if (*(s32 *)continent_3 == g_009cfa10) {
+                        if (*(s32 *)continent_3 == EUROPE) {
                             format_text(text_buffer, g_00a96018, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, club_3->short_name_gender, club_3->short_name_gender, clubs_2[seller_id].short_name, frame.text, club_3->short_name);
                             goto L101_l;
                         }
@@ -210,7 +210,7 @@ void TransferManager::compose_transfer_offer_news(s32 news, s32 full_text, CompT
                     if (nation_2 != 0) {
                         continent_2 = nation_2->continent;
                         if (continent_2 != 0) {
-                            if (*(s32 *)continent_2 == g_009cfa10) {
+                            if (*(s32 *)continent_2 == EUROPE) {
                                 format_text(text_buffer, g_00a95f1c, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, 100, 100, club_2->short_name_gender, club_2->short_name_gender, clubs_2[seller_id].short_name, frame.text, club_2->short_name);
                                 goto L101_l;
                             }
@@ -226,7 +226,7 @@ void TransferManager::compose_transfer_offer_news(s32 news, s32 full_text, CompT
                     nation = club->nation;
                     if (nation != 0) {
                         continent = nation->continent;
-                        if (continent != 0 && *(s32 *)continent == g_009cfa10) {
+                        if (continent != 0 && *(s32 *)continent == EUROPE) {
                             format_text(text_buffer, g_00a95d44, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, club->short_name_gender, club->short_name_gender, clubs_2[seller_id].short_name, frame.text, club->short_name);
                             goto L101_l;
                         }

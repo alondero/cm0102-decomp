@@ -469,11 +469,11 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, s32 terms, s32 unuse
             ;
             *(s32 *)(self + 27) = asking_price;
             if (club_2 != 0 && *(s32 *)(self + 27) > random_below(0xf4240)) {
-                value_59 = g_009cf2e4;
+                value_59 = ENGLAND;
                 *(s32 *)((u8 *)&frame__0 + 16) = 0;
                 *(s32 *)((u8 *)&frame__0 + 20) = 0x40000000;
                 nation_2 = *(s32 *)club->nation;
-                if (nation_2 == value_59 || nation_2 == g_009cf45c) {
+                if (nation_2 == value_59 || nation_2 == SCOTLAND) {
                     *(s32 *)((u8 *)&frame__0 + 16) = 0;
                     *(s32 *)((u8 *)&frame__0 + 20) = 0x3fe80000;
                 }

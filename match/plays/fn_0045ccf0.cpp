@@ -358,7 +358,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                 top_3 = 115;
                 bottom_2 = get_text_width(3, text_buffer) + 115;
                 competition_3 = (Competition *)*(s32 *)(match + 20);
-                if (competition_3 != 0 && *(s32 *)(g_00adadfc + *(s32 *)match * 4) != 0 && *(s32 *)competition_3 != g_009cf684 && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition_3) == 0) {
+                if (competition_3 != 0 && *(s32 *)(g_00adadfc + *(s32 *)match * 4) != 0 && *(s32 *)competition_3 != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition_3) == 0) {
                     if (((Friendly2 *)(T *)g_00ae2c74)->is_club_free_on_date(*(s32 *)(match + 20), (u32)&Date(*(s16 *)(match + 42), *(s16 *)(match + 40))) != 0) {
                         ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 115, 0, bottom_2, 0, 0, *(s32 *)frame.row, 1, 0, 0, 1, 3, orange_colour, text_buffer, 0, 2021, ((u16)(*(s16 *)(match + 50) & 2047) | *(s32 *)match * 2048) * 2048 | (u16)(*(s16 *)(match + 48) & 2047), table);
                         goto L75_l;
@@ -624,7 +624,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                                     }
                                     ((CompText *)&text_5)->add_replacement((char *)(*(s32 *)(item + 32) + 56), 2005, *(s32 *)(item + 32));
                                     competition_2 = (Competition *)*(s32 *)(item + 20);
-                                    if (competition_2 != 0 && *(s32 *)(g_00adadfc + *(s32 *)item * 4) != 0 && *(s32 *)competition_2 != g_009cf684 && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition_2) == 0) {
+                                    if (competition_2 != 0 && *(s32 *)(g_00adadfc + *(s32 *)item * 4) != 0 && *(s32 *)competition_2 != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition_2) == 0) {
                                         if (((Friendly2 *)(T *)g_00ae2c74)->is_club_free_on_date(*(s32 *)(item + 20), (u32)&Date(*(s16 *)(item + 42), *(s16 *)(item + 40))) != 0) {
                                             ((CompText *)&text_5)->add_replacement(frame.out_3, 2000, *(s32 *)(item + 20));
                                         }

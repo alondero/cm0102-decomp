@@ -22,7 +22,7 @@ u32 League::pick_russian_first_clubs()
         club_2 = clubs;
         s16 i = 0;
         if (total > 0) {
-            s32 division_id = g_009cf92c;
+            s32 division_id = RUSSIAN_FIRST_DIVISION;
             do {
                 division = club_2->division;
                 if (division != 0 && *(s32 *)division == division_id && count < 18) {
@@ -39,7 +39,7 @@ u32 League::pick_russian_first_clubs()
                 if (j < this->team_count) {
                     set_table_entry(j, club[j], 0, 0);
                 } else {
-                    club[j]->division = &competitions[g_009cf91c];
+                    club[j]->division = &competitions[RUSSIAN_SECOND_DIVISION_SOUTH];
                 }
             }
             return 1;

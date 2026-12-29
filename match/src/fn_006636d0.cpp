@@ -2,7 +2,7 @@
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 g_009cf768[];
+extern "C" u8 JAPANESE_J_LEAGUE_2[];  // g_009cf768
 extern "C" u8 jap_j1_source[];  // g_009eabc8
 extern "C" u8 g_00adadfc[];
 extern "C" u8 message_text[];  // g_00ae24d0
@@ -119,7 +119,7 @@ void T::start_new_season_jap_j1()
         }
         return;
     }
-    ((V8_3 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf768 * 4))->call();
+    ((V8_3 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)JAPANESE_J_LEAGUE_2 * 4))->call();
     ((V5c_4 *)self)->call();
     ((T *)self)->refresh_club_managers();
     ((T *)*(s32 *)officials_2)->refresh_competition_officials(*(s32 *)(self + 4));

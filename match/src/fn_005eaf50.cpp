@@ -49,7 +49,7 @@ void League::start_new_season_gre_prm()
         REPORT_ERROR(gre_prm_source, 496);
         return;
     }
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf870])->call();
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[GREEK_SECOND_DIVISION])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

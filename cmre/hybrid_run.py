@@ -149,8 +149,8 @@ def attribution_for(manifest: dict | None) -> Attribution:
 
 def erased_text(exe: Path, manifest: dict | None) -> tuple[int, bytes] | None:
     """(start, bytes) of `exe`'s .text where its build erased the original code to int3 (`--own-tables`, a file of
-    our own): a breakpoint on one of those bytes is then a stray entry. None for every other image."""
-    if not {"own_tables", "own_image"} & (manifest or {}).keys():
+    our own, `match/whole.py`): a breakpoint on one of those bytes is then a stray entry. None for every other image."""
+    if not {"own_tables", "own_image", "whole"} & (manifest or {}).keys():
         return None
     import pefile
     pe = pefile.PE(str(exe), fast_load=True)

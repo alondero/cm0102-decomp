@@ -8,9 +8,9 @@ RbArgentina *RbArgentina::construct_argentina_rules_rb_poland(u32 input)
     *(u8 *)(self + 4u) = 0;
     *(u8 *)(self + 5u) = 0x17;
     *(u8 *)(self + 6u) = 8;
-    u32 first = *(u32 *)&g_009cf434;
+    u32 first = *(u32 *)&PORTUGAL;
     *(u32 *)(self + 0x17u) = first;
-    u32 second = *(u32 *)&g_009cfa10;
+    u32 second = *(u32 *)&EUROPE;
     *(u32 *)(self + 0x1bu) = second;
     *(u8 *)(self + 0x1fu) = 0x17;
     *(u8 *)(self + 0x20u) = 0xff;

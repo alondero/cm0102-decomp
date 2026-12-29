@@ -289,7 +289,7 @@ L54_l:;
     L61_l:;
         ;
         nation_3 = club->nation;
-        if (nation_3 != 0 && *(s32 *)nation_3 == g_009cf314) {
+        if (nation_3 != 0 && *(s32 *)nation_3 == GERMANY) {
             value_54 += 5;
         }
         number_13 = (double)value_54;
@@ -361,16 +361,16 @@ L54_l:;
         }
         value_72 = (s64)number_14;
         value_71 = value_52 + (s32)value_72;
-        value_48 = g_009cf2e4;
-        value_47 = g_009cf360;
+        value_48 = ENGLAND;
+        value_47 = ITALY;
         value_51 = *(s32 *)&frame.out_list[12] + (s32)(value_72 >> 32) + (value_71 < value_52);
         *(s32 *)&frame.out_list[8] = value_71;
-        value_46 = g_009cf300;
+        value_46 = FRANCE;
         *(s32 *)&frame.out_list[12] = value_51;
         if (nation_3 != 0) {
             value_50 = *(s32 *)nation_3;
-            if (value_50 != value_48 && value_50 != value_47 && value_50 != g_009cf488) {
-                if (value_50 != g_009cf314 && value_50 != value_46) {
+            if (value_50 != value_48 && value_50 != value_47 && value_50 != SPAIN) {
+                if (value_50 != GERMANY && value_50 != value_46) {
                     value_49 = division->reputation * division->reputation * 750;
                 } else {
                     value_49 = division->reputation * division->reputation * 2500;
@@ -392,9 +392,9 @@ L54_l:;
             value_44 = reputation_4 * 300;
             if (nation_3 != 0) {
                 value_45 = *(s32 *)nation_3;
-                if (value_45 != value_48 && value_45 != g_009cf314 && value_45 != value_47 && value_45 != value_46 && value_45 != g_009cf45c && value_45 != g_009cf488) {
-                    if (value_45 != g_009cf338 && value_45 != g_009cf4a8 && value_45 != g_009cf244 && value_45 != g_009cf434 && value_45 != g_009cf4dc) {
-                        if (value_45 != g_009cf2c0 && value_45 != g_009cf408) {
+                if (value_45 != value_48 && value_45 != GERMANY && value_45 != value_47 && value_45 != value_46 && value_45 != SCOTLAND && value_45 != SPAIN) {
+                    if (value_45 != HOLLAND && value_45 != SWEDEN && value_45 != BELGIUM && value_45 != PORTUGAL && value_45 != TURKEY) {
+                        if (value_45 != DENMARK && value_45 != NORWAY) {
                             value_44 = (s32)((double)value_44 * 0.5);
                         } else {
                             value_44 = (s32)((double)value_44 * 0.35);
@@ -459,14 +459,14 @@ L54_l:;
                 value_37 = 0;
                 if (club->is_plc == 0 && nation_3 != 0) {
                     value_41 = *(s32 *)nation_3;
-                    if (value_41 != g_009cf4a8 && value_41 != g_009cf408 && value_41 != g_009cf4f8 && value_41 != g_009cf434 && value_41 != g_009cf2c0 && value_41 != g_009cf2fc && value_41 != g_009cf45c && value_41 != g_009cf4dc && value_41 != g_009cf314) {
+                    if (value_41 != SWEDEN && value_41 != NORWAY && value_41 != UNITED_STATES && value_41 != PORTUGAL && value_41 != DENMARK && value_41 != FINLAND && value_41 != SCOTLAND && value_41 != TURKEY && value_41 != GERMANY) {
                         goto L156_l;
                     }
                 }
                 value_37 = 1;
             L156_l:;
                 ;
-                if (nation_3 != 0 && *(s32 *)nation_3 != g_009cf314) {
+                if (nation_3 != 0 && *(s32 *)nation_3 != GERMANY) {
                     if (value_18 < value_38 - 0x989680i64) {
                         value_18 = *(s32 *)this - 10000000;
                     }
@@ -555,9 +555,9 @@ L54_l:;
         }
         if (nation_3 != 0) {
             value_16 = *(s32 *)nation_3;
-            if (value_16 != g_009cf4a8 && value_16 != g_009cf408 && value_16 != g_009cf2c0 && value_16 != g_009cf510 && value_16 != g_009cf4f8 && value_16 != g_009cf2fc && value_16 != g_009cf2dc && value_16 != g_009cf3e4 && value_16 != g_009cf218) {
-                if (value_16 != g_009cf244 && value_16 != g_009cf434) {
-                    if (value_16 == g_009cf260) {
+            if (value_16 != SWEDEN && value_16 != NORWAY && value_16 != DENMARK && value_16 != WALES && value_16 != UNITED_STATES && value_16 != FINLAND && value_16 != REPUBLIC_OF_IRELAND && value_16 != NORTHERN_IRELAND && value_16 != ARGENTINA) {
+                if (value_16 != BELGIUM && value_16 != PORTUGAL) {
+                    if (value_16 == BRAZIL) {
                         if (result > 0x2625a0) {
                             *(s64 *)&frame.out_list[16] = result - 0x2625a0;
                             number_6 = (double)*(s64 *)&frame.out_list[16] * 0.25;
@@ -565,7 +565,7 @@ L54_l:;
                             goto L244_l;
                         }
                     } else {
-                        if ((value_16 == g_009cf314 || value_16 == g_009cf300 || value_16 == g_009cf45c || value_16 == g_009cf338) && result > 0x10b0760) {
+                        if ((value_16 == GERMANY || value_16 == FRANCE || value_16 == SCOTLAND || value_16 == HOLLAND) && result > 0x10b0760) {
                             *(s64 *)&frame.out_list[16] = result - 0x10b0760;
                             number_5 = (double)*(s64 *)&frame.out_list[16] * 0.25 + 17500000.0;
                             goto L243_l;

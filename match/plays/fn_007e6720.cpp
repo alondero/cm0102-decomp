@@ -48,7 +48,7 @@ void RecordUtils::add_companion_fixture(s32 fixture)
                 if (existing != 0) {
                     fixture = existing;
                 }
-                value_5 = g_009cf794;
+                value_5 = _B_INTERNATIONAL;
                 *(s32 *)fixture_2 = value_5;
                 value_7 = value_5 * 3;
                 value_8 = *(s32 *)&fixture_2[77] & 0xfdff | 256;
@@ -70,7 +70,7 @@ void RecordUtils::add_companion_fixture(s32 fixture)
             *(s32 *)&fixture_2[32] = (s32)get_national_team_database((Nation *)*(s32 *)(*(s32 *)&fixture_2[32] + 83));
             *(s32 *)&fixture_2[12] = *(s32 *)*(s32 *)&fixture_2[28];
             *(s32 *)&fixture_2[16] = *(s32 *)*(s32 *)&fixture_2[32];
-            value_3 = g_009cf798;
+            value_3 = UNDER_21_INTERNATIONAL;
             *(s32 *)fixture_2 = value_3;
             value_4 = value_3 * 27;
             *(s16 *)&fixture_2[77] = *(s32 *)&fixture_2[77] & 0xfeff | 512;

@@ -29,10 +29,10 @@ u32 League::select_league_clubs_fin_first()
                 competition = club->reserve_division;
                 if (competition != 0) {
                     u32 id = *(u32 *)nation;
-                    u32 target = *(u32 *)&g_009cf7f8;
+                    u32 target = *(u32 *)&FINNISH_FIRST_DIVISION;
                     if (id == target) {
                         id = *(u32 *)competition;
-                        target = *(u32 *)&g_009cf7ec;
+                        target = *(u32 *)&FINNISH_FIRST_DIVISION_NORTH;
                         if (id == target) {
                             ((League *)self)->set_table_entry(selected++, club, 0, 0);
                             if ((s16)(s8)selected == (s16)*(u16 *)(self + 0x3e)) {

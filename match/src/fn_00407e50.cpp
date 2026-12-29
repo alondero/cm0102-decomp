@@ -23,7 +23,7 @@ u32 ArgSecond::set_up_rules_2()
     p[0xbf] = 0;
     p[0xc0] = 0;
     p[0xc1] = 0;
-    *(u32 *)(p + 28) = (u32)g_009cf654;
+    *(u32 *)(p + 28) = (u32)ARGENTINE_PREMIER_DIVISION;
     *(u16 *)(p + 217) = 3;
     p[0x4a] = 3;
     vtable = (u8 *)(*(u8 **)p);

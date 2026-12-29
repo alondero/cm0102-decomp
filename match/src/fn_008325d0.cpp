@@ -24,7 +24,7 @@ s32 create_belgian_comps(s32 nation)
     *(s16 *)(nation + 68) = game_year + 1;
     s16 year = game_year;
     *(s32 *)(nation + 12) = 5;
-    list = (char *)absolute_value(20, 1);
+    list = (char *)allocate_zeroed(20, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -34,15 +34,15 @@ s32 create_belgian_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0041dd40(year, (s32)&competitions[g_009cf59c]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0041f030(year, (s32)&competitions[g_009cf5a0]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_004216f0(year, (s32)&competitions[g_009cf7c4]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_0041d050(year, (s32)&competitions[g_009cf700]));
-    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_00420ef0(year, (s32)&competitions[g_009cf6fc]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0041dd40(year, (s32)&competitions[BELGIAN_FIRST_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0041f030(year, (s32)&competitions[BELGIAN_SECOND_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_004216f0(year, (s32)&competitions[BELGIAN_THIRD_DIVISION]));
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_0041d050(year, (s32)&competitions[BELGIAN_CUP]));
+    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_00420ef0(year, (s32)&competitions[BELGIAN_SUPER_CUP]));
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;
     *(s8 *)(nation + 29) = 1;
-    *(s32 *)(nation + 38) = (s32)&competitions[g_009cf6fc];
+    *(s32 *)(nation + 38) = (s32)&competitions[BELGIAN_SUPER_CUP];
     return 1;
 }

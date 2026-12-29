@@ -29,7 +29,7 @@ fn_004c0c40_004c0e30::fn_004c0c40_004c0e30(u16 year, u32 competition)
         return;
     }
     *(u16 *)(self + 0x3e) = 8;
-    value = (char *)absolute_value(8, 6);
+    value = (char *)allocate_zeroed(8, 6);
     *(u32 *)(self + 0xa7) = (u32)value;
     if (value == 0) {
         {

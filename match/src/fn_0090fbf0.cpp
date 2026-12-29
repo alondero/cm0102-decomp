@@ -19,10 +19,10 @@ s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
         format = *(s8 *)(self + 186);
         if (format == 0 && stage < 5 || format == 1 && stage < 4 || format == 2 && stage < 6 || format == 3 && stage < 4) {
             if (outcome == 7) {
-                staff_records->record_individual_award(club, &competitions[g_009cf79c], 0, 0, 100);
-                ((WorldCup *)((s32 *)*(s32 *)g_00adadfc)[g_009cf79c])->add_qualified_club(club);
+                staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
+                ((WorldCup *)((s32 *)*(s32 *)g_00adadfc)[FIFA_WORLD_CUP])->add_qualified_club(club);
                 *(s8 *)out_status = 4;
-                competition_manager->queue_qualification(club, &competitions[g_009cf79c]);
+                competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
                 return -1;
             }
             if (outcome == 6) {
@@ -40,9 +40,9 @@ s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
             goto L32_l;
         }
         if (outcome == 1) {
-            staff_records->record_individual_award(club, &competitions[g_009cf79c], 0, 0, 55);
-            ((WorldCup *)((s32 *)*(s32 *)g_00adadfc)[g_009cf79c])->add_qualified_club(club);
-            competition_manager->queue_qualification(club, &competitions[g_009cf79c]);
+            staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 55);
+            ((WorldCup *)((s32 *)*(s32 *)g_00adadfc)[FIFA_WORLD_CUP])->add_qualified_club(club);
+            competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
             *(s8 *)out_status = 4;
             return -1;
         }

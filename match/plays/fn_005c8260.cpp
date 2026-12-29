@@ -91,14 +91,14 @@ void Friendly::cancel_friendly_match(s32 record, s32 notify)
                             club = this->competition;
                             *(s8 *)(fixture + 66) = -1;
                             *(s32 *)(fixture + 20) = (s32)club;
-                            *(s32 *)fixture = g_009cf668;
+                            *(s32 *)fixture = FRIENDLY;
                         }
                     } else {
                         fixture_manager->remove_fixture((Preferences *)entry);
                         if (*(s8 *)(entry + 67) != -1) {
                             *(s8 *)(entry + 66) = -1;
                             *(s32 *)(entry + 20) = (s32)this->competition;
-                            *(s32 *)entry = g_009cf668;
+                            *(s32 *)entry = FRIENDLY;
                             fixture_manager->add_fixture_to_day(entry);
                         }
                     }

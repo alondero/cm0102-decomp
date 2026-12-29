@@ -36,7 +36,7 @@ u32 WorldClubCup::setup_entrants()
         REPORT_ERROR(world_club_cup_source, 198);
         return -1;
     }
-    if (is_continent_selected(&continents[g_009cfa10]) == 0 && this->year != 2001) {
+    if (is_continent_selected(&continents[EUROPE]) == 0 && this->year != 2001) {
         club = clubs;
         if (club_count > 0) {
             i = 0;
@@ -49,7 +49,7 @@ u32 WorldClubCup::setup_entrants()
                     nation = club->nation;
                     if (nation != 0) {
                         continent = nation->continent;
-                        if (continent != 0 && *(s32 *)continent == g_009cfa10) {
+                        if (continent != 0 && *(s32 *)continent == EUROPE) {
                             *slot = club;
                             count++;
                             slot++;
@@ -74,9 +74,9 @@ u32 WorldClubCup::setup_entrants()
             show_message(error_title, message_text, count);
             left_button_down = count;
         }
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf6e8], count);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[EUROPEAN_CHAMPIONS_CUP], count);
     } else {
-        *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[g_009cf6e8], 0);
+        *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[EUROPEAN_CHAMPIONS_CUP], 0);
         if (*(s32 *)this->entry_records == 0) {
             {
                 char file_name_3[256];
@@ -91,7 +91,7 @@ u32 WorldClubCup::setup_entrants()
     }
 L15_l:;
     ;
-    if (is_continent_selected(&continents[g_009cfa1c]) == 0 && this->year != 2001) {
+    if (is_continent_selected(&continents[SOUTH_AMERICA]) == 0 && this->year != 2001) {
         other_club = clubs;
         if (club_count > 0) {
             other_slot = (Club **)frame.values;
@@ -104,7 +104,7 @@ L15_l:;
                     other_nation = other_club->nation;
                     if (other_nation != 0) {
                         other_continent = other_nation->continent;
-                        if (other_continent != 0 && *(s32 *)other_continent == g_009cfa1c) {
+                        if (other_continent != 0 && *(s32 *)other_continent == SOUTH_AMERICA) {
                             *other_slot = other_club;
                             count++;
                             other_slot++;
@@ -121,9 +121,9 @@ L15_l:;
             }
         }
         REPORT_ERROR(world_club_cup_source, 298);
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf63c], 0);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES], 0);
     } else {
-        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[g_009cf63c], count);
+        *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES], count);
         second_club = *(s32 *)(this->entry_records + 6);
         if (second_club == count) {
             {
@@ -139,12 +139,12 @@ L15_l:;
         second_nation = (Nation *)*(s32 *)(second_club + 83);
         if ((s32)second_nation != count) {
             second_continent = second_nation->continent;
-            if ((s32)second_continent != count && *(s32 *)second_continent == g_009cfa1c) {
-                alternate = get_latest_placed_club(&competitions[g_009cf63c], 1);
+            if ((s32)second_continent != count && *(s32 *)second_continent == SOUTH_AMERICA) {
+                alternate = get_latest_placed_club(&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES], 1);
                 alternate_nation = alternate->nation;
                 if ((s32)alternate_nation != count) {
                     alternate_continent = (s32)alternate_nation->continent;
-                    if (alternate_continent != count && *(s32 *)alternate_continent == g_009cfa1c) {
+                    if (alternate_continent != count && *(s32 *)alternate_continent == SOUTH_AMERICA) {
                         *(s32 *)(this->entry_records + 6) = (s32)alternate;
                     }
                 }

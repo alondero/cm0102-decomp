@@ -5,7 +5,7 @@ void SpainRules::get_substitute_limits(s32 competition, s32 limits)
 {
     memset((s32 *)limits, -1, 42);
     s32 competition_id = *(s32 *)competition;
-    if (competition_id != g_009cf624 && competition_id != g_009cf740) {
+    if (competition_id != SPANISH_FIRST_DIVISION && competition_id != SPANISH_CUP) {
         s16 year = *(s16 *)(competition + 44);
         if (year == 2000) {
             *(s8 *)(limits + 5) = 4;

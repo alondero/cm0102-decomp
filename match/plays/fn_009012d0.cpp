@@ -23,16 +23,16 @@ s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, 
                 return 0;
             }
             s32 value_4 = *(s32 *)reserve_division_3;
-            if (value_4 == g_009cf8e4) {
+            if (value_4 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
                 league = (s32)this;
-            } else if (value_4 == g_009cf8e8) {
+            } else if (value_4 == TURKISH_2_DIVISION_CATEGORY_B_G2) {
                 league = *(s32 *)this->stages;
-            } else if (value_4 == g_009cf8ec) {
+            } else if (value_4 == TURKISH_2_DIVISION_CATEGORY_B_G3) {
                 league = *(s32 *)(this->stages + 4);
-            } else if (value_4 == g_009cf8f0) {
+            } else if (value_4 == TURKISH_2_DIVISION_CATEGORY_B_G4) {
                 league = *(s32 *)(this->stages + 8);
             } else {
-                if (value_4 != g_009cf8f4) {
+                if (value_4 != TURKISH_2_DIVISION_CATEGORY_B_G5) {
                     REPORT_ERROR(tur_second_b_source, 980);
                     return -1;
                 }
@@ -49,16 +49,16 @@ s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, 
                 reserve_division_2 = club->reserve_division;
                 if (reserve_division_2 != 0) {
                     s32 value_5 = *(s32 *)reserve_division_2;
-                    if (value_5 == g_009cf8e4) {
+                    if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
                         stages_2 = (s32)this;
-                    } else if (value_5 == g_009cf8e8) {
+                    } else if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G2) {
                         stages_2 = *(s32 *)this->stages;
-                    } else if (value_5 == g_009cf8ec) {
+                    } else if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G3) {
                         stages_2 = *(s32 *)(this->stages + 4);
-                    } else if (value_5 == g_009cf8f0) {
+                    } else if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G4) {
                         stages_2 = *(s32 *)(this->stages + 8);
                     } else {
-                        if (value_5 != g_009cf8f4) {
+                        if (value_5 != TURKISH_2_DIVISION_CATEGORY_B_G5) {
                             REPORT_ERROR(tur_second_b_source, 1024);
                             return -1;
                         }
@@ -84,16 +84,16 @@ s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, 
                 return 0;
             }
             s32 value_6 = *(s32 *)reserve_division;
-            if (value_6 == g_009cf8e4) {
+            if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
                 stages = (s32)this;
-            } else if (value_6 == g_009cf8e8) {
+            } else if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G2) {
                 stages = *(s32 *)this->stages;
-            } else if (value_6 == g_009cf8ec) {
+            } else if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G3) {
                 stages = *(s32 *)(this->stages + 4);
-            } else if (value_6 == g_009cf8f0) {
+            } else if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G4) {
                 stages = *(s32 *)(this->stages + 8);
             } else {
-                if (value_6 != g_009cf8f4) {
+                if (value_6 != TURKISH_2_DIVISION_CATEGORY_B_G5) {
                     REPORT_ERROR(tur_second_b_source, 1066);
                     return -1;
                 }

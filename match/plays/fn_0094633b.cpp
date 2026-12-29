@@ -4,7 +4,7 @@
 struct Object {};
 typedef void (Object::*Member)();
 
-extern "C" s32 fn_00946399(u32);
+extern "C" s32 end_if_thrown_by_cpp(u32);  // fn_00946399
 
 extern "C" void __stdcall fn_0094633b(u32 at, u32 size, s32 count, Member destroy)
 {
@@ -13,6 +13,6 @@ extern "C" void __stdcall fn_0094633b(u32 at, u32 size, s32 count, Member destro
             at -= size;
             (((Object *)at)->*destroy)();
         }
-    } __except (fn_00946399((u32)GetExceptionInformation())) {
+    } __except (end_if_thrown_by_cpp((u32)GetExceptionInformation())) {
     }
 }

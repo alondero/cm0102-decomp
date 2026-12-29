@@ -5,9 +5,9 @@ u32 is_special_rules_nation(Nation *nation)
     Continent *continent;
     if (g_00ae233c != 1) {
         s32 value = *(s32 *)nation;
-        if (value != g_009cf260) {
+        if (value != BRAZIL) {
             continent = nation->continent;
-            if (continent == 0 || value == g_009cf430 || value == g_009cf4dc || value == g_009cf2ac || value == g_009cf448 || *(s32 *)continent != g_009cfa10) {
+            if (continent == 0 || value == POLAND || value == TURKEY || value == CROATIA || value == RUSSIA || *(s32 *)continent != EUROPE) {
                 return 0;
             }
         }

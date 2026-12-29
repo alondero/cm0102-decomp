@@ -17,9 +17,9 @@ u32 ItaSerC1b::set_up_rules_2()
     this->field_bf = 4;
     this->field_c0 = 4;
     this->field_c1 = 1;
-    this->field_1c = g_009cf578;
+    this->field_1c = ITALIAN_SERIE_C1_A;
     if ((s8)(*(s8 *)(*(s32 *)(this->competition + 93) + 284) & 4) != 0) {
-        this->field_20 = g_009cf580;
+        this->field_20 = ITALIAN_SERIE_C2_A;
     } else {
         this->field_20 = -1;
     }

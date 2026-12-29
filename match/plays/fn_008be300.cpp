@@ -33,7 +33,7 @@ void format_text(s32, s32, ...);  // fn_0066f4e0
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" s32 fn_00945667(s32, s32);
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -147,7 +147,7 @@ void T::add_transfer_offer(s32 offer, s32 contract)
             }
             memset((s32 *)(value_18 + *(s32 *)(self + 4) * 4 - 200), 0, 200);
         } else {
-            *(s32 *)self = absolute_value(value_17, 4);
+            *(s32 *)self = allocate_zeroed(value_17, 4);
         }
         free_slot = *(s32 *)&frame__0;
     }

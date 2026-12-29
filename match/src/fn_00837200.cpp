@@ -23,7 +23,7 @@ s32 create_south_korean_comps(s32 nation)
     *(s16 *)(nation + 68) = g_00dd6eca;
     s16 year = g_00dd6eca;
     *(s32 *)(nation + 12) = 4;
-    list = (char *)absolute_value(16, 1);
+    list = (char *)allocate_zeroed(16, 1);
     *(s32 *)(nation + 16) = (s32)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
@@ -33,14 +33,14 @@ s32 create_south_korean_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0066ae70(year, (s32)&competitions[g_009cfa00]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0066a460(year, (s32)&competitions[g_009cfa04]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_0066bf00(year, (s32)&competitions[g_009cf9fc]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_0066d820(year, (s32)&competitions[g_009cf9f8]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0066ae70(year, (s32)&competitions[SOUTH_KOREA_LEAGUE]));
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0066a460(year, (s32)&competitions[SOUTH_KOREA_FA_CUP]));
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_0066bf00(year, (s32)&competitions[SOUTH_KOREA_LEAGUE_CUP]));
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_0066d820(year, (s32)&competitions[SOUTH_KOREA_SUPER_CUP]));
     Date date(20, 0, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;
     *(s8 *)(nation + 29) = 1;
-    *(s32 *)(nation + 38) = (s32)&competitions[g_009cf9f8];
+    *(s32 *)(nation + 38) = (s32)&competitions[SOUTH_KOREA_SUPER_CUP];
     return 1;
 }

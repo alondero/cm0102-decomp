@@ -29,7 +29,7 @@ extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 g_009cd21c[];
 extern "C" s8 g_009cd236;
 extern "C" u8 source_file_path_2[];  // g_009cd2a4
-extern "C" s32 g_009cfa10;
+extern "C" s32 EUROPE;  // g_009cfa10
 extern "C" s32 g_00ad9c6c;
 extern "C" s32 g_00adadfc;
 extern "C" u8 contract_manager_2[];  // g_00ae1050
@@ -2923,7 +2923,7 @@ void fn_005ce2d0()
                                         value_130 = value_129;
                                         if (value_135 != 0) {
                                             value_130 = value_129;
-                                            if (*(s32 *)value_135 == g_009cfa10) {
+                                            if (*(s32 *)value_135 == EUROPE) {
                                                 goto L1258_l;
                                             }
                                         } else {

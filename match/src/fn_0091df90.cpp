@@ -13,8 +13,8 @@ fn_0091df90_0091e200::fn_0091df90_0091e200(s16 year, s32 id)
     *(s16 *)(self + 64) = year;
     *(s32 *)(self + 4) = id;
     *(s8 *)(self + 66) = 4;
-    *(s32 *)(self + 28) = g_009cf774;
-    *(s32 *)(self + 32) = g_009cf778;
+    *(s32 *)(self + 28) = WORLD_CUP_ASIAN_QUALIFYING_SECTION;
+    *(s32 *)(self + 32) = WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     *(s8 *)(self + 80) = 0;
     if ((year - 2000) % 4 == 1) {
         *(s16 *)(self + 64) = year - 1;

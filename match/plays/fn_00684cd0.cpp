@@ -370,18 +370,18 @@ s8 League::update_table_status()
                 if (value_11 == *(s8 *)(value_7 + (s32)text_2 + 58) && value_11 < 9 && *(s8 *)(self + 68) == -1 && has_club_league_table(*(s32 *)*(s32 *)(self + 4)) != 0 && *(s32 *)(self + 28) == -1 && *(s32 *)((s32)g_00ae2d14 + *(s32 *)*(s32 *)(value_7 + *(s32 *)(self + 177)) * 6) == -1) {
                     competition = (Competition *)*(s32 *)(self + 4);
                     nation = competition->nation;
-                    if (nation != 0 && *(s32 *)nation != g_009cf45c) {
+                    if (nation != 0 && *(s32 *)nation != SCOTLAND) {
                         continent = nation->continent;
-                        if (continent != 0 && *(s32 *)continent == g_009cfa10) {
+                        if (continent != 0 && *(s32 *)continent == EUROPE) {
                             g_00de1f58->get_nation_places(competition->nation, (u32)&frame.value_2, (u32)&frame.value);
                             text = (char *)*(s32 *)(self + 177);
                             value_10 = *(s8 *)(value_7 + (s32)text + 57);
                             value_8 = value_7 + (s32)text;
                             value_9 = frame.value_2;
                             if (value_10 <= value_9) {
-                                *(s32 *)((s32)g_00ae2d14 + *(s32 *)*(s32 *)value_8 * 6) = g_009cf6e8;
+                                *(s32 *)((s32)g_00ae2d14 + *(s32 *)*(s32 *)value_8 * 6) = EUROPEAN_CHAMPIONS_CUP;
                             } else if (value_10 <= value_9 + frame.value - 1) {
-                                *(s32 *)((s32)g_00ae2d14 + *(s32 *)*(s32 *)value_8 * 6) = g_009cf6f0;
+                                *(s32 *)((s32)g_00ae2d14 + *(s32 *)*(s32 *)value_8 * 6) = UEFA_CUP;
                             }
                         }
                     }

@@ -24,7 +24,7 @@ u32 JapJ1::set_up_rules_3()
     p[0xc0] = 0;
     p[0xc1] = 2;
     *(u32 *)(p + 28) = 0xffffffffu;
-    *(u32 *)(p + 32) = (u32)g_009cf768;
+    *(u32 *)(p + 32) = (u32)JAPANESE_J_LEAGUE_2;
     p[0x52] = 2;
     p[0x4a] = 3;
     *(u16 *)(p + 217) = 8;

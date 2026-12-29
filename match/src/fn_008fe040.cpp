@@ -42,10 +42,10 @@ void League::start_new_season_tur_first()
         REPORT_ERROR(tur_first_source, 551);
         return;
     }
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc])->adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)*(s32 *)g_00adadfc)[g_009cf8e0])->adjust_club_values(1, 3, -3, 1);
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf8dc])->call();
-    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf8e0])->call();
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A])->adjust_club_values(1, 3, -3, 1);
+    ((League *)((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_B])->adjust_club_values(1, 3, -3, 1);
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_A])->call();
+    ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[TURKISH_2_DIVISION_CATEGORY_B])->call();
     ((V5c_3 *)(s32)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);

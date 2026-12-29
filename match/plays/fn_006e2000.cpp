@@ -146,7 +146,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
     if (fixed_slots == 0) {
         value_50 = slot_count + extra_count;
         if (value_50 != 0) {
-            fixed_slots = absolute_value(value_50, 8);
+            fixed_slots = allocate_zeroed(value_50, 8);
         } else {
             fixed_slots = 0;
         }
@@ -155,7 +155,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
     if (fixed_flags == 0) {
         value_49 = extra_count + slot_count;
         if (value_49 != 0) {
-            fixed_flags = absolute_value(value_49, 1);
+            fixed_flags = allocate_zeroed(value_49, 1);
         } else {
             fixed_flags = 0;
         }
@@ -164,7 +164,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
     if (roles == 0) {
         value_48 = slot_count + extra_count;
         if (value_48 != 0) {
-            roles = absolute_value(value_48, 2);
+            roles = allocate_zeroed(value_48, 2);
         } else {
             roles = 0;
         }
@@ -195,7 +195,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
         return 0;
     }
     count_6 = person_count_2;
-    result = (char *)absolute_value(count_6, 4);
+    result = (char *)allocate_zeroed(count_6, 4);
     if (manager != 0 && person_count_2 > 0) {
         value_42 = persons - (s32)result;
         match_pl_8 = (MatchPl **)result;
@@ -241,7 +241,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
             }
         }
     }
-    result_2 = (char *)absolute_value(count_6, 1);
+    result_2 = (char *)allocate_zeroed(count_6, 1);
     value_11 = slot_count;
     value_10 = extra_count + value_11;
     if (value_10 != 0) {

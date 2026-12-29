@@ -22,13 +22,13 @@ u32 SweFirst::set_up_rules_2()
     p[0xbf] = 1;
     p[0xc0] = 0;
     p[0xc1] = 3;
-    u32 global_value = (u32)g_009cf5ec;
+    u32 global_value = (u32)SWEDISH_PREMIER_DIVISION;
     *(u32 *)(p + 28) = global_value;
     u32 flag_owner = *(u32 *)(p + 4);
     u32 nested = *(u32 *)(flag_owner + 0x5d);
     u8 flags = *(u8 *)(nested + 0x11c);
     if (flags & 4) {
-        *(u32 *)(p + 32) = (u32)g_009cf7c8;
+        *(u32 *)(p + 32) = (u32)SWEDISH_SECOND_DIVISION;
     } else {
         *(u32 *)(p + 32) = 0xffffffffu;
     }

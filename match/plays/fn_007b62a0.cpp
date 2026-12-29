@@ -12,7 +12,7 @@ struct Bits0_6 {
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" s8 g_009cc270;
-extern "C" s32 g_009cf684;
+extern "C" s32 RESERVE;  // g_009cf684
 extern "C" u8 player_search_source[];  // g_00a701b0
 extern "C" u8 contract_manager_2[];  // g_00ae1050
 extern "C" u8 clubs[];  // g_00ae23b4
@@ -216,7 +216,7 @@ void T::report_on_player(s32 person, s32 out_report, s32 bonus, s8 reason, s32 f
                     ((T *)fog_entry)->update_fog_by_scout(person, scout);
                 }
             }
-            if (fixture != 0 && *(s32 *)fixture == g_009cf684) {
+            if (fixture != 0 && *(s32 *)fixture == RESERVE) {
                 fixture_2 = ((T *)fixture_manager)->find_fixture(fixture);
                 if (fixture_2 != 0) {
                     *(s8 *)(fixture_2 + 58) = 2;

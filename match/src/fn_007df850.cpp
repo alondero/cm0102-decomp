@@ -9,5 +9,5 @@ void RbIreland::get_ireland_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_ireland_source, 227);
         return;
     }
-    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf2dc * 290), out, size, form);
+    get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + REPUBLIC_OF_IRELAND * 290), out, size, form);
 }

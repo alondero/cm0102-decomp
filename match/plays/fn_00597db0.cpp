@@ -79,14 +79,14 @@ u32 T::get_wage_limit_for_job(s8 job)
         wage = (s32)(((double)value_3 / (double)(state_of_development * 20)) * (double)base_wage);
         if (state_of_development == 1) {
             value_13 = *(s32 *)nation;
-            if (value_13 != g_009cf2e4 && value_13 != g_009cf360 && value_13 != g_009cf488) {
-                if (value_13 != g_009cf36c) {
-                    if (value_13 == g_009cf4f8) {
+            if (value_13 != ENGLAND && value_13 != ITALY && value_13 != SPAIN) {
+                if (value_13 != JAPAN) {
+                    if (value_13 == UNITED_STATES) {
                         if (wage > 1750) {
                             wage = (s32)((double)(wage - 1750) * 0.75 + 1750.0);
                         }
-                    } else if (value_13 != g_009cf314 && value_13 != g_009cf300 && value_13 != g_009cf45c && value_13 != g_009cf338) {
-                        if (value_13 != g_009cf4a8 && value_13 != g_009cf2c0 && value_13 != g_009cf244 && value_13 != g_009cf434) {
+                    } else if (value_13 != GERMANY && value_13 != FRANCE && value_13 != SCOTLAND && value_13 != HOLLAND) {
+                        if (value_13 != SWEDEN && value_13 != DENMARK && value_13 != BELGIUM && value_13 != PORTUGAL) {
                             value_10 = value_6;
                             number_5 = 0.3;
                             if (value_10 > value_3 * 10) {

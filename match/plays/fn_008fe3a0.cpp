@@ -20,7 +20,7 @@ void League::move_reserve_league_clubs()
     club = clubs;
     for (s32 i = 0; i < club_count; i = i + 1, club = club + 1) {
         division = club->division;
-        if (division != 0 && club->nation != 0 && *(s32 *)division == g_009cf8cc) {
+        if (division != 0 && club->nation != 0 && *(s32 *)division == TURKISH_LOWER_DIVISION) {
             ((s32 *)list)[(s16)count++] = (s32)club;
         }
     }
@@ -29,7 +29,7 @@ void League::move_reserve_league_clubs()
         s32 left = 10;
         entry = (Club **)list;
         do {
-            move_club_to_division(*entry, &competitions[g_009cf8e0], 1);
+            move_club_to_division(*entry, &competitions[TURKISH_2_DIVISION_CATEGORY_B], 1);
             entry = entry + 1;
             left = left - 1;
         } while (left != 0);
@@ -37,7 +37,7 @@ void League::move_reserve_league_clubs()
         s32 value = 255;
         do {
             text = (char *)(g_00adadfc);
-            s32 value_2 = g_009cf8e0;
+            s32 value_2 = TURKISH_2_DIVISION_CATEGORY_B;
             if (group != -1) {
                 s32 value_3 = group;
                 text = (char *)*(s32 *)(((s32 *)text)[value_2] + 12);
@@ -49,7 +49,7 @@ void League::move_reserve_league_clubs()
                 do {
                     s32 team = *(s32 *)(league + 177) + i_2 * 59;
                     if (*(s8 *)(team + 55) == 3) {
-                        relegate_club((Club *)*(s32 *)team, &competitions[g_009cf8cc], 1);
+                        relegate_club((Club *)*(s32 *)team, &competitions[TURKISH_LOWER_DIVISION], 1);
                         group = value;
                         *(s32 *)(*(s32 *)(*(s32 *)(league + 177) + i_2 * 59) + 96) = 0;
                     }

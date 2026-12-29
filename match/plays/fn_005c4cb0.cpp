@@ -81,7 +81,7 @@ u32 Friendly::find_friendly_opponent(s32 club, char *entries, s32 count, s8 rang
                         } while (item != 0);
                     }
                 }
-                if (*(s16 *)&game_date == this->field_34e8 && club_4->euro_flag == g_009cf6f8) {
+                if (*(s16 *)&game_date == this->field_34e8 && club_4->euro_flag == INTER_TOTO_CUP) {
                     goto L63_l;
                 }
                 value_6 = *(s16 *)(entry + 14);

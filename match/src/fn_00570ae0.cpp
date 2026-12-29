@@ -9,7 +9,7 @@ s32 handle_cup_choice_screen(s32 button)
     s32 news_item = screens.get_page_value(1);
     s32 value = row_first_or_usual((u32)&screens, (s16)button);
     if (value == 1) {
-        *(s8 *)(((s32 *)*(s32 *)g_00adadfc)[g_009cf74c] + 178) = 2;
+        *(s8 *)(((s32 *)*(s32 *)g_00adadfc)[ENGLISH_FA_CUP] + 178) = 2;
         ((NewsObject *)*(s32 *)g_00b7431c)->set_news_value(person, news_item, 0, 2, 0);
         return -9;
     }

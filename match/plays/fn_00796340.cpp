@@ -69,7 +69,7 @@ void draw_staff_note_page()
     s8 page_value_2 = screens.get_page_value(8);
     club = person->club;
     if (club == 0) {
-        club = &clubs[g_009d025c];
+        club = &clubs[BRIGHTON_AND_HOVE_ALBION];
     }
     set_person_background(person, 0, 0);
     get_club_colours(club, 1, (u32)&frame.value_4, (u32)&frame.value_3);

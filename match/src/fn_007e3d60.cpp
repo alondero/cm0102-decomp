@@ -8,9 +8,9 @@ RbArgentina *RbArgentina::construct_brazil_national_rules_rb_turkey_cup(u32 inpu
     *(u8 *)(self + 4u) = 0;
     *(u8 *)(self + 5u) = 0x25;
     *(u8 *)(self + 6u) = 7;
-    u32 first = *(u32 *)&g_009cf4dc;
+    u32 first = *(u32 *)&TURKEY;
     *(u32 *)(self + 0x17u) = first;
-    u32 second = *(u32 *)&g_009cfa10;
+    u32 second = *(u32 *)&EUROPE;
     *(u32 *)(self + 0x1bu) = second;
     *(u8 *)(self + 0x1fu) = 0x25;
     *(u8 *)(self + 0x20u) = 0x26;

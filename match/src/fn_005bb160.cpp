@@ -7,9 +7,9 @@ extern "C" u8 g_0096a994[];
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 fra_first_source[];  // g_009ccb5c
-extern "C" u8 g_009cf548[];
-extern "C" u8 g_009cf5d8[];
-extern "C" u8 g_009cf764[];
+extern "C" u8 FRENCH_LOWER_DIVISION[];  // g_009cf548
+extern "C" u8 FRENCH_CFA[];  // g_009cf5d8
+extern "C" u8 A_LOWER_DIVISION[];  // g_009cf764
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" u8 clubs[];  // g_00ae23b4
@@ -33,11 +33,11 @@ struct fn_0048c580_0048c650 {
     virtual ~fn_0048c580_0048c650();
 };
 struct fn_005bbf00_005bb580 : fn_0048c580_0048c650 {
-    fn_005bbf00_005bb580() { s32 base = *(s32 *)competitions; s32 i = *(s32 *)g_009cf5d8; club = base + i * 107; flag = 1; kind = -1; }
+    fn_005bbf00_005bb580() { s32 base = *(s32 *)competitions; s32 i = *(s32 *)FRENCH_CFA; club = base + i * 107; flag = 1; kind = -1; }
     virtual ~fn_005bbf00_005bb580() {}
 };
 struct fn_005bbf10_005bb590 : fn_0048c580_0048c650 {
-    fn_005bbf10_005bb590() { s32 base = *(s32 *)competitions; s32 i = *(s32 *)g_009cf548; club = base + i * 107; flag = 1; kind = -1; }
+    fn_005bbf10_005bb590() { s32 base = *(s32 *)competitions; s32 i = *(s32 *)FRENCH_LOWER_DIVISION; club = base + i * 107; flag = 1; kind = -1; }
     virtual ~fn_005bbf10_005bb590() {}
 };
 #pragma pack(pop)
@@ -78,15 +78,15 @@ fn_005bb160_005bb5e0::fn_005bb160_005bb5e0(s16 year, s32 competition)
         s32 club_index = *(s32 *)clubs;
         for (s32 j = 0; j < *(s32 *)club_count - *(s32 *)nation_count * 2; j++) {
             if (*(s32 *)(club_index + j * 581 + 87) != 0) {
-                if (is_at(*(s32 *)(club_index + j * 581 + 87), *(s32 *)g_009cf5d8)) {
+                if (is_at(*(s32 *)(club_index + j * 581 + 87), *(s32 *)FRENCH_CFA)) {
                     *(s32 *)(club_index + j * 581 + 96) = *(s32 *)(club_index + j * 581 + 87);
-                    *(s32 *)(club_index + j * 581 + 87) = *(s32 *)g_009cf764 * 107 + *(s32 *)competitions;
+                    *(s32 *)(club_index + j * 581 + 87) = *(s32 *)A_LOWER_DIVISION * 107 + *(s32 *)competitions;
                 } else {
-                    if (!is_at(*(s32 *)(club_index + j * 581 + 87), *(s32 *)g_009cf548)) {
+                    if (!is_at(*(s32 *)(club_index + j * 581 + 87), *(s32 *)FRENCH_LOWER_DIVISION)) {
                         continue;
                     }
                     *(s32 *)(club_index + j * 581 + 96) = 0;
-                    *(s32 *)(club_index + j * 581 + 87) = *(s32 *)g_009cf764 * 107 + *(s32 *)competitions;
+                    *(s32 *)(club_index + j * 581 + 87) = *(s32 *)A_LOWER_DIVISION * 107 + *(s32 *)competitions;
                 }
             }
         }

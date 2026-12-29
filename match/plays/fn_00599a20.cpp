@@ -126,21 +126,21 @@ u32 Finance::collect_match_day_income(s32 add_to_balance)
                 ;
             }
             division = club_2->division;
-            if (division != 0 && *(s32 *)division == g_009cf570) {
+            if (division != 0 && *(s32 *)division == ITALIAN_SERIE_A) {
                 number_5 = (double)value_5 * 1.25;
             } else {
                 value_6 = *(s32 *)club_2;
-                if (value_6 == g_009d0250) {
+                if (value_6 == CHELSEA) {
                     number_5 = (double)value_5 * 1.5;
-                } else if (value_6 == g_009d0110) {
+                } else if (value_6 == ARSENAL) {
                     number_5 = (double)value_5 * 1.3;
-                } else if (value_6 == g_009d0248) {
+                } else if (value_6 == EVERTON) {
                     number_5 = (double)value_5 * 0.75;
-                } else if (value_6 == g_009d0244) {
+                } else if (value_6 == LIVERPOOL) {
                     number_5 = (double)value_5 * 0.9;
-                } else if (value_6 == g_009d024c) {
+                } else if (value_6 == TOTTENHAM_HOTSPUR) {
                     number_5 = (double)value_5 * 1.3;
-                } else if (nation != 0 && *(s32 *)nation == g_009cf314) {
+                } else if (nation != 0 && *(s32 *)nation == GERMANY) {
                     number_5 = (double)value_5 * 1.2;
                 } else {
                     goto L58_l;

@@ -17,7 +17,7 @@ s8 League::update_for_date_wc_oceania_league(Date *date, NewsObject2 *news)
     }
     *(Words2 *)&value = *(Words2 *)(s32)date;
     if ((*(s16 *)((u8 *)&value + 2) == draw_year && (s16)value == (s16)draw_day || date->year == 2001) && this->is_stage_created == 0 && news != 0) {
-        competition_manager->clear_continent_competitions(&continents[g_009cfa18], 0);
+        competition_manager->clear_continent_competitions(&continents[OCEANIA], 0);
         for (s16 i = 0; i < this->team_count; i++) {
             competition_manager->set_nation_competition((Nation *)*(s32 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 83), this->competition);
         }

@@ -8,9 +8,9 @@ RbArgentina *RbArgentina::construct_belgian_cup_rules_rb_belgium_cup(u32 input)
     *(u8 *)(self + 4) = 0;
     *(u8 *)(self + 5) = 4;
     *(u8 *)(self + 6) = 5;
-    u32 value = *(u32 *)&g_009cf244;
+    u32 value = *(u32 *)&BELGIUM;
     *(u32 *)(self + 0x17) = value;
-    value = *(u32 *)&g_009cfa10;
+    value = *(u32 *)&EUROPE;
     *(u32 *)(self + 0x1b) = value;
     *(u8 *)(self + 0x20) = 5;
     *(u8 *)(self + 0x1f) = 4;

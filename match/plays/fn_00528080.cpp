@@ -42,7 +42,7 @@ u32 free_database_tables()
             free_memory((s32)continents_2);
         }
         continents = 0;
-        g_00ae234c = 0;
+        continent_count = 0;
     }
     staff_history = g_00ae23cc;
     if (staff_history != 0) {
@@ -119,11 +119,11 @@ u32 free_database_tables()
         second_names = 0;
         common_names = 0;
         g_00ae23ac = 0;
-        g_00ae23e0 = 0;
+        all_awards = 0;
         competitions = 0;
         competition_table = 0;
         g_00ae23dc = 0;
-        cities = 0;
+        colours = 0;
         g_00ae23a8 = 0;
         stadiums = 0;
         non_players = 0;
@@ -132,11 +132,11 @@ u32 free_database_tables()
         second_name_count = 0;
         common_name_count = 0;
         city_count = 0;
-        g_00ae2388 = 0;
+        total_awards = 0;
         competition_count_2 = 0;
         g_00ae2380 = 0;
         g_00ae2384 = 0;
-        city_count_2 = 0;
+        colour_count = 0;
         nation_count = 0;
         stadium_count = 0;
         non_player_count = 0;
@@ -177,15 +177,15 @@ u32 free_database_tables()
             g_00ae23ac = 0;
             city_count = 0;
         }
-        text_3 = g_00ae23e0;
+        text_3 = all_awards;
         if (text_3 != 0) {
             if (g_00ae2340 != 0) {
                 GlobalFree((s32)text_3);
             } else {
                 free_memory((s32)text_3);
             }
-            g_00ae23e0 = 0;
-            g_00ae2388 = 0;
+            all_awards = 0;
+            total_awards = 0;
         }
         competitions_2 = competitions;
         if (competitions_2 != 0) {
@@ -217,15 +217,15 @@ u32 free_database_tables()
             g_00ae23dc = 0;
             g_00ae2384 = 0;
         }
-        cities_2 = cities;
+        cities_2 = colours;
         if (cities_2 != 0) {
             if (g_00ae2340 != 0) {
                 GlobalFree((s32)cities_2);
             } else {
                 free_memory((s32)cities_2);
             }
-            cities = 0;
-            city_count_2 = 0;
+            colours = 0;
+            colour_count = 0;
         }
         nation = (Nation *)(g_00ae23a8);
         if (nation != 0) {

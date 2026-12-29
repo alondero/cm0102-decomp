@@ -18,10 +18,10 @@ s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32
                 format_text(text_buffer, g_009c4a1c, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club].short_name, this->competition->short_name);
             } else {
                 value_3 = club * 581;
-                format_text(text_buffer, g_009c49c0, *(s8 *)(value_3 + (s32)clubs + 82), *(s8 *)(value_3 + (s32)clubs + 82), competitions[g_009cf6f0].short_name_gender, competitions[g_009cf6f0].short_name_gender, &clubs->short_name[value_3], competitions[g_009cf6f0].short_name);
+                format_text(text_buffer, g_009c49c0, *(s8 *)(value_3 + (s32)clubs + 82), *(s8 *)(value_3 + (s32)clubs + 82), competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[value_3], competitions[UEFA_CUP].short_name);
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(&clubs->short_name[value_3], 2005, value_3 + (s32)clubs);
-                return (s32)text_out->add_replacement(competitions[g_009cf6f0].short_name, 2000, (s32)&competitions[g_009cf6f0]);
+                return (s32)text_out->add_replacement(competitions[UEFA_CUP].short_name, 2000, (s32)&competitions[UEFA_CUP]);
             }
         } else {
             return (s32)format_league_fate_news(club, round, -1, leg, match_info, score, 0, match_extra, is_alternate, text_out);
@@ -36,10 +36,10 @@ s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32
                     format_text(text_buffer, g_009c4940, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club].short_name, this->competition->name);
                 } else {
                     value_2 = club * 581;
-                    format_text(text_buffer, g_009c49c0, *(s8 *)(value_2 + (s32)clubs + 82), *(s8 *)(value_2 + (s32)clubs + 82), competitions[g_009cf6f0].short_name_gender, competitions[g_009cf6f0].short_name_gender, &clubs->short_name[value_2], competitions[g_009cf6f0].short_name);
+                    format_text(text_buffer, g_009c49c0, *(s8 *)(value_2 + (s32)clubs + 82), *(s8 *)(value_2 + (s32)clubs + 82), competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[value_2], competitions[UEFA_CUP].short_name);
                     text_out->set_text(text_buffer);
                     text_out->add_replacement(&clubs->short_name[value_2], 2005, value_2 + (s32)clubs);
-                    return (s32)text_out->add_replacement(competitions[g_009cf6f0].short_name, 2000, (s32)this->competition);
+                    return (s32)text_out->add_replacement(competitions[UEFA_CUP].short_name, 2000, (s32)this->competition);
                 }
             } else {
                 return round;

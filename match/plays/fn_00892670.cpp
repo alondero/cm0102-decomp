@@ -16,17 +16,17 @@ void League::build_swe_second_group(s32 group)
     s16 team_count = this->team_count;
     s32 fixtures = ((V3c_0 *)(s32)this)->call(group, (u32)&whole_frame[1], (u32)&whole_frame[3], 0);
     if ((s8)group == 0) {
-        region_id = g_009cf5fc;
+        region_id = SWEDISH_SECOND_DIVISION_EAST_SVEALAND;
     } else if ((s8)group == 1) {
-        region_id = g_009cf604;
+        region_id = SWEDISH_SECOND_DIVISION_WEST_SVEALAND;
     } else {
         if ((s8)group == 2) {
-            region_id = g_009cf600;
+            region_id = SWEDISH_SECOND_DIVISION_EAST_GOTALAND;
         } else {
             if ((s8)group == 3) {
-                region_id = g_009cf608;
+                region_id = SWEDISH_SECOND_DIVISION_WEST_GOTALAND;
             } else {
-                region_id = g_009cf5f4;
+                region_id = SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND;
             }
         }
     }

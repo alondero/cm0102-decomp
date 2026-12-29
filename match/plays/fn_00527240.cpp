@@ -141,7 +141,7 @@ u32 generate_extra_staff()
         do {
             club_8 = &clubs[count_12];
             nation_7 = (s32)club_8->nation;
-            if (nation_7 == (s32)club || *(s32 *)nation_7 != g_009cf2e4 || club_8->reputation > 500) {
+            if (nation_7 == (s32)club || *(s32 *)nation_7 != ENGLAND || club_8->reputation > 500) {
                 if (club_8 == club) {
                     REPORT_ERROR(database_source, 0x349f);
                 } else if (*(s32 *)club_8 >= club_count - nation_count * 2) {
@@ -248,7 +248,7 @@ u32 generate_extra_staff()
             clubs_3 = clubs;
             club_6 = (Club *)((s32)club_7 + (s32)clubs_3);
             value_15 = *(s32 *)((s32)club_7 + (s32)clubs_3 + 83);
-            if (value_15 == 0 || *(s32 *)value_15 != g_009cf2e4 || club_6->reputation > 500) {
+            if (value_15 == 0 || *(s32 *)value_15 != ENGLAND || club_6->reputation > 500) {
                 if (club_6 == 0) {
                     REPORT_ERROR(database_source, 0x349f);
                 } else if (*(s32 *)club_6 >= club_count - nation_count * 2) {
@@ -356,7 +356,7 @@ u32 generate_extra_staff()
             clubs_2 = clubs;
             club_4 = (Club *)((s32)club_5 + (s32)clubs_2);
             value_8 = *(s32 *)((s32)club_5 + (s32)clubs_2 + 83);
-            if (value_8 == 0 || *(s32 *)value_8 != g_009cf2e4 || club_4->reputation > 500) {
+            if (value_8 == 0 || *(s32 *)value_8 != ENGLAND || club_4->reputation > 500) {
                 if (club_4 == 0) {
                     REPORT_ERROR(database_source, 0x349f);
                 } else if (*(s32 *)club_4 >= club_count - nation_count * 2) {
@@ -463,7 +463,7 @@ u32 generate_extra_staff()
         do {
             club_2 = (Club *)((s32)clubs + (s32)club_3);
             nation_3 = club_2->nation;
-            if (nation_3 == 0 || *(s32 *)nation_3 != g_009cf2e4 || club_2->reputation > 500) {
+            if (nation_3 == 0 || *(s32 *)nation_3 != ENGLAND || club_2->reputation > 500) {
                 if (club_2 == 0) {
                     REPORT_ERROR(database_source, 0x349f);
                 } else if (*(s32 *)club_2 >= club_count - nation_count * 2) {

@@ -166,7 +166,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
                 if ((*(s16 *)((u8 *)(u8 (*)[32])(s32)&text[8] + 26) != date->year || (s16)day != (*date).day) && this->is_finished == 0 && *(this->table_entries + 17) == 0) {
                     Date date_3(*(s16 *)this->fixture_list, (s16)(*(s16 *)(this->fixture_list + 2) + this->year));
                     competition = this->competition;
-                    if (competition != 0 && (((((((((((((((nation_2 = competition->nation)))))))))))))), nation_2 != 0 && *(s32 *)nation_2 == g_009cf218)) {
+                    if (competition != 0 && (((((((((((((((nation_2 = competition->nation)))))))))))))), nation_2 != 0 && *(s32 *)nation_2 == ARGENTINA)) {
                         frame__60_2 = *(s32 *)&date_3;
                         *(s32 *)&frame__60 = frame__60_2;
                         *(s32 *)((u8 *)&frame__60 + 4) = date_3.leap;
@@ -179,7 +179,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
                     }
                     if (competition != 0) {
                         nation = competition->nation;
-                        if (nation != 0 && *(s32 *)nation == g_009cf360) {
+                        if (nation != 0 && *(s32 *)nation == ITALY) {
                             value = *(s32 *)&date_3;
                             *(s32 *)((u8 *)&frame__60 + 8) = value;
                             *(s32 *)((u8 *)&frame__60 + 12) = date_3.leap;

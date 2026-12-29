@@ -1,11 +1,11 @@
 #include "match.h"
 #include "disc.h"
 
-extern "C" u8 g_009cf218[];
-extern "C" u8 g_009cf260[];
-extern "C" u8 g_009cf3d0[];
-extern "C" u8 g_009cf504[];
-extern "C" u8 g_009cfa1c[];
+extern "C" u8 ARGENTINA[];  // g_009cf218
+extern "C" u8 BRAZIL[];  // g_009cf260
+extern "C" u8 MEXICO[];  // g_009cf3d0
+extern "C" u8 VENEZUELA[];  // g_009cf504
+extern "C" u8 SOUTH_AMERICA[];  // g_009cfa1c
 extern "C" u8 nation_count[];  // g_00ae2350
 extern "C" u8 g_00ae23a8[];
 struct T {
@@ -33,17 +33,17 @@ s32 T::init_conmebol_seeding()
                 break;
             }
             s32 value_2 = *(s32 *)nation;
-            if (value_2 != *(s32 *)g_009cf3d0) {
+            if (value_2 != *(s32 *)MEXICO) {
                 s32 value_3 = *(s32 *)(nation + 113);
-                if (value_3 == 0 || *(s32 *)value_3 != *(s32 *)g_009cfa1c) {
+                if (value_3 == 0 || *(s32 *)value_3 != *(s32 *)SOUTH_AMERICA) {
                     continue;
                 }
             }
             *(s32 *)(self + value * 10) = value_2;
             *(s32 *)(self + *(s8 *)(self + 110) * 10 + 4) = nation;
             s32 value_4 = *(s32 *)nation;
-            if (value_4 != *(s32 *)g_009cf260 && value_4 != *(s32 *)g_009cf218) {
-                if (value_4 != *(s32 *)g_009cf504 && value_4 != *(s32 *)g_009cf3d0) {
+            if (value_4 != *(s32 *)BRAZIL && value_4 != *(s32 *)ARGENTINA) {
+                if (value_4 != *(s32 *)VENEZUELA && value_4 != *(s32 *)MEXICO) {
                     *(s8 *)(self + *(s8 *)(self + 110) * 10 + 8) = 3;
                 } else {
                     *(s8 *)(self + *(s8 *)(self + 110) * 10 + 8) = 1;
