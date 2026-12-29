@@ -1,75 +1,65 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
 extern "C" u8 g_00de1f54[];
-void fn_008e9760();
-void fn_008ec420();
-void fn_0093a710();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-    s32 fn_008ced40(s32, s32, s32, s32, s32, s32);
-};
+namespace here {
+    void fn_008ec420();
+}
 
-void fn_008e9350(s32 a1, s32 a2)
+void open_transfer_offer_screen(Person *person, Person *offer)
 {
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v6 = -1;
-    v6 = -1;
-    if (a2 != 0) {
-        v7 = *(s32 *)a2;
-        if (v7 != 0) {
-            v6 = *(s32 *)(v7 + 36);
+    s8 value;
+    s32 value_2;
+    s32 own_club;
+    s32 unused;
+    Club *manager_club;
+    s32 offer_serial;
+    s32 value_3;
+    offer_serial = -1;
+    offer_serial = -1;
+    if (offer != 0) {
+        value_3 = *(s32 *)offer;
+        if (value_3 != 0) {
+            offer_serial = *(s32 *)(value_3 + 36);
         }
     }
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_008e9760, (u32)fn_008ec420, 1, (u32)fn_0093a710, 0) != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, *(s32 *)a1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, v6, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, 1, 0);
-        v3 = club_unless_5(a1);
-        v5 = *(s32 *)(*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) + 57);
-        ((T *)(u32)g_00b74450)->fn_007ff270(8, 0, 0);
-        if (((T *)*(s32 *)g_00de1f54)->fn_008ced40(v5, (u32)g_00ae2c90, a1, v3, 1, 0) != 0) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(9, 1, 0);
+    if (screens.open_page((u32)draw_transfer_offer_screen, (char *)(u32)here::fn_008ec420, 1, (char *)(u32)end_if, 0) != 0) {
+        screens.set_page_value(0, *(s32 *)person, 0);
+        screens.set_page_value(1, (s32)offer, 0);
+        screens.set_page_value(2, 0, 0);
+        screens.set_page_value(3, offer_serial, 0);
+        screens.set_page_value(4, 0, 0);
+        screens.set_page_value(5, 0, 0);
+        screens.set_page_value(6, 1, 0);
+        own_club = (s32)club_unless_5(person);
+        manager_club = (Club *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57);
+        screens.set_page_value(8, 0, 0);
+        if (((TransferManager *)*(s32 *)g_00de1f54)->is_transfer_window_open(manager_club, &game_date, person, own_club, 1, 0) != 0) {
+            screens.set_page_value(9, 1, 0);
         } else {
-            ((T *)(u32)g_00b74450)->fn_007ff270(9, 0, 0);
+            screens.set_page_value(9, 0, 0);
         }
-        if (a2 != 0) {
-            v2 = *(s32 *)a2;
-            if (v2 != 0) {
-                v1 = *(s8 *)(v2 + 44);
-                if (v1 >= 5 && v1 != 16) {
-                    ((T *)(u32)g_00b74450)->fn_007ff270(7, 1, 0);
+        if (offer != 0) {
+            value_2 = *(s32 *)offer;
+            if (value_2 != 0) {
+                value = *(s8 *)(value_2 + 44);
+                if (value >= 5 && value != 16) {
+                    screens.set_page_value(7, 1, 0);
                     goto L21_l;
                 }
             }
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, 0, 0);
+        screens.set_page_value(7, 0, 0);
     L21_l:;
         ;
-        ((T *)(u32)g_00b74450)->fn_007ff270(15, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(16, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(17, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(18, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(19, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(20, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(21, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(22, -1, 0);
+        screens.set_page_value(15, -1, 0);
+        screens.set_page_value(16, -1, 0);
+        screens.set_page_value(17, -1, 0);
+        screens.set_page_value(18, -1, 0);
+        screens.set_page_value(19, -1, 0);
+        screens.set_page_value(20, -1, 0);
+        screens.set_page_value(21, -1, 0);
+        screens.set_page_value(22, -1, 0);
     }
 }

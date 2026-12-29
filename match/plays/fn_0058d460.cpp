@@ -1,109 +1,77 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2350[];
-extern "C" s16 g_00dd6eca;
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_0058e220();
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    s16 fn_0054cf70();
-    u8 fn_0054cfb0();
-    void fn_0058d460(u32);
-    s32 fn_0058d610(s32);
-    void fn_0058dfc0();
+    void copy_date(s32, s32);  // fn_00417c10
 };
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-void T::fn_0058d460(u32 a1)
+void FifaRankings::update_rankings_for_date(Date *date)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    u8 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    v10 = *(s32 *)&a1;
-    if (((T *)v10)->fn_0054cf70() == 18) {
-        v11 = ((T *)v10)->fn_0054cfb0();
-        ((T *)(self + 5))->fn_00417c10((u32)local_8, v10);
-        for (v12 = 0; v12 < *(s32 *)g_00ae2350; v12 = v12 + 1) {
-            v16 = *(s8 *)(*(s32 *)self + v12 * 44 + 10) - 1;
-            if (v16 >= 0) {
-                v15 = v16;
-                v22 = v15 * 5;
-                v14 = v15 + 1;
+    s32 values[2];
+    char *text;
+    s32 value = (s32)date;
+    if (((DbFiles *)value)->day_of_month() == 18) {
+        u8 result = ((DbFiles *)value)->month_index();
+        ((T *)((s32)this + 5))->copy_date((u32)values, value);
+        for (s32 nation = 0; nation < nation_count; nation++) {
+            s8 value_2 = *(s8 *)(*(s32 *)this + nation * 44 + 10) - 1;
+            if (value_2 >= 0) {
+                s32 value_3 = value_2;
+                s32 value_4 = value_3 * 5;
+                s32 count = value_3 + 1;
                 do {
-                    v19 = *(s32 *)self;
-                    v20 = *(s32 *)(v19 + v12 * 44 + 4);
-                    v18 = v19 + v12 * 44;
-                    v21 = v22 + v20;
-                    *(s32 *)local_8 = *(u16 *)(v21 + 3) + 1;
-                    v23 = *(u16 *)(v10 + 2);
-                    v24 = *(s32 *)local_8;
-                    if (v24 < v23 || v24 == v23 && *(u8 *)(v21 + 2) < v11) {
-                        v17 = *(s16 *)(v18 + 10) * 5 + v20 - 5;
-                        *(s32 *)v21 = *(s32 *)v17;
-                        *(s8 *)(v21 + 4) = *(s8 *)(v17 + 4);
-                        *(s16 *)(*(s32 *)self + v12 * 44 + 10) -= 1;
+                    text = (char *)*(s32 *)this;
+                    s32 value_5 = *(s32 *)((s32)text + nation * 44 + 4);
+                    s32 value_6 = (s32)text + nation * 44;
+                    s32 value_7 = value_4 + value_5;
+                    values[0] = *(u16 *)(value_7 + 3) + 1;
+                    s32 value_8 = *(u16 *)(value + 2);
+                    s32 value_9 = values[0];
+                    if (value_9 < value_8 || value_9 == value_8 && *(u8 *)(value_7 + 2) < result) {
+                        s32 value_10 = *(s16 *)(value_6 + 10) * 5 + value_5 - 5;
+                        *(s32 *)value_7 = *(s32 *)value_10;
+                        *(s8 *)(value_7 + 4) = *(s8 *)(value_10 + 4);
+                        *(s16 *)(*(s32 *)this + nation * 44 + 10) -= 1;
                     }
-                    v10 = *(s32 *)&a1;
-                    v22 = v22 - 5;
-                    v14 = v14 - 1;
-                } while (v14 != 0);
+                    value = (s32)date;
+                    value_4 -= 5;
+                    count--;
+                } while (count != 0);
             }
-            fn_00945333(*(s32 *)(*(s32 *)self + v12 * 44 + 4), *(s16 *)(*(s32 *)self + v12 * 44 + 10), 5, (u32)fn_0058e220);
+            here::fn_00945333(*(s32 *)(*(s32 *)this + nation * 44 + 4), *(s16 *)(*(s32 *)this + nation * 44 + 10), 5, (u32)compare_results_by_points);
         }
-        v9 = *(s32 *)g_00ae2350;
-        if (v11 == (u8)*(s8 *)(self + 4) && *(s16 *)(v10 + 2) != g_00dd6eca) {
-            v5 = 0;
-            if (v9 > 0) {
-                v6 = 0;
+        s32 nation_count_2 = nation_count;
+        if (result == (u8)this->update_month && *(s16 *)(value + 2) != g_00dd6eca) {
+            s32 count_2 = 0;
+            if (nation_count_2 > 0) {
+                s32 value_11 = 0;
                 do {
-                    v8 = v6 + 40;
-                    v7 = 5;
+                    s32 value_12 = value_11 + 40;
+                    s32 count_3 = 5;
                     do {
-                        v8 = v8 - 4;
-                        v7 = v7 - 1;
-                        *(s32 *)(v8 + *(s32 *)self + 4) = *(s32 *)(v8 + *(s32 *)self);
-                    } while (v7 != 0);
-                    v5 = v5 + 1;
-                    *(s32 *)(v6 + *(s32 *)self + 20) = 0;
-                    v6 = v6 + 44;
-                } while (v5 < *(s32 *)g_00ae2350);
+                        value_12 -= 4;
+                        count_3--;
+                        *(s32 *)(value_12 + *(s32 *)this + 4) = *(s32 *)(value_12 + *(s32 *)this);
+                    } while (count_3 != 0);
+                    count_2++;
+                    *(s32 *)(value_11 + *(s32 *)this + 20) = 0;
+                    value_11 += 44;
+                } while (count_2 < nation_count);
             }
         }
-        ((T *)self)->fn_0058dfc0();
-        v1 = ((T *)self)->fn_0058d610((u32)&a1);
-        v2 = 0;
-        if (*(s32 *)&a1 > 0) {
-            v3 = v1;
+        recalculate_ranking_ratings();
+        s32 ranked_nations = get_ranked_nations((u32)&date);
+        s32 count_4 = 0;
+        if ((s32)date > 0) {
+            s32 value_13 = ranked_nations;
             do {
-                v4 = v3 + 4;
-                *(s16 *)(*(s32 *)v3 + 18) = *(s16 *)(*(s32 *)v3 + 16);
-                *(s16 *)(*(s32 *)v3 + 16) = v2++ + 1;
-                v3 = v4;
-            } while (v2 < *(s32 *)&a1);
+                s32 value_14 = value_13 + 4;
+                *(s16 *)(*(s32 *)value_13 + 18) = *(s16 *)(*(s32 *)value_13 + 16);
+                *(s16 *)(*(s32 *)value_13 + 16) = count_4++ + 1;
+                value_13 = value_14;
+            } while (count_4 < (s32)date);
         }
-        fn_009452ca(v1);
+        free_memory(ranked_nations);
     }
 }

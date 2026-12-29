@@ -1,24 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009445d0(s32, s32);
-
-u32 fn_00936840(s32 a1)
+u32 delete_hinter(s32 hinter)
 {
-    s32 v1;
-    if (a1 != 0) {
-        if ((*(s32 *)a1 == -0x5a5f0a5b && *(s32 *)(a1 + 1100) == 0xfa55af0) == 0) {
+    Finance *owner;
+    if (hinter != 0) {
+        if ((*(s32 *)hinter == -0x5a5f0a5b && *(s32 *)(hinter + 1100) == 0xfa55af0) == 0) {
             return -1;
         }
-        v1 = *(s32 *)(a1 + 1092);
-        fn_009445d0(v1, *(s32 *)(a1 + 976));
-        fn_009445d0(v1, *(s32 *)(a1 + 968));
-        fn_009445d0(v1, *(s32 *)(a1 + 28));
-        fn_009445d0(v1, *(s32 *)(a1 + 40));
-        fn_009445d0(v1, *(s32 *)(a1 + 44));
-        fn_009445d0(v1, *(s32 *)(a1 + 52));
-        fn_009445d0(v1, *(s32 *)(a1 + 64));
-        fn_009445d0(v1, *(s32 *)(a1 + 88));
-        fn_009445d0(v1, a1);
+        owner = (Finance *)*(s32 *)(hinter + 1092);
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 976));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 968));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 28));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 40));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 44));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 52));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 64));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 88));
+        check_guarded_memory(owner, (Club *)hinter);
     }
     return 0;
 }

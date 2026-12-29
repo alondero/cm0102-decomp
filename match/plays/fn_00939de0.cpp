@@ -1,37 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00939de0(s32 a1)
+u32 push_counted_words(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    v2 = *(s32 *)a1;
-    v3 = *(s32 *)(a1 + 32);
-    v1 = v2 + 1;
-    v8 = *(u8 *)v2 - 1;
-    *(s32 *)a1 = v1;
-    if (v8 >= 0) {
-        v7 = v8 + 1;
+    u8 *code;
+    s32 next_code;
+    s32 next_top;
+    s32 code_start = *(s32 *)context;
+    s32 stack_top = *(s32 *)(context + 32);
+    code = (u8 *)(code_start + 1);
+    s16 span = *(u8 *)code_start - 1;
+    *(s32 *)context = (s32)code;
+    if (span >= 0) {
+        s32 count = span + 1;
         do {
-            v5 = v1 + 1;
-            v6 = v3 + 4;
-            v4 = v5 + 1;
-            *(s32 *)v3 = (s16)(*(u8 *)v1 * 256 + *(u8 *)(v1 + 1));
-            v7 = v7 - 1;
-            v3 = v6;
-            v1 = v4;
-        } while (v7 != 0);
-        *(s32 *)(a1 + 32) = v6;
-        *(s32 *)a1 = v4;
-        return v4;
+            s32 value = (s32)(code + 1);
+            next_top = stack_top + 4;
+            next_code = value + 1;
+            *(s32 *)stack_top = (s16)(*code * 256 + code[1]);
+            count--;
+            stack_top = next_top;
+            code = (u8 *)next_code;
+        } while (count != 0);
+        *(s32 *)(context + 32) = next_top;
+        *(s32 *)context = next_code;
+        return next_code;
     }
-    *(s32 *)(a1 + 32) = v3;
-    *(s32 *)a1 = v1;
-    return v1;
+    *(s32 *)(context + 32) = stack_top;
+    *(s32 *)context = (s32)code;
+    return (u32)code;
 }

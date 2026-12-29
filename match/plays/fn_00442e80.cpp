@@ -1,135 +1,73 @@
-#include "match.h"
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098b644[];
-extern "C" s32 g_009cf858;
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae24d0[];
 extern "C" s32 g_00ae2c74;
-extern "C" u8 g_00b67a34[];
-s32 fn_004b0700(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_00945501(s32, s32);
+#pragma pack(1)
 struct T {
-    u32 fn_00442e80(s32);
-    s32 fn_0048d200(s32);
-    void fn_0058e340(s32, s32, s32);
-    s32 fn_005c6710(s32);
-    void fn_006827d0(s32);
+
 };
 
-u32 T::fn_00442e80(s32 a1)
+u32 ClubHistory::record_season(s32 competition)
 {
-    u8 whole_frame[560];
-    s32 self = (s32)this;
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s16 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    v30 = 0;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_0098b644, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 171);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        char record[12];
+        u8 unused[12];
+        char record_2[21];
+        u8 unused_2[515];
+    } frame;
+    char *result;
+    Comp *stage;
+    s16 *pointer;
+    FileLlist *file_llist;
+    NewsObject2 *news_object2;
+    char *text;
+    char *text_2;
+    news_object2 = 0;
+    if (competition == 0) {
+        REPORT_ERROR(club_history_source, 171);
         return 0;
     }
-    if (*(s8 *)(a1 + 68) != -1) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_0098b644, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 179);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (*(s8 *)(competition + 68) != -1) {
+        REPORT_ERROR(club_history_source, 179);
         return 0;
     }
-    if (((T *)g_00ae2c74)->fn_005c6710(*(s32 *)(a1 + 4)) != 0) {
+    if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(competition + 4)) != 0) {
         return 0;
     }
-    if (fn_004b0700(*(s32 *)*(s32 *)(a1 + 4)) != 0) {
-        v28 = a1;
+    if (has_club_league_table(*(s32 *)*(s32 *)(competition + 4)) != 0) {
+        s32 stage_2 = competition;
         while (1) {
-            if (*(s16 *)(v28 + 169) > 7 && *(s32 *)*(s32 *)(a1 + 4) != g_009cf858 || *(s32 *)*(s32 *)(a1 + 4) == g_009cf858 && *(s8 *)(v28 + 68) == 1) {
-                ((T *)v28)->fn_006827d0(v30);
-                v36 = *(s32 *)*(s32 *)(a1 + 4);
-                *(s16 *)((*(u8 (*)[21])(whole_frame + 24)) + 4) = *(s16 *)(a1 + 64);
-                *(s32 *)(*(u8 (*)[21])(whole_frame + 24)) = v36;
-                if (*(s16 *)(v28 + 62) > (s16)v30) {
-                    v33 = 0;
+            if (*(s16 *)(stage_2 + 169) > 7 && *(s32 *)*(s32 *)(competition + 4) != g_009cf858 || *(s32 *)*(s32 *)(competition + 4) == g_009cf858 && *(s8 *)(stage_2 + 68) == 1) {
+                ((League *)stage_2)->clear_table(news_object2);
+                s32 value = *(s32 *)*(s32 *)(competition + 4);
+                *(s16 *)&frame.record_2[4] = *(s16 *)(competition + 64);
+                *(s32 *)frame.record_2 = value;
+                if (*(s16 *)(stage_2 + 62) > (s16)(s32)news_object2) {
+                    s32 value_2 = 0;
                     do {
-                        v32 = *(s32 *)(v28 + 177);
-                        v31 = *(s32 *)*(s32 *)(v33 + v32) * 16 + *(s32 *)(self + 8);
-                        *(s8 *)((*(u8 (*)[21])(whole_frame + 24)) + 6) = *(s8 *)(v33 + v32 + 4);
-                        v35 = *(s32 *)(v28 + 177);
-                        v34 = v33 + v35 + 13;
-                        *(s32 *)((*(u8 (*)[21])(whole_frame + 24)) + 7) = *(s32 *)(v33 + v35 + 13);
-                        *(Words2 *)((*(u8 (*)[21])(whole_frame + 24)) + 11) = *(Words2 *)(v34 + 4);
-                        *(s16 *)((*(u8 (*)[21])(whole_frame + 24)) + 19) = *(s16 *)(v34 + 12);
-                        if (*(s32 *)*(s32 *)(v28 + 4) == g_009cf858) {
-                            *(s8 *)((*(u8 (*)[21])(whole_frame + 24)) + 11) += 14;
+                        text = (char *)*(s32 *)(stage_2 + 177);
+                        s32 first_offset = *(s32 *)*(s32 *)(value_2 + (s32)text) * 16 + (s32)this->field_8;
+                        frame.record_2[6] = *(s8 *)(value_2 + (s32)text + 4);
+                        text_2 = (char *)*(s32 *)(stage_2 + 177);
+                        s32 value_3 = value_2 + (s32)text_2 + 13;
+                        *(s32 *)&frame.record_2[7] = *(s32 *)(value_2 + (s32)text_2 + 13);
+                        *(Words2 *)(s32)&frame.record_2[11] = *(Words2 *)(value_3 + 4);
+                        *(s16 *)&frame.record_2[19] = *(s16 *)(value_3 + 12);
+                        if (*(s32 *)*(s32 *)(stage_2 + 4) == g_009cf858) {
+                            frame.record_2[11] += 14;
                         }
-                        ((T *)*(s32 *)self)->fn_0058e340(v31, v31 + 4, (u32)(*(u8 (*)[21])(whole_frame + 24)));
-                        v33 = v33 + 59;
-                        v30 = v30 + 1;
-                    } while (v30 < *(s16 *)(v28 + 62));
-                    v30 = 0;
+                        ((FileLlist *)*(s32 *)this)->append_file_record(first_offset, first_offset + 4, frame.record_2);
+                        value_2 += 59;
+                        news_object2 = (NewsObject2 *)((s32)news_object2 + 1);
+                    } while ((s32)news_object2 < *(s16 *)(stage_2 + 62));
+                    news_object2 = 0;
                 }
             }
-            v29 = *(s8 *)(v28 + 68);
-            if (v29 < *(s32 *)(a1 + 48)) {
-                v28 = ((T *)a1)->fn_0048d200(v29 + 1);
-                if (*(s8 *)(v28 + 67) == 2) {
-                } else {
+            s32 value_4 = *(s8 *)(stage_2 + 68);
+            if (value_4 < *(s32 *)(competition + 48)) {
+                stage_2 = ((Comp *)competition)->get_stage(value_4 + 1);
+                if (*(s8 *)(stage_2 + 67) != 2) {
                     break;
                 }
             } else {
@@ -137,97 +75,90 @@ u32 T::fn_00442e80(s32 a1)
             }
         }
     } else {
-        if (*(s32 *)(a1 + 69) == 0) {
+        if (*(s32 *)(competition + 69) == 0) {
             return 0;
         }
-        v1 = fn_00945501(*(s32 *)g_00ae235c, 4);
-        if (v1 == 0) {
-            {
-                u8 file_name_3[256];
-                u8 file_type_4[256];
-                fn_00944cff((u32)g_0098b644, v1, v1, (s32)file_name_3, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 253);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v1);
-                *(s32 *)g_00b67a34 = v1;
-            }
+        result = (char *)absolute_value(club_count, 4);
+        if (result == 0) {
+            REPORT_ERROR(club_history_source, 253);
             return 0;
         }
-        v27 = *(s32 *)*(s32 *)(a1 + 4);
-        *(s16 *)((*(u8 (*)[12])(whole_frame + 0)) + 4) = *(s16 *)(a1 + 64);
-        *(s32 *)(*(u8 (*)[12])(whole_frame + 0)) = v27;
-        v2 = *(s32 *)(a1 + 48);
-        if (v2 >= -1) {
+        s32 value_5 = *(s32 *)*(s32 *)(competition + 4);
+        *(s16 *)&frame.record[4] = *(s16 *)(competition + 64);
+        *(s32 *)frame.record = value_5;
+        s32 count = *(s32 *)(competition + 48);
+        if (count >= -1) {
             do {
-                v4 = ((T *)a1)->fn_0048d200(v2);
-                if (*(s8 *)(v4 + 67) == 2) {
-                    for (v19 = 0; v19 < *(s16 *)(v4 + 62); v19 = v19 + 1) {
-                        v25 = v19 * 59 + *(s32 *)(v4 + 177);
-                        v24 = *(s32 *)*(s32 *)v25;
-                        if (*(s32 *)(v1 + v24 * 4) == 0) {
-                            v23 = v24 * 16 + *(s32 *)(self + 8);
-                            *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 6) = *(s8 *)(v25 + 55);
-                            *(s16 *)((*(u8 (*)[12])(whole_frame + 0)) + 7) = *(s16 *)(v4 + 58);
-                            v22 = v23 + 12;
-                            v21 = *(s32 *)(self + 4);
-                            v26 = v23 + 8;
-                            *(s16 *)((*(u8 (*)[12])(whole_frame + 0)) + 9) = -1;
-                            ((T *)v21)->fn_0058e340(v26, v22, (u32)(*(u8 (*)[12])(whole_frame + 0)));
-                            *(s32 *)(v1 + *(s32 *)*(s32 *)(v19 * 59 + *(s32 *)(v4 + 177)) * 4) = 1;
+                stage = (Comp *)((Comp *)competition)->get_stage(count);
+                if (stage->stage_kind == 2) {
+                    for (s32 i = 0; i < stage->team_count; i++) {
+                        s32 value_6 = i * 59 + stage->table;
+                        s32 value_7 = *(s32 *)*(s32 *)value_6;
+                        if (((s32 *)result)[value_7] == 0) {
+                            s32 value_8 = value_7 * 16 + (s32)this->field_8;
+                            frame.record[6] = *(s8 *)(value_6 + 55);
+                            *(s16 *)&frame.record[7] = stage->competition_name_id;
+                            s32 last_offset = value_8 + 12;
+                            file_llist = (FileLlist *)this->field_4;
+                            s32 first_offset_2 = value_8 + 8;
+                            *(s16 *)&frame.record[9] = -1;
+                            file_llist->append_file_record(first_offset_2, last_offset, frame.record);
+                            ((s32 *)result)[*(s32 *)*(s32 *)(i * 59 + stage->table)] = 1;
                         }
                     }
                 } else {
-                    v3 = *(s16 *)(v4 + 60) - 1;
-                    if (v3 >= 0) {
-                        v6 = v3 * 104;
+                    s32 count_2 = stage->field_3c - 1;
+                    if (count_2 >= 0) {
+                        s32 value_9 = count_2 * 104;
                         do {
-                            if (*(s16 *)(v6 + *(s32 *)(v4 + 163) + 26) > 0) {
-                                v7 = 0;
-                                v5 = v6;
-                                v13 = v3;
+                            if (*(s16 *)(value_9 + stage->rounds + 26) > 0) {
+                                s32 count_3 = 0;
+                                s32 value_10 = value_9;
+                                s32 value_11 = count_2;
                                 do {
-                                    v11 = *(s32 *)(*(s32 *)(v4 + 173) + v13 * 4) + v7 * 53;
-                                    v17 = *(s16 *)v11;
-                                    if (v17 != -1) {
-                                        v16 = *(s32 *)(v4 + 167) + v17 * 6;
-                                        v15 = *(s32 *)*(s32 *)v16;
-                                        if (*(s32 *)(v1 + v15 * 4) == 0) {
-                                            *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 6) = *(s8 *)(v16 + 5);
-                                            *(s16 *)((*(u8 (*)[12])(whole_frame + 0)) + 7) = *(s16 *)(v4 + 58);
-                                            v18 = v15 * 16 + *(s32 *)(self + 8);
-                                            *(s16 *)((*(u8 (*)[12])(whole_frame + 0)) + 9) = *(s16 *)(v5 + *(s32 *)(v4 + 163) + 7);
-                                            ((T *)*(s32 *)(self + 4))->fn_0058e340(v18 + 8, v18 + 12, (u32)(*(u8 (*)[12])(whole_frame + 0)));
-                                            *(s32 *)(v1 + v15 * 4) = 1;
-                                            v5 = v6;
+                                    pointer = (s16 *)(((s32 *)stage->split_phase)[value_11] + count_3 * 53);
+                                    s16 value_12 = *pointer;
+                                    if (value_12 != -1) {
+                                        s32 value_13 = stage->matches_per_team + value_12 * 6;
+                                        s32 value_14 = *(s32 *)*(s32 *)value_13;
+                                        if (((s32 *)result)[value_14] == 0) {
+                                            frame.record[6] = *(s8 *)(value_13 + 5);
+                                            *(s16 *)&frame.record[7] = stage->competition_name_id;
+                                            s32 value_15 = value_14 * 16 + (s32)this->field_8;
+                                            *(s16 *)&frame.record[9] = *(s16 *)(value_10 + stage->rounds + 7);
+                                            ((FileLlist *)this->field_4)->append_file_record(value_15 + 8, value_15 + 12, frame.record);
+                                            ((s32 *)result)[value_14] = 1;
+                                            value_10 = value_9;
                                         }
                                     }
-                                    v10 = *(s16 *)(v11 + 2);
-                                    if (v10 != -1) {
-                                        v9 = *(s32 *)(v4 + 167) + v10 * 6;
-                                        v8 = *(s32 *)*(s32 *)v9;
-                                        if (*(s32 *)(v1 + v8 * 4) == 0) {
-                                            *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 6) = *(s8 *)(v9 + 5);
-                                            *(s16 *)((*(u8 (*)[12])(whole_frame + 0)) + 7) = *(s16 *)(v4 + 58);
-                                            v14 = v8 * 16 + *(s32 *)(self + 8);
-                                            *(s16 *)((*(u8 (*)[12])(whole_frame + 0)) + 9) = *(s16 *)(v5 + *(s32 *)(v4 + 163) + 7);
-                                            ((T *)*(s32 *)(self + 4))->fn_0058e340(v14 + 8, v14 + 12, (u32)(*(u8 (*)[12])(whole_frame + 0)));
-                                            *(s32 *)(v1 + v8 * 4) = 1;
-                                            v5 = v6;
+                                    s16 value_16 = pointer[1];
+                                    if (value_16 != -1) {
+                                        s32 value_17 = stage->matches_per_team + value_16 * 6;
+                                        s32 value_18 = *(s32 *)*(s32 *)value_17;
+                                        if (((s32 *)result)[value_18] == 0) {
+                                            frame.record[6] = *(s8 *)(value_17 + 5);
+                                            *(s16 *)&frame.record[7] = stage->competition_name_id;
+                                            s32 value_19 = value_18 * 16 + (s32)this->field_8;
+                                            *(s16 *)&frame.record[9] = *(s16 *)(value_10 + stage->rounds + 7);
+                                            ((FileLlist *)this->field_4)->append_file_record(value_19 + 8, value_19 + 12, frame.record);
+                                            ((s32 *)result)[value_18] = 1;
+                                            value_10 = value_9;
                                         }
                                     }
-                                    v7 = v7 + 1;
-                                    v13 = v3;
-                                } while (v7 < *(s16 *)(v5 + *(s32 *)(v4 + 163) + 26));
-                                v6 = v5;
+                                    count_3++;
+                                    value_11 = count_2;
+                                } while (count_3 < *(s16 *)(value_10 + stage->rounds + 26));
+                                value_9 = value_10;
                             }
-                            v3 = v3 - 1;
-                            v6 = v6 - 104;
-                        } while (v3 >= 0);
+                            count_2--;
+                            value_9 -= 104;
+                        } while (count_2 >= 0);
                     }
                 }
-                v2 = v2 - 1;
-            } while (v2 >= -1);
+                count--;
+            } while (count >= -1);
         }
-        fn_009452ca(v1);
+        free_memory((s32)result);
     }
     return 1;
 }

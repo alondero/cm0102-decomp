@@ -1,33 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2c92[];
-
-s32 fn_007ae2a0(s32 a1, s32 a2)
+s32 compare_retirements(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    if (a1 == 0) {
+    s32 second_date;
+    s32 first_date;
+    if (first == 0) {
         return -1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return 1;
     }
-    if (*(u16 *)(a1 + 10) >= *(u16 *)g_00ae2c92 && (*(u16 *)(a1 + 10) != *(u16 *)g_00ae2c92 || *(s16 *)(a1 + 8) >= *(s16 *)g_00ae2c90)) {
-        v2 = a1 + 8;
+    if (*(u16 *)(first + 10) >= *(u16 *)&game_year && (*(u16 *)(first + 10) != *(u16 *)&game_year || *(s16 *)(first + 8) >= game_date.day)) {
+        first_date = first + 8;
     } else {
-        v2 = a1 + 16;
+        first_date = first + 16;
     }
-    if (*(u16 *)(a2 + 10) >= *(u16 *)g_00ae2c92 && (*(u16 *)(a2 + 10) != *(u16 *)g_00ae2c92 || *(s16 *)(a2 + 8) >= *(s16 *)g_00ae2c90)) {
-        v1 = a2 + 8;
+    if (*(u16 *)(second + 10) >= *(u16 *)&game_year && (*(u16 *)(second + 10) != *(u16 *)&game_year || *(s16 *)(second + 8) >= game_date.day)) {
+        second_date = second + 8;
     } else {
-        v1 = a2 + 16;
+        second_date = second + 16;
     }
-    if (*(u16 *)(v2 + 2) != *(u16 *)(v1 + 2)) {
-        return *(u16 *)(v2 + 2) - *(u16 *)(v1 + 2);
+    if (*(u16 *)(first_date + 2) != *(u16 *)(second_date + 2)) {
+        return *(u16 *)(first_date + 2) - *(u16 *)(second_date + 2);
     }
-    if (*(s16 *)v2 == *(s16 *)v1) {
-        return *(s32 *)a1 - *(s32 *)a2;
+    if (*(s16 *)first_date == *(s16 *)second_date) {
+        return *(s32 *)first - *(s32 *)second;
     }
-    return *(s16 *)v2 - *(s16 *)v1;
+    return *(s16 *)first_date - *(s16 *)second_date;
 }

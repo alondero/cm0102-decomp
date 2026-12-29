@@ -1,52 +1,41 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-extern "C" u8 g_009713fc[];
-extern "C" u8 g_00971404[];
-extern "C" u8 g_00971410[];
-extern "C" u8 g_00971414[];
-extern "C" u8 g_00de2f8c[];
-extern "C" u8 g_00de2f99[];
-extern "C" s32 fn_00947480(s32);
-extern "C" s32 fn_009478d8(s32, s32);
-extern "C" s32 fn_0094dbe1(s32, s32, s32, s32);
-extern "C" s32 fn_0094dd44(s32, s32, s32, s32);
-
-extern "C" u32 fn_009473ea(s32 a1)
+extern "C" u32 fn_009473ea(s32 value)
 {
-    u8 local_14[16];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    *(s32 *)local_14 = fn_00947480((u32)g_00971414);
-    if (a1 == 0) {
-        if (*(s32 *)local_14 == 0) {
-            v1 = 0;
+    char *text[4];
+    s32 result;
+    s8 value_2;
+    s32 error_number_2;
+    text[0] = fn_00947480(g_00971414);
+    if (value == 0) {
+        if (text[0] == 0) {
+            result = 0;
         } else {
-            v1 = fn_009478d8(*(s32 *)local_14, 0) == 0;
+            result = fn_009478d8(text[0], 0) == 0;
         }
     } else {
-        *(s32 *)(local_14 + 4) = (u32)g_00971410;
-        *(s32 *)(local_14 + 8) = a1;
-        *(s32 *)(local_14 + 12) = 0;
-        if (*(s32 *)local_14 != 0) {
-            v1 = fn_0094dd44(0, *(s32 *)local_14, (u32)local_14, 0);
-            if (v1 != -1) {
+        text[1] = g_00971410;
+        text[2] = (char *)value;
+        text[3] = 0;
+        if (text[0] != 0) {
+            result = fn_0094dd44(0, text[0], text, 0);
+            if (result != -1) {
                 goto L11_l;
             }
-            v3 = *(s32 *)g_00de2f8c;
-            if (v3 != 2 && v3 != 13) {
+            error_number_2 = error_number;
+            if (error_number_2 != 2 && error_number_2 != 13) {
                 goto L11_l;
             }
         }
-        v2 = *(s8 *)g_00de2f99;
-        *(s32 *)local_14 = (u32)g_00971404;
-        if ((s8)(v2 & 128) == 0) {
-            *(s32 *)local_14 = (u32)g_009713fc;
+        value_2 = g_00de2f99;
+        text[0] = g_00971404;
+        if ((s8)(value_2 & 128) == 0) {
+            text[0] = g_009713fc;
         }
-        v1 = fn_0094dbe1(0, *(s32 *)local_14, (u32)local_14, 0);
+        result = fn_0094dbe1(0, text[0], (u32)text, 0);
     }
 L11_l:;
     ;
-    return v1;
+    return result;
 }

@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009689e8[];
-struct T {
-    u32 fn_0048c580();
-};
-
-u32 T::fn_0048c580()
+Comp *Comp::init_competition()
 {
     s32 self = (s32)this;
     *(s32 *)self = (u32)g_009689e8;
@@ -34,5 +29,5 @@ u32 T::fn_0048c580()
     *(s8 *)(self + 75) = 0;
     *(s32 *)(self + 36) = -1;
     *(s8 *)(self + 80) = -1;
-    return self;
+    return (Comp *)self;
 }

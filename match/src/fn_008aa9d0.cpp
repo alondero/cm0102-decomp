@@ -1,48 +1,42 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_008aa9d0(s8, s32, s32);
-};
-
-u32 T::fn_008aa9d0(s8 a1, s32 a2, s32 a3)
+u32 TacticsScreens::get_shirt_position(s8 shirt, s32 out_position, s32 opponent)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    if (a1 >= 0) {
-        if (a1 <= 19) {
-            if (a3 != 0 && *(s32 *)(self + 3557) == 0) {
+    s8 *player;
+    MatchEng *match;
+    if (shirt >= 0) {
+        if (shirt <= 19) {
+            if (opponent != 0 && this->opponent_club == 0) {
                 return 0;
             }
-            v2 = *(s32 *)(self + 4);
-            if (v2 != 0) {
-                if (a3 != 0) {
-                    v1 = v2 + a1 * 446 + *(s8 *)(self + 3562) * 0x22d8 + 0x4796;
+            match = this->match_engine;
+            if (match != 0) {
+                if (opponent != 0) {
+                    player = (s8 *)((s32)match + shirt * 446 + this->field_dea * 0x22d8 + 0x4796);
                 } else {
-                    v1 = self + a1 * 446 + 0x2735;
+                    player = (s8 *)((s32)this + shirt * 446 + 0x2735);
                 }
-                v3 = *(s8 *)(v1 + 25);
-                if (v3 < 0) {
-                    if (*(s8 *)(v2 + 0x8eb3) == 0) {
-                        if (v3 != -2) {
+                s8 position = player[25];
+                if (position < 0) {
+                    if (match->match_period == 0) {
+                        if (position != -2) {
                             return 0;
                         }
                     } else {
                         return 0;
                     }
                 }
-                if (a2 != 0) {
-                    *(s8 *)a2 = v3;
-                    if (v3 == -2) {
-                        *(s8 *)a2 = *(s8 *)(v1 + 26);
+                if (out_position != 0) {
+                    *(s8 *)out_position = position;
+                    if (position == -2) {
+                        *(s8 *)out_position = player[26];
                     }
                 }
                 return 1;
             }
-            if (a1 < 11) {
-                if (a2 != 0) {
-                    *(s8 *)a2 = a1;
+            if (shirt < 11) {
+                if (out_position != 0) {
+                    *(s8 *)out_position = shirt;
                 }
                 return 1;
             }

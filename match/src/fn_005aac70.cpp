@@ -1,58 +1,43 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct T {
-    u32 fn_005aac70(s32, s32, s32);
-    s32 fn_0068d0d0(s32, s16);
-    s32 fn_0068d1b0();
-    s32 fn_00785790(s32, s32);
-    s32 fn_00785830(s32);
-};
 
-u32 T::fn_005aac70(s32 a1, s32 a2, s32 a3)
+ClubRecords2 *FixMan::record_fixture_change(Preferences *fixture, Preferences *previous_fixture, s32 date)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    u16 v2;
-    u16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    if (*(s32 *)(self + 0x1128) == 0) {
-        *(s32 *)(self + 0x1128) = (s32)(u32)new fn_0068d020();
+    ClubRecords2 *result;
+    NewsObject *news_entry;
+    if (this->news_list == 0) {
+        this->news_list = (LinkedList *)(s32)(u32)(new fn_0068d020());
     }
-    *(s32 *)(*(s32 *)(self + 0x1128) + 10) = *(s32 *)(*(s32 *)(self + 0x1128) + 2);
-    while ((v4 = ((T *)*(s32 *)(self + 0x1128))->fn_0068d1b0()) != 0) {
-            if (((T *)v4)->fn_00785830(0) == *(s32 *)(a1 + 12) && ((T *)v4)->fn_00785830(1) == *(s32 *)(a1 + 16) && ((T *)v4)->fn_00785830(2) == *(s32 *)a1 && ((T *)v4)->fn_00785830(14) == *(s8 *)(a1 + 64) && ((T *)v4)->fn_00785830(15) == *(s8 *)(a1 + 65)) {
-                ((T *)v4)->fn_00785790(5, *(u16 *)(a1 + 42));
-                v1 = ((T *)v4)->fn_00785790(6, *(u16 *)(a1 + 40));
-                return v1;
+    this->news_list->field_a = this->news_list->field_2;
+    while ((news_entry = (NewsObject *)this->news_list->next_item()) != 0) {
+            if (news_entry->get_value(0) == (s32)fixture->favourite_clubs[2] && news_entry->get_value(1) == (s32)fixture->disliked_clubs[0] && news_entry->get_value(2) == *(s32 *)fixture && news_entry->get_value(14) == *(s8 *)((s32)fixture + 64) && news_entry->get_value(15) == *(s8 *)((s32)fixture + 65)) {
+                news_entry->set_value(5, *(u16 *)((s32)fixture + 42));
+                result = (ClubRecords2 *)news_entry->set_value(6, *(u16 *)fixture->disliked_staff);
+                return result;
             }
     }
-    Message o_frame(1, 0);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)(a1 + 12));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(a1 + 16));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)a1);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s16 *)(a1 + 50));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s16 *)(a1 + 48));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(u16 *)(a1 + 42));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, *(u16 *)(a1 + 40));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(14, *(s8 *)(a1 + 64));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(15, *(s8 *)(a1 + 65));
-    if (a2 != 0) {
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, *(s32 *)(a2 + 12));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s32 *)(a2 + 16));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, *(s32 *)a2);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, *(s16 *)(a2 + 50));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(11, *(s16 *)(a2 + 48));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(12, *(u16 *)(a2 + 42));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(13, *(u16 *)(a2 + 40));
+    Message message(1, 0);
+    ((NewsObject *)&message)->set_value(0, (s32)fixture->favourite_clubs[2]);
+    ((NewsObject *)&message)->set_value(1, (s32)fixture->disliked_clubs[0]);
+    ((NewsObject *)&message)->set_value(2, *(s32 *)fixture);
+    ((NewsObject *)&message)->set_value(3, *(s16 *)((s32)fixture + 50));
+    ((NewsObject *)&message)->set_value(4, *(s16 *)&fixture->disliked_staff[2]);
+    ((NewsObject *)&message)->set_value(5, *(u16 *)((s32)fixture + 42));
+    ((NewsObject *)&message)->set_value(6, *(u16 *)fixture->disliked_staff);
+    ((NewsObject *)&message)->set_value(14, *(s8 *)((s32)fixture + 64));
+    ((NewsObject *)&message)->set_value(15, *(s8 *)((s32)fixture + 65));
+    if (previous_fixture != 0) {
+        ((NewsObject *)&message)->set_value(7, (s32)previous_fixture->favourite_clubs[2]);
+        ((NewsObject *)&message)->set_value(8, (s32)previous_fixture->disliked_clubs[0]);
+        ((NewsObject *)&message)->set_value(9, *(s32 *)previous_fixture);
+        ((NewsObject *)&message)->set_value(10, *(s16 *)((s32)previous_fixture + 50));
+        ((NewsObject *)&message)->set_value(11, *(s16 *)&previous_fixture->disliked_staff[2]);
+        ((NewsObject *)&message)->set_value(12, *(u16 *)((s32)previous_fixture + 42));
+        ((NewsObject *)&message)->set_value(13, *(u16 *)previous_fixture->disliked_staff);
     } else {
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, -1);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(12, *(s16 *)a3);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(13, *(u16 *)(a3 + 2));
+        ((NewsObject *)&message)->set_value(7, -1);
+        ((NewsObject *)&message)->set_value(12, *(s16 *)date);
+        ((NewsObject *)&message)->set_value(13, *(u16 *)(date + 2));
     }
-    return ((T *)*(s32 *)(self + 0x1128))->fn_0068d0d0((u32)(u8 *)&o_frame, 223);
+    return this->news_list->append_item((u32)&message, 223);
 }

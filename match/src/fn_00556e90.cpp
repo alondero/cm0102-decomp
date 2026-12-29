@@ -1,54 +1,40 @@
-#include "match.h"
-
+#include "game.h"
+struct T {
+    s32 add_days_to_date(s32, s16);  // fn_0054c5b0
+};
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00ae2c90[];
-struct T {
-    s32 fn_0054c5b0(s32, s16);
-    void fn_00556d00(s32, s16);
-    void fn_00556e90(s32, s8, s32);
-    void fn_0058e340(s32, s32, s32);
-    s32 fn_007e82e0(s32, s32);
-};
 
-void T::fn_00556e90(s32 a1, s8 a2, s32 a3)
+void Discipline::serve_ban_match(s32 person_index, s8 body_index, s32 counts_match)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s16 v6;
-    s8 v7;
-    s8 v8;
-    v1 = ((T *)*(s32 *)(*(s32 *)self + a2 * 4))->fn_007e82e0(a1, 0);
-    if (v1 != 0) {
-        v4 = *(s16 *)(v1 + 6);
-        if (v4 != -1) {
-            v5 = *(s32 *)(self + 4);
-            v3 = v4 * 20 + v5;
-            v8 = *(s8 *)v3;
-            v2 = v3;
-            if (v8 != -1) {
-                u8 local_10[8];
-                *(Words2 *)local_10 = *(Words2 *)g_00ae2c90;
-                if (date_earlier((u32)local_10, v2 + 4) == 0 && a3 != 0) {
-                    v7 = *(s8 *)(v2 + 1) += 1;
-                    if (v8 == v7) {
-                        ((T *)*(s32 *)(self + 24))->fn_0058e340(a1 * 29 + *(s32 *)(self + 20) + 20, a1 * 29 + *(s32 *)(self + 20) + 24, v2);
-                        ((T *)self)->fn_00556d00(a1, *(s16 *)(v1 + 6));
+    char text[8];
+    char *ban_records;
+    s32 player_record = ((RuleBook *)((s32 *)*(s32 *)this)[body_index])->get_player_record((char *)person_index, 0);
+    if (player_record != 0) {
+        s16 value = *(s16 *)(player_record + 6);
+        if (value != -1) {
+            ban_records = this->ban_records;
+            s32 value_2 = value * 20 + (s32)ban_records;
+            s8 value_3 = *(s8 *)value_2;
+            s32 record = value_2;
+            if (value_3 != -1) {
+                char text_2[8];
+                *(Words2 *)(s32)text_2 = *(Words2 *)(s32)&game_date;
+                if (date_earlier((u32)text_2, record + 4) == 0 && counts_match != 0) {
+                    s8 value_4 = *(s8 *)(record + 1) += 1;
+                    if (value_3 == value_4) {
+                        ((FileLlist *)this->field_18)->append_file_record(person_index * 29 + (s32)this->person_records + 20, person_index * 29 + (s32)this->person_records + 24, (char *)record);
+                        remove_ban((char *)person_index, *(s16 *)(player_record + 6));
                         return;
                     }
                 }
             } else {
-                u8 local_10[8];
-                *(Words2 *)local_10 = *(Words2 *)g_00ae2c90;
-                if (date_earlier((u32)local_10, ((T *)(v2 + 4))->fn_0054c5b0((u32)local_8, *(s16 *)(v2 + 2))) == 0) {
-                    ((T *)*(s32 *)(self + 24))->fn_0058e340(a1 * 29 + *(s32 *)(self + 20) + 20, a1 * 29 + *(s32 *)(self + 20) + 24, v2);
-                    ((T *)self)->fn_00556d00(a1, *(s16 *)(v1 + 6));
+                char text_2[8];
+                *(Words2 *)(s32)text_2 = *(Words2 *)(s32)&game_date;
+                if (date_earlier((u32)text_2, ((T *)(record + 4))->add_days_to_date((u32)text, *(s16 *)(record + 2))) == 0) {
+                    ((FileLlist *)this->field_18)->append_file_record(person_index * 29 + (s32)this->person_records + 20, person_index * 29 + (s32)this->person_records + 24, (char *)record);
+                    remove_ban((char *)person_index, *(s16 *)(player_record + 6));
                 }
             }
         }

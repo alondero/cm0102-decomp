@@ -1,140 +1,98 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };
+#pragma pack(1)
+void before() {}
 
-extern "C" u8 g_009c116c[];
-extern "C" u8 g_00a7a43c[];
-extern "C" u8 g_00a7a46c[];
-extern "C" u8 g_00a7a49c[];
-extern "C" u8 g_00a7a4cc[];
-extern "C" u8 g_00a7a550[];
-extern "C" u8 g_00a7a5d8[];
-extern "C" u8 g_00a7a65c[];
-extern "C" u8 g_00a7a704[];
-extern "C" u8 g_00a7a7b0[];
-extern "C" s32 g_00ae23b0;
-extern "C" u8 g_00ae23b4[];
-extern "C" s32 g_00b6b7c0;
-extern "C" u8 g_00de1f64[];
-void fn_00542100(s32, s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-void fn_007e4fa0(s32, s32, s32);
-struct T {
-    void fn_004ae660(s32);
-    s32 fn_004ae8a0(s32, s32, s32);
-    s32 fn_00729500(s32, s32, s32, s32, s32);
-    s32 fn_00785830(s32);
-    u32 fn_007e7280(s32, s32, s32);
-};
-
-u32 T::fn_007e7280(s32 a1, s32 a2, s32 a3)
+char *RecordUtils::write_record_news_text(s32 news, s32 two_clubs, CompText *comp_text)
 {
-    u8 whole_frame[664];
-    s32 self = (s32)this;
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    s8 v19;
-    s8 v20;
-    s8 v21;
-    s8 v22;
-    *(s8 *)&(*(s32 *)(whole_frame + 4)) = 0;
-    Held0t1f o_frame;
-    if (a2 != 0) {
-        fn_007e4fa0(a1, (u32)&(*(s32 *)(whole_frame + 4)), (u32)(u8 *)&o_frame);
-        v11 = ((T *)a1)->fn_00785830((*(s8 *)&(*(s32 *)(whole_frame + 4)))++);
-        v9 = ((T *)a1)->fn_00785830((*(s8 *)&(*(s32 *)(whole_frame + 4)))++);
-        v17 = ((T *)a1)->fn_00785830(*&(*(s32 *)(whole_frame + 4)));
-        fn_00542100(*(s32 *)g_00ae23b4 + *(s32 *)((u8 *)&o_frame + 17) * 581, v11, (u32)(*(u8 (*)[300])(whole_frame + 52)), 300, 1, 0);
-        fn_00542100(*(s32 *)g_00ae23b4 + *(s32 *)((u8 *)&o_frame + 21) * 581, v9, (u32)(*(u8 (*)[300])(whole_frame + 352)), 300, 1, 0);
-        v13 = *(s32 *)g_00ae23b4;
-        v14 = *(s8 *)(*(s32 *)((u8 *)&o_frame + 17) * 581 + v13 + 82);
-        v12 = *(s8 *)(v13 + *(s32 *)((u8 *)&o_frame + 21) * 581 + 82);
-        v20 = *(s8 *)((u8 *)&o_frame + 26);
-        v19 = *(s8 *)((u8 *)&o_frame + 25);
-        if (v19 >= v20) {
-            fn_0066f4e0((u32)(*(u8 (*)[12])(whole_frame + 40)), (u32)g_009c116c, v19, v20);
+    struct Frame {
+        u8 unused[4];
+        s32 value;
+        u8 unused_2[32];
+        char out[12];
+        char out_name[300];
+        char out_name_2[300];
+        u8 unused_3[12];
+    } frame;
+    char *result;
+    Club *clubs_2;
+    *(s8 *)&frame.value = 0;
+    Held0t1f held0t1f;
+    if (two_clubs != 0) {
+        read_match_record(news, (u32)&frame.value, (u32)&held0t1f);
+        s32 home_form = ((NewsObject *)news)->get_value((*(s8 *)&frame.value)++);
+        s32 away_form = ((NewsObject *)news)->get_value((*(s8 *)&frame.value)++);
+        s32 stadium_id = ((NewsObject *)news)->get_value(frame.value);
+        format_team_name(&clubs[*(s32 *)((u8 *)&held0t1f + 17)], home_form, frame.out_name, 300, 1, 0);
+        format_team_name(&clubs[*(s32 *)((u8 *)&held0t1f + 21)], away_form, frame.out_name_2, 300, 1, 0);
+        clubs_2 = clubs;
+        s8 home_gender = clubs_2[*(s32 *)((u8 *)&held0t1f + 17)].short_name_gender;
+        s8 away_gender = clubs_2[*(s32 *)((u8 *)&held0t1f + 21)].short_name_gender;
+        s8 away_goals = *(s8 *)((u8 *)&held0t1f + 26);
+        s8 home_goals = *(s8 *)((u8 *)&held0t1f + 25);
+        if (home_goals >= away_goals) {
+            format_text(frame.out, score_format, home_goals, away_goals);
         } else {
-            fn_0066f4e0((u32)(*(u8 (*)[12])(whole_frame + 40)), (u32)g_009c116c, v20, v19);
+            format_text(frame.out, score_format, away_goals, home_goals);
         }
-        v16 = *(s8 *)((u8 *)&o_frame + 25);
-        v15 = *(s8 *)((u8 *)&o_frame + 26);
-        if (v17 != -1) {
-            if (v16 > v15) {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a7b0, v14, v14, v12, v12, *(s8 *)(g_00ae23b0 + v17 * 78 + 55), *(s8 *)(g_00ae23b0 + v17 * 78 + 55), (u32)(*(u8 (*)[300])(whole_frame + 52)), (u32)(*(u8 (*)[300])(whole_frame + 352)), (u32)(*(u8 (*)[12])(whole_frame + 40)), g_00ae23b0 + v17 * 78 + 4);
+        s8 left_goals = *(s8 *)((u8 *)&held0t1f + 25);
+        s8 right_goals = *(s8 *)((u8 *)&held0t1f + 26);
+        if (stadium_id != -1) {
+            if (left_goals > right_goals) {
+                format_text(text_buffer, g_00a7a7b0, home_gender, home_gender, away_gender, away_gender, stadiums[stadium_id].name_gender, stadiums[stadium_id].name_gender, frame.out_name, frame.out_name_2, frame.out, stadiums[stadium_id].name);
             } else {
-                v18 = v17 * 5;
-                if (v16 == v15) {
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a704, v14, v14, v12, v12, *(s8 *)(g_00ae23b0 + v18 * 16 - v17 * 2 + 55), *(s8 *)(g_00ae23b0 + v18 * 16 - v17 * 2 + 55), (u32)(*(u8 (*)[300])(whole_frame + 52)), (u32)(*(u8 (*)[12])(whole_frame + 40)), (u32)(*(u8 (*)[300])(whole_frame + 352)), g_00ae23b0 + v18 * 16 - v17 * 2 + 4);
+                s32 value_2 = stadium_id * 5;
+                if (left_goals == right_goals) {
+                    format_text(text_buffer, g_00a7a704, home_gender, home_gender, away_gender, away_gender, *(s8 *)((s32)stadiums + value_2 * 16 - stadium_id * 2 + 55), *(s8 *)((s32)stadiums + value_2 * 16 - stadium_id * 2 + 55), frame.out_name, frame.out, frame.out_name_2, (s32)stadiums + value_2 * 16 - stadium_id * 2 + 4);
                 } else {
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a65c, v14, v14, v12, v12, *(s8 *)(g_00ae23b0 + v18 * 16 - v17 * 2 + 55), *(s8 *)(g_00ae23b0 + v18 * 16 - v17 * 2 + 55), (u32)(*(u8 (*)[300])(whole_frame + 52)), (u32)(*(u8 (*)[12])(whole_frame + 40)), (u32)(*(u8 (*)[300])(whole_frame + 352)), g_00ae23b0 + v18 * 16 - v17 * 2 + 4);
+                    format_text(text_buffer, g_00a7a65c, home_gender, home_gender, away_gender, away_gender, *(s8 *)((s32)stadiums + value_2 * 16 - stadium_id * 2 + 55), *(s8 *)((s32)stadiums + value_2 * 16 - stadium_id * 2 + 55), frame.out_name, frame.out, frame.out_name_2, (s32)stadiums + value_2 * 16 - stadium_id * 2 + 4);
                 }
             }
-        } else if (v16 > v15) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a5d8, v14, v14, v12, v12, (u32)(*(u8 (*)[300])(whole_frame + 52)), (u32)(*(u8 (*)[300])(whole_frame + 352)), (u32)(*(u8 (*)[12])(whole_frame + 40)));
-        } else if (v16 == v15) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a550, v14, v14, v12, v12, (u32)(*(u8 (*)[300])(whole_frame + 52)), (u32)(*(u8 (*)[12])(whole_frame + 40)), (u32)(*(u8 (*)[300])(whole_frame + 352)));
+        } else if (left_goals > right_goals) {
+            format_text(text_buffer, g_00a7a5d8, home_gender, home_gender, away_gender, away_gender, frame.out_name, frame.out_name_2, frame.out);
+        } else if (left_goals == right_goals) {
+            format_text(text_buffer, g_00a7a550, home_gender, home_gender, away_gender, away_gender, frame.out_name, frame.out, frame.out_name_2);
         } else {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a4cc, v14, v14, v12, v12, (u32)(*(u8 (*)[300])(whole_frame + 52)), (u32)(*(u8 (*)[12])(whole_frame + 40)), (u32)(*(u8 (*)[300])(whole_frame + 352)));
+            format_text(text_buffer, g_00a7a4cc, home_gender, home_gender, away_gender, away_gender, frame.out_name, frame.out, frame.out_name_2);
         }
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-        if (((T *)g_00b6b7c0)->fn_00729500(*(s32 *)((u8 *)&o_frame + 27), *(s32 *)((u8 *)&o_frame + 17), *(s32 *)((u8 *)&o_frame + 21), *(s32 *)&o_frame, *(s32 *)((u8 *)&o_frame + 2)) != 0) {
-            ((T *)a3)->fn_004ae8a0((u32)(*(u8 (*)[12])(whole_frame + 40)), 2003, *(s32 *)((u8 *)&o_frame + 27));
+        comp_text->set_text(text_buffer);
+        if (((MatchStats *)match_stats)->matches_index_entry(*(s32 *)((u8 *)&held0t1f + 27), *(s32 *)((u8 *)&held0t1f + 17), *(s32 *)((u8 *)&held0t1f + 21), *(s32 *)&held0t1f, *(s32 *)((u8 *)&held0t1f + 2)) != 0) {
+            comp_text->add_replacement(frame.out, 2003, *(s32 *)((u8 *)&held0t1f + 27));
         }
-        v10 = *(s32 *)((u8 *)&o_frame + 17);
-        if (v11 != 0) {
-            ((T *)a3)->fn_004ae8a0((u32)(*(u8 (*)[300])(whole_frame + 52)), 2006, *(s32 *)g_00ae23b4 + v10 * 581);
+        s32 value_3 = *(s32 *)((u8 *)&held0t1f + 17);
+        if (home_form != 0) {
+            comp_text->add_replacement(frame.out_name, 2006, (s32)&clubs[value_3]);
         } else {
-            ((T *)a3)->fn_004ae8a0((u32)(*(u8 (*)[300])(whole_frame + 52)), 2005, *(s32 *)g_00ae23b4 + v10 * 581);
+            comp_text->add_replacement(frame.out_name, 2005, (s32)&clubs[value_3]);
         }
-        v3 = *(s32 *)((u8 *)&o_frame + 21);
-        v4 = v3 * 9;
-        if (v9 != 0) {
-            v1 = ((T *)a3)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v3 * 5 + v4 * 64 + 56, 2006, *(s32 *)g_00ae23b4 + v3 * 5 + v4 * 64);
+        s32 value_4 = *(s32 *)((u8 *)&held0t1f + 21);
+        s32 value_5 = value_4 * 9;
+        if (away_form != 0) {
+            result = comp_text->add_replacement((char *)((s32)clubs + value_4 * 5 + value_5 * 64 + 56), 2006, (s32)clubs + value_4 * 5 + value_5 * 64);
         } else {
-            v1 = ((T *)a3)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v3 * 5 + v4 * 64 + 56, 2005, *(s32 *)g_00ae23b4 + v3 * 5 + v4 * 64);
+            result = comp_text->add_replacement((char *)((s32)clubs + value_4 * 5 + value_5 * 64 + 56), 2005, (s32)clubs + value_4 * 5 + value_5 * 64);
         }
     } else {
-        fn_007e4fa0(a1, (u32)&(*(s32 *)(whole_frame + 4)), (u32)(u8 *)&o_frame);
-        v5 = ((T *)a1)->fn_00785830(*&(*(s32 *)(whole_frame + 4)));
-        fn_00542100(*(s32 *)g_00ae23b4 + *(s32 *)((u8 *)&o_frame + 17) * 581, v5, (u32)(*(u8 (*)[300])(whole_frame + 52)), 300, 1, 1);
-        v6 = *(s8 *)(*(s32 *)g_00ae23b4 + *(s32 *)((u8 *)&o_frame + 17) * 581 + 82);
-        v8 = *(s8 *)((u8 *)&o_frame + 25);
-        v7 = *(s8 *)((u8 *)&o_frame + 26);
-        if (v8 > v7) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a49c, v6, v6, (u32)(*(u8 (*)[300])(whole_frame + 52)));
-        } else if (v8 == v7) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a46c, v6, v6, (u32)(*(u8 (*)[300])(whole_frame + 52)));
+        read_match_record(news, (u32)&frame.value, (u32)&held0t1f);
+        s32 club_form = ((NewsObject *)news)->get_value(frame.value);
+        format_team_name(&clubs[*(s32 *)((u8 *)&held0t1f + 17)], club_form, frame.out_name, 300, 1, 1);
+        s8 gender = clubs[*(s32 *)((u8 *)&held0t1f + 17)].short_name_gender;
+        s8 goals_for = *(s8 *)((u8 *)&held0t1f + 25);
+        s8 goals_against = *(s8 *)((u8 *)&held0t1f + 26);
+        if (goals_for > goals_against) {
+            format_text(text_buffer, g_00a7a49c, gender, gender, frame.out_name);
+        } else if (goals_for == goals_against) {
+            format_text(text_buffer, g_00a7a46c, gender, gender, frame.out_name);
         } else {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7a43c, v6, v6, (u32)(*(u8 (*)[300])(whole_frame + 52)));
+            format_text(text_buffer, g_00a7a43c, gender, gender, frame.out_name);
         }
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-        v2 = *(s32 *)((u8 *)&o_frame + 17);
-        if (v5 != 0) {
-            v1 = ((T *)a3)->fn_004ae8a0((u32)(*(u8 (*)[300])(whole_frame + 52)), 2006, *(s32 *)g_00ae23b4 + v2 * 581);
+        comp_text->set_text(text_buffer);
+        s32 value_6 = *(s32 *)((u8 *)&held0t1f + 17);
+        if (club_form != 0) {
+            result = comp_text->add_replacement(frame.out_name, 2006, (s32)&clubs[value_6]);
         } else {
-            v1 = ((T *)a3)->fn_004ae8a0((u32)(*(u8 (*)[300])(whole_frame + 52)), 2005, *(s32 *)g_00ae23b4 + v2 * 581);
+            result = comp_text->add_replacement(frame.out_name, 2005, (s32)&clubs[value_6]);
         }
     }
-    return v1;
+    return result;
 }

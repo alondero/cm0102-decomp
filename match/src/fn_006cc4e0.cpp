@@ -1,20 +1,12 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
+#include "game.h"
 extern "C" s32 abs(s32);
-struct T {
-    float fn_006cc4e0(s8, s8, s8, s8);
-};
 
-float T::fn_006cc4e0(s8 a1, s8 a2, s8 a3, s8 a4)
+float MatchEng::get_square_distance(s8 value, s8 y1, s8 value_2, s8 y2)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v1 = abs(a1 - a3);
-    v2 = abs(a2 - a4);
-    if ((s8)v1 >= 0 && (s8)v1 <= 8 && (s8)v2 >= 0 && (s8)v2 <= 11) {
-        return *(float *)((u32)g_00a15e44 + ((s8)v2 * 36 + (s8)v1 * 4));
+    s32 dx = abs(value - value_2);
+    s32 dy = abs(y1 - y2);
+    if ((s8)dx >= 0 && (s8)dx <= 8 && (s8)dy >= 0 && (s8)dy <= 11) {
+        return *(float *)((u32)distance_table + ((s8)dy * 36 + (s8)dx * 4));
     }
     return 1000.0f;
 }

@@ -1,73 +1,60 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63c98[];
-extern "C" u8 g_00b74450[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" s32 strcmp(s8 *, s8 *);
-struct T {
-    void fn_00600090(s32, s32, s32);
-    void fn_006003d0(s32, s32);
-    s32 fn_00600740(s32, s32);
-    void fn_00600870(s32, s32, s32);
-    s32 fn_007ff010(s32);
-};
 
-s32 fn_0088bee0(s32 a1)
+s32 on_nickname_click(s32 click)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v4 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v3 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    v12 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v12 == 50) {
+    s32 fallback;
+    s32 result;
+    char *nickname;
+    Person *person;
+    s32 accept_code;
+    s16 unused;
+    s32 unused_2;
+    s32 cancel_code;
+    s32 unused_3;
+    s32 remove_code;
+    s32 unused_4;
+    s32 ok_code;
+    s32 unused_5;
+    person = (Person *)screens.get_page_value(0);
+    nickname = (char *)screens.get_page_value(1);
+    ok_code = row_first_or_usual((u32)&screens, (s16)click);
+    if (ok_code == 50) {
         return -11;
     }
-    v10 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v10 == 53) {
-        ((T *)*(s32 *)g_00b63c98)->fn_006003d0(v4, 0);
-        fn_009452ca(v3);
+    remove_code = row_first_or_usual((u32)&screens, (s16)click);
+    if (remove_code == 53) {
+        ((HumanManager *)*(s32 *)g_00b63c98)->remove_player_note(person, 0);
+        free_memory((s32)nickname);
         return -9;
     }
-    v8 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v8 == 52) {
-        fn_009452ca(v3);
+    cancel_code = row_first_or_usual((u32)&screens, (s16)click);
+    if (cancel_code == 52) {
+        free_memory((s32)nickname);
         return -9;
     }
-    v5 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v5 == 51) {
-        if (*(s32 *)(v4 + 12) != 0 && *(s8 *)*(s32 *)(v4 + 12) != 0) {
-            if (strcmp((s8 *)*(s32 *)(v4 + 12), (s8 *)v3) == 0) {
+    accept_code = row_first_or_usual((u32)&screens, (s16)click);
+    if (accept_code == 51) {
+        if (person->common_name != 0 && *(s8 *)person->common_name != 0) {
+            if (strcmp((char *)person->common_name, nickname) == 0) {
                 goto L36_l;
             }
         }
-        if (((T *)*(s32 *)g_00b63c98)->fn_00600740(v4, 0) != 0) {
-            ((T *)*(s32 *)g_00b63c98)->fn_00600870(v4, v3, 0);
-            fn_009452ca(v3);
+        if (((HumanManager *)*(s32 *)g_00b63c98)->has_player_note(person, 0) != 0) {
+            ((HumanManager *)*(s32 *)g_00b63c98)->change_player_note(person, nickname, 0);
+            free_memory((s32)nickname);
             return -9;
         }
-        ((T *)*(s32 *)g_00b63c98)->fn_00600090(v4, v3, 0);
+        ((HumanManager *)*(s32 *)g_00b63c98)->add_player_note(person, nickname, 0);
     L36_l:;
         ;
-        fn_009452ca(v3);
+        free_memory((s32)nickname);
         return -9;
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    result = run_menubar_action(click);
+    if (result == 0) {
+        fallback = follow_screen_link(click);
+        return fallback;
     }
-    return v2;
+    return result;
 }

@@ -1,129 +1,86 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c4674[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_00521e60(s32, s32, s32, s32, s32, s32, s32);
-void fn_00521eb0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-void fn_0068a160(s32, s32, s32, s32, s32, s32, s32, u16, s32);
-void fn_0068a1c0(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    s32 fn_0057d190(s8, s32, s32, s32);
-};
-
-s32 T::fn_0057d190(s8 a1, s32 a2, s32 a3, s32 a4)
+s32 EuroChampQual::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 <= *(s8 *)(self + 255)) {
-        v3 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 1;
+    char unused[256];
+    char unused_2[256];
+    s32 value;
+    if (stage <= this->last_group_index) {
+        value = 0;
+        if (extra_out != 0) {
+            *(s32 *)extra_out = 1;
         }
-        *(s16 *)a2 = 10;
-        *(s16 *)a3 = a1 + 1001;
-        v4 = fn_00944e46(650);
-        if (v4 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 187);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v3;
-            }
+        *(s16 *)round_count = 10;
+        *(s16 *)extra_days = stage + 1001;
+        s32 group_rounds = allocate(650);
+        if (group_rounds == 0) {
+            REPORT_ERROR(euro_champ_qual_source, 187);
             return 0;
         }
-        fn_0068a160(v4, 0, 2, 8, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 0, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 1, 6, 8, 0, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 1, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 2, 7, 9, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 2, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 3, 11, 9, 0, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 3, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 4, 24, 2, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 4, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 5, 28, 2, 1, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 5, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 6, 6, 5, 1, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 6, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 7, 2, 8, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 7, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 8, 6, 8, 1, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 8, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 9, 7, 9, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 9, 0, -1, -1, -1, 0);
-        return v4;
+        set_round_date(group_rounds, 0, 2, 8, 0, 5, 1, this->year, 0);
+        set_round_draw(group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 1, 6, 8, 0, 2, 2, this->year, 0);
+        set_round_draw(group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 2, 7, 9, 0, 5, 1, this->year, 0);
+        set_round_draw(group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 3, 11, 9, 0, 2, 2, this->year, 0);
+        set_round_draw(group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 4, 24, 2, 1, 5, 1, this->year, 0);
+        set_round_draw(group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 5, 28, 2, 1, 2, 2, this->year, 0);
+        set_round_draw(group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 6, 6, 5, 1, 2, 2, this->year, 0);
+        set_round_draw(group_rounds, 6, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 7, 2, 8, 1, 5, 1, this->year, 0);
+        set_round_draw(group_rounds, 7, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 8, 6, 8, 1, 2, 2, this->year, 0);
+        set_round_draw(group_rounds, 8, 0, -1, -1, -1, 0);
+        set_round_date(group_rounds, 9, 7, 9, 1, 5, 1, this->year, 0);
+        set_round_draw(group_rounds, 9, 0, -1, -1, -1, 0);
+        return group_rounds;
     }
-    if (a1 != *(s8 *)(self + 256) && a1 == *(s8 *)(self + 257)) {
-        v3 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 0;
+    if (stage != this->runners_up_stage && stage == this->playoff_round) {
+        value = 0;
+        if (extra_out != 0) {
+            *(s32 *)extra_out = 0;
         }
-        *(s16 *)a2 = 1;
-        *(s16 *)a3 = 0;
-        v1 = fn_00944e46(104);
-        if (v1 == 0) {
-            {
-                u8 file_name_2[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name_2, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_2, file_type_2, 245);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v3;
-            }
+        *(s16 *)round_count = 1;
+        *(s16 *)extra_days = 0;
+        s32 playoff_rounds = allocate(104);
+        if (playoff_rounds == 0) {
+            REPORT_ERROR(euro_champ_qual_source, 245);
             return 0;
         }
-        fn_00521e60(v1, 0, 11, 9, 1, 2, *(s16 *)(self + 64));
-        fn_00521eb0(v1, 0, 11, 10, 1, 5, 1, *(s16 *)(self + 64), 0);
-        *(s16 *)(v1 + 7) = 160;
-        *(s16 *)(v1 + 9) = 0;
-        *(s16 *)(v1 + 11) = 0;
-        *(s16 *)(v1 + 13) = 0;
-        *(s8 *)(v1 + 23) = 10;
-        *(s16 *)(v1 + 15) = 3;
-        *(s16 *)(v1 + 30) = 0;
-        *(s8 *)(v1 + 32) = 0;
-        *(s8 *)(v1 + 33) = 2;
-        *(s8 *)(v1 + 34) = 4;
-        *(s32 *)(v1 + 92) = 0;
-        *(s32 *)(v1 + 96) = 0;
-        *(s32 *)(v1 + 100) = 0;
-        v2 = *(s8 *)(self + 246);
-        if (v2 == 1) {
-            *(s16 *)(v1 + 24) = 6;
-            *(s16 *)(v1 + 26) = 3;
-            *(s16 *)(v1 + 28) = 6;
-            return v1;
+        set_round_day(playoff_rounds, 0, 11, 9, 1, 2, this->year);
+        set_round_dates_with_time(playoff_rounds, 0, 11, 10, 1, 5, 1, this->year, 0);
+        *(s16 *)(playoff_rounds + 7) = 160;
+        *(s16 *)(playoff_rounds + 9) = 0;
+        *(s16 *)(playoff_rounds + 11) = 0;
+        *(s16 *)(playoff_rounds + 13) = 0;
+        *(s8 *)(playoff_rounds + 23) = 10;
+        *(s16 *)(playoff_rounds + 15) = 3;
+        *(s16 *)(playoff_rounds + 30) = 0;
+        *(s8 *)(playoff_rounds + 32) = 0;
+        *(s8 *)(playoff_rounds + 33) = 2;
+        *(s8 *)(playoff_rounds + 34) = 4;
+        *(s32 *)(playoff_rounds + 92) = 0;
+        *(s32 *)(playoff_rounds + 96) = 0;
+        *(s32 *)(playoff_rounds + 100) = 0;
+        s8 value_2 = this->field_f6;
+        if (value_2 == 1) {
+            *(s16 *)(playoff_rounds + 24) = 6;
+            *(s16 *)(playoff_rounds + 26) = 3;
+            *(s16 *)(playoff_rounds + 28) = 6;
+            return playoff_rounds;
         }
-        if (v2 == 2) {
-            *(s16 *)(v1 + 24) = 8;
-            *(s16 *)(v1 + 26) = 4;
-            *(s16 *)(v1 + 28) = 8;
-            return v1;
+        if (value_2 == 2) {
+            *(s16 *)(playoff_rounds + 24) = 8;
+            *(s16 *)(playoff_rounds + 26) = 4;
+            *(s16 *)(playoff_rounds + 28) = 8;
+            return playoff_rounds;
         }
-        {
-            u8 file_name_3[256];
-            u8 file_type_3[256];
-            fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name_3, (s32)file_type_3);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_3, 283);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        return v1;
+        REPORT_ERROR(euro_champ_qual_source, 283);
+        return playoff_rounds;
     }
     return 0;
 }

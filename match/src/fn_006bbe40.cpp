@@ -1,12 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_006bbe40();
-    u8 fn_006cd490(u8);
-};
-
-void T::fn_006bbe40()
+void MatchEng::move_loose_ball()
 {
     u32 self = (u32)this;
     s32 first;
@@ -36,8 +30,8 @@ void T::fn_006bbe40()
         if ((s8)state <= 0) {
             goto check_l;
         }
-        first = fn_0090cfc0((s32)(s8)state * (s32)(s8)state);
-        second = fn_0090cfc0(2);
+        first = random_below((s32)(s8)state * (s32)(s8)state);
+        second = random_below(2);
         if (first < second) {
             goto check_l;
         }
@@ -71,15 +65,12 @@ void T::fn_006bbe40()
     }
 check_l:;
     x = *(u8 *)(self + 0x8ea7u);
-    if ((s8)x < 0) {
-        goto outside_l;
+    if (!((s8)x < 0)) {
+        y = *(u8 *)(self + 0x8ea8u);
+        if (!((s8)y < 0 || (s8)x >= 9 || (s8)y >= 12)) {
+            return;
+        }
     }
-    y = *(u8 *)(self + 0x8ea8u);
-    if ((s8)y < 0 || (s8)x >= 9 || (s8)y >= 12) {
-        goto outside_l;
-    }
-    return;
-outside_l:;
     flag = *(u8 *)(self + 0x8eabu);
-    ((T *)self)->fn_006cd490(flag);
+    ((MatchEng *)self)->put_ball_out_of_play(flag);
 }

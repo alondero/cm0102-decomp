@@ -1,112 +1,111 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_00942c00(s32, s32, s32, s32);
+}
 
-s32 fn_00941630(s32, s32, s32, s32, s32, s32);
-void fn_00941760(s32, s32);
-s32 fn_00942c00(s32, s32, s32, s32);
-
-u32 fn_00942a40(s32 a1, s32 a2)
+u32 get_glyph_index(Finance *font, s32 code)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    u16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    u16 v12;
-    u16 v13;
-    s32 v14;
-    u16 v15;
-    s16 v16;
-    s16 v17;
-    s32 v18;
-    u16 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    if (*(s32 *)(a1 + 40) == 0) {
-        v28 = *(s32 *)a1;
-        v26 = 0;
-        v29 = *(s16 *)(v28 + 8);
-        if (v29 > 0) {
-            v27 = *(s32 *)(v28 + 16);
-            v30 = v27;
+    s32 delta;
+    u8 *delta_ptr;
+    s32 stride;
+    u16 segment_bytes;
+    s32 count_byte;
+    s32 segments;
+    s32 char_map;
+    u8 *start_ptr;
+    s32 next_end;
+    s32 end_low;
+    s32 end_ptr;
+    u16 entry_index;
+    u16 segment_start;
+    u8 *range_ptr;
+    u16 range_offset;
+    s16 format;
+    s16 glyph;
+    u8 *entry_ptr;
+    u16 offset;
+    s32 first_low;
+    s32 subtable;
+    s32 count_low;
+    s32 count_ptr;
+    Club *stream;
+    s32 *cmap_entry;
+    s32 i;
+    s32 entries;
+    s32 directory;
+    s32 table_count;
+    s32 *entry;
+    if (font->field_28 == 0) {
+        directory = *(s32 *)font;
+        i = 0;
+        table_count = *(s16 *)(directory + 8);
+        if (table_count > 0) {
+            entries = *(s32 *)(directory + 16);
+            entry = (s32 *)entries;
             do {
-                if (*(s32 *)(*(s32 *)v30 + 4) == 0x636d6170) {
-                    v25 = *(s32 *)(v27 + v26 * 4);
+                if (*(s32 *)(*entry + 4) == 0x636d6170) {
+                    cmap_entry = (s32 *)((s32 *)entries)[i];
                     goto L6_l;
                 }
-                v26 = v26 + 1;
-                v30 = v30 + 4;
-            } while (v26 < v29);
+                i++;
+                entry++;
+            } while (i < table_count);
         }
-        v25 = 0;
+        cmap_entry = 0;
     L6_l:;
         ;
-        v24 = fn_00941630(*(s32 *)(a1 + 92), *(s32 *)(a1 + 84), *(s32 *)(v25 + 12), *(s32 *)(v25 + 16), 0, 0);
-        *(s32 *)(a1 + 40) = fn_00942c00(*(s32 *)(a1 + 92), *(s16 *)(a1 + 48), *(s16 *)(a1 + 50), v24);
-        fn_00941760(v24, 0);
+        stream = create_data_stream((Finance *)font->field_5c, (s32 *)font->field_54, cmap_entry[3], cmap_entry[4], 0, 0);
+        font->field_28 = (Club *)here::fn_00942c00(font->field_5c, *(s16 *)&font->current_stage, *(s16 *)((s32)font + 50), (s32)stream);
+        close_stream(stream, 0);
     }
-    v7 = *(s32 *)(a1 + 40);
-    v16 = *(s16 *)(v7 + 22);
-    if (v16 == 0) {
-        if ((u16)a2 < 256) {
-            return *(u8 *)(*(s32 *)(*(s32 *)(*(s32 *)(v7 + 8) + *(s16 *)(v7 + 20) * 4) + 4) + *(s32 *)(v7 + 12) + (u16)a2 + 6);
+    char_map = (s32)font->field_28;
+    format = *(s16 *)(char_map + 22);
+    if (format == 0) {
+        if ((u16)code < 256) {
+            return *(u8 *)(*(s32 *)(((s32 *)*(s32 *)(char_map + 8))[*(s16 *)(char_map + 20)] + 4) + *(s32 *)(char_map + 12) + (u16)code + 6);
         }
         return 0;
     }
-    if (v16 == 6) {
-        v17 = 0;
-        v21 = *(s32 *)(*(s32 *)(*(s32 *)(v7 + 8) + *(s16 *)(v7 + 20) * 4) + 4) + *(s32 *)(v7 + 12) + 6;
-        v20 = v21 + 1;
-        v23 = v20 + 1;
-        v19 = a2 - (*(u8 *)v21 * 256 | *(u8 *)v20);
-        v22 = v23 + 1;
-        v18 = *(u8 *)v23 * 256 | *(u8 *)v22;
-        if (v19 < (u16)v18) {
-            v18 = v22 + v19 * 2 + 1;
-            v17 = *(u8 *)v18 * 256 | *(u8 *)(v18 + 1);
+    if (format == 6) {
+        glyph = 0;
+        subtable = *(s32 *)(((s32 *)*(s32 *)(char_map + 8))[*(s16 *)(char_map + 20)] + 4) + *(s32 *)(char_map + 12) + 6;
+        first_low = subtable + 1;
+        count_ptr = first_low + 1;
+        offset = code - (*(u8 *)subtable * 256 | *(u8 *)first_low);
+        count_low = count_ptr + 1;
+        entry_ptr = (u8 *)(*(u8 *)count_ptr * 256 | *(u8 *)count_low);
+        if (offset < (u16)(s32)entry_ptr) {
+            entry_ptr = (u8 *)(count_low + offset * 2 + 1);
+            glyph = *entry_ptr * 256 | entry_ptr[1];
         }
-        return (u16)v17;
+        return (u16)glyph;
     }
-    if (v16 == 4) {
-        v6 = *(s32 *)(*(s32 *)(*(s32 *)(v7 + 8) + *(s16 *)(v7 + 20) * 4) + 4) + *(s32 *)(v7 + 12) + 6;
-        v5 = v6 + 1;
-        v4 = *(u8 *)v6 * 256 | *(u8 *)v5;
-        v11 = v5 + 7;
+    if (format == 4) {
+        segments = *(s32 *)(((s32 *)*(s32 *)(char_map + 8))[*(s16 *)(char_map + 20)] + 4) + *(s32 *)(char_map + 12) + 6;
+        count_byte = segments + 1;
+        segment_bytes = *(u8 *)segments * 256 | *(u8 *)count_byte;
+        end_ptr = count_byte + 7;
         while (1) {
-            v10 = v11 + 1;
-            v9 = v10 + 1;
-            if ((u16)a2 <= (u16)(*(u8 *)v11 * 256 | *(u8 *)v10)) {
+            end_low = end_ptr + 1;
+            next_end = end_low + 1;
+            if ((u16)code <= (u16)(*(u8 *)end_ptr * 256 | *(u8 *)end_low)) {
                 break;
             }
-            v11 = v9;
+            end_ptr = next_end;
         }
-        v3 = v4;
-        v8 = v9 + v3;
-        v13 = *(u8 *)v8 * 256 | *(u8 *)(v8 + 1);
-        if ((u16)a2 >= v13) {
-            v2 = v8 + v3;
-            v12 = a2 - v13;
-            v1 = *(u8 *)v2 * 256 | *(u8 *)(v2 + 1);
-            v14 = v2 + v3;
-            v15 = *(u8 *)v14 * 256 | *(u8 *)(v14 + 1);
-            if (v15 == 0) {
-                return a2 + v1;
+        stride = segment_bytes;
+        start_ptr = (u8 *)(next_end + stride);
+        segment_start = *start_ptr * 256 | start_ptr[1];
+        if ((u16)code >= segment_start) {
+            delta_ptr = (u8 *)((s32)start_ptr + stride);
+            entry_index = code - segment_start;
+            delta = *delta_ptr * 256 | delta_ptr[1];
+            range_ptr = (u8 *)((s32)delta_ptr + stride);
+            range_offset = *range_ptr * 256 | range_ptr[1];
+            if (range_offset == 0) {
+                return code + delta;
             }
-            return (*(u8 *)(v15 + v14 + v12 * 2) * 256 | *(u8 *)(v15 + v14 + v12 * 2 + 1)) + v1;
+            return (*(u8 *)(range_offset + (s32)range_ptr + entry_index * 2) * 256 | *(u8 *)(range_offset + (s32)range_ptr + entry_index * 2 + 1)) + delta;
         }
     }
     return 0;

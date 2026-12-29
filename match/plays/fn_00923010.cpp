@@ -1,61 +1,53 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_00ae2c90;
-struct T {
-    void fn_00923010(s32, s32);
-    s8 fn_009232c0(s32, s32);
-};
-
-void T::fn_00923010(s32 a1, s32 a2)
+void Weather::get_match_weather(s32 out_weather, Preferences *match)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s16 v19;
-    s8 v20;
-    s8 v21;
-    s8 v22;
-    v12 = 0;
-    if (*(s32 *)self != 0 && *(s32 *)(self + 8) != 0) {
-        if (a2 != 0) {
-            v17 = *(s32 *)(a2 + 24);
-            if (v17 != 0) {
-                v12 = *(s32 *)(v17 + 56);
-                if (v12 != 0) {
+    s32 value;
+    s8 value_2;
+    s32 value_3;
+    s32 value_4;
+    s8 temperature;
+    s8 *thresholds;
+    s8 season;
+    s32 climate;
+    s32 value_5;
+    s32 value_6;
+    s32 name;
+    City *city;
+    City *city_found;
+    Nation *nation;
+    s32 home_record;
+    Stadium *stadium;
+    s32 venue_record;
+    s32 climate_index;
+    s16 day;
+    s8 temperature_roll;
+    s8 rain_roll;
+    s8 wind_roll;
+    city = 0;
+    if (*(s32 *)this != 0 && this->climate_count != 0) {
+        if (match != 0) {
+            venue_record = (s32)match->disliked_clubs[2];
+            if (venue_record != 0) {
+                city = (City *)*(s32 *)(venue_record + 56);
+                if (city != 0) {
                     goto L17_l;
                 }
             }
         }
-        v15 = *(s32 *)(a2 + 28);
-        if (v15 != 0) {
-            v16 = *(s32 *)(v15 + 105);
-            if (v16 != 0) {
-                v13 = *(s32 *)(v16 + 56);
-                if (v13 != 0) {
+        home_record = (s32)match->favourite_staff[0];
+        if (home_record != 0) {
+            stadium = (Stadium *)*(s32 *)(home_record + 105);
+            if (stadium != 0) {
+                city_found = stadium->city;
+                if (city_found != 0) {
                     goto L12_l;
                 }
             }
-            v14 = *(s32 *)(v15 + 83);
-            if (v14 != 0) {
-                v13 = *(s32 *)(v14 + 122);
-                if (v13 != 0) {
-                } else {
+            nation = (Nation *)*(s32 *)(home_record + 83);
+            if (nation != 0) {
+                city_found = nation->capital;
+                if (city_found == 0) {
                     goto L13_l;
                 }
             } else {
@@ -63,110 +55,110 @@ void T::fn_00923010(s32 a1, s32 a2)
             }
         L12_l:;
             ;
-            if (v13 != 0) {
-                v12 = v13;
+            if (city_found != 0) {
+                city = city_found;
                 goto L17_l;
             }
-            v12 = v13;
+            city = city_found;
         }
     L13_l:;
         ;
-        *(s8 *)(a1 + 3) = 0;
+        *(s8 *)(out_weather + 3) = 0;
     L14_l:;
         ;
-        v8 = *(s32 *)self;
+        climate = *(s32 *)this;
     L15_l:;
         ;
-        if (a2 != 0) {
-            v19 = *(s16 *)(a2 + 42);
+        if (match != 0) {
+            day = *(s16 *)((s32)match + 42);
         } else {
-            v19 = g_00ae2c90;
+            day = *(s32 *)&game_date;
         }
-        if (v19 < *(s16 *)(v8 + 30)) {
-            v7 = 3;
-        } else if (v19 < *(s16 *)(v8 + 49)) {
-            v7 = 0;
-        } else if (v19 < *(s16 *)(v8 + 68)) {
-            v7 = 1;
+        if (day < *(s16 *)(climate + 30)) {
+            season = 3;
+        } else if (day < *(s16 *)(climate + 49)) {
+            season = 0;
+        } else if (day < *(s16 *)(climate + 68)) {
+            season = 1;
         } else {
-            v7 = v19 >= *(s16 *)(v8 + 87) ? 3 : 2;
+            season = day >= *(s16 *)(climate + 87) ? 3 : 2;
         }
-        if (v12 == 0) {
-            *(s8 *)a1 = v12;
-            *(s8 *)(a1 + 1) = v12;
-            v5 = ((T *)self)->fn_009232c0(2, a2);
+        if (city == 0) {
+            *(s8 *)out_weather = (s32)city;
+            *(s8 *)(out_weather + 1) = (s32)city;
+            temperature = get_temperature(2, match);
         } else {
-            v6 = v8 + v7 * 19;
-            v22 = *(s8 *)(*(s32 *)(self + 4) + *(s32 *)v12 * 4 + 2);
-            if (v22 < *(s8 *)(v6 + 32)) {
-                *(s8 *)a1 = 0;
-            } else if (v22 < *(s8 *)(v6 + 33)) {
-                *(s8 *)a1 = 1;
-            } else if (v22 < *(s8 *)(v6 + 34)) {
-                *(s8 *)a1 = 2;
-            } else if (v22 < *(s8 *)(v6 + 35)) {
-                *(s8 *)a1 = 3;
+            thresholds = (s8 *)(climate + season * 19);
+            wind_roll = *(s8 *)(this->city_weather + *(s32 *)city * 4 + 2);
+            if (wind_roll < thresholds[32]) {
+                *(s8 *)out_weather = 0;
+            } else if (wind_roll < thresholds[33]) {
+                *(s8 *)out_weather = 1;
+            } else if (wind_roll < thresholds[34]) {
+                *(s8 *)out_weather = 2;
+            } else if (wind_roll < thresholds[35]) {
+                *(s8 *)out_weather = 3;
             } else {
-                *(s8 *)a1 = v22 < *(s8 *)(v6 + 36) ? 4 : 0;
+                *(s8 *)out_weather = wind_roll < thresholds[36] ? 4 : 0;
             }
-            v21 = *(s8 *)(*(s32 *)(self + 4) + *(s32 *)v12 * 4 + 1);
-            if (v21 >= *(s8 *)(v6 + 37)) {
-                if (v21 < *(s8 *)(v8 + v7 * 19 + 38)) {
-                    *(s8 *)(a1 + 1) = 1;
+            rain_roll = *(s8 *)(this->city_weather + *(s32 *)city * 4 + 1);
+            if (rain_roll >= thresholds[37]) {
+                if (rain_roll < *(s8 *)(climate + season * 19 + 38)) {
+                    *(s8 *)(out_weather + 1) = 1;
                     goto L49_l;
                 }
-                if (v21 < *(s8 *)(v6 + 39)) {
-                    *(s8 *)(a1 + 1) = 2;
+                if (rain_roll < thresholds[39]) {
+                    *(s8 *)(out_weather + 1) = 2;
                     goto L49_l;
                 }
-                if (v21 < *(s8 *)(v6 + 40)) {
-                    *(s8 *)(a1 + 1) = 3;
+                if (rain_roll < thresholds[40]) {
+                    *(s8 *)(out_weather + 1) = 3;
                     goto L49_l;
                 }
-                if (v21 < *(s8 *)(v6 + 41)) {
-                    *(s8 *)(a1 + 1) = 5;
+                if (rain_roll < thresholds[41]) {
+                    *(s8 *)(out_weather + 1) = 5;
                     goto L49_l;
                 }
             }
-            *(s8 *)(a1 + 1) = 0;
+            *(s8 *)(out_weather + 1) = 0;
         L49_l:;
             ;
-            v20 = *(s8 *)(*(s32 *)(self + 4) + *(s32 *)v12 * 4 + 2);
-            if (v20 < *(s8 *)(v6 + 42)) {
-                v5 = ((T *)self)->fn_009232c0(1, a2);
-            } else if (v20 < *(s8 *)(v6 + 43)) {
-                v5 = ((T *)self)->fn_009232c0(0, a2);
-            } else if (v20 < *(s8 *)(v6 + 44)) {
-                v5 = ((T *)self)->fn_009232c0(2, a2);
-            } else if (v20 < *(s8 *)(v6 + 45)) {
-                v5 = ((T *)self)->fn_009232c0(3, a2);
-            } else if (v20 < *(s8 *)(v6 + 46)) {
-                v5 = ((T *)self)->fn_009232c0(4, a2);
-            } else if (v20 < *(s8 *)(v6 + 47)) {
-                v5 = ((T *)self)->fn_009232c0(5, a2);
-            } else if (v20 < *(s8 *)(v6 + 48)) {
-                v5 = ((T *)self)->fn_009232c0(6, a2);
+            temperature_roll = *(s8 *)(this->city_weather + *(s32 *)city * 4 + 2);
+            if (temperature_roll < thresholds[42]) {
+                temperature = get_temperature(1, match);
+            } else if (temperature_roll < thresholds[43]) {
+                temperature = get_temperature(0, match);
+            } else if (temperature_roll < thresholds[44]) {
+                temperature = get_temperature(2, match);
+            } else if (temperature_roll < thresholds[45]) {
+                temperature = get_temperature(3, match);
+            } else if (temperature_roll < thresholds[46]) {
+                temperature = get_temperature(4, match);
+            } else if (temperature_roll < thresholds[47]) {
+                temperature = get_temperature(5, match);
+            } else if (temperature_roll < thresholds[48]) {
+                temperature = get_temperature(6, match);
             } else {
-                v5 = ((T *)self)->fn_009232c0(3, a2);
+                temperature = get_temperature(3, match);
             }
         }
-        *(s8 *)(a1 + 2) = v5;
-        if (v5 < 0) {
-            v2 = *(s8 *)(a1 + 1);
-            if (v2 != 1) {
-                if (v2 == 2) {
-                    v4 = *(s8 *)(a1 + 3);
-                    switch (v4) {
+        *(s8 *)(out_weather + 2) = temperature;
+        if (temperature < 0) {
+            value_2 = *(s8 *)(out_weather + 1);
+            if (value_2 != 1) {
+                if (value_2 == 2) {
+                    value_4 = *(s8 *)(out_weather + 3);
+                    switch (value_4) {
                     case 0:
                         goto L83_l;
                     case 1:
-                        *(s8 *)(a1 + 1) = 7;
+                        *(s8 *)(out_weather + 1) = 7;
                         return;
                     }
                 } else {
-                    if (v2 == 3) {
-                        v3 = *(s8 *)(a1 + 3);
-                        switch (v3) {
+                    if (value_2 == 3) {
+                        value_3 = *(s8 *)(out_weather + 3);
+                        switch (value_3) {
                         case 0:
                             goto L83_l;
                         case 1:
@@ -174,13 +166,13 @@ void T::fn_00923010(s32 a1, s32 a2)
                         default:
                             goto L96_l;
                         }
-                    } else if (v2 == 5) {
-                        v1 = *(s8 *)(a1 + 3);
-                        switch (v1) {
+                    } else if (value_2 == 5) {
+                        value = *(s8 *)(out_weather + 3);
+                        switch (value) {
                         case 1:
                             break;
                         default:
-                            *(s8 *)(a1 + 1) = 9;
+                            *(s8 *)(out_weather + 1) = 9;
                             return;
                         case 0:
                             goto L96_l;
@@ -188,43 +180,40 @@ void T::fn_00923010(s32 a1, s32 a2)
                     } else {
                         return;
                     }
-                    *(s8 *)(a1 + 1) = 7;
+                    *(s8 *)(out_weather + 1) = 7;
                     return;
                 }
             L96_l:;
                 ;
-                *(s8 *)(a1 + 1) = 8;
+                *(s8 *)(out_weather + 1) = 8;
                 return;
             }
         L83_l:;
             ;
-            *(s8 *)(a1 + 1) = 6;
+            *(s8 *)(out_weather + 1) = 6;
             return;
         }
         return;
     L17_l:;
         ;
-        *(s8 *)(a1 + 3) = *(s8 *)(*(s32 *)(self + 4) + *(s32 *)v12 * 4 + 3);
-        if (v12 != 0) {
-            v18 = *(s32 *)(v12 + 52);
-            if (v18 >= 0 && v18 < *(s32 *)(self + 8)) {
-                v8 = *(s32 *)self + v18 * 110;
+        *(s8 *)(out_weather + 3) = *(s8 *)(this->city_weather + *(s32 *)city * 4 + 3);
+        if (city != 0) {
+            climate_index = *(s32 *)&city->name[48];
+            if (climate_index >= 0 && climate_index < this->climate_count) {
+                climate = *(s32 *)this + climate_index * 110;
                 goto L15_l;
             }
-            v11 = *(s32 *)(v12 + 31);
-            if (v11 != 0) {
-                v10 = *(s32 *)(v11 + 122);
-                if (v10 != 0) {
-                    v9 = *(s32 *)(v10 + 52);
-                    if (v9 >= 0 && v9 < *(s32 *)(self + 8)) {
-                        v8 = *(s32 *)self + v9 * 110;
+            name = *(s32 *)&city->name[27];
+            if (name != 0) {
+                value_6 = *(s32 *)(name + 122);
+                if (value_6 != 0) {
+                    value_5 = *(s32 *)(value_6 + 52);
+                    if (value_5 >= 0 && value_5 < this->climate_count) {
+                        climate = *(s32 *)this + value_5 * 110;
                         goto L15_l;
                     }
-                    goto L14_l;
                 }
-                goto L14_l;
             }
-            goto L14_l;
         }
         goto L14_l;
     }

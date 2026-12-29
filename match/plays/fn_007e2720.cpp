@@ -1,67 +1,51 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
+#include "game.h"
+struct T {
 
+};
+struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
 struct Bits0_3 {
     u8 field : 3;
 };
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00ae28f0;
-extern "C" u8 g_00ae2c90[];
-struct T {
-    Date fn_00417c10(s32);
-    void fn_00556940(s32, s32);
-    void fn_00557280(s32, s32, s32);
-    u32 fn_007e2720(s32, s32);
-    s32 fn_007e82e0(s32, s32);
-};
+void before() {}
 
-u32 T::fn_007e2720(s32 a1, s32 a2)
+u32 RuleBook::apply_scottish_points_ban(s32 person_id, Preferences *match)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s8 v3;
-    s8 v4;
-    u8 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s8 v9;
-    v3 = 0;
-    v6 = ((T *)self)->fn_007e82e0(a1, 1);
-    if (*(u16 *)(v6 + 8) >= 16) {
-        v5 = *(u8 *)(v6 + 10);
-        v2 = 0;
-        v4 = v5 >> 3 & 7;
-        v7 = v5 & 7;
+    Discipline *discipline;
+    s8 ban_matches = 0;
+    s32 record = get_player_record((char *)person_id, 1);
+    if (*(u16 *)(record + 8) >= 16) {
+        u8 flags = *(u8 *)(record + 10);
+        s16 points_used = 0;
+        s8 high_bits = flags >> 3 & 7;
+        s8 low_bits = flags & 7;
         do {
-            v9 = *(s8 *)(v6 + 11);
-            if ((u8)(v9 & 7) < 7) {
-                ((Bits0_3 *)(v6 + 11))->field = v9 + 1;
+            s8 counter = *(s8 *)(record + 11);
+            if ((u8)(counter & 7) < 7) {
+                ((Bits0_3 *)(record + 11))->field = counter + 1;
             }
-            v8 = v6 + 11;
-            *(s16 *)(v6 + 8) -= 16;
-            v2 = v2 + 16;
-            v3 = v3 + (((Bits0_3 *)v8)->field + v7 + v4);
-        } while (*(u16 *)(v6 + 8) >= 16);
-        if (v3 != 0) {
-            Held4t14 o_frame_8;
-            *(s8 *)&o_frame_8 = v3;
-            *(s16 *)((u8 *)&o_frame_8 + 2) = -1;
-            *(s8 *)((u8 *)&o_frame_8 + 1) = 0;
-            ((T *)(u32)((u8 *)&o_frame_8 + 4))->fn_00417c10((u32)g_00ae2c90);
-            *(s8 *)((u8 *)&o_frame_8 + 19) = *(s8 *)((u8 *)&o_frame_8 + 19) | 4;
-            v1 = g_00ae28f0;
-            *(s8 *)((u8 *)&o_frame_8 + 16) = 0;
-            *(s16 *)((u8 *)&o_frame_8 + 17) = v2;
-            *(s8 *)((u8 *)&o_frame_8 + 12) = 24;
-            *(s8 *)((u8 *)&o_frame_8 + 13) = 25;
-            *(s8 *)((u8 *)&o_frame_8 + 14) = -1;
-            *(s8 *)((u8 *)&o_frame_8 + 15) = -1;
-            ((T *)v1)->fn_00556940(a1, (u32)(u8 *)&o_frame_8);
-            ((T *)g_00ae28f0)->fn_00557280(*(s32 *)g_00ae23bc + a1 * 110, (u32)(u8 *)&o_frame_8, a2);
+            s32 counter_byte = record + 11;
+            *(s16 *)(record + 8) -= 16;
+            points_used += 16;
+            ban_matches += (((Bits0_3 *)counter_byte)->field + low_bits + high_bits);
+        } while (*(u16 *)(record + 8) >= 16);
+        if (ban_matches != 0) {
+            Held4t14 held4t14;
+            *(s8 *)&held4t14 = ban_matches;
+            *(s16 *)((u8 *)&held4t14 + 2) = -1;
+            *(s8 *)((u8 *)&held4t14 + 1) = 0;
+            ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&game_date);
+            *(s8 *)((u8 *)&held4t14 + 19) = *(s8 *)((u8 *)&held4t14 + 19) | 4;
+            discipline = (Discipline *)(g_00ae28f0);
+            *(s8 *)((u8 *)&held4t14 + 16) = 0;
+            *(s16 *)((u8 *)&held4t14 + 17) = points_used;
+            *(s8 *)((u8 *)&held4t14 + 12) = 24;
+            *(s8 *)((u8 *)&held4t14 + 13) = 25;
+            *(s8 *)((u8 *)&held4t14 + 14) = -1;
+            *(s8 *)((u8 *)&held4t14 + 15) = -1;
+            discipline->add_ban((char *)person_id, (u32)&held4t14);
+            ((Discipline *)(T *)g_00ae28f0)->send_ban_news((Person *)(*(s32 *)g_00ae23bc + person_id * 110), (u32)&held4t14, match);
             return 1;
         }
     }

@@ -1,9 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_0094627a(s32);
-void fn_007a1a80();
-
-void fn_007a1a70()
+void register_exit_hook()
 {
-    fn_0094627a((u32)fn_007a1a80);
+    at_exit((u32)do_nothing_at_exit_os);
 }

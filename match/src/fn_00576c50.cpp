@@ -1,56 +1,54 @@
 #include "match.h"
 
-extern "C" u8 g_00dd7f00[];
+extern "C" u8 staff_records[];  // g_00dd7f00
 #pragma pack(push, 1)
 struct E { s32 id; u8 pad[51]; s8 f55; u8 pad2[3]; };
 #pragma pack(pop)
 #pragma pack(push, 1)
 struct T {
     u8 p0[62]; s16 n; u8 p1[113]; E *items;
-    s32 fn_00576c50(s32, s8, s8, s32, s32, s32);
-    void fn_00868c50(s32, s32);
-    void fn_00869480(s32, s32, s8);
-    void fn_0086a1c0(s32, s32);
-    void fn_0086bdd0(s32, s32, s16, s32, s8);
+    s32 fn_00576c50(s32, s8, s8, s32, s32, s32);  // award_club_outcome
+    void record_league_title(s32, s32);  // fn_00868c50
+    void record_promotion(s32, s32, s8);  // fn_00869480
+    void record_relegation(s32, s32);  // fn_0086a1c0
+    void record_individual_award(s32, s32, s16, s32, s8);  // fn_0086bdd0
 };
 #pragma pack(pop)
 
-s32 T::fn_00576c50(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s32 a6)
+s32 T::fn_00576c50(s32 club, s8 stage, s8 event, s32 flag_out, s32 param_a, s32 param_b)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (a3 == -1) {
-        if (a2 == 5) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_00868c50(a1, *(s32 *)(self + 4));
+    if (event == -1) {
+        if (stage == 5) {
+            ((T *)*(s32 *)staff_records)->record_league_title(club, *(s32 *)(self + 4));
             return 0;
         }
-        if (a2 == 0) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_00869480(a1, *(s32 *)(self + 4), 100);
+        if (stage == 0) {
+            ((T *)*(s32 *)staff_records)->record_promotion(club, *(s32 *)(self + 4), 100);
             return 0;
         }
-        if (a2 == 1) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 160, 130, 30);
+        if (stage == 1) {
+            ((T *)*(s32 *)staff_records)->record_individual_award(club, *(s32 *)(self + 4), 160, 130, 30);
             return 0;
         }
-        if (a2 == 3) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086a1c0(a1, *(s32 *)(self + 4));
+        if (stage == 3) {
+            ((T *)*(s32 *)staff_records)->record_relegation(club, *(s32 *)(self + 4));
             return 0;
         }
     } else {
-        for (v1 = 0; v1 < n; v1 = v1 + 1) {
-                if (items[v1].id == a1) {
-                    if (a2 == 1) {
-                        ((T *)*(s32 *)g_00dd7f00)->fn_00869480(a1, *(s32 *)(self + 4), 50);
-                        items[v1].f55 = 0;
-                        *(s8 *)a4 = 1;
+        for (s32 i = 0; i < n; i++) {
+                if (items[i].id == club) {
+                    if (stage == 1) {
+                        ((T *)*(s32 *)staff_records)->record_promotion(club, *(s32 *)(self + 4), 50);
+                        items[i].f55 = 0;
+                        *(s8 *)flag_out = 1;
                         return 0;
                     }
-                    if (a2 == 0) {
-                        ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 160, 150, 15);
+                    if (stage == 0) {
+                        ((T *)*(s32 *)staff_records)->record_individual_award(club, *(s32 *)(self + 4), 160, 150, 15);
                     } else {
-                        if (a2 == -1 || a2 == 2) {
-                            items[v1].f55 = -2;
+                        if (stage == -1 || stage == 2) {
+                            items[i].f55 = -2;
                             return 0;
                         }
                     }

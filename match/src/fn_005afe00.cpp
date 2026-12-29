@@ -1,56 +1,41 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2a60[];
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-struct T {
-    void fn_005afe00(s32, s32);
-    void fn_005b09d0(s32, s32);
-};
 
-void T::fn_005afe00(s32 a1, s32 a2)
+void FogOfWar::refresh_fog_for_clubs(Person *person, s32 start_index)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    v1 = 0;
-    do {
-        if (v1 == 0) {
-            v5 = *(s32 *)(a1 + 32);
-            v9 = 0;
+    Person *person_2;
+    Person *manager;
+    Club *club;
+    Person *person_3;
+    s8 side_index;
+    for (s8 side = 0; side < 2; side++) {
+        if (side == 0) {
+            club = (Club *)*(s32 *)((s32)person + 32);
+            side_index = 0;
         } else {
-            v5 = *(s32 *)(a1 + 28);
-            v9 = 1;
+            club = (Club *)*(s32 *)((s32)person + 28);
+            side_index = 1;
         }
-        if (fn_00600a50(v5, 0, 1, 0, 0) != 0) {
-            v4 = *(s32 *)(v5 + 207);
-            if (v4 != 0) {
-                v3 = *(s32 *)(*(s32 *)g_00ae2a60 + *(s32 *)g_00ae2364 * 4 - *(s32 *)v4 * 4 - 4);
-                if (v3 != 0) {
-                    v2 = 0;
-                    v8 = a2 + v9 * 1573 + 400;
+        if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
+            manager = club->manager;
+            if (manager != 0) {
+                person_2 = (Person *)*(s32 *)(*(s32 *)&fog_of_war + person_count * 4 - *(s32 *)manager * 4 - 4);
+                if (person_2 != 0) {
+                    s8 count = 0;
+                    s32 slot = start_index + side_index * 1573 + 400;
                     do {
-                        v7 = *(s32 *)v8;
-                        if (v7 != -1 && *(s32 *)(v8 + 4) != -1 && (v2 <= 10 || *(s8 *)(v8 + 50) != -1)) {
-                            v6 = *(s32 *)g_00ae23bc + v7 * 110;
-                            if (v6 == 0 || *(s32 *)v6 < *(s32 *)g_00ae2364) {
-                                ((T *)v3)->fn_005b09d0(v6, 0);
+                        s32 value = *(s32 *)slot;
+                        if (value != -1 && *(s32 *)(slot + 4) != -1 && (count <= 10 || *(s8 *)(slot + 50) != -1)) {
+                            person_3 = (Person *)(*(s32 *)g_00ae23bc + value * 110);
+                            if (person_3 == 0 || *(s32 *)person_3 < person_count) {
+                                person_2->update_fog_by_scout(person_3, 0);
                             }
                         }
-                        v2 = v2 + 1;
-                        v8 = v8 + 73;
-                    } while (v2 < 20);
+                        count++;
+                        slot += 73;
+                    } while (count < 20);
                 }
             }
         }
-        v1 = v1 + 1;
-    } while (v1 < 2);
+    }
 }

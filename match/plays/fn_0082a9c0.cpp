@@ -29,27 +29,27 @@ struct Bits7_1 {
 };
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00987da0[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 data_folder[];  // g_00987da0
 extern "C" u8 g_00987dc4[];
 extern "C" u8 g_00987df4[];
 extern "C" u8 g_00987e00[];
-extern "C" u8 g_009a8120[];
-extern "C" u8 g_009af334[];
-extern "C" u8 g_009af3e0[];
+extern "C" u8 error_format_2[];  // g_009a8120
+extern "C" u8 load_error_format[];  // g_009af334
+extern "C" u8 load_error_title[];  // g_009af3e0
 extern "C" s8 g_009b5980;
-extern "C" s8 g_009b5984;
+extern "C" s8 current_language;  // g_009b5984
 extern "C" u8 g_009c7680[];
 extern "C" u8 g_009c7774[];
-extern "C" u8 g_009c7b84[];
+extern "C" u8 save_entry_name[];  // g_009c7b84
 extern "C" s32 g_009cd1fc;
 extern "C" s32 g_00a801bc;
-extern "C" u8 g_00a801dc[];
+extern "C" u8 setup_source[];  // g_00a801dc
 extern "C" u8 g_00a80340[];
 extern "C" u8 g_00a81354[];
 extern "C" u8 g_00a81384[];
-extern "C" u8 g_00a813ac[];
+extern "C" u8 temp_file_pattern[];  // g_00a813ac
 extern "C" u8 g_00a813e0[];
 extern "C" u8 g_00a81418[];
 extern "C" u8 g_00a81450[];
@@ -68,116 +68,116 @@ extern "C" u8 g_00a81720[];
 extern "C" u8 g_00a81758[];
 extern "C" u8 g_00a81790[];
 extern "C" s8 g_00a83608;
-extern "C" s32 g_00ad9c60;
-extern "C" u8 g_00ad9c64[];
+extern "C" s32 award_manager;  // g_00ad9c60
+extern "C" u8 empty_text[];  // g_00ad9c64
 extern "C" s32 g_00ad9c6c;
-extern "C" s32 g_00ad9da8;
-extern "C" s32 g_00ad9dac;
-extern "C" s32 g_00ae1000;
-extern "C" u8 g_00ae1050[];
-extern "C" s32 g_00ae2330;
+extern "C" s32 club_history;  // g_00ad9da8
+extern "C" s32 club_records;  // g_00ad9dac
+extern "C" s32 contract_manager;  // g_00ae1000
+extern "C" u8 contract_manager_2[];  // g_00ae1050
+extern "C" s32 current_date;  // g_00ae2330
 extern "C" s32 g_00ae2334;
 extern "C" s8 g_00ae233c;
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae2364[];
+extern "C" u8 club_count[];  // g_00ae235c
+extern "C" u8 person_count[];  // g_00ae2364
 extern "C" s32 g_00ae23a8;
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae26c4[];
-extern "C" u8 g_00ae28bc[];
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 message_body[];  // g_00ae26c4
+extern "C" u8 message_title[];  // g_00ae28bc
 extern "C" s32 g_00ae28f0;
-extern "C" s32 g_00ae2a30;
+extern "C" s32 dispute_manager;  // g_00ae2a30
 extern "C" s32 g_00ae2a38;
 extern "C" s32 g_00ae2a3c;
-extern "C" s32 g_00ae2a58;
-extern "C" s32 g_00ae2a60;
+extern "C" s32 fixture_manager;  // g_00ae2a58
+extern "C" s32 fog_of_war;  // g_00ae2a60
 extern "C" s32 g_00ae2c74;
-extern "C" u8 g_00ae2c78[];
-extern "C" u8 g_00ae2c88[];
-extern "C" u8 g_00ae2c90[];
-extern "C" s16 g_00ae2c92;
+extern "C" u8 second_game_date[];  // g_00ae2c78
+extern "C" u8 time_of_day[];  // g_00ae2c88
+extern "C" u8 game_date[];  // g_00ae2c90
+extern "C" s16 game_year;  // g_00ae2c92
 extern "C" u8 g_00ae2cfc[];
-extern "C" u8 g_00ae2d00[];
-extern "C" u8 g_00ae2d04[];
-extern "C" s32 g_00ae2d08;
-extern "C" s32 g_00ae2d0c;
-extern "C" u8 g_00ae2d10[];
+extern "C" u8 selected_league_count[];  // g_00ae2d00
+extern "C" u8 background_league_count[];  // g_00ae2d04
+extern "C" s32 main_nation;  // g_00ae2d08
+extern "C" s32 person_contract_index;  // g_00ae2d0c
+extern "C" u8 person_contract_count[];  // g_00ae2d10
 extern "C" s32 g_00ae2d14;
 extern "C" s32 g_00ae2d18;
-extern "C" s32 g_00ae2d1c;
-extern "C" s32 g_00b5e134;
+extern "C" s32 sorted_club_ids;  // g_00ae2d1c
+extern "C" s32 host_countries;  // g_00b5e134
 extern "C" s32 g_00b63c98;
 extern "C" s32 g_00b63d28;
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b67a44;
-extern "C" s32 g_00b6b7c0;
+extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" s32 manager_manager;  // g_00b67a44
+extern "C" s32 match_stats;  // g_00b6b7c0
 extern "C" s32 g_00b6b7c8;
-extern "C" s32 g_00b74318;
+extern "C" s32 competition_manager;  // g_00b74318
 extern "C" s32 g_00b7431c;
 extern "C" s32 g_00b7433c;
-extern "C" s32 g_00b74340;
-extern "C" s32 g_00b7434c;
-extern "C" s32 g_00b74350;
-extern "C" s32 g_00b74430;
-extern "C" s32 g_00b74434;
-extern "C" s32 g_00b74448;
-extern "C" u8 g_00b74450[];
+extern "C" s32 officials_2;  // g_00b74340
+extern "C" s32 player_regen;  // g_00b7434c
+extern "C" s32 player_stats;  // g_00b74350
+extern "C" s32 pundit_manager;  // g_00b74430
+extern "C" s32 reserve_fixture_manager;  // g_00b74434
+extern "C" s32 scout_manager;  // g_00b74448
+extern "C" u8 screens[];  // g_00b74450
 extern "C" u8 g_00dd6ec8[];
-extern "C" u8 g_00dd70a0[];
-extern "C" s32 g_00dd7110;
+extern "C" u8 last_autosave_date[];  // g_00dd70a0
+extern "C" s32 save_version;  // g_00dd7110
 extern "C" u8 g_00dd7114[];
 extern "C" s32 g_00dd711c;
-extern "C" u8 g_00dd7120[];
+extern "C" u8 random_seed[];  // g_00dd7120
 extern "C" s32 g_00dd7130;
 extern "C" s32 g_00dd7134;
 extern "C" s32 g_00dd7138;
-extern "C" s32 g_00dd7140;
-extern "C" s32 g_00dd7144;
-extern "C" s32 g_00dd7ee4;
-extern "C" s32 g_00dd7ef0;
+extern "C" s32 total_play_time;  // g_00dd7140
+extern "C" s32 session_start_time;  // g_00dd7144
+extern "C" s32 simulated_stats;  // g_00dd7ee4
+extern "C" s32 squad_numbers;  // g_00dd7ef0
 extern "C" s32 g_00dd7ef4;
-extern "C" s32 g_00dd7f00;
-extern "C" s32 g_00de1d08;
-extern "C" s32 g_00de1f44;
+extern "C" s32 staff_records;  // g_00dd7f00
+extern "C" s32 tactics_manager;  // g_00de1d08
+extern "C" s32 training_manager;  // g_00de1f44
 extern "C" s32 g_00de1f54;
 extern "C" s32 g_00de1f58;
-extern "C" s32 g_00de2f70;
-extern "C" s32 g_00de2f74;
+extern "C" s32 virtual_staff;  // g_00de2f70
+extern "C" s32 match_weather;  // g_00de2f74
 extern "C" s32 abs(s32);
-s32 fn_004c0aa0(s32, s32, s32);
-void fn_004c0c10(s32);
-void fn_00524d10(s32, s32);
-void fn_00528080();
-void fn_00538bc0(s32);
-void fn_00539750();
-void fn_0053db40(s32);
-void fn_0058a890(s32);
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_00667150();
-s32 fn_00669140();
-s32 fn_00669180();
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_007a1710();
-s32 fn_007a1820(s32);
-s32 fn_008386f0();
-void fn_00839760(s32);
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090c120(s32);
-void fn_0090cd50(s32);
-s32 fn_0090d130();
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932c30(s32, s32, s32, s32);
-s32 fn_00933320(s32, s32, s32);
-s32 fn_00933860(s32, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" s32 fn_00944cf1(s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
+void close_file_search(s32);  // fn_004c0c10
+void load_database_flagged(s32, s32);  // fn_00524d10
+void free_database_tables();  // fn_00528080
+void refine_player_attributes(s32);  // fn_00538bc0
+void build_nation_name_ranges();  // fn_00539750
+void sort_club_id_list(s32);  // fn_0053db40
+void post_transfer_system_news(s32);  // fn_0058a890
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 set_up_nation_seasons();  // fn_00667150
+s32 number_active_nations();  // fn_00669140
+s32 run_nation_set_up();  // fn_00669180
+void format_text(s32, s32, ...);  // fn_0066f4e0
+s32 get_total_memory_megabytes();  // fn_007a1710
+s32 get_free_disk_megabytes(s32);  // fn_007a1820
+s32 build_competition_index();  // fn_008386f0
+void load_fifa_transfer_rules(s32);  // fn_00839760
+s32 build_file_path(s32, s32);  // fn_0090bde0
+s32 does_file_exist(s32);  // fn_0090c120
+void delete_matching_temp_files(s32);  // fn_0090cd50
+s32 version_text();  // fn_0090d130
+s32 open_zip_entry(s32, s32, s32, s32, s32);  // fn_009326e0
+void flush_buffered(s32);  // fn_00932b00
+s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
+s32 extract_matching_files(s32, s32, s32);  // fn_00933320
+s32 sum_matching_sizes(s32, s32);  // fn_00933860
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" s32 allocate_object(s32);  // fn_00944cf1
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" s32 allocate(s32);  // fn_00944e46
+extern "C" void free_memory(s32);  // fn_009452ca
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 fn_00946ebb(s32);
 struct fn_00794ad0 { u8 body[0x1070]; fn_00794ad0(s32); };
 struct fn_00418440 { u8 body[0x10]; fn_00418440(s32); };
@@ -218,22 +218,22 @@ struct fn_00413180 { u8 body[0xe0]; fn_00413180(s32); };
 struct fn_007f6760 { u8 body[0xe8]; fn_007f6760(s32); };
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
-    Date fn_00417c10(s32);
-    void fn_004ccbf0(s32);
-    void fn_004d0b50(s32);
-    void fn_004d0bd0(s32);
-    void fn_0054a130(s32, s32, s32, s32);
-    s32 fn_005a9cf0(s32, s32, s32);
-    void fn_005fd2f0(s32, s32);
-    void fn_005fd590(s32, s32);
-    void fn_005fe140(s32, s32);
-    void fn_00775ba0(s32);
-    void fn_00787630(s32);
-    void fn_007e61c0();
-    void fn_007ff990(s32, s32);
-    void fn_00802f80(s32, s32, s32, s32);
-    void fn_0086fb80(s32);
-    void fn_0086fc70(s32);
+    Date copy_date(s32);  // fn_00417c10
+    void remove_all_offers(s32);  // fn_004ccbf0
+    void clear_first_contract(s32);  // fn_004d0b50
+    void clear_second_contract(s32);  // fn_004d0bd0
+    void set_day_month_year(s32, s32, s32, s32);  // fn_0054a130
+    s32 init_fix_man(s32, s32, s32);  // fn_005a9cf0
+    void set_holiday_value(s32, s32);  // fn_005fd2f0
+    void set_first_option(s32, s32);  // fn_005fd590
+    void set_absence_value(s32, s32);  // fn_005fe140
+    void remove_from_candidates(s32);  // fn_00775ba0
+    void clear_person_news(s32);  // fn_00787630
+    void create_competition_children();  // fn_007e61c0
+    void close_player_seat(s32, s32);  // fn_007ff990
+    void send_message_packet(s32, s32, s32, s32);  // fn_00802f80
+    void delete_person_history(s32);  // fn_0086fb80
+    void reset_person_record(s32);  // fn_0086fc70
 };
 
 // a saved game begins with this block, and it is read in two pieces
@@ -245,7 +245,7 @@ struct Saved {
     u8 after[8];
 };
 
-u32 fn_0082a9c0(s32 a1)
+u32 fn_0082a9c0(s32 path)
 {
     u8 whole_frame[5728];
 
@@ -257,1555 +257,1555 @@ u32 fn_0082a9c0(s32 a1)
 
 
 
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    s32 v65;
-    s32 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s32 v70;
-    s32 v71;
-    s32 v72;
-    s32 v73;
-    s32 v74;
-    s32 v75;
-    s32 v76;
-    s32 v77;
-    s32 v78;
-    s32 v79;
-    s32 v80;
-    s32 v81;
-    s32 v82;
-    s32 v83;
-    s32 v84;
-    s32 v85;
-    s32 v86;
-    s32 v87;
-    s32 v88;
-    s32 v89;
-    s32 v90;
-    s32 v91;
-    s32 v92;
-    s32 v93;
-    s32 v94;
-    s32 v95;
-    s32 v96;
-    s32 v97;
-    s32 v98;
-    s32 v99;
-    s32 v100;
-    s32 v101;
-    s32 v102;
-    s32 v103;
-    s32 v104;
-    s32 v105;
-    s32 v106;
-    s32 v107;
-    s32 v108;
-    s32 v109;
-    s32 v110;
-    s32 v111;
-    s32 v112;
-    s32 v113;
-    s32 v114;
-    s32 v115;
-    s32 v116;
-    s32 v117;
-    s32 v118;
-    s32 v119;
-    s32 v120;
-    s32 v121;
-    s32 v122;
-    s32 v123;
-    s32 v124;
-    s32 v125;
-    s32 v126;
-    s32 v127;
-    s32 v128;
-    s32 v129;
-    s32 v130;
-    s32 v131;
-    s32 v132;
-    s32 v133;
-    s32 v134;
-    s32 v135;
-    s32 v136;
-    s32 v137;
-    s32 v138;
-    s32 v139;
-    s32 v140;
-    s32 v141;
-    s32 v142;
-    s32 v143;
-    s32 v144;
-    s32 v145;
-    s32 v146;
-    s32 v147;
-    s32 v148;
-    s32 v149;
-    s32 v150;
-    s32 v151;
-    s32 v152;
-    s32 v153;
-    s32 v154;
-    s32 v155;
-    s32 v156;
-    s32 v157;
-    s32 v158;
-    s32 v159;
-    s32 v160;
-    s32 v161;
-    s8 v162;
-    s32 v163;
-    s32 v164;
+    s32 result;
+    s32 value;
+    s8 value_2;
+    s32 arguments;
+    s32 value_3;
+    s32 value_4;
+    s8 value_5;
+    s32 value_6;
+    s32 drive;
+    s32 value_7;
+    s32 seat;
+    s32 count;
+    s32 value_8;
+    s32 unused;
+    s32 second_2;
+    s32 count_2;
+    s32 unused_2;
+    s32 value_9;
+    s32 unused_3;
+    s32 value_10;
+    s32 unused_4;
+    s32 value_11;
+    s32 unused_5;
+    s32 value_12;
+    s32 unused_6;
+    s32 value_13;
+    s32 unused_7;
+    s32 value_14;
+    s32 unused_8;
+    s32 value_15;
+    s32 unused_9;
+    s32 value_16;
+    s32 unused_10;
+    s32 value_17;
+    s32 unused_11;
+    s32 value_18;
+    s32 unused_12;
+    s32 value_19;
+    s32 unused_13;
+    s32 value_20;
+    s32 unused_14;
+    s32 value_21;
+    s32 unused_15;
+    s32 result_2;
+    s32 object;
+    s32 value_22;
+    s32 unused_16;
+    s32 value_23;
+    s32 unused_17;
+    s32 value_24;
+    s32 unused_18;
+    s32 value_25;
+    s32 unused_19;
+    s32 value_26;
+    s32 unused_20;
+    s32 value_27;
+    s32 unused_21;
+    s32 value_28;
+    s32 unused_22;
+    s32 value_29;
+    s32 unused_23;
+    s32 value_30;
+    s32 unused_24;
+    s32 value_31;
+    s32 unused_25;
+    s32 value_32;
+    s32 unused_26;
+    s32 value_33;
+    s32 unused_27;
+    s32 value_34;
+    s32 unused_28;
+    s32 value_35;
+    s32 unused_29;
+    s32 value_36;
+    s32 unused_30;
+    s32 value_37;
+    s32 unused_31;
+    s32 value_38;
+    s32 unused_32;
+    s32 value_39;
+    s32 unused_33;
+    s32 value_40;
+    s32 unused_34;
+    s32 value_41;
+    s32 unused_35;
+    s32 value_42;
+    s32 unused_36;
+    s32 count_3;
+    s32 person;
+    s32 value_43;
+    s32 value_44;
+    s32 value_45;
+    s32 value_46;
+    s32 unused_37;
+    s32 second_3;
+    s32 value_47;
+    s32 unused_38;
+    s32 buffered;
+    s32 memory;
+    s32 buffered_2;
+    s32 memory_2;
+    s32 memory_3;
+    s32 count_4;
+    s32 value_48;
+    s32 value_49;
+    s32 i;
+    s32 value_50;
+    s32 buffered_3;
+    s32 memory_4;
+    s32 memory_5;
+    s32 count_5;
+    s32 count_6;
+    s32 value_51;
+    s32 unused_39;
+    s32 count_7;
+    s32 value_52;
+    s32 value_53;
+    s32 value_54;
+    s32 buffered_4;
+    s32 value_55;
+    s32 memory_6;
+    s32 count_8;
+    s32 count_9;
+    s32 value_56;
+    s32 unused_40;
+    s32 value_57;
+    s32 value_58;
+    s32 buffered_5;
+    s32 memory_7;
+    s32 count_10;
+    s32 count_11;
+    s32 value_59;
+    s32 unused_41;
+    s32 count_12;
+    s32 value_60;
+    s32 value_61;
+    s32 value_62;
+    s32 buffered_6;
+    s32 memory_8;
+    s32 count_13;
+    s32 count_14;
+    s32 value_63;
+    s32 unused_42;
+    s32 count_15;
+    s32 value_64;
+    s32 value_65;
+    s32 value_66;
+    s32 buffered_7;
+    s32 value_67;
+    s32 buffered_8;
+    s32 buffered_9;
+    s32 buffered_10;
+    s32 buffered_11;
+    s32 buffered_12;
+    s32 buffered_13;
+    s32 value_68;
+    s32 version;
+    s32 flag;
+    s32 megabytes;
+    s32 value_69;
+    s32 value_70;
+    s8 value_71;
+    s32 drive_2;
+    s32 temp_folder;
     Saved saved;
-    v8 = 1;
-    if (fn_007a1820(0) < 25) {
-        v8 = 1;
+    value_6 = 1;
+    if (get_free_disk_megabytes(0) < 25) {
+        value_6 = 1;
     } else {
-        if (g_009cd1fc == 0 || fn_007a1710() >= 50) {
-            v164 = fn_0090bde0((u32)g_00987da0, (u32)g_00ad9c64);
-            strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 1500)), (s8 *)v164);
+        if (g_009cd1fc == 0 || get_total_memory_megabytes() >= 50) {
+            temp_folder = build_file_path((u32)data_folder, (u32)empty_text);
+            strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 1500)), (s8 *)temp_folder);
             while (1) {
                 if (GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 764))) != 0) {
-                    v162 = 0;
+                    value_71 = 0;
                     if (*(s8 *)&(*(u8 (*)[200])(whole_frame + 764)) != 0) {
-                        v163 = (u32)(*(u8 (*)[200])(whole_frame + 764));
+                        drive_2 = (u32)(*(u8 (*)[200])(whole_frame + 764));
                         do {
-                            if (GetDriveTypeA(v163) == 5) {
-                                fn_00944c9f((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)g_00987e00, v163, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                                if (fn_004c0aa0((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)(*(u8 (*)[276])(whole_frame + 1224)), 0) != 0) {
-                                    fn_004c0c10((u32)(*(u8 (*)[276])(whole_frame + 1224)));
+                            if (GetDriveTypeA(drive_2) == 5) {
+                                print_to_text((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)g_00987e00, drive_2, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                                if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)(*(u8 (*)[276])(whole_frame + 1224)), 0) != 0) {
+                                    close_file_search((u32)(*(u8 (*)[276])(whole_frame + 1224)));
                                 } else {
                                 L14_l:;
                                     ;
-                                    if (a1 == 0) {
+                                    if (path == 0) {
                                         {
                                             u8 file_name[256];
                                             u8 file_type[256];
-                                            fn_00944cff((u32)g_00a801dc, a1, a1, (s32)file_name, (s32)file_type);
-                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x233b);
-                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-                                            *(s32 *)g_00b67a34 = a1;
+                                            split_path((u32)setup_source, path, path, (s32)file_name, (s32)file_type);
+                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x233b);
+                                            show_message((u32)error_title, (u32)message_text, path);
+                                            *(s32 *)left_button_down = path;
                                         }
-                                        v1 = 0;
-                                        return v1;
+                                        result = 0;
+                                        return result;
                                     }
                                     if (g_00ae23a8 != 0) {
-                                        fn_00528080();
+                                        free_database_tables();
                                     }
-                                    fn_00524d10(a1, 1);
-                                    v158 = 1;
-                                    v11 = -1;
+                                    load_database_flagged(path, 1);
+                                    flag = 1;
+                                    seat = -1;
                                     *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4) = 1;
-                                    v160 = 2;
-                                    v12 = 1;
-                                    while (v12 <= 2) {
-                                        if (v12 == v160) {
-                                            fn_0066f4e0((u32)(*(u8 (*)[200])(whole_frame + 564)), (u32)g_00a81790);
-                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 1, v158, v11);
-                                            fn_0090cd50((u32)g_00a813ac);
-                                            v159 = fn_00933860(a1, (u32)g_00a813ac) / 0x100000;
-                                            if (v159 == 0) {
-                                                v159 = 25;
+                                    value_69 = 2;
+                                    count = 1;
+                                    while (count <= 2) {
+                                        if (count == value_69) {
+                                            format_text((u32)(*(u8 (*)[200])(whole_frame + 564)), (u32)g_00a81790);
+                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 1, flag, seat);
+                                            delete_matching_temp_files((u32)temp_file_pattern);
+                                            megabytes = sum_matching_sizes(path, (u32)temp_file_pattern) / 0x100000;
+                                            if (megabytes == 0) {
+                                                megabytes = 25;
                                             }
-                                            if (fn_007a1820(0) >= v159) {
-                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                            if (get_free_disk_megabytes(0) >= megabytes) {
+                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                     goto L423_l;
                                                 }
-                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 2, v158, v11);
-                                                if (fn_00933320(a1, (u32)(*(u8 (*)[260])(whole_frame + 1500)), (u32)g_00a813ac) != 0) {
-                                                    if (fn_007a1820(0) >= 25) {
-                                                        if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 2, flag, seat);
+                                                if (extract_matching_files(path, (u32)(*(u8 (*)[260])(whole_frame + 1500)), (u32)temp_file_pattern) != 0) {
+                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                        if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                             goto L423_l;
                                                         }
-                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 3, v158, v11);
-                                                        *(s32 *)(*(u8 (*)[16])(whole_frame + 4)) = fn_009326e0(a1, (u32)g_009c7b84, 0, 21, 4);
+                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 3, flag, seat);
+                                                        *(s32 *)(*(u8 (*)[16])(whole_frame + 4)) = open_zip_entry(path, (u32)save_entry_name, 0, 21, 4);
                                                         if (*(s32 *)(*(u8 (*)[16])(whole_frame + 4)) != 0) {
-                                                            if (fn_00932c30((u32)(u8 *)&saved.before, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
-                                                                v157 = *(s32 *)&saved.before;
-                                                                g_00dd7110 = v157;
-                                                                v156 = abs(v157);
-                                                                if (v156 >= 0x3e023) {
-                                                                    if (v156 < 0x3e027) {
-                                                                        if (fn_00932c30((u32)((u8 *)&saved + 1224), 3952, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
+                                                            if (read_buffered((u32)(u8 *)&saved.before, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
+                                                                version = *(s32 *)&saved.before;
+                                                                save_version = version;
+                                                                value_68 = abs(version);
+                                                                if (value_68 >= 0x3e023) {
+                                                                    if (value_68 < 0x3e027) {
+                                                                        if (read_buffered((u32)((u8 *)&saved + 1224), 3952, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
                                                                             *(s32 *)((u8 *)&saved.after + 4) = 0;
                                                                         } else {
-                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23b2, (u32)g_00a816a4);
-                                                                            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                                            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                                            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                                            fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                            v1 = 0;
-                                                                            return v1;
+                                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23b2, (u32)g_00a816a4);
+                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                            show_message((u32)message_title, (u32)message_body, 0);
+                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                            result = 0;
+                                                                            return result;
                                                                         }
-                                                                    } else if (fn_00932c30((u32)((u8 *)&saved + 1224), 3956, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
-                                                                        g_00dd7140 = *(s32 *)&saved.after;
+                                                                    } else if (read_buffered((u32)((u8 *)&saved + 1224), 3956, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
+                                                                        total_play_time = *(s32 *)&saved.after;
                                                                     } else {
-                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23bf, (u32)g_00a816a4);
-                                                                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                                        fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                        v1 = 0;
-                                                                        return v1;
+                                                                        split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23bf, (u32)g_00a816a4);
+                                                                        format_text((u32)message_title, (u32)load_error_title);
+                                                                        format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                        show_message((u32)message_title, (u32)message_body, 0);
+                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                        result = 0;
+                                                                        return result;
                                                                     }
                                                                 }
-                                                                g_00dd7144 = fn_00946ebb((u32)&(*(s32 *)(whole_frame + 560)));
-                                                                v155 = fn_00932c30((u32)g_00dd7120, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                if (v155 == 1) {
-                                                                    v154 = fn_00932c30((u32)g_00dd7114, v155, v155, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                    if (v154 == 1) {
-                                                                        if (fn_00932c30((u32)g_00dd6ec8, 8, v154, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
-                                                                            v153 = fn_00932c30((u32)(u8 *)&saved.first, 8, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                            if (v153 == 1) {
-                                                                                if (fn_00932c30((u32)g_00ae2c88, v153, v153, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
-                                                                                    v152 = fn_00932c30((u32)g_00ae2c78, 8, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                    if (v152 == 1) {
-                                                                                        v151 = fn_00932c30((u32)g_00ae2cfc, v152, v152, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                        if (v151 == 1) {
-                                                                                            if (fn_00932c30((u32)g_00ae2d00, 4, v151, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
-                                                                                                v150 = fn_00932c30((u32)g_00ae2d04, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                if (v150 == 1) {
-                                                                                                    if (fn_00932c30((u32)((u8 *)&saved.before + 4), 4, v150, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
-                                                                                                        v149 = *(s32 *)((u8 *)&saved.before + 4);
-                                                                                                        if (v149 > v11) {
-                                                                                                            g_00ae2d08 = g_00ae23a8 + v149 * 290;
+                                                                session_start_time = fn_00946ebb((u32)&(*(s32 *)(whole_frame + 560)));
+                                                                buffered_13 = read_buffered((u32)random_seed, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                if (buffered_13 == 1) {
+                                                                    buffered_12 = read_buffered((u32)g_00dd7114, buffered_13, buffered_13, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                    if (buffered_12 == 1) {
+                                                                        if (read_buffered((u32)g_00dd6ec8, 8, buffered_12, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
+                                                                            buffered_11 = read_buffered((u32)(u8 *)&saved.first, 8, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                            if (buffered_11 == 1) {
+                                                                                if (read_buffered((u32)time_of_day, buffered_11, buffered_11, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
+                                                                                    buffered_10 = read_buffered((u32)second_game_date, 8, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                    if (buffered_10 == 1) {
+                                                                                        buffered_9 = read_buffered((u32)g_00ae2cfc, buffered_10, buffered_10, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                        if (buffered_9 == 1) {
+                                                                                            if (read_buffered((u32)selected_league_count, 4, buffered_9, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
+                                                                                                buffered_8 = read_buffered((u32)background_league_count, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                if (buffered_8 == 1) {
+                                                                                                    if (read_buffered((u32)((u8 *)&saved.before + 4), 4, buffered_8, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
+                                                                                                        value_67 = *(s32 *)((u8 *)&saved.before + 4);
+                                                                                                        if (value_67 > seat) {
+                                                                                                            main_nation = g_00ae23a8 + value_67 * 290;
                                                                                                         } else {
-                                                                                                            g_00ae2d08 = 0;
+                                                                                                            main_nation = 0;
                                                                                                         }
-                                                                                                        if (fn_00932c30((u32)g_00ae2d10, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
-                                                                                                            v109 = fn_00944e46(*(s32 *)g_00ae2d10 * 79);
-                                                                                                            g_00ae2d0c = v109;
-                                                                                                            if (v109 == 0) {
+                                                                                                        if (read_buffered((u32)person_contract_count, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4))) == 1) {
+                                                                                                            memory_4 = allocate(*(s32 *)person_contract_count * 79);
+                                                                                                            person_contract_index = memory_4;
+                                                                                                            if (memory_4 == 0) {
                                                                                                                 {
                                                                                                                     u8 file_name_1[256];
                                                                                                                     u8 file_type_2[256];
-                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x2427);
-                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                    *(s32 *)g_00b67a34 = 0;
+                                                                                                                    split_path((u32)setup_source, 0, 0, (s32)file_name_1, (s32)file_type_2);
+                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 0x2427);
+                                                                                                                    show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                    *(s32 *)left_button_down = 0;
                                                                                                                 }
-                                                                                                                fn_005cc7d0();
-                                                                                                                fn_005a8f60();
-                                                                                                                fn_00945934(v11);
+                                                                                                                shut_down_game();
+                                                                                                                do_nothing_finland_awards();
+                                                                                                                exit_program(seat);
                                                                                                             } else {
-                                                                                                                v120 = abs(g_00dd7110);
-                                                                                                                if (v120 < 0x3e042) {
-                                                                                                                    v139 = fn_00944e46(*(s32 *)g_00ae2d10 * 38);
-                                                                                                                    if (v139 == 0) {
+                                                                                                                value_55 = abs(save_version);
+                                                                                                                if (value_55 < 0x3e042) {
+                                                                                                                    memory_8 = allocate(*(s32 *)person_contract_count * 38);
+                                                                                                                    if (memory_8 == 0) {
                                                                                                                         {
                                                                                                                             u8 file_name_3[256];
                                                                                                                             u8 file_type_4[256];
-                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 0x242f);
-                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_3, (s32)file_type_4);
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 0x242f);
+                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                         }
-                                                                                                                        fn_005cc7d0();
-                                                                                                                        fn_005a8f60();
-                                                                                                                        fn_00945934(v11);
+                                                                                                                        shut_down_game();
+                                                                                                                        do_nothing_finland_awards();
+                                                                                                                        exit_program(seat);
                                                                                                                     } else {
-                                                                                                                        v148 = fn_00932c30(v139, 38, *(s32 *)g_00ae2d10, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                        v147 = *(s32 *)g_00ae2d10;
-                                                                                                                        if (v148 == v147) {
-                                                                                                                            v140 = 0;
-                                                                                                                            if (v147 > 0) {
-                                                                                                                                v146 = v139 + 11;
+                                                                                                                        buffered_7 = read_buffered(memory_8, 38, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                        value_66 = *(s32 *)person_contract_count;
+                                                                                                                        if (buffered_7 == value_66) {
+                                                                                                                            count_13 = 0;
+                                                                                                                            if (value_66 > 0) {
+                                                                                                                                value_65 = memory_8 + 11;
                                                                                                                                 do {
-                                                                                                                                    *(s32 *)(g_00ae2d0c + v140 * 79) = *(s32 *)(v146 - 11);
-                                                                                                                                    ((Bits7_1 *)(g_00ae2d0c + v140 * 79 + 11))->field = ((Bits7_1 *)v146)->field;
-                                                                                                                                    *(s8 *)(g_00ae2d0c + v140 * 79 + 10) = *(s8 *)(v146 - 1);
-                                                                                                                                    *(s32 *)(g_00ae2d0c + v140 * 79 + 4) = *(s32 *)(v146 - 7);
-                                                                                                                                    *(s8 *)(g_00ae2d0c + v140 * 79 + 9) = *(s8 *)(v146 - 2);
-                                                                                                                                    *(s8 *)(g_00ae2d0c + v140 * 79 + 8) = *(s8 *)(v146 - 3);
-                                                                                                                                    ((Bits0_4 *)(g_00ae2d0c + v140 * 79 + 11))->field = ((Bits0_4 *)v146)->field;
-                                                                                                                                    ((Bits6_1 *)(g_00ae2d0c + v140 * 79 + 11))->field = ((Bits6_1 *)v146)->field;
-                                                                                                                                    ((Bits4_2 *)(g_00ae2d0c + v140 * 79 + 11))->field = ((Bits4_2 *)v146)->field;
-                                                                                                                                    ((Bits0_1 *)(g_00ae2d0c + v140 * 79 + 12))->field = ((Bits0_1 *)(v146 + 1))->field;
-                                                                                                                                    *(s8 *)(g_00ae2d0c + v140 * 79 + 13) = 0;
-                                                                                                                                    *(s8 *)(g_00ae2d0c + v140 * 79 + 12) = *(s8 *)(g_00ae2d0c + v140 * 79 + 12) & 253;
-                                                                                                                                    v144 = 5;
-                                                                                                                                    v145 = v140 * 79;
+                                                                                                                                    *(s32 *)(person_contract_index + count_13 * 79) = *(s32 *)(value_65 - 11);
+                                                                                                                                    ((Bits7_1 *)(person_contract_index + count_13 * 79 + 11))->field = ((Bits7_1 *)value_65)->field;
+                                                                                                                                    *(s8 *)(person_contract_index + count_13 * 79 + 10) = *(s8 *)(value_65 - 1);
+                                                                                                                                    *(s32 *)(person_contract_index + count_13 * 79 + 4) = *(s32 *)(value_65 - 7);
+                                                                                                                                    *(s8 *)(person_contract_index + count_13 * 79 + 9) = *(s8 *)(value_65 - 2);
+                                                                                                                                    *(s8 *)(person_contract_index + count_13 * 79 + 8) = *(s8 *)(value_65 - 3);
+                                                                                                                                    ((Bits0_4 *)(person_contract_index + count_13 * 79 + 11))->field = ((Bits0_4 *)value_65)->field;
+                                                                                                                                    ((Bits6_1 *)(person_contract_index + count_13 * 79 + 11))->field = ((Bits6_1 *)value_65)->field;
+                                                                                                                                    ((Bits4_2 *)(person_contract_index + count_13 * 79 + 11))->field = ((Bits4_2 *)value_65)->field;
+                                                                                                                                    ((Bits0_1 *)(person_contract_index + count_13 * 79 + 12))->field = ((Bits0_1 *)(value_65 + 1))->field;
+                                                                                                                                    *(s8 *)(person_contract_index + count_13 * 79 + 13) = 0;
+                                                                                                                                    *(s8 *)(person_contract_index + count_13 * 79 + 12) = *(s8 *)(person_contract_index + count_13 * 79 + 12) & 253;
+                                                                                                                                    count_15 = 5;
+                                                                                                                                    value_64 = count_13 * 79;
                                                                                                                                     do {
-                                                                                                                                        v145 = v145 + 5;
-                                                                                                                                        v144 = v144 - 1;
-                                                                                                                                        *(s8 *)(g_00ae2d0c + v145 + 13) = 0;
-                                                                                                                                        *(s32 *)(g_00ae2d0c + v145 + 9) = v11;
-                                                                                                                                    } while (v144 != 0);
-                                                                                                                                    v141 = 2;
-                                                                                                                                    v142 = v140 * 79;
+                                                                                                                                        value_64 += 5;
+                                                                                                                                        count_15--;
+                                                                                                                                        *(s8 *)(person_contract_index + value_64 + 13) = 0;
+                                                                                                                                        *(s32 *)(person_contract_index + value_64 + 9) = seat;
+                                                                                                                                    } while (count_15 != 0);
+                                                                                                                                    count_14 = 2;
+                                                                                                                                    value_63 = count_13 * 79;
                                                                                                                                     do {
-                                                                                                                                        v142 = v142 + 20;
-                                                                                                                                        v141 = v141 - 1;
-                                                                                                                                        *(s32 *)(g_00ae2d0c + v142 + 31) = v11;
-                                                                                                                                        *(s32 *)(g_00ae2d0c + v142 + 23) = v11;
-                                                                                                                                        *(s32 *)(g_00ae2d0c + v142 + 27) = v11;
-                                                                                                                                        *(s32 *)(g_00ae2d0c + v142 + 19) = v11;
-                                                                                                                                        *(s32 *)(g_00ae2d0c + v142 + 35) = v11;
-                                                                                                                                    } while (v141 != 0);
-                                                                                                                                    v140 = v140 + 1;
-                                                                                                                                    v146 = v146 + 38;
-                                                                                                                                } while (v140 < *(s32 *)g_00ae2d10);
+                                                                                                                                        value_63 += 20;
+                                                                                                                                        count_14--;
+                                                                                                                                        *(s32 *)(person_contract_index + value_63 + 31) = seat;
+                                                                                                                                        *(s32 *)(person_contract_index + value_63 + 23) = seat;
+                                                                                                                                        *(s32 *)(person_contract_index + value_63 + 27) = seat;
+                                                                                                                                        *(s32 *)(person_contract_index + value_63 + 19) = seat;
+                                                                                                                                        *(s32 *)(person_contract_index + value_63 + 35) = seat;
+                                                                                                                                    } while (count_14 != 0);
+                                                                                                                                    count_13++;
+                                                                                                                                    value_65 += 38;
+                                                                                                                                } while (count_13 < *(s32 *)person_contract_count);
                                                                                                                             }
-                                                                                                                            fn_009452ca(v139);
+                                                                                                                            free_memory(memory_8);
                                                                                                                         } else {
-                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2434, (u32)g_00a81418);
+                                                                                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2434, (u32)g_00a81418);
                                                                                                                             goto L436_l;
                                                                                                                         }
                                                                                                                     }
-                                                                                                                } else if (v120 < 0x3e038) {
-                                                                                                                    v129 = fn_00944e46(*(s32 *)g_00ae2d10 * 13);
-                                                                                                                    if (v129 == 0) {
+                                                                                                                } else if (value_55 < 0x3e038) {
+                                                                                                                    memory_7 = allocate(*(s32 *)person_contract_count * 13);
+                                                                                                                    if (memory_7 == 0) {
                                                                                                                         {
                                                                                                                             u8 file_name_5[256];
                                                                                                                             u8 file_type_6[256];
-                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_5, (s32)file_type_6);
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 0x2463);
-                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_5, (s32)file_type_6);
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_5, file_type_6, 0x2463);
+                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                         }
-                                                                                                                        fn_005cc7d0();
-                                                                                                                        fn_005a8f60();
-                                                                                                                        fn_00945934(-1);
+                                                                                                                        shut_down_game();
+                                                                                                                        do_nothing_finland_awards();
+                                                                                                                        exit_program(-1);
                                                                                                                     } else {
-                                                                                                                        v138 = fn_00932c30(v129, 13, *(s32 *)g_00ae2d10, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                        v137 = *(s32 *)g_00ae2d10;
-                                                                                                                        if (v138 == v137) {
-                                                                                                                            v130 = 0;
-                                                                                                                            if (v137 > 0) {
-                                                                                                                                v136 = v129 + 11;
+                                                                                                                        buffered_6 = read_buffered(memory_7, 13, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                        value_62 = *(s32 *)person_contract_count;
+                                                                                                                        if (buffered_6 == value_62) {
+                                                                                                                            count_10 = 0;
+                                                                                                                            if (value_62 > 0) {
+                                                                                                                                value_61 = memory_7 + 11;
                                                                                                                                 do {
-                                                                                                                                    *(s32 *)(v130 * 79 + g_00ae2d0c) = *(s32 *)(v136 - 11);
-                                                                                                                                    ((Bits7_1 *)(v130 * 79 + g_00ae2d0c + 11))->field = ((Bits7_1 *)v136)->field;
-                                                                                                                                    *(s8 *)(v130 * 79 + g_00ae2d0c + 10) = *(s8 *)(v136 - 1);
-                                                                                                                                    *(s32 *)(v130 * 79 + g_00ae2d0c + 4) = *(s32 *)(v136 - 7);
-                                                                                                                                    *(s8 *)(v130 * 79 + g_00ae2d0c + 9) = *(s8 *)(v136 - 2);
-                                                                                                                                    *(s8 *)(v130 * 79 + g_00ae2d0c + 8) = *(s8 *)(v136 - 3);
-                                                                                                                                    ((Bits0_4 *)(v130 * 79 + g_00ae2d0c + 11))->field = ((Bits0_4 *)v136)->field;
-                                                                                                                                    ((Bits6_1 *)(v130 * 79 + g_00ae2d0c + 11))->field = ((Bits6_1 *)v136)->field;
-                                                                                                                                    ((Bits4_2 *)(v130 * 79 + g_00ae2d0c + 11))->field = ((Bits4_2 *)v136)->field;
-                                                                                                                                    ((Bits0_1 *)(v130 * 79 + g_00ae2d0c + 12))->field = ((Bits0_1 *)(v136 + 1))->field;
-                                                                                                                                    v134 = 5;
-                                                                                                                                    v135 = v130 * 79;
+                                                                                                                                    *(s32 *)(count_10 * 79 + person_contract_index) = *(s32 *)(value_61 - 11);
+                                                                                                                                    ((Bits7_1 *)(count_10 * 79 + person_contract_index + 11))->field = ((Bits7_1 *)value_61)->field;
+                                                                                                                                    *(s8 *)(count_10 * 79 + person_contract_index + 10) = *(s8 *)(value_61 - 1);
+                                                                                                                                    *(s32 *)(count_10 * 79 + person_contract_index + 4) = *(s32 *)(value_61 - 7);
+                                                                                                                                    *(s8 *)(count_10 * 79 + person_contract_index + 9) = *(s8 *)(value_61 - 2);
+                                                                                                                                    *(s8 *)(count_10 * 79 + person_contract_index + 8) = *(s8 *)(value_61 - 3);
+                                                                                                                                    ((Bits0_4 *)(count_10 * 79 + person_contract_index + 11))->field = ((Bits0_4 *)value_61)->field;
+                                                                                                                                    ((Bits6_1 *)(count_10 * 79 + person_contract_index + 11))->field = ((Bits6_1 *)value_61)->field;
+                                                                                                                                    ((Bits4_2 *)(count_10 * 79 + person_contract_index + 11))->field = ((Bits4_2 *)value_61)->field;
+                                                                                                                                    ((Bits0_1 *)(count_10 * 79 + person_contract_index + 12))->field = ((Bits0_1 *)(value_61 + 1))->field;
+                                                                                                                                    count_12 = 5;
+                                                                                                                                    value_60 = count_10 * 79;
                                                                                                                                     do {
-                                                                                                                                        v135 = v135 + 5;
-                                                                                                                                        v134 = v134 - 1;
-                                                                                                                                        *(s8 *)(v135 + g_00ae2d0c + 13) = 0;
-                                                                                                                                        *(s32 *)(v135 + g_00ae2d0c + 9) = -1;
-                                                                                                                                    } while (v134 != 0);
-                                                                                                                                    v131 = 2;
-                                                                                                                                    v132 = v130 * 79;
+                                                                                                                                        value_60 += 5;
+                                                                                                                                        count_12--;
+                                                                                                                                        *(s8 *)(value_60 + person_contract_index + 13) = 0;
+                                                                                                                                        *(s32 *)(value_60 + person_contract_index + 9) = -1;
+                                                                                                                                    } while (count_12 != 0);
+                                                                                                                                    count_11 = 2;
+                                                                                                                                    value_59 = count_10 * 79;
                                                                                                                                     do {
-                                                                                                                                        v132 = v132 + 20;
-                                                                                                                                        v131 = v131 - 1;
-                                                                                                                                        *(s32 *)(v132 + g_00ae2d0c + 31) = -1;
-                                                                                                                                        *(s32 *)(v132 + g_00ae2d0c + 23) = -1;
-                                                                                                                                        *(s32 *)(v132 + g_00ae2d0c + 27) = -1;
-                                                                                                                                        *(s32 *)(v132 + g_00ae2d0c + 19) = -1;
-                                                                                                                                        *(s32 *)(v132 + g_00ae2d0c + 35) = -1;
-                                                                                                                                    } while (v131 != 0);
-                                                                                                                                    v130 = v130 + 1;
-                                                                                                                                    v136 = v136 + 13;
-                                                                                                                                } while (v130 < *(s32 *)g_00ae2d10);
+                                                                                                                                        value_59 += 20;
+                                                                                                                                        count_11--;
+                                                                                                                                        *(s32 *)(value_59 + person_contract_index + 31) = -1;
+                                                                                                                                        *(s32 *)(value_59 + person_contract_index + 23) = -1;
+                                                                                                                                        *(s32 *)(value_59 + person_contract_index + 27) = -1;
+                                                                                                                                        *(s32 *)(value_59 + person_contract_index + 19) = -1;
+                                                                                                                                        *(s32 *)(value_59 + person_contract_index + 35) = -1;
+                                                                                                                                    } while (count_11 != 0);
+                                                                                                                                    count_10++;
+                                                                                                                                    value_61 += 13;
+                                                                                                                                } while (count_10 < *(s32 *)person_contract_count);
                                                                                                                             }
-                                                                                                                            fn_009452ca(v129);
+                                                                                                                            free_memory(memory_7);
                                                                                                                         } else {
-                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2468, (u32)g_00a81418);
+                                                                                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2468, (u32)g_00a81418);
                                                                                                                             goto L475_l;
                                                                                                                         }
                                                                                                                     }
-                                                                                                                } else if (v120 < 0x3e034) {
-                                                                                                                    v121 = fn_00944e46(*(s32 *)g_00ae2d10 * 12);
-                                                                                                                    if (v121 == 0) {
+                                                                                                                } else if (value_55 < 0x3e034) {
+                                                                                                                    memory_6 = allocate(*(s32 *)person_contract_count * 12);
+                                                                                                                    if (memory_6 == 0) {
                                                                                                                         {
                                                                                                                             u8 file_name_7[256];
                                                                                                                             u8 file_type_8[256];
-                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_7, file_type_8, 0x2494);
-                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_7, file_type_8, 0x2494);
+                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                         }
-                                                                                                                        fn_005cc7d0();
-                                                                                                                        fn_005a8f60();
-                                                                                                                        fn_00945934(v11);
+                                                                                                                        shut_down_game();
+                                                                                                                        do_nothing_finland_awards();
+                                                                                                                        exit_program(seat);
                                                                                                                     } else {
-                                                                                                                        v128 = fn_00932c30(v121, 12, *(s32 *)g_00ae2d10, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                        v127 = *(s32 *)g_00ae2d10;
-                                                                                                                        if (v128 == v127) {
-                                                                                                                            v122 = 0;
-                                                                                                                            if (v127 > 0) {
-                                                                                                                                v126 = v121 + 11;
+                                                                                                                        buffered_5 = read_buffered(memory_6, 12, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                        value_58 = *(s32 *)person_contract_count;
+                                                                                                                        if (buffered_5 == value_58) {
+                                                                                                                            count_8 = 0;
+                                                                                                                            if (value_58 > 0) {
+                                                                                                                                value_57 = memory_6 + 11;
                                                                                                                                 do {
-                                                                                                                                    *(s32 *)(v122 * 79 + g_00ae2d0c) = *(s32 *)(v126 - 11);
-                                                                                                                                    ((Bits7_1 *)(v122 * 79 + g_00ae2d0c + 11))->field = ((Bits7_1 *)v126)->field;
-                                                                                                                                    *(s8 *)(v122 * 79 + g_00ae2d0c + 10) = *(s8 *)(v126 - 1);
-                                                                                                                                    *(s32 *)(v122 * 79 + g_00ae2d0c + 4) = *(s32 *)(v126 - 7);
-                                                                                                                                    *(s8 *)(v122 * 79 + g_00ae2d0c + 9) = *(s8 *)(v126 - 2);
-                                                                                                                                    *(s8 *)(v122 * 79 + g_00ae2d0c + 8) = *(s8 *)(v126 - 3);
-                                                                                                                                    ((Bits0_4 *)(v122 * 79 + g_00ae2d0c + 11))->field = ((Bits0_4 *)v126)->field;
-                                                                                                                                    ((Bits6_1 *)(v122 * 79 + g_00ae2d0c + 11))->field = ((Bits6_1 *)v126)->field;
-                                                                                                                                    ((Bits4_2 *)(v122 * 79 + g_00ae2d0c + 11))->field = ((Bits4_2 *)v126)->field;
-                                                                                                                                    *(s8 *)(v122 * 79 + g_00ae2d0c + 12) = *(s8 *)(v122 * 79 + g_00ae2d0c + 12) & 254;
-                                                                                                                                    v123 = 2;
-                                                                                                                                    v124 = v122 * 79;
+                                                                                                                                    *(s32 *)(count_8 * 79 + person_contract_index) = *(s32 *)(value_57 - 11);
+                                                                                                                                    ((Bits7_1 *)(count_8 * 79 + person_contract_index + 11))->field = ((Bits7_1 *)value_57)->field;
+                                                                                                                                    *(s8 *)(count_8 * 79 + person_contract_index + 10) = *(s8 *)(value_57 - 1);
+                                                                                                                                    *(s32 *)(count_8 * 79 + person_contract_index + 4) = *(s32 *)(value_57 - 7);
+                                                                                                                                    *(s8 *)(count_8 * 79 + person_contract_index + 9) = *(s8 *)(value_57 - 2);
+                                                                                                                                    *(s8 *)(count_8 * 79 + person_contract_index + 8) = *(s8 *)(value_57 - 3);
+                                                                                                                                    ((Bits0_4 *)(count_8 * 79 + person_contract_index + 11))->field = ((Bits0_4 *)value_57)->field;
+                                                                                                                                    ((Bits6_1 *)(count_8 * 79 + person_contract_index + 11))->field = ((Bits6_1 *)value_57)->field;
+                                                                                                                                    ((Bits4_2 *)(count_8 * 79 + person_contract_index + 11))->field = ((Bits4_2 *)value_57)->field;
+                                                                                                                                    *(s8 *)(count_8 * 79 + person_contract_index + 12) = *(s8 *)(count_8 * 79 + person_contract_index + 12) & 254;
+                                                                                                                                    count_9 = 2;
+                                                                                                                                    value_56 = count_8 * 79;
                                                                                                                                     do {
-                                                                                                                                        v124 = v124 + 20;
-                                                                                                                                        v123 = v123 - 1;
-                                                                                                                                        *(s32 *)(v124 + g_00ae2d0c + 31) = -1;
-                                                                                                                                        *(s32 *)(v124 + g_00ae2d0c + 23) = -1;
-                                                                                                                                        *(s32 *)(v124 + g_00ae2d0c + 27) = -1;
-                                                                                                                                        *(s32 *)(v124 + g_00ae2d0c + 19) = -1;
-                                                                                                                                        *(s32 *)(v124 + g_00ae2d0c + 35) = -1;
-                                                                                                                                    } while (v123 != 0);
-                                                                                                                                    v122 = v122 + 1;
-                                                                                                                                    v126 = v126 + 12;
-                                                                                                                                } while (v122 < *(s32 *)g_00ae2d10);
+                                                                                                                                        value_56 += 20;
+                                                                                                                                        count_9--;
+                                                                                                                                        *(s32 *)(value_56 + person_contract_index + 31) = -1;
+                                                                                                                                        *(s32 *)(value_56 + person_contract_index + 23) = -1;
+                                                                                                                                        *(s32 *)(value_56 + person_contract_index + 27) = -1;
+                                                                                                                                        *(s32 *)(value_56 + person_contract_index + 19) = -1;
+                                                                                                                                        *(s32 *)(value_56 + person_contract_index + 35) = -1;
+                                                                                                                                    } while (count_9 != 0);
+                                                                                                                                    count_8++;
+                                                                                                                                    value_57 += 12;
+                                                                                                                                } while (count_8 < *(s32 *)person_contract_count);
                                                                                                                             }
-                                                                                                                            fn_009452ca(v121);
+                                                                                                                            free_memory(memory_6);
                                                                                                                         } else {
-                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2499, (u32)g_00a81418);
+                                                                                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2499, (u32)g_00a81418);
                                                                                                                             goto L475_l;
                                                                                                                         }
                                                                                                                     }
-                                                                                                                } else if (v120 < 0x3e045) {
-                                                                                                                    v110 = fn_00944e46(*(s32 *)g_00ae2d10 * 39);
-                                                                                                                    if (v110 == 0) {
+                                                                                                                } else if (value_55 < 0x3e045) {
+                                                                                                                    memory_5 = allocate(*(s32 *)person_contract_count * 39);
+                                                                                                                    if (memory_5 == 0) {
                                                                                                                         {
                                                                                                                             u8 file_name_9[256];
                                                                                                                             u8 file_type_10[256];
-                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_9, (s32)file_type_10);
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_9, file_type_10, 0x24bd);
-                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_9, (s32)file_type_10);
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_9, file_type_10, 0x24bd);
+                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                         }
-                                                                                                                        fn_005cc7d0();
-                                                                                                                        fn_005a8f60();
-                                                                                                                        fn_00945934(-1);
+                                                                                                                        shut_down_game();
+                                                                                                                        do_nothing_finland_awards();
+                                                                                                                        exit_program(-1);
                                                                                                                     } else {
-                                                                                                                        v119 = fn_00932c30(v110, 39, *(s32 *)g_00ae2d10, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                        v118 = *(s32 *)g_00ae2d10;
-                                                                                                                        if (v119 == v118) {
-                                                                                                                            v111 = 0;
-                                                                                                                            if (v118 > 0) {
-                                                                                                                                v117 = v110 + 11;
+                                                                                                                        buffered_4 = read_buffered(memory_5, 39, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                        value_54 = *(s32 *)person_contract_count;
+                                                                                                                        if (buffered_4 == value_54) {
+                                                                                                                            count_5 = 0;
+                                                                                                                            if (value_54 > 0) {
+                                                                                                                                value_53 = memory_5 + 11;
                                                                                                                                 do {
-                                                                                                                                    *(s32 *)(v111 * 79 + g_00ae2d0c) = *(s32 *)(v117 - 11);
-                                                                                                                                    ((Bits7_1 *)(v111 * 79 + g_00ae2d0c + 11))->field = ((Bits7_1 *)v117)->field;
-                                                                                                                                    *(s8 *)(v111 * 79 + g_00ae2d0c + 10) = *(s8 *)(v117 - 1);
-                                                                                                                                    *(s32 *)(v111 * 79 + g_00ae2d0c + 4) = *(s32 *)(v117 - 7);
-                                                                                                                                    *(s8 *)(v111 * 79 + g_00ae2d0c + 9) = *(s8 *)(v117 - 2);
-                                                                                                                                    *(s8 *)(v111 * 79 + g_00ae2d0c + 8) = *(s8 *)(v117 - 3);
-                                                                                                                                    ((Bits0_4 *)(v111 * 79 + g_00ae2d0c + 11))->field = ((Bits0_4 *)v117)->field;
-                                                                                                                                    ((Bits6_1 *)(v111 * 79 + g_00ae2d0c + 11))->field = ((Bits6_1 *)v117)->field;
-                                                                                                                                    ((Bits4_2 *)(v111 * 79 + g_00ae2d0c + 11))->field = ((Bits4_2 *)v117)->field;
-                                                                                                                                    ((Bits0_1 *)(v111 * 79 + g_00ae2d0c + 12))->field = ((Bits0_1 *)(v117 + 1))->field;
-                                                                                                                                    *(s8 *)(v111 * 79 + g_00ae2d0c + 13) = *(s8 *)(v117 + 2);
-                                                                                                                                    ((Bits1_1 *)(v111 * 79 + g_00ae2d0c + 12))->field = ((Bits1_1 *)(v117 + 1))->field;
-                                                                                                                                    v115 = 5;
-                                                                                                                                    v116 = v111 * 79;
+                                                                                                                                    *(s32 *)(count_5 * 79 + person_contract_index) = *(s32 *)(value_53 - 11);
+                                                                                                                                    ((Bits7_1 *)(count_5 * 79 + person_contract_index + 11))->field = ((Bits7_1 *)value_53)->field;
+                                                                                                                                    *(s8 *)(count_5 * 79 + person_contract_index + 10) = *(s8 *)(value_53 - 1);
+                                                                                                                                    *(s32 *)(count_5 * 79 + person_contract_index + 4) = *(s32 *)(value_53 - 7);
+                                                                                                                                    *(s8 *)(count_5 * 79 + person_contract_index + 9) = *(s8 *)(value_53 - 2);
+                                                                                                                                    *(s8 *)(count_5 * 79 + person_contract_index + 8) = *(s8 *)(value_53 - 3);
+                                                                                                                                    ((Bits0_4 *)(count_5 * 79 + person_contract_index + 11))->field = ((Bits0_4 *)value_53)->field;
+                                                                                                                                    ((Bits6_1 *)(count_5 * 79 + person_contract_index + 11))->field = ((Bits6_1 *)value_53)->field;
+                                                                                                                                    ((Bits4_2 *)(count_5 * 79 + person_contract_index + 11))->field = ((Bits4_2 *)value_53)->field;
+                                                                                                                                    ((Bits0_1 *)(count_5 * 79 + person_contract_index + 12))->field = ((Bits0_1 *)(value_53 + 1))->field;
+                                                                                                                                    *(s8 *)(count_5 * 79 + person_contract_index + 13) = *(s8 *)(value_53 + 2);
+                                                                                                                                    ((Bits1_1 *)(count_5 * 79 + person_contract_index + 12))->field = ((Bits1_1 *)(value_53 + 1))->field;
+                                                                                                                                    count_7 = 5;
+                                                                                                                                    value_52 = count_5 * 79;
                                                                                                                                     do {
-                                                                                                                                        v116 = v116 + 5;
-                                                                                                                                        v115 = v115 - 1;
-                                                                                                                                        *(s8 *)(g_00ae2d0c + v116 + 13) = 0;
-                                                                                                                                        *(s32 *)(g_00ae2d0c + v116 + 9) = -1;
-                                                                                                                                    } while (v115 != 0);
-                                                                                                                                    v112 = 2;
-                                                                                                                                    v113 = v111 * 79;
+                                                                                                                                        value_52 += 5;
+                                                                                                                                        count_7--;
+                                                                                                                                        *(s8 *)(person_contract_index + value_52 + 13) = 0;
+                                                                                                                                        *(s32 *)(person_contract_index + value_52 + 9) = -1;
+                                                                                                                                    } while (count_7 != 0);
+                                                                                                                                    count_6 = 2;
+                                                                                                                                    value_51 = count_5 * 79;
                                                                                                                                     do {
-                                                                                                                                        v113 = v113 + 20;
-                                                                                                                                        v112 = v112 - 1;
-                                                                                                                                        *(s32 *)(v113 + g_00ae2d0c + 31) = -1;
-                                                                                                                                        *(s32 *)(v113 + g_00ae2d0c + 23) = -1;
-                                                                                                                                        *(s32 *)(v113 + g_00ae2d0c + 27) = -1;
-                                                                                                                                        *(s32 *)(v113 + g_00ae2d0c + 19) = -1;
-                                                                                                                                        *(s32 *)(v113 + g_00ae2d0c + 35) = -1;
-                                                                                                                                    } while (v112 != 0);
-                                                                                                                                    v111 = v111 + 1;
-                                                                                                                                    v117 = v117 + 39;
-                                                                                                                                } while (v111 < *(s32 *)g_00ae2d10);
+                                                                                                                                        value_51 += 20;
+                                                                                                                                        count_6--;
+                                                                                                                                        *(s32 *)(value_51 + person_contract_index + 31) = -1;
+                                                                                                                                        *(s32 *)(value_51 + person_contract_index + 23) = -1;
+                                                                                                                                        *(s32 *)(value_51 + person_contract_index + 27) = -1;
+                                                                                                                                        *(s32 *)(value_51 + person_contract_index + 19) = -1;
+                                                                                                                                        *(s32 *)(value_51 + person_contract_index + 35) = -1;
+                                                                                                                                    } while (count_6 != 0);
+                                                                                                                                    count_5++;
+                                                                                                                                    value_53 += 39;
+                                                                                                                                } while (count_5 < *(s32 *)person_contract_count);
                                                                                                                             }
-                                                                                                                            fn_009452ca(v110);
+                                                                                                                            free_memory(memory_5);
                                                                                                                         } else {
-                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x24c2, (u32)g_00a81418);
+                                                                                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x24c2, (u32)g_00a81418);
                                                                                                                             goto L475_l;
                                                                                                                         }
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    v108 = fn_00932c30(v109, 79, *(s32 *)g_00ae2d10, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                    if (v108 != *(s32 *)g_00ae2d10) {
-                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x24f0, (u32)g_00a81418);
-                                                                                                                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                                                                                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                                                                                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                                                                                        fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                    buffered_3 = read_buffered(memory_4, 79, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                    if (buffered_3 != *(s32 *)person_contract_count) {
+                                                                                                                        split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x24f0, (u32)g_00a81418);
+                                                                                                                        format_text((u32)message_title, (u32)load_error_title);
+                                                                                                                        format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                                        show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                         goto L479_l;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                if (abs(g_00dd7110) < 0x3e018) {
-                                                                                                                    v9 = 0;
-                                                                                                                    v9 = 0;
-                                                                                                                    v107 = 0;
-                                                                                                                    for (v106 = 0; v106 < *(s32 *)g_00ae2364; v106 = v106 + 1) {
-                                                                                                                        v107 = v107 + 79;
-                                                                                                                        *(s8 *)(v107 + g_00ae2d0c - 68) = ((Bits0_7 *)(v107 + g_00ae2d0c - 68))->field;
+                                                                                                                if (abs(save_version) < 0x3e018) {
+                                                                                                                    drive = 0;
+                                                                                                                    drive = 0;
+                                                                                                                    value_50 = 0;
+                                                                                                                    for (i = 0; i < *(s32 *)person_count; i++) {
+                                                                                                                        value_50 += 79;
+                                                                                                                        *(s8 *)(value_50 + person_contract_index - 68) = ((Bits0_7 *)(value_50 + person_contract_index - 68))->field;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    v9 = 0;
+                                                                                                                    drive = 0;
                                                                                                                 }
-                                                                                                                v105 = *(s32 *)g_00ae235c;
-                                                                                                                g_00ae2d18 = v105;
-                                                                                                                v101 = fn_00944e46(v105 * 6);
-                                                                                                                g_00ae2d14 = v101;
-                                                                                                                if (v101 == v9) {
+                                                                                                                value_49 = *(s32 *)club_count;
+                                                                                                                g_00ae2d18 = value_49;
+                                                                                                                memory_2 = allocate(value_49 * 6);
+                                                                                                                g_00ae2d14 = memory_2;
+                                                                                                                if (memory_2 == drive) {
                                                                                                                     {
                                                                                                                         u8 file_name_11[256];
                                                                                                                         u8 file_type_12[256];
-                                                                                                                        fn_00944cff((u32)g_00a801dc, v9, v9, (s32)file_name_11, (s32)file_type_12);
-                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_11, file_type_12, 0x2503);
-                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v9);
-                                                                                                                        *(s32 *)g_00b67a34 = v9;
+                                                                                                                        split_path((u32)setup_source, drive, drive, (s32)file_name_11, (s32)file_type_12);
+                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_11, file_type_12, 0x2503);
+                                                                                                                        show_message((u32)error_title, (u32)message_text, drive);
+                                                                                                                        *(s32 *)left_button_down = drive;
                                                                                                                     }
-                                                                                                                    fn_005cc7d0();
-                                                                                                                    fn_005a8f60();
-                                                                                                                    fn_00945934(-1);
+                                                                                                                    shut_down_game();
+                                                                                                                    do_nothing_finland_awards();
+                                                                                                                    exit_program(-1);
                                                                                                                 } else {
-                                                                                                                    if (abs(g_00dd7110) < 0x3e022) {
-                                                                                                                        v103 = 0;
-                                                                                                                        if (g_00ae2d18 > v9) {
-                                                                                                                            v104 = 0;
+                                                                                                                    if (abs(save_version) < 0x3e022) {
+                                                                                                                        count_4 = 0;
+                                                                                                                        if (g_00ae2d18 > drive) {
+                                                                                                                            value_48 = 0;
                                                                                                                             while (1) {
-                                                                                                                                *(s32 *)(v104 + v101) = -1;
-                                                                                                                                v103 = v103 + 1;
-                                                                                                                                *(s8 *)(v104 + g_00ae2d14 + 4) = 0;
-                                                                                                                                *(s8 *)(v104 + g_00ae2d14 + 5) = 0;
-                                                                                                                                v104 = v104 + 6;
-                                                                                                                                if (v103 >= g_00ae2d18) {
+                                                                                                                                *(s32 *)(value_48 + memory_2) = -1;
+                                                                                                                                count_4++;
+                                                                                                                                *(s8 *)(value_48 + g_00ae2d14 + 4) = 0;
+                                                                                                                                *(s8 *)(value_48 + g_00ae2d14 + 5) = 0;
+                                                                                                                                value_48 += 6;
+                                                                                                                                if (count_4 >= g_00ae2d18) {
                                                                                                                                     break;
                                                                                                                                 }
-                                                                                                                                v101 = g_00ae2d14;
+                                                                                                                                memory_2 = g_00ae2d14;
                                                                                                                             }
                                                                                                                         }
-                                                                                                                        v102 = fn_00944e46(*(s32 *)g_00ae235c * 4);
-                                                                                                                        v9 = 0;
-                                                                                                                        g_00ae2d1c = v102;
-                                                                                                                        if (v102 == 0) {
+                                                                                                                        memory_3 = allocate(*(s32 *)club_count * 4);
+                                                                                                                        drive = 0;
+                                                                                                                        sorted_club_ids = memory_3;
+                                                                                                                        if (memory_3 == 0) {
                                                                                                                             {
                                                                                                                                 u8 file_name_13[256];
                                                                                                                                 u8 file_type_14[256];
-                                                                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_13, (s32)file_type_14);
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_13, file_type_14, 0x2516);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                *(s32 *)g_00b67a34 = 0;
+                                                                                                                                split_path((u32)setup_source, 0, 0, (s32)file_name_13, (s32)file_type_14);
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_13, file_type_14, 0x2516);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                *(s32 *)left_button_down = 0;
                                                                                                                             }
-                                                                                                                            fn_005cc7d0();
-                                                                                                                            fn_005a8f60();
-                                                                                                                            fn_00945934(-1);
+                                                                                                                            shut_down_game();
+                                                                                                                            do_nothing_finland_awards();
+                                                                                                                            exit_program(-1);
                                                                                                                         } else {
-                                                                                                                            v10 = 1;
-                                                                                                                            fn_0053db40(1);
+                                                                                                                            value_7 = 1;
+                                                                                                                            sort_club_id_list(1);
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        v100 = fn_00932c30(v101, 6, g_00ae2d18, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                        if (v100 == g_00ae2d18) {
-                                                                                                                            v99 = fn_00944e46(*(s32 *)g_00ae235c * 4);
-                                                                                                                            g_00ae2d1c = v99;
-                                                                                                                            if (v99 == v9) {
+                                                                                                                        buffered_2 = read_buffered(memory_2, 6, g_00ae2d18, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                        if (buffered_2 == g_00ae2d18) {
+                                                                                                                            memory = allocate(*(s32 *)club_count * 4);
+                                                                                                                            sorted_club_ids = memory;
+                                                                                                                            if (memory == drive) {
                                                                                                                                 {
                                                                                                                                     u8 file_name_15[256];
                                                                                                                                     u8 file_type_16[256];
-                                                                                                                                    fn_00944cff((u32)g_00a801dc, v9, v9, (s32)file_name_15, (s32)file_type_16);
-                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_15, file_type_16, 0x2528);
-                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v9);
-                                                                                                                                    *(s32 *)g_00b67a34 = v9;
+                                                                                                                                    split_path((u32)setup_source, drive, drive, (s32)file_name_15, (s32)file_type_16);
+                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_15, file_type_16, 0x2528);
+                                                                                                                                    show_message((u32)error_title, (u32)message_text, drive);
+                                                                                                                                    *(s32 *)left_button_down = drive;
                                                                                                                                 }
-                                                                                                                                fn_005cc7d0();
-                                                                                                                                fn_005a8f60();
-                                                                                                                                fn_00945934(-1);
+                                                                                                                                shut_down_game();
+                                                                                                                                do_nothing_finland_awards();
+                                                                                                                                exit_program(-1);
                                                                                                                             } else {
-                                                                                                                                v98 = fn_00932c30(v99, 4, *(s32 *)g_00ae235c, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                                if (v98 != *(s32 *)g_00ae235c) {
+                                                                                                                                buffered = read_buffered(memory, 4, *(s32 *)club_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                                if (buffered != *(s32 *)club_count) {
                                                                                                                                     {
                                                                                                                                         u8 file_name_17[256];
                                                                                                                                         u8 file_type_18[256];
-                                                                                                                                        fn_00944cff((u32)g_00a801dc, v9, v9, (s32)file_name_17, (s32)file_type_18);
-                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_17, file_type_18, 0x252c);
-                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v9);
-                                                                                                                                        *(s32 *)g_00b67a34 = v9;
+                                                                                                                                        split_path((u32)setup_source, drive, drive, (s32)file_name_17, (s32)file_type_18);
+                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_17, file_type_18, 0x252c);
+                                                                                                                                        show_message((u32)error_title, (u32)message_text, drive);
+                                                                                                                                        *(s32 *)left_button_down = drive;
                                                                                                                                     }
-                                                                                                                                    fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                                    v1 = 0;
-                                                                                                                                    return v1;
+                                                                                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                                    result = 0;
+                                                                                                                                    return result;
                                                                                                                                 }
-                                                                                                                                v10 = 1;
+                                                                                                                                value_7 = 1;
                                                                                                                             }
                                                                                                                         } else {
-                                                                                                                            fn_00944cff((u32)g_00a801dc, v9, v9, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x251f, (u32)g_00a813e0);
-                                                                                                                            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                                                                                            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                                                                                            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, v9);
-                                                                                                                            fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            split_path((u32)setup_source, drive, drive, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x251f, (u32)g_00a813e0);
+                                                                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                                            show_message((u32)message_title, (u32)message_body, drive);
+                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                             goto L440_l;
                                                                                                                         }
                                                                                                                     }
-                                                                                                                    v95 = *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4);
-                                                                                                                    fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                                                                                                    if (fn_007a1820(v9) >= 25) {
-                                                                                                                        if (g_009cd1fc != v9 && fn_007a1710() < 25) {
+                                                                                                                    second_3 = *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4);
+                                                                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                    if (get_free_disk_megabytes(drive) >= 25) {
+                                                                                                                        if (g_009cd1fc != drive && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L486_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 4, v95, -1);
-                                                                                                                        fn_00539750();
-                                                                                                                        if (fn_007a1820(v9) >= 25) {
-                                                                                                                            if (g_009cd1fc != v9 && fn_007a1710() < 25) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 4, second_3, -1);
+                                                                                                                        build_nation_name_ranges();
+                                                                                                                        if (get_free_disk_megabytes(drive) >= 25) {
+                                                                                                                            if (g_009cd1fc != drive && get_total_memory_megabytes() < 25) {
                                                                                                                                 goto L486_l;
                                                                                                                             }
-                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 5, v95, -1);
-                                                                                                                            if (fn_00667150() == 0) {
+                                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 5, second_3, -1);
+                                                                                                                            if (set_up_nation_seasons() == 0) {
                                                                                                                                 {
                                                                                                                                     u8 file_name_19[256];
                                                                                                                                     u8 file_type_20[256];
-                                                                                                                                    fn_00944cff((u32)g_00a801dc, v9, v9, (s32)file_name_19, (s32)file_type_20);
-                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_19, file_type_20, 0x2555);
-                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v9);
-                                                                                                                                    *(s32 *)g_00b67a34 = v9;
+                                                                                                                                    split_path((u32)setup_source, drive, drive, (s32)file_name_19, (s32)file_type_20);
+                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_19, file_type_20, 0x2555);
+                                                                                                                                    show_message((u32)error_title, (u32)message_text, drive);
+                                                                                                                                    *(s32 *)left_button_down = drive;
                                                                                                                                 }
-                                                                                                                                v1 = 0;
-                                                                                                                                return v1;
+                                                                                                                                result = 0;
+                                                                                                                                return result;
                                                                                                                             }
-                                                                                                                            ((T *)(u32)g_00ae2c90)->fn_00417c10((u32)(u8 *)&saved.first);
-                                                                                                                            if (fn_007a1820(v9) >= 25) {
-                                                                                                                                if (g_009cd1fc != v9 && fn_007a1710() < 25) {
+                                                                                                                            ((T *)(u32)game_date)->copy_date((u32)(u8 *)&saved.first);
+                                                                                                                            if (get_free_disk_megabytes(drive) >= 25) {
+                                                                                                                                if (g_009cd1fc != drive && get_total_memory_megabytes() < 25) {
                                                                                                                                     goto L486_l;
                                                                                                                                 }
-                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 6, v95, -1);
-                                                                                                                                if (fn_00669140() == 0) {
+                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 6, second_3, -1);
+                                                                                                                                if (number_active_nations() == 0) {
                                                                                                                                     {
                                                                                                                                         u8 file_name_21[256];
                                                                                                                                         u8 file_type_22[256];
-                                                                                                                                        fn_00944cff((u32)g_00a801dc, v9, v9, (s32)file_name_21, (s32)file_type_22);
-                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_21, file_type_22, 0x256c);
-                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v9);
-                                                                                                                                        *(s32 *)g_00b67a34 = v9;
+                                                                                                                                        split_path((u32)setup_source, drive, drive, (s32)file_name_21, (s32)file_type_22);
+                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_21, file_type_22, 0x256c);
+                                                                                                                                        show_message((u32)error_title, (u32)message_text, drive);
+                                                                                                                                        *(s32 *)left_button_down = drive;
                                                                                                                                     }
-                                                                                                                                    v1 = 0;
-                                                                                                                                    return v1;
+                                                                                                                                    result = 0;
+                                                                                                                                    return result;
                                                                                                                                 }
-                                                                                                                                if (fn_007a1820(v9) >= 25) {
-                                                                                                                                    if (g_009cd1fc != v9 && fn_007a1710() < 25) {
+                                                                                                                                if (get_free_disk_megabytes(drive) >= 25) {
+                                                                                                                                    if (g_009cd1fc != drive && get_total_memory_megabytes() < 25) {
                                                                                                                                         goto L486_l;
                                                                                                                                     }
-                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 7, v95, -1);
-                                                                                                                                    v96 = (u32)new fn_00893dc0(a1);
-                                                                                                                                    g_00de1d08 = v96;
-                                                                                                                                    if (v96 == v9) {
+                                                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 7, second_3, -1);
+                                                                                                                                    value_47 = (u32)new fn_00893dc0(path);
+                                                                                                                                    tactics_manager = value_47;
+                                                                                                                                    if (value_47 == drive) {
                                                                                                                                         {
                                                                                                                                             u8 file_name_23[256];
                                                                                                                                             u8 file_type_24[256];
-                                                                                                                                            fn_00944cff((u32)g_00a801dc, v9, v9, (s32)file_name_23, (s32)file_type_24);
-                                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_23, file_type_24, 0x2581);
-                                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v9);
-                                                                                                                                            *(s32 *)g_00b67a34 = v9;
+                                                                                                                                            split_path((u32)setup_source, drive, drive, (s32)file_name_23, (s32)file_type_24);
+                                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_23, file_type_24, 0x2581);
+                                                                                                                                            show_message((u32)error_title, (u32)message_text, drive);
+                                                                                                                                            *(s32 *)left_button_down = drive;
                                                                                                                                         }
-                                                                                                                                        v1 = 0;
-                                                                                                                                        return v1;
+                                                                                                                                        result = 0;
+                                                                                                                                        return result;
                                                                                                                                     }
-                                                                                                                                    if (fn_007a1820(v9) >= 25) {
-                                                                                                                                        if (g_009cd1fc != v9 && fn_007a1710() < 25) {
+                                                                                                                                    if (get_free_disk_megabytes(drive) >= 25) {
+                                                                                                                                        if (g_009cd1fc != drive && get_total_memory_megabytes() < 25) {
                                                                                                                                             goto L486_l;
                                                                                                                                         }
-                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 8, v95, -1);
-                                                                                                                                        v93 = (u32)new fn_005fb430(a1);
-                                                                                                                                        g_00b63c98 = v93;
-                                                                                                                                        if (v93 == v9) {
+                                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 8, second_3, -1);
+                                                                                                                                        value_46 = (u32)new fn_005fb430(path);
+                                                                                                                                        g_00b63c98 = value_46;
+                                                                                                                                        if (value_46 == drive) {
                                                                                                                                             {
                                                                                                                                                 u8 file_name_25[256];
                                                                                                                                                 u8 file_type_26[256];
-                                                                                                                                                fn_00944cff((u32)g_00a801dc, v9, v9, (s32)file_name_25, (s32)file_type_26);
-                                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_25, file_type_26, 0x2596);
-                                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v9);
-                                                                                                                                                *(s32 *)g_00b67a34 = v9;
+                                                                                                                                                split_path((u32)setup_source, drive, drive, (s32)file_name_25, (s32)file_type_26);
+                                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_25, file_type_26, 0x2596);
+                                                                                                                                                show_message((u32)error_title, (u32)message_text, drive);
+                                                                                                                                                *(s32 *)left_button_down = drive;
                                                                                                                                             }
-                                                                                                                                            v1 = 0;
-                                                                                                                                            return v1;
+                                                                                                                                            result = 0;
+                                                                                                                                            return result;
                                                                                                                                         }
-                                                                                                                                        v88 = 0;
+                                                                                                                                        count_3 = 0;
                                                                                                                                         do {
-                                                                                                                                            v91 = *(s32 *)g_00ae23bc;
-                                                                                                                                            v90 = (*(s32 *)g_00ae2364 - v88 - 1) * 110 + v91;
-                                                                                                                                            v89 = v90;
-                                                                                                                                            if (*(s8 *)(v90 + 95) == 5) {
-                                                                                                                                                *(s8 *)(v89 + 95) = 0;
-                                                                                                                                                ((T *)g_00b7431c)->fn_00787630(v89);
-                                                                                                                                                ((T *)g_00b63c98)->fn_005fd2f0(0, v89);
-                                                                                                                                                ((T *)g_00b63c98)->fn_005fd590(0, v89);
-                                                                                                                                                ((T *)g_00b63c98)->fn_005fe140(0, v89);
-                                                                                                                                                ((T *)*(s32 *)g_00ae1050)->fn_004ccbf0(v89);
-                                                                                                                                                ((T *)*(s32 *)g_00ae1050)->fn_004d0b50(v89);
-                                                                                                                                                ((T *)*(s32 *)g_00ae1050)->fn_004d0bd0(v89);
-                                                                                                                                                ((T *)g_00b74318)->fn_00775ba0(v89);
-                                                                                                                                                ((T *)g_00dd7f00)->fn_0086fb80(v89);
-                                                                                                                                                ((T *)g_00dd7f00)->fn_0086fc70(v89);
-                                                                                                                                                v92 = v89 + 4;
-                                                                                                                                                *(s8 *)(v89 + 95) = 0;
-                                                                                                                                                *(s8 *)*(s32 *)v92 = 0;
-                                                                                                                                                *(s8 *)*(s32 *)(v89 + 8) = 0;
-                                                                                                                                                *(s8 *)*(s32 *)(v89 + 12) = 0;
-                                                                                                                                                ((T *)(v89 + 16))->fn_0054a130(1, 0, 1966, -1);
-                                                                                                                                                *(s16 *)(v89 + 24) = 1966;
-                                                                                                                                                *(s32 *)(v89 + 36) = 0;
-                                                                                                                                                *(s32 *)(v89 + 57) = 0;
-                                                                                                                                                ((T *)(u32)g_00b74450)->fn_007ff990(v89, -1);
+                                                                                                                                            value_44 = *(s32 *)g_00ae23bc;
+                                                                                                                                            value_43 = (*(s32 *)person_count - count_3 - 1) * 110 + value_44;
+                                                                                                                                            person = value_43;
+                                                                                                                                            if (*(s8 *)(value_43 + 95) == 5) {
+                                                                                                                                                *(s8 *)(person + 95) = 0;
+                                                                                                                                                ((T *)g_00b7431c)->clear_person_news(person);
+                                                                                                                                                ((T *)g_00b63c98)->set_holiday_value(0, person);
+                                                                                                                                                ((T *)g_00b63c98)->set_first_option(0, person);
+                                                                                                                                                ((T *)g_00b63c98)->set_absence_value(0, person);
+                                                                                                                                                ((T *)*(s32 *)contract_manager_2)->remove_all_offers(person);
+                                                                                                                                                ((T *)*(s32 *)contract_manager_2)->clear_first_contract(person);
+                                                                                                                                                ((T *)*(s32 *)contract_manager_2)->clear_second_contract(person);
+                                                                                                                                                ((T *)competition_manager)->remove_from_candidates(person);
+                                                                                                                                                ((T *)staff_records)->delete_person_history(person);
+                                                                                                                                                ((T *)staff_records)->reset_person_record(person);
+                                                                                                                                                value_45 = person + 4;
+                                                                                                                                                *(s8 *)(person + 95) = 0;
+                                                                                                                                                *(s8 *)*(s32 *)value_45 = 0;
+                                                                                                                                                *(s8 *)*(s32 *)(person + 8) = 0;
+                                                                                                                                                *(s8 *)*(s32 *)(person + 12) = 0;
+                                                                                                                                                ((T *)(person + 16))->set_day_month_year(1, 0, 1966, -1);
+                                                                                                                                                *(s16 *)(person + 24) = 1966;
+                                                                                                                                                *(s32 *)(person + 36) = 0;
+                                                                                                                                                *(s32 *)(person + 57) = 0;
+                                                                                                                                                ((T *)(u32)screens)->close_player_seat(person, -1);
                                                                                                                                             }
-                                                                                                                                            v88 = v88 + 1;
-                                                                                                                                        } while (v88 < 16);
-                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                            count_3++;
+                                                                                                                                        } while (count_3 < 16);
+                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                            if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                 goto L423_l;
                                                                                                                                             }
-                                                                                                                                            v15 = *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4);
-                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 9, v15, -1);
-                                                                                                                                            v86 = (u32)new fn_007f6760(a1);
-                                                                                                                                            g_00b74448 = v86;
-                                                                                                                                            if (v86 == 0) {
+                                                                                                                                            second_2 = *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4);
+                                                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 9, second_2, -1);
+                                                                                                                                            value_42 = (u32)new fn_007f6760(path);
+                                                                                                                                            scout_manager = value_42;
+                                                                                                                                            if (value_42 == 0) {
                                                                                                                                                 {
                                                                                                                                                     u8 file_name_27[256];
                                                                                                                                                     u8 file_type_28[256];
-                                                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_27, (s32)file_type_28);
-                                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_27, file_type_28, 0x25d0);
-                                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                    *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                    split_path((u32)setup_source, 0, 0, (s32)file_name_27, (s32)file_type_28);
+                                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_27, file_type_28, 0x25d0);
+                                                                                                                                                    show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                    *(s32 *)left_button_down = 0;
                                                                                                                                                 }
-                                                                                                                                                v1 = 0;
-                                                                                                                                                return v1;
+                                                                                                                                                result = 0;
+                                                                                                                                                return result;
                                                                                                                                             }
-                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                     goto L423_l;
                                                                                                                                                 }
-                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 10, v15, -1);
-                                                                                                                                                v84 = (u32)new fn_00785b20(a1);
-                                                                                                                                                g_00b7431c = v84;
-                                                                                                                                                if (v84 == 0) {
+                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 10, second_2, -1);
+                                                                                                                                                value_41 = (u32)new fn_00785b20(path);
+                                                                                                                                                g_00b7431c = value_41;
+                                                                                                                                                if (value_41 == 0) {
                                                                                                                                                     {
                                                                                                                                                         u8 file_name_29[256];
                                                                                                                                                         u8 file_type_30[256];
-                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_29, (s32)file_type_30);
-                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_29, file_type_30, 0x25e5);
-                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_29, (s32)file_type_30);
+                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_29, file_type_30, 0x25e5);
+                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                     }
-                                                                                                                                                    v1 = 0;
-                                                                                                                                                    return v1;
+                                                                                                                                                    result = 0;
+                                                                                                                                                    return result;
                                                                                                                                                 }
-                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                    if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                         goto L423_l;
                                                                                                                                                     }
-                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 11, v15, -1);
-                                                                                                                                                    v82 = (u32)new fn_005c1f80();
-                                                                                                                                                    g_00ae2c74 = v82;
-                                                                                                                                                    if (v82 == 0) {
+                                                                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 11, second_2, -1);
+                                                                                                                                                    value_40 = (u32)new fn_005c1f80();
+                                                                                                                                                    g_00ae2c74 = value_40;
+                                                                                                                                                    if (value_40 == 0) {
                                                                                                                                                         {
                                                                                                                                                             u8 file_name_31[256];
                                                                                                                                                             u8 file_type_32[256];
-                                                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_31, (s32)file_type_32);
-                                                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_31, file_type_32, 0x25fa);
-                                                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_31, (s32)file_type_32);
+                                                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_31, file_type_32, 0x25fa);
+                                                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                                                         }
-                                                                                                                                                        v1 = 0;
-                                                                                                                                                        return v1;
+                                                                                                                                                        result = 0;
+                                                                                                                                                        return result;
                                                                                                                                                     }
-                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                        if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                             goto L423_l;
                                                                                                                                                         }
-                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 12, v15, -1);
-                                                                                                                                                        v80 = (u32)new fn_00903360();
-                                                                                                                                                        g_00de1f58 = v80;
-                                                                                                                                                        if (v80 == 0) {
+                                                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 12, second_2, -1);
+                                                                                                                                                        value_39 = (u32)new fn_00903360();
+                                                                                                                                                        g_00de1f58 = value_39;
+                                                                                                                                                        if (value_39 == 0) {
                                                                                                                                                             {
                                                                                                                                                                 u8 file_name_33[256];
                                                                                                                                                                 u8 file_type_34[256];
-                                                                                                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_33, (s32)file_type_34);
-                                                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_33, file_type_34, 0x260f);
-                                                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                split_path((u32)setup_source, 0, 0, (s32)file_name_33, (s32)file_type_34);
+                                                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_33, file_type_34, 0x260f);
+                                                                                                                                                                show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                *(s32 *)left_button_down = 0;
                                                                                                                                                             }
-                                                                                                                                                            v1 = 0;
-                                                                                                                                                            return v1;
+                                                                                                                                                            result = 0;
+                                                                                                                                                            return result;
                                                                                                                                                         }
-                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                            if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                 goto L423_l;
                                                                                                                                                             }
-                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 13, v15, -1);
-                                                                                                                                                            v78 = (u32)new fn_004c5fe0();
-                                                                                                                                                            g_00ae1000 = v78;
-                                                                                                                                                            if (v78 == 0) {
+                                                                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 13, second_2, -1);
+                                                                                                                                                            value_38 = (u32)new fn_004c5fe0();
+                                                                                                                                                            contract_manager = value_38;
+                                                                                                                                                            if (value_38 == 0) {
                                                                                                                                                                 {
                                                                                                                                                                     u8 file_name_35[256];
                                                                                                                                                                     u8 file_type_36[256];
-                                                                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_35, (s32)file_type_36);
-                                                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_35, file_type_36, 0x2624);
-                                                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                    *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                    split_path((u32)setup_source, 0, 0, (s32)file_name_35, (s32)file_type_36);
+                                                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_35, file_type_36, 0x2624);
+                                                                                                                                                                    show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                    *(s32 *)left_button_down = 0;
                                                                                                                                                                 }
-                                                                                                                                                                v1 = 0;
-                                                                                                                                                                return v1;
+                                                                                                                                                                result = 0;
+                                                                                                                                                                return result;
                                                                                                                                                             }
-                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                     goto L423_l;
                                                                                                                                                                 }
-                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 14, v15, -1);
-                                                                                                                                                                v76 = (u32)new fn_00868390(a1);
-                                                                                                                                                                g_00dd7f00 = v76;
-                                                                                                                                                                if (v76 == 0) {
+                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 14, second_2, -1);
+                                                                                                                                                                value_37 = (u32)new fn_00868390(path);
+                                                                                                                                                                staff_records = value_37;
+                                                                                                                                                                if (value_37 == 0) {
                                                                                                                                                                     {
                                                                                                                                                                         u8 file_name_37[256];
                                                                                                                                                                         u8 file_type_38[256];
-                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_37, (s32)file_type_38);
-                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_37, file_type_38, 0x2639);
-                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_37, (s32)file_type_38);
+                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_37, file_type_38, 0x2639);
+                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                     }
-                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                    return v1;
+                                                                                                                                                                    result = 0;
+                                                                                                                                                                    return result;
                                                                                                                                                                 }
-                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                    if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                         goto L423_l;
                                                                                                                                                                     }
-                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 15, v15, -1);
-                                                                                                                                                                    v74 = (u32)new fn_00729000(a1, 0x2710);
-                                                                                                                                                                    g_00b6b7c0 = v74;
-                                                                                                                                                                    if (v74 == 0) {
+                                                                                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 15, second_2, -1);
+                                                                                                                                                                    value_36 = (u32)new fn_00729000(path, 0x2710);
+                                                                                                                                                                    match_stats = value_36;
+                                                                                                                                                                    if (value_36 == 0) {
                                                                                                                                                                         {
                                                                                                                                                                             u8 file_name_39[256];
                                                                                                                                                                             u8 file_type_40[256];
-                                                                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_39, (s32)file_type_40);
-                                                                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_39, file_type_40, 0x264e);
-                                                                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_39, (s32)file_type_40);
+                                                                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_39, file_type_40, 0x264e);
+                                                                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                                                                         }
-                                                                                                                                                                        v1 = 0;
-                                                                                                                                                                        return v1;
+                                                                                                                                                                        result = 0;
+                                                                                                                                                                        return result;
                                                                                                                                                                     }
-                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                        if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                             goto L423_l;
                                                                                                                                                                         }
-                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 16, v15, -1);
-                                                                                                                                                                        v72 = (u32)new fn_00444520(a1);
-                                                                                                                                                                        g_00ad9dac = v72;
-                                                                                                                                                                        if (v72 == 0) {
+                                                                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 16, second_2, -1);
+                                                                                                                                                                        value_35 = (u32)new fn_00444520(path);
+                                                                                                                                                                        club_records = value_35;
+                                                                                                                                                                        if (value_35 == 0) {
                                                                                                                                                                             {
                                                                                                                                                                                 u8 file_name_41[256];
                                                                                                                                                                                 u8 file_type_42[256];
-                                                                                                                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_41, (s32)file_type_42);
-                                                                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_41, file_type_42, 0x2663);
-                                                                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                split_path((u32)setup_source, 0, 0, (s32)file_name_41, (s32)file_type_42);
+                                                                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_41, file_type_42, 0x2663);
+                                                                                                                                                                                show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                *(s32 *)left_button_down = 0;
                                                                                                                                                                             }
-                                                                                                                                                                            v1 = 0;
-                                                                                                                                                                            return v1;
+                                                                                                                                                                            result = 0;
+                                                                                                                                                                            return result;
                                                                                                                                                                         }
-                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                            if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                 goto L423_l;
                                                                                                                                                                             }
-                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 17, v15, -1);
-                                                                                                                                                                            v70 = (u32)new fn_007bfd50(a1);
-                                                                                                                                                                            g_00b74350 = v70;
-                                                                                                                                                                            if (v70 == 0) {
+                                                                                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 17, second_2, -1);
+                                                                                                                                                                            value_34 = (u32)new fn_007bfd50(path);
+                                                                                                                                                                            player_stats = value_34;
+                                                                                                                                                                            if (value_34 == 0) {
                                                                                                                                                                                 {
                                                                                                                                                                                     u8 file_name_43[256];
                                                                                                                                                                                     u8 file_type_44[256];
-                                                                                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_43, (s32)file_type_44);
-                                                                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_43, file_type_44, 0x2678);
-                                                                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                    *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                    split_path((u32)setup_source, 0, 0, (s32)file_name_43, (s32)file_type_44);
+                                                                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_43, file_type_44, 0x2678);
+                                                                                                                                                                                    show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                    *(s32 *)left_button_down = 0;
                                                                                                                                                                                 }
-                                                                                                                                                                                v1 = 0;
-                                                                                                                                                                                return v1;
+                                                                                                                                                                                result = 0;
+                                                                                                                                                                                return result;
                                                                                                                                                                             }
-                                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                     goto L423_l;
                                                                                                                                                                                 }
-                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 18, v15, -1);
-                                                                                                                                                                                v68 = (u32)new fn_00442ab0(a1);
-                                                                                                                                                                                g_00ad9da8 = v68;
-                                                                                                                                                                                if (v68 == 0) {
+                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 18, second_2, -1);
+                                                                                                                                                                                value_33 = (u32)new fn_00442ab0(path);
+                                                                                                                                                                                club_history = value_33;
+                                                                                                                                                                                if (value_33 == 0) {
                                                                                                                                                                                     {
                                                                                                                                                                                         u8 file_name_45[256];
                                                                                                                                                                                         u8 file_type_46[256];
-                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_45, (s32)file_type_46);
-                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_45, file_type_46, 0x268d);
-                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_45, (s32)file_type_46);
+                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_45, file_type_46, 0x268d);
+                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                     }
-                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                    return v1;
+                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                    return result;
                                                                                                                                                                                 }
-                                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                    if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                         goto L423_l;
                                                                                                                                                                                     }
-                                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 19, v15, -1);
-                                                                                                                                                                                    v66 = (u32)new fn_005f97c0();
-                                                                                                                                                                                    g_00b5e134 = v66;
-                                                                                                                                                                                    if (v66 == 0) {
+                                                                                                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 19, second_2, -1);
+                                                                                                                                                                                    value_32 = (u32)new fn_005f97c0();
+                                                                                                                                                                                    host_countries = value_32;
+                                                                                                                                                                                    if (value_32 == 0) {
                                                                                                                                                                                         {
                                                                                                                                                                                             u8 file_name_47[256];
                                                                                                                                                                                             u8 file_type_48[256];
-                                                                                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_47, (s32)file_type_48);
-                                                                                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_47, file_type_48, 0x26a2);
-                                                                                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_47, (s32)file_type_48);
+                                                                                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_47, file_type_48, 0x26a2);
+                                                                                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                                                                                         }
-                                                                                                                                                                                        v1 = 0;
-                                                                                                                                                                                        return v1;
+                                                                                                                                                                                        result = 0;
+                                                                                                                                                                                        return result;
                                                                                                                                                                                     }
-                                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                        if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                             goto L423_l;
                                                                                                                                                                                         }
-                                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 20, v15, -1);
-                                                                                                                                                                                        v64 = (u32)new fn_005554a0(a1);
-                                                                                                                                                                                        g_00ae28f0 = v64;
-                                                                                                                                                                                        if (v64 == 0) {
+                                                                                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 20, second_2, -1);
+                                                                                                                                                                                        value_31 = (u32)new fn_005554a0(path);
+                                                                                                                                                                                        g_00ae28f0 = value_31;
+                                                                                                                                                                                        if (value_31 == 0) {
                                                                                                                                                                                             {
                                                                                                                                                                                                 u8 file_name_49[256];
                                                                                                                                                                                                 u8 file_type_50[256];
-                                                                                                                                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_49, (s32)file_type_50);
-                                                                                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_49, file_type_50, 0x26b7);
-                                                                                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                split_path((u32)setup_source, 0, 0, (s32)file_name_49, (s32)file_type_50);
+                                                                                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_49, file_type_50, 0x26b7);
+                                                                                                                                                                                                show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                *(s32 *)left_button_down = 0;
                                                                                                                                                                                             }
-                                                                                                                                                                                            v1 = 0;
-                                                                                                                                                                                            return v1;
+                                                                                                                                                                                            result = 0;
+                                                                                                                                                                                            return result;
                                                                                                                                                                                         }
-                                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                            if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                 goto L423_l;
                                                                                                                                                                                             }
-                                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 21, v15, -1);
-                                                                                                                                                                                            v62 = (u32)new fn_00413180(a1);
-                                                                                                                                                                                            g_00ad9c60 = v62;
-                                                                                                                                                                                            if (v62 == 0) {
+                                                                                                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 21, second_2, -1);
+                                                                                                                                                                                            value_30 = (u32)new fn_00413180(path);
+                                                                                                                                                                                            award_manager = value_30;
+                                                                                                                                                                                            if (value_30 == 0) {
                                                                                                                                                                                                 {
                                                                                                                                                                                                     u8 file_name_51[256];
                                                                                                                                                                                                     u8 file_type_52[256];
-                                                                                                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_51, (s32)file_type_52);
-                                                                                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_51, file_type_52, 0x26cc);
-                                                                                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                    *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                    split_path((u32)setup_source, 0, 0, (s32)file_name_51, (s32)file_type_52);
+                                                                                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_51, file_type_52, 0x26cc);
+                                                                                                                                                                                                    show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                    *(s32 *)left_button_down = 0;
                                                                                                                                                                                                 }
-                                                                                                                                                                                                v1 = 0;
-                                                                                                                                                                                                return v1;
+                                                                                                                                                                                                result = 0;
+                                                                                                                                                                                                return result;
                                                                                                                                                                                             }
-                                                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                     goto L423_l;
                                                                                                                                                                                                 }
-                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 22, v15, -1);
-                                                                                                                                                                                                v60 = (u32)new fn_005a4fc0(a1);
-                                                                                                                                                                                                g_00ae2a3c = v60;
-                                                                                                                                                                                                if (v60 == 0) {
+                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 22, second_2, -1);
+                                                                                                                                                                                                value_29 = (u32)new fn_005a4fc0(path);
+                                                                                                                                                                                                g_00ae2a3c = value_29;
+                                                                                                                                                                                                if (value_29 == 0) {
                                                                                                                                                                                                     {
                                                                                                                                                                                                         u8 file_name_53[256];
                                                                                                                                                                                                         u8 file_type_54[256];
-                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_53, (s32)file_type_54);
-                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_53, file_type_54, 0x26e0);
-                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_53, (s32)file_type_54);
+                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_53, file_type_54, 0x26e0);
+                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                     }
-                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                    return result;
                                                                                                                                                                                                 }
-                                                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                    if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                         goto L423_l;
                                                                                                                                                                                                     }
-                                                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 23, v15, -1);
-                                                                                                                                                                                                    v58 = (u32)new fn_00418440(a1);
-                                                                                                                                                                                                    g_00ad9c6c = v58;
-                                                                                                                                                                                                    if (v58 == 0) {
+                                                                                                                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 23, second_2, -1);
+                                                                                                                                                                                                    value_28 = (u32)new fn_00418440(path);
+                                                                                                                                                                                                    g_00ad9c6c = value_28;
+                                                                                                                                                                                                    if (value_28 == 0) {
                                                                                                                                                                                                         {
                                                                                                                                                                                                             u8 file_name_55[256];
                                                                                                                                                                                                             u8 file_type_56[256];
-                                                                                                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_55, (s32)file_type_56);
-                                                                                                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_55, file_type_56, 0x26f4);
-                                                                                                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_55, (s32)file_type_56);
+                                                                                                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_55, file_type_56, 0x26f4);
+                                                                                                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                                                                                                         }
-                                                                                                                                                                                                        v1 = 0;
-                                                                                                                                                                                                        return v1;
+                                                                                                                                                                                                        result = 0;
+                                                                                                                                                                                                        return result;
                                                                                                                                                                                                     }
-                                                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                        if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                             goto L423_l;
                                                                                                                                                                                                         }
-                                                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 24, v15, -1);
-                                                                                                                                                                                                        v56 = (u32)new fn_005697e0(a1);
-                                                                                                                                                                                                        g_00ae2a30 = v56;
-                                                                                                                                                                                                        if (v56 == 0) {
+                                                                                                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 24, second_2, -1);
+                                                                                                                                                                                                        value_27 = (u32)new fn_005697e0(path);
+                                                                                                                                                                                                        dispute_manager = value_27;
+                                                                                                                                                                                                        if (value_27 == 0) {
                                                                                                                                                                                                             {
                                                                                                                                                                                                                 u8 file_name_57[256];
                                                                                                                                                                                                                 u8 file_type_58[256];
-                                                                                                                                                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_57, (s32)file_type_58);
-                                                                                                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_57, file_type_58, 0x2708);
-                                                                                                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                split_path((u32)setup_source, 0, 0, (s32)file_name_57, (s32)file_type_58);
+                                                                                                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_57, file_type_58, 0x2708);
+                                                                                                                                                                                                                show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                *(s32 *)left_button_down = 0;
                                                                                                                                                                                                             }
-                                                                                                                                                                                                            v1 = 0;
-                                                                                                                                                                                                            return v1;
+                                                                                                                                                                                                            result = 0;
+                                                                                                                                                                                                            return result;
                                                                                                                                                                                                         }
-                                                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                            if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                 goto L423_l;
                                                                                                                                                                                                             }
-                                                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 25, v15, -1);
-                                                                                                                                                                                                            v54 = (u32)new fn_00794ad0(a1);
-                                                                                                                                                                                                            g_00b7433c = v54;
-                                                                                                                                                                                                            if (v54 == 0) {
+                                                                                                                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 25, second_2, -1);
+                                                                                                                                                                                                            value_26 = (u32)new fn_00794ad0(path);
+                                                                                                                                                                                                            g_00b7433c = value_26;
+                                                                                                                                                                                                            if (value_26 == 0) {
                                                                                                                                                                                                                 {
                                                                                                                                                                                                                     u8 file_name_59[256];
                                                                                                                                                                                                                     u8 file_type_60[256];
-                                                                                                                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_59, (s32)file_type_60);
-                                                                                                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_59, file_type_60, 0x271b);
-                                                                                                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                    *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                    split_path((u32)setup_source, 0, 0, (s32)file_name_59, (s32)file_type_60);
+                                                                                                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_59, file_type_60, 0x271b);
+                                                                                                                                                                                                                    show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                    *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                v1 = 0;
-                                                                                                                                                                                                                return v1;
+                                                                                                                                                                                                                result = 0;
+                                                                                                                                                                                                                return result;
                                                                                                                                                                                                             }
-                                                                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                     goto L423_l;
                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 26, v15, -1);
-                                                                                                                                                                                                                v52 = (u32)new fn_0062a680(a1);
-                                                                                                                                                                                                                g_00b63d28 = v52;
-                                                                                                                                                                                                                if (v52 == 0) {
+                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 26, second_2, -1);
+                                                                                                                                                                                                                value_25 = (u32)new fn_0062a680(path);
+                                                                                                                                                                                                                g_00b63d28 = value_25;
+                                                                                                                                                                                                                if (value_25 == 0) {
                                                                                                                                                                                                                     {
                                                                                                                                                                                                                         u8 file_name_61[256];
                                                                                                                                                                                                                         u8 file_type_62[256];
-                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_61, (s32)file_type_62);
-                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_61, file_type_62, 0x272f);
-                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_61, (s32)file_type_62);
+                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_61, file_type_62, 0x272f);
+                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                    if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                         goto L423_l;
                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 27, v15, -1);
-                                                                                                                                                                                                                    v50 = (u32)new fn_0076a4e0(a1);
-                                                                                                                                                                                                                    g_00b74318 = v50;
-                                                                                                                                                                                                                    if (v50 == 0) {
+                                                                                                                                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 27, second_2, -1);
+                                                                                                                                                                                                                    value_24 = (u32)new fn_0076a4e0(path);
+                                                                                                                                                                                                                    competition_manager = value_24;
+                                                                                                                                                                                                                    if (value_24 == 0) {
                                                                                                                                                                                                                         {
                                                                                                                                                                                                                             u8 file_name_63[256];
                                                                                                                                                                                                                             u8 file_type_64[256];
-                                                                                                                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_63, (s32)file_type_64);
-                                                                                                                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_63, file_type_64, 0x2744);
-                                                                                                                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_63, (s32)file_type_64);
+                                                                                                                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_63, file_type_64, 0x2744);
+                                                                                                                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                        v1 = 0;
-                                                                                                                                                                                                                        return v1;
+                                                                                                                                                                                                                        result = 0;
+                                                                                                                                                                                                                        return result;
                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                        if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                             goto L423_l;
                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 28, v15, -1);
-                                                                                                                                                                                                                        v48 = (u32)new fn_0090d140();
-                                                                                                                                                                                                                        g_00de2f70 = v48;
-                                                                                                                                                                                                                        if (v48 == 0) {
+                                                                                                                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 28, second_2, -1);
+                                                                                                                                                                                                                        value_23 = (u32)new fn_0090d140();
+                                                                                                                                                                                                                        virtual_staff = value_23;
+                                                                                                                                                                                                                        if (value_23 == 0) {
                                                                                                                                                                                                                             {
                                                                                                                                                                                                                                 u8 file_name_65[256];
                                                                                                                                                                                                                                 u8 file_type_66[256];
-                                                                                                                                                                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_65, (s32)file_type_66);
-                                                                                                                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_65, file_type_66, 0x2759);
-                                                                                                                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                split_path((u32)setup_source, 0, 0, (s32)file_name_65, (s32)file_type_66);
+                                                                                                                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_65, file_type_66, 0x2759);
+                                                                                                                                                                                                                                show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                            v1 = 0;
-                                                                                                                                                                                                                            return v1;
+                                                                                                                                                                                                                            result = 0;
+                                                                                                                                                                                                                            return result;
                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                            if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                 goto L423_l;
                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 29, v15, -1);
-                                                                                                                                                                                                                            v46 = (u32)new fn_0085b670();
-                                                                                                                                                                                                                            g_00dd7ef4 = v46;
-                                                                                                                                                                                                                            if (v46 == 0) {
+                                                                                                                                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 29, second_2, -1);
+                                                                                                                                                                                                                            value_22 = (u32)new fn_0085b670();
+                                                                                                                                                                                                                            g_00dd7ef4 = value_22;
+                                                                                                                                                                                                                            if (value_22 == 0) {
                                                                                                                                                                                                                                 {
                                                                                                                                                                                                                                     u8 file_name_67[256];
                                                                                                                                                                                                                                     u8 file_type_68[256];
-                                                                                                                                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_67, (s32)file_type_68);
-                                                                                                                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_67, file_type_68, 0x276e);
-                                                                                                                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                    *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                    split_path((u32)setup_source, 0, 0, (s32)file_name_67, (s32)file_type_68);
+                                                                                                                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_67, file_type_68, 0x276e);
+                                                                                                                                                                                                                                    show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                    *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                v1 = 0;
-                                                                                                                                                                                                                                return v1;
+                                                                                                                                                                                                                                result = 0;
+                                                                                                                                                                                                                                return result;
                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L423_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 30, v15, -1);
-                                                                                                                                                                                                                                v45 = fn_00944cf1(0x1184);
-                                                                                                                                                                                                                                if (v45 != 0) {
-                                                                                                                                                                                                                                    v8 = 1;
-                                                                                                                                                                                                                                    *(s16 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = g_00ae2c92;
-                                                                                                                                                                                                                                    v44 = ((T *)v45)->fn_005a9cf0(*(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8), 0, 1);
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 30, second_2, -1);
+                                                                                                                                                                                                                                object = allocate_object(0x1184);
+                                                                                                                                                                                                                                if (object != 0) {
+                                                                                                                                                                                                                                    value_6 = 1;
+                                                                                                                                                                                                                                    *(s16 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = game_year;
+                                                                                                                                                                                                                                    result_2 = ((T *)object)->init_fix_man(*(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8), 0, 1);
                                                                                                                                                                                                                                 } else {
-                                                                                                                                                                                                                                    v44 = 0;
-                                                                                                                                                                                                                                    v8 = 1;
+                                                                                                                                                                                                                                    result_2 = 0;
+                                                                                                                                                                                                                                    value_6 = 1;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                g_00ae2a58 = v44;
-                                                                                                                                                                                                                                if (v44 == 0) {
+                                                                                                                                                                                                                                fixture_manager = result_2;
+                                                                                                                                                                                                                                if (result_2 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_69[256];
                                                                                                                                                                                                                                         u8 file_type_70[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_69, (s32)file_type_70);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_69, file_type_70, 0x2783);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_69, (s32)file_type_70);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_69, file_type_70, 0x2783);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 31, v15, -1);
-                                                                                                                                                                                                                                if (fn_00669180() == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 31, second_2, -1);
+                                                                                                                                                                                                                                if (run_nation_set_up() == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_71[256];
                                                                                                                                                                                                                                         u8 file_type_72[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_71, (s32)file_type_72);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_71, file_type_72, 0x2797);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_71, (s32)file_type_72);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_71, file_type_72, 0x2797);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 32, v15, -1);
-                                                                                                                                                                                                                                if (fn_008386f0() == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 32, second_2, -1);
+                                                                                                                                                                                                                                if (build_competition_index() == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_73[256];
                                                                                                                                                                                                                                         u8 file_type_74[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_73, (s32)file_type_74);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_73, file_type_74, 0x27ab);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_73, (s32)file_type_74);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_73, file_type_74, 0x27ab);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 33, v15, -1);
-                                                                                                                                                                                                                                v42 = (u32)new fn_00859aa0(a1);
-                                                                                                                                                                                                                                g_00dd7ef0 = v42;
-                                                                                                                                                                                                                                if (v42 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 33, second_2, -1);
+                                                                                                                                                                                                                                value_21 = (u32)new fn_00859aa0(path);
+                                                                                                                                                                                                                                squad_numbers = value_21;
+                                                                                                                                                                                                                                if (value_21 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_75[256];
                                                                                                                                                                                                                                         u8 file_type_76[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_75, (s32)file_type_76);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_75, file_type_76, 0x27c0);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_75, (s32)file_type_76);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_75, file_type_76, 0x27c0);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 34, v15, -1);
-                                                                                                                                                                                                                                v40 = (u32)new fn_007e5fc0(a1);
-                                                                                                                                                                                                                                g_00b74434 = v40;
-                                                                                                                                                                                                                                if (v40 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 34, second_2, -1);
+                                                                                                                                                                                                                                value_20 = (u32)new fn_007e5fc0(path);
+                                                                                                                                                                                                                                reserve_fixture_manager = value_20;
+                                                                                                                                                                                                                                if (value_20 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_77[256];
                                                                                                                                                                                                                                         u8 file_type_78[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_77, (s32)file_type_78);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_77, file_type_78, 0x27d5);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_77, (s32)file_type_78);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_77, file_type_78, 0x27d5);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)v40)->fn_007e61c0();
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                ((T *)value_20)->create_competition_children();
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 35, v15, -1);
-                                                                                                                                                                                                                                v38 = (u32)new fn_0059a370(a1);
-                                                                                                                                                                                                                                g_00ae2a38 = v38;
-                                                                                                                                                                                                                                if (v38 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 35, second_2, -1);
+                                                                                                                                                                                                                                value_19 = (u32)new fn_0059a370(path);
+                                                                                                                                                                                                                                g_00ae2a38 = value_19;
+                                                                                                                                                                                                                                if (value_19 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_79[256];
                                                                                                                                                                                                                                         u8 file_type_80[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_79, (s32)file_type_80);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_79, file_type_80, 0x27ed);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_79, (s32)file_type_80);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_79, file_type_80, 0x27ed);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 36, v15, -1);
-                                                                                                                                                                                                                                v36 = (u32)new fn_004c7040(a1);
-                                                                                                                                                                                                                                *(s32 *)g_00ae1050 = v36;
-                                                                                                                                                                                                                                if (v36 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 36, second_2, -1);
+                                                                                                                                                                                                                                value_18 = (u32)new fn_004c7040(path);
+                                                                                                                                                                                                                                *(s32 *)contract_manager_2 = value_18;
+                                                                                                                                                                                                                                if (value_18 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_81[256];
                                                                                                                                                                                                                                         u8 file_type_82[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_81, (s32)file_type_82);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_81, file_type_82, 0x2802);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_81, (s32)file_type_82);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_81, file_type_82, 0x2802);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 37, v15, -1);
-                                                                                                                                                                                                                                v34 = (u32)new fn_008bba30(a1);
-                                                                                                                                                                                                                                g_00de1f54 = v34;
-                                                                                                                                                                                                                                if (v34 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 37, second_2, -1);
+                                                                                                                                                                                                                                value_17 = (u32)new fn_008bba30(path);
+                                                                                                                                                                                                                                g_00de1f54 = value_17;
+                                                                                                                                                                                                                                if (value_17 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_83[256];
                                                                                                                                                                                                                                         u8 file_type_84[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_83, (s32)file_type_84);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_83, file_type_84, 0x2817);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_83, (s32)file_type_84);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_83, file_type_84, 0x2817);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 38, v15, -1);
-                                                                                                                                                                                                                                v32 = (u32)new fn_007a5380(a1);
-                                                                                                                                                                                                                                g_00b7434c = v32;
-                                                                                                                                                                                                                                if (v32 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 38, second_2, -1);
+                                                                                                                                                                                                                                value_16 = (u32)new fn_007a5380(path);
+                                                                                                                                                                                                                                player_regen = value_16;
+                                                                                                                                                                                                                                if (value_16 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_85[256];
                                                                                                                                                                                                                                         u8 file_type_86[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_85, (s32)file_type_86);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_85, file_type_86, 0x282c);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_85, (s32)file_type_86);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_85, file_type_86, 0x282c);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 39, v15, -1);
-                                                                                                                                                                                                                                v30 = (u32)new fn_0068dbf0(a1);
-                                                                                                                                                                                                                                g_00b67a44 = v30;
-                                                                                                                                                                                                                                if (v30 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 39, second_2, -1);
+                                                                                                                                                                                                                                value_15 = (u32)new fn_0068dbf0(path);
+                                                                                                                                                                                                                                manager_manager = value_15;
+                                                                                                                                                                                                                                if (value_15 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_87[256];
                                                                                                                                                                                                                                         u8 file_type_88[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_87, (s32)file_type_88);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_87, file_type_88, 0x2840);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_87, (s32)file_type_88);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_87, file_type_88, 0x2840);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 40, v15, -1);
-                                                                                                                                                                                                                                v28 = (u32)new fn_0072b1d0(a1);
-                                                                                                                                                                                                                                g_00b6b7c8 = v28;
-                                                                                                                                                                                                                                if (v28 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 40, second_2, -1);
+                                                                                                                                                                                                                                value_14 = (u32)new fn_0072b1d0(path);
+                                                                                                                                                                                                                                g_00b6b7c8 = value_14;
+                                                                                                                                                                                                                                if (value_14 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_89[256];
                                                                                                                                                                                                                                         u8 file_type_90[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_89, (s32)file_type_90);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_89, file_type_90, 0x2855);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_89, (s32)file_type_90);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_89, file_type_90, 0x2855);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 41, v15, -1);
-                                                                                                                                                                                                                                v26 = (u32)new fn_005af630(a1);
-                                                                                                                                                                                                                                g_00ae2a60 = v26;
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 41, second_2, -1);
+                                                                                                                                                                                                                                value_13 = (u32)new fn_005af630(path);
+                                                                                                                                                                                                                                fog_of_war = value_13;
                                                                                                                                                                                                                                 if (g_00b6b7c8 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_91[256];
                                                                                                                                                                                                                                         u8 file_type_92[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_91, (s32)file_type_92);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_91, file_type_92, 0x286a);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_91, (s32)file_type_92);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_91, file_type_92, 0x286a);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 42, v15, -1);
-                                                                                                                                                                                                                                v24 = (u32)new fn_0079b580(a1);
-                                                                                                                                                                                                                                g_00b74340 = v24;
-                                                                                                                                                                                                                                if (v24 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 42, second_2, -1);
+                                                                                                                                                                                                                                value_12 = (u32)new fn_0079b580(path);
+                                                                                                                                                                                                                                officials_2 = value_12;
+                                                                                                                                                                                                                                if (value_12 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_93[256];
                                                                                                                                                                                                                                         u8 file_type_94[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_93, (s32)file_type_94);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_93, file_type_94, 0x287f);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_93, (s32)file_type_94);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_93, file_type_94, 0x287f);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 43, v15, -1);
-                                                                                                                                                                                                                                v22 = (u32)new fn_0084b940(a1);
-                                                                                                                                                                                                                                g_00dd7ee4 = v22;
-                                                                                                                                                                                                                                if (v22 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 43, second_2, -1);
+                                                                                                                                                                                                                                value_11 = (u32)new fn_0084b940(path);
+                                                                                                                                                                                                                                simulated_stats = value_11;
+                                                                                                                                                                                                                                if (value_11 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_95[256];
                                                                                                                                                                                                                                         u8 file_type_96[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_95, (s32)file_type_96);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_95, file_type_96, 0x2894);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_95, (s32)file_type_96);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_95, file_type_96, 0x2894);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 44, v15, -1);
-                                                                                                                                                                                                                                v20 = (u32)new fn_009226c0();
-                                                                                                                                                                                                                                g_00de2f74 = v20;
-                                                                                                                                                                                                                                if (v20 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 44, second_2, -1);
+                                                                                                                                                                                                                                value_10 = (u32)new fn_009226c0();
+                                                                                                                                                                                                                                match_weather = value_10;
+                                                                                                                                                                                                                                if (value_10 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_97[256];
                                                                                                                                                                                                                                         u8 file_type_98[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_97, (s32)file_type_98);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_97, file_type_98, 0x28a9);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_97, (s32)file_type_98);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_97, file_type_98, 0x28a9);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) < 25) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) < 25) {
                                                                                                                                                                                                                                     goto L1_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     goto L4_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 45, v15, -1);
-                                                                                                                                                                                                                                v18 = (u32)new fn_008b0ec0(a1);
-                                                                                                                                                                                                                                g_00de1f44 = v18;
-                                                                                                                                                                                                                                if (v18 == 0) {
+                                                                                                                                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 45, second_2, -1);
+                                                                                                                                                                                                                                value_9 = (u32)new fn_008b0ec0(path);
+                                                                                                                                                                                                                                training_manager = value_9;
+                                                                                                                                                                                                                                if (value_9 == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_99[256];
                                                                                                                                                                                                                                         u8 file_type_100[256];
-                                                                                                                                                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_99, (s32)file_type_100);
-                                                                                                                                                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_99, file_type_100, 0x28be);
-                                                                                                                                                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                        *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                        split_path((u32)setup_source, 0, 0, (s32)file_name_99, (s32)file_type_100);
+                                                                                                                                                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_99, file_type_100, 0x28be);
+                                                                                                                                                                                                                                        show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                        *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (abs(g_00dd7110) < 0x3e032) {
-                                                                                                                                                                                                                                    v16 = 0;
-                                                                                                                                                                                                                                    if (*(s32 *)g_00ae2364 > 0) {
+                                                                                                                                                                                                                                if (abs(save_version) < 0x3e032) {
+                                                                                                                                                                                                                                    count_2 = 0;
+                                                                                                                                                                                                                                    if (*(s32 *)person_count > 0) {
                                                                                                                                                                                                                                         do {
-                                                                                                                                                                                                                                            fn_00538bc0(*(s32 *)g_00ae23bc + v16 * 110);
-                                                                                                                                                                                                                                            v16 = v16 + 1;
-                                                                                                                                                                                                                                        } while (v16 < *(s32 *)g_00ae2364);
-                                                                                                                                                                                                                                        v8 = 1;
+                                                                                                                                                                                                                                            refine_player_attributes(*(s32 *)g_00ae23bc + count_2 * 110);
+                                                                                                                                                                                                                                            count_2++;
+                                                                                                                                                                                                                                        } while (count_2 < *(s32 *)person_count);
+                                                                                                                                                                                                                                        value_6 = 1;
                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < 25) {
-                                                                                                                                                                                                                                        g_00dd7138 = v8;
-                                                                                                                                                                                                                                        v1 = 0;
-                                                                                                                                                                                                                                        return v1;
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                                    if (g_009cd1fc != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                        g_00dd7138 = value_6;
+                                                                                                                                                                                                                                        result = 0;
+                                                                                                                                                                                                                                        return result;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 564)), 45, v15, -1);
-                                                                                                                                                                                                                                    v13 = (u32)new fn_007da190(g_009b5984);
-                                                                                                                                                                                                                                    g_00b74430 = v13;
-                                                                                                                                                                                                                                    if (v13 == 0) {
+                                                                                                                                                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 45, second_2, -1);
+                                                                                                                                                                                                                                    value_8 = (u32)new fn_007da190(current_language);
+                                                                                                                                                                                                                                    pundit_manager = value_8;
+                                                                                                                                                                                                                                    if (value_8 == 0) {
                                                                                                                                                                                                                                         {
                                                                                                                                                                                                                                             u8 file_name_101[256];
                                                                                                                                                                                                                                             u8 file_type_102[256];
-                                                                                                                                                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_101, (s32)file_type_102);
-                                                                                                                                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_101, file_type_102, 0x28d9);
-                                                                                                                                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                                                            *(s32 *)g_00b67a34 = 0;
+                                                                                                                                                                                                                                            split_path((u32)setup_source, 0, 0, (s32)file_name_101, (s32)file_type_102);
+                                                                                                                                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_101, file_type_102, 0x28d9);
+                                                                                                                                                                                                                                            show_message((u32)error_title, (u32)message_text, 0);
+                                                                                                                                                                                                                                            *(s32 *)left_button_down = 0;
                                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                                        v1 = 0;
-                                                                                                                                                                                                                                        return v1;
+                                                                                                                                                                                                                                        result = 0;
+                                                                                                                                                                                                                                        return result;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    v158 = *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4);
-                                                                                                                                                                                                                                    v11 = -1;
+                                                                                                                                                                                                                                    flag = *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4);
+                                                                                                                                                                                                                                    seat = -1;
                                                                                                                                                                                                                                 } else {
-                                                                                                                                                                                                                                    g_00dd7134 = v8;
-                                                                                                                                                                                                                                    v1 = 0;
-                                                                                                                                                                                                                                    return v1;
+                                                                                                                                                                                                                                    g_00dd7134 = value_6;
+                                                                                                                                                                                                                                    result = 0;
+                                                                                                                                                                                                                                    return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                                 goto L422_l;
@@ -1891,233 +1891,233 @@ u32 fn_0082a9c0(s32 a1)
                                                                                                                 }
                                                                                                             }
                                                                                                         } else {
-                                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2420, (u32)g_00a81450);
+                                                                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2420, (u32)g_00a81450);
                                                                                                             goto L449_l;
                                                                                                         }
                                                                                                     } else {
-                                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2417, (u32)g_00a81490);
+                                                                                                        split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2417, (u32)g_00a81490);
                                                                                                         goto L436_l;
                                                                                                     }
                                                                                                 } else {
-                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x240f, (u32)g_00a814cc);
+                                                                                                    split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x240f, (u32)g_00a814cc);
                                                                                                     goto L460_l;
                                                                                                 }
                                                                                             } else {
-                                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2407, (u32)g_00a8151c);
+                                                                                                split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2407, (u32)g_00a8151c);
                                                                                                 goto L449_l;
                                                                                             }
                                                                                         } else {
-                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ff, (u32)g_00a81560);
+                                                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ff, (u32)g_00a81560);
                                                                                             goto L436_l;
                                                                                         }
                                                                                     } else {
-                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23f7, (u32)g_00a8159c);
+                                                                                        split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23f7, (u32)g_00a8159c);
                                                                                         goto L460_l;
                                                                                     }
                                                                                 } else {
-                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ef, (u32)g_00a815d0);
+                                                                                    split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ef, (u32)g_00a815d0);
                                                                                     goto L449_l;
                                                                                 }
                                                                             } else {
-                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23e7, (u32)g_00a81604);
+                                                                                split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23e7, (u32)g_00a81604);
                                                                                 goto L436_l;
                                                                             }
                                                                         } else {
-                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23df, (u32)g_00a81604);
+                                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23df, (u32)g_00a81604);
                                                                             goto L460_l;
                                                                         }
                                                                     } else {
-                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23d7, (u32)g_00a81634);
+                                                                        split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23d7, (u32)g_00a81634);
                                                                         goto L449_l;
                                                                     }
                                                                 } else {
-                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23cf, (u32)g_00a8166c);
+                                                                    split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23cf, (u32)g_00a8166c);
                                                                     goto L436_l;
                                                                 }
                                                             } else {
-                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x239e, (u32)g_00a816e0);
+                                                                split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x239e, (u32)g_00a816e0);
                                                                 goto L436_l;
                                                             }
                                                         } else {
-                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2397, (u32)g_00a81720);
-                                                            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+                                                            split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2397, (u32)g_00a81720);
+                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                            show_message((u32)message_title, (u32)message_body, 0);
                                                             goto L427_l;
                                                         }
                                                     } else {
                                                         goto L422_l;
                                                     }
                                                 } else {
-                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2382, (u32)g_00a81758);
-                                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7774);
-                                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c7680, (u32)g_00ae24d0);
-                                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+                                                    split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
+                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2382, (u32)g_00a81758);
+                                                    format_text((u32)message_title, (u32)g_009c7774);
+                                                    format_text((u32)message_body, (u32)g_009c7680, (u32)message_text);
+                                                    show_message((u32)message_title, (u32)message_body, 0);
                                                     goto L427_l;
                                                 }
                                             } else {
                                                 goto L422_l;
                                             }
-                                        } else if (v12 == 1) {
-                                            v158 = 45;
+                                        } else if (count == 1) {
+                                            flag = 45;
                                             *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4) = 45;
                                         }
-                                        v12 = v12 + 1;
-                                        v160 = 2;
+                                        count++;
+                                        value_69 = 2;
                                     }
-                                    if (abs(g_00dd7110) >= 0x3e039) {
-                                        fn_00839760(a1);
+                                    if (abs(save_version) >= 0x3e039) {
+                                        load_fifa_transfer_rules(path);
                                     }
                                     g_00dd711c = 1;
                                     g_00dd7130 = 1;
                                     g_00a801bc = 0;
-                                    ((T *)(u32)g_00dd70a0)->fn_00417c10((u32)g_00ae2c90);
+                                    ((T *)(u32)last_autosave_date)->copy_date((u32)game_date);
                                     if (g_009b5980 != 0) {
-                                        v7 = g_00ae233c;
-                                        v6 = g_00ae2334;
-                                        v5 = g_00ae2330;
-                                        if (v7 != 0 || g_00a83608 != 10) {
-                                            *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 12) = v6;
-                                            *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = v5;
-                                            if (date_later((u32)((*(u8 (*)[16])(whole_frame + 4)) + 8), (u32)g_00ae2c90) != 0) {
+                                        value_5 = g_00ae233c;
+                                        value_4 = g_00ae2334;
+                                        value_3 = current_date;
+                                        if (value_5 != 0 || g_00a83608 != 10) {
+                                            *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 12) = value_4;
+                                            *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = value_3;
+                                            if (date_later((u32)((*(u8 (*)[16])(whole_frame + 4)) + 8), (u32)game_date) != 0) {
                                                 g_00ae233c = 0;
                                                 g_00a83608 = 10;
                                                 goto L596_l;
                                             }
                                         }
-                                        if (v7 == 0 || g_00a83608 != 5) {
-                                            *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 12) = v6;
-                                            *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = v5;
-                                            if (date_earlier((u32)((*(u8 (*)[16])(whole_frame + 4)) + 8), (u32)g_00ae2c90) != 0) {
+                                        if (value_5 == 0 || g_00a83608 != 5) {
+                                            *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 12) = value_4;
+                                            *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = value_3;
+                                            if (date_earlier((u32)((*(u8 (*)[16])(whole_frame + 4)) + 8), (u32)game_date) != 0) {
                                                 g_00ae233c = 1;
                                                 g_00a83608 = 5;
-                                                fn_0058a890(1);
+                                                post_transfer_system_news(1);
                                             }
                                         }
                                     }
                                 L596_l:;
                                     ;
-                                    if (fn_0090c120((u32)g_00a80340) == 0 && GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 764))) != 0) {
-                                        v3 = 0;
+                                    if (does_file_exist((u32)g_00a80340) == 0 && GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 764))) != 0) {
+                                        value_2 = 0;
                                         if (*(s8 *)&(*(u8 (*)[200])(whole_frame + 764)) != 0) {
-                                            v4 = (u32)(*(u8 (*)[200])(whole_frame + 764));
+                                            arguments = (u32)(*(u8 (*)[200])(whole_frame + 764));
                                             do {
-                                                if (GetDriveTypeA(v4) == 5) {
-                                                    fn_00944c9f((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)g_00987e00, v4, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                                                    if (fn_004c0aa0((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)(*(u8 (*)[276])(whole_frame + 1224)), 0) != 0) {
-                                                        fn_004c0c10((u32)(*(u8 (*)[276])(whole_frame + 1224)));
+                                                if (GetDriveTypeA(arguments) == 5) {
+                                                    print_to_text((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)g_00987e00, arguments, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                                                    if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)(*(u8 (*)[276])(whole_frame + 1224)), 0) != 0) {
+                                                        close_file_search((u32)(*(u8 (*)[276])(whole_frame + 1224)));
                                                     } else {
-                                                        fn_0066f4e0((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)g_00a81384);
-                                                        fn_0066f4e0((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)g_00a81354);
-                                                        fn_005e8290((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0);
+                                                        format_text((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)g_00a81384);
+                                                        format_text((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)g_00a81354);
+                                                        show_message((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0);
                                                         break;
                                                     }
                                                 }
-                                                v3 = v3 + 4;
-                                                v2 = v3;
-                                                v4 = (u32)(*(u8 (*)[200])(whole_frame + 764)) + v2;
-                                            } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 764)) + v2) != 0);
+                                                value_2 += 4;
+                                                value = value_2;
+                                                arguments = (u32)(*(u8 (*)[200])(whole_frame + 764)) + value;
+                                            } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 764)) + value) != 0);
                                         }
                                     }
-                                    v1 = 1;
-                                    return v1;
+                                    result = 1;
+                                    return result;
                                 L422_l:;
                                     ;
                                     g_00dd7134 = 1;
-                                    v1 = 0;
-                                    return v1;
+                                    result = 0;
+                                    return result;
                                 L423_l:;
                                     ;
                                     g_00dd7138 = 1;
-                                    v1 = 0;
-                                    return v1;
+                                    result = 0;
+                                    return result;
                                 L427_l:;
                                     ;
-                                    v1 = 0;
-                                    return v1;
+                                    result = 0;
+                                    return result;
                                 L436_l:;
                                     ;
-                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                    fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                    format_text((u32)message_title, (u32)load_error_title);
+                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                    show_message((u32)message_title, (u32)message_body, 0);
+                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                 L440_l:;
                                     ;
-                                    v1 = 0;
-                                    return v1;
+                                    result = 0;
+                                    return result;
                                 L449_l:;
                                     ;
-                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                    fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                    format_text((u32)message_title, (u32)load_error_title);
+                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                    show_message((u32)message_title, (u32)message_body, 0);
+                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                     goto L479_l;
                                 L460_l:;
                                     ;
-                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                    fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                    v1 = 0;
-                                    return v1;
+                                    format_text((u32)message_title, (u32)load_error_title);
+                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                    show_message((u32)message_title, (u32)message_body, 0);
+                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                    result = 0;
+                                    return result;
                                 L475_l:;
                                     ;
-                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                    fn_00932b00((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                    format_text((u32)message_title, (u32)load_error_title);
+                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                    show_message((u32)message_title, (u32)message_body, 0);
+                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                     goto L440_l;
                                 L479_l:;
                                     ;
-                                    v1 = 0;
-                                    return v1;
+                                    result = 0;
+                                    return result;
                                 L485_l:;
                                     ;
-                                    g_00dd7134 = v10;
-                                    v1 = 0;
-                                    return v1;
+                                    g_00dd7134 = value_7;
+                                    result = 0;
+                                    return result;
                                 L486_l:;
                                     ;
-                                    g_00dd7138 = v10;
-                                    v1 = 0;
-                                    return v1;
+                                    g_00dd7138 = value_7;
+                                    result = 0;
+                                    return result;
                                 }
                             }
-                            v162 = v162 + 4;
-                            v161 = v162;
-                            v163 = (u32)(*(u8 (*)[200])(whole_frame + 764)) + v161;
-                        } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 764)) + v161) != 0);
+                            value_71 += 4;
+                            value_70 = value_71;
+                            drive_2 = (u32)(*(u8 (*)[200])(whole_frame + 764)) + value_70;
+                        } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 764)) + value_70) != 0);
                     }
                 }
-                fn_0066f4e0((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)g_00987df4);
-                fn_0066f4e0((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)g_00987dc4);
-                fn_005e8290((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)(*(u8 (*)[256])(whole_frame + 24)), 1);
+                format_text((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)g_00987df4);
+                format_text((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)g_00987dc4);
+                show_message((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)(*(u8 (*)[256])(whole_frame + 24)), 1);
             }
             goto L14_l;
         }
     L4_l:;
         ;
-        g_00dd7138 = v8;
-        v1 = 0;
-        return v1;
+        g_00dd7138 = value_6;
+        result = 0;
+        return result;
     }
 L1_l:;
     ;
-    g_00dd7134 = v8;
-    v1 = 0;
-    return v1;
+    g_00dd7134 = value_6;
+    result = 0;
+    return result;
 }

@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s8 fn_0048e180()
+s8 return_two()
 {
     return 2;
 }

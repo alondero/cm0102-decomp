@@ -1,32 +1,25 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2c92[];
-extern "C" s32 fn_00945333(s32, s32, s32, s32);
-void fn_005cc610();
+#include "game.h"
 struct T {
-    void fn_0054a130(s16, s8, s16, s16);
-    u32 fn_005cc510();
+    void set_day_month_year(s16, s8, s16, s16);  // fn_0054a130
 };
+namespace here {
+    s32 fn_00945333(s32, s32, s32, s32) throw();
+}
 
-u32 T::fn_005cc510()
+u32 Friendly::recalc_friendly_dates()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    u16 v3;
-    u16 v4;
-    v4 = *(s16 *)g_00ae2c92;
-    if ((v4 - 2) % 4 != 0) {
+    u16 year = game_year;
+    if ((year - 2) % 4 != 0) {
         do {
-            v4 = v4 + 1;
-        } while ((v4 - 2) % 4 != 0);
+            year++;
+        } while ((year - 2) % 4 != 0);
     }
-    for (v1 = 0; v1 < *(s32 *)(self + 0x34f0); v1 = v1 + 1) {
-        v3 = *(s8 *)(*(s32 *)(self + 0x34ec) + v1 * 20 + 11) + v4;
-        if (v3 - *(u16 *)g_00ae2c92 > 3) {
-            v3 = v3 - 4;
+    for (s32 index = 0; index < this->schedule_count; index++) {
+        u16 day = *(s8 *)((s32)this->friendly_schedule + index * 20 + 11) + year;
+        if (day - *(u16 *)&game_year > 3) {
+            day -= 4;
         }
-        ((T *)(*(s32 *)(self + 0x34ec) + v1 * 20 + 3))->fn_0054a130(*(s8 *)(*(s32 *)(self + 0x34ec) + v1 * 20 + 1), *(s8 *)(*(s32 *)(self + 0x34ec) + v1 * 20 + 2), v3, *(s8 *)(*(s32 *)(self + 0x34ec) + v1 * 20));
+        ((T *)((s32)this->friendly_schedule + index * 20 + 3))->set_day_month_year(*(s8 *)((s32)this->friendly_schedule + index * 20 + 1), *(s8 *)((s32)this->friendly_schedule + index * 20 + 2), day, *(s8 *)((s32)this->friendly_schedule + index * 20));
     }
-    return fn_00945333(*(s32 *)(self + 0x34ec), *(s32 *)(self + 0x34f0), 20, (u32)fn_005cc610);
+    return here::fn_00945333((s32)this->friendly_schedule, this->schedule_count, 20, (u32)compare_friendly_date);
 }

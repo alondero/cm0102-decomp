@@ -1,26 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00932500(s32 a1, s32 a2)
+s32 compare_average_ratings_zipdir(s32 left, s32 right)
 {
-    float v1;
-    s8 v2;
-    float v3;
-    s8 v4;
-    v4 = *(s8 *)(a1 + 14);
-    if (v4 < 3) {
-        return *(s8 *)(a2 + 14) >= 3;
+    s8 games = *(s8 *)(left + 14);
+    if (games < 3) {
+        return *(s8 *)(right + 14) >= 3;
     }
-    v2 = *(s8 *)(a2 + 14);
-    if (v2 < 3) {
+    s8 other_games = *(s8 *)(right + 14);
+    if (other_games < 3) {
         return -1;
     }
-    v3 = (float)*(s16 *)(a1 + 19) / (float)v4;
-    v1 = (float)*(s16 *)(a2 + 19) / (float)v2;
-    if (v3 > v1) {
+    float average = (float)*(s16 *)(left + 19) / (float)games;
+    float other_average = (float)*(s16 *)(right + 19) / (float)other_games;
+    if (average > other_average) {
         return -1;
     }
-    if (v3 < v1) {
+    if (average < other_average) {
         return 1;
     }
     return 0;

@@ -1,93 +1,80 @@
-#include "match.h"
-
-s8 fn_0048df40(s32);
+#include "game.h"
 struct T {
-    s32 fn_005abf10(s32, s32, s32, s32);
-    u32 fn_005ae870(s32, s16, s16, u8);
-    s32 fn_0068d1b0();
+    s32 get_fixture_list(s32, s32, s32, s32);  // fn_005abf10
+    u32 is_stadium_booked(s32, s16, s16, u8);  // fn_005ae870
 };
 
-u32 T::fn_005ae870(s32 a1, s16 a2, s16 a3, u8 a4)
+u32 T::is_stadium_booked(s32 stadium, s16 day, s16 year, u8 slot_start)
 {
-    s32 self = (s32)this;
     u8 local_c[12];
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    s8 v13;
-    if (a1 != 0) {
+    s32 value;
+    LinkedList *fixture_list;
+    Stadium *stadium_2;
+    s8 *pointer;
+    if (stadium != 0) {
         *(s32 *)local_c = -1;
         *(s8 *)local_c = 0;
-        *(s32 *)(local_c + 4) = -1;
-        *(s8 *)(local_c + 1) = 1;
-        *(s16 *)(local_c + 8) = -1;
-        *(s8 *)(local_c + 2) = 2;
-        *(s8 *)(local_c + 10) = -1;
-        *(s8 *)(local_c + 3) = 3;
-        *(s8 *)(local_c + 4) = 4;
-        *(s8 *)(local_c + 5) = 5;
-        *(s8 *)(local_c + 6) = 6;
-        *(s8 *)(local_c + 7) = 7;
-        *(s8 *)(local_c + 8) = fn_0048df40(a1);
-        v8 = 0;
+        *(s32 *)&local_c[4] = -1;
+        *(s8 *)&local_c[1] = 1;
+        *(s16 *)&local_c[8] = -1;
+        *(s8 *)&local_c[2] = 2;
+        *(s8 *)&local_c[10] = -1;
+        *(s8 *)&local_c[3] = 3;
+        *(s8 *)&local_c[4] = 4;
+        *(s8 *)&local_c[5] = 5;
+        *(s8 *)&local_c[6] = 6;
+        *(s8 *)&local_c[7] = 7;
+        *(s8 *)&local_c[8] = get_stadium_detail_level((Stadium *)stadium);
+        s16 value_2 = 0;
         do {
-            v11 = v8 + 1;
-            if (v11 < 9) {
-                v10 = v11;
-                v12 = (u32)local_c + v10;
-                v9 = -v10 + 9;
+            s8 value_3 = value_2 + 1;
+            if (value_3 < 9) {
+                s32 value_4 = value_3;
+                pointer = (s8 *)((u32)local_c + value_4);
+                s32 value_5 = -value_4 + 9;
                 do {
-                    v13 = *(s8 *)((u32)local_c + v8);
-                    if (v13 > -1 && v13 == *(s8 *)v12) {
-                        *(s8 *)v12 = -1;
+                    s8 value_6 = *(s8 *)((u32)local_c + value_2);
+                    if (value_6 > -1 && value_6 == *pointer) {
+                        *pointer = -1;
                     }
-                    v12 = v12 + 1;
-                    v9 = v9 - 1;
-                } while (v9 != 0);
+                    pointer = pointer + 1;
+                    value_5 = value_5 - 1;
+                } while (value_5 != 0);
             }
-            v8 = v8 + 1;
-        } while (v8 < 8);
-        if (a4 == 255) {
-            a4 = 0;
-            v2 = 2;
+            value_2 = value_2 + 1;
+        } while (value_2 < 8);
+        if (slot_start == 255) {
+            slot_start = 0;
+            value = 2;
         } else {
-            v2 = a4;
+            value = slot_start;
         }
-        v1 = 0;
-        v3 = a4;
+        s8 value_7 = 0;
+        s8 slot = slot_start;
         do {
-            v7 = *(s8 *)((u32)local_c + v1);
-            if (v7 != -1 && v3 <= (s8)v2) {
+            s8 competition = *(s8 *)((u32)local_c + value_7);
+            if (competition != -1 && slot <= (s8)value) {
                 do {
-                    v5 = ((T *)self)->fn_005abf10(a3, a2, v3, v7);
-                    if (v5 != 0) {
-                        *(s32 *)(v5 + 10) = *(s32 *)(v5 + 2);
-                        v4 = ((T *)v5)->fn_0068d1b0();
-                        if (v4 != 0) {
+                    fixture_list = (LinkedList *)((T *)this)->get_fixture_list(year, day, slot, competition);
+                    if (fixture_list != 0) {
+                        fixture_list->field_a = fixture_list->field_2;
+                        s32 item = fixture_list->next_item();
+                        if (item != 0) {
                             do {
-                                v6 = *(s32 *)(v4 + 24);
-                                if (v6 != 0 && v6 == a1) {
+                                stadium_2 = (Stadium *)*(s32 *)(item + 24);
+                                if (stadium_2 != 0 && (s32)stadium_2 == stadium) {
                                     return 1;
                                 }
-                                v4 = ((T *)v5)->fn_0068d1b0();
-                            } while (v4 != 0);
+                                item = fixture_list->next_item();
+                            } while (item != 0);
                         }
                     }
-                    v3 = v3 + 1;
-                } while (v3 <= (s8)v2);
-                v3 = a4;
+                    slot = slot + 1;
+                } while (slot <= (s8)value);
+                slot = slot_start;
             }
-            v1 = v1 + 1;
-        } while (v1 < 9);
+            value_7 = value_7 + 1;
+        } while (value_7 < 9);
     }
     return 0;
 }

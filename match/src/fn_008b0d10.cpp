@@ -1,15 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_008b0d10(s8);
-    s8 fn_008b5000(s32, s32, s32);
-};
-
-u8 T::fn_008b0d10(s8 a1)
+u8 TrainingEditSession::count_players_on_schedule(s8 schedule)
 {
-    s32 self = (s32)this;
-    if (a1 == -1) {
-        return ((T *)(*(s8 *)(self + 2009) * 155 + self + 250))->fn_008b5000(0, self, 0);
+    if (schedule == -1) {
+        return ((TrainingManager *)(this->current_schedule * 155 + (s32)this + 250))->list_players_on_schedule(0, this, 0);
     }
-    return ((T *)(a1 * 155 + self + 250))->fn_008b5000(0, self, 0);
+    return ((TrainingManager *)(schedule * 155 + (s32)this + 250))->list_players_on_schedule(0, this, 0);
 }

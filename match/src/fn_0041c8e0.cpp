@@ -1,43 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00989858[];
-extern "C" u8 g_00989864[];
-extern "C" u8 g_00989866[];
-extern "C" u8 g_009899e0[];
-extern "C" u8 g_00989adc[];
-extern "C" u8 g_00b74450[];
-void fn_0041bfb0();
-s32 fn_0090bde0(s32, s32);
-s16 fn_0090cfc0(s32);
-struct T {
-    s32 fn_007fee80();
-    void fn_007feeb0(s32);
-};
-
-u32 fn_0041c8e0(s32 a1, s32 a2)
+u32 set_section_background(s32 section, s32 no_fallback)
 {
-    s16 v1;
-    s16 v2;
-    if (*(s8 *)((T *)(u32)g_00b74450)->fn_007fee80() != 92 && *(s8 *)((T *)(u32)g_00b74450)->fn_007fee80() != 0) {
+    if (*screens.get_page_caption() != 92 && *screens.get_page_caption() != 0) {
         return 0;
     }
-    if (*(s32 *)g_00989858 == 0) {
-        ((T *)(u32)g_00b74450)->fn_007feeb0((u32)g_00989adc);
+    if (g_00989858 == 0) {
+        screens.set_page_caption(g_00989adc);
         return 1;
     }
-    if (*(s32 *)((u32)g_00989866 + a1 * 10) != 0) {
-        v2 = fn_0090cfc0(*(s16 *)((u32)g_00989864 + a1 * 10));
-        if (v2 != -1 && *(s32 *)(v2 * 16 + *(s32 *)((u32)g_00989866 + a1 * 10) + 8) != 0) {
-            v1 = fn_0090cfc0(*(s16 *)(v2 * 16 + *(s32 *)((u32)g_00989866 + a1 * 10) + 4));
-            if (*(s32 *)(*(s32 *)(v2 * 16 + *(s32 *)((u32)g_00989866 + a1 * 10) + 8) + v1 * 4) != 0) {
-                ((T *)(u32)g_00b74450)->fn_007feeb0(fn_0090bde0((u32)g_009899e0, *(s32 *)(*(s32 *)(v2 * 16 + *(s32 *)((u32)g_00989866 + a1 * 10) + 8) + v1 * 4)));
+    if (*(s32 *)((u32)picture_lists + section * 10) != 0) {
+        s16 entry = random_below(*(s16 *)((u32)section_picture_counts + section * 10));
+        if (entry != -1 && *(s32 *)(entry * 16 + *(s32 *)((u32)picture_lists + section * 10) + 8) != 0) {
+            s16 picture = random_below(*(s16 *)(entry * 16 + *(s32 *)((u32)picture_lists + section * 10) + 4));
+            if (((s32 *)*(s32 *)(entry * 16 + *(s32 *)((u32)picture_lists + section * 10) + 8))[picture] != 0) {
+                screens.set_page_caption(build_file_path(pictures_folder, (char *)((s32 *)*(s32 *)(entry * 16 + *(s32 *)((u32)picture_lists + section * 10) + 8))[picture]));
                 return 1;
             }
         }
     }
-    if (a2 != 0) {
+    if (no_fallback != 0) {
         return 0;
     }
-    fn_0041bfb0();
+    show_random_background();
     return 1;
 }

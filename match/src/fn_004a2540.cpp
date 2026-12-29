@@ -1,36 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099ca94[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_004a2540(s32, s8);
-    s32 fn_004a4850(s32);
-    s32 fn_004aceb0(s32);
-};
-
-void T::fn_004a2540(s32 a1, s8 a2)
+void CompStats::add_club_result(Club *club, s32 kind)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    if (a1 == 0) {
-        fn_00944cff((u32)g_0099ca94, a1, a1, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1664);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-        *(s32 *)g_00b67a34 = a1;
+    char file_type[256];
+    char file_name[256];
+    char *record;
+    if (club == 0) {
+        split_path(comp_stats_source, (char *)club, (char *)club, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 1664);
+        show_message(error_title, message_text, (s32)club);
+        left_button_down = (s32)club;
         return;
     }
-    v1 = ((T *)self)->fn_004a4850(a1);
-    if (v1 == 0) {
-        v1 = ((T *)self)->fn_004aceb0(a1);
+    record = find_club_record(club);
+    if (record == 0) {
+        record = add_club_record(club);
     }
-    *(s8 *)(v1 + 114) = a2;
+    record[114] = kind;
 }

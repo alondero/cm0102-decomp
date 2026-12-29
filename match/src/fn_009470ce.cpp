@@ -1,24 +1,23 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
+namespace here {
+    void fn_00947b52(s32, s32) throw();
+    s32 fn_00947c67(s32, s32, s32) throw();
+}
 
-extern "C" void fn_00947b52(s32, s32);
-extern "C" s32 fn_00947c67(s32, s32, s32);
-
-extern "C" u32 fn_009470ce(s32 a1, s32 a2, s32 a3)
+extern "C" u32 fn_009470ce(char *text, char *text_2, s32 value)
 {
-    u8 local_24[32];
-    s32 v1;
-    s32 v2;
-    *(s32 *)(local_24 + 8) = a1;
-    *(s32 *)local_24 = a1;
-    *(s32 *)(local_24 + 12) = 66;
-    *(s32 *)(local_24 + 4) = 0x7fffffff;
-    v1 = fn_00947c67((u32)local_24, a2, a3);
-    v2 = *(s32 *)(local_24 + 4) -= 1;
-    if (v2 >= 0) {
-        *(s8 *)*(s32 *)local_24 = 0;
+    char *text_3[8];
+    text_3[2] = text;
+    text_3[0] = text;
+    text_3[3] = (char *)66;
+    text_3[1] = (char *)0x7fffffff;
+    s32 result = here::fn_00947c67((u32)text_3, (s32)text_2, value);
+    s32 value_2 = (s32)(text_3[1] -= 1);
+    if (value_2 >= 0) {
+        *text_3[0] = 0;
     } else {
-        fn_00947b52(0, (u32)local_24);
+        here::fn_00947b52(0, (u32)text_3);
     }
-    return v1;
+    return result;
 }

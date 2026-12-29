@@ -1,21 +1,21 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
+namespace here {
+    s32 fn_00949829(s32) throw();
+}
 
-extern "C" u8 g_00de3010[];
-extern "C" s32 fn_00949829(s32);
-
-extern "C" u32 fn_00949942(s32 a1, s32 a2, s32 a3)
+extern "C" u32 fn_00949942(s32 value, s32 value_2, s32 value_3)
 {
-    s32 v1;
-    v1 = a1 + (a2 - *(s32 *)(a1 + 16) >> 12) * 8 + 24;
-    *(s32 *)v1 += *(u8 *)a3;
-    *(s8 *)a3 = 0;
-    *(s32 *)(v1 + 4) = 241;
-    if (*(s32 *)v1 == 240) {
-        *(s32 *)g_00de3010 += 1;
-        if (*(s32 *)g_00de3010 == 32) {
-            return fn_00949829(16);
+    s32 *result;
+    result = (s32 *)(value + (value_2 - *(s32 *)(value + 16) >> 12) * 8 + 24);
+    *result += *(u8 *)value_3;
+    *(s8 *)value_3 = 0;
+    result[1] = 241;
+    if (*result == 240) {
+        g_00de3010++;
+        if (g_00de3010 == 32) {
+            return here::fn_00949829(16);
         }
     }
-    return v1;
+    return (u32)result;
 }

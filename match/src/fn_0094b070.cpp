@@ -1,6 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct F9 {
     char *ptr;
     s32 cnt;
@@ -11,9 +10,6 @@ struct F9 {
     s32 bufsiz;
     char *tmp;
 };
-extern "C" s32 g_00de3290;
-extern "C" s32 g_00de3144;
-extern "C" s32 fn_0094fe81(char *, s32, s32, s32);
 
 extern "C" F9 *fn_0094b070(char *name, char *mode, s32 share, F9 *f)
 {
@@ -21,8 +17,6 @@ extern "C" F9 *fn_0094b070(char *name, char *mode, s32 share, F9 *f)
     s32 sflag = g_00de3290;
     s32 cset = 0;
     s32 sset = 0;
-    s32 go;
-    s32 fd;
     switch (*mode) {
     case 114:
         oflag = 0;
@@ -39,7 +33,7 @@ extern "C" F9 *fn_0094b070(char *name, char *mode, s32 share, F9 *f)
     default:
         return 0;
     }
-    go = 1;
+    s32 go = 1;
     while (*++mode != 0 && go) {
         switch (*mode) {
         case 43:
@@ -117,7 +111,7 @@ extern "C" F9 *fn_0094b070(char *name, char *mode, s32 share, F9 *f)
             break;
         }
     }
-    fd = fn_0094fe81(name, oflag, share, 0x1a4);
+    s32 fd = fn_0094fe81(name, oflag, share, 0x1a4);
     if (fd < 0) {
         return 0;
     }

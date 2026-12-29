@@ -1,198 +1,158 @@
-#include "match.h"
-
-void fn_0093e780(s32, s32, s32);
-void fn_0093e8c0(s32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944c94(s32);
-extern "C" s32 fn_00944cf1(s32);
-extern "C" s32 fn_00945667(s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-struct T {
-    u32 fn_005b1ba0(s16, s8, s32);
-};
 
-u32 T::fn_005b1ba0(s16 a1, s8 a2, s32 a3)
+Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s16 v10;
-    s16 v11;
-    s32 v12;
-    s16 v13;
-    s16 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s16 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    v5 = *(s32 *)self;
-    v30 = *(s32 *)(v5 + 31);
-    v3 = 0;
-    if (v30 > 0) {
-        v4 = *(s32 *)(v5 + 27);
-        v2 = 0;
+    s32 out_error;
+    s32 object;
+    s32 *pointer;
+    char *object_2;
+    char *object_3;
+    char *text;
+    s32 table = *(s32 *)this;
+    s32 count = *(s32 *)(table + 31);
+    s16 count_2 = 0;
+    if (count > 0) {
+        s32 glyph_array = *(s32 *)(table + 27);
+        s32 value = 0;
         do {
-            v1 = *(s32 *)(v4 + v2 * 4);
-            if ((s16)a3 == *(s16 *)(v1 + 31) && a2 == *(s8 *)(v1 + 30) && (s8)((*(s8 *)(v1 + 28) ^ a1) & 31) == 0) {
-                if (v3 > 0) {
-                    v33 = v3;
-                    v34 = v33 * 4;
+            object = ((s32 *)glyph_array)[value];
+            if ((s16)char_code == *(s16 *)(object + 31) && font == *(s8 *)(object + 30) && (s8)((*(s8 *)(object + 28) ^ flags) & 31) == 0) {
+                if (count_2 > 0) {
+                    s32 count_3 = count_2;
+                    s32 value_2 = count_3 * 4;
                     do {
-                        v35 = v34 - 4;
-                        v33 = v33 - 1;
-                        *(s32 *)(*(s32 *)(v5 + 27) + v34) = *(s32 *)(*(s32 *)(v5 + 27) + v34 - 4);
-                        v34 = v35;
-                    } while (v33 != 0);
+                        s32 value_3 = value_2 - 4;
+                        count_3--;
+                        *(s32 *)(*(s32 *)(table + 27) + value_2) = *(s32 *)(*(s32 *)(table + 27) + value_2 - 4);
+                        value_2 = value_3;
+                    } while (count_3 != 0);
                 }
-                *(s32 *)*(s32 *)(v5 + 27) = v1;
-                return v1;
+                *(s32 *)*(s32 *)(table + 27) = object;
+                return (Discipline *)object;
             }
-            v3 = v3 + 1;
-            v2 = v3;
-        } while (v2 < v30);
+            count_2++;
+            value = count_2;
+        } while (value < count);
     } else {
-        v1 = a3;
+        object = char_code;
     }
-    if (v30 == 256) {
-        v32 = *(s32 *)(v1 + 20);
-        if (v32 != 0) {
-            fn_00944c94(v32);
+    if (count == 256) {
+        text = (char *)*(s32 *)(object + 20);
+        if (text != 0) {
+            delete_object((s32)text);
         }
     } else {
-        v31 = v5 + 27;
-        v29 = v30 + 1;
-        *(s32 *)(v5 + 31) = v29;
-        *(s32 *)(v5 + 27) = fn_00945667(*(s32 *)v31, v29 * 4);
-        v1 = fn_00944cf1(33);
+        s32 value_4 = table + 27;
+        s32 value_5 = count + 1;
+        *(s32 *)(table + 31) = value_5;
+        *(s32 *)(table + 27) = fn_00945667(*(s32 *)value_4, value_5 * 4);
+        object = (s32)allocate_object(33);
     }
-    v26 = *(s16 *)(v5 + 31) - 1;
-    if (v26 > 0) {
-        v25 = v26;
-        v27 = v25 * 4;
+    s16 value_6 = *(s16 *)(table + 31) - 1;
+    if (value_6 > 0) {
+        s32 count_4 = value_6;
+        s32 value_7 = count_4 * 4;
         do {
-            v28 = v27 - 4;
-            v25 = v25 - 1;
-            *(s32 *)(*(s32 *)(v5 + 27) + v27) = *(s32 *)(*(s32 *)(v5 + 27) + v27 - 4);
-            v27 = v28;
-        } while (v25 != 0);
+            s32 value_8 = value_7 - 4;
+            count_4--;
+            *(s32 *)(*(s32 *)(table + 27) + value_7) = *(s32 *)(*(s32 *)(table + 27) + value_7 - 4);
+            value_7 = value_8;
+        } while (count_4 != 0);
     }
-    *(s32 *)*(s32 *)(v5 + 27) = v1;
-    fn_0093e8c0(*(s32 *)(v5 + 20), (u16)a3, 0, 0, 5, 2, (u32)&local_4);
-    if ((s8)(a1 & 16) != 0) {
-        *(s32 *)v1 = *(s32 *)(*(s32 *)(v5 + 20) + 168);
-        *(s32 *)(v1 + 4) = *(s32 *)(*(s32 *)(v5 + 20) + 164);
-        *(s32 *)(v1 + 8) = *(s32 *)(*(s32 *)(v5 + 20) + 206) + 4;
-        *(s32 *)(v1 + 12) = *(s32 *)(*(s32 *)(v5 + 20) + 214) + 4;
-        *(s32 *)(v1 + 16) = *(s32 *)(*(s32 *)(v5 + 20) + 210) + 4;
-        v24 = *(s32 *)(*(s32 *)(v5 + 20) + 148);
-        *(s16 *)(v1 + 28) = a1;
-        v23 = *(s32 *)(v1 + 16) * *(s32 *)(v1 + 12);
-        *(s32 *)(v1 + 24) = v24;
-        *(s8 *)(v1 + 30) = a2;
-        *(s16 *)(v1 + 31) = a3;
-        v20 = fn_00944cf1(v23);
-        *(s32 *)(v1 + 20) = v20;
-        v10 = 0;
-        v6 = v1;
-        if (*(s32 *)(v1 + 16) > 0) {
+    *(s32 *)*(s32 *)(table + 27) = object;
+    render_glyph(*(s32 *)(table + 20), (u16)char_code, 0, 0, 5, 2, &out_error);
+    if ((s8)(flags & 16) != 0) {
+        *(s32 *)object = *(s32 *)(*(s32 *)(table + 20) + 168);
+        *(s32 *)(object + 4) = *(s32 *)(*(s32 *)(table + 20) + 164);
+        *(s32 *)(object + 8) = *(s32 *)(*(s32 *)(table + 20) + 206) + 4;
+        *(s32 *)(object + 12) = *(s32 *)(*(s32 *)(table + 20) + 214) + 4;
+        *(s32 *)(object + 16) = *(s32 *)(*(s32 *)(table + 20) + 210) + 4;
+        s32 value_9 = *(s32 *)(*(s32 *)(table + 20) + 148);
+        *(s16 *)(object + 28) = flags;
+        s32 value_10 = *(s32 *)(object + 16) * *(s32 *)(object + 12);
+        *(s32 *)(object + 24) = value_9;
+        *(s8 *)(object + 30) = font;
+        *(s16 *)(object + 31) = char_code;
+        object_3 = allocate_object(value_10);
+        *(s32 *)(object + 20) = (s32)object_3;
+        s16 count_5 = 0;
+        pointer = (s32 *)object;
+        if (*(s32 *)(object + 16) > 0) {
             do {
-                v12 = *(s32 *)(v6 + 8);
-                v13 = 0;
-                if (v12 > 0) {
-                    v19 = v10 - 2;
-                    v11 = v10;
+                s32 value_11 = pointer[2];
+                s16 count_6 = 0;
+                if (value_11 > 0) {
+                    s32 value_12 = count_5 - 2;
+                    s16 value_13 = count_5;
                     do {
-                        v18 = -2;
-                        v14 = 0;
-                        v14 = 0;
-                        if (v19 >= 0) {
-                            v22 = *(s32 *)(v6 + 16);
-                            v17 = v19;
+                        s32 count_7 = -2;
+                        s16 value_14 = 0;
+                        value_14 = 0;
+                        if (value_12 >= 0) {
+                            s32 value_15 = pointer[4];
+                            s32 value_16 = value_12;
                             while (1) {
-                                if (v17 < v22 && (s16)v18 <= 2) {
-                                    v21 = v13 - 2;
-                                    v15 = -2;
-                                    if (v21 >= 0) {
+                                if (value_16 < value_15 && (s16)count_7 <= 2) {
+                                    s32 value_17 = count_6 - 2;
+                                    s32 count_8 = -2;
+                                    if (value_17 >= 0) {
                                         do {
-                                            if (v21 >= v12 || (s16)v15 > 2) {
+                                            if (value_17 >= value_11 || (s16)count_8 > 2) {
                                                 break;
                                             }
-                                            if (v17 >= 2) {
-                                                v16 = *(s32 *)(v5 + 20);
-                                                if (v17 < *(s32 *)(v16 + 210) + 2 && v21 >= 2) {
-                                                    if (v21 < *(s32 *)(v16 + 206) + 2) {
-                                                        v14 = v14 + *(u8 *)((v17 - 2) * *(s32 *)(v16 + 214) + *(s32 *)(v16 + 218) + (s16)v15 + v13 - 2);
+                                            if (value_16 >= 2) {
+                                                s32 value_18 = *(s32 *)(table + 20);
+                                                if (value_16 < *(s32 *)(value_18 + 210) + 2 && value_17 >= 2) {
+                                                    if (value_17 < *(s32 *)(value_18 + 206) + 2) {
+                                                        value_14 += *(u8 *)((value_16 - 2) * *(s32 *)(value_18 + 214) + *(s32 *)(value_18 + 218) + (s16)count_8 + count_6 - 2);
                                                     }
-                                                    v6 = v1;
+                                                    pointer = (s32 *)object;
                                                 }
                                             }
-                                            v15 = v15 + 1;
-                                            v21 = (s16)v15 + v13;
-                                        } while (v21 >= 0);
+                                            count_8++;
+                                            value_17 = (s16)count_8 + count_6;
+                                        } while (value_17 >= 0);
                                     }
-                                    v18 = v18 + 1;
-                                    v17 = (s16)v18 + v10;
-                                    if (v17 < 0) {
-                                        v11 = v10;
+                                    count_7++;
+                                    value_16 = (s16)count_7 + count_5;
+                                    if (value_16 < 0) {
+                                        value_13 = count_5;
                                         break;
                                     }
-                                    v11 = v10;
+                                    value_13 = count_5;
                                 } else {
                                     break;
                                 }
                             }
                         }
-                        v13 = v13 + 1;
-                        *(s8 *)v20 = v14 / 25;
-                        v20 = v20 + 1;
-                        v12 = *(s32 *)(v6 + 8);
-                    } while (v13 < v12);
-                    v10 = v11;
+                        count_6++;
+                        *object_3 = value_14 / 25;
+                        object_3++;
+                        value_11 = pointer[2];
+                    } while (count_6 < value_11);
+                    count_5 = value_13;
                 }
-                v10 = v10 + 1;
-            } while (v10 < *(s32 *)(v6 + 16));
-            v1 = v6;
+                count_5++;
+            } while (count_5 < pointer[4]);
+            object = (s32)pointer;
         }
     } else {
-        *(s32 *)v1 = *(s32 *)(*(s32 *)(v5 + 20) + 168);
-        *(s32 *)(v1 + 4) = *(s32 *)(*(s32 *)(v5 + 20) + 164);
-        *(s32 *)(v1 + 8) = *(s32 *)(*(s32 *)(v5 + 20) + 206);
-        *(s32 *)(v1 + 12) = *(s32 *)(*(s32 *)(v5 + 20) + 214);
-        *(s32 *)(v1 + 16) = *(s32 *)(*(s32 *)(v5 + 20) + 210);
-        v7 = *(s32 *)(v1 + 16) * *(s32 *)(v1 + 12);
-        v9 = *(s32 *)(*(s32 *)(v5 + 20) + 148);
-        *(s16 *)(v1 + 28) = a1;
-        *(s32 *)(v1 + 24) = v9;
-        *(s8 *)(v1 + 30) = a2;
-        *(s16 *)(v1 + 31) = a3;
-        v8 = fn_00944cf1(v7);
-        *(s32 *)(v1 + 20) = v8;
-        memcpy((s32 *)v8, (s32 *)*(s32 *)(*(s32 *)(v5 + 20) + 218), v7);
+        *(s32 *)object = *(s32 *)(*(s32 *)(table + 20) + 168);
+        *(s32 *)(object + 4) = *(s32 *)(*(s32 *)(table + 20) + 164);
+        *(s32 *)(object + 8) = *(s32 *)(*(s32 *)(table + 20) + 206);
+        *(s32 *)(object + 12) = *(s32 *)(*(s32 *)(table + 20) + 214);
+        *(s32 *)(object + 16) = *(s32 *)(*(s32 *)(table + 20) + 210);
+        s32 value_19 = *(s32 *)(object + 16) * *(s32 *)(object + 12);
+        s32 value_20 = *(s32 *)(*(s32 *)(table + 20) + 148);
+        *(s16 *)(object + 28) = flags;
+        *(s32 *)(object + 24) = value_20;
+        *(s8 *)(object + 30) = font;
+        *(s16 *)(object + 31) = char_code;
+        object_2 = allocate_object(value_19);
+        *(s32 *)(object + 20) = (s32)object_2;
+        memcpy((s32 *)object_2, (s32 *)*(s32 *)(*(s32 *)(table + 20) + 218), value_19);
     }
-    fn_0093e780(*(s32 *)(v5 + 20), 1, (u32)&local_4);
-    return v1;
+    release_resources_checked(*(s32 *)(table + 20), 1, (u32)&out_error);
+    return (Discipline *)object;
 }

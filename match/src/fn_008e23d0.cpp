@@ -1,61 +1,46 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 g_00ae23b4[];
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00b7431c[];
-struct T {
-    void fn_00785790(s8, s32);
-    void fn_007861e0(s32, s32);
-    s8 fn_008d1130(s32, s32, s32, s8);
-    void fn_008e23d0(s32, s16);
-};
 
-void T::fn_008e23d0(s32 a1, s16 a2)
+void TransferManager::post_loan_proposal_news(TransferOffer *offer, s16 reason)
 {
-    s32 self = (s32)this;
-    u8 local_84[120];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v9 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110;
-    v6 = *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 8) * 581;
-    v2 = ((T *)self)->fn_008d1130(a1, 15, (u32)local_84, 30);
-    if (v2 != 0) {
-        Message o_frame(4023, 0);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)v9);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(v9 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(v9 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(v9 + 12) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)(a1 + 8));
-        v7 = club_unless_5(v9);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(s32 *)v7);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, a2);
-        v5 = *(s32 *)(v6 + 87);
-        if (v5 != 0) {
-            v4 = *(s32 *)v5;
+    char clubs_2[120];
+    Club **club_slot;
+    s32 value;
+    Competition *division;
+    Club *buying_club;
+    Person *person;
+    person = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
+    buying_club = &clubs[(s32)offer->buying_club_id];
+    s8 club_count_2 = collect_interested_clubs(offer, 15, (u32)clubs_2, 30);
+    if (club_count_2 != 0) {
+        Message news(4023, 0);
+        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(1, person->first_name->id);
+        ((NewsObject *)&news)->set_value(2, person->second_name->id);
+        ((NewsObject *)&news)->set_value(3, person->common_name->id);
+        ((NewsObject *)&news)->set_value(4, (s32)offer->buying_club_id);
+        s32 value_2 = (s32)club_unless_5(person);
+        ((NewsObject *)&news)->set_value(5, *(s32 *)value_2);
+        ((NewsObject *)&news)->set_value(6, reason);
+        division = buying_club->division;
+        if (division != 0) {
+            value = *(s32 *)division;
         } else {
-            v4 = -1;
+            value = -1;
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, v4);
-        if (v2 > 0) {
-            v3 = (u32)local_84;
-            v1 = v2;
+        ((NewsObject *)&news)->set_value(7, value);
+        if (club_count_2 > 0) {
+            club_slot = (Club **)clubs_2;
+            s32 left = club_count_2;
             do {
-                ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)v3);
-                v3 = v3 + 4;
-                v1 = v1 - 1;
-            } while (v1 != 0);
+                ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, *club_slot);
+                club_slot++;
+                left--;
+            } while (left != 0);
         }
     }
 }

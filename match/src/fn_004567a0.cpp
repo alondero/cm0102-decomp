@@ -1,14 +1,11 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    void fn_00403320(s32);
-    void fn_004567a0(s16, s32);
+    void scroll_page_list(s16, s32);  // fn_004567a0
 };
 
-void T::fn_004567a0(s16 a1, s32 a2)
+void T::scroll_page_list(s16 list, s32 row)
 {
-    s32 self = (s32)this;
-    if (a1 != -1) {
-        ((T *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + a1 * 3057 + 4))->fn_00403320(a2);
+    if (list != -1) {
+        ((Area *)(*(s32 *)(*(s16 *)((s32)this + 0x382a) * 768 + (s32)this + 2044) + list * 3057 + 4))->set_scroll_line(row);
     }
 }

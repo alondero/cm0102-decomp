@@ -1,39 +1,38 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_00548090(u32 p1, u32 p2, u32 p3)
+void list_favourite_people(Person *person, u32 out_list, u32 out_count)
 {
-    u32 x;
-    u32 v;
+    Preferences *x;
+    Person *v;
     s8 idx;
-    *(u8 *)p3 = 0;
-    if (p1 == 0) {
+    *(u8 *)out_count = 0;
+    if (person == 0) {
         return;
     }
-    x = *(u32 *)(p1 + 0x65);
+    x = person->preferences;
     if (x == 0) {
         return;
     }
-    if (p2 == 0) {
+    if (out_list == 0) {
         return;
     }
-    v = *(u32 *)(x + 0x1c);
+    v = x->favourite_staff[0];
     if (v != 0) {
-        *(u32 *)p2 = v;
-        *(u8 *)p3 = (u8)(*(u8 *)p3 + 1u);
+        *(u32 *)out_list = (u32)v;
+        *(u8 *)out_count = (u8)(*(u8 *)out_count + 1u);
     }
-    x = *(u32 *)(p1 + 0x65);
-    v = *(u32 *)(x + 0x20);
+    x = person->preferences;
+    v = x->favourite_staff[1];
     if (v != 0) {
-        idx = *(s8 *)p3;
-        *(u32 *)(p2 + (u32)(s32)idx * 4u) = v;
-        *(u8 *)p3 = (u8)(*(u8 *)p3 + 1u);
+        idx = *(s8 *)out_count;
+        ((u32 *)out_list)[(u32)(s32)idx] = (u32)v;
+        *(u8 *)out_count = (u8)(*(u8 *)out_count + 1u);
     }
-    x = *(u32 *)(p1 + 0x65);
-    v = *(u32 *)(x + 0x24);
+    x = person->preferences;
+    v = x->favourite_staff[2];
     if (v != 0) {
-        idx = *(s8 *)p3;
-        *(u32 *)(p2 + (u32)(s32)idx * 4u) = v;
-        *(u8 *)p3 = (u8)(*(u8 *)p3 + 1u);
+        idx = *(s8 *)out_count;
+        ((u32 *)out_list)[(u32)(s32)idx] = (u32)v;
+        *(u8 *)out_count = (u8)(*(u8 *)out_count + 1u);
     }
 }

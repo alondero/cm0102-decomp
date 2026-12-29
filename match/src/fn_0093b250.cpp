@@ -1,13 +1,10 @@
-#include "match.h"
-
-void fn_0093b0a0(s32, s32, s16, s16);
-void fn_0093b280();
-
+#include "game.h"
 #pragma pack(push, 1)
 struct Rect58 { u8 pad[0x2a]; s16 x; s16 y; };
 #pragma pack(pop)
-void fn_0093b250(s32 a1)
+
+void apply_value_delta_low(s32 context)
 {
-    Rect58 *r = (Rect58 *)(*(s32 *)(a1 + 40) + 88);
-    fn_0093b0a0(a1, (u32)fn_0093b280, r->x, r->y);
+    Rect58 *r = (Rect58 *)(*(s32 *)(context + 40) + 88);
+    apply_delta_exceptions(context, (u32)add_to_control_value, r->x, r->y);
 }

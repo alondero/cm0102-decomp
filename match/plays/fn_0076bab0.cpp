@@ -1,159 +1,136 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    Date fn_0054cab0(s32);
+};
 struct Bits0_1 {
     u8 field : 1;
 };
-extern "C" s32 g_009cf7a0;
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00ae2c94;
-s32 fn_005409b0(s32);
-struct T {
-    Date fn_00417c10(s32);
-    Date fn_0054cab0(s32);
-    s32 fn_0054cdb0(s32, s32);
-    void fn_0076bab0(s32);
-    void fn_0076c060(s32);
-    void fn_0076c120(s32, s32, s32, s32, s32);
-    void fn_0076d880(s32);
-};
+void before() {}
 
-void T::fn_0076bab0(s32 a1)
+void NationalTeams::call_up_for_fixture(s32 fixture)
 {
-    s32 self = (s32)this;
-    u8 frame__c8[8];
-    u8 frame__b0[8];
-    u8 frame__98[8];
-    u8 frame__80[8];
-    u8 frame__68[8];
-    u8 frame__50[8];
-    u8 frame__0[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    u16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    u16 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    if ((*(s8 *)(a1 + 64) != 0 || ((Bits0_1 *)(a1 + 78))->field == 0) && (fn_005409b0(*(s32 *)(a1 + 28)) == 0 || (s8)(*(s8 *)(a1 + 78) & 2) == 0)) {
-        Date o_frame_10(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-        v19 = g_00ae2c94;
-        *(s32 *)&frame__0 = *(s32 *)g_00ae2c90;
-        *(s32 *)((u8 *)&frame__0 + 4) = v19;
-        if (date_earlier((u32)(u8 *)&frame__0, (u32)&(((T *)(u32)(u8 *)&o_frame_10)->fn_0054cab0(2))) == 0) {
-            v12 = *(s32 *)(a1 + 28);
-            v11 = *(s32 *)(self + 4) + *(s32 *)*(s32 *)(v12 + 83) * 110;
-            if (fn_005409b0(v12) == 0) {
-                v17 = v11 + 58;
-                if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v11 + 58), *(s32 *)(v11 + 62)) <= 14 && *(s8 *)(v11 + 67) != 0) {
-                    ((T *)(v11 + 50))->fn_00417c10((u32)g_00ae2c90);
-                    Date o_frame_40(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-                    v18 = *(s32 *)(v17 + 4);
-                    *(s32 *)&frame__c8 = *(s32 *)v17;
-                    *(s32 *)((u8 *)&frame__c8 + 4) = v18;
-                    if (date_earlier((u32)(u8 *)&frame__c8, (u32)(u8 *)&o_frame_40) != 0) {
-                        ((T *)v17)->fn_00417c10((u32)(u8 *)&o_frame_40);
+    char frame__c8[8];
+    char frame__b0[8];
+    char frame__98[8];
+    char frame__80[8];
+    char frame__68[8];
+    char frame__50[8];
+    char frame__0[8];
+    s32 *away_other_date;
+    Club *away_team;
+    s32 *away_youth_date;
+    s32 *away_senior_date;
+    s32 *other_date;
+    Club *home_team;
+    s32 *youth_date;
+    s32 *senior_date;
+    Person *today_part;
+    if ((*(s8 *)(fixture + 64) != 0 || ((Bits0_1 *)(fixture + 78))->field == 0) && (is_youth_national_team((Club *)*(s32 *)(fixture + 28)) == 0 || (s8)(*(s8 *)(fixture + 78) & 2) == 0)) {
+        Date match_date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+        today_part = g_00ae2c94;
+        *(s32 *)&frame__0 = *(s32 *)&game_date;
+        *(s32 *)((u8 *)&frame__0 + 4) = (s32)today_part;
+        if (date_earlier((u32)(u8 *)&frame__0, (u32)&((T *)&match_date)->fn_0054cab0(2)) == 0) {
+            home_team = (Club *)*(s32 *)(fixture + 28);
+            s32 home_record = this->nation_records + *(s32 *)home_team->nation * 110;
+            if (is_youth_national_team(home_team) == 0) {
+                senior_date = (s32 *)(home_record + 58);
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(home_record + 58), (Person *)*(s32 *)(home_record + 62)) <= 14 && *(s8 *)(home_record + 67) != 0) {
+                    ((ClubRecords2 *)(home_record + 50))->copy_date(&game_date);
+                    Date date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                    s32 value = senior_date[1];
+                    *(s32 *)&frame__c8 = *senior_date;
+                    *(s32 *)((u8 *)&frame__c8 + 4) = value;
+                    if (date_earlier((u32)(u8 *)&frame__c8, (u32)&date) != 0) {
+                        ((ClubRecords2 *)senior_date)->copy_date(&date);
                     }
                 } else {
-                    ((T *)self)->fn_0076c120(*(s32 *)(*(s32 *)(a1 + 28) + 83), 0, (u32)g_00ae2c90, a1, 0);
+                    select_national_squad((Nation *)*(s32 *)(*(s32 *)(fixture + 28) + 83), 0, &game_date, fixture, 0);
                 }
-                if ((s8)(*(s8 *)(a1 + 78) & 2) == 0) {
-                    ((T *)self)->fn_0076d880(*(s32 *)(*(s32 *)(a1 + 28) + 83));
-                    ((T *)self)->fn_0076d880(*(s32 *)(*(s32 *)(a1 + 32) + 83));
+                if ((s8)(*(s8 *)(fixture + 78) & 2) == 0) {
+                    release_overage_youths((Nation *)*(s32 *)(*(s32 *)(fixture + 28) + 83));
+                    release_overage_youths((Nation *)*(s32 *)(*(s32 *)(fixture + 32) + 83));
                 }
             }
-            v14 = *(u16 *)(a1 + 77);
-            if ((s8)(v14 >> 8 & 1) != 0) {
-                v15 = v11 + 78;
-                if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v11 + 78), *(s32 *)(v11 + 82)) <= 14 && *(s8 *)(v11 + 87) != 0) {
-                    ((T *)(v11 + 70))->fn_00417c10((u32)g_00ae2c90);
-                    Date o_frame_38(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-                    v16 = *(s32 *)(v15 + 4);
-                    *(s32 *)&frame__b0 = *(s32 *)v15;
-                    *(s32 *)((u8 *)&frame__b0 + 4) = v16;
-                    if (date_earlier((u32)(u8 *)&frame__b0, (u32)(u8 *)&o_frame_38) != 0) {
-                        ((T *)v15)->fn_00417c10((u32)(u8 *)&o_frame_38);
+            u16 flags = *(u16 *)(fixture + 77);
+            if ((s8)(flags >> 8 & 1) != 0) {
+                youth_date = (s32 *)(home_record + 78);
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(home_record + 78), (Person *)*(s32 *)(home_record + 82)) <= 14 && *(s8 *)(home_record + 87) != 0) {
+                    ((ClubRecords2 *)(home_record + 70))->copy_date(&game_date);
+                    Date date_2(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                    s32 value_2 = youth_date[1];
+                    *(s32 *)&frame__b0 = *youth_date;
+                    *(s32 *)((u8 *)&frame__b0 + 4) = value_2;
+                    if (date_earlier((u32)(u8 *)&frame__b0, (u32)&date_2) != 0) {
+                        ((ClubRecords2 *)youth_date)->copy_date(&date_2);
                     }
                 } else {
-                    ((T *)self)->fn_0076c120(*(s32 *)(*(s32 *)(a1 + 28) + 83), 1, (u32)g_00ae2c90, a1, 0);
+                    select_national_squad((Nation *)*(s32 *)(*(s32 *)(fixture + 28) + 83), 1, &game_date, fixture, 0);
                 }
-            } else if ((s8)(v14 >> 8 & 2) != 0 || fn_005409b0(*(s32 *)(a1 + 28)) != 0) {
-                v10 = v11 + 98;
-                if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v11 + 98), *(s32 *)(v11 + 102)) <= 14 && *(s8 *)(v11 + 107) != 0 && (*(s32 *)a1 == g_009cf7a0 || *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(a1 + 28) + 83) + *(s32 *)(self + 54)) == 0)) {
-                    ((T *)(v11 + 90))->fn_00417c10((u32)g_00ae2c90);
-                    Date o_frame_30(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-                    v13 = *(s32 *)(v10 + 4);
-                    *(s32 *)&frame__98 = *(s32 *)v10;
-                    *(s32 *)((u8 *)&frame__98 + 4) = v13;
-                    if (date_earlier((u32)(u8 *)&frame__98, (u32)(u8 *)&o_frame_30) != 0) {
-                        ((T *)v10)->fn_00417c10((u32)(u8 *)&o_frame_30);
+            } else if ((s8)(flags >> 8 & 2) != 0 || is_youth_national_team((Club *)*(s32 *)(fixture + 28)) != 0) {
+                other_date = (s32 *)(home_record + 98);
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(home_record + 98), (Person *)*(s32 *)(home_record + 102)) <= 14 && *(s8 *)(home_record + 107) != 0 && (*(s32 *)fixture == g_009cf7a0 || *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(fixture + 28) + 83) + (s32)this->field_36) == 0)) {
+                    ((ClubRecords2 *)(home_record + 90))->copy_date(&game_date);
+                    Date date_3(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                    s32 value_3 = other_date[1];
+                    *(s32 *)&frame__98 = *other_date;
+                    *(s32 *)((u8 *)&frame__98 + 4) = value_3;
+                    if (date_earlier((u32)(u8 *)&frame__98, (u32)&date_3) != 0) {
+                        ((ClubRecords2 *)other_date)->copy_date(&date_3);
                     }
                 } else {
-                    ((T *)self)->fn_0076c120(*(s32 *)(*(s32 *)(a1 + 28) + 83), 2, (u32)g_00ae2c90, a1, 0);
-                }
-            }
-            v3 = *(s32 *)(a1 + 32);
-            v2 = *(s32 *)(self + 4) + *(s32 *)*(s32 *)(v3 + 83) * 110;
-            if (fn_005409b0(v3) == 0) {
-                v8 = v2 + 58;
-                if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v2 + 58), *(s32 *)(v2 + 62)) <= 14 && *(s8 *)(v2 + 67) != 0) {
-                    ((T *)(v2 + 50))->fn_00417c10((u32)g_00ae2c90);
-                    Date o_frame_28(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-                    v9 = *(s32 *)(v8 + 4);
-                    *(s32 *)&frame__80 = *(s32 *)v8;
-                    *(s32 *)((u8 *)&frame__80 + 4) = v9;
-                    if (date_earlier((u32)(u8 *)&frame__80, (u32)(u8 *)&o_frame_28) != 0) {
-                        ((T *)v8)->fn_00417c10((u32)(u8 *)&o_frame_28);
-                    }
-                } else {
-                    ((T *)self)->fn_0076c120(*(s32 *)(*(s32 *)(a1 + 32) + 83), 0, (u32)g_00ae2c90, a1, 0);
+                    select_national_squad((Nation *)*(s32 *)(*(s32 *)(fixture + 28) + 83), 2, &game_date, fixture, 0);
                 }
             }
-            v5 = *(u16 *)(a1 + 77);
-            if ((s8)(v5 >> 8 & 1) != 0) {
-                v6 = v2 + 78;
-                if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v2 + 78), *(s32 *)(v2 + 82)) <= 14 && *(s8 *)(v2 + 87) != 0) {
-                    ((T *)(v2 + 70))->fn_00417c10((u32)g_00ae2c90);
-                    Date o_frame_20(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-                    v7 = *(s32 *)(v6 + 4);
-                    *(s32 *)&frame__68 = *(s32 *)v6;
-                    *(s32 *)((u8 *)&frame__68 + 4) = v7;
-                    if (date_earlier((u32)(u8 *)&frame__68, (u32)(u8 *)&o_frame_20) != 0) {
-                        ((T *)v6)->fn_00417c10((u32)(u8 *)&o_frame_20);
+            away_team = (Club *)*(s32 *)(fixture + 32);
+            s32 away_record = this->nation_records + *(s32 *)away_team->nation * 110;
+            if (is_youth_national_team(away_team) == 0) {
+                away_senior_date = (s32 *)(away_record + 58);
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(away_record + 58), (Person *)*(s32 *)(away_record + 62)) <= 14 && *(s8 *)(away_record + 67) != 0) {
+                    ((ClubRecords2 *)(away_record + 50))->copy_date(&game_date);
+                    Date date_4(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                    s32 value_4 = away_senior_date[1];
+                    *(s32 *)&frame__80 = *away_senior_date;
+                    *(s32 *)((u8 *)&frame__80 + 4) = value_4;
+                    if (date_earlier((u32)(u8 *)&frame__80, (u32)&date_4) != 0) {
+                        ((ClubRecords2 *)away_senior_date)->copy_date(&date_4);
                     }
                 } else {
-                    ((T *)self)->fn_0076c120(*(s32 *)(*(s32 *)(a1 + 32) + 83), 1, (u32)g_00ae2c90, a1, 0);
-                }
-            } else if ((s8)(v5 >> 8 & 2) != 0 || fn_005409b0(*(s32 *)(a1 + 32)) != 0) {
-                v1 = v2 + 98;
-                if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v2 + 98), *(s32 *)(v2 + 102)) <= 14 && *(s8 *)(v2 + 107) != 0 && (*(s32 *)a1 == g_009cf7a0 || *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(a1 + 32) + 83) + *(s32 *)(self + 54)) == 0)) {
-                    ((T *)(v2 + 90))->fn_00417c10((u32)g_00ae2c90);
-                    Date o_frame_18(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-                    v4 = *(s32 *)(v1 + 4);
-                    *(s32 *)&frame__50 = *(s32 *)v1;
-                    *(s32 *)((u8 *)&frame__50 + 4) = v4;
-                    if (date_earlier((u32)(u8 *)&frame__50, (u32)(u8 *)&o_frame_18) != 0) {
-                        ((T *)v1)->fn_00417c10((u32)(u8 *)&o_frame_18);
-                    }
-                } else {
-                    ((T *)self)->fn_0076c120(*(s32 *)(*(s32 *)(a1 + 32) + 83), 2, (u32)g_00ae2c90, a1, 0);
+                    select_national_squad((Nation *)*(s32 *)(*(s32 *)(fixture + 32) + 83), 0, &game_date, fixture, 0);
                 }
             }
-            ((T *)self)->fn_0076c060(*(s32 *)(*(s32 *)(a1 + 28) + 83));
-            ((T *)self)->fn_0076c060(*(s32 *)(*(s32 *)(a1 + 32) + 83));
+            u16 away_flags = *(u16 *)(fixture + 77);
+            if ((s8)(away_flags >> 8 & 1) != 0) {
+                away_youth_date = (s32 *)(away_record + 78);
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(away_record + 78), (Person *)*(s32 *)(away_record + 82)) <= 14 && *(s8 *)(away_record + 87) != 0) {
+                    ((ClubRecords2 *)(away_record + 70))->copy_date(&game_date);
+                    Date date_5(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                    s32 value_5 = away_youth_date[1];
+                    *(s32 *)&frame__68 = *away_youth_date;
+                    *(s32 *)((u8 *)&frame__68 + 4) = value_5;
+                    if (date_earlier((u32)(u8 *)&frame__68, (u32)&date_5) != 0) {
+                        ((ClubRecords2 *)away_youth_date)->copy_date(&date_5);
+                    }
+                } else {
+                    select_national_squad((Nation *)*(s32 *)(*(s32 *)(fixture + 32) + 83), 1, &game_date, fixture, 0);
+                }
+            } else if ((s8)(away_flags >> 8 & 2) != 0 || is_youth_national_team((Club *)*(s32 *)(fixture + 32)) != 0) {
+                away_other_date = (s32 *)(away_record + 98);
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(away_record + 98), (Person *)*(s32 *)(away_record + 102)) <= 14 && *(s8 *)(away_record + 107) != 0 && (*(s32 *)fixture == g_009cf7a0 || *(s8 *)(*(s32 *)*(s32 *)(*(s32 *)(fixture + 32) + 83) + (s32)this->field_36) == 0)) {
+                    ((ClubRecords2 *)(away_record + 90))->copy_date(&game_date);
+                    Date date_6(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                    s32 value_6 = away_other_date[1];
+                    *(s32 *)&frame__50 = *away_other_date;
+                    *(s32 *)((u8 *)&frame__50 + 4) = value_6;
+                    if (date_earlier((u32)(u8 *)&frame__50, (u32)&date_6) != 0) {
+                        ((ClubRecords2 *)away_other_date)->copy_date(&date_6);
+                    }
+                } else {
+                    select_national_squad((Nation *)*(s32 *)(*(s32 *)(fixture + 32) + 83), 2, &game_date, fixture, 0);
+                }
+            }
+            remove_duplicate_picks((Nation *)*(s32 *)(*(s32 *)(fixture + 28) + 83));
+            remove_duplicate_picks((Nation *)*(s32 *)(*(s32 *)(fixture + 32) + 83));
         }
     }
 }

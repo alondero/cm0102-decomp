@@ -1,48 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad56f4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    void fn_00684230();
-    void fn_00687430(u8, s32, u8, s32);
-    u32 fn_00926700();
-};
-
-u32 T::fn_00926700()
+u32 League::add_listed_teams_wel_lge_cup()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    *(s16 *)(self + 62) = 3;
-    v3 = fn_00944e46(177);
-    *(s32 *)(self + 177) = v3;
-    if (v3 == 0) {
-        fn_00944cff((u32)g_00ad56f4, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 386);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    char *allocate_2;
+    this->team_count = 3;
+    allocate_2 = (char *)allocate(177);
+    this->table_entries = allocate_2;
+    if (allocate_2 == 0) {
+        split_path(wel_lge_cup_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 386);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v1 = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    s8 index = 0;
+    if (this->team_count > 0) {
         do {
-            v2 = v1 * 24;
-            ((T *)self)->fn_00687430(v1, *(s32 *)(*(s32 *)(self + 238) + v2), 0, 0);
-            v1 = v1 + 1;
-            *(s32 *)(*(s32 *)(self + 238) + v2) = 0;
-        } while (v1 < *(s16 *)(self + 62));
+            s32 value = index * 24;
+            set_table_entry(index, (Club *)*(s32 *)((s32)this->entry_list + value), 0, 0);
+            index++;
+            *(s32 *)((s32)this->entry_list + value) = 0;
+        } while (index < this->team_count);
     }
-    ((T *)self)->fn_00684230();
+    send_group_draw_news();
     return 1;
 }

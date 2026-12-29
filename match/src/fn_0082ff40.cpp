@@ -1,433 +1,343 @@
-#include "match.h"
-
-extern "C" u8 g_00a813ac[];
-extern "C" u8 g_00ad9c60[];
+#include "game.h"
 extern "C" u8 g_00ad9c6c[];
-extern "C" u8 g_00ad9da8[];
-extern "C" u8 g_00ad9dac[];
-extern "C" u8 g_00adadf8[];
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae1000[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2338[];
 extern "C" u8 g_00ae28f0[];
-extern "C" u8 g_00ae2a30[];
 extern "C" u8 g_00ae2a38[];
-extern "C" u8 g_00ae2a3c[];
-extern "C" u8 g_00ae2a58[];
-extern "C" u8 g_00ae2a60[];
 extern "C" u8 g_00ae2c74[];
-extern "C" u8 g_00ae2c88[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2d0c[];
-extern "C" u8 g_00ae2d14[];
-extern "C" u8 g_00ae2d1c[];
-extern "C" u8 g_00ae2d20[];
-extern "C" u8 g_00ae2d24[];
-extern "C" u8 g_00b5e134[];
 extern "C" u8 g_00b63c98[];
 extern "C" u8 g_00b63d28[];
-extern "C" u8 g_00b67a44[];
-extern "C" u8 g_00b67a50[];
-extern "C" u8 g_00b6b7c0[];
 extern "C" u8 g_00b6b7c8[];
-extern "C" u8 g_00b74318[];
 extern "C" u8 g_00b7431c[];
-extern "C" u8 g_00b7433c[];
-extern "C" u8 g_00b74340[];
-extern "C" u8 g_00b7434c[];
-extern "C" u8 g_00b74350[];
-extern "C" u8 g_00b74430[];
-extern "C" u8 g_00b74434[];
-extern "C" u8 g_00b74448[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00dd711c[];
-extern "C" u8 g_00dd7130[];
-extern "C" u8 g_00dd7ee4[];
-extern "C" u8 g_00dd7ef0[];
-extern "C" u8 g_00dd7ef4[];
-extern "C" u8 g_00dd7f00[];
-extern "C" u8 g_00de1d08[];
-extern "C" u8 g_00de1f44[];
 extern "C" u8 g_00de1f54[];
-extern "C" u8 g_00de1f58[];
-extern "C" u8 g_00de2f70[];
-extern "C" u8 g_00de2f74[];
-void fn_00528080();
-void fn_00669290();
-void fn_006d5b50();
-void fn_0090cd50(s32);
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_00413410();
-    void fn_004185f0();
-    void fn_00442e20();
-    void fn_004448a0();
-    void fn_004c74f0();
-    void fn_0054a130(s32, s32, s32, s32);
-    void fn_00555790();
-    void fn_005698d0();
-    void fn_0058e330();
-    void fn_0059a5a0();
-    void fn_005a5120();
-    void fn_005a8f60();
-    void fn_005aa0d0();
-    void fn_005af6a0();
-    void fn_005fb730();
-    void fn_0062a8a0();
-    void fn_0068e0e0();
-    void fn_006b4190();
-    void fn_007293c0();
-    void fn_0072b200();
-    void fn_0076a710();
-    void fn_00785d00();
-    void fn_00794ba0();
-    void fn_0079b800();
-    void fn_007a56f0();
-    void fn_007c0d00();
-    void fn_007da690();
-    void fn_007f6aa0();
-    void fn_007fc5e0();
-    void fn_007ff5f0();
-    void fn_0084be10();
-    void fn_0085b7f0();
-    void fn_008687c0();
-    void fn_008961e0();
-    void fn_008b1070();
-    void fn_008bbe20();
-    void fn_00903570();
-    void fn_0090d2e0();
-    void fn_009227d0();
-};
 struct V0_0 {  virtual void call(s32); };
+struct T {
+    void fn_00555790();
+    void do_nothing_finland_awards();  // fn_005a8f60
+    void fn_0076a710();
+    void fn_008bbe20();
+};
 
-u32 fn_0082ff40(s32 a1)
+u32 close_all_screens(s32 full)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    ((T *)(u32)g_00b74450)->fn_007ff5f0();
-    if (a1 != 0) {
-        ((T *)(u32)g_00b74450)->fn_007fc5e0();
+    Printouts *pundit_manager_2;
+    Weather *match_weather_2;
+    SimulatedStats *simulated_stats_2;
+    OfficialsManager *officials_2_2;
+    PlayerRegen *player_regen_2;
+    char *sorted_club_ids_2;
+    char *text;
+    char *person_contract_index_2;
+    Finance *finance;
+    ContractManager *contract_manager_2_2;
+    RecordUtils *reserve_fixture_manager_2;
+    SquadManager *squad_numbers_2;
+    NewsObject *news_object;
+    ScoutManager *scout_manager_2;
+    HumanManager *human_manager;
+    FixMan *fixture_manager_2;
+    PlayerStats *player_stats_2;
+    MatchStats *match_stats_2;
+    StaffRecords *staff_records_2;
+    char *contract_manager_3;
+    UefaSeeding *uefa_seeding;
+    VirtualStaff *virtual_staff_2;
+    NationalTeams *competition_manager_2;
+    Friendly *friendly;
+    StadiumObject *stadium_object;
+    Notes *notes;
+    Dispute *dispute_manager_2;
+    Awol *awol;
+    Fine *fine;
+    Injury *injury;
+    TransferManager *transfer_manager;
+    TrainingManager *training_manager_2;
+    Discipline *discipline;
+    Tactics *tactics_manager_2;
+    ClubRecords *club_records_2;
+    ClubHistory *club_history_2;
+    ManagerManager *manager_manager_2;
+    FogOfWar *fog_of_war_2;
+    Media *media;
+    char *text_2;
+    MatchDay *match_day_2;
+    screens.disconnect_network();
+    if (full != 0) {
+        screens.close_all_pages();
     }
-    fn_006d5b50();
-    v46 = *(s32 *)g_00b67a50;
-    if (v46 != 0) {
-        ((T *)v46)->fn_006b4190();
-        fn_00944c94(v46);
-        *(s32 *)g_00b67a50 = 0;
+    free_commentary_texts();
+    match_day_2 = match_day;
+    if (match_day_2 != 0) {
+        match_day_2->free_match_day();
+        delete_object((s32)match_day_2);
+        match_day = 0;
     }
-    v45 = *(s32 *)g_00adadfc;
-    if (v45 != 0) {
-        fn_009452ca(v45);
+    text_2 = (char *)*(s32 *)g_00adadfc;
+    if (text_2 != 0) {
+        free_memory((s32)text_2);
         *(s32 *)g_00adadfc = 0;
-        *(s32 *)g_00adadf8 = 0;
+        competition_count = 0;
     }
-    fn_00669290();
-    v44 = *(s32 *)g_00b6b7c8;
-    if (v44 != 0) {
-        ((T *)v44)->fn_0072b200();
-        fn_00944c94(v44);
+    delete_nation_competitions();
+    media = (Media *)*(s32 *)g_00b6b7c8;
+    if (media != 0) {
+        media->free_media_lists();
+        delete_object((s32)media);
         *(s32 *)g_00b6b7c8 = 0;
     }
-    v43 = *(s32 *)g_00ae2a60;
-    if (v43 != 0) {
-        ((T *)v43)->fn_005af6a0();
-        fn_00944c94(v43);
-        *(s32 *)g_00ae2a60 = 0;
+    fog_of_war_2 = (FogOfWar *)*(s32 *)&fog_of_war;
+    if (fog_of_war_2 != 0) {
+        fog_of_war_2->clear_fog_of_war();
+        delete_object((s32)fog_of_war_2);
+        *(s32 *)&fog_of_war = 0;
     }
-    v42 = *(s32 *)g_00b67a44;
-    if (v42 != 0) {
-        ((T *)v42)->fn_0068e0e0();
-        fn_00944c94(v42);
-        *(s32 *)g_00b67a44 = 0;
+    manager_manager_2 = manager_manager;
+    if (manager_manager_2 != 0) {
+        manager_manager_2->free_manager_data();
+        delete_object((s32)manager_manager_2);
+        manager_manager = 0;
     }
-    v41 = *(s32 *)g_00ad9da8;
-    if (v41 != 0) {
-        ((T *)v41)->fn_00442e20();
-        fn_00944c94(v41);
-        *(s32 *)g_00ad9da8 = 0;
+    club_history_2 = (ClubHistory *)club_history;
+    if (club_history_2 != 0) {
+        club_history_2->destroy_2();
+        delete_object((s32)club_history_2);
+        club_history = 0;
     }
-    v40 = *(s32 *)g_00ad9dac;
-    if (v40 != 0) {
-        ((T *)v40)->fn_004448a0();
-        fn_00944c94(v40);
-        *(s32 *)g_00ad9dac = 0;
+    club_records_2 = club_records;
+    if (club_records_2 != 0) {
+        club_records_2->destroy_2();
+        delete_object((s32)club_records_2);
+        club_records = 0;
     }
-    v39 = *(s32 *)g_00de1d08;
-    if (v39 != 0) {
-        ((T *)v39)->fn_008961e0();
-        fn_00944c94(v39);
-        *(s32 *)g_00de1d08 = 0;
+    tactics_manager_2 = tactics_manager;
+    if (tactics_manager_2 != 0) {
+        tactics_manager_2->free_all_tactics();
+        delete_object((s32)tactics_manager_2);
+        tactics_manager = 0;
     }
-    v38 = *(s32 *)g_00ae28f0;
-    if (v38 != 0) {
-        ((T *)v38)->fn_00555790();
-        fn_00944c94(v38);
+    discipline = (Discipline *)*(s32 *)g_00ae28f0;
+    if (discipline != 0) {
+        ((T *)discipline)->fn_00555790();
+        delete_object((s32)discipline);
         *(s32 *)g_00ae28f0 = 0;
     }
-    v37 = *(s32 *)g_00de1f44;
-    if (v37 != 0) {
-        ((T *)v37)->fn_008b1070();
-        fn_00944c94(v37);
-        *(s32 *)g_00de1f44 = 0;
+    training_manager_2 = training_manager;
+    if (training_manager_2 != 0) {
+        training_manager_2->free_training_data();
+        delete_object((s32)training_manager_2);
+        training_manager = 0;
     }
-    v36 = *(s32 *)g_00ad9c60;
-    if (v36 != 0) {
-        ((T *)v36)->fn_00413410();
-        fn_00944c94(v36);
-        *(s32 *)g_00ad9c60 = 0;
+    s32 award_manager_2 = (s32)award_manager;
+    if (award_manager_2 != 0) {
+        ((AwardManager2 *)award_manager_2)->destroy_award_manager();
+        delete_object(award_manager_2);
+        award_manager = 0;
     }
-    v35 = *(s32 *)g_00de1f54;
-    if (v35 != 0) {
-        ((T *)v35)->fn_008bbe20();
-        fn_00944c94(v35);
+    transfer_manager = (TransferManager *)*(s32 *)g_00de1f54;
+    if (transfer_manager != 0) {
+        ((T *)transfer_manager)->fn_008bbe20();
+        delete_object((s32)transfer_manager);
         *(s32 *)g_00de1f54 = 0;
     }
-    v34 = *(s32 *)g_00b63d28;
-    if (v34 != 0) {
-        ((T *)v34)->fn_0062a8a0();
-        fn_00944c94(v34);
+    injury = (Injury *)*(s32 *)g_00b63d28;
+    if (injury != 0) {
+        injury->free_injuries();
+        delete_object((s32)injury);
         *(s32 *)g_00b63d28 = 0;
     }
-    v33 = *(s32 *)g_00ae2a3c;
-    if (v33 != 0) {
-        ((T *)v33)->fn_005a5120();
-        fn_00944c94(v33);
-        *(s32 *)g_00ae2a3c = 0;
+    fine = (Fine *)g_00ae2a3c;
+    if (fine != 0) {
+        fine->clear_fine_tables();
+        delete_object((s32)fine);
+        g_00ae2a3c = 0;
     }
-    v32 = *(s32 *)g_00ad9c6c;
-    if (v32 != 0) {
-        ((T *)v32)->fn_004185f0();
-        fn_00944c94(v32);
+    awol = (Awol *)*(s32 *)g_00ad9c6c;
+    if (awol != 0) {
+        awol->destroy_awol_manager();
+        delete_object((s32)awol);
         *(s32 *)g_00ad9c6c = 0;
     }
-    v31 = *(s32 *)g_00ae2a30;
-    if (v31 != 0) {
-        ((T *)v31)->fn_005698d0();
-        fn_00944c94(v31);
-        *(s32 *)g_00ae2a30 = 0;
+    dispute_manager_2 = dispute_manager;
+    if (dispute_manager_2 != 0) {
+        dispute_manager_2->free_dispute_data();
+        delete_object((s32)dispute_manager_2);
+        dispute_manager = 0;
     }
-    v30 = *(s32 *)g_00b7433c;
-    if (v30 != 0) {
-        ((T *)v30)->fn_00794ba0();
-        fn_00944c94(v30);
-        *(s32 *)g_00b7433c = 0;
+    notes = g_00b7433c;
+    if (notes != 0) {
+        notes->destroy_lists();
+        delete_object((s32)notes);
+        g_00b7433c = 0;
     }
-    v29 = *(s32 *)g_00dd7ef4;
-    if (v29 != 0) {
-        ((T *)v29)->fn_0085b7f0();
-        fn_00944c94(v29);
-        *(s32 *)g_00dd7ef4 = 0;
+    stadium_object = g_00dd7ef4;
+    if (stadium_object != 0) {
+        stadium_object->release_memory();
+        delete_object((s32)stadium_object);
+        g_00dd7ef4 = 0;
     }
-    v28 = *(s32 *)g_00ae2c74;
-    if (v28 != 0) {
-        ((V0_0 *)v28)->call(1);
+    friendly = (Friendly *)*(s32 *)g_00ae2c74;
+    if (friendly != 0) {
+        ((V0_0 *)(s32)friendly)->call(1);
         *(s32 *)g_00ae2c74 = 0;
     }
-    v27 = *(s32 *)g_00b74318;
-    if (v27 != 0) {
-        ((T *)v27)->fn_0076a710();
-        fn_00944c94(v27);
-        *(s32 *)g_00b74318 = 0;
+    competition_manager_2 = competition_manager;
+    if (competition_manager_2 != 0) {
+        ((T *)competition_manager_2)->fn_0076a710();
+        delete_object((s32)competition_manager_2);
+        competition_manager = 0;
     }
-    v26 = *(s32 *)g_00de2f70;
-    if (v26 != 0) {
-        ((T *)v26)->fn_0090d2e0();
-        fn_00944c94(v26);
-        *(s32 *)g_00de2f70 = 0;
+    virtual_staff_2 = (VirtualStaff *)virtual_staff;
+    if (virtual_staff_2 != 0) {
+        virtual_staff_2->clear_virtual_squads();
+        delete_object((s32)virtual_staff_2);
+        virtual_staff = 0;
     }
-    v25 = *(s32 *)g_00de1f58;
-    if (v25 != 0) {
-        ((T *)v25)->fn_00903570();
-        fn_00944c94(v25);
-        *(s32 *)g_00de1f58 = 0;
+    uefa_seeding = g_00de1f58;
+    if (uefa_seeding != 0) {
+        uefa_seeding->free_groups();
+        delete_object((s32)uefa_seeding);
+        g_00de1f58 = 0;
     }
-    v24 = *(s32 *)g_00ae1000;
-    if (v24 != 0) {
-        ((T *)v24)->fn_005a8f60();
-        fn_00944c94(v24);
-        *(s32 *)g_00ae1000 = 0;
+    contract_manager_3 = (char *)contract_manager;
+    if (contract_manager_3 != 0) {
+        ((T *)contract_manager_3)->do_nothing_finland_awards();
+        delete_object((s32)contract_manager_3);
+        contract_manager = 0;
     }
-    v23 = *(s32 *)g_00dd7f00;
-    if (v23 != 0) {
-        ((T *)v23)->fn_008687c0();
-        fn_00944c94(v23);
-        *(s32 *)g_00dd7f00 = 0;
+    staff_records_2 = staff_records;
+    if (staff_records_2 != 0) {
+        staff_records_2->release_memory();
+        delete_object((s32)staff_records_2);
+        staff_records = 0;
     }
-    v22 = *(s32 *)g_00b6b7c0;
-    if (v22 != 0) {
-        ((T *)v22)->fn_007293c0();
-        fn_00944c94(v22);
-        *(s32 *)g_00b6b7c0 = 0;
+    match_stats_2 = (MatchStats *)match_stats;
+    if (match_stats_2 != 0) {
+        match_stats_2->free_index();
+        delete_object((s32)match_stats_2);
+        match_stats = 0;
     }
-    v21 = *(s32 *)g_00b74350;
-    if (v21 != 0) {
-        ((T *)v21)->fn_007c0d00();
-        fn_00944c94(v21);
-        *(s32 *)g_00b74350 = 0;
+    player_stats_2 = (PlayerStats *)player_stats;
+    if (player_stats_2 != 0) {
+        player_stats_2->free_player_stats();
+        delete_object((s32)player_stats_2);
+        player_stats = 0;
     }
-    v20 = *(s32 *)g_00b5e134;
-    if (v20 != 0) {
-        ((T *)v20)->fn_0058e330();
-        fn_00944c94(v20);
-        *(s32 *)g_00b5e134 = 0;
+    s32 host_countries_2 = (s32)host_countries;
+    if (host_countries_2 != 0) {
+        ((FileLlist *)host_countries_2)->destroy_file_list();
+        delete_object(host_countries_2);
+        host_countries = 0;
     }
-    v19 = *(s32 *)g_00ae2a58;
-    if (v19 != 0) {
-        ((T *)v19)->fn_005aa0d0();
-        fn_00944c94(v19);
-        *(s32 *)g_00ae2a58 = 0;
+    fixture_manager_2 = fixture_manager;
+    if (fixture_manager_2 != 0) {
+        fixture_manager_2->clear_fixture_days();
+        delete_object((s32)fixture_manager_2);
+        fixture_manager = 0;
     }
-    v18 = *(s32 *)g_00b63c98;
-    if (v18 != 0) {
-        ((T *)v18)->fn_005fb730();
-        fn_00944c94(v18);
+    human_manager = (HumanManager *)*(s32 *)g_00b63c98;
+    if (human_manager != 0) {
+        human_manager->free_manager_records();
+        delete_object((s32)human_manager);
         *(s32 *)g_00b63c98 = 0;
     }
-    v17 = *(s32 *)g_00b74448;
-    if (v17 != 0) {
-        ((T *)v17)->fn_007f6aa0();
-        fn_00944c94(v17);
-        *(s32 *)g_00b74448 = 0;
+    scout_manager_2 = (ScoutManager *)*(s32 *)&scout_manager;
+    if (scout_manager_2 != 0) {
+        scout_manager_2->free_scout_manager();
+        delete_object((s32)scout_manager_2);
+        *(s32 *)&scout_manager = 0;
     }
-    v16 = *(s32 *)g_00b7431c;
-    if (v16 != 0) {
-        ((T *)v16)->fn_00785d00();
-        fn_00944c94(v16);
+    news_object = (NewsObject *)*(s32 *)g_00b7431c;
+    if (news_object != 0) {
+        news_object->free_news();
+        delete_object((s32)news_object);
         *(s32 *)g_00b7431c = 0;
     }
-    v15 = *(s32 *)g_00dd7ef0;
-    if (v15 != 0) {
-        fn_00944c94(v15);
-        *(s32 *)g_00dd7ef0 = 0;
+    squad_numbers_2 = squad_numbers;
+    if (squad_numbers_2 != 0) {
+        delete_object((s32)squad_numbers_2);
+        squad_numbers = 0;
     }
-    v14 = *(s32 *)g_00b74434;
-    if (v14 != 0) {
-        ((V0_0 *)v14)->call(1);
-        *(s32 *)g_00b74434 = 0;
+    reserve_fixture_manager_2 = reserve_fixture_manager;
+    if (reserve_fixture_manager_2 != 0) {
+        ((V0_0 *)(s32)reserve_fixture_manager_2)->call(1);
+        reserve_fixture_manager = 0;
     }
-    v13 = *(s32 *)g_00ae1050;
-    if (v13 != 0) {
-        ((T *)v13)->fn_004c74f0();
-        fn_00944c94(v13);
-        *(s32 *)g_00ae1050 = 0;
+    contract_manager_2_2 = contract_manager_2;
+    if (contract_manager_2_2 != 0) {
+        contract_manager_2_2->destroy_contract_manager();
+        delete_object((s32)contract_manager_2_2);
+        contract_manager_2 = 0;
     }
-    v12 = *(s32 *)g_00ae2a38;
-    if (v12 != 0) {
-        ((T *)v12)->fn_0059a5a0();
-        fn_00944c94(v12);
+    finance = (Finance *)*(s32 *)g_00ae2a38;
+    if (finance != 0) {
+        finance->destroy_finances();
+        delete_object((s32)finance);
         *(s32 *)g_00ae2a38 = 0;
     }
-    v11 = *(s32 *)g_00ae2d0c;
-    if (v11 != 0) {
-        fn_009452ca(v11);
-        *(s32 *)g_00ae2d0c = 0;
+    person_contract_index_2 = person_contract_index;
+    if (person_contract_index_2 != 0) {
+        free_memory((s32)person_contract_index_2);
+        person_contract_index = 0;
     }
-    v10 = *(s32 *)g_00ae2d14;
-    if (v10 != 0) {
-        fn_009452ca(v10);
-        *(s32 *)g_00ae2d14 = 0;
+    text = g_00ae2d14;
+    if (text != 0) {
+        free_memory((s32)text);
+        g_00ae2d14 = 0;
     }
-    v9 = *(s32 *)g_00ae2d1c;
-    if (v9 != 0) {
-        fn_009452ca(v9);
-        *(s32 *)g_00ae2d1c = 0;
+    sorted_club_ids_2 = sorted_club_ids;
+    if (sorted_club_ids_2 != 0) {
+        free_memory((s32)sorted_club_ids_2);
+        sorted_club_ids = 0;
     }
-    v8 = *(s32 *)g_00ae2d20;
-    if (v8 != 0) {
-        fn_009452ca(v8);
-        *(s32 *)g_00ae2d20 = 0;
+    s32 value = g_00ae2d20;
+    if (value != 0) {
+        free_memory(value);
+        g_00ae2d20 = 0;
     }
-    v7 = *(s32 *)g_00ae2d24;
-    if (v7 != 0) {
-        fn_009452ca(v7);
-        *(s32 *)g_00ae2d24 = 0;
+    s32 value_2 = g_00ae2d24;
+    if (value_2 != 0) {
+        free_memory(value_2);
+        g_00ae2d24 = 0;
     }
-    v6 = *(s32 *)g_00b7434c;
-    if (v6 != 0) {
-        ((T *)v6)->fn_007a56f0();
-        fn_00944c94(v6);
-        *(s32 *)g_00b7434c = 0;
+    player_regen_2 = player_regen;
+    if (player_regen_2 != 0) {
+        player_regen_2->free_lists();
+        delete_object((s32)player_regen_2);
+        player_regen = 0;
     }
-    v5 = *(s32 *)g_00b74340;
-    if (v5 != 0) {
-        ((T *)v5)->fn_0079b800();
-        fn_00944c94(v5);
-        *(s32 *)g_00b74340 = 0;
+    officials_2_2 = officials_2;
+    if (officials_2_2 != 0) {
+        officials_2_2->free_data();
+        delete_object((s32)officials_2_2);
+        officials_2 = 0;
     }
-    v4 = *(s32 *)g_00dd7ee4;
-    if (v4 != 0) {
-        ((T *)v4)->fn_0084be10();
-        fn_00944c94(v4);
-        *(s32 *)g_00dd7ee4 = 0;
+    simulated_stats_2 = (SimulatedStats *)simulated_stats;
+    if (simulated_stats_2 != 0) {
+        simulated_stats_2->free_groups();
+        delete_object((s32)simulated_stats_2);
+        simulated_stats = 0;
     }
-    v3 = *(s32 *)g_00de2f74;
-    if (v3 != 0) {
-        ((T *)v3)->fn_009227d0();
-        fn_00944c94(v3);
-        *(s32 *)g_00de2f74 = 0;
+    match_weather_2 = match_weather;
+    if (match_weather_2 != 0) {
+        match_weather_2->free_weather_data();
+        delete_object((s32)match_weather_2);
+        match_weather = 0;
     }
-    v2 = *(s32 *)g_00b74430;
-    if (v2 != 0) {
-        ((T *)v2)->fn_007da690();
-        fn_00944c94(v2);
-        *(s32 *)g_00b74430 = 0;
+    pundit_manager_2 = (Printouts *)pundit_manager;
+    if (pundit_manager_2 != 0) {
+        pundit_manager_2->free_pundit_lists();
+        delete_object((s32)pundit_manager_2);
+        pundit_manager = 0;
     }
-    fn_0090cd50((u32)g_00a813ac);
-    v1 = *(s32 *)g_00ae2338;
-    if (v1 != 0) {
-        fn_009452ca(v1);
-        *(s32 *)g_00ae2338 = 0;
+    delete_matching_temp_files(temp_file_pattern);
+    s32 nation_name_ranges_2 = nation_name_ranges;
+    if (nation_name_ranges_2 != 0) {
+        free_memory(nation_name_ranges_2);
+        nation_name_ranges = 0;
     }
-    fn_00528080();
-    ((T *)(u32)g_00ae2c90)->fn_0054a130(1, 0, 2001, -1);
-    *(s8 *)g_00ae2c88 = 0;
-    *(s32 *)g_00dd711c = 0;
-    *(s32 *)g_00dd7130 = 0;
+    free_database_tables();
+    game_date.set_day_month_year(1, 0, 2001, -1);
+    time_of_day = 0;
+    g_00dd711c = 0;
+    g_00dd7130 = 0;
     return 1;
 }

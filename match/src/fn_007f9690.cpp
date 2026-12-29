@@ -1,29 +1,23 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-struct T {
-    void fn_0068d080();
-    void fn_0068d0d0(s32, s16);
-    u32 fn_007f9690(s32, s32);
-};
-
 #pragma pack(push, 1)
 struct R { s32 id; s32 k; u8 pad[9]; };
 #pragma pack(pop)
-u32 T::fn_007f9690(s32 a1, s32 a2)
+
+u32 ScoutManager::find_interested_clubs(s32 club, LinkedList *list)
 {
     s32 found = 0;
-    if (a2 != 0) {
-        ((T *)a2)->fn_0068d080();
+    if (list != 0) {
+        list->clear_list();
     }
-    if (a1 == 0) {
+    if (club == 0) {
         return 0;
     }
-    for (s32 i = 0; i < *(s32 *)((u8 *)this + 100); i++) {
-        R *r = *(R **)((u8 *)this + 92) + i;
-        if (r->id == *(s32 *)a1) {
-            if (a2 != 0) {
-                ((T *)a2)->fn_0068d0d0(*(s32 *)g_00ae23bc + r->k * 110, 110);
+    for (s32 i = 0; i < this->interest_count; i++) {
+        R *r = *(R **)(s32)&this->interests + i;
+        if (r->id == *(s32 *)club) {
+            if (list != 0) {
+                list->append_item(*(s32 *)g_00ae23bc + r->k * 110, 110);
             }
             found = 1;
         }

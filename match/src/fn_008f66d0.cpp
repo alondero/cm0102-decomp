@@ -1,7 +1,4 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
@@ -9,25 +6,18 @@ struct A1 {
 };
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00b7431c[];
-u32 fn_008f6770(u32 *, u32, u32, u32);
-struct T {
-    u32 fn_00785830(u32);
-    u32 fn_00786b70(u32, u32, u32);
-};
+namespace here {
+    u32 fn_008f6770(u32 *, u32, u32, u32);
+}
 
-u32 fn_008f66d0(u32 first, u32 second)
+u32 open_news_status_screen(Person *first, u32 second)
 {
-    u32 arg2;
-    u32 arg1;
-    u32 global_self;
-    u32 index;
-    u32 address;
-    u32 result;
+    Person *first_2;
     Message o_local(0, 0);
-    arg2 = second;
-    arg1 = first;
-    ((T *)(u32 *)*(u32 *)g_00b7431c)->fn_00786b70(arg1, arg2, (u32)(u8 *)&o_local);
-    index = ((T *)(void *)(u8 *)&o_local)->fn_00785830(2u);
-    result = fn_008f6770((u32 *)(*(u32 *)g_00ae23bc + index * 110u), arg1, arg2, 1u);
+    u32 second_2 = second;
+    first_2 = first;
+    ((NewsObject *)(u32 *)*(u32 *)g_00b7431c)->find_news(first_2, second_2, (NewsObject2 *)&o_local);
+    u32 index = ((NewsObject *)&o_local)->get_value(2u);
+    u32 result = here::fn_008f6770((u32 *)(*(u32 *)g_00ae23bc + index * 110u), (u32)first_2, second_2, 1u);
     return result;
 }

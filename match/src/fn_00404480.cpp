@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00404480()
+s32 get_slot34_value()
 {
     return 1;
 }

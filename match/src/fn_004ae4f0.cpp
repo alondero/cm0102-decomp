@@ -1,23 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-
-s16 fn_004ae4f0(s32 a1, u32 a2, u32 a3, u32 a4)
+s16 get_position_group_mask(Player *player, u32 value, u32 value_2, u32 value_3)
 {
-    s8 v1;
-    s8 v2;
-    if (*(s8 *)(a1 + 15) == 20) {
+    s8 central;
+    s8 midfielder;
+    if (player->goalkeeper == 20) {
         return 1;
     }
-    if (*(s8 *)(a1 + 16) == 20 || *(s8 *)(a1 + 17) == 20 || *(s8 *)(a1 + 22) == 20) {
-        v2 = *(s8 *)(a1 + 19);
-        if (v2 != 20 && *(s8 *)(a1 + 18) != 20 && *(s8 *)(a1 + 20) != 20 || (double)*(s8 *)(a1 + 17) * 1.5 > (double)(*(s8 *)(a1 + 20) + *(s8 *)(a1 + 18) + v2)) {
+    if (player->sweeper == 20 || player->defender == 20 || player->wing_back == 20) {
+        midfielder = player->midfielder;
+        if (midfielder != 20 && player->defensive_midfielder != 20 && player->attacking_midfielder != 20 || (double)player->defender * 1.5 > (double)(player->attacking_midfielder + player->defensive_midfielder + midfielder)) {
             return 4;
         }
     }
-    if (*(s8 *)(a1 + 19) == 20 || *(s8 *)(a1 + 18) == 20 || *(s8 *)(a1 + 20) == 20) {
-        if (*(s8 *)(a1 + 21) >= 20) {
-            v1 = *(s8 *)(a1 + 25);
-            if (v1 >= *(s8 *)(a1 + 24) && v1 >= *(s8 *)(a1 + 23)) {
+    if (player->midfielder == 20 || player->defensive_midfielder == 20 || player->attacking_midfielder == 20) {
+        if (player->attacker >= 20) {
+            central = player->central;
+            if (central >= player->left_side && central >= player->right_side) {
                 goto L16_l;
             }
         }

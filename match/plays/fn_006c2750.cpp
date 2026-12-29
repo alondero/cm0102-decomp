@@ -1,63 +1,49 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
-struct T {
-    u8 fn_006c2750(s8);
-    s16 fn_00717410();
-};
-
+#include "game.h"
 #pragma optimize("p", on)
-u8 T::fn_006c2750(s8 a1)
+
+u8 MatchEng::pick_weighted_random_player(s8 team)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    float v3;
-    double v4;
-    double v5;
-    s16 v6;
-    s16 v7;
-    s32 v8;
-    v8 = self + a1 * 0x22d8 + 0x4796;
-    v1 = 255;
-    v2 = 0;
-    v3 = 0.0;
-    v5 = *(float *)&a1;
+    s8 *player;
+    player = (s8 *)((s32)this + team * 0x22d8 + 0x4796);
+    s32 best_index = 255;
+    s8 i = 0;
+    float best_score = 0.0;
+    double weight = *(float *)&team;
     do {
-        if (*(s8 *)(v8 + 25) >= 0) {
-            v7 = ((T *)v8)->fn_00717410();
-            if ((s8)(v7 & 1) == 0) {
-                if ((s8)(v7 & 2) != 0) {
-                    v5 = 0.10000000149011612;
-                } else if ((s8)(v7 & 4) != 0) {
-                    v5 = 0.10000000149011612;
-                } else if ((s8)(v7 & 8) != 0) {
-                    v5 = 0.20000000298023224;
-                } else if ((s8)(v7 & 16) != 0) {
-                    v5 = 0.5;
-                } else if ((s8)(v7 & 32) != 0) {
-                    v5 = 0.75;
+        if (player[25] >= 0) {
+            s16 player_flags = ((MatchScreens *)player)->get_player_flags();
+            if ((s8)(player_flags & 1) == 0) {
+                if ((s8)(player_flags & 2) != 0) {
+                    weight = 0.10000000149011612;
+                } else if ((s8)(player_flags & 4) != 0) {
+                    weight = 0.10000000149011612;
+                } else if ((s8)(player_flags & 8) != 0) {
+                    weight = 0.20000000298023224;
+                } else if ((s8)(player_flags & 16) != 0) {
+                    weight = 0.5;
+                } else if ((s8)(player_flags & 32) != 0) {
+                    weight = 0.75;
                 } else {
-                    v6 = v7 & 64;
-                    if (v6 != 0) {
-                        if ((s16)(v7 & 256) == 0 && (s16)(v7 & 512) == 0 && (s16)(v7 & 1024) == 0) {
-                            if (v6 != 0) {
-                                v5 = 1.0;
+                    s16 value = player_flags & 64;
+                    if (value != 0) {
+                        if ((s16)(player_flags & 256) == 0 && (s16)(player_flags & 512) == 0 && (s16)(player_flags & 1024) == 0) {
+                            if (value != 0) {
+                                weight = 1.0;
                             }
                         } else {
-                            v5 = 1.0499999523162842;
+                            weight = 1.0499999523162842;
                         }
                     }
                 }
-                v4 = (double)fn_0090cfc0(25) * v5;
-                if ((s8)v1 == -1 || v4 > v3) {
-                    v3 = v4;
-                    v1 = (u8)v2;
+                double number = (double)random_below(25) * weight;
+                if ((s8)best_index == -1 || number > best_score) {
+                    best_score = number;
+                    best_index = (u8)i;
                 }
             }
         }
-        v2 = v2 + 1;
-        v8 = v8 + 446;
-    } while (v2 < 20);
-    return v1;
+        i++;
+        player += 446;
+    } while (i < 20);
+    return best_index;
 }

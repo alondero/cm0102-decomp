@@ -1,54 +1,42 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-struct T {
-    s32 fn_0068d1b0();
-    u32 fn_00795750(s32, s32);
-};
-
-u32 T::fn_00795750(s32 a1, s32 a2)
+u32 Notes::find_staff_note(Person *manager, Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v4 = *(s32 *)g_00ae2364 - *(s32 *)a1 - 1;
-    if (v4 >= 0) {
-        if (v4 < 16) {
-            v5 = 0;
-            *(s32 *)(*(s32 *)(self + v4 * 8) + 10) = *(s32 *)(*(s32 *)(self + v4 * 8) + 2);
-            v3 = *(s32 *)(self + v4 * 8);
-            if (*(s16 *)v3 > 0) {
+    s32 result;
+    LinkedList *list;
+    s32 manager_slot = person_count - *(s32 *)manager - 1;
+    if (manager_slot >= 0) {
+        if (manager_slot < 16) {
+            s32 i = 0;
+            *(s32 *)(*(s32 *)((s32)this + manager_slot * 8) + 10) = *(s32 *)(*(s32 *)((s32)this + manager_slot * 8) + 2);
+            list = (LinkedList *)*(s32 *)((s32)this + manager_slot * 8);
+            if (*(s16 *)list > 0) {
                 while (1) {
-                    v2 = ((T *)v3)->fn_0068d1b0();
-                    if (v2 != 0) {
-                        if (*(s32 *)v2 != *(s32 *)a2) {
-                            v3 = *(s32 *)(self + v4 * 8);
-                            v5 = v5 + 1;
-                            if (v5 >= *(s16 *)v3) {
+                    s32 note = list->next_item();
+                    if (note != 0) {
+                        if (*(s32 *)note != *(s32 *)person) {
+                            list = (LinkedList *)*(s32 *)((s32)this + manager_slot * 8);
+                            i++;
+                            if (i >= *(s16 *)list) {
                                 break;
                             }
                         } else {
-                            return v2;
+                            return note;
                         }
                     } else {
-                        v1 = 0;
-                        goto L13_l;
+                        result = 0;
+                        return result;
                     }
                 }
-                v1 = 0;
+                result = 0;
             } else {
-                v1 = 0;
+                result = 0;
             }
         } else {
-            v1 = 0;
+            result = 0;
         }
     } else {
-        v1 = 0;
+        result = 0;
     }
-L13_l:;
-    ;
-    return v1;
+    return result;
 }

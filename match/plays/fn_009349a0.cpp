@@ -1,80 +1,63 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_009349a0(s32 a1, s16 a2, s16 a3, s16 a4, s32 a5)
+s32 find_standard_width(s32 hinter, s16 want_x, s16 want_y, s16 value, s32 width)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s16 v5;
-    s32 v6;
-    s16 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    s16 v11;
-    s16 v12;
-    s16 v13;
-    s32 v14;
-    s16 v15;
-    s16 v16;
-    s32 v17;
-    s32 v18;
-    s16 v19;
-    v9 = 0x7fff;
-    v17 = 0x7fff;
-    if (a2 != 0) {
-        v3 = 0;
-        v14 = a1 + 906;
-        v1 = -1;
+    s32 best;
+    s16 *other_widths;
+    s16 *widths;
+    s32 best_x_distance = 0x7fff;
+    s32 best_y_distance = 0x7fff;
+    if (want_x != 0) {
+        s32 i = 0;
+        widths = (s16 *)(hinter + 906);
+        best = -1;
         do {
-            v13 = *(s16 *)v14;
-            if (v13 != 0) {
-                v15 = v13 >> 1;
-                v16 = v13 - v15;
-                v12 = v15 + v13;
-                v19 = v13 - a5;
-                v18 = v19;
-                if (v18 < 0) {
-                    v18 = -v19;
+            s16 standard = *widths;
+            if (standard != 0) {
+                s16 half = standard >> 1;
+                s16 low = standard - half;
+                s16 high = half + standard;
+                s16 value_2 = standard - width;
+                s32 distance = value_2;
+                if (distance < 0) {
+                    distance = -value_2;
                 }
-                if (v18 < v17 && a5 >= v16 && a5 <= v12) {
-                    v17 = v18;
-                    v1 = v3;
+                if (distance < best_y_distance && width >= low && width <= high) {
+                    best_y_distance = distance;
+                    best = i;
                 }
             }
-            v3 = v3 + 1;
-            v14 = v14 + 2;
-        } while (v3 < 12);
-        if (v1 >= 0) {
-            return v1 + 72;
+            i++;
+            widths++;
+        } while (i < 12);
+        if (best >= 0) {
+            return best + 72;
         }
-    } else if (a3 != 0) {
-        v2 = 0;
-        v6 = a1 + 930;
-        v1 = -1;
+    } else if (want_y != 0) {
+        s32 j = 0;
+        other_widths = (s16 *)(hinter + 930);
+        best = -1;
         do {
-            v5 = *(s16 *)v6;
-            if (v5 != 0) {
-                v7 = v5 >> 1;
-                v8 = v5 - v7;
-                v4 = v7 + v5;
-                v11 = v5 - a5;
-                v10 = v11;
-                if (v10 < 0) {
-                    v10 = -v11;
+            s16 other_standard = *other_widths;
+            if (other_standard != 0) {
+                s16 other_half = other_standard >> 1;
+                s16 other_low = other_standard - other_half;
+                s16 other_high = other_half + other_standard;
+                s16 value_3 = other_standard - width;
+                s32 other_distance = value_3;
+                if (other_distance < 0) {
+                    other_distance = -value_3;
                 }
-                if (v10 < v9 && a5 >= v8 && a5 <= v4) {
-                    v9 = v10;
-                    v1 = v2;
+                if (other_distance < best_x_distance && width >= other_low && width <= other_high) {
+                    best_x_distance = other_distance;
+                    best = j;
                 }
             }
-            v2 = v2 + 1;
-            v6 = v6 + 2;
-        } while (v2 < 12);
-        if (v1 >= 0) {
-            return v1 + 84;
+            j++;
+            other_widths++;
+        } while (j < 12);
+        if (best >= 0) {
+            return best + 84;
         }
     } else {
         return -1;

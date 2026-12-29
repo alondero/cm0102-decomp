@@ -1,259 +1,223 @@
-#include "match.h"
-
-extern "C" s32 g_009cf204;
-extern "C" s32 g_009cf270;
-extern "C" s32 g_009cf298;
-extern "C" s32 g_009cf2ac;
-extern "C" s32 g_009cf2b8;
-extern "C" s32 g_009cf2c0;
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf2fc;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf314;
-extern "C" s32 g_009cf31c;
-extern "C" s32 g_009cf338;
-extern "C" s32 g_009cf344;
-extern "C" s32 g_009cf348;
-extern "C" s32 g_009cf35c;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf36c;
-extern "C" s32 g_009cf3b8;
-extern "C" s32 g_009cf404;
-extern "C" s32 g_009cf408;
-extern "C" s32 g_009cf428;
-extern "C" s32 g_009cf430;
-extern "C" s32 g_009cf434;
-extern "C" s32 g_009cf444;
-extern "C" s32 g_009cf448;
-extern "C" s32 g_009cf458;
-extern "C" s32 g_009cf470;
-extern "C" s32 g_009cf484;
-extern "C" s32 g_009cf488;
-extern "C" s32 g_009cf4a8;
-extern "C" s32 g_009cf4dc;
-extern "C" s32 g_00ae2338;
-extern "C" u8 g_00ae2350[];
-extern "C" s32 g_00ae239c;
+#include "game.h"
 extern "C" s32 g_00ae23a8;
-extern "C" s32 g_00ae23f4;
-extern "C" s32 fn_00946a04();
+namespace here {
+    s32 fn_00946a04() throw();
+}
 
-u32 fn_0053a1b0(s32 a1)
+PersonName *pick_second_name(Nation *nation)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    s32 v16;
-    u32 v17;
-    s8 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s8 v29;
-    s8 v30;
-    v29 = -1;
-    v21 = 0;
-    if (a1 != 0) {
-        v24 = g_00ae2338 + *(s32 *)a1 * 36;
-        v25 = *(s32 *)(v24 + 28);
-        if (v25 > 100) {
-            v23 = *(s32 *)(v24 + 4);
-            v28 = 20;
-            do {
-                v26 = fn_00946a04();
-                v27 = g_00ae23f4;
-                v22 = (s32)((s64)v26 * v25 / 0x8000) + v23;
-                v30 = *(s8 *)(v27 + v22 * 60 + 59);
-                if (v30 > v29) {
-                    v29 = v30;
-                    v21 = v22;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    Nation *nation_2;
+    Nation *nation_3;
+    s32 value_5;
+    Nation *nation_4;
+    s32 value_6;
+    s32 nation_name_ranges_2;
+    s32 value_7;
+    s32 second_name_count_2;
+    s32 second_name_count_3;
+    s32 value_8;
+    s8 count;
+    s32 value_9;
+    u32 value_10;
+    s8 first_language;
+    s32 second_name_count_4;
+    s32 value_11;
+    s32 value_12;
+    s32 value_13;
+    s32 value_14;
+    s32 *pointer;
+    s32 value_15;
+    s32 value_16;
+    PersonName *second_names_2;
+    s32 left;
+    s8 value_17;
+    s8 count_2;
+    value_17 = -1;
+    value_12 = 0;
+    if (nation != 0) {
+        pointer = (s32 *)(nation_name_ranges + *(s32 *)nation * 36);
+        value_15 = pointer[7];
+        if (value_15 > 100) {
+            value_14 = pointer[1];
+            for (left = 20; left != 0; left--) {
+                value_16 = here::fn_00946a04();
+                second_names_2 = second_names;
+                value_13 = (s32)((s64)value_16 * value_15 / 0x8000) + value_14;
+                count_2 = second_names_2[value_13].count;
+                if (count_2 > value_17) {
+                    value_17 = count_2;
+                    value_12 = value_13;
                 }
-                v28 = v28 - 1;
-            } while (v28 != 0);
-            return v27 + v21 * 60;
-        }
-        v18 = *(s8 *)(a1 + 119);
-        if (v18 == 0) {
-            v12 = g_00ae239c;
-            if (v12 > 0x7fff) {
-                v12 = 0x7fff;
             }
-            v1 = (s32)((s64)fn_00946a04() * v12 / 0x8000);
+            return &second_names_2[value_12];
+        }
+        first_language = nation->first_language;
+        if (first_language == 0) {
+            second_name_count_2 = second_name_count;
+            if (second_name_count_2 > 0x7fff) {
+                second_name_count_2 = 0x7fff;
+            }
+            value = (s32)((s64)here::fn_00946a04() * second_name_count_2 / 0x8000);
         } else {
-            v17 = v18 - 1;
-            switch ((s32)v17) {
+            value_10 = first_language - 1;
+            switch ((s32)value_10) {
             case 0:
-                v5 = g_00ae23a8 + g_009cf204 * 290;
+                nation_2 = (Nation *)(g_00ae23a8 + g_009cf204 * 290);
                 goto L49_l;
             case 1:
-                v9 = g_009cf458;
+                value_6 = g_009cf458;
                 break;
             case 3:
-                v9 = g_009cf298;
+                value_6 = g_009cf298;
                 break;
             case 5:
-                v9 = g_009cf2b8;
+                value_6 = g_009cf2b8;
                 break;
             case 6:
-                v9 = g_009cf338;
+                value_6 = g_009cf338;
                 break;
             case 7:
-                v9 = g_009cf2e4;
+                value_6 = g_009cf2e4;
                 break;
             case 8:
-                v9 = g_009cf2fc;
+                value_6 = g_009cf2fc;
                 break;
             case 9:
-                v9 = g_009cf300;
+                value_6 = g_009cf300;
                 break;
             case 10:
-                v9 = g_009cf314;
+                value_6 = g_009cf314;
                 break;
             case 11:
-                v9 = g_009cf31c;
+                value_6 = g_009cf31c;
                 break;
             case 12:
-                v9 = g_009cf35c;
+                value_6 = g_009cf35c;
                 break;
             case 13:
-                v9 = g_009cf344;
+                value_6 = g_009cf344;
                 break;
             case 14:
-                v9 = g_009cf360;
+                value_6 = g_009cf360;
                 break;
             case 15:
-                v9 = g_009cf36c;
+                value_6 = g_009cf36c;
                 break;
             case 16:
-                if ((s32)((s64)fn_00946a04() * 2 / 0x8000) != 0) {
-                    v9 = g_009cf484;
+                if ((s32)((s64)here::fn_00946a04() * 2 / 0x8000) != 0) {
+                    value_6 = g_009cf484;
                 } else {
-                    v9 = g_009cf404;
+                    value_6 = g_009cf404;
                 }
                 break;
             case 17:
-                v9 = g_009cf430;
+                value_6 = g_009cf430;
                 break;
             case 18:
-                v9 = g_009cf434;
+                value_6 = g_009cf434;
                 break;
             case 19:
-                v9 = g_009cf444;
+                value_6 = g_009cf444;
                 break;
             case 2:
             case 20:
-                v9 = g_009cf448;
+                value_6 = g_009cf448;
                 break;
             case 21:
-                v9 = g_009cf408;
+                value_6 = g_009cf408;
                 break;
             case 4:
             case 22:
-                v9 = g_009cf2ac;
+                value_6 = g_009cf2ac;
                 break;
             case 23:
-                v9 = g_009cf488;
+                value_6 = g_009cf488;
                 break;
             case 24:
-                v9 = g_009cf4dc;
+                value_6 = g_009cf4dc;
                 break;
             case 25:
-                v9 = g_009cf270;
+                value_6 = g_009cf270;
                 break;
             case 26:
-                v9 = g_009cf3b8;
+                value_6 = g_009cf3b8;
                 break;
             case 27:
-                v9 = g_009cf428;
+                value_6 = g_009cf428;
                 break;
             case 28:
-                v9 = g_009cf470;
+                value_6 = g_009cf470;
                 break;
             case 29:
-                v9 = g_009cf4a8;
+                value_6 = g_009cf4a8;
                 break;
             case 30:
-                v9 = g_009cf348;
+                value_6 = g_009cf348;
                 break;
             case 31:
-                v9 = g_009cf2c0;
+                value_6 = g_009cf2c0;
                 break;
             default:
                 goto L51_l;
             }
-            v5 = g_00ae23a8 + v9 * 290;
+            nation_2 = (Nation *)(g_00ae23a8 + value_6 * 290);
         L49_l:;
             ;
-            if (v5 != 0) {
-                v16 = fn_00946a04();
-                v10 = g_00ae2338;
-                if (*(s32 *)(v10 + *(s32 *)v5 * 36 + 28) >= (s32)((s64)v16 * 20 / 0x8000) + 15) {
+            if (nation_2 != 0) {
+                value_9 = here::fn_00946a04();
+                nation_name_ranges_2 = nation_name_ranges;
+                if (*(s32 *)(nation_name_ranges_2 + *(s32 *)nation_2 * 36 + 28) >= (s32)((s64)value_9 * 20 / 0x8000) + 15) {
                     goto L56_l;
                 }
             }
         L51_l:;
             ;
-            v15 = 0;
-            while (v15 < 40) {
-                v7 = fn_00946a04();
-                v8 = g_00ae23a8;
-                v6 = (s32)((s64)v7 * *(s32 *)g_00ae2350 / 0x8000) * 290 + v8;
-                v5 = v6;
-                v10 = g_00ae2338;
-                if (*(s8 *)(v6 + 119) == *(s8 *)(a1 + 119) && *(s32 *)(v10 + *(s32 *)v5 * 36 + 24) > 5) {
+            count = 0;
+            while (count < 40) {
+                value_5 = here::fn_00946a04();
+                nation_4 = (Nation *)(g_00ae23a8);
+                nation_3 = &nation_4[(s32)((s64)value_5 * nation_count / 0x8000)];
+                nation_2 = nation_3;
+                nation_name_ranges_2 = nation_name_ranges;
+                if (nation_3->first_language == nation->first_language && *(s32 *)(nation_name_ranges_2 + *(s32 *)nation_2 * 36 + 24) > 5) {
                     break;
                 }
-                v15 = v15 + 1;
+                count++;
             }
-            if (v5 == 0) {
+            if (nation_2 == 0) {
                 goto L58_l;
             }
         L56_l:;
             ;
-            v4 = *(s32 *)v5 * 36 + v10;
-            v11 = *(s32 *)(v4 + 28);
-            v3 = v4;
-            if (v11 >= 5 && v5 != 0) {
-                v2 = *(s32 *)(v3 + 4);
-                v1 = (s32)((s64)fn_00946a04() * v11 / 0x8000) + v2;
+            value_4 = *(s32 *)nation_2 * 36 + nation_name_ranges_2;
+            value_7 = *(s32 *)(value_4 + 28);
+            value_3 = value_4;
+            if (value_7 >= 5 && nation_2 != 0) {
+                value_2 = *(s32 *)(value_3 + 4);
+                value = (s32)((s64)here::fn_00946a04() * value_7 / 0x8000) + value_2;
                 goto L62_l;
             }
         L58_l:;
             ;
-            v13 = g_00ae239c;
-            if (v13 > 0x7fff) {
-                v13 = 0x7fff;
+            second_name_count_3 = second_name_count;
+            if (second_name_count_3 > 0x7fff) {
+                second_name_count_3 = 0x7fff;
             }
-            v14 = fn_00946a04();
-            return g_00ae23f4 + (s32)((s64)v14 * v13 / 0x8000) * 60;
+            value_8 = here::fn_00946a04();
+            return &second_names[(s32)((s64)value_8 * second_name_count_3 / 0x8000)];
         }
     L62_l:;
         ;
-        return g_00ae23f4 + v1 * 60;
+        return &second_names[value];
     }
-    v19 = g_00ae239c;
-    if (v19 > 0x7fff) {
-        v19 = 0x7fff;
+    second_name_count_4 = second_name_count;
+    if (second_name_count_4 > 0x7fff) {
+        second_name_count_4 = 0x7fff;
     }
-    v20 = fn_00946a04();
-    return g_00ae23f4 + (s32)((s64)v20 * v19 / 0x8000) * 60;
+    value_11 = here::fn_00946a04();
+    return &second_names[(s32)((s64)value_11 * second_name_count_4 / 0x8000)];
 }

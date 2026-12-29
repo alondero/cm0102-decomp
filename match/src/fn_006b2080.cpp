@@ -1,34 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a15138[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74450[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-void fn_006b2130();
-void fn_006b2370();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
-
-void fn_006b2080(s32 a1)
+void open_job_apply_confirm_2(s32 club)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a1 == 0) {
-        fn_00944cff((u32)g_00a15138, a1, a1, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1548);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-        *(s32 *)g_00b67a34 = a1;
+    char file_type[256];
+    char file_name[256];
+    if (club == 0) {
+        split_path(manager_screens_source, (char *)club, (char *)club, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 1548);
+        show_message(error_title, message_text, club);
+        left_button_down = club;
         return;
     }
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_006b2130, (u32)fn_006b2370, 0, 0, 0) != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, a1, 0);
+    if (screens.open_page((u32)draw_board_confidence_screen, (char *)(u32)board_confidence_screen_click, 0, 0, 0) != 0) {
+        screens.set_page_value(0, club, 0);
     }
 }

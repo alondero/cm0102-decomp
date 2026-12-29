@@ -1,34 +1,25 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_0053b620(s8);
+}
 
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23b4[];
-s32 fn_0053b620(s8);
-s32 fn_00540a50(s32, s32, s32);
-struct T {
-    s32 fn_004cf5a0(s32);
-    s32 fn_004cf6d0(s32);
-};
-
-u8 __stdcall fn_0085a760(s32 a1, s32 a2)
+u8 __stdcall fn_0085a760(s32 person, s32 club)
 {
-    s32 v1;
-    s32 v2;
-    if (a1 != 0) {
-        if (a2 != 0) {
-            if (*(s32 *)a1 >= *(s32 *)g_00ae2364) {
-                return *(s8 *)(*(s32 *)(a1 + 97) + 4);
+    if (person != 0) {
+        if (club != 0) {
+            if (*(s32 *)person >= person_count) {
+                return *(s8 *)(*(s32 *)(person + 97) + 4);
             }
-            v2 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1);
-            if (v2 != 0 && fn_0053b620(*(s8 *)(a1 + 61)) != 0 && (*(s32 *)(v2 + 4) == *(s32 *)a2 || *(s32 *)g_00ae23b4 + *(s32 *)(v2 + 4) * 581 == fn_00540a50(a2, 0, 1))) {
-                return *(s8 *)(v2 + 58);
+            s32 contract = (s32)contract_manager_2->find_contract((Person *)person);
+            if (contract != 0 && here::fn_0053b620(*(s8 *)(person + 61)) != 0 && (*(s32 *)(contract + 4) == *(s32 *)club || &clubs[*(s32 *)(contract + 4)] == get_linked_club((Club *)club, 0, 1))) {
+                return *(s8 *)(contract + 58);
             }
-            v1 = ((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(a1);
-            if (v1 != 0) {
-                if (*(s32 *)(v1 + 4) != *(s32 *)a2 && *(s32 *)g_00ae23b4 + *(s32 *)(v1 + 4) * 581 != fn_00540a50(a2, 0, 1)) {
+            s32 loan = contract_manager_2->find_second_contract((Person *)person);
+            if (loan != 0) {
+                if (*(s32 *)(loan + 4) != *(s32 *)club && &clubs[*(s32 *)(loan + 4)] != get_linked_club((Club *)club, 0, 1)) {
                     return 0;
                 }
-                return *(s8 *)(v1 + 58);
+                return *(s8 *)(loan + 58);
             }
         }
     }

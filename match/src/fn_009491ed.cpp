@@ -12,24 +12,24 @@ extern "C" V1 g_00967108;
 extern "C" FR g_0096715c;
 extern "C" void *g_00de4400;
 extern "C" G9 *g_00de43f8;
-extern "C" s32 g_00de43f4;
+extern "C" s32 heap_header_count;  // g_00de43f4
 extern "C" s32 g_00de43f0;
 extern "C" G9 *g_00de43ec;
-extern "C" s32 g_00de43e4;
-extern "C" u32 g_00de43fc;
+extern "C" s32 heap_header_capacity;  // g_00de43e4
+extern "C" u32 small_block_threshold;  // g_00de43fc
 
 extern "C" G9 *fn_009491ed()
 {
     G9 *h;
-    if (g_00de43f4 == g_00de43e4) {
-        h = (G9 *)g_00967160(g_00de4400, 0, g_00de43f8, (g_00de43e4 + 16) * sizeof(G9));
+    if (heap_header_count == heap_header_capacity) {
+        h = (G9 *)g_00967160(g_00de4400, 0, g_00de43f8, (heap_header_capacity + 16) * sizeof(G9));
         if (h == 0) {
             return 0;
         }
-        g_00de43e4 += 16;
+        heap_header_capacity += 16;
         g_00de43f8 = h;
     }
-    h = g_00de43f8 + g_00de43f4;
+    h = g_00de43f8 + heap_header_count;
     h->region = (u32 *)g_00967154(g_00de4400, 8, 0x41c4);
     if (h->region == 0) {
         return 0;
@@ -42,7 +42,7 @@ extern "C" G9 *fn_009491ed()
     h->free = 0xffffffff;
     h->entries = 0;
     h->commit = 0;
-    g_00de43f4++;
+    heap_header_count++;
     *h->region = 0xffffffff;
     return h;
 }

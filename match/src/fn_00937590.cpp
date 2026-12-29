@@ -1,8 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_00937590(s32 a1, s32 a2, s32 a3, s32 a4)
+void move_point_y(s32 context, s32 zone, s32 point, s32 distance)
 {
-    *(s32 *)(*(s32 *)(a2 + 4) + a3 * 4) += a4;
-    *(s8 *)(*(s32 *)(a2 + 40) + a3) = *(s8 *)(*(s32 *)(a2 + 40) + a3) | 2;
+    ((s32 *)*(s32 *)(zone + 4))[point] += distance;
+    *(s8 *)(*(s32 *)(zone + 40) + point) = *(s8 *)(*(s32 *)(zone + 40) + point) | 2;
 }

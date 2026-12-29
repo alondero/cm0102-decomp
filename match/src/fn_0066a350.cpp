@@ -1,13 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_0066a350();
-};
-
-u8 T::fn_0066a350()
+u8 KeyNation::get_group_column_count()
 {
-    s32 self = (s32)this;
-    if (*(s8 *)(self + 9) <= 16) {
+    if (this->nation_count <= 16) {
         return 1;
     }
     return 2;

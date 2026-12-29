@@ -1,110 +1,90 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_006844b0(s32, s32);
-};
-
-u32 T::fn_006844b0(s32 a1, s32 a2)
+u32 League::build_round_robin_grid(char *grid, s32 team_count)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    if (a2 >= 1) {
-        v20 = a1 + 4;
-        v18 = a2;
+    s32 value;
+    s32 *count;
+    s32 *count_2;
+    s32 *pointer;
+    s32 *count_3;
+    if (team_count >= 1) {
+        count_3 = (s32 *)(grid + 4);
+        s32 count_4 = team_count;
         do {
-            v19 = 1;
-            if (a2 > 1) {
+            s32 count_5 = 1;
+            if (team_count > 1) {
                 do {
-                    v19 = v19 + 1;
-                    *(s32 *)(*(s32 *)v20 + v19 * 4 - 4) = 0;
-                } while (v19 < a2);
+                    count_5++;
+                    ((s32 *)*count_3)[count_5 - 1] = 0;
+                } while (count_5 < team_count);
             }
-            v20 = v20 + 4;
-            v18 = v18 - 1;
-        } while (v18 != 0);
+            count_3++;
+            count_4--;
+        } while (count_4 != 0);
     }
-    v15 = a2 - 1;
-    v16 = a1;
-    v17 = -1;
-    for (v14 = 1; v14 < a2; v14 = v14 + 1, v16 = v16 + 4) {
-        if (v14 <= a2 / 2) {
-            *(s32 *)(*(s32 *)(v16 + 4) + v15 * 4) = a2;
-            *(s32 *)(*(s32 *)(a1 + a2 * 4) + v15 * 4) = v17;
+    s32 value_2 = team_count - 1;
+    pointer = (s32 *)grid;
+    s32 count_6 = -1;
+    for (s32 i = 1; i < team_count; i = i + 1, pointer = pointer + 1) {
+        if (i <= team_count / 2) {
+            ((s32 *)pointer[1])[value_2] = team_count;
+            ((s32 *)((s32 *)grid)[team_count])[value_2] = count_6;
         } else {
-            *(s32 *)(*(s32 *)(v16 + 4) + v15 * 4) = -a2;
-            *(s32 *)(*(s32 *)(a1 + a2 * 4) + v15 * 4) = v14;
+            ((s32 *)pointer[1])[value_2] = -team_count;
+            ((s32 *)((s32 *)grid)[team_count])[value_2] = i;
         }
-        if (v15 == a2 - 2) {
-            v15 = 1;
-        } else if (v15 == a2 - 1) {
-            v15 = 2;
+        if (value_2 == team_count - 2) {
+            value_2 = 1;
+        } else if (value_2 == team_count - 1) {
+            value_2 = 2;
         } else {
-            v15 = v15 + 2;
+            value_2 += 2;
         }
-        v17 = v17 - 1;
+        count_6--;
     }
-    v2 = a2 - 1;
-    if (v2 >= 2) {
-        v8 = -v2;
-        v6 = a1 + v2 * 4;
-        v4 = v2;
+    s32 value_3 = team_count - 1;
+    if (value_3 >= 2) {
+        s32 count_7 = -value_3;
+        count = (s32 *)((s32)grid + value_3 * 4);
+        s32 value_4 = value_3;
         do {
-            v1 = v2 - 1;
-            v13 = (v4 + v8) % 2;
-            v3 = 1;
-            if (a2 >= 1) {
-                v12 = -1;
-                v11 = a1 + 4;
-                v5 = v1;
-                v7 = v8;
+            value = value_3 - 1;
+            s32 value_5 = (value_4 + count_7) % 2;
+            s32 count_8 = 1;
+            if (team_count >= 1) {
+                s32 count_9 = -1;
+                count_2 = (s32 *)(grid + 4);
+                s32 count_10 = value;
+                s32 value_6 = count_7;
                 do {
-                    v10 = *(s32 *)v11;
-                    v9 = v10 + v5 * 4;
-                    if (*(s32 *)(v10 + v5 * 4) == 0) {
-                        if (v13 != 0) {
-                            *(s32 *)v9 = v2;
-                            *(s32 *)(*(s32 *)v6 + v5 * 4) = v12;
+                    s32 value_7 = *count_2;
+                    s32 value_8 = value_7 + count_10 * 4;
+                    if (((s32 *)value_7)[count_10] == 0) {
+                        if (value_5 != 0) {
+                            *(s32 *)value_8 = value_3;
+                            ((s32 *)*count)[count_10] = count_9;
                         } else {
-                            *(s32 *)v9 = v7;
-                            *(s32 *)(*(s32 *)v6 + v5 * 4) = v3;
+                            *(s32 *)value_8 = value_6;
+                            ((s32 *)*count)[count_10] = count_8;
                         }
-                        v13 = -v13 + 1;
+                        value_5 = -value_5 + 1;
                     }
-                    v4 = a2 - 1;
-                    if (v5 == v4) {
-                        v5 = 1;
+                    value_4 = team_count - 1;
+                    if (count_10 == value_4) {
+                        count_10 = 1;
                     } else {
-                        v5 = v5 + 1;
+                        count_10++;
                     }
-                    v3 = v3 + 1;
-                    v12 = v12 - 1;
-                    v11 = v11 + 4;
-                    v7 = v8;
-                } while (v3 <= a2);
+                    count_8++;
+                    count_9--;
+                    count_2++;
+                    value_6 = count_7;
+                } while (count_8 <= team_count);
             }
-            v8 = v8 + 1;
-            v6 = v6 - 4;
-            v2 = v1;
-        } while (v1 >= 2);
+            count_7++;
+            count--;
+            value_3 = value;
+        } while (value >= 2);
     }
     return 1;
 }

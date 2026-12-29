@@ -1,37 +1,31 @@
-#include "match.h"
-
-void fn_005b73a0(s32, s32, s32);
+#include "game.h"
 struct E { s8 pos; s8 other; u8 rest[444]; };
-struct Club { u8 p[25]; E squad[20]; };
-struct T {
-    u32 fn_005b2e80(u32, s32);
-};
+struct OwnClub { u8 p[25]; E squad[20]; };
 
-u32 T::fn_005b2e80(u32 a1, s32 a2)
+u32 Formation::has_player_in_formation(u32 position, s32 club)
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    fn_005b73a0(a1, (u32)&local_4, (u32)&a1);
-        v8 = local_4;
-    for (v2 = 0; v2 < 11; v2++) {
-        v6 = *(s16 *)(self + 301 + v2 * 2);
-        if ((s16)(*(s16 *)(self + 301 + v2 * 2) & v8) && (s16)(*(s16 *)(self + 301 + v2 * 2) & 512)) {
+    s32 value;
+    s32 index;
+    s32 slot;
+    s32 unused;
+    s32 unused_2;
+    s8 unused_3;
+    s16 slot_value;
+    s32 unused_4;
+    s32 mask;
+    split_position_mask(position, (u32)&value, (u32)&position);
+        mask = value;
+    for (slot = 0; slot < 11; slot++) {
+        slot_value = this->slot_positions[slot];
+        if ((s16)(this->slot_positions[slot] & mask) && (s16)(this->slot_positions[slot] & 512)) {
             goto found;
         }
     }
     return 0;
 found:
-    if (a2 != 0) {
-        for (v1 = 0; v1 < 20; v1++) {
-            if (((Club *)a2)->squad[v1].pos == (s8)v2 || ((Club *)a2)->squad[v1].pos == -2 && ((Club *)a2)->squad[v1].other == (s8)v2) {
+    if (club != 0) {
+        for (index = 0; index < 20; index++) {
+            if (((OwnClub *)club)->squad[index].pos == (s8)slot || ((OwnClub *)club)->squad[index].pos == -2 && ((OwnClub *)club)->squad[index].other == (s8)slot) {
                 return 1;
             }
         }

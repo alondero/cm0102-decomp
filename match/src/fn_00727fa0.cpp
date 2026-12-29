@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-void fn_0041c0d0(s32);
-
-void fn_00727fa0()
+void draw_match_wait_screen()
 {
-    fn_0041c0d0(0);
+    set_background(0);
 }

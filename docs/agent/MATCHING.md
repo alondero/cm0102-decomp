@@ -3,6 +3,23 @@
 A function is done when its C++ plays like the original inside the game, or compiles to its exact bytes
 ([ADR 0039](../adr/0039-the-game-is-the-test.md)). The compiler is Visual C++ 6; like the game it is an input and never published.
 
+## Read it and rename it
+
+A source includes `game.h`: the records and classes (`records.h`), the functions outside classes (`functions.h`) and the global variables
+(`globals.h`). Each name stands there once with its address, `s32 count_teams(s8 division); // fn_00401000`, and `match.py` gives the
+tools the address back ([ADR 0040](../adr/0040-names-and-readable-sources.md)). To find a function by its address, open `fn_<address>.cpp`; by its name, search `match/*.h`.
+
+    py -3.13 match/play.py carry [COMMIT]                             the answers of sources whose code is the same as in that commit (HEAD)
+    py -3.13 match/tidy/tidy.py OUT                                   print sources again in their most readable form with the same code
+    py -3.13 match/tidy/naming.py SOURCES OUT NAMES...                give functions, fields, globals and variables their names
+    py -3.13 match/tidy/calls.py [FILES]                              the same names for what a source declares itself
+
+After a rename in a header or any other rewrite: `match.py check` for the exact ones, then `play.py carry`, then `play.py show`. Its numbers must be
+the ones from before; a source that turned `idle` has other code now and must be played.
+
+`tidy.py` and `naming.py` read the text with tree-sitter. Set it up once, in the ignored folder:
+`py -3.13 -m pip install --target CM0102/Analysis/readable/lib tree-sitter==0.27.0 tree-sitter-cpp==0.23.4`.
+
 ## Play it
 
     py -3.13 match/play.py draft DIR --only LIST                      two plain drafts for each function of a list

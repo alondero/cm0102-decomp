@@ -1,34 +1,23 @@
-#include "match.h"
+#include "game.h"
+SLOT(1, V4_0, void, (s32, s32));
 
-struct T {
-    u32 fn_00435130(s32, s32);
-    void fn_004351b0(s8);
-    void fn_00685d30(s32, s32);
-};
-struct V4_0 { virtual void v0(); virtual void call(s32, s32); };
-
-u32 T::fn_00435130(s32 a1, s32 a2)
+u32 League::record_match_result(s32 fixture, s32 option)
 {
-    s32 self = (s32)this;
-    s32 part_1;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s16 v4;
-    ((T *)self)->fn_00685d30(a1, a2);
-    if (*(s8 *)(a1 + 66) == -1) {
-        v4 = *(s16 *)(a1 + 52);
-        part_1 = a1 + 66;
-        *(s8 *)part_1 = v4 >= 11;
-        while (*(s32 *)(self + 48) < *(s8 *)(a1 + 66)) {
-            ((T *)self)->fn_004351b0((s8)(*(s8 *)(self + 48) + 1));
+    CompStats *saved_stats;
+    apply_result(fixture, option);
+    if (*(s8 *)(fixture + 66) == -1) {
+        s16 round_number = *(s16 *)(fixture + 52);
+        s32 value = fixture + 66;
+        *(s8 *)value = round_number >= 11;
+        while ((s32)this->current_stage < *(s8 *)(fixture + 66)) {
+            create_stage_league((s8)(*(s8 *)&this->current_stage + 1));
         }
-        v1 = *(s32 *)(self + 8);
-        *(s32 *)(self + 8) = 0;
-        v2 = *(s8 *)(a1 + 66);
-        ((V4_0 *)*(s32 *)(*(s32 *)(self + 12) + v2 * 4))->call(a1, a2);
-        *(s32 *)(self + 8) = v1;
-        *(s8 *)(a1 + 66) = -1;
+        saved_stats = this->stats;
+        this->stats = 0;
+        s8 stage = *(s8 *)(fixture + 66);
+        ((V4_0 *)((s32 *)this->child_stages)[stage])->call(fixture, option);
+        this->stats = saved_stats;
+        *(s8 *)(fixture + 66) = -1;
     }
     return 1;
 }

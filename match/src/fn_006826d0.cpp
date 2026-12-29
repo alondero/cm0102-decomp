@@ -1,13 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_006826d0(u32);
-};
-
-u32 T::fn_006826d0(u32 arg)
+u32 WcAsiaLeague::get_team_entry(s32 arg)
 {
     void *self = (void *)this;
-    u32 scaled;
-    scaled = arg * 0x3b;
+    u32 scaled = arg * 0x3b;
     return *(u32 *)((u8 *)self + 0xb1) + scaled;
 }

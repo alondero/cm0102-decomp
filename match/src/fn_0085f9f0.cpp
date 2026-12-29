@@ -1,16 +1,10 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_6 {
     u8 field : 6;
 };
-struct T {
-    s8 fn_0085f9f0();
-};
 
-s8 T::fn_0085f9f0()
+s8 StaffContracts::is_expired()
 {
-    s32 self = (s32)this;
-    s8 v1;
-    v1 = ((Bits0_6 *)(self + 53))->field == 3;
-    return v1;
+    s8 result = ((Bits0_6 *)(s32)&this->contract_type)->field == 3;
+    return result;
 }

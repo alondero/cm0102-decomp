@@ -1,51 +1,44 @@
-#include "match.h"
-
-extern "C" void fn_00945333(s32, s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_004dc970();
-struct T {
-    void fn_004ca1c0(s32, s32, s32);
-};
+namespace here {
+    void fn_004dc970();
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-void T::fn_004ca1c0(s32 a1, s32 a2, s32 a3)
+void ContractManager::remove_blocked_approaches(Person *person, s32 other_person, s32 club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = 0;
-    for (v2 = 0; v2 < *(s32 *)(self + 44); v2 = v2 + 1, v5 = v5 + 21) {
-        v3 = *(s32 *)(self + 40);
-        v4 = v5 + v3;
-        if (*(s32 *)(v5 + v3) == *(s32 *)a1) {
-            if (a2 == 0) {
-                if (a3 != 0 && *(s32 *)(v4 + 4) != *(s32 *)a3) {
-                } else {
+    s32 blocked_approach_count;
+    s32 i;
+    char *text;
+    s32 *pointer;
+    s32 value;
+    value = 0;
+    for (i = 0; i < this->blocked_approach_count; i = i + 1, value = value + 21) {
+        text = this->field_28;
+        pointer = (s32 *)(value + (s32)text);
+        if (*(s32 *)(value + (s32)text) == *(s32 *)person) {
+            if (other_person == 0) {
+                if (club == 0 || pointer[1] == *(s32 *)club) {
                     goto L14_l;
                 }
             }
-            if (a3 == 0) {
-                if (a2 != 0 && *(s32 *)(v4 + 8) == *(s32 *)a2) {
-                } else {
-                    goto L15_l;
+            if (club == 0) {
+                if (other_person == 0 || pointer[2] != *(s32 *)other_person) {
+                    continue;
                 }
-            } else if (*(s32 *)(v4 + 4) != *(s32 *)a3 || a2 == 0 || *(s32 *)(v4 + 8) != *(s32 *)a2) {
-                goto L15_l;
+            } else if (pointer[1] != *(s32 *)club || other_person == 0 || pointer[2] != *(s32 *)other_person) {
+                continue;
             }
         L14_l:;
             ;
-            memcpy((s32 *)v4, (s32 *)(*(s32 *)(self + 44) * 24 + v3 - *(s32 *)(self + 44) * 3 - 21), 21);
-            v2 = v2 - 1;
-            *(s32 *)(self + 44) -= 1;
-            v5 = v5 - 21;
+            memcpy(pointer, (s32 *)(this->blocked_approach_count * 24 + (s32)text - this->blocked_approach_count * 3 - 21), 21);
+            i--;
+            this->blocked_approach_count--;
+            value -= 21;
         }
-    L15_l:;
-        ;
     }
-    v1 = *(s32 *)(self + 44);
-    if (v1 != 0) {
-        fn_00945333(*(s32 *)(self + 40), v1, 21, (u32)fn_004dc970);
+    blocked_approach_count = this->blocked_approach_count;
+    if (blocked_approach_count != 0) {
+        here::fn_00945333((s32)this->field_28, blocked_approach_count, 21, (u32)here::fn_004dc970);
     }
 }

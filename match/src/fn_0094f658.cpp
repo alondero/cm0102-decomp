@@ -1,55 +1,51 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-
-extern "C" u32 fn_0094f658(s32 a1)
+extern "C" u32 fn_0094f658(s32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v1 = 0;
-    if ((s8)(a1 & 16) != 0) {
-        v1 = 1;
+    s32 result = 0;
+    if ((s8)(value & 16) != 0) {
+        result = 1;
     }
-    if ((s8)(a1 & 8) != 0) {
-        v1 = v1 | 4;
+    if ((s8)(value & 8) != 0) {
+        result = result | 4;
     }
-    if ((s8)(a1 & 4) != 0) {
-        v1 = v1 | 8;
+    if ((s8)(value & 4) != 0) {
+        result = result | 8;
     }
-    if ((s8)(a1 & 2) != 0) {
-        v1 = v1 | 16;
+    if ((s8)(value & 2) != 0) {
+        result = result | 16;
     }
-    if ((s8)(a1 & 1) != 0) {
-        v1 = v1 | 32;
+    if ((s8)(value & 1) != 0) {
+        result = result | 32;
     }
-    if ((a1 & 0x80000) != 0) {
-        v1 = v1 | 2;
+    if ((value & 0x80000) != 0) {
+        result = result | 2;
     }
-    v3 = a1 & 768;
-    if (v3 != 0) {
-        if (v3 != 256) {
-            if (v3 != 512) {
-                if (v3 == 768) {
-                    v1 = v1 | 3072;
+    s32 value_2 = value & 768;
+    if (value_2 != 0) {
+        if (value_2 != 256) {
+            if (value_2 != 512) {
+                if (value_2 == 768) {
+                    result = result | 3072;
                 }
             } else {
-                v1 = v1 | 2048;
+                result = result | 2048;
             }
         } else {
-            v1 = v1 | 1024;
+            result = result | 1024;
         }
     }
-    v2 = a1 & 0x30000;
-    if (v2 != 0) {
-        if (v2 == 0x10000) {
-            v1 = v1 | 512;
+    s32 value_3 = value & 0x30000;
+    if (value_3 != 0) {
+        if (value_3 == 0x10000) {
+            result = result | 512;
         }
     } else {
-        v1 = v1 | 768;
+        result = result | 768;
     }
-    if ((a1 & 0x40000) != 0) {
-        return v1 | 0x1000;
+    if ((value & 0x40000) != 0) {
+        return result | 0x1000;
     }
-    return v1;
+    return result;
 }

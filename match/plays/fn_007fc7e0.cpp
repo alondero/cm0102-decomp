@@ -1,441 +1,389 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c3734[];
-extern "C" u8 g_00a7dda0[];
-extern "C" u8 g_00a7ddbc[];
-extern "C" u8 g_00a7dde4[];
-extern "C" u8 g_00a7de14[];
-extern "C" u8 g_00a7de24[];
-extern "C" u8 g_00a7de30[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae3158[];
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b67a38;
-extern "C" s32 g_00dd7eec;
-extern "C" u8 g_00de1f64[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-void fn_0068d520();
-void fn_0090ba90(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00946ebb(s32);
-extern "C" s32 *memcpy(s32 *, s32 *, u32);
-extern "C" u32 strlen(s8 *);
+#include "game.h"
 struct T {
-    void fn_0055f300(s32, s32, s32, s32);
-    s32 fn_0055f620();
-    void fn_0055f7c0(s32);
-    void fn_005622a0(s32, s32);
-    s32 fn_00564080(s32, s32, s32);
-    s32 fn_0077ac30(s32, s32, s32);
-    s32 fn_0077af20(s32, s32);
-    u8 fn_007fc7e0();
-    void fn_007fef10();
-    void fn_007ffcd0(s32);
-    void fn_00802d00(s32, s32);
-    void fn_0084cb70(s32);
-    s8 fn_0084cf00();
+    s32 poll_input();  // fn_0055f620
+    s32 send_packet(s32, s32, s32);  // fn_0077ac30
 };
+extern "C" s32 *memcpy(s32 *, s32 *, u32);
+#pragma pack(1)
 
-u8 T::fn_007fc7e0()
+u8 Scrman::run_screen_loop()
 {
-    u8 whole_frame[1064];
-    s32 self = (s32)this;
-
-
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s16 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s16 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s16 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    s32 v65;
-    s32 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s32 v70;
-    s32 v71;
-    s32 v72;
-    s32 v73;
-    s32 v74;
-    s32 v75;
-    s32 v76;
-    s32 v77;
-    s32 v78;
-    s32 v79;
-    s32 v80;
-    s32 v81;
-    s32 v82;
-    u32 v83;
-    s8 v84;
-    s32 v85;
-    s32 v86;
-    s32 v87;
-    s32 v88;
-    s16 v89;
-    s32 v90;
-    s32 v91;
-    s32 v92;
-    s16 v93;
-    s16 v94;
-    s32 v95;
-    s16 v96;
-    s32 v97;
-    s32 v98;
-    s16 v99;
-    s32 v100;
-    s32 v101;
-    s16 v102;
-    s16 v103;
-    s32 v104;
-    s32 v105;
-    s32 v106;
-    s32 v107;
-    s16 v108;
-    s32 v109;
-    s32 v110;
-    s32 v111;
-    s32 v112;
-    *(s32 *)(self + 0x383c) = 1;
-    memcpy((s32 *)(*(u8 (*)[32])(whole_frame + 8)), (s32 *)g_00ae3158, 32);
-    v110 = 0;
-    v94 = 0;
-    *(s32 *)(self + 0x2623fe) = *(s32 *)((*(u8 (*)[32])(whole_frame + 8)) + 20) == 2016;
-    memcpy((s32 *)(*(u8 (*)[32])(whole_frame + 8)), (s32 *)g_00ae3158, 32);
-    *(s32 *)(self + 0x132d9d) = *(s32 *)((*(u8 (*)[32])(whole_frame + 8)) + 20) == 2016;
-    *(s32 *)(self + 0x132d3e) = 0;
-    fn_00946ebb((u32)&(*(s32 *)(whole_frame + 0)));
-    v107 = self + 0x380a;
-    v111 = self + 2004;
-    v29 = 16;
-    v112 = 1;
-    do {
-        v108 = 0;
-        v106 = v107;
-        if (*(s16 *)v107 > 0) {
+    struct Frame {
+        s32 value;
+        s32 value_2;
+        s32 values[8];
+        u8 unused[1024];
+    } frame;
+    s32 exit_code;
+    s32 closing_seat;
+    s32 level;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 value_11;
+    s32 current_seat;
+    s32 value_12;
+    s32 value_13;
+    s32 value_14;
+    s32 left;
+    s32 result;
+    s16 client_number;
+    s16 *pointer;
+    Display *packet_buffer;
+    s16 *page_depths;
+    s32 value_15;
+    s16 value_16;
+    s32 buffer_position;
+    s32 buffer_position_2;
+    s32 buffer_position_3;
+    s32 buffer_position_4;
+    s32 left_2;
+    Person *person;
+    char *reason;
+    Person *person_2;
+    s32 left_3;
+    Person **person_3;
+    s16 *page_depths_2;
+    s32 result_2;
+    Person *person_4;
+    s32 value_17;
+    s32 *pointer_2;
+    s32 value_18;
+    s32 value_19;
+    Person *person_5;
+    Person *person_6;
+    Person *person_7;
+    s32 value_20;
+    Person *person_8;
+    Person *person_9;
+    s16 count;
+    s32 current_seat_2;
+    s32 value_21;
+    s32 value_22;
+    s32 value_23;
+    s32 value_24;
+    s32 current_seat_3;
+    s32 value_25;
+    s32 value_26;
+    s32 value_27;
+    s32 *pointer_3;
+    s32 value_28;
+    s32 value_29;
+    s32 value_30;
+    s32 value_31;
+    s32 *pointer_4;
+    s32 value_32;
+    s32 left_4;
+    char *text;
+    char **pointer_5;
+    s32 value_33;
+    s32 value_34;
+    Person *person_10;
+    s32 current_seat_4;
+    s32 value_35;
+    s32 *pointer_6;
+    s32 value_36;
+    s32 value_37;
+    s32 left_5;
+    char *text_2;
+    char **pointer_7;
+    s32 value_38;
+    s32 value_39;
+    s32 value_40;
+    Person *person_11;
+    u32 value_41;
+    s8 free_sound_slot;
+    SpaCup *sound_manager_2;
+    s32 value_42;
+    s32 value_43;
+    char *text_3;
+    s16 value_44;
+    s32 value_45;
+    s32 value_46;
+    s32 value_47;
+    s16 current_seat_5;
+    s16 current_seat_6;
+    s32 value_48;
+    s16 i;
+    s32 sender;
+    s32 connection;
+    s16 joining_seat;
+    s32 value_49;
+    s32 value_50;
+    s16 player;
+    s16 seat;
+    s32 value_51;
+    s32 value_52;
+    s32 value_53;
+    s16 *depth_slot;
+    s16 depth;
+    s32 page;
+    s32 seat_offset;
+    s32 seat_row;
+    s32 visible;
+    this->field_383c = 1;
+    memcpy(frame.values, (s32 *)pixel_format, 32);
+    seat_offset = 0;
+    current_seat_6 = 0;
+    this->field_2623fe = frame.values[5] == 2016;
+    memcpy(frame.values, (s32 *)pixel_format, 32);
+    this->field_132d9d = frame.values[5] == 2016;
+    this->field_132d3e = 0;
+    fn_00946ebb((u32)&frame.value);
+    depth_slot = this->page_depths;
+    seat_row = (s32)this + 2004;
+    visible = 1;
+    for (left_2 = 16; left_2 != 0; left_2--) {
+        depth = 0;
+        value_53 = (s32)depth_slot;
+        if (*depth_slot > 0) {
             do {
-                v109 = v108 * 48 + v110 * 48 + self;
-                if (*(s32 *)(v109 + 2026) == 0) {
-                    *(s32 *)(v109 + 2030) = v112;
-                    *(s32 *)(v109 + 2034) = v112;
+                page = depth * 48 + seat_offset * 48 + (s32)this;
+                if (*(s32 *)(page + 2026) == 0) {
+                    *(s32 *)(page + 2030) = visible;
+                    *(s32 *)(page + 2034) = visible;
                 } else {
-                    *(s32 *)(v109 + 2030) = 0;
-                    *(s32 *)(v109 + 2034) = 0;
-                    *(s32 *)(v109 + 2048) = *&(*(s32 *)(whole_frame + 0));
-                    v112 = 1;
-                    if (*(s32 *)(v111 + 26) == 1) {
-                        fn_0090ba90(v111, v109 + 2004, 48);
-                        v112 = 1;
-                        v106 = v107;
+                    *(s32 *)(page + 2030) = 0;
+                    *(s32 *)(page + 2034) = 0;
+                    *(s32 *)(page + 2048) = frame.value;
+                    visible = 1;
+                    if (*(s32 *)(seat_row + 26) == 1) {
+                        copy_page_row(seat_row, page + 2004, 48);
+                        visible = 1;
+                        value_53 = (s32)depth_slot;
                     }
                 }
-                v108 = v108 + 1;
-            } while (v108 < *(s16 *)v106);
-            v107 = v106;
+                depth++;
+            } while (depth < *(s16 *)value_53);
+            depth_slot = (s16 *)value_53;
         }
-        v107 = v107 + 2;
-        v110 = v110 + 16;
-        v111 = v111 + 768;
-        v29 = v29 - 1;
-    } while (v29 != 0);
-    if (*(s32 *)(self + 0x3840) != 0) {
+        depth_slot++;
+        seat_offset += 16;
+        seat_row += 768;
+    }
+    if (this->connection != 0) {
         do {
-            v94 = 0;
-            if (((T *)*(s32 *)(self + 0x3840))->fn_0077af20(*(s32 *)(self + 0x37fe), self + 0x382e) == 0) {
+            current_seat_6 = 0;
+            if (((Tcpip *)this->connection)->receive_packet(this->packet_buffer, (s32)&this->field_382e) == 0) {
                 break;
             }
-            v94 = 0;
-        } while (*(s32 *)(self + 0x3840) != 0);
+            current_seat_6 = 0;
+        } while (this->connection != 0);
     }
     do {
         while (1) {
-            v1 = 0;
-            *(s16 *)(self + 0x382a) = 0;
+            exit_code = 0;
+            this->current_seat = 0;
             do {
-                v103 = *(s16 *)(self + 0x382a);
-                v105 = v103 * 768;
-                v104 = v105 + self + 2026;
-                if (*(s32 *)(v105 + self + 2026) != 0) {
-                    if (*(s16 *)(self + v103 * 2 + 0x380a) <= 0) {
-                        *(s32 *)v104 = 0;
+                seat = this->current_seat;
+                value_52 = seat * 768;
+                value_51 = value_52 + (s32)this + 2026;
+                if (*(s32 *)(value_52 + (s32)this + 2026) != 0) {
+                    if (this->page_depths[seat] <= 0) {
+                        *(s32 *)value_51 = 0;
                     } else {
-                        if (v103 == 0) {
-                            *(s32 *)g_00b67a34 = 0;
-                            g_00b67a38 = 0;
+                        if (seat == 0) {
+                            left_button_down = 0;
+                            right_button_down = 0;
                         }
-                        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 0;
-                        ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055f7c0(1);
-                        *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + 0x12f53d) = 1;
-                        ((void (*)())*(s32 *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018))();
-                        *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + 0x12f53d) = 0;
-                        *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + 0x12f4fa) = 0;
-                        v101 = *(s16 *)(self + 0x382a) * 768;
-                        v100 = v101 + self;
-                        v102 = *(s16 *)(v101 + self + 2004);
-                        if (v102 == 0) {
-                            ((T *)*(s32 *)(v100 + 2044))->fn_0055f300(-1, -1, -1, -1);
+                        *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 0;
+                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->reset_screen(1);
+                        *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2044) + 0x12f53d) = 1;
+                        ((void (*)())*(s32 *)*(s32 *)(this->current_seat * 768 + (s32)this + 2018))();
+                        *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2044) + 0x12f53d) = 0;
+                        *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2044) + 0x12f4fa) = 0;
+                        value_50 = this->current_seat * 768;
+                        value_49 = value_50 + (s32)this;
+                        player = *(s16 *)(value_50 + (s32)this + 2004);
+                        if (player == 0) {
+                            ((Display *)*(s32 *)(value_49 + 2044))->draw_screen(-1, -1, -1, -1);
                         } else {
-                            ((T *)*(s32 *)(v100 + 2044))->fn_005622a0(*(s32 *)(self + 0x3840), v102);
+                            ((Display *)*(s32 *)(value_49 + 2044))->report_screen_send_size(this->connection, player);
                         }
                     }
                 }
-                *(s16 *)(self + 0x382a) += 1;
-            } while (*(s16 *)(self + 0x382a) < 16);
-            fn_0068d520();
-            v99 = *(s16 *)(self + 0x382c);
-            if (v99 != -1) {
-                v31 = (u32)g_00a7de30;
-                if (*(s16 *)(self + v99 * 2 + 0x380a) <= 0) {
-                    *(s16 *)(self + 0x382c) = -1;
-                    v29 = 0;
+                this->current_seat++;
+            } while (this->current_seat < 16);
+            pump_messages();
+            joining_seat = this->field_382c;
+            if (joining_seat != -1) {
+                reason = g_00a7de30;
+                if (this->page_depths[joining_seat] <= 0) {
+                    this->field_382c = -1;
+                    left_2 = 0;
                 } else {
                     break;
                 }
             } else {
-                v98 = *(s32 *)(self + 0x3840);
-                if (v98 != 0) {
-                    v97 = self + 0x382e;
-                    if (((T *)v98)->fn_0077af20(*(s32 *)(self + 0x37fe), v97) != 0) {
-                        v96 = 0;
-                        while (v96 < 16) {
-                            if (*(s16 *)(self + v96 * 2 + 0x380a) != 0 && *(s16 *)v97 == *(s16 *)(v96 * 768 + self + 2004)) {
-                                *(s16 *)(self + 0x382a) = v96;
-                                v1 = 0;
-                                if (v96 < 16) {
-                                    v95 = v96 * 768;
-                                    if (*(s32 *)(v95 + self + 2030) == 0) {
-                                        v36 = ((T *)*(s32 *)(v95 + self + 2044))->fn_00564080(*(s32 *)(self + 0x3840), *(s16 *)v97, self + 0x37fe);
-                                        v31 = (u32)g_00a7de24;
+                connection = (s32)this->connection;
+                if (connection != 0) {
+                    sender = (s32)&this->field_382e;
+                    if (((Tcpip *)connection)->receive_packet(this->packet_buffer, sender) != 0) {
+                        i = 0;
+                        while (i < 16) {
+                            if (this->page_depths[i] != 0 && *(s16 *)sender == *(s16 *)(i * 768 + (s32)this + 2004)) {
+                                this->current_seat = i;
+                                exit_code = 0;
+                                if (i < 16) {
+                                    value_48 = i * 768;
+                                    if (*(s32 *)(value_48 + (s32)this + 2030) == 0) {
+                                        result_2 = ((Display *)*(s32 *)(value_48 + (s32)this + 2044))->receive_screen_message(this->connection, *(s16 *)sender, (Display *)&this->packet_buffer);
+                                        reason = g_00a7de24;
                                         goto L49_l;
                                     }
-                                    v36 = -1;
-                                    v31 = (u32)g_00a7de24;
+                                    result_2 = -1;
+                                    reason = g_00a7de24;
                                     goto L49_l;
                                 }
                                 goto L172_l;
                             }
-                            v96 = v96 + 1;
+                            i++;
                         }
-                        v1 = 0;
+                        exit_code = 0;
                         goto L172_l;
                     }
                 }
-                v94 = v94 + 1;
-                *(s16 *)(self + 0x382a) = v94;
-                if (v94 < 16) {
+                current_seat_6++;
+                this->current_seat = current_seat_6;
+                if (current_seat_6 < 16) {
                     do {
-                        if (*(s16 *)(self + v94 * 2 + 0x380a) != 0 && *(s32 *)(v94 * 768 + self + 2030) == 0) {
+                        if (this->page_depths[current_seat_6] != 0 && *(s32 *)(current_seat_6 * 768 + (s32)this + 2030) == 0) {
                             goto L46_l;
                         }
-                        v94 = v94 + 1;
-                        *(s16 *)(self + 0x382a) = v94;
-                    } while (v94 < 16);
+                        current_seat_6++;
+                        this->current_seat = current_seat_6;
+                    } while (current_seat_6 < 16);
                 }
-                v94 = 0;
-                *(s16 *)(self + 0x382a) = 0;
+                current_seat_6 = 0;
+                this->current_seat = 0;
             L46_l:;
                 ;
-                v36 = -1;
-                v31 = (u32)g_00a7de14;
-                v36 = -1;
-                if (*(s16 *)(self + 0x382a) == 0) {
-                    v31 = (u32)g_00a7de14;
-                    if (*(s32 *)(self + 2030) == 0) {
-                        v36 = ((T *)*(s32 *)(self + 2044))->fn_0055f620();
-                        v31 = (u32)g_00a7de14;
-                        goto L49_l;
+                result_2 = -1;
+                reason = g_00a7de14;
+                result_2 = -1;
+                if (this->current_seat == 0) {
+                    reason = g_00a7de14;
+                    if (this->field_7ee == 0) {
+                        result_2 = ((T *)this->field_7fc)->poll_input();
+                        reason = g_00a7de14;
                     }
-                    goto L49_l;
                 }
                 goto L49_l;
             }
         }
-        *(s16 *)(self + 0x382a) = v99;
-        v36 = -1;
-        *(s16 *)(self + 0x382c) = -1;
+        this->current_seat = joining_seat;
+        result_2 = -1;
+        this->field_382c = -1;
     L49_l:;
         ;
-        v93 = *(s16 *)(self + 0x382a);
-        if (v93 >= 0 && *(s16 *)(self + v93 * 2 + 0x380a) > 0 && *(s32 *)(v93 * 768 + self + 2018) != 0) {
-            if (*(s16 *)(self + 0x26279c) != 0) {
-                v92 = self + 0x262798;
-                if (*(s32 *)(self + 0x262798) == 0) {
-                    fn_00946ebb(v92);
+        current_seat_5 = this->current_seat;
+        if (current_seat_5 >= 0 && this->page_depths[current_seat_5] > 0 && *(s32 *)(current_seat_5 * 768 + (s32)this + 2018) != 0) {
+            if (this->field_26279c != 0) {
+                value_47 = (s32)&this->field_262798;
+                if (this->field_262798 == 0) {
+                    fn_00946ebb(value_47);
                 }
-                if ((s16)v36 != -1) {
-                    fn_00946ebb(v92);
+                if ((s16)result_2 != -1) {
+                    fn_00946ebb(value_47);
                 }
-                fn_00946ebb((u32)&(*(s32 *)(whole_frame + 4)));
-                v91 = *&(*(s32 *)(whole_frame + 4));
-                if (v91 >= *(u16 *)(self + 0x26279c) + *(s32 *)v92 && v91 >= *(u16 *)(self + 0x26279e) + *&(*(s32 *)(whole_frame + 0))) {
-                    v1 = -5;
+                fn_00946ebb((u32)&frame.value_2);
+                value_46 = frame.value_2;
+                if (value_46 >= *(u16 *)&this->field_26279c + *(s32 *)value_47 && value_46 >= this->field_26279e + frame.value) {
+                    exit_code = -5;
                     goto L70_l;
                 }
             }
-            v87 = *(s16 *)(self + 0x382a) * 768;
-            v86 = v87 + self;
-            if (*(s32 *)(v87 + self + 2030) == 0) {
-                v88 = *(s32 *)(self + 0x37ee);
-                if (v88 != 0) {
-                    v90 = row_first(self, (s16)v36);
-                    v89 = v90;
-                    if ((s16)v90 == 0) {
-                        v89 = *(s16 *)(self + 0x26278e);
+            value_43 = this->current_seat * 768;
+            value_42 = value_43 + (s32)this;
+            if (*(s32 *)(value_43 + (s32)this + 2030) == 0) {
+                text_3 = this->field_37ee;
+                if (text_3 != 0) {
+                    value_45 = row_first((s32)this, (s16)result_2);
+                    value_44 = value_45;
+                    if ((s16)value_45 == 0) {
+                        value_44 = this->field_26278e;
                     }
-                    if (*(s32 *)(self + 0x37f2) == v89) {
-                        ((void (*)(s32))v88)(0);
-                        v1 = -4;
+                    if (this->field_37f2 == value_44) {
+                        ((void (*)(s32))(s32)text_3)(0);
+                        exit_code = -4;
                         goto L70_l;
                     }
                 }
-                v1 = ((s32 (*)(s32))*(s32 *)(*(s32 *)(v86 + 2018) + 8))(v36);
+                exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(value_42 + 2018) + 8))(result_2);
             }
         L70_l:;
             ;
-            v85 = g_00dd7eec;
-            v30 = 0;
-            v30 = 0;
-            if (v85 != 0) {
-                v84 = ((T *)v85)->fn_0084cf00();
-                if (v84 != -1) {
-                    ((T *)g_00dd7eec)->fn_0084cb70(v84);
+            sound_manager_2 = sound_manager;
+            person = 0;
+            person = 0;
+            if (sound_manager_2 != 0) {
+                free_sound_slot = sound_manager_2->find_free_sound_slot();
+                if (free_sound_slot != -1) {
+                    sound_manager->release_sound(free_sound_slot);
                 }
             }
         L74_l:;
             ;
             while (1) {
-                if (v1 == -12) {
-                    *(s32 *)(self + 0x3802) = v30;
-                    if ((u32)(v30 + 1) > *(u32 *)(self + 0x3806)) {
-                        {
-                            u8 file_name[256];
-                            u8 file_type[256];
-                            fn_00944cff((u32)g_009c3734, v30, v30, (s32)file_name, (s32)file_type);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 133);
-                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v30);
-                            *(s32 *)g_00b67a34 = v30;
-                        }
+                if (exit_code == -12) {
+                    this->field_3802 = (char *)person;
+                    if ((u32)((s32)person + 1) > this->field_3806) {
+                        REPORT_ERROR(scrman_source, 133);
                     } else {
-                        *(s8 *)(*(s32 *)(self + 0x37fe) + v30) = 4;
-                        *(s32 *)(self + 0x3802) += 1;
+                        *(s8 *)(this->packet_buffer + (s32)person) = 4;
+                        this->field_3802++;
                     }
-                    ((T *)*(s32 *)(self + 0x3840))->fn_0077ac30(*(s32 *)(self + 0x37fe), *(s32 *)(self + 0x3802), *(s16 *)(self + 0x382e));
+                    ((T *)this->connection)->send_packet(this->packet_buffer, (s32)this->field_3802, this->field_382e);
                 }
-                v83 = v1 + 13;
-                switch ((s32)v83) {
+                value_41 = exit_code + 13;
+                switch ((s32)value_41) {
                 case 4:
-                    v82 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 4);
-                    if (v82 != v30) {
-                        ((void (*)())v82)();
+                    person_11 = (Person *)*(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                    if (person_11 != person) {
+                        ((void (*)())(s32)person_11)();
                     }
-                    v75 = *(s16 *)(self + 0x382a) * 768;
-                    v73 = *(s32 *)(v75 + self + 2014);
-                    v80 = v75 + self;
-                    v81 = 0;
-                    if (v73 != v30) {
+                    value_37 = this->current_seat * 768;
+                    pointer_6 = (s32 *)*(s32 *)(value_37 + (s32)this + 2014);
+                    value_39 = value_37 + (s32)this;
+                    value_40 = 0;
+                    if ((s32)pointer_6 != (s32)person) {
                         while (1) {
-                            if (v81 == 0) {
-                                v81 = *(s32 *)(v73 + 16);
-                                if (v81 != 0) {
-                                    *(s16 *)(v80 + 2022) -= 1;
+                            if (value_40 == 0) {
+                                value_40 = pointer_6[4];
+                                if (value_40 != 0) {
+                                    *(s16 *)(value_39 + 2022) -= 1;
                                 }
-                                v79 = *(s32 *)(v73 + 500);
-                                v71 = *(s16 *)(self + 0x382a);
-                                if (v79 != 0) {
-                                    v78 = v73 + 20;
-                                    v76 = 60;
-                                    *(s32 *)(v71 * 768 + self + 2018) = v79;
-                                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2014) = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-                                    *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2014) + 504) = 0;
-                                    do {
-                                        v77 = *(s32 *)v78;
-                                        if (v77 != 0 && *(s32 *)(v78 + 4) != 0) {
-                                            fn_00944c94(v77);
+                                value_38 = pointer_6[125];
+                                current_seat_4 = this->current_seat;
+                                if (value_38 != 0) {
+                                    pointer_7 = (char **)(pointer_6 + 5);
+                                    *(s32 *)(current_seat_4 * 768 + (s32)this + 2018) = value_38;
+                                    *(s32 *)(this->current_seat * 768 + (s32)this + 2014) = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+                                    *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2014) + 504) = 0;
+                                    for (left_5 = 60; left_5 != 0; left_5--) {
+                                        text_2 = *pointer_7;
+                                        if (text_2 != 0 && pointer_7[1] != 0) {
+                                            delete_object((s32)text_2);
                                         }
-                                        v78 = v78 + 8;
-                                        v76 = v76 - 1;
-                                    } while (v76 != 0);
-                                    fn_00944c94(v73);
-                                    *(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2024) -= 1;
-                                    v74 = *(s16 *)(self + 0x382a) * 768;
-                                    v73 = *(s32 *)(v74 + self + 2014);
-                                    v80 = v74 + self;
-                                    if (v73 == 0) {
+                                        pointer_7 += 2;
+                                    }
+                                    delete_object((s32)pointer_6);
+                                    *(s16 *)(this->current_seat * 768 + (s32)this + 2024) -= 1;
+                                    value_36 = this->current_seat * 768;
+                                    pointer_6 = (s32 *)*(s32 *)(value_36 + (s32)this + 2014);
+                                    value_39 = value_36 + (s32)this;
+                                    if (pointer_6 == 0) {
                                         break;
                                     }
                                 } else {
-                                    v1 = -5;
-                                    v30 = 0;
-                                    *(s16 *)(v71 * 768 + self + 2022) = 0;
+                                    exit_code = -5;
+                                    person = 0;
+                                    *(s16 *)(current_seat_4 * 768 + (s32)this + 2022) = 0;
                                     goto L74_l;
                                 }
                             } else {
@@ -443,77 +391,73 @@ u8 T::fn_007fc7e0()
                             }
                         }
                     }
-                    v72 = *(s16 *)(self + 0x382a) * 3;
-                    *(s32 *)(self + 0x3834) = 1;
-                    v1 = ((s32 (*)(s32))*(s32 *)(*(s32 *)(v72 * 256 + self + 2018) + 8))(-1);
-                    v30 = 0;
-                    *(s32 *)(self + 0x3834) = 0;
-                    if (v1 != 0) {
-                    } else {
-                        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
+                    value_35 = this->current_seat * 3;
+                    this->field_3834 = (Person *)1;
+                    exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(value_35 * 256 + (s32)this + 2018) + 8))(-1);
+                    person = 0;
+                    this->field_3834 = 0;
+                    if (exit_code == 0) {
+                        *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                         goto L164_l;
                     }
                     break;
                 case 3:
-                    v70 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 4);
-                    if (v70 != v30) {
-                        ((void (*)())v70)();
+                    person_10 = (Person *)*(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                    if (person_10 != person) {
+                        ((void (*)())(s32)person_10)();
                     }
-                    v64 = *(s16 *)(self + 0x382a) * 768;
-                    v63 = *(s32 *)(v64 + self + 2014);
-                    v68 = v64 + self;
-                    if (v63 != v30) {
+                    value_32 = this->current_seat * 768;
+                    pointer_4 = (s32 *)*(s32 *)(value_32 + (s32)this + 2014);
+                    value_33 = value_32 + (s32)this;
+                    if ((s32)pointer_4 != (s32)person) {
                         do {
-                            if (*(s32 *)(v63 + 16) != v30) {
-                                v69 = *(s32 *)(v63 + 500);
-                                if (v69 == v30 || *(s32 *)(v69 + 16) == v30) {
-                                    if (v63 == *(s32 *)(v68 + 2010)) {
-                                        v1 = -5;
-                                        *(s16 *)(v68 + 2022) = v30;
+                            if (pointer_4[4] != (s32)person) {
+                                value_34 = pointer_4[125];
+                                if (value_34 == (s32)person || *(s32 *)(value_34 + 16) == (s32)person) {
+                                    if ((s32)pointer_4 == *(s32 *)(value_33 + 2010)) {
+                                        exit_code = -5;
+                                        *(s16 *)(value_33 + 2022) = (s32)person;
                                         goto L74_l;
                                     }
-                                    *(s32 *)(v68 + 2014) = *(s32 *)(v63 + 500);
-                                    *(s32 *)(*(s32 *)(v63 + 500) + 504) = v30;
-                                    if (v63 != v30) {
+                                    *(s32 *)(value_33 + 2014) = pointer_4[125];
+                                    *(s32 *)(pointer_4[125] + 504) = (s32)person;
+                                    if ((s32)pointer_4 != (s32)person) {
                                         while (1) {
-                                            if (*(s32 *)(v63 + 16) != v30) {
-                                                *(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2022) -= 1;
+                                            if (pointer_4[4] != (s32)person) {
+                                                *(s16 *)(this->current_seat * 768 + (s32)this + 2022) -= 1;
                                             }
-                                            v67 = v63 + 20;
-                                            v65 = 60;
-                                            *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = *(s32 *)(v63 + 504);
-                                            do {
-                                                v66 = *(s32 *)v67;
-                                                if (v66 != 0 && *(s32 *)(v67 + 4) != 0) {
-                                                    fn_00944c94(v66);
+                                            pointer_5 = (char **)(pointer_4 + 5);
+                                            *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = pointer_4[126];
+                                            for (left_4 = 60; left_4 != 0; left_4--) {
+                                                text = *pointer_5;
+                                                if (text != 0 && pointer_5[1] != 0) {
+                                                    delete_object((s32)text);
                                                 }
-                                                v67 = v67 + 8;
-                                                v65 = v65 - 1;
-                                            } while (v65 != 0);
-                                            fn_00944c94(v63);
-                                            *(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2024) -= 1;
-                                            v63 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-                                            if (v63 == 0) {
+                                                pointer_5 += 2;
+                                            }
+                                            delete_object((s32)pointer_4);
+                                            *(s16 *)(this->current_seat * 768 + (s32)this + 2024) -= 1;
+                                            pointer_4 = (s32 *)*(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+                                            if (pointer_4 == 0) {
                                                 break;
                                             }
-                                            v30 = 0;
+                                            person = 0;
                                         }
-                                        v30 = 0;
+                                        person = 0;
                                     }
-                                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2014);
+                                    *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = *(s32 *)(this->current_seat * 768 + (s32)this + 2014);
                                     break;
                                 }
                             }
-                            v63 = *(s32 *)(v63 + 500);
-                        } while (v63 != v30);
+                            pointer_4 = (s32 *)pointer_4[125];
+                        } while ((s32)pointer_4 != (s32)person);
                     }
-                    v62 = *(s16 *)(self + 0x382a) * 3;
-                    *(s32 *)(self + 0x3834) = 1;
-                    v1 = ((s32 (*)(s32))*(s32 *)(*(s32 *)(v62 * 256 + self + 2018) + 8))(-1);
-                    *(s32 *)(self + 0x3834) = v30;
-                    if (v1 != v30) {
-                    } else {
-                        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
+                    value_31 = this->current_seat * 3;
+                    this->field_3834 = (Person *)1;
+                    exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(value_31 * 256 + (s32)this + 2018) + 8))(-1);
+                    this->field_3834 = person;
+                    if (exit_code == (s32)person) {
+                        *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                         goto L164_l;
                     }
                     break;
@@ -523,125 +467,122 @@ u8 T::fn_007fc7e0()
                 case 8:
                 L121_l:;
                     ;
-                    v56 = *(s16 *)(self + 0x382a) * 768 + self;
-                    v55 = *(s32 *)(v56 + 2018);
-                    if (*(s16 *)(v56 + 2022) > (s16)v30) {
-                        *(s32 *)(v56 + 2018) = *(s32 *)(v56 + 2014);
-                        v60 = *(s16 *)(self + 0x382a) * 768;
-                        v61 = v60 + self + 2018;
-                        v58 = *(s32 *)(v60 + self + 2018);
-                        v57 = 0;
-                        if (v58 != v30) {
+                    value_26 = this->current_seat * 768 + (s32)this;
+                    value_25 = *(s32 *)(value_26 + 2018);
+                    if (*(s16 *)(value_26 + 2022) > (s16)(s32)person) {
+                        *(s32 *)(value_26 + 2018) = *(s32 *)(value_26 + 2014);
+                        value_29 = this->current_seat * 768;
+                        value_30 = value_29 + (s32)this + 2018;
+                        pointer_3 = (s32 *)*(s32 *)(value_29 + (s32)this + 2018);
+                        value_27 = 0;
+                        if ((s32)pointer_3 != (s32)person) {
                             do {
-                                if (*(s32 *)(v58 + 16) != v30 && (*(s32 *)(v58 + 12) == v30 || v1 == -13)) {
-                                    v57 = 1;
-                                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
+                                if (pointer_3[4] != (s32)person && (pointer_3[3] == (s32)person || exit_code == -13)) {
+                                    value_27 = 1;
+                                    *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                                     goto L129_l;
                                 }
-                                *(s32 *)v61 = *(s32 *)(v58 + 500);
-                                v59 = *(s16 *)(self + 0x382a) * 768;
-                                v58 = *(s32 *)(v59 + self + 2018);
-                                v61 = v59 + self + 2018;
-                            } while (v58 != v30);
-                            v57 = 0;
+                                *(s32 *)value_30 = pointer_3[125];
+                                value_28 = this->current_seat * 768;
+                                pointer_3 = (s32 *)*(s32 *)(value_28 + (s32)this + 2018);
+                                value_30 = value_28 + (s32)this + 2018;
+                            } while ((s32)pointer_3 != (s32)person);
+                            value_27 = 0;
                         }
                     L129_l:;
                         ;
-                        if (v57 != v30) {
-                            v1 = 0;
+                        if (value_27 != (s32)person) {
+                            exit_code = 0;
                             goto L143_l;
                         }
-                        v1 = 0;
+                        exit_code = 0;
                     }
-                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = v55;
-                    v54 = *(s16 *)(self + 0x382a);
-                    if (v1 == -6) {
-                        *(s32 *)(v54 * 768 + self + 2034) = 1;
-                        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2030) = 1;
+                    *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = value_25;
+                    current_seat_3 = this->current_seat;
+                    if (exit_code == -6) {
+                        *(s32 *)(current_seat_3 * 768 + (s32)this + 2034) = 1;
+                        *(s32 *)(this->current_seat * 768 + (s32)this + 2030) = 1;
                     } else {
-                        v53 = v54 * 768;
-                        v52 = v53 + self;
-                        if (*(s32 *)(v53 + self + 2030) == v30) {
-                            *(s32 *)(v52 + 2034) = *(s32 *)(v52 + 2034) == v30;
+                        value_24 = current_seat_3 * 768;
+                        value_23 = value_24 + (s32)this;
+                        if (*(s32 *)(value_24 + (s32)this + 2030) == (s32)person) {
+                            *(s32 *)(value_23 + 2034) = *(s32 *)(value_23 + 2034) == (s32)person;
                         }
                     }
-                    v48 = 0;
-                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
-                    v49 = *(s16 *)(self + 0x382a);
-                    if (*(s16 *)(self + v49 * 2 + 0x380a) > (s16)v30) {
+                    count = 0;
+                    *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
+                    current_seat_2 = this->current_seat;
+                    if (this->page_depths[current_seat_2] > (s16)(s32)person) {
                         do {
-                            if (v1 == -8) {
-                                v51 = v49 * 768 + v48 * 48 + self;
-                                if (*(s32 *)(v51 + 2030) == v30) {
-                                    *(s32 *)(v51 + 2034) = *(s32 *)(v49 * 768 + self + 2034);
-                                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + v48 * 48 + self + 2026) = 1;
+                            if (exit_code == -8) {
+                                value_22 = current_seat_2 * 768 + count * 48 + (s32)this;
+                                if (*(s32 *)(value_22 + 2030) == (s32)person) {
+                                    *(s32 *)(value_22 + 2034) = *(s32 *)(current_seat_2 * 768 + (s32)this + 2034);
+                                    *(s32 *)(this->current_seat * 768 + count * 48 + (s32)this + 2026) = 1;
                                 }
                             }
-                            v49 = *(s16 *)(self + 0x382a);
-                            v50 = v49 * 768 + v48 * 48 + self;
-                            if (*(s32 *)(v50 + 2030) == v30 && *(s32 *)(v50 + 2034) == v30) {
-                                fn_0090ba90(*(s16 *)(self + 0x382a) * 768 + self + 2004, *(s16 *)(self + 0x382a) * 768 + v48 * 48 + self + 2004, 48);
-                                *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
+                            current_seat_2 = this->current_seat;
+                            value_21 = current_seat_2 * 768 + count * 48 + (s32)this;
+                            if (*(s32 *)(value_21 + 2030) == (s32)person && *(s32 *)(value_21 + 2034) == (s32)person) {
+                                copy_page_row(this->current_seat * 768 + (s32)this + 2004, this->current_seat * 768 + count * 48 + (s32)this + 2004, 48);
+                                *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                                 break;
                             }
-                            v48 = v48 + 1;
-                        } while (v48 < *(s16 *)(self + v49 * 2 + 0x380a));
+                            count++;
+                        } while (count < this->page_depths[current_seat_2]);
                     }
                 L143_l:;
                     ;
-                    v47 = *(s32 *)(self + 0x37fa);
-                    if (v47 != v30) {
-                        ((T *)self)->fn_007ffcd0(v47);
-                        *(s32 *)(self + 0x37fa) = v30;
-                        goto L164_l;
+                    person_9 = this->field_37fa;
+                    if (person_9 != person) {
+                        switch_to_person(person_9);
+                        this->field_37fa = person;
                     }
                     goto L164_l;
                 case 2:
                 case 9:
-                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
+                    *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                     goto L164_l;
                 case 12:
-                    v46 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 4);
-                    if (v46 != v30) {
-                        ((void (*)())v46)();
+                    person_8 = (Person *)*(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                    if (person_8 != person) {
+                        ((void (*)())(s32)person_8)();
                     }
-                    v45 = *(s16 *)(self + 0x382a) * 768 + self;
-                    v44 = *(s32 *)(v45 + 2010);
-                    if (v44 != v30) {
-                        *(s32 *)(v45 + 2018) = v44;
-                        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
-                        goto L164_l;
+                    value_20 = this->current_seat * 768 + (s32)this;
+                    person_7 = (Person *)*(s32 *)(value_20 + 2010);
+                    if (person_7 != person) {
+                        *(s32 *)(value_20 + 2018) = (s32)person_7;
+                        *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                     }
                     goto L164_l;
                 case 11:
-                    v43 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 4);
-                    if (v43 != v30) {
-                        ((void (*)())v43)();
+                    person_6 = (Person *)*(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                    if (person_6 != person) {
+                        ((void (*)())(s32)person_6)();
                     }
-                    v40 = *(s16 *)(self + 0x382a) * 768;
-                    v39 = *(s32 *)(v40 + self + 2018);
-                    v41 = v40 + self + 2018;
-                    v37 = *(s32 *)(v39 + 500);
-                    if (v37 != v30 && *(s32 *)(v39 + 16) == v30) {
+                    value_18 = this->current_seat * 768;
+                    pointer_2 = (s32 *)*(s32 *)(value_18 + (s32)this + 2018);
+                    value_19 = value_18 + (s32)this + 2018;
+                    person_4 = (Person *)pointer_2[125];
+                    if (person_4 != person && pointer_2[4] == (s32)person) {
                         goto L158_l;
                     }
                     goto L164_l;
                 case 10:
-                    v42 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 4);
-                    if (v42 != v30) {
-                        ((void (*)())v42)();
+                    person_5 = (Person *)*(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                    if (person_5 != person) {
+                        ((void (*)())(s32)person_5)();
                     }
-                    v38 = *(s16 *)(self + 0x382a) * 768;
-                    v41 = v38 + self + 2018;
-                    v37 = *(s32 *)(*(s32 *)(v38 + self + 2018) + 504);
-                    if (v37 != v30) {
+                    value_17 = this->current_seat * 768;
+                    value_19 = value_17 + (s32)this + 2018;
+                    person_4 = (Person *)*(s32 *)(*(s32 *)(value_17 + (s32)this + 2018) + 504);
+                    if (person_4 != person) {
                         goto L158_l;
                     }
                     goto L164_l;
                 default:
-                    if ((s16)v36 != -1 && *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) == v30) {
-                        ((T *)self)->fn_00802d00(v30, v30);
-                        goto L164_l;
+                    if ((s16)result_2 != -1 && *(s32 *)(this->current_seat * 768 + (s32)this + 2026) == (s32)person) {
+                        send_refresh_packet((s32)person, (s32)person);
                     }
                     goto L164_l;
                 }
@@ -649,200 +590,152 @@ u8 T::fn_007fc7e0()
             goto L121_l;
         L158_l:;
             ;
-            *(s32 *)v41 = v37;
-            *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
+            *(s32 *)value_19 = (s32)person_4;
+            *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
         L164_l:;
             ;
-            v29 = 1;
-            v34 = self + 2034;
-            v35 = self + 0x380a;
-            v33 = 16;
-            do {
-                if (*(s16 *)v35 != (s16)v30 && *(s32 *)v34 == v30) {
-                    v29 = v30;
+            left_2 = 1;
+            person_3 = (Person **)((s32)this + 2034);
+            page_depths_2 = this->page_depths;
+            for (left_3 = 16; left_3 != 0; left_3--) {
+                if (*page_depths_2 != (s16)(s32)person && *person_3 == person) {
+                    left_2 = (s32)person;
                 }
-                v35 = v35 + 2;
-                v34 = v34 + 768;
-                v33 = v33 - 1;
-            } while (v33 != 0);
-            v32 = *(s32 *)(self + 0x262506);
-            if (v32 != v30) {
-                ((void (*)())v32)();
+                page_depths_2++;
+                person_3 += 192;
+            }
+            person_2 = this->field_262506;
+            if (person_2 != person) {
+                ((void (*)())(s32)person_2)();
             }
         } else {
-            fn_00944c9f((u32)g_00de1f64, (u32)g_00a7dde4, v31);
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_00a7ddbc, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 455);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
-            v1 = 0;
+            print_to_text(text_buffer, g_00a7dde4, reason);
+            REPORT_ERROR(scrman_source_2, 455);
+            exit_code = 0;
         }
     L172_l:;
         ;
-    } while (v29 == 0 && v1 != -7);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a7dda0);
-    v21 = self + 0x37fe;
-    *(s32 *)(self + 0x3802) = 0;
-    v28 = *(s32 *)(v21 + 4);
-    if ((u32)(v28 + 1) > *(u32 *)(v21 + 8)) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 133);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    } while (left_2 == 0 && exit_code != -7);
+    format_text(text_buffer, g_00a7dda0);
+    packet_buffer = (Display *)&this->packet_buffer;
+    this->field_3802 = 0;
+    buffer_position_4 = packet_buffer->buffer_position;
+    if ((u32)(buffer_position_4 + 1) > packet_buffer->buffer_size) {
+        REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(v28 + *(s32 *)v21) = 7;
-        *(s32 *)(v21 + 4) += 1;
+        *(s8 *)(buffer_position_4 + *(s32 *)packet_buffer) = 7;
+        packet_buffer->buffer_position++;
     }
-    v27 = *(s32 *)(v21 + 4);
-    if ((u32)(v27 + 4) > *(u32 *)(v21 + 8)) {
-        {
-            u8 file_name_5[256];
-            u8 file_type_6[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name_5, (s32)file_type_6);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 136);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    buffer_position_3 = packet_buffer->buffer_position;
+    if ((u32)(buffer_position_3 + 4) > packet_buffer->buffer_size) {
+        REPORT_ERROR(scrman_source, 136);
     } else {
-        *(s32 *)(v27 + *(s32 *)v21) = 0;
-        *(s32 *)(v21 + 4) += 4;
+        *(s32 *)(buffer_position_3 + *(s32 *)packet_buffer) = 0;
+        packet_buffer->buffer_position += 4;
     }
-    v26 = *(s32 *)(v21 + 4);
-    if ((u32)(v26 + 4) > *(u32 *)(v21 + 8)) {
-        {
-            u8 file_name_7[256];
-            u8 file_type_8[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name_7, (s32)file_type_8);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_7, file_type_8, 136);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    buffer_position_2 = packet_buffer->buffer_position;
+    if ((u32)(buffer_position_2 + 4) > packet_buffer->buffer_size) {
+        REPORT_ERROR(scrman_source, 136);
     } else {
-        *(s32 *)(*(s32 *)v21 + v26) = 0;
-        *(s32 *)(v21 + 4) += 4;
+        *(s32 *)(*(s32 *)packet_buffer + buffer_position_2) = 0;
+        packet_buffer->buffer_position += 4;
     }
-    v25 = *(s32 *)(v21 + 4);
-    v24 = strlen((s8 *)g_00de1f64) + 1;
-    if ((u32)(v25 + 2) > *(u32 *)(v21 + 8)) {
-        {
-            u8 file_name_9[256];
-            u8 file_type_10[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name_9, (s32)file_type_10);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_9, file_type_10, 134);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    buffer_position = packet_buffer->buffer_position;
+    value_16 = strlen(text_buffer) + 1;
+    if ((u32)(buffer_position + 2) > packet_buffer->buffer_size) {
+        REPORT_ERROR(scrman_source, 134);
     } else {
-        *(s16 *)(v25 + *(s32 *)v21) = v24;
-        *(s32 *)(v21 + 4) += 2;
+        *(s16 *)(buffer_position + *(s32 *)packet_buffer) = value_16;
+        packet_buffer->buffer_position += 2;
     }
-    v23 = v24;
-    memcpy((s32 *)(*(s32 *)(v21 + 4) + *(s32 *)v21), (s32 *)g_00de1f64, v23);
-    v17 = 16;
-    v20 = self + 2004;
-    v22 = self + 0x380a;
-    *(s32 *)(v21 + 4) += v23;
-    do {
-        if (*(s16 *)v22 > 0) {
-            v19 = *(s16 *)v20;
-            if (v19 == 0) {
-                ((T *)(self + 0x3844))->fn_00564080(*(s32 *)(self + 0x3840), 0, v21);
+    value_15 = value_16;
+    memcpy((s32 *)(packet_buffer->buffer_position + *(s32 *)packet_buffer), (s32 *)text_buffer, value_15);
+    pointer = (s16 *)((s32)this + 2004);
+    page_depths = this->page_depths;
+    packet_buffer->buffer_position += value_15;
+    for (left = 16; left != 0; left--) {
+        if (*page_depths > 0) {
+            client_number = *pointer;
+            if (client_number == 0) {
+                ((Display *)((s32)this + 0x3844))->receive_screen_message(this->connection, 0, packet_buffer);
             } else {
-                v18 = ((T *)*(s32 *)(self + 0x3840))->fn_0077ac30(*(s32 *)v21, *(s32 *)(self + 0x3802), v19);
-                if (v18 == 0) {
-                    {
-                        u8 file_name_11[256];
-                        u8 file_type_12[256];
-                        fn_00944cff((u32)g_00a7ddbc, v18, v18, (s32)file_name_11, (s32)file_type_12);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_11, file_type_12, 869);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
-                }
+                result = ((T *)this->connection)->send_packet(*(s32 *)packet_buffer, (s32)this->field_3802, client_number);
+                if (result == 0) REPORT_ERROR(scrman_source_2, 869);
             }
         }
-        v22 = v22 + 2;
-        v20 = v20 + 768;
-        v17 = v17 - 1;
-    } while (v17 != 0);
-    *(s16 *)(self + 0x382a) = 0;
+        page_depths++;
+        pointer += 384;
+    }
+    this->current_seat = 0;
     do {
-        v13 = *(s16 *)(self + 0x382a);
-        if (*(s16 *)(self + v13 * 2 + 0x380a) != 0) {
-            v12 = v13 * 768;
-            v11 = *(s32 *)(v12 + self + 2018);
-            v16 = v12 + self;
-            if (v11 != 0) {
-                *(s32 *)(v16 + 2018) = *(s32 *)(v16 + 2010);
-                v14 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-                if (v14 != 0) {
+        current_seat = this->current_seat;
+        if (this->page_depths[current_seat] != 0) {
+            value_11 = current_seat * 768;
+            value_10 = *(s32 *)(value_11 + (s32)this + 2018);
+            value_14 = value_11 + (s32)this;
+            if (value_10 != 0) {
+                *(s32 *)(value_14 + 2018) = *(s32 *)(value_14 + 2010);
+                value_12 = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+                if (value_12 != 0) {
                     do {
-                        v15 = *(s32 *)(v14 + 12);
-                        if (v15 != 0) {
-                            ((void (*)())v15)();
+                        value_13 = *(s32 *)(value_12 + 12);
+                        if (value_13 != 0) {
+                            ((void (*)())value_13)();
                         }
-                        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 504);
-                        v14 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-                    } while (v14 != 0);
+                        *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 504);
+                        value_12 = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+                    } while (value_12 != 0);
                 }
-                *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = v11;
-                v10 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 4);
-                if (v10 != 0) {
-                    ((void (*)())v10)();
+                *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = value_10;
+                value_9 = *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                if (value_9 != 0) {
+                    ((void (*)())value_9)();
                 }
-                ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055f7c0(1);
-                *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = 0;
+                ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->reset_screen(1);
+                *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = 0;
             }
-            *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 0;
-            ((T *)self)->fn_007fef10();
-            v2 = *(s16 *)(self + 0x382a);
-            v3 = 1;
-            if (*(s16 *)(self + v2 * 2 + 0x380a) > 1) {
+            *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 0;
+            clear_page_history();
+            closing_seat = this->current_seat;
+            level = 1;
+            if (this->page_depths[closing_seat] > 1) {
                 do {
-                    fn_0090ba90(v2 * 768 + self + 2004, v2 * 768 + (s16)v3 * 48 + self + 2004, 48);
-                    v6 = *(s16 *)(self + 0x382a) * 768;
-                    v5 = *(s32 *)(v6 + self + 2018);
-                    v9 = v6 + self;
-                    if (v5 != 0) {
-                        *(s32 *)(v9 + 2018) = *(s32 *)(v9 + 2010);
-                        v7 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-                        if (v7 != 0) {
+                    copy_page_row(closing_seat * 768 + (s32)this + 2004, closing_seat * 768 + (s16)level * 48 + (s32)this + 2004, 48);
+                    value_5 = this->current_seat * 768;
+                    value_4 = *(s32 *)(value_5 + (s32)this + 2018);
+                    value_8 = value_5 + (s32)this;
+                    if (value_4 != 0) {
+                        *(s32 *)(value_8 + 2018) = *(s32 *)(value_8 + 2010);
+                        value_6 = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+                        if (value_6 != 0) {
                             do {
-                                v8 = *(s32 *)(v7 + 12);
-                                if (v8 != 0) {
-                                    ((void (*)())v8)();
+                                value_7 = *(s32 *)(value_6 + 12);
+                                if (value_7 != 0) {
+                                    ((void (*)())value_7)();
                                 }
-                                *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 504);
-                                v7 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-                            } while (v7 != 0);
+                                *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 504);
+                                value_6 = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+                            } while (value_6 != 0);
                         }
-                        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = v5;
-                        v4 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 4);
-                        if (v4 != 0) {
-                            ((void (*)())v4)();
+                        *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = value_4;
+                        value_3 = *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                        if (value_3 != 0) {
+                            ((void (*)())value_3)();
                         }
-                        ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055f7c0(1);
-                        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = 0;
+                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->reset_screen(1);
+                        *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = 0;
                     }
-                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 0;
-                    ((T *)self)->fn_007fef10();
-                    v2 = *(s16 *)(self + 0x382a);
-                    v3 = v3 + 1;
-                } while ((s16)v3 < *(s16 *)(self + v2 * 2 + 0x380a));
+                    *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 0;
+                    clear_page_history();
+                    closing_seat = this->current_seat;
+                    level++;
+                } while ((s16)level < this->page_depths[closing_seat]);
             }
         }
-        *(s16 *)(self + 0x382a) += 1;
-    } while (*(s16 *)(self + 0x382a) < 16);
-    *(s16 *)(self + 0x382a) = 0;
-    *(s32 *)(self + 0x132d3e) = 1;
-    *(s32 *)(self + 0x383c) = 0;
-    return v1 == -5;
+        this->current_seat++;
+    } while (this->current_seat < 16);
+    this->current_seat = 0;
+    this->field_132d3e = 1;
+    this->field_383c = 0;
+    return exit_code == -5;
 }

@@ -1,345 +1,249 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" s32 g_009cf5dc;
-extern "C" s32 g_009d0118;
-extern "C" s32 g_009d011c;
-extern "C" u8 g_009f15f4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00dd7120;
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" s32 fn_00944cf1(s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009469fa(s32);
-extern "C" s32 fn_00946a04();
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-struct T {
-    void fn_00686a70(s32);
-};
-struct Va8_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40(); virtual void v41(); virtual s8 call(s32); };
-struct Vac_1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40(); virtual void v41(); virtual void v42(); virtual void call(s32, s32); };
+SLOT(42, Va8_0, s8, (s32));
+SLOT(43, Vac_1, void, (s32, s32));
+#pragma pack(1)
+namespace here {
+    s32 fn_00946a04() throw();
+}
 
-void T::fn_00686a70(s32 a1)
+void League::shuffle_fixture_order(s32 team_slots)
 {
-    u8 whole_frame[576];
+    struct Frame {
+        u8 unused[4];
+        char text[60];
+        u8 unused_2[512];
+    } frame;
     s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s8 v44;
-    s8 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s16 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    s32 v65;
-    s8 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s32 v70;
-    s32 v71;
-    s32 v72;
-    s64 v73;
-    s32 v74;
-    s32 v75;
-    s64 v76;
-    s32 v77;
-    s32 v78;
-    s32 v79;
-    v23 = *(s16 *)(self + 62);
-    v22 = v23 / 2;
-    v2 = fn_00944cf1(v23 * 4);
-    v3 = fn_00944cf1(*(s16 *)(self + 62) * 4);
-    v1 = fn_00944cf1(*(s16 *)(self + 62) * 59);
-    v77 = 0;
-    if (v1 == 0 || v2 == 0 || v3 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009f15f4, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 3795);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        fn_00944c94(v3);
-        fn_00944c94(v2);
-        fn_00944c94(v1);
+    char *new_table;
+    char *object;
+    s32 *object_2;
+    s32 *pointer;
+    s32 *pointer_2;
+    s32 *count;
+    s32 *count_2;
+    char *text_2;
+    s32 *count_3;
+    s32 *count_4;
+    s32 *count_5;
+    char *text_3;
+    s32 *count_6;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    char *text_4;
+    char *text_5;
+    char *text_6;
+    s32 *count_7;
+    s32 value_5 = *(s16 *)(self + 62);
+    s32 value_6 = value_5 / 2;
+    object = allocate_object(value_5 * 4);
+    object_2 = (s32 *)allocate_object(*(s16 *)(self + 62) * 4);
+    new_table = allocate_object(*(s16 *)(self + 62) * 59);
+    s32 count_8 = 0;
+    if (new_table == 0 || object == 0 || object_2 == 0) {
+        REPORT_ERROR(league_source, 3795);
+        delete_object((s32)object_2);
+        delete_object((s32)object);
+        delete_object((s32)new_table);
     } else {
         if (*(s16 *)(self + 62) > 0) {
-            v79 = v2 - v3;
-            v78 = v3;
+            s32 value_7 = (s32)object - (s32)object_2;
+            count_7 = object_2;
             do {
-                *(s32 *)(v79 + v78) = 0;
-                *(s32 *)v78 = 0;
-                v77 = v77 + 1;
-                v78 = v78 + 4;
-            } while (v77 < *(s16 *)(self + 62));
+                *(s32 *)(value_7 + (s32)count_7) = 0;
+                *count_7 = 0;
+                count_8++;
+                count_7++;
+            } while (count_8 < *(s16 *)(self + 62));
         }
-        v70 = fn_0090cfc0(0x7530) + 1;
-        fn_009469fa(*(s16 *)(self + 64) + g_00dd7120);
-        for (v71 = 0; v71 < *(s16 *)(self + 62); v71 = v71 + 1) {
-            v76 = (s64)fn_00946a04() * *(s16 *)(self + 62);
-            v73 = (s64)fn_00946a04() * *(s16 *)(self + 62);
-            v74 = *(s32 *)(self + 177);
-            v75 = (s32)(v76 / 0x8000) * 59 + v74;
-            memcpy((s32 *)(*(u8 (*)[60])(whole_frame + 4)), (s32 *)v75, 59);
-            v72 = (s32)(v73 / 0x8000) * 59;
-            memcpy((s32 *)v75, (s32 *)(v72 + v74), 59);
-            memcpy((s32 *)(v72 + *(s32 *)(self + 177)), (s32 *)(*(u8 (*)[60])(whole_frame + 4)), 59);
+        s32 value_8 = random_below(0x7530) + 1;
+        fn_009469fa(*(s16 *)(self + 64) + random_seed);
+        for (s32 i = 0; i < *(s16 *)(self + 62); i++) {
+            s64 value_9 = (s64)here::fn_00946a04() * *(s16 *)(self + 62);
+            s64 value_10 = (s64)here::fn_00946a04() * *(s16 *)(self + 62);
+            text_6 = (char *)*(s32 *)(self + 177);
+            s32 value_11 = (s32)(value_9 / 0x8000) * 59 + (s32)text_6;
+            memcpy((s32 *)frame.text, (s32 *)value_11, 59);
+            s32 value_12 = (s32)(value_10 / 0x8000) * 59;
+            memcpy((s32 *)value_11, (s32 *)(value_12 + (s32)text_6), 59);
+            memcpy((s32 *)(value_12 + *(s32 *)(self + 177)), (s32 *)frame.text, 59);
         }
-        fn_009469fa(v70);
+        fn_009469fa(value_8);
         if ((s16)(*(s16 *)(self + 217) & 256) != 0) {
-            v69 = v1;
-            for (v68 = 0; v68 < *(s16 *)(self + 62); v68 = v68 + 1, v69 = v69 + 59) {
-                *(s32 *)v69 = 0;
+            s32 value_13 = (s32)new_table;
+            for (s32 j = 0; j < *(s16 *)(self + 62); j = j + 1, value_13 = value_13 + 59) {
+                *(s32 *)value_13 = 0;
             }
-            for (v62 = 0; v62 < *(s16 *)(self + 62); v62 = v62 + 1) {
-                v66 = ((Va8_0 *)self)->call(*(s32 *)(*(s32 *)(self + 177) + v62 * 59));
-                if (v66 >= 0 && v66 < *(s16 *)(self + 62)) {
-                    v67 = v1 + v66;
-                    v65 = v66 * 58 + v67;
-                    v64 = v65;
-                    if (*(s32 *)v65 == 0) {
-                        memcpy((s32 *)v64, (s32 *)(*(s32 *)(self + 177) + v62 * 59), 59);
-                        *(s32 *)(*(s32 *)(self + 177) + v62 * 59) = 0;
+            for (s32 k = 0; k < *(s16 *)(self + 62); k++) {
+                s8 value_14 = ((Va8_0 *)self)->call(*(s32 *)(*(s32 *)(self + 177) + k * 59));
+                if (value_14 >= 0 && value_14 < *(s16 *)(self + 62)) {
+                    s32 value_15 = (s32)new_table + value_14;
+                    s32 value_16 = value_14 * 58 + value_15;
+                    s32 value_17 = value_16;
+                    if (*(s32 *)value_16 == 0) {
+                        memcpy((s32 *)value_17, (s32 *)(*(s32 *)(self + 177) + k * 59), 59);
+                        *(s32 *)(*(s32 *)(self + 177) + k * 59) = 0;
                     }
                 }
             }
-            v55 = *(s16 *)(self + 62);
-            v56 = 0;
-            if (v55 > 0) {
+            s32 value_18 = *(s16 *)(self + 62);
+            s32 count_9 = 0;
+            if (value_18 > 0) {
                 do {
-                    v59 = *(s32 *)(self + 177);
-                    v57 = v59 + v56 * 59;
-                    if (*(s32 *)(v59 + v56 * 59) != 0) {
-                        v61 = v1;
-                        for (v60 = 0; v60 < v55; v60 = v60 + 1, v61 = v61 + 59) {
-                            if (*(s32 *)v61 == 0) {
-                                memcpy((s32 *)(v1 + v60 * 59), (s32 *)v57, 59);
+                    text_5 = (char *)*(s32 *)(self + 177);
+                    s32 value_19 = (s32)text_5 + count_9 * 59;
+                    if (*(s32 *)((s32)text_5 + count_9 * 59) != 0) {
+                        s32 value_20 = (s32)new_table;
+                        for (s32 m = 0; m < value_18; m = m + 1, value_20 = value_20 + 59) {
+                            if (*(s32 *)value_20 == 0) {
+                                memcpy((s32 *)((s32)new_table + m * 59), (s32 *)value_19, 59);
                                 break;
                             }
                         }
                     }
-                    v55 = *(s16 *)(self + 62);
-                    v56 = v56 + 1;
-                } while (v56 < v55);
+                    value_18 = *(s16 *)(self + 62);
+                    count_9++;
+                } while (count_9 < value_18);
             }
-            v54 = v1;
-            for (v53 = 0; v53 < *(s16 *)(self + 62); v53 = v53 + 1, v54 = v54 + 59) {
-                ((Vac_1 *)self)->call(*(s32 *)v54, v53);
+            s32 value_21 = (s32)new_table;
+            for (s32 n = 0; n < *(s16 *)(self + 62); n = n + 1, value_21 = value_21 + 59) {
+                ((Vac_1 *)self)->call(*(s32 *)value_21, n);
             }
         } else {
-            v18 = 0;
+            s32 count_10 = 0;
             if (*(s32 *)*(s32 *)(self + 4) == g_009cf5dc) {
-                v50 = *(s16 *)(self + 62);
-                v44 = -1;
-                v45 = 0;
-                v47 = 255;
-                v18 = 0;
-                if (v50 > 0) {
-                    v52 = *(s32 *)(self + 177);
+                s16 value_22 = *(s16 *)(self + 62);
+                s8 value_23 = -1;
+                s8 count_11 = 0;
+                s32 value_24 = 255;
+                count_10 = 0;
+                if (value_22 > 0) {
+                    text_4 = (char *)*(s32 *)(self + 177);
                     do {
-                        v51 = *(s32 *)*(s32 *)(v45 * 59 + v52);
-                        if (v51 == g_009d0118) {
-                            v47 = (u8)v45;
+                        s32 value_25 = *(s32 *)*(s32 *)(count_11 * 59 + (s32)text_4);
+                        if (value_25 == g_009d0118) {
+                            value_24 = (u8)count_11;
                         }
-                        if (v51 == g_009d011c) {
-                            v44 = v45;
+                        if (value_25 == g_009d011c) {
+                            value_23 = count_11;
                         }
-                        v45 = v45 + 1;
-                    } while (v45 < v50);
-                    v18 = 0;
-                    if (v44 != -1) {
-                        v18 = 0;
-                        if ((s8)v47 != -1) {
-                            if (fn_0090cfc0(2) != 0) {
-                                v46 = (s8)v47;
-                                v43 = v44;
-                                memcpy((s32 *)v1, (s32 *)(v46 * 59 + *(s32 *)(self + 177)), 59);
-                                v48 = a1 / 2;
-                                v49 = v43 * 59;
+                        count_11++;
+                    } while (count_11 < value_22);
+                    count_10 = 0;
+                    if (value_23 != -1) {
+                        count_10 = 0;
+                        if ((s8)value_24 != -1) {
+                            if (random_below(2) != 0) {
+                                value_2 = (s8)value_24;
+                                value = value_23;
+                                memcpy((s32 *)new_table, (s32 *)(value_2 * 59 + *(s32 *)(self + 177)), 59);
+                                value_3 = team_slots / 2;
+                                value_4 = value * 59;
                             } else {
-                                v43 = v44;
-                                memcpy((s32 *)v1, (s32 *)(v43 * 59 + *(s32 *)(self + 177)), 59);
-                                v46 = (s8)v47;
-                                v48 = a1 / 2;
-                                v49 = v46 * 59;
+                                value = value_23;
+                                memcpy((s32 *)new_table, (s32 *)(value * 59 + *(s32 *)(self + 177)), 59);
+                                value_2 = (s8)value_24;
+                                value_3 = team_slots / 2;
+                                value_4 = value_2 * 59;
                             }
-                            v18 = 1;
-                            memcpy((s32 *)(v1 + v48 * 59), (s32 *)(v49 + *(s32 *)(self + 177)), 59);
-                            *(s32 *)(v3 + v48 * 4) = 1;
-                            *(s32 *)v3 = 1;
-                            *(s32 *)(v2 + v46 * 4) = 1;
-                            *(s32 *)(v2 + v43 * 4) = 1;
+                            count_10 = 1;
+                            memcpy((s32 *)((s32)new_table + value_3 * 59), (s32 *)(value_4 + *(s32 *)(self + 177)), 59);
+                            object_2[value_3] = 1;
+                            *object_2 = 1;
+                            ((s32 *)object)[value_2] = 1;
+                            ((s32 *)object)[value] = 1;
                         }
                     }
                 }
             }
-            v29 = *(s16 *)(self + 62);
-            if (v29 - 1 > 0) {
-                v36 = 0;
-                v34 = v3 + v18 * 4;
-                v30 = 1;
-                v37 = v1 + v18 * 59;
-                v32 = v2;
+            s32 value_26 = *(s16 *)(self + 62);
+            if (value_26 - 1 > 0) {
+                s32 value_27 = 0;
+                count_5 = &object_2[count_10];
+                s32 value_28 = 1;
+                s32 value_29 = (s32)new_table + count_10 * 59;
+                count_4 = (s32 *)object;
                 while (1) {
-                    if (*(s32 *)v32 == 0 && v30 < v29) {
-                        v42 = v32 + 4;
-                        v39 = v36 + 59;
-                        v33 = v30;
+                    if (*count_4 == 0 && value_28 < value_26) {
+                        count_6 = count_4 + 1;
+                        s32 value_30 = value_27 + 59;
+                        s32 count_12 = value_28;
                         do {
-                            if (*(s32 *)v42 == 0) {
-                                v40 = *(s32 *)(self + 177);
-                                v41 = *(s32 *)(*(s32 *)(v40 + v36) + 105);
-                                if (v41 != 0) {
-                                    v38 = *(s32 *)(*(s32 *)(v40 + v39) + 105);
-                                    if (v38 != 0 && v41 == v38) {
-                                        if (v18 >= v22) {
-                                            {
-                                                u8 file_name_1[256];
-                                                u8 file_type_2[256];
-                                                fn_00944cff((u32)g_009f15f4, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 3958);
-                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                *(s32 *)g_00b67a34 = 0;
-                                            }
+                            if (*count_6 == 0) {
+                                text_3 = (char *)*(s32 *)(self + 177);
+                                s32 value_31 = *(s32 *)(*(s32 *)((s32)text_3 + value_27) + 105);
+                                if (value_31 != 0) {
+                                    s32 value_32 = *(s32 *)(*(s32 *)((s32)text_3 + value_30) + 105);
+                                    if (value_32 != 0 && value_31 == value_32) {
+                                        if (count_10 >= value_6) {
+                                            REPORT_ERROR(league_source, 3958);
                                             break;
                                         }
-                                        memcpy((s32 *)v37, (s32 *)(*(s32 *)(self + 177) + v36), 59);
-                                        v35 = a1 / 2 + v18;
-                                        v18 = v18 + 1;
-                                        v37 = v37 + 59;
-                                        memcpy((s32 *)(v1 + v35 * 59), (s32 *)(v33 * 59 + *(s32 *)(self + 177)), 59);
-                                        *(s32 *)(v3 + v35 * 4) = 1;
-                                        *(s32 *)v34 = 1;
-                                        v34 = v34 + 4;
-                                        *(s32 *)(v2 + v33 * 4) = 1;
-                                        *(s32 *)v32 = 1;
+                                        memcpy((s32 *)value_29, (s32 *)(*(s32 *)(self + 177) + value_27), 59);
+                                        s32 value_33 = team_slots / 2 + count_10;
+                                        count_10++;
+                                        value_29 += 59;
+                                        memcpy((s32 *)((s32)new_table + value_33 * 59), (s32 *)(count_12 * 59 + *(s32 *)(self + 177)), 59);
+                                        object_2[value_33] = 1;
+                                        *count_5 = 1;
+                                        count_5++;
+                                        ((s32 *)object)[count_12] = 1;
+                                        *count_4 = 1;
                                         break;
                                     }
                                 }
                             }
-                            v33 = v33 + 1;
-                            v42 = v42 + 4;
-                            v39 = v39 + 59;
-                        } while (v33 < v29);
+                            count_12++;
+                            count_6++;
+                            value_30 += 59;
+                        } while (count_12 < value_26);
                     }
-                    v29 = *(s16 *)(self + 62);
-                    v31 = v30 + 1;
-                    v36 = v36 + 59;
-                    v32 = v32 + 4;
-                    if (v30 >= v29 - 1) {
+                    value_26 = *(s16 *)(self + 62);
+                    s32 value_34 = value_28 + 1;
+                    value_27 += 59;
+                    count_4++;
+                    if (value_28 >= value_26 - 1) {
                         break;
                     }
-                    v30 = v31;
+                    value_28 = value_34;
                 }
             }
-            v12 = *(s16 *)(self + 62);
-            if (v12 - 1 > 0) {
-                v20 = 0;
-                v13 = 1;
-                v17 = v3 + v18 * 4;
-                v21 = v1 + v18 * 59;
-                v15 = v2;
+            s32 value_35 = *(s16 *)(self + 62);
+            if (value_35 - 1 > 0) {
+                s32 value_36 = 0;
+                s32 value_37 = 1;
+                count_2 = &object_2[count_10];
+                s32 value_38 = (s32)new_table + count_10 * 59;
+                count = (s32 *)object;
                 while (1) {
-                    if (*(s32 *)v15 == 0 && v13 < v12) {
-                        v28 = v15 + 4;
-                        v27 = v20 + 59;
-                        v16 = v13;
+                    if (*count == 0 && value_37 < value_35) {
+                        count_3 = count + 1;
+                        s32 value_39 = value_36 + 59;
+                        s32 count_13 = value_37;
                         do {
-                            if (*(s32 *)v28 == 0) {
-                                v25 = *(s32 *)(self + 177);
-                                v24 = *(s32 *)(*(s32 *)(v25 + v20) + 105);
-                                if (v24 != 0) {
-                                    v26 = *(s32 *)(*(s32 *)(v25 + v27) + 105);
-                                    if (v26 != 0) {
-                                        if (*(s32 *)(v24 + 72) == v26 || *(s32 *)(v26 + 72) == v24) {
-                                            if (v18 >= v22) {
-                                                {
-                                                    u8 file_name_3[256];
-                                                    u8 file_type_4[256];
-                                                    fn_00944cff((u32)g_009f15f4, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 4003);
-                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                    *(s32 *)g_00b67a34 = 0;
-                                                }
+                            if (*count_3 == 0) {
+                                text_2 = (char *)*(s32 *)(self + 177);
+                                s32 value_40 = *(s32 *)(*(s32 *)((s32)text_2 + value_36) + 105);
+                                if (value_40 != 0) {
+                                    s32 value_41 = *(s32 *)(*(s32 *)((s32)text_2 + value_39) + 105);
+                                    if (value_41 != 0) {
+                                        if (*(s32 *)(value_40 + 72) == value_41 || *(s32 *)(value_41 + 72) == value_40) {
+                                            if (count_10 >= value_6) {
+                                                REPORT_ERROR(league_source, 4003);
                                                 break;
                                             }
-                                            memcpy((s32 *)v21, (s32 *)(*(s32 *)(self + 177) + v20), 59);
-                                            v19 = a1 / 2 + v18;
-                                            v18 = v18 + 1;
-                                            v21 = v21 + 59;
-                                            memcpy((s32 *)(v1 + v19 * 59), (s32 *)(v16 * 59 + *(s32 *)(self + 177)), 59);
-                                            *(s32 *)(v3 + v19 * 4) = 1;
-                                            *(s32 *)v17 = 1;
-                                            v17 = v17 + 4;
-                                            *(s32 *)(v2 + v16 * 4) = 1;
-                                            *(s32 *)v15 = 1;
+                                            memcpy((s32 *)value_38, (s32 *)(*(s32 *)(self + 177) + value_36), 59);
+                                            s32 value_42 = team_slots / 2 + count_10;
+                                            count_10++;
+                                            value_38 += 59;
+                                            memcpy((s32 *)((s32)new_table + value_42 * 59), (s32 *)(count_13 * 59 + *(s32 *)(self + 177)), 59);
+                                            object_2[value_42] = 1;
+                                            *count_2 = 1;
+                                            count_2++;
+                                            ((s32 *)object)[count_13] = 1;
+                                            *count = 1;
                                             break;
                                         }
                                     } else {
@@ -349,46 +253,46 @@ void T::fn_00686a70(s32 a1)
                                     break;
                                 }
                             }
-                            v16 = v16 + 1;
-                            v28 = v28 + 4;
-                            v27 = v27 + 59;
-                        } while (v16 < v12);
+                            count_13++;
+                            count_3++;
+                            value_39 += 59;
+                        } while (count_13 < value_35);
                     }
-                    v20 = v20 + 59;
-                    v14 = v13 + 1;
-                    v12 = *(s16 *)(self + 62);
-                    v15 = v15 + 4;
-                    if (v13 >= v12 - 1) {
+                    value_36 += 59;
+                    s32 value_43 = value_37 + 1;
+                    value_35 = *(s16 *)(self + 62);
+                    count++;
+                    if (value_37 >= value_35 - 1) {
                         break;
                     }
-                    v13 = v14;
+                    value_37 = value_43;
                 }
             }
-            v6 = *(s16 *)(self + 62);
-            v8 = v2;
-            for (v7 = 0; v7 < v6; v7 = v7 + 1, v8 = v8 + 4) {
-                if (*(s32 *)v8 == 0) {
-                    v11 = v3;
-                    for (v9 = 0; v9 < v6; v9 = v9 + 1, v11 = v11 + 4) {
-                        if (*(s32 *)v11 == 0) {
-                            memcpy((s32 *)(v1 + v9 * 59), (s32 *)(*(s32 *)(self + 177) + v7 * 59), 59);
-                            *(s32 *)(v3 + v9 * 4) = 1;
-                            *(s32 *)v8 = 1;
+            s32 value_44 = *(s16 *)(self + 62);
+            pointer = (s32 *)object;
+            for (s32 index = 0; index < value_44; index = index + 1, pointer = pointer + 1) {
+                if (*pointer == 0) {
+                    pointer_2 = object_2;
+                    for (s32 index_2 = 0; index_2 < value_44; index_2 = index_2 + 1, pointer_2 = pointer_2 + 1) {
+                        if (*pointer_2 == 0) {
+                            memcpy((s32 *)((s32)new_table + index_2 * 59), (s32 *)(*(s32 *)(self + 177) + index * 59), 59);
+                            object_2[index_2] = 1;
+                            *pointer = 1;
                             break;
                         }
                     }
                 }
-                v6 = *(s16 *)(self + 62);
+                value_44 = *(s16 *)(self + 62);
             }
         }
-        v5 = 0;
-        for (v4 = 0; v4 < *(s16 *)(self + 62); v4 = v4 + 1) {
-            memcpy((s32 *)(*(s32 *)(self + 177) + v5), (s32 *)(v5 + v1), 59);
-            v5 = v5 + 59;
+        s32 value_45 = 0;
+        for (s32 index_3 = 0; index_3 < *(s16 *)(self + 62); index_3++) {
+            memcpy((s32 *)(*(s32 *)(self + 177) + value_45), (s32 *)(value_45 + (s32)new_table), 59);
+            value_45 += 59;
         }
-        fn_00944c94(v3);
-        fn_00944c94(v2);
-        fn_00944c94(v1);
+        delete_object((s32)object_2);
+        delete_object((s32)object);
+        delete_object((s32)new_table);
         return;
     }
 }

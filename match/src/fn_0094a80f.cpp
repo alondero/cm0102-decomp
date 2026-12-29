@@ -2,9 +2,9 @@
 #pragma optimize("s", on)
 
 struct StrFlt { s32 sign; s32 decpt; s32 flag; char *mantissa; };
-extern "C" u8 g_00de3028;
+extern "C" u8 is_general_format;  // g_00de3028
 extern "C" StrFlt *g_00de3024;
-extern "C" u8 g_00ad91e0;
+extern "C" u8 decimal_point;  // g_00ad91e0
 extern "C" char g_009715a8[];
 extern "C" StrFlt *fn_0094fb44(double);
 extern "C" void fn_0094ab27(char *, s32);
@@ -15,8 +15,7 @@ extern "C" char *fn_0094a80f(double *value, char *buf, s32 ndec, s32 caps)
 {
     StrFlt *pflt;
     char *p;
-    s32 exp;
-    if (g_00de3028) {
+    if (is_general_format) {
         char *q = buf + (g_00de3024->sign == 45);
         pflt = g_00de3024;
         fn_0094ab27(q, ndec > 0);
@@ -30,15 +29,15 @@ extern "C" char *fn_0094a80f(double *value, char *buf, s32 ndec, s32 caps)
     }
     if (ndec > 0) {
         *p = p[1];
-        *++p = g_00ad91e0;
+        *++p = decimal_point;
     }
-    p = fn_0094c3a0(p + ndec + (g_00de3028 == 0), g_009715a8);
+    p = fn_0094c3a0(p + ndec + (is_general_format == 0), g_009715a8);
     if (caps != 0) {
         *p = 69;
     }
     p++;
     if (*pflt->mantissa != 48) {
-        exp = pflt->decpt - 1;
+        s32 exp = pflt->decpt - 1;
         if (exp < 0) {
             exp = -exp;
             *p = 45;

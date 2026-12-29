@@ -1,43 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(s32);
-struct T {
-    s32 fn_007fef10();
-};
-
-s32 T::fn_007fef10()
+s32 Scrman::clear_page_history()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v2 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2010);
-    if (v2 != 0) {
+    char *text;
+    char **text_entry;
+    s32 page = *(s32 *)(this->current_seat * 768 + (s32)this + 2010);
+    if (page != 0) {
         do {
-            v6 = v2 + 20;
-            *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = *(s32 *)(v2 + 504);
-            v4 = 60;
-            do {
-                v5 = *(s32 *)v6;
-                if (v5 != 0 && *(s32 *)(v6 + 4) != 0) {
-                    fn_00944c94(v5);
+            text_entry = (char **)(page + 20);
+            *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = *(s32 *)(page + 504);
+            for (s32 left = 60; left != 0; left--) {
+                text = *text_entry;
+                if (text != 0 && text_entry[1] != 0) {
+                    delete_object((s32)text);
                 }
-                v6 = v6 + 8;
-                v4 = v4 - 1;
-            } while (v4 != 0);
-            fn_00944c94(v2);
-            *(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2024) -= 1;
-            v2 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-        } while (v2 != 0);
+                text_entry += 2;
+            }
+            delete_object(page);
+            *(s16 *)(this->current_seat * 768 + (s32)this + 2024) -= 1;
+            page = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+        } while (page != 0);
     }
-    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2010) = 0;
-    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2014) = 0;
-    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = 0;
-    *(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2024) = 0;
-    v1 = *(s16 *)(self + 0x382a);
-    *(s16 *)(v1 * 768 + self + 2022) = 0;
-    return v1;
+    *(s32 *)(this->current_seat * 768 + (s32)this + 2010) = 0;
+    *(s32 *)(this->current_seat * 768 + (s32)this + 2014) = 0;
+    *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = 0;
+    *(s16 *)(this->current_seat * 768 + (s32)this + 2024) = 0;
+    s32 seat = this->current_seat;
+    *(s16 *)(seat * 768 + (s32)this + 2022) = 0;
+    return seat;
 }

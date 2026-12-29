@@ -1,75 +1,69 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_00573260(s32, s8, u8, u8, u8);
-};
-
-s32 T::fn_00573260(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+char *EngPrm::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 == -1) {
-        if (a4 >= 3 && a4 <= 6) {
-            a4 = 3;
+    char *rules;
+    s32 value;
+    rules = this->statistics->find_club_record(club);
+    if (stage == -1) {
+        if (used_subs >= 3 && used_subs <= 6) {
+            used_subs = 3;
         }
-        if (a5 >= 3 && a5 <= 6) {
-            *(s8 *)(v1 + 115) = a3;
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 117) = 6;
-            return v1;
+        if (extra_subs >= 3 && extra_subs <= 6) {
+            rules[115] = named_subs;
+            rules[116] = used_subs;
+            rules[117] = 6;
+            return rules;
         }
-    } else if (a2 == 0) {
-        switch (a4) {
+    } else if (stage == 0) {
+        switch (used_subs) {
         case 3:
-            v2 = 5;
+            value = 5;
             break;
         case 2:
-            v2 = 4;
+            value = 4;
             break;
         case 1:
-            v2 = 3;
+            value = 3;
             break;
         default:
-            v2 = (s8)a4;
+            value = (s8)used_subs;
             break;
         }
-        a4 = v2;
-        switch (a5) {
+        used_subs = value;
+        switch (extra_subs) {
         case 3:
-            a5 = 5;
+            extra_subs = 5;
             break;
         case 2:
-            a5 = 4;
+            extra_subs = 4;
             break;
         case 1:
-            a5 = 3;
+            extra_subs = 3;
             break;
         default:
             break;
         }
-        switch (a3) {
+        switch (named_subs) {
         case 3:
-            *(s8 *)(v1 + 116) = v2;
-            *(s8 *)(v1 + 117) = a5;
-            *(s8 *)(v1 + 115) = 5;
-            return v1;
+            rules[116] = value;
+            rules[117] = extra_subs;
+            rules[115] = 5;
+            return rules;
         case 2:
-            *(s8 *)(v1 + 116) = v2;
-            *(s8 *)(v1 + 117) = a5;
-            *(s8 *)(v1 + 115) = 4;
-            return v1;
+            rules[116] = value;
+            rules[117] = extra_subs;
+            rules[115] = 4;
+            return rules;
         case 1:
-            *(s8 *)(v1 + 116) = v2;
-            *(s8 *)(v1 + 117) = a5;
-            *(s8 *)(v1 + 115) = 3;
-            return v1;
+            rules[116] = value;
+            rules[117] = extra_subs;
+            rules[115] = 3;
+            return rules;
         }
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    rules[116] = used_subs;
+    rules[115] = named_subs;
+    rules[117] = extra_subs;
+    return rules;
 }

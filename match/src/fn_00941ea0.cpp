@@ -1,10 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00941ea0(s32 a1, s32 a2)
+s32 scale_units_by_divide(Finance *graphics, s32 units)
 {
-    if (a2 > -1) {
-        return (*(s32 *)(a1 + 168) * a2 + *(s32 *)(a1 + 176)) / *(s32 *)(a1 + 172);
+    if (units > -1) {
+        return ((s32)graphics->field_a8 * units + graphics->field_b0) / graphics->field_ac;
     }
-    return -((*(s32 *)(a1 + 176) - *(s32 *)(a1 + 168) * a2) / *(s32 *)(a1 + 172));
+    return -((graphics->field_b0 - (s32)graphics->field_a8 * units) / graphics->field_ac);
 }

@@ -1,22 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009670f4[];
-extern "C" u8 g_00ae2340[];
-extern "C" u8 g_00ae238c[];
-extern "C" u8 g_00ae23e4[];
-extern "C" void fn_009452ca(s32);
-
-void fn_00527f20()
+void free_city_table_database()
 {
-    s32 v1;
-    v1 = *(s32 *)g_00ae23e4;
-    if (v1 != 0) {
-        if (*(s32 *)g_00ae2340 != 0) {
-            (*(void (__stdcall **)(s32))g_009670f4)(v1);
+    char *text;
+    text = g_00ae23e4;
+    if (text != 0) {
+        if (g_00ae2340 != 0) {
+            (*(void (__stdcall **)(s32))g_009670f4)((s32)text);
         } else {
-            fn_009452ca(v1);
+            free_memory((s32)text);
         }
-        *(s32 *)g_00ae23e4 = 0;
-        *(s32 *)g_00ae238c = 0;
+        g_00ae23e4 = 0;
+        g_00ae238c = 0;
     }
 }

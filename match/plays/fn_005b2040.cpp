@@ -1,68 +1,51 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009b5348[];
-extern "C" u8 g_009c3718[];
-extern "C" u8 g_009cc2c8[];
-extern "C" u8 g_009cc318[];
-extern "C" u8 g_009cc33c[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae2a64[];
-extern "C" s8 g_00ae2b67;
-extern "C" s32 g_00ae2c68;
-extern "C" s32 g_00ae2c6c;
-extern "C" s32 g_00ae2c70;
-extern "C" u8 g_00de1f64[];
-s32 fn_005b2170();
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090bde0(s32, s32);
-extern "C" void fn_009466d0(s32, s32, s32);
-
-void fn_005b2040(s32 a1, s32 a2, s32 a3)
+void get_font_name(Person *font, char *text, s32 size)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (g_00ae2c68 == 0) {
-        v4 = fn_0090bde0((u32)g_009c3718, (u32)g_009cc2c8);
-        if (v4 == 0) {
-            v4 = fn_0090bde0((u32)g_009b5348, (u32)g_009cc2c8);
-            if (v4 == 0) {
-                *(s8 *)g_00ae2a64 = 0;
+    char **font_entry;
+    char *font_table_2;
+    char *name;
+    char *result;
+    if (is_font_list_loaded == 0) {
+        result = build_file_path(video_folder, g_009cc2c8);
+        if (result == 0) {
+            result = build_file_path(extra_data_folder, g_009cc2c8);
+            if (result == 0) {
+                font_folder[0] = 0;
                 goto L5_l;
             }
         }
-        fn_009466d0((u32)g_00ae2a64, v4, 260);
+        fn_009466d0(font_folder, result, 260);
         g_00ae2b67 = 0;
-        if (fn_005b2170() != 0) {
-            g_00ae2c68 = 1;
+        if (load_font_list() != 0) {
+            is_font_list_loaded = 1;
         }
     }
 L5_l:;
     ;
-    if (a1 != -2) {
-        if (a1 != -1) {
-            v2 = g_00ae2c6c;
-            if (v2 != 0 && a1 >= 0 && a1 < (u16)g_00ae2c70) {
-                v1 = v2 + a1 * 10;
-                v3 = *(s32 *)(v1 + 4);
-                if (v3 != 0) {
-                    fn_009466d0(a2, v3, a3);
-                    *(s8 *)(a2 + a3 - 1) = 0;
+    if ((s32)font != -2) {
+        if ((s32)font != -1) {
+            font_table_2 = g_00ae2c6c;
+            if (font_table_2 != 0 && (s32)font >= 0 && (s32)font < (u16)font_count) {
+                font_entry = (char **)((s32)font_table_2 + (s32)font * 10);
+                name = font_entry[1];
+                if (name != 0) {
+                    fn_009466d0(text, name, size);
+                    *(s8 *)((s32)text + size - 1) = 0;
                     return;
                 }
-                fn_009466d0(a2, *(s32 *)v1, a3);
-                *(s8 *)(a2 + a3 - 1) = 0;
+                fn_009466d0(text, *font_entry, size);
+                *(s8 *)((s32)text + size - 1) = 0;
                 return;
             }
-            *(s8 *)a2 = 0;
+            *text = 0;
             return;
         }
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_009cc33c, (u32)g_00ad9c64);
-        fn_009466d0(a2, (u32)g_00de1f64, a3);
+        format_text(text_buffer, g_009cc33c, empty_text);
+        fn_009466d0(text, text_buffer, size);
     } else {
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_009cc318, (u32)g_00ad9c64);
-        fn_009466d0(a2, (u32)g_00de1f64, a3);
+        format_text(text_buffer, g_009cc318, empty_text);
+        fn_009466d0(text, text_buffer, size);
     }
-    *(s8 *)(a2 + a3 - 1) = 0;
+    *(s8 *)((s32)text + size - 1) = 0;
 }

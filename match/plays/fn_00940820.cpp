@@ -1,81 +1,74 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00940290(s32, s32, s32, s32, s32);
-
-void fn_00940820(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+void add_curve_edges(s32 raster, s32 start_x, s32 start_y, s32 control_x, s32 control_y, s32 end_x, s32 end_y)
 {
-    u8 local_1c0[448];
-    u32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v7 = a2 + a6 - a4 * 2 >> 2;
-    if (v7 < 0) {
-        v7 = -v7;
+    char text[448];
+    s32 *stack_top;
+    s32 *stack_next;
+    s32 depth;
+    s32 deviation_x = start_x + end_x - control_x * 2 >> 2;
+    if (deviation_x < 0) {
+        deviation_x = -deviation_x;
     }
-    v8 = a3 + a7 - a5 * 2 >> 2;
-    if (v8 < 0) {
-        v8 = -v8;
+    s32 deviation_y = start_y + end_y - control_y * 2 >> 2;
+    if (deviation_y < 0) {
+        deviation_y = -deviation_y;
     }
-    if (v8 > v7) {
-        v7 = v8;
+    if (deviation_y > deviation_x) {
+        deviation_x = deviation_y;
     }
-    v6 = *(s32 *)(a1 + 0x21fc);
-    v1 = (u32)local_1c0;
-    if (v7 > v6) {
-        v5 = 0;
+    s32 limit = *(s32 *)(raster + 0x21fc);
+    stack_top = (s32 *)text;
+    if (deviation_x > limit) {
+        depth = 0;
         do {
-            v7 = v7 >> 2;
-            v5 = v5 + 1;
-            v1 = (u32)local_1c0;
-        } while (v7 > v6);
+            deviation_x = deviation_x >> 2;
+            depth++;
+            stack_top = (s32 *)text;
+        } while (deviation_x > limit);
     } else {
-        v5 = 0;
+        depth = 0;
     }
     while (1) {
-        if (v5 > 0) {
-            v1 = v1 + 4;
-            v1 = v1 + 4;
-            v1 = v1 + 4;
-            v1 = v1 + 4;
-            v4 = a2 + a4 * 2 + a6 + 2 >> 2;
-            v3 = a3 + a5 * 2 + a7 + 2 >> 2;
-            v5 = v5 - 1;
-            *(s32 *)(v1 - 16) = v4;
-            *(s32 *)(v1 - 12) = v3;
-            v1 = v1 + 4;
-            v2 = v1 + 4;
-            *(s32 *)(v2 - 16) = a6 + a4 + 1 >> 1;
-            *(s32 *)(v2 - 12) = a5 + a7 + 1 >> 1;
-            *(s32 *)(v2 - 8) = a6;
-            *(s32 *)v1 = a7;
-            *(s32 *)v2 = v5;
-            v1 = v2 + 4;
-            a4 = a2 + a4 + 1 >> 1;
-            a5 = a3 + a5 + 1 >> 1;
-            a6 = v4;
-            a7 = v3;
+        if (depth > 0) {
+            stack_top++;
+            stack_top++;
+            stack_top++;
+            stack_top++;
+            s32 middle_x = start_x + control_x * 2 + end_x + 2 >> 2;
+            s32 middle_y = start_y + control_y * 2 + end_y + 2 >> 2;
+            depth--;
+            stack_top[-4] = middle_x;
+            stack_top[-3] = middle_y;
+            stack_top++;
+            stack_next = stack_top + 1;
+            stack_next[-4] = end_x + control_x + 1 >> 1;
+            stack_next[-3] = control_y + end_y + 1 >> 1;
+            stack_next[-2] = end_x;
+            *stack_top = end_y;
+            *stack_next = depth;
+            stack_top = stack_next + 1;
+            control_x = start_x + control_x + 1 >> 1;
+            control_y = start_y + control_y + 1 >> 1;
+            end_x = middle_x;
+            end_y = middle_y;
         } else {
-            fn_00940290(a1, a2, a3, a6, a7);
-            if (v1 > (u32)local_1c0) {
-                v5 = *(s32 *)(v1 - 4);
-                v1 = v1 - 4;
-                v1 = v1 - 4;
-                a7 = *(s32 *)v1;
-                a6 = *(s32 *)(v1 - 4);
-                v1 = v1 - 4;
-                v1 = v1 - 4;
-                a5 = *(s32 *)v1;
-                a4 = *(s32 *)(v1 - 4);
-                v1 = v1 - 4;
-                v1 = v1 - 4;
-                a3 = *(s32 *)v1;
-                a2 = *(s32 *)(v1 - 4);
-                v1 = v1 - 4;
+            add_line_edges(raster, start_x, start_y, end_x, end_y);
+            if ((u32)stack_top > (u32)text) {
+                depth = stack_top[-1];
+                stack_top--;
+                stack_top--;
+                end_y = *stack_top;
+                end_x = stack_top[-1];
+                stack_top--;
+                stack_top--;
+                control_y = *stack_top;
+                control_x = stack_top[-1];
+                stack_top--;
+                stack_top--;
+                start_y = *stack_top;
+                start_x = stack_top[-1];
+                stack_top--;
             } else {
                 break;
             }

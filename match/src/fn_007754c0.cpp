@@ -1,24 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_005409b0(s32);
-struct T {
-    u8 fn_007754c0(s32, s32);
-};
-
-u8 T::fn_007754c0(s32 a1, s32 a2)
+u8 NationalTeams::get_max_squad_size(Club *team, s32 is_second_team)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    if (fn_005409b0(a1) == 0) {
-        if (a2 != 0) {
+    s8 squad_type;
+    if (is_youth_national_team(team) == 0) {
+        if (is_second_team != 0) {
             goto one;
         }
-        v1 = 0;
-    } else if (a2 != 0) {
+        squad_type = 0;
+    } else if (is_second_team != 0) {
 one:
-        v1 = 1;
+        squad_type = 1;
     } else {
-        v1 = 2;
+        squad_type = 2;
     }
-    if (fn_005409b0(a1) != 0) { return *(s8 *)(v1 * 20 + *(s32 *)*(s32 *)(a1 + 83) * 110 + *(s32 *)(self + 4) + 66); } return *(s8 *)(v1 * 20 + *(s32 *)*(s32 *)(a1 + 83) * 110 + *(s32 *)(self + 4) + 66);
+    if (is_youth_national_team(team) != 0) { return *(s8 *)(squad_type * 20 + *(s32 *)team->nation * 110 + this->nation_records + 66); } return *(s8 *)(squad_type * 20 + *(s32 *)team->nation * 110 + this->nation_records + 66);
 }

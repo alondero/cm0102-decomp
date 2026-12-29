@@ -1,10 +1,9 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-
-extern "C" u32 fn_00948654(s32 a1)
+extern "C" u32 fn_00948654(s32 value)
 {
-    switch (a1) {
+    switch (value) {
     default:
         return 0;
     case 950:

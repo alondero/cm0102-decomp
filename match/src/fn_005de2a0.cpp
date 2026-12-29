@@ -1,16 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    void fn_005de2a0(s32, s32, s8, s8, s8);
-};
-
-void T::fn_005de2a0(s32 a1, s32 a2, s8 a3, s8 a4, s8 a5)
+void GerSecond::set_club_status(Club *club, s32 unused_value, s8 first, s8 second, s8 third)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    *(s8 *)(v1 + 115) = a3 * 2 - 1;
-    *(s8 *)(v1 + 116) = a4 * 2 - 1;
-    *(s8 *)(v1 + 117) = a5 * 2 - 1;
+    char *entry;
+    entry = this->statistics->find_club_record(club);
+    entry[115] = first * 2 - 1;
+    entry[116] = second * 2 - 1;
+    entry[117] = third * 2 - 1;
 }

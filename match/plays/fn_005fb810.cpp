@@ -1,7 +1,7 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    void fn_008e5710();
+};
 struct Bits0_4 {
     u8 field : 4;
 };
@@ -16,232 +16,176 @@ struct SBits6_1 {
     u8 before : 6;
     s8 field : 1;
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009898f4[];
-extern "C" u8 g_009cf11c[];
-extern "C" u8 g_009cf14c[];
-extern "C" u8 g_009cf154[];
-extern "C" u8 g_009cf15c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" s16 g_00b77c7a;
-extern "C" s32 g_00de1d08;
-void fn_005e8290(s32, s32, s32);
-void fn_0090bea0(s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009466d0(s32, s32, s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    Date fn_00417c10(s32);
-    void fn_00487810();
-    s32 fn_005fb810(s32);
-    s32 fn_00896570(s32, s32);
-    void fn_008e5710();
-};
+#pragma pack(1)
+void before() {}
 
-s32 T::fn_005fb810(s32 a1)
+s32 HumanManager::reset_manager_record(Person *person)
 {
-    u8 whole_frame[1056];
-    s32 self = (s32)this;
-
-
-
-
-    u8 frame__10[16];
-    s32 local_100010;
-    s32 local_100008;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
+    struct Frame {
+        u8 unused[4];
+        char out_path[260];
+        char out_path_2[260];
+        char out_path_3[260];
+        char out_path_4[260];
+        u8 unused_2[12];
+    } frame;
+    char frame__10[16];
+    s32 result;
+    StaffContracts *staff_contracts;
+    ClubRecords2 *start_date;
+    s8 *count;
+    s32 *count_2;
+    char *text;
+    char *text_2;
+    s32 *pointer;
+    s32 value;
     s8 unset8;
-    *&local_100008 = self;
-    Search o_frame_20;
-    ((T *)(u32)(u8 *)&frame__10)->fn_00487810();
-    if (a1 == 0) {
-        a1 = *(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768);
-        if (a1 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_009cf11c, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 174);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
-            v1 = 0;
-            return v1;
+    s32 value_2 = (s32)this;
+    Search search;
+    ((ClubScreens2 *)(u8 *)&frame__10)->construct();
+    if (person == 0) {
+        person = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+        if (person == 0) {
+            REPORT_ERROR(human_manager_source, 174);
+            result = 0;
+            return result;
         }
     }
-    v3 = *(s32 *)a1 - *(s32 *)g_00ae2364 + 16;
-    if (v3 < 0 || v3 > *(s32 *)(self + 4) - 1) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009cf11c, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 186);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        v1 = 0;
-        return v1;
+    s32 value_3 = *(s32 *)person - person_count + 16;
+    if (value_3 < 0 || value_3 > this->manager_count - 1) {
+        REPORT_ERROR(human_manager_source, 186);
+        result = 0;
+        return result;
     }
-    fn_0090bea0((u32)g_009cf15c, (u32)(*(u8 (*)[260])(whole_frame + 524)));
-    fn_0090bea0((u32)g_009cf154, (u32)(*(u8 (*)[260])(whole_frame + 4)));
-    fn_0090bea0((u32)g_009898f4, (u32)(*(u8 (*)[260])(whole_frame + 264)));
-    fn_0090bea0((u32)g_009cf14c, (u32)(*(u8 (*)[260])(whole_frame + 784)));
-    v4 = v3 * 5;
-    *&local_100010 = 5;
-    v2 = v4 * 0x21c0 + *(s32 *)self - v3 * 465;
-    v26 = v2 + 0x18e5;
+    create_user_folder(g_009cf15c, frame.out_path_3);
+    create_user_folder(g_009cf154, frame.out_path);
+    create_user_folder(g_009898f4, frame.out_path_2);
+    create_user_folder(g_009cf14c, frame.out_path_4);
+    s32 value_4 = value_3 * 5;
+    s32 value_5 = 5;
+    s32 value_6 = value_4 * 0x21c0 + *(s32 *)this - value_3 * 465;
+    s32 value_7 = value_6 + 0x18e5;
     do {
-        memcpy((s32 *)(v26 - 0x18e5), (s32 *)((T *)g_00de1d08)->fn_00896570(0, 0), 0x18e3);
-        *(s16 *)(v26 - 2) = 0;
-        *(s16 *)v26 = 0;
-        *(s16 *)(v26 + 2) = 0;
-        *(s16 *)(v26 + 4) = 0;
-        *(s8 *)(v26 + 6) = 1;
-        *(s8 *)(v26 + 7) = 1;
-        *(s32 *)(v26 + 8) = 0;
-        fn_009466d0(v26 + 12, (u32)(*(u8 (*)[260])(whole_frame + 524)), 260);
-        *(s8 *)(v26 + 271) = 0;
-        memset((s32 *)(v26 + 272), 0, 1040);
-        memset((s32 *)(v26 + 1312), -1, 200);
-        v26 = v26 + 0x1ecd;
-        v25 = *&local_100010 -= 1;
-    } while (v25 != 0);
-    v24 = *&local_100008;
-    if (*(s32 *)(v2 + 0x9ace) != 0) {
-        *(s32 *)(v24 + 8) -= 1;
+        memcpy((s32 *)(value_7 - 0x18e5), (s32 *)tactics_manager->get_formation(0, 0), 0x18e3);
+        *(s16 *)(value_7 - 2) = 0;
+        *(s16 *)value_7 = 0;
+        *(s16 *)(value_7 + 2) = 0;
+        *(s16 *)(value_7 + 4) = 0;
+        *(s8 *)(value_7 + 6) = 1;
+        *(s8 *)(value_7 + 7) = 1;
+        *(s32 *)(value_7 + 8) = 0;
+        fn_009466d0((char *)(value_7 + 12), frame.out_path_3, 260);
+        *(s8 *)(value_7 + 271) = 0;
+        memset((s32 *)(value_7 + 272), 0, 1040);
+        memset((s32 *)(value_7 + 1312), -1, 200);
+        value_7 += 0x1ecd;
+        value = value_5 -= 1;
+    } while (value != 0);
+    pointer = (s32 *)value_2;
+    if (*(s32 *)(value_6 + 0x9ace) != 0) {
+        pointer[2]--;
     }
-    if (*(s32 *)(v2 + 0x9a01) != 0) {
-        *(s32 *)(v24 + 12) -= 1;
+    if (*(s32 *)(value_6 + 0x9a01) != 0) {
+        pointer[3]--;
     }
-    v23 = *(s32 *)(v2 + 0x9a59);
-    if (v23 != 0) {
-        *(s32 *)v23 = 0;
-        v22 = *(s32 *)(v2 + 0x9a59);
-        if (v22 != 0) {
-            ((T *)v22)->fn_008e5710();
-            fn_00944c94(v22);
+    s32 value_8 = *(s32 *)(value_6 + 0x9a59);
+    if (value_8 != 0) {
+        *(s32 *)value_8 = 0;
+        text_2 = (char *)*(s32 *)(value_6 + 0x9a59);
+        if (text_2 != 0) {
+            ((T *)text_2)->fn_008e5710();
+            delete_object((s32)text_2);
         }
     }
-    v21 = *(s32 *)(v2 + 0x9a5d);
-    if (v21 != 0) {
-        *(s32 *)v21 = 0;
-        v20 = *(s32 *)(v2 + 0x9a5d);
-        if (v20 != 0) {
-            ((T *)v20)->fn_008e5710();
-            fn_00944c94(v20);
+    s32 value_9 = *(s32 *)(value_6 + 0x9a5d);
+    if (value_9 != 0) {
+        *(s32 *)value_9 = 0;
+        text = (char *)*(s32 *)(value_6 + 0x9a5d);
+        if (text != 0) {
+            ((T *)text)->fn_008e5710();
+            delete_object((s32)text);
         }
     }
-    *(s32 *)(v2 + 0x9a01) = 0;
-    *(s8 *)(v2 + 0x9a05) = 0;
-    v10 = v2 + 0x9a09;
-    *(s32 *)v10 = *(s32 *)&o_frame_20;
-    *(s32 *)(v10 + 4) = *(s32 *)((u8 *)&o_frame_20 + 4);
-    *(s32 *)(v10 + 8) = *(s32 *)((u8 *)&o_frame_20 + 8);
-    *(s32 *)(v10 + 12) = *(s32 *)((u8 *)&o_frame_20 + 12);
-    v19 = v10 + 16;
-    v16 = 3;
-    v17 = (u32)((u8 *)&o_frame_20 + 16);
+    *(s32 *)(value_6 + 0x9a01) = 0;
+    *(s8 *)(value_6 + 0x9a05) = 0;
+    staff_contracts = (StaffContracts *)(value_6 + 0x9a09);
+    *(s32 *)staff_contracts = *(s32 *)&search;
+    staff_contracts->club_index = (Club *)*(s32 *)((u8 *)&search + 4);
+    staff_contracts->field_8 = *(s32 *)((u8 *)&search + 8);
+    staff_contracts->wage = *(s32 *)((u8 *)&search + 12);
+    count_2 = &staff_contracts->field_10;
+    s32 count_3 = 3;
+    s32 value_10 = (u32)((u8 *)&search + 16);
     do {
-        v18 = v17 + 4;
-        *(s32 *)v19 = *(s32 *)v17;
-        v19 = v19 + 4;
-        v16 = v16 - 1;
-        v17 = v18;
-    } while (v16 != 0);
-    v15 = (u32)(u8 *)&o_frame_20 - v10;
-    v13 = v10 + 28;
-    v14 = -v10 - 28;
+        s32 value_11 = value_10 + 4;
+        *count_2 = *(s32 *)value_10;
+        count_2++;
+        count_3--;
+        value_10 = value_11;
+    } while (count_3 != 0);
+    s32 value_12 = (u32)&search - (s32)staff_contracts;
+    count = &staff_contracts->field_1c;
+    s32 value_13 = -(s32)staff_contracts - 28;
     do {
-        *(s8 *)v13 = *(s8 *)(v15 + v13);
-        v13 = v13 + 1;
-    } while ((u32)(v14 + v13) < 5);
-    v12 = v10 + 37;
-    *(s32 *)(v10 + 33) = *(s32 *)((u8 *)&o_frame_20 + 33);
-    ((T *)v12)->fn_00417c10((u32)((u8 *)&o_frame_20 + 37));
-    ((T *)(v10 + 45))->fn_00417c10((u32)((u8 *)&o_frame_20 + 45));
-    ((SBits0_6 *)(v10 + 53))->field = ((SBits0_6 *)((u8 *)&o_frame_20 + 53))->field;
-    ((SBits6_1 *)(v10 + 53))->field = ((SBits6_1 *)((u8 *)&o_frame_20 + 53))->field;
-    ((Bits7_1 *)(v10 + 53))->field = ((Bits7_1 *)((u8 *)&o_frame_20 + 53))->field;
-    *(s32 *)(v10 + 54) = *(s32 *)((u8 *)&o_frame_20 + 54);
-    *(s8 *)(v10 + 58) = *(s8 *)((u8 *)&o_frame_20 + 58);
-    *(s16 *)(v10 + 59) = *(s16 *)((u8 *)&o_frame_20 + 59);
-    *(s8 *)(v10 + 61) = *(s8 *)((u8 *)&o_frame_20 + 61);
-    *(s8 *)(v10 + 62) = *(s8 *)((u8 *)&o_frame_20 + 62);
-    *(s8 *)(v10 + 63) = *(s8 *)((u8 *)&o_frame_20 + 63);
-    *(s32 *)(v10 + 64) = *(s32 *)((u8 *)&o_frame_20 + 64);
-    *(s8 *)(v10 + 68) = *(s8 *)((u8 *)&o_frame_20 + 68);
-    *(s32 *)(v10 + 69) = *(s32 *)((u8 *)&o_frame_20 + 69);
-    *(s8 *)(v10 + 73) = *(s8 *)((u8 *)&o_frame_20 + 73);
-    *(s32 *)(v10 + 74) = *(s32 *)((u8 *)&o_frame_20 + 74);
-    *(s8 *)(v10 + 78) = *(s8 *)((u8 *)&o_frame_20 + 78);
-    v9 = *(s8 *)(v10 + 79);
-    v11 = (v9 ^ unset8) & 15;
-    ((Bits0_4 *)(v10 + 79))->field = unset8;
-    *(s8 *)(v10 + 79) = (v11 ^ v9 ^ *(u16 *)((u8 *)&o_frame_20 + 78) >> 8) & 15 ^ *(u16 *)((u8 *)&o_frame_20 + 78) >> 8;
-    *(s32 *)(v2 + 0x9a59) = 0;
-    *(s32 *)(v2 + 0x9a5d) = 0;
-    *(s32 *)(v2 + 0x9a61) = 0;
-    *(s32 *)(v2 + 0x9a65) = 0;
-    *(s8 *)(v2 + 0x9a69) = 0;
-    *(s8 *)(v2 + 0x9a6a) = 0;
-    *(s8 *)(v2 + 0x9a9c) = 0;
-    *(s32 *)(v2 + 0x9ace) = 0;
-    *(s16 *)(v2 + 0x9ad2) = 125;
-    memset((s32 *)(v2 + 0x9ad4), 0, 79);
-    fn_009466d0(v2 + 0x9ba8, (u32)(*(u8 (*)[260])(whole_frame + 4)), 260);
-    v8 = v2 + 0x9cac;
-    *(s8 *)(v2 + 0x9cab) = 0;
-    memset((s32 *)v8, 0, 1040);
-    fn_009466d0(v2 + 0xa0bc, (u32)(*(u8 (*)[260])(whole_frame + 264)), 260);
-    v7 = v2 + 0xa1c0;
-    *(s8 *)(v2 + 0xa1bf) = 0;
-    memset((s32 *)v7, 0, 1040);
-    fn_009466d0(v2 + 0xa5d0, (u32)(*(u8 (*)[260])(whole_frame + 784)), 260);
-    *(s8 *)(v2 + 0xa6d3) = 0;
-    v6 = v2 + 0xa6d4;
-    *(s32 *)v6 = *(s32 *)&frame__10;
-    *(s32 *)(v6 + 4) = *(s32 *)((u8 *)&frame__10 + 4);
-    *(s32 *)(v6 + 8) = *(s32 *)((u8 *)&frame__10 + 8);
-    *(s16 *)(v6 + 12) = *(s16 *)((u8 *)&frame__10 + 12);
-    v5 = *(s8 *)((u8 *)&frame__10 + 14);
-    *(s32 *)(v2 + 0xa6e3) = 0;
-    *(s32 *)(v2 + 0xa6e7) = 0;
-    *(s8 *)(v6 + 14) = v5;
-    *(s32 *)(v2 + 0xa6eb) = 0;
-    v1 = 1;
-    return v1;
-    return v1;
+        *count = *(s8 *)(value_12 + (s32)count);
+        count++;
+    } while ((u32)(value_13 + (s32)count) < 5);
+    start_date = (ClubRecords2 *)&staff_contracts->start_date;
+    staff_contracts->field_21 = (Club *)*(s32 *)((u8 *)&search + 33);
+    start_date->copy_date((Date *)(u32)((u8 *)&search + 37));
+    ((ClubRecords2 *)&staff_contracts->expiry_date)->copy_date((Date *)(u32)((u8 *)&search + 45));
+    ((SBits0_6 *)(s32)&staff_contracts->contract_type)->field = ((SBits0_6 *)((u8 *)&search + 53))->field;
+    ((SBits6_1 *)(s32)&staff_contracts->contract_type)->field = ((SBits6_1 *)((u8 *)&search + 53))->field;
+    ((Bits7_1 *)(s32)&staff_contracts->contract_type)->field = ((Bits7_1 *)((u8 *)&search + 53))->field;
+    staff_contracts->field_36 = *(s32 *)((u8 *)&search + 54);
+    staff_contracts->field_3a = *(s8 *)((u8 *)&search + 58);
+    staff_contracts->field_3b = *(s16 *)((u8 *)&search + 59);
+    staff_contracts->happiness = *(s8 *)((u8 *)&search + 61);
+    staff_contracts->field_3e = *(s8 *)((u8 *)&search + 62);
+    staff_contracts->field_3f = *(s8 *)((u8 *)&search + 63);
+    staff_contracts->concerns = *(s32 *)((u8 *)&search + 64);
+    staff_contracts->mood = *(s8 *)((u8 *)&search + 68);
+    staff_contracts->field_45 = *(s32 *)((u8 *)&search + 69);
+    staff_contracts->field_49 = *(s8 *)((u8 *)&search + 73);
+    staff_contracts->field_4a = (Person *)*(s32 *)((u8 *)&search + 74);
+    staff_contracts->flags = *(s8 *)((u8 *)&search + 78);
+    s8 squad_status = staff_contracts->squad_status;
+    s8 value_14 = (squad_status ^ unset8) & 15;
+    ((Bits0_4 *)(s32)&staff_contracts->squad_status)->field = unset8;
+    staff_contracts->squad_status = (value_14 ^ squad_status ^ *(u16 *)((u8 *)&search + 78) >> 8) & 15 ^ *(u16 *)((u8 *)&search + 78) >> 8;
+    *(s32 *)(value_6 + 0x9a59) = 0;
+    *(s32 *)(value_6 + 0x9a5d) = 0;
+    *(s32 *)(value_6 + 0x9a61) = 0;
+    *(s32 *)(value_6 + 0x9a65) = 0;
+    *(s8 *)(value_6 + 0x9a69) = 0;
+    *(s8 *)(value_6 + 0x9a6a) = 0;
+    *(s8 *)(value_6 + 0x9a9c) = 0;
+    *(s32 *)(value_6 + 0x9ace) = 0;
+    *(s16 *)(value_6 + 0x9ad2) = 125;
+    memset((s32 *)(value_6 + 0x9ad4), 0, 79);
+    fn_009466d0((char *)(value_6 + 0x9ba8), frame.out_path, 260);
+    s32 value_15 = value_6 + 0x9cac;
+    *(s8 *)(value_6 + 0x9cab) = 0;
+    memset((s32 *)value_15, 0, 1040);
+    fn_009466d0((char *)(value_6 + 0xa0bc), frame.out_path_2, 260);
+    s32 value_16 = value_6 + 0xa1c0;
+    *(s8 *)(value_6 + 0xa1bf) = 0;
+    memset((s32 *)value_16, 0, 1040);
+    fn_009466d0((char *)(value_6 + 0xa5d0), frame.out_path_4, 260);
+    *(s8 *)(value_6 + 0xa6d3) = 0;
+    s32 value_17 = value_6 + 0xa6d4;
+    *(s32 *)value_17 = *(s32 *)&frame__10;
+    *(s32 *)(value_17 + 4) = *(s32 *)((u8 *)&frame__10 + 4);
+    *(s32 *)(value_17 + 8) = *(s32 *)((u8 *)&frame__10 + 8);
+    *(s16 *)(value_17 + 12) = *(s16 *)((u8 *)&frame__10 + 12);
+    s8 value_18 = *(s8 *)((u8 *)&frame__10 + 14);
+    *(s32 *)(value_6 + 0xa6e3) = 0;
+    *(s32 *)(value_6 + 0xa6e7) = 0;
+    *(s8 *)(value_17 + 14) = value_18;
+    *(s32 *)(value_6 + 0xa6eb) = 0;
+    result = 1;
+    return result;
+    return result;
 }

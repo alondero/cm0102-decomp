@@ -1,570 +1,547 @@
 #include "match.h"
 
-u32 fn_00932c30(s32, s32, s32, s32);
-extern "C" u32 fn_00945bfe(s32, s32, s32, s32);
+u32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
+extern "C" u32 read_file(s32, s32, s32, s32);  // fn_00945bfe
 
-u32 fn_0054dc90(u32 a1, u32 a2, u32 a3, u32 a4)
+u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
 {
-    u32 v1;
-    u32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    u32 v6;
-    u32 v7;
-    s32 v8;
-    u32 v9;
-    u32 v10;
-    s32 v11;
-    u32 v12;
-    u32 v13;
-    u32 v14;
-    u32 v15;
-    s32 v16;
-    u32 v17;
-    u32 v18;
-    s32 v19;
-    u32 v20;
-    u32 v21;
-    s32 v22;
-    u32 v23;
-    u32 v24;
-    s32 v25;
-    u32 v26;
-    u32 v27;
-    u32 v28;
-    u32 v29;
-    s32 v30;
-    u32 v31;
-    s32 v32;
-    u32 v33;
-    u32 v34;
-    u32 v35;
-    u32 v36;
-    u32 v37;
-    u32 v38;
-    u32 v39;
-    u32 v40;
-    u32 v41;
-    u32 v42;
-    u32 v43;
-    u32 v44;
-    u32 v45;
-    u32 v46;
-    u32 v47;
-    u32 v48;
-    u8 v49;
-    u32 v50;
-    u32 v51;
-    u32 v52;
-    u32 v53;
-    u32 v54;
-    u32 v55;
-    u32 v56;
-    u32 v57;
-    u32 v58;
-    u32 v59;
-    u32 v60;
-    u32 v61;
-    u32 v62;
-    u32 v63;
-    u32 v64;
-    u32 v65;
-    u32 v66;
-    u32 v67;
-    u32 v68;
-    v1 = 0;
-    if (*(u32 *)((u8 *)&a1 + 12) > 0) {
-        v3 = *(s32 *)&a1;
+    u32 buffered;
+    s32 record_at;
+    u32 buffered_2;
+    u32 buffered_3;
+    u32 buffered_4;
+    u32 buffered_5;
+    u32 buffered_6;
+    u32 buffered_7;
+    u32 buffered_8;
+    u32 buffered_9;
+    u32 buffered_10;
+    u32 buffered_11;
+    u32 buffered_12;
+    u32 buffered_13;
+    u32 buffered_14;
+    u32 buffered_15;
+    u32 buffered_16;
+    u32 buffered_17;
+    u32 buffered_18;
+    u32 buffered_19;
+    u32 buffered_20;
+    u32 buffered_21;
+    u32 buffered_22;
+    u32 buffered_23;
+    u32 buffered_24;
+    u32 buffered_25;
+    u32 buffered_26;
+    u32 buffered_27;
+    u32 buffered_28;
+    u32 buffered_29;
+    u32 buffered_30;
+    u32 buffered_31;
+    u32 buffered_32;
+    u32 buffered_33;
+    u32 buffered_34;
+    u32 buffered_35;
+    u32 buffered_36;
+    u32 buffered_37;
+    u32 buffered_38;
+    u32 buffered_39;
+    u32 buffered_40;
+    u32 buffered_41;
+    u32 buffered_42;
+    u32 buffered_43;
+    u32 buffered_44;
+    u32 buffered_45;
+    u32 buffered_46;
+    u32 buffered_47;
+    u32 buffered_48;
+    u32 index = 0;
+    if (*(u32 *)((u8 *)&stream + 12) > 0) {
+        s32 value = *(s32 *)&stream;
         while (1) {
-            v32 = *(s32 *)((u8 *)&a1 + 4);
-            v5 = v1 * 9;
-            if (v32 != 0) {
-                v4 = *(s32 *)((u8 *)&a1 + 8) + v1 * 5 + v5 * 64;
-                v68 = fn_00932c30(v4, 4, 1, v3);
+            s32 value_2 = *(s32 *)((u8 *)&stream + 4);
+            s32 value_3 = index * 9;
+            if (value_2 != 0) {
+                record_at = *(s32 *)((u8 *)&stream + 8) + index * 5 + value_3 * 64;
+                buffered_48 = read_buffered(record_at, 4, 1, value);
             } else {
-                v4 = *(s32 *)((u8 *)&a1 + 8) + v1 * 5 + v5 * 64;
-                v68 = fn_00945bfe(v4, 4, 1, v3);
+                record_at = *(s32 *)((u8 *)&stream + 8) + index * 5 + value_3 * 64;
+                buffered_48 = read_file(record_at, 4, 1, value);
             }
-            if (v68 >= 1) {
-                if (v32 != 0) {
-                    v67 = fn_00932c30(v4 + 4, 51, 1, v3);
+            if (buffered_48 >= 1) {
+                if (value_2 != 0) {
+                    buffered_47 = read_buffered(record_at + 4, 51, 1, value);
                 } else {
-                    v67 = fn_00945bfe(v4 + 4, 51, 1, v3);
+                    buffered_47 = read_file(record_at + 4, 51, 1, value);
                 }
-                if (v67 >= 1) {
-                    if (v32 != 0) {
-                        v66 = fn_00932c30(v4 + 56, 26, 1, v3);
+                if (buffered_47 >= 1) {
+                    if (value_2 != 0) {
+                        buffered_46 = read_buffered(record_at + 56, 26, 1, value);
                     } else {
-                        v66 = fn_00945bfe(v4 + 56, 26, 1, v3);
+                        buffered_46 = read_file(record_at + 56, 26, 1, value);
                     }
-                    if (v66 >= 1) {
-                        if (v32 != 0) {
-                            v65 = fn_00932c30(v4 + 83, 4, 1, v3);
+                    if (buffered_46 >= 1) {
+                        if (value_2 != 0) {
+                            buffered_45 = read_buffered(record_at + 83, 4, 1, value);
                         } else {
-                            v65 = fn_00945bfe(v4 + 83, 4, 1, v3);
+                            buffered_45 = read_file(record_at + 83, 4, 1, value);
                         }
-                        if (v65 >= 1) {
-                            if (v32 != 0) {
-                                v64 = fn_00932c30(v4 + 87, 4, 1, v3);
+                        if (buffered_45 >= 1) {
+                            if (value_2 != 0) {
+                                buffered_44 = read_buffered(record_at + 87, 4, 1, value);
                             } else {
-                                v64 = fn_00945bfe(v4 + 87, 4, 1, v3);
+                                buffered_44 = read_file(record_at + 87, 4, 1, value);
                             }
-                            if (v64 >= 1) {
-                                if (v32 != 0) {
-                                    v63 = fn_00932c30(v4 + 91, 4, 1, v3);
+                            if (buffered_44 >= 1) {
+                                if (value_2 != 0) {
+                                    buffered_43 = read_buffered(record_at + 91, 4, 1, value);
                                 } else {
-                                    v63 = fn_00945bfe(v4 + 91, 4, 1, v3);
+                                    buffered_43 = read_file(record_at + 91, 4, 1, value);
                                 }
-                                if (v63 >= 1) {
-                                    if (v32 != 0) {
-                                        v62 = fn_00932c30(v4 + 95, 1, 1, v3);
+                                if (buffered_43 >= 1) {
+                                    if (value_2 != 0) {
+                                        buffered_42 = read_buffered(record_at + 95, 1, 1, value);
                                     } else {
-                                        v62 = fn_00945bfe(v4 + 95, 1, 1, v3);
+                                        buffered_42 = read_file(record_at + 95, 1, 1, value);
                                     }
-                                    if (v62 >= 1) {
-                                        if (v32 != 0) {
-                                            v61 = fn_00932c30(v4 + 96, 4, 1, v3);
+                                    if (buffered_42 >= 1) {
+                                        if (value_2 != 0) {
+                                            buffered_41 = read_buffered(record_at + 96, 4, 1, value);
                                         } else {
-                                            v61 = fn_00945bfe(v4 + 96, 4, 1, v3);
+                                            buffered_41 = read_file(record_at + 96, 4, 1, value);
                                         }
-                                        if (v61 >= 1) {
-                                            if (v32 != 0) {
-                                                v60 = fn_00932c30(v4 + 100, 1, 1, v3);
+                                        if (buffered_41 >= 1) {
+                                            if (value_2 != 0) {
+                                                buffered_40 = read_buffered(record_at + 100, 1, 1, value);
                                             } else {
-                                                v60 = fn_00945bfe(v4 + 100, 1, 1, v3);
+                                                buffered_40 = read_file(record_at + 100, 1, 1, value);
                                             }
-                                            if (v60 >= 1) {
-                                                if (v32 != 0) {
-                                                    v59 = fn_00932c30(v4 + 101, 4, 1, v3);
+                                            if (buffered_40 >= 1) {
+                                                if (value_2 != 0) {
+                                                    buffered_39 = read_buffered(record_at + 101, 4, 1, value);
                                                 } else {
-                                                    v59 = fn_00945bfe(v4 + 101, 4, 1, v3);
+                                                    buffered_39 = read_file(record_at + 101, 4, 1, value);
                                                 }
-                                                if (v59 >= 1) {
-                                                    if (v32 != 0) {
-                                                        v58 = fn_00932c30(v4 + 105, 4, 1, v3);
+                                                if (buffered_39 >= 1) {
+                                                    if (value_2 != 0) {
+                                                        buffered_38 = read_buffered(record_at + 105, 4, 1, value);
                                                     } else {
-                                                        v58 = fn_00945bfe(v4 + 105, 4, 1, v3);
+                                                        buffered_38 = read_file(record_at + 105, 4, 1, value);
                                                     }
-                                                    if (v58 >= 1) {
-                                                        if (v32 != 0) {
-                                                            v57 = fn_00932c30(v4 + 109, 1, 1, v3);
+                                                    if (buffered_38 >= 1) {
+                                                        if (value_2 != 0) {
+                                                            buffered_37 = read_buffered(record_at + 109, 1, 1, value);
                                                         } else {
-                                                            v57 = fn_00945bfe(v4 + 109, 1, 1, v3);
+                                                            buffered_37 = read_file(record_at + 109, 1, 1, value);
                                                         }
-                                                        if (v57 >= 1) {
-                                                            if (v32 != 0) {
-                                                                v56 = fn_00932c30(v4 + 110, 4, 1, v3);
+                                                        if (buffered_37 >= 1) {
+                                                            if (value_2 != 0) {
+                                                                buffered_36 = read_buffered(record_at + 110, 4, 1, value);
                                                             } else {
-                                                                v56 = fn_00945bfe(v4 + 110, 4, 1, v3);
+                                                                buffered_36 = read_file(record_at + 110, 4, 1, value);
                                                             }
-                                                            if (v56 >= 1) {
-                                                                if (v32 != 0) {
-                                                                    v55 = fn_00932c30(v4 + 114, 1, 1, v3);
+                                                            if (buffered_36 >= 1) {
+                                                                if (value_2 != 0) {
+                                                                    buffered_35 = read_buffered(record_at + 114, 1, 1, value);
                                                                 } else {
-                                                                    v55 = fn_00945bfe(v4 + 114, 1, 1, v3);
+                                                                    buffered_35 = read_file(record_at + 114, 1, 1, value);
                                                                 }
-                                                                if (v55 >= 1) {
-                                                                    if (v32 != 0) {
-                                                                        v54 = fn_00932c30(v4 + 115, 4, 1, v3);
+                                                                if (buffered_35 >= 1) {
+                                                                    if (value_2 != 0) {
+                                                                        buffered_34 = read_buffered(record_at + 115, 4, 1, value);
                                                                     } else {
-                                                                        v54 = fn_00945bfe(v4 + 115, 4, 1, v3);
+                                                                        buffered_34 = read_file(record_at + 115, 4, 1, value);
                                                                     }
-                                                                    if (v54 >= 1) {
-                                                                        if (v32 != 0) {
-                                                                            v53 = fn_00932c30(v4 + 119, 4, 1, v3);
+                                                                    if (buffered_34 >= 1) {
+                                                                        if (value_2 != 0) {
+                                                                            buffered_33 = read_buffered(record_at + 119, 4, 1, value);
                                                                         } else {
-                                                                            v53 = fn_00945bfe(v4 + 119, 4, 1, v3);
+                                                                            buffered_33 = read_file(record_at + 119, 4, 1, value);
                                                                         }
-                                                                        if (v53 >= 1) {
-                                                                            if (v32 != 0) {
-                                                                                v52 = fn_00932c30(v4 + 123, 4, 1, v3);
+                                                                        if (buffered_33 >= 1) {
+                                                                            if (value_2 != 0) {
+                                                                                buffered_32 = read_buffered(record_at + 123, 4, 1, value);
                                                                             } else {
-                                                                                v52 = fn_00945bfe(v4 + 123, 4, 1, v3);
+                                                                                buffered_32 = read_file(record_at + 123, 4, 1, value);
                                                                             }
-                                                                            if (v52 >= 1) {
-                                                                                if (v32 != 0) {
-                                                                                    v51 = fn_00932c30(v4 + 127, 1, 1, v3);
+                                                                            if (buffered_32 >= 1) {
+                                                                                if (value_2 != 0) {
+                                                                                    buffered_31 = read_buffered(record_at + 127, 1, 1, value);
                                                                                 } else {
-                                                                                    v51 = fn_00945bfe(v4 + 127, 1, 1, v3);
+                                                                                    buffered_31 = read_file(record_at + 127, 1, 1, value);
                                                                                 }
-                                                                                if (v51 >= 1) {
-                                                                                    if (v32 != 0) {
-                                                                                        v50 = fn_00932c30((u32)&a1, 1, 1, v3);
+                                                                                if (buffered_31 >= 1) {
+                                                                                    if (value_2 != 0) {
+                                                                                        buffered_30 = read_buffered((u32)&stream, 1, 1, value);
                                                                                     } else {
-                                                                                        v50 = fn_00945bfe((u32)&a1, 1, 1, v3);
+                                                                                        buffered_30 = read_file((u32)&stream, 1, 1, value);
                                                                                     }
-                                                                                    if (v50 >= 1) {
-                                                                                        v49 = *(u8 *)&a1;
-                                                                                        *(s16 *)(v4 + 128) = v49;
-                                                                                        if (v49 == 0) {
-                                                                                            *(s16 *)(v4 + 128) = 1;
+                                                                                    if (buffered_30 >= 1) {
+                                                                                        u8 value_4 = *(u8 *)&stream;
+                                                                                        *(s16 *)(record_at + 128) = value_4;
+                                                                                        if (value_4 == 0) {
+                                                                                            *(s16 *)(record_at + 128) = 1;
                                                                                         }
-                                                                                        *(s16 *)(v4 + 128) = *(s16 *)(v4 + 128) * 500;
-                                                                                        if (v32 != 0) {
-                                                                                            v48 = fn_00932c30(v4 + 130, 1, 1, v3);
+                                                                                        *(s16 *)(record_at + 128) = *(s16 *)(record_at + 128) * 500;
+                                                                                        if (value_2 != 0) {
+                                                                                            buffered_29 = read_buffered(record_at + 130, 1, 1, value);
                                                                                         } else {
-                                                                                            v48 = fn_00945bfe(v4 + 130, 1, 1, v3);
+                                                                                            buffered_29 = read_file(record_at + 130, 1, 1, value);
                                                                                         }
-                                                                                        if (v48 >= 1) {
-                                                                                            if (v32 != 0) {
-                                                                                                v47 = fn_00932c30(v4 + 131, 4, 1, v3);
+                                                                                        if (buffered_29 >= 1) {
+                                                                                            if (value_2 != 0) {
+                                                                                                buffered_28 = read_buffered(record_at + 131, 4, 1, value);
                                                                                             } else {
-                                                                                                v47 = fn_00945bfe(v4 + 131, 4, 1, v3);
+                                                                                                buffered_28 = read_file(record_at + 131, 4, 1, value);
                                                                                             }
-                                                                                            if (v47 >= 1) {
-                                                                                                if (v32 != 0) {
-                                                                                                    v46 = fn_00932c30(v4 + 135, 4, 1, v3);
+                                                                                            if (buffered_28 >= 1) {
+                                                                                                if (value_2 != 0) {
+                                                                                                    buffered_27 = read_buffered(record_at + 135, 4, 1, value);
                                                                                                 } else {
-                                                                                                    v46 = fn_00945bfe(v4 + 135, 4, 1, v3);
+                                                                                                    buffered_27 = read_file(record_at + 135, 4, 1, value);
                                                                                                 }
-                                                                                                if (v46 >= 1) {
-                                                                                                    if (v32 != 0) {
-                                                                                                        v45 = fn_00932c30(v4 + 139, 4, 1, v3);
+                                                                                                if (buffered_27 >= 1) {
+                                                                                                    if (value_2 != 0) {
+                                                                                                        buffered_26 = read_buffered(record_at + 139, 4, 1, value);
                                                                                                     } else {
-                                                                                                        v45 = fn_00945bfe(v4 + 139, 4, 1, v3);
+                                                                                                        buffered_26 = read_file(record_at + 139, 4, 1, value);
                                                                                                     }
-                                                                                                    if (v45 >= 1) {
-                                                                                                        if (v32 != 0) {
-                                                                                                            v44 = fn_00932c30(v4 + 143, 4, 1, v3);
+                                                                                                    if (buffered_26 >= 1) {
+                                                                                                        if (value_2 != 0) {
+                                                                                                            buffered_25 = read_buffered(record_at + 143, 4, 1, value);
                                                                                                         } else {
-                                                                                                            v44 = fn_00945bfe(v4 + 143, 4, 1, v3);
+                                                                                                            buffered_25 = read_file(record_at + 143, 4, 1, value);
                                                                                                         }
-                                                                                                        if (v44 >= 1) {
-                                                                                                            if (v32 != 0) {
-                                                                                                                v43 = fn_00932c30(v4 + 147, 4, 1, v3);
+                                                                                                        if (buffered_25 >= 1) {
+                                                                                                            if (value_2 != 0) {
+                                                                                                                buffered_24 = read_buffered(record_at + 147, 4, 1, value);
                                                                                                             } else {
-                                                                                                                v43 = fn_00945bfe(v4 + 147, 4, 1, v3);
+                                                                                                                buffered_24 = read_file(record_at + 147, 4, 1, value);
                                                                                                             }
-                                                                                                            if (v43 >= 1) {
-                                                                                                                if (v32 != 0) {
-                                                                                                                    v42 = fn_00932c30(v4 + 151, 4, 1, v3);
+                                                                                                            if (buffered_24 >= 1) {
+                                                                                                                if (value_2 != 0) {
+                                                                                                                    buffered_23 = read_buffered(record_at + 151, 4, 1, value);
                                                                                                                 } else {
-                                                                                                                    v42 = fn_00945bfe(v4 + 151, 4, 1, v3);
+                                                                                                                    buffered_23 = read_file(record_at + 151, 4, 1, value);
                                                                                                                 }
-                                                                                                                if (v42 >= 1) {
-                                                                                                                    if (v32 != 0) {
-                                                                                                                        v41 = fn_00932c30(v4 + 155, 4, 1, v3);
+                                                                                                                if (buffered_23 >= 1) {
+                                                                                                                    if (value_2 != 0) {
+                                                                                                                        buffered_22 = read_buffered(record_at + 155, 4, 1, value);
                                                                                                                     } else {
-                                                                                                                        v41 = fn_00945bfe(v4 + 155, 4, 1, v3);
+                                                                                                                        buffered_22 = read_file(record_at + 155, 4, 1, value);
                                                                                                                     }
-                                                                                                                    if (v41 >= 1) {
-                                                                                                                        if (v32 != 0) {
-                                                                                                                            v40 = fn_00932c30(v4 + 159, 4, 1, v3);
+                                                                                                                    if (buffered_22 >= 1) {
+                                                                                                                        if (value_2 != 0) {
+                                                                                                                            buffered_21 = read_buffered(record_at + 159, 4, 1, value);
                                                                                                                         } else {
-                                                                                                                            v40 = fn_00945bfe(v4 + 159, 4, 1, v3);
+                                                                                                                            buffered_21 = read_file(record_at + 159, 4, 1, value);
                                                                                                                         }
-                                                                                                                        if (v40 >= 1) {
-                                                                                                                            if (v32 != 0) {
-                                                                                                                                v39 = fn_00932c30(v4 + 163, 4, 1, v3);
+                                                                                                                        if (buffered_21 >= 1) {
+                                                                                                                            if (value_2 != 0) {
+                                                                                                                                buffered_20 = read_buffered(record_at + 163, 4, 1, value);
                                                                                                                             } else {
-                                                                                                                                v39 = fn_00945bfe(v4 + 163, 4, 1, v3);
+                                                                                                                                buffered_20 = read_file(record_at + 163, 4, 1, value);
                                                                                                                             }
-                                                                                                                            if (v39 >= 1) {
-                                                                                                                                if (v32 != 0) {
-                                                                                                                                    v38 = fn_00932c30(v4 + 167, 4, 1, v3);
+                                                                                                                            if (buffered_20 >= 1) {
+                                                                                                                                if (value_2 != 0) {
+                                                                                                                                    buffered_19 = read_buffered(record_at + 167, 4, 1, value);
                                                                                                                                 } else {
-                                                                                                                                    v38 = fn_00945bfe(v4 + 167, 4, 1, v3);
+                                                                                                                                    buffered_19 = read_file(record_at + 167, 4, 1, value);
                                                                                                                                 }
-                                                                                                                                if (v38 >= 1) {
-                                                                                                                                    if (v32 != 0) {
-                                                                                                                                        v37 = fn_00932c30(v4 + 171, 4, 1, v3);
+                                                                                                                                if (buffered_19 >= 1) {
+                                                                                                                                    if (value_2 != 0) {
+                                                                                                                                        buffered_18 = read_buffered(record_at + 171, 4, 1, value);
                                                                                                                                     } else {
-                                                                                                                                        v37 = fn_00945bfe(v4 + 171, 4, 1, v3);
+                                                                                                                                        buffered_18 = read_file(record_at + 171, 4, 1, value);
                                                                                                                                     }
-                                                                                                                                    if (v37 >= 1) {
-                                                                                                                                        if (v32 != 0) {
-                                                                                                                                            v36 = fn_00932c30(v4 + 175, 4, 1, v3);
+                                                                                                                                    if (buffered_18 >= 1) {
+                                                                                                                                        if (value_2 != 0) {
+                                                                                                                                            buffered_17 = read_buffered(record_at + 175, 4, 1, value);
                                                                                                                                         } else {
-                                                                                                                                            v36 = fn_00945bfe(v4 + 175, 4, 1, v3);
+                                                                                                                                            buffered_17 = read_file(record_at + 175, 4, 1, value);
                                                                                                                                         }
-                                                                                                                                        if (v36 >= 1) {
-                                                                                                                                            if (v32 != 0) {
-                                                                                                                                                v35 = fn_00932c30(v4 + 179, 4, 1, v3);
+                                                                                                                                        if (buffered_17 >= 1) {
+                                                                                                                                            if (value_2 != 0) {
+                                                                                                                                                buffered_16 = read_buffered(record_at + 179, 4, 1, value);
                                                                                                                                             } else {
-                                                                                                                                                v35 = fn_00945bfe(v4 + 179, 4, 1, v3);
+                                                                                                                                                buffered_16 = read_file(record_at + 179, 4, 1, value);
                                                                                                                                             }
-                                                                                                                                            if (v35 >= 1) {
-                                                                                                                                                if (v32 != 0) {
-                                                                                                                                                    v34 = fn_00932c30(v4 + 183, 4, 1, v3);
+                                                                                                                                            if (buffered_16 >= 1) {
+                                                                                                                                                if (value_2 != 0) {
+                                                                                                                                                    buffered_15 = read_buffered(record_at + 183, 4, 1, value);
                                                                                                                                                 } else {
-                                                                                                                                                    v34 = fn_00945bfe(v4 + 183, 4, 1, v3);
+                                                                                                                                                    buffered_15 = read_file(record_at + 183, 4, 1, value);
                                                                                                                                                 }
-                                                                                                                                                if (v34 >= 1) {
-                                                                                                                                                    if (v32 != 0) {
-                                                                                                                                                        v33 = fn_00932c30(v4 + 187, 4, 1, v3);
+                                                                                                                                                if (buffered_15 >= 1) {
+                                                                                                                                                    if (value_2 != 0) {
+                                                                                                                                                        buffered_14 = read_buffered(record_at + 187, 4, 1, value);
                                                                                                                                                     } else {
-                                                                                                                                                        v33 = fn_00945bfe(v4 + 187, 4, 1, v3);
+                                                                                                                                                        buffered_14 = read_file(record_at + 187, 4, 1, value);
                                                                                                                                                     }
-                                                                                                                                                    if (v33 >= 1) {
-                                                                                                                                                        if (v32 != 0) {
-                                                                                                                                                            v31 = fn_00932c30(v4 + 191, 4, 1, v3);
+                                                                                                                                                    if (buffered_14 >= 1) {
+                                                                                                                                                        if (value_2 != 0) {
+                                                                                                                                                            buffered_13 = read_buffered(record_at + 191, 4, 1, value);
                                                                                                                                                         } else {
-                                                                                                                                                            v31 = fn_00945bfe(v4 + 191, 4, 1, v3);
+                                                                                                                                                            buffered_13 = read_file(record_at + 191, 4, 1, value);
                                                                                                                                                         }
-                                                                                                                                                        if (v31 >= 1) {
-                                                                                                                                                            v28 = 0;
-                                                                                                                                                            v30 = v4 + 195;
-                                                                                                                                                            while (v28 < 3) {
-                                                                                                                                                                if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                    v29 = fn_00932c30(v30, 4, 1, v3);
+                                                                                                                                                        if (buffered_13 >= 1) {
+                                                                                                                                                            u32 count_2 = 0;
+                                                                                                                                                            s32 out = record_at + 195;
+                                                                                                                                                            while (count_2 < 3) {
+                                                                                                                                                                if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                    buffered_12 = read_buffered(out, 4, 1, value);
                                                                                                                                                                 } else {
-                                                                                                                                                                    v29 = fn_00945bfe(v30, 4, 1, v3);
+                                                                                                                                                                    buffered_12 = read_file(out, 4, 1, value);
                                                                                                                                                                 }
-                                                                                                                                                                if (v29 < 1) {
-                                                                                                                                                                    goto L212_l;
+                                                                                                                                                                if (buffered_12 < 1) {
+                                                                                                                                                                    return 0;
                                                                                                                                                                 }
-                                                                                                                                                                v28 = v28 + 1;
-                                                                                                                                                                v30 = v30 + 4;
+                                                                                                                                                                count_2++;
+                                                                                                                                                                out += 4;
                                                                                                                                                             }
-                                                                                                                                                            if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                v27 = fn_00932c30(v4 + 207, 4, 1, v3);
+                                                                                                                                                            if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                buffered_11 = read_buffered(record_at + 207, 4, 1, value);
                                                                                                                                                             } else {
-                                                                                                                                                                v27 = fn_00945bfe(v4 + 207, 4, 1, v3);
+                                                                                                                                                                buffered_11 = read_file(record_at + 207, 4, 1, value);
                                                                                                                                                             }
-                                                                                                                                                            if (v27 >= 1) {
-                                                                                                                                                                if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                    v26 = fn_00932c30(v4 + 211, 4, 1, v3);
+                                                                                                                                                            if (buffered_11 >= 1) {
+                                                                                                                                                                if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                    buffered_10 = read_buffered(record_at + 211, 4, 1, value);
                                                                                                                                                                 } else {
-                                                                                                                                                                    v26 = fn_00945bfe(v4 + 211, 4, 1, v3);
+                                                                                                                                                                    buffered_10 = read_file(record_at + 211, 4, 1, value);
                                                                                                                                                                 }
-                                                                                                                                                                if (v26 >= 1) {
-                                                                                                                                                                    v23 = 0;
-                                                                                                                                                                    v25 = v4 + 215;
-                                                                                                                                                                    while (v23 < 50) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                            v24 = fn_00932c30(v25, 4, 1, v3);
+                                                                                                                                                                if (buffered_10 >= 1) {
+                                                                                                                                                                    u32 count_3 = 0;
+                                                                                                                                                                    s32 out_2 = record_at + 215;
+                                                                                                                                                                    while (count_3 < 50) {
+                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_9 = read_buffered(out_2, 4, 1, value);
                                                                                                                                                                         } else {
-                                                                                                                                                                            v24 = fn_00945bfe(v25, 4, 1, v3);
+                                                                                                                                                                            buffered_9 = read_file(out_2, 4, 1, value);
                                                                                                                                                                         }
-                                                                                                                                                                        if (v24 < 1) {
-                                                                                                                                                                            goto L212_l;
+                                                                                                                                                                        if (buffered_9 < 1) {
+                                                                                                                                                                            return 0;
                                                                                                                                                                         }
-                                                                                                                                                                        v23 = v23 + 1;
-                                                                                                                                                                        v25 = v25 + 4;
+                                                                                                                                                                        count_3++;
+                                                                                                                                                                        out_2 += 4;
                                                                                                                                                                     }
-                                                                                                                                                                    v20 = 0;
-                                                                                                                                                                    v22 = v4 + 415;
-                                                                                                                                                                    while (v20 < 5) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                            v21 = fn_00932c30(v22, 4, 1, v3);
+                                                                                                                                                                    u32 count_4 = 0;
+                                                                                                                                                                    s32 out_3 = record_at + 415;
+                                                                                                                                                                    while (count_4 < 5) {
+                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_8 = read_buffered(out_3, 4, 1, value);
                                                                                                                                                                         } else {
-                                                                                                                                                                            v21 = fn_00945bfe(v22, 4, 1, v3);
+                                                                                                                                                                            buffered_8 = read_file(out_3, 4, 1, value);
                                                                                                                                                                         }
-                                                                                                                                                                        if (v21 < 1) {
-                                                                                                                                                                            goto L212_l;
+                                                                                                                                                                        if (buffered_8 < 1) {
+                                                                                                                                                                            return 0;
                                                                                                                                                                         }
-                                                                                                                                                                        v20 = v20 + 1;
-                                                                                                                                                                        v22 = v22 + 4;
+                                                                                                                                                                        count_4++;
+                                                                                                                                                                        out_3 += 4;
                                                                                                                                                                     }
-                                                                                                                                                                    v17 = 0;
-                                                                                                                                                                    v19 = v4 + 435;
-                                                                                                                                                                    while (v17 < 7) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                            v18 = fn_00932c30(v19, 4, 1, v3);
+                                                                                                                                                                    u32 count_5 = 0;
+                                                                                                                                                                    s32 out_4 = record_at + 435;
+                                                                                                                                                                    while (count_5 < 7) {
+                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_7 = read_buffered(out_4, 4, 1, value);
                                                                                                                                                                         } else {
-                                                                                                                                                                            v18 = fn_00945bfe(v19, 4, 1, v3);
+                                                                                                                                                                            buffered_7 = read_file(out_4, 4, 1, value);
                                                                                                                                                                         }
-                                                                                                                                                                        if (v18 < 1) {
-                                                                                                                                                                            goto L212_l;
+                                                                                                                                                                        if (buffered_7 < 1) {
+                                                                                                                                                                            return 0;
                                                                                                                                                                         }
-                                                                                                                                                                        v17 = v17 + 1;
-                                                                                                                                                                        v19 = v19 + 4;
+                                                                                                                                                                        count_5++;
+                                                                                                                                                                        out_4 += 4;
                                                                                                                                                                     }
-                                                                                                                                                                    v14 = 0;
-                                                                                                                                                                    v16 = v4 + 463;
-                                                                                                                                                                    while (v14 < 3) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                            v15 = fn_00932c30(v16, 4, 1, v3);
+                                                                                                                                                                    u32 count_6 = 0;
+                                                                                                                                                                    s32 out_5 = record_at + 463;
+                                                                                                                                                                    while (count_6 < 3) {
+                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_6 = read_buffered(out_5, 4, 1, value);
                                                                                                                                                                         } else {
-                                                                                                                                                                            v15 = fn_00945bfe(v16, 4, 1, v3);
+                                                                                                                                                                            buffered_6 = read_file(out_5, 4, 1, value);
                                                                                                                                                                         }
-                                                                                                                                                                        if (v15 < 1) {
-                                                                                                                                                                            goto L212_l;
+                                                                                                                                                                        if (buffered_6 < 1) {
+                                                                                                                                                                            return 0;
                                                                                                                                                                         }
-                                                                                                                                                                        v14 = v14 + 1;
-                                                                                                                                                                        v16 = v16 + 4;
+                                                                                                                                                                        count_6++;
+                                                                                                                                                                        out_5 += 4;
                                                                                                                                                                     }
-                                                                                                                                                                    if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                        v13 = fn_00932c30(v4 + 475, 4, 1, v3);
+                                                                                                                                                                    if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                        buffered_5 = read_buffered(record_at + 475, 4, 1, value);
                                                                                                                                                                     } else {
-                                                                                                                                                                        v13 = fn_00945bfe(v4 + 475, 4, 1, v3);
+                                                                                                                                                                        buffered_5 = read_file(record_at + 475, 4, 1, value);
                                                                                                                                                                     }
-                                                                                                                                                                    if (v13 >= 1) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                            v12 = fn_00932c30(v4 + 479, 1, 1, v3);
+                                                                                                                                                                    if (buffered_5 >= 1) {
+                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_4 = read_buffered(record_at + 479, 1, 1, value);
                                                                                                                                                                         } else {
-                                                                                                                                                                            v12 = fn_00945bfe(v4 + 479, 1, 1, v3);
+                                                                                                                                                                            buffered_4 = read_file(record_at + 479, 1, 1, value);
                                                                                                                                                                         }
-                                                                                                                                                                        if (v12 >= 1) {
-                                                                                                                                                                            v9 = 0;
-                                                                                                                                                                            v11 = v4 + 480;
-                                                                                                                                                                            while (v9 < 20) {
-                                                                                                                                                                                if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                                    v10 = fn_00932c30(v11, 4, 1, v3);
+                                                                                                                                                                        if (buffered_4 >= 1) {
+                                                                                                                                                                            u32 count_7 = 0;
+                                                                                                                                                                            s32 out_6 = record_at + 480;
+                                                                                                                                                                            while (count_7 < 20) {
+                                                                                                                                                                                if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                                    buffered_3 = read_buffered(out_6, 4, 1, value);
                                                                                                                                                                                 } else {
-                                                                                                                                                                                    v10 = fn_00945bfe(v11, 4, 1, v3);
+                                                                                                                                                                                    buffered_3 = read_file(out_6, 4, 1, value);
                                                                                                                                                                                 }
-                                                                                                                                                                                if (v10 < 1) {
-                                                                                                                                                                                    goto L212_l;
+                                                                                                                                                                                if (buffered_3 < 1) {
+                                                                                                                                                                                    return 0;
                                                                                                                                                                                 }
-                                                                                                                                                                                v9 = v9 + 1;
-                                                                                                                                                                                v11 = v11 + 4;
+                                                                                                                                                                                count_7++;
+                                                                                                                                                                                out_6 += 4;
                                                                                                                                                                             }
-                                                                                                                                                                            v6 = 0;
-                                                                                                                                                                            v8 = v4 + 560;
-                                                                                                                                                                            while (v6 < 4) {
-                                                                                                                                                                                if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                                    v7 = fn_00932c30(v8, 4, 1, v3);
+                                                                                                                                                                            u32 count_8 = 0;
+                                                                                                                                                                            s32 out_7 = record_at + 560;
+                                                                                                                                                                            while (count_8 < 4) {
+                                                                                                                                                                                if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                                    buffered_2 = read_buffered(out_7, 4, 1, value);
                                                                                                                                                                                 } else {
-                                                                                                                                                                                    v7 = fn_00945bfe(v8, 4, 1, v3);
+                                                                                                                                                                                    buffered_2 = read_file(out_7, 4, 1, value);
                                                                                                                                                                                 }
-                                                                                                                                                                                if (v7 < 1) {
-                                                                                                                                                                                    goto L212_l;
+                                                                                                                                                                                if (buffered_2 < 1) {
+                                                                                                                                                                                    return 0;
                                                                                                                                                                                 }
-                                                                                                                                                                                v6 = v6 + 1;
-                                                                                                                                                                                v8 = v8 + 4;
+                                                                                                                                                                                count_8++;
+                                                                                                                                                                                out_7 += 4;
                                                                                                                                                                             }
-                                                                                                                                                                            if (*(s32 *)((u8 *)&a1 + 4) != 0) {
-                                                                                                                                                                                v2 = fn_00932c30(v4 + 576, 4, 1, v3);
+                                                                                                                                                                            if (*(s32 *)((u8 *)&stream + 4) != 0) {
+                                                                                                                                                                                buffered = read_buffered(record_at + 576, 4, 1, value);
                                                                                                                                                                             } else {
-                                                                                                                                                                                v2 = fn_00945bfe(v4 + 576, 4, 1, v3);
+                                                                                                                                                                                buffered = read_file(record_at + 576, 4, 1, value);
                                                                                                                                                                             }
-                                                                                                                                                                            if (v2 >= 1) {
-                                                                                                                                                                                v1 = v1 + 1;
-                                                                                                                                                                                if (v1 >= *(u32 *)((u8 *)&a1 + 12)) {
+                                                                                                                                                                            if (buffered >= 1) {
+                                                                                                                                                                                index++;
+                                                                                                                                                                                if (index >= *(u32 *)((u8 *)&stream + 12)) {
                                                                                                                                                                                     break;
                                                                                                                                                                                 }
                                                                                                                                                                             } else {
-                                                                                                                                                                                goto L212_l;
+                                                                                                                                                                                return 0;
                                                                                                                                                                             }
                                                                                                                                                                         } else {
-                                                                                                                                                                            goto L212_l;
+                                                                                                                                                                            return 0;
                                                                                                                                                                         }
                                                                                                                                                                     } else {
-                                                                                                                                                                        goto L212_l;
+                                                                                                                                                                        return 0;
                                                                                                                                                                     }
                                                                                                                                                                 } else {
-                                                                                                                                                                    goto L212_l;
+                                                                                                                                                                    return 0;
                                                                                                                                                                 }
                                                                                                                                                             } else {
-                                                                                                                                                                goto L212_l;
+                                                                                                                                                                return 0;
                                                                                                                                                             }
                                                                                                                                                         } else {
-                                                                                                                                                            goto L212_l;
+                                                                                                                                                            return 0;
                                                                                                                                                         }
                                                                                                                                                     } else {
-                                                                                                                                                        goto L212_l;
+                                                                                                                                                        return 0;
                                                                                                                                                     }
                                                                                                                                                 } else {
-                                                                                                                                                    goto L212_l;
+                                                                                                                                                    return 0;
                                                                                                                                                 }
                                                                                                                                             } else {
-                                                                                                                                                goto L212_l;
+                                                                                                                                                return 0;
                                                                                                                                             }
                                                                                                                                         } else {
-                                                                                                                                            goto L212_l;
+                                                                                                                                            return 0;
                                                                                                                                         }
                                                                                                                                     } else {
-                                                                                                                                        goto L212_l;
+                                                                                                                                        return 0;
                                                                                                                                     }
                                                                                                                                 } else {
-                                                                                                                                    goto L212_l;
+                                                                                                                                    return 0;
                                                                                                                                 }
                                                                                                                             } else {
-                                                                                                                                goto L212_l;
+                                                                                                                                return 0;
                                                                                                                             }
                                                                                                                         } else {
-                                                                                                                            goto L212_l;
+                                                                                                                            return 0;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        goto L212_l;
+                                                                                                                        return 0;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    goto L212_l;
+                                                                                                                    return 0;
                                                                                                                 }
                                                                                                             } else {
-                                                                                                                goto L212_l;
+                                                                                                                return 0;
                                                                                                             }
                                                                                                         } else {
-                                                                                                            goto L212_l;
+                                                                                                            return 0;
                                                                                                         }
                                                                                                     } else {
-                                                                                                        goto L212_l;
+                                                                                                        return 0;
                                                                                                     }
                                                                                                 } else {
-                                                                                                    goto L212_l;
+                                                                                                    return 0;
                                                                                                 }
                                                                                             } else {
-                                                                                                goto L212_l;
+                                                                                                return 0;
                                                                                             }
                                                                                         } else {
-                                                                                            goto L212_l;
+                                                                                            return 0;
                                                                                         }
                                                                                     } else {
-                                                                                        goto L212_l;
+                                                                                        return 0;
                                                                                     }
                                                                                 } else {
-                                                                                    goto L212_l;
+                                                                                    return 0;
                                                                                 }
                                                                             } else {
-                                                                                goto L212_l;
+                                                                                return 0;
                                                                             }
                                                                         } else {
-                                                                            goto L212_l;
+                                                                            return 0;
                                                                         }
                                                                     } else {
-                                                                        goto L212_l;
+                                                                        return 0;
                                                                     }
                                                                 } else {
-                                                                    goto L212_l;
+                                                                    return 0;
                                                                 }
                                                             } else {
-                                                                goto L212_l;
+                                                                return 0;
                                                             }
                                                         } else {
-                                                            goto L212_l;
+                                                            return 0;
                                                         }
                                                     } else {
-                                                        goto L212_l;
+                                                        return 0;
                                                     }
                                                 } else {
-                                                    goto L212_l;
+                                                    return 0;
                                                 }
                                             } else {
-                                                goto L212_l;
+                                                return 0;
                                             }
                                         } else {
-                                            goto L212_l;
+                                            return 0;
                                         }
                                     } else {
-                                        goto L212_l;
+                                        return 0;
                                     }
                                 } else {
-                                    goto L212_l;
+                                    return 0;
                                 }
                             } else {
-                                goto L212_l;
+                                return 0;
                             }
                         } else {
-                            goto L212_l;
+                            return 0;
                         }
                     } else {
-                        goto L212_l;
+                        return 0;
                     }
                 } else {
-                    goto L212_l;
+                    return 0;
                 }
             } else {
-                goto L212_l;
+                return 0;
             }
         }
-        goto L211_l;
-    L212_l:;
-        ;
+        return 1;
         return 0;
     }
-L211_l:;
-    ;
     return 1;
 }

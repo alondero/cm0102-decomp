@@ -1,117 +1,106 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2c90[];
-s32 fn_0053b900(s32);
-s8 fn_0053ce90(s32, s32);
-struct T {
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_0054cdb0(s32, s32);
-    u32 fn_006ebd70();
-};
-
 #pragma optimize("p", on)
-u32 T::fn_006ebd70()
+
+u32 MatchOfficial::get_leadership_score()
 {
-    s32 self = (s32)this;
-    double v1;
-    double v2;
-    s32 v3;
-    double v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    double v8;
-    s8 v9;
-    double v10;
-    double v11;
-    s32 v12;
-    s32 v13;
-    u32 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    v18 = *(s32 *)(self + 414);
-    v10 = 1.0;
-    v1 = 0.0;
-    if (*(s8 *)(self + 39) != 0) {
-        v17 = *(s32 *)(*(s32 *)(v18 + 0x4792) + 32);
+    double number;
+    double number_2;
+    Club *contract;
+    double reputation_bonus;
+    s32 favourite_staff;
+    Preferences *fixture;
+    MatchEng *match_eng;
+    double number_3;
+    s8 hidden_score;
+    double number_4;
+    double days_at_club;
+    s32 favourite_staff_2;
+    MatchEng *match_eng_2;
+    u32 value;
+    s32 favourite_staff_3;
+    s8 value_2;
+    s32 favourite_staff_4;
+    MatchEng *match_eng_3;
+    match_eng_3 = this->field_19e;
+    number_4 = 1.0;
+    number = 0.0;
+    if (this->field_27 != 0) {
+        favourite_staff_4 = (s32)match_eng_3->fixture->favourite_staff[1];
     } else {
-        v17 = *(s32 *)(*(s32 *)(v18 + 0x4792) + 28);
+        favourite_staff_4 = (s32)match_eng_3->fixture->favourite_staff[0];
     }
-    v9 = fn_0053ce90(*(s32 *)(self + 105), v17);
-    v7 = *(s32 *)(self + 414);
-    v16 = *(s8 *)(self + 39);
-    v6 = *(s32 *)(v7 + 0x4792);
-    v8 = (double)v9;
-    if (v16 != 0) {
-        v5 = *(s32 *)(v6 + 32);
+    hidden_score = get_contract_status_code(this->person, (Club *)favourite_staff_4);
+    match_eng = this->field_19e;
+    value_2 = this->field_27;
+    fixture = match_eng->fixture;
+    number_3 = (double)hidden_score;
+    if (value_2 != 0) {
+        favourite_staff = (s32)fixture->favourite_staff[1];
     } else {
-        v5 = *(s32 *)(v6 + 28);
+        favourite_staff = (s32)fixture->favourite_staff[0];
     }
-    v4 = (double)(*(s16 *)(*(s32 *)(self + 109) + 13) - *(s16 *)(v5 + 128)) * 0.002 + 1.5;
-    if (-4.0 > v4) {
-        v4 = -4.0;
-    } else if (4.0 < v4) {
-        v4 = 4.0;
+    reputation_bonus = (double)(this->field_6d->world_reputation - *(s16 *)(favourite_staff + 128)) * 0.002 + 1.5;
+    if (-4.0 > reputation_bonus) {
+        reputation_bonus = -4.0;
+    } else if (4.0 < reputation_bonus) {
+        reputation_bonus = 4.0;
     }
-    if (v16 != 0) {
-        v15 = *(s32 *)(*(s32 *)(v7 + 0x4792) + 32);
+    if (value_2 != 0) {
+        favourite_staff_3 = (s32)match_eng->fixture->favourite_staff[1];
     } else {
-        v15 = *(s32 *)(*(s32 *)(v7 + 0x4792) + 28);
+        favourite_staff_3 = (s32)match_eng->fixture->favourite_staff[0];
     }
-    v3 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(*(s32 *)(self + 105), v15);
-    if (v3 != 0) {
-        v14 = (s8)((Bits4_4 *)(v3 + 79))->field;
-        v1 = (double)*(s8 *)(v3 + 68) * 0.013333333333333334 + 0.5;
-        switch ((s32)v14) {
+    contract = (Club *)contract_manager_2->find_contract_with_club(this->person, (Club *)favourite_staff_3);
+    if (contract != 0) {
+        value = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field;
+        number = (double)contract->short_name[12] * 0.013333333333333334 + 0.5;
+        switch ((s32)value) {
         case 0:
         case 5:
-            v2 = v1 - 10.0;
+            number_2 = number - 10.0;
             break;
         case 1:
-            v2 = v1 + 2.5;
+            number_2 = number + 2.5;
             break;
         case 2:
-            v2 = v1 + 2.0;
+            number_2 = number + 2.0;
             break;
         case 4:
-            v2 = v1 - 3.0;
+            number_2 = number - 3.0;
             break;
         case 6:
-            v2 = v1 - 15.0;
+            number_2 = number - 15.0;
             break;
         case 7:
-            v2 = v1 - 20.0;
+            number_2 = number - 20.0;
             break;
         case 8:
-            v2 = v1 - 50.0;
+            number_2 = number - 50.0;
             break;
         default:
             goto L24_l;
         }
-        v1 = v2;
+        number = number_2;
     }
 L24_l:;
     ;
-    v13 = *(s32 *)(self + 414);
-    if (*(s8 *)(self + 39) != 0) {
-        v12 = *(s32 *)(*(s32 *)(v13 + 0x4792) + 32);
+    match_eng_2 = this->field_19e;
+    if (this->field_27 != 0) {
+        favourite_staff_2 = (s32)match_eng_2->fixture->favourite_staff[1];
     } else {
-        v12 = *(s32 *)(*(s32 *)(v13 + 0x4792) + 28);
+        favourite_staff_2 = (s32)match_eng_2->fixture->favourite_staff[0];
     }
-    if (fn_0053b900(v12) != 0) {
-        v11 = (double)*(u8 *)(*(s32 *)(self + 105) + 34) * 75.0;
+    if (is_human_club((Club *)favourite_staff_2) != 0) {
+        days_at_club = (double)*(u8 *)&this->person->international_caps * 75.0;
     } else {
-        v11 = (double)((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(*(s32 *)(self + 105) + 62), *(s32 *)(*(s32 *)(self + 105) + 66));
+        days_at_club = (double)((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&this->person->joined_club, (Person *)this->person->joined_club.leap);
     }
-    if (v11 > 1000.0) {
-        v10 = (v11 - 1000.0) * 0.000125 + 1.0;
+    if (days_at_club > 1000.0) {
+        number_4 = (days_at_club - 1000.0) * 0.000125 + 1.0;
     }
-    return (s32)((double)*(s8 *)(*(s32 *)(self + 109) + 47) * v10 - (v8 * v8 + 5.0) * 0.1 + v4 + v1 + 0.5);
+    return (s32)((double)this->field_6d->leadership * number_4 - (number_3 * number_3 + 5.0) * 0.1 + reputation_bonus + number + 0.5);
 }

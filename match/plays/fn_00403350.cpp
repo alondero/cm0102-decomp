@@ -1,156 +1,125 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009873c0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00403350();
-    void fn_00403600(s32, s32);
-};
-
-void T::fn_00403350()
+void Area::layout_area()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    u8 v16;
-    s32 v17;
-    u8 v18;
-    s32 v19;
-    s16 v20;
-    v20 = *(s16 *)(self + 526);
-    if (v20 != -1) {
-        v19 = v20 * 33;
-        v4 = 0;
-        *(s32 *)(self + 3049) = 0;
-        *(s16 *)(*(s32 *)(self + 520) + v19 * 12 + 124) = *(s16 *)(self + 2930);
+    s32 count;
+    s32 column_edge;
+    s32 margin_y;
+    s32 column_weight;
+    s32 inner_height;
+    s32 row_weight;
+    s32 count_2;
+    s32 value;
+    s32 value_2;
+    s32 count_3;
+    s32 margin_x;
+    s32 inner_width;
+    s32 i;
+    s32 value_3;
+    s32 value_4;
+    u8 visible_lines;
+    s32 value_5;
+    u8 column_count;
+    s32 value_6;
+    s16 value_7;
+    value_7 = this->field_20e;
+    if (value_7 != -1) {
+        value_6 = value_7 * 33;
+        column_weight = 0;
+        this->field_be9 = 0;
+        *(s16 *)(this->rows + value_6 * 12 + 124) = this->field_b72;
     } else {
-        v4 = 0;
+        column_weight = 0;
     }
-    v17 = *(s32 *)(self + 24);
-    *(s16 *)(self + 2934) = v4;
-    if ((v17 & 0x80000) == 0) {
-        v18 = *(u8 *)(self + 2987);
-        if (v18 != 0) {
-            if (v18 > 30) {
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_009873c0, v4, v4, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 497);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v4);
-                    *(s32 *)g_00b67a34 = v4;
-                }
+    value_5 = this->field_18;
+    this->first_row = column_weight;
+    if ((value_5 & 0x80000) == 0) {
+        column_count = this->column_count;
+        if (column_count != 0) {
+            if (column_count > 30) {
+                REPORT_ERROR(area_source, 497);
                 return;
             }
-            v16 = *(u8 *)(self + 2988);
-            if (v16 != 0) {
-                if (v16 > 30) {
-                    {
-                        u8 file_name_1[256];
-                        u8 file_type_2[256];
-                        fn_00944cff((u32)g_009873c0, v4, v4, (s32)file_name_1, (s32)file_type_2);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 507);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v4);
-                        *(s32 *)g_00b67a34 = v4;
-                    }
+            visible_lines = this->visible_lines;
+            if (visible_lines != 0) {
+                if (visible_lines > 30) {
+                    REPORT_ERROR(area_source, 507);
                     return;
                 }
-                if ((s8)(v17 & 1) != 0) {
-                    v11 = 0;
-                    v3 = v4;
+                if ((s8)(value_5 & 1) != 0) {
+                    margin_x = 0;
+                    margin_y = column_weight;
                 } else {
-                    if ((s8)(v17 & 16) == 0) {
-                        v3 = 8;
-                        v11 = 2;
-                        if (v16 != 1) {
+                    if ((s8)(value_5 & 16) == 0) {
+                        margin_y = 8;
+                        margin_x = 2;
+                        if (visible_lines != 1) {
                             goto L18_l;
                         }
                     }
-                    v3 = 2;
-                    v11 = 2;
+                    margin_y = 2;
+                    margin_x = 2;
                 }
             L18_l:;
                 ;
-                v12 = *(s32 *)(self + 8) - v11 * 2 - *(s32 *)self + 1;
-                v5 = *(s32 *)(self + 12) - v3 * 2 - *(s32 *)(self + 4) + 1;
-                if (*(s32 *)(self + 20) + 1 > v16) {
-                    ((T *)self)->fn_00403600(v11, v3);
-                    v12 = v12 - 22;
+                inner_width = this->field_8 - margin_x * 2 - *(s32 *)this + 1;
+                inner_height = this->field_c - margin_y * 2 - this->top + 1;
+                if (this->last_line + 1 > visible_lines) {
+                    draw_scrollbar_layout(margin_x, margin_y);
+                    inner_width -= 22;
                 }
-                v15 = *(u8 *)(self + 2987) - 1;
-                for (v13 = 0; v13 <= *(u8 *)(self + 2987) - 1; v13 = v13 + 1) {
-                    v4 = v4 + *(u8 *)(self + v13 + 2989);
+                value_4 = this->column_count - 1;
+                for (i = 0; i <= this->column_count - 1; i++) {
+                    column_weight += *(u8 *)((s32)this + i + 2989);
                 }
-                v14 = 0;
-                v10 = 0;
-                if (v15 >= 0) {
+                value_3 = 0;
+                count_3 = 0;
+                if (value_4 >= 0) {
                     do {
-                        v14 = v14 + *(u8 *)(self + v10 + 2989);
-                        if (v10 == 0) {
-                            *(s32 *)(self + 28) = v11;
+                        value_3 += *(u8 *)((s32)this + count_3 + 2989);
+                        if (count_3 == 0) {
+                            this->field_1c[0] = margin_x;
                         } else {
-                            *(s32 *)(self + v10 * 4 + 28) = *(s32 *)(self + v10 * 4 + 264) + 2;
+                            this->field_1c[count_3] = this->field_94[count_3 + 29] + 2;
                         }
-                        if (v10 < *(u8 *)(self + 2987) - 1) {
-                            *(s32 *)(self + v10 * 4 + 268) = v14 * v12 / v4 + v11 - 1;
+                        if (count_3 < this->column_count - 1) {
+                            this->column_edges[count_3] = value_3 * inner_width / column_weight + margin_x - 1;
                         } else {
-                            *(s32 *)(self + v10 * 4 + 268) = v12 + v11 - 1;
+                            this->column_edges[count_3] = inner_width + margin_x - 1;
                         }
-                        v10 = v10 + 1;
-                    } while (v10 <= *(u8 *)(self + 2987) - 1);
+                        count_3++;
+                    } while (count_3 <= this->column_count - 1);
                 }
-                v9 = *(u8 *)(self + 2988) - 1;
-                v7 = 0;
-                if (v9 >= 0) {
-                    v6 = 0;
+                value_2 = this->visible_lines - 1;
+                count_2 = 0;
+                if (value_2 >= 0) {
+                    row_weight = 0;
                     do {
-                        v6 = v6 + *(u8 *)(self + v7 + 3019);
-                        v7 = v7 + 1;
-                    } while (v7 <= v9);
+                        row_weight += *(u8 *)((s32)this + count_2 + 3019);
+                        count_2++;
+                    } while (count_2 <= value_2);
                 } else {
-                    v6 = 0;
+                    row_weight = 0;
                 }
-                v8 = 0;
-                v1 = 0;
-                if (v9 >= 0) {
+                value = 0;
+                count = 0;
+                if (value_2 >= 0) {
                     do {
-                        v8 = v8 + *(u8 *)(self + v1 + 3019);
-                        if (v1 == 0) {
-                            *(s32 *)(self + 148) = v3;
+                        value += *(u8 *)((s32)this + count + 3019);
+                        if (count == 0) {
+                            this->field_94[0] = margin_y;
                         } else {
-                            *(s32 *)(self + v1 * 4 + 148) = *(s32 *)(self + v1 * 4 + 384) + 2;
+                            this->field_94[count] = this->column_edges[count + 29] + 2;
                         }
-                        if (v1 < *(u8 *)(self + 2988) - 1) {
-                            v2 = v8 * v5 / v6 + v3 - 1;
+                        if (count < this->visible_lines - 1) {
+                            column_edge = value * inner_height / row_weight + margin_y - 1;
                         } else {
-                            v2 = v5 + v3 - 1;
+                            column_edge = inner_height + margin_y - 1;
                         }
-                        *(s32 *)(self + v1 * 4 + 388) = v2;
-                        v1 = v1 + 1;
-                    } while (v1 <= *(u8 *)(self + 2988) - 1);
+                        this->column_edges[count + 30] = column_edge;
+                        count++;
+                    } while (count <= this->visible_lines - 1);
                 }
                 return;
             }

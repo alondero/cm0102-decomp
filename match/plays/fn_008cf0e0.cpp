@@ -8,158 +8,158 @@ struct Bits0_4 {
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae1080[];
-extern "C" u8 g_00ae23b4[];
+extern "C" u8 contract_manager_2[];  // g_00ae1050
+extern "C" u8 found_contract[];  // g_00ae1080
+extern "C" u8 clubs[];  // g_00ae23b4
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2c90[];
+extern "C" u8 game_date[];  // g_00ae2c90
 extern "C" s32 g_00ae2c94;
 struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
 struct T {
-    Date fn_00417c10(s32);
-    s32 fn_004cf5a0(s32);
-    Date fn_0054c5b0(s32);
-    u16 fn_008cf0e0(s32, s32);
-    void fn_008d0bb0(s32, s32);
+    Date copy_date(s32);  // fn_00417c10
+    s32 find_contract(s32);  // fn_004cf5a0
+    Date fn_0054c5b0(s32);  // add_days_to_date
+    u16 find_next_window_date(s32, s32);  // fn_008cf0e0
+    void get_transfer_window_dates(s32, s32);  // fn_008d0bb0
 };
 struct Vc_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual s32 call(s32, s32, s32, s32); };
 
-u16 T::fn_008cf0e0(s32 a1, s32 a2)
+u16 T::find_next_window_date(s32 offer, s32 out_date)
 {
     s32 self = (s32)this;
     u8 frame__70[8];
-    s32 local_100048;
-    s32 local_100038;
-    s32 local_40;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s16 v17;
-    s8 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    *&local_100048 = 0;
-    Date o_frame_10;
-    Date o_frame_20 = ((T *)(u32)g_00ae2c90)->fn_0054c5b0(365);
-    v1 = 0;
-    Date o_frame_18;
-    ((T *)a2)->fn_00417c10((u32)g_00ae2c90);
-    if (((Bits0_4 *)(a1 + 48))->field == 4) {
-        v22 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110);
-        if (v22 != 0) {
-            ((T *)(u32)(u8 *)&o_frame_18)->fn_00417c10(v22 + 45);
-            v21 = g_00ae2c94;
-            *(s32 *)&frame__70 = *(s32 *)g_00ae2c90;
-            *(s32 *)((u8 *)&frame__70 + 4) = v21;
-            if (date_later((u32)(u8 *)&frame__70, (u32)(u8 *)&o_frame_18) != 0) {
-                ((T *)(u32)(u8 *)&o_frame_18)->fn_00417c10((u32)g_00ae2c90);
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 reason;
+    s32 seller_reason;
+    s32 buyer_reason;
+    s32 seller_rules;
+    s32 rules_base;
+    s32 buyer_rules;
+    s32 slot;
+    s32 buying_club;
+    s8 k;
+    s32 seller_nation;
+    s32 selling_club;
+    s8 j;
+    s32 club_nation;
+    s32 person;
+    s32 rules;
+    s32 rules_slot;
+    s16 result;
+    s8 i;
+    s32 nation;
+    s32 contract;
+    s32 today_high;
+    s32 own_contract;
+    *&value = 0;
+    Date date;
+    Date result_2 = ((T *)(u32)game_date)->fn_0054c5b0(365);
+    reason = 0;
+    Date date_2;
+    ((T *)out_date)->copy_date((u32)game_date);
+    if (((Bits0_4 *)(offer + 48))->field == 4) {
+        own_contract = ((T *)*(s32 *)contract_manager_2)->find_contract(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110);
+        if (own_contract != 0) {
+            ((T *)(u32)(u8 *)&date_2)->copy_date(own_contract + 45);
+            today_high = g_00ae2c94;
+            *(s32 *)&frame__70 = *(s32 *)game_date;
+            *(s32 *)((u8 *)&frame__70 + 4) = today_high;
+            if (date_later((u32)(u8 *)&frame__70, (u32)(u8 *)&date_2) != 0) {
+                ((T *)(u32)(u8 *)&date_2)->copy_date((u32)game_date);
             }
         } else {
-            ((T *)(u32)(u8 *)&o_frame_18)->fn_00417c10((u32)g_00ae2c90);
+            ((T *)(u32)(u8 *)&date_2)->copy_date((u32)game_date);
         }
     } else {
-        ((T *)(u32)(u8 *)&o_frame_18)->fn_00417c10((u32)g_00ae2c90);
+        ((T *)(u32)(u8 *)&date_2)->copy_date((u32)game_date);
     }
-    v8 = *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 8) * 581;
-    v14 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110;
-    v20 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v14);
-    *(s32 *)g_00ae1080 = v20;
-    if (v20 != 0 && ((Bits0_6 *)(v20 + 53))->field != 5) {
-        *&local_100038 = *(s32 *)g_00ae23b4 + *(s32 *)(v20 + 4) * 581;
+    buying_club = *(s32 *)clubs + *(s32 *)(offer + 8) * 581;
+    person = *(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110;
+    contract = ((T *)*(s32 *)contract_manager_2)->find_contract(person);
+    *(s32 *)found_contract = contract;
+    if (contract != 0 && ((Bits0_6 *)(contract + 53))->field != 5) {
+        *&value_2 = *(s32 *)clubs + *(s32 *)(contract + 4) * 581;
     } else {
-        *&local_100038 = 0;
+        *&value_2 = 0;
     }
-    if (((Bits0_4 *)(a1 + 48))->field == 5) {
-        ((T *)self)->fn_008d0bb0(a2, 0);
-        v18 = 0;
-        v16 = self + 2220;
-        v19 = *(s32 *)(v8 + 83);
-        while (v18 < 28) {
-            if (*(s32 *)(*(s32 *)v16 + 10) == v19) {
-                v15 = *(s32 *)v16;
-                if (v15 != 0 && ((Vc_0 *)v15)->call(a1, v8, a2, (u32)&local_40) == 0) {
-                    v1 = *&local_40;
-                    if ((s16)v1 != 9) {
+    if (((Bits0_4 *)(offer + 48))->field == 5) {
+        ((T *)self)->get_transfer_window_dates(out_date, 0);
+        i = 0;
+        rules_slot = self + 2220;
+        nation = *(s32 *)(buying_club + 83);
+        while (i < 28) {
+            if (*(s32 *)(*(s32 *)rules_slot + 10) == nation) {
+                rules = *(s32 *)rules_slot;
+                if (rules != 0 && ((Vc_0 *)rules)->call(offer, buying_club, out_date, (u32)&value_3) == 0) {
+                    reason = *&value_3;
+                    if ((s16)reason != 9) {
                         break;
                     }
-                    v1 = 0;
+                    reason = 0;
                     break;
                 }
                 break;
             }
-            v18 = v18 + 1;
-            v16 = v16 + 4;
+            i++;
+            rules_slot += 4;
         }
     } else {
-        if (*(s32 *)(v14 + 97) == 0) {
-            ((T *)a2)->fn_00417c10((u32)g_00ae2c90);
-            v17 = 0;
-            return v17;
+        if (*(s32 *)(person + 97) == 0) {
+            ((T *)out_date)->copy_date((u32)game_date);
+            result = 0;
+            return result;
         }
-        v5 = self + 2220;
-        v13 = *(s32 *)(v8 + 83);
-        v12 = 0;
-        v7 = v5;
-        while (v12 < 28) {
-            if (*(s32 *)(*(s32 *)v7 + 10) == v13) {
-                v6 = *(s32 *)v7;
+        rules_base = self + 2220;
+        club_nation = *(s32 *)(buying_club + 83);
+        j = 0;
+        slot = rules_base;
+        while (j < 28) {
+            if (*(s32 *)(*(s32 *)slot + 10) == club_nation) {
+                buyer_rules = *(s32 *)slot;
                 goto L31_l;
             }
-            v12 = v12 + 1;
-            v7 = v7 + 4;
+            j++;
+            slot += 4;
         }
-        v6 = 0;
+        buyer_rules = 0;
     L31_l:;
         ;
-        v11 = *&local_100038;
-        if (v11 != 0 && *(s32 *)(a1 + 4) != 0) {
-            v10 = *(s32 *)(v11 + 83);
-            v9 = 0;
-            while (v9 < 28) {
-                if (*(s32 *)(*(s32 *)v5 + 10) == v10) {
-                    v4 = *(s32 *)v5;
+        selling_club = *&value_2;
+        if (selling_club != 0 && *(s32 *)(offer + 4) != 0) {
+            seller_nation = *(s32 *)(selling_club + 83);
+            k = 0;
+            while (k < 28) {
+                if (*(s32 *)(*(s32 *)rules_base + 10) == seller_nation) {
+                    seller_rules = *(s32 *)rules_base;
                     goto L41_l;
                 }
-                v9 = v9 + 1;
-                v5 = v5 + 4;
+                k++;
+                rules_base += 4;
             }
-            *&local_100048 = 0;
+            *&value = 0;
         }
-        v4 = *&local_100048;
+        seller_rules = *&value;
     L41_l:;
         ;
-        ((T *)(u32)(u8 *)&o_frame_10)->fn_00417c10((u32)(u8 *)&o_frame_18);
-        while (date_later((u32)(u8 *)&o_frame_20, (u32)(u8 *)&o_frame_10) != 0) {
-            if (v6 != 0 && ((Vc_0 *)v6)->call(a1, v8, (u32)(u8 *)&o_frame_10, (u32)&local_40) == 0) {
-                v3 = *&local_40;
-                if ((s16)v3 != 9 && (s16)v1 == 0) {
-                    v1 = v3;
+        ((T *)(u32)(u8 *)&date)->copy_date((u32)(u8 *)&date_2);
+        while (date_later((u32)(u8 *)&result_2, (u32)(u8 *)&date) != 0) {
+            if (buyer_rules != 0 && ((Vc_0 *)buyer_rules)->call(offer, buying_club, (u32)(u8 *)&date, (u32)&value_3) == 0) {
+                buyer_reason = *&value_3;
+                if ((s16)buyer_reason != 9 && (s16)reason == 0) {
+                    reason = buyer_reason;
                 }
-                if ((s16)v1 != 20 && (s16)v1 != 21 && (s16)v1 != 31 && (s16)v1 != 17) {
+                if ((s16)reason != 20 && (s16)reason != 21 && (s16)reason != 31 && (s16)reason != 17) {
                     goto L65_l;
                 }
             }
-            if (v4 != 0 && ((Vc_0 *)v4)->call(a1, *&local_100038, (u32)(u8 *)&o_frame_10, (u32)&local_40) == 0) {
-                v2 = *&local_40;
-                if ((s16)v2 != 9 && (s16)v1 == 0) {
-                    v1 = v2;
+            if (seller_rules != 0 && ((Vc_0 *)seller_rules)->call(offer, *&value_2, (u32)(u8 *)&date, (u32)&value_3) == 0) {
+                seller_reason = *&value_3;
+                if ((s16)seller_reason != 9 && (s16)reason == 0) {
+                    reason = seller_reason;
                 }
-                if ((s16)v1 == 20 || (s16)v1 == 21 || (s16)v1 == 31 || (s16)v1 == 17) {
+                if ((s16)reason == 20 || (s16)reason == 21 || (s16)reason == 31 || (s16)reason == 17) {
                     goto L66_l;
                 }
             } else {
@@ -167,17 +167,17 @@ u16 T::fn_008cf0e0(s32 a1, s32 a2)
             }
         L65_l:;
             ;
-            ((T *)(u32)(u8 *)&o_frame_10)->fn_00417c10((u32)&(((Plain *)(u32)(u8 *)&o_frame_10)->fn_0054c5b0(1)));
+            ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
         }
         goto L19_l;
     L66_l:;
         ;
-        ((T *)a2)->fn_00417c10((u32)(u8 *)&o_frame_10);
-        v17 = 0;
-        return v17;
+        ((T *)out_date)->copy_date((u32)(u8 *)&date);
+        result = 0;
+        return result;
     }
 L19_l:;
     ;
-    v17 = v1;
-    return v17;
+    result = reason;
+    return result;
 }

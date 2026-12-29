@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_0042c060(u32);
-    void fn_0042c080();
-};
-
-u32 T::fn_0042c060(u32 flags)
+BraNatSecond *BraNatSecond::delete_self(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_0042c080();
+    ((BraNatSecond *)self)->destroy_african_nations();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (BraNatSecond *)self;
 }

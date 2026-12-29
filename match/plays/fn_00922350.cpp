@@ -1,7 +1,7 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    s16 weekday();  // fn_0054a3f0
+};
 struct Bits0_4 {
     u8 field : 4;
 };
@@ -19,137 +19,106 @@ struct Bits16_8_4 {
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4ce0[];
 extern "C" s32 g_00ae23a8;
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00ae2a58;
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00dd6ec8[];
-extern "C" s32 g_00dd7ef4;
-s32 fn_0053b3d0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s16 fn_0054a3f0();
-    void fn_005aa680(s32, s32);
-    void fn_006827d0(s32);
-    void fn_0085c260(s32, s32, s32);
-    void fn_00922350(s8, s16, s8, u16, s32, s8, s32, s8);
-};
-struct V4_0 { virtual void v0(); virtual void call(s32, s32); };
+SLOT(1, V4_0, void, (s32, s32));
+#pragma pack(1)
+void before() {}
 
-void T::fn_00922350(s8 a1, s16 a2, s8 a3, u16 a4, s32 a5, s8 a6, s32 a7, s8 a8)
+void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_nation, s8 home_goals, s32 away_nation, s8 away_goals)
 {
-    u8 whole_frame[1128];
-    s32 self = (s32)this;
-
-
-    s8 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s16 v5;
-    s8 v6;
-    s16 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    if (a1 > *(s32 *)(self + 48) || a1 != -1 && *(s32 *)(*(s32 *)(self + 12) + a1 * 4) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4ce0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 967);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        char fixture[84];
+        char text[8];
+        u8 unused[1036];
+    } frame;
+    s8 group_index;
+    StadiumObject *fixtures;
+    s16 weekday_2;
+    s16 value;
+    s16 value_2;
+    s8 value_3;
+    s16 comp_name_id;
+    s16 comp_year;
+    s32 comp_id;
+    Competition *comp;
+    if (group > (s32)this->current_stage || group != -1 && ((s32 *)this->child_stages)[group] == 0) {
+        REPORT_ERROR(wc_south_american_league_source, 967);
         return;
     }
-    if (a4 < 2000 || a4 > 2001 || a1 != -1) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00ad4ce0, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 974);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (year < 2000 || year > 2001 || group != -1) {
+        REPORT_ERROR(wc_south_american_league_source, 974);
         return;
     }
-    ((Bits16_0_4 *)((*(u8 (*)[84])(whole_frame + 0)) + 77))->field = (s8)((Bits0_4 *)(self + 73))->field;
-    ((Bits16_4_4 *)((*(u8 (*)[84])(whole_frame + 0)) + 77))->field = (s8)((Bits0_4 *)(self + 74))->field;
-    v10 = *(s32 *)(self + 4);
-    v9 = *(s32 *)v10;
-    *(s32 *)((*(u8 (*)[84])(whole_frame + 0)) + 20) = v10;
-    v8 = *(s16 *)(self + 64);
-    *(s32 *)(*(u8 (*)[84])(whole_frame + 0)) = v9;
-    v7 = *(s16 *)(self + 58);
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 44) = v8;
-    v6 = *(s8 *)(self + 196);
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 50) = v7;
-    v5 = *(s16 *)(self + 219);
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 58) = v6;
-    v4 = *(s16 *)(self + 171);
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 54) = v5;
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 56) = v4;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 67) = a6;
-    ((Bits16_8_4 *)((*(u8 (*)[84])(whole_frame + 0)) + 77))->field = 0;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 68) = a8;
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 48) = 0;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 69) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 70) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 71) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 72) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 73) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 74) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 75) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 76) = -1;
-    *(s32 *)((*(u8 (*)[84])(whole_frame + 0)) + 8) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 66) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 61) = 0;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 62) = 0;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 59) = -1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 64) = 1;
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 65) = 1;
-    Date o_frame(a2, a3, a4, -1);
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 42) = *(s16 *)&o_frame;
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 40) = *(s16 *)((u8 *)&o_frame + 2);
-    if (((T *)(u32)(u8 *)&o_frame)->fn_0054a3f0() != 5) {
-        v3 = ((T *)(u32)(u8 *)&o_frame)->fn_0054a3f0();
-        *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 63) = 2;
-        if (v3 != 6) {
+    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)(s32)&this->field_49)->field;
+    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)(s32)&this->field_4a)->field;
+    comp = this->competition;
+    comp_id = *(s32 *)comp;
+    *(s32 *)&frame.fixture[20] = (s32)comp;
+    comp_year = this->year;
+    *(s32 *)frame.fixture = comp_id;
+    comp_name_id = this->competition_name_id;
+    *(s16 *)&frame.fixture[44] = comp_year;
+    value_3 = this->field_c4;
+    *(s16 *)&frame.fixture[50] = comp_name_id;
+    value_2 = this->field_db;
+    frame.fixture[58] = value_3;
+    value = this->field_ab;
+    *(s16 *)&frame.fixture[54] = value_2;
+    *(s16 *)&frame.fixture[56] = value;
+    frame.fixture[67] = home_goals;
+    ((Bits16_8_4 *)(s32)&frame.fixture[77])->field = 0;
+    frame.fixture[68] = away_goals;
+    *(s16 *)&frame.fixture[48] = 0;
+    frame.fixture[69] = -1;
+    frame.fixture[70] = -1;
+    frame.fixture[71] = -1;
+    frame.fixture[72] = -1;
+    frame.fixture[73] = -1;
+    frame.fixture[74] = -1;
+    frame.fixture[75] = -1;
+    frame.fixture[76] = -1;
+    *(s32 *)&frame.fixture[8] = -1;
+    frame.fixture[66] = -1;
+    frame.fixture[61] = 0;
+    frame.fixture[62] = 0;
+    frame.fixture[59] = -1;
+    frame.fixture[64] = 1;
+    frame.fixture[65] = 1;
+    Date date(day, month, year, -1);
+    *(s16 *)&frame.fixture[42] = date.day;
+    *(s16 *)&frame.fixture[40] = date.year;
+    if (((T *)&date)->weekday() != 5) {
+        weekday_2 = ((T *)&date)->weekday();
+        frame.fixture[63] = 2;
+        if (weekday_2 != 6) {
             goto L9_l;
         }
     }
-    *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 63) = 1;
+    frame.fixture[63] = 1;
 L9_l:;
     ;
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 38) = *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 42);
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 36) = *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 40);
-    *(s16 *)((*(u8 (*)[84])(whole_frame + 0)) + 52) = 0;
-    *(s32 *)((*(u8 (*)[84])(whole_frame + 0)) + 28) = fn_0053b3d0(g_00ae23a8 + a5 * 290);
-    *(s32 *)((*(u8 (*)[84])(whole_frame + 0)) + 32) = fn_0053b3d0(g_00ae23a8 + a7 * 290);
-    *(s32 *)((*(u8 (*)[84])(whole_frame + 0)) + 12) = *(s32 *)*(s32 *)((*(u8 (*)[84])(whole_frame + 0)) + 28);
-    v2 = g_00dd7ef4;
-    *(s32 *)((*(u8 (*)[84])(whole_frame + 0)) + 16) = *(s32 *)*(s32 *)((*(u8 (*)[84])(whole_frame + 0)) + 32);
-    ((T *)v2)->fn_0085c260(0, (u32)(*(u8 (*)[84])(whole_frame + 0)), -1);
-    *(Words2 *)(*(u8 (*)[8])(whole_frame + 84)) = *(Words2 *)g_00dd6ec8;
-    if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 84)), (u32)(u8 *)&o_frame) != 0) {
-        *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 67) = -1;
-        *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 68) = -1;
+    *(s16 *)&frame.fixture[38] = *(s16 *)&frame.fixture[42];
+    *(s16 *)&frame.fixture[36] = *(s16 *)&frame.fixture[40];
+    *(s16 *)&frame.fixture[52] = 0;
+    *(s32 *)&frame.fixture[28] = (s32)get_national_team((Nation *)(g_00ae23a8 + home_nation * 290));
+    *(s32 *)&frame.fixture[32] = (s32)get_national_team((Nation *)(g_00ae23a8 + away_nation * 290));
+    *(s32 *)&frame.fixture[12] = *(s32 *)*(s32 *)&frame.fixture[28];
+    fixtures = g_00dd7ef4;
+    *(s32 *)&frame.fixture[16] = *(s32 *)*(s32 *)&frame.fixture[32];
+    fixtures->assign_match_stadium(0, (u32)frame.fixture, -1);
+    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&g_00dd6ec8;
+    if (date_earlier((u32)frame.text, (u32)&date) != 0) {
+        frame.fixture[67] = -1;
+        frame.fixture[68] = -1;
     }
-    ((T *)g_00ae2a58)->fn_005aa680((u32)(*(u8 (*)[84])(whole_frame + 0)), 1);
-    if (*(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 67) != -1) {
-        ((V4_0 *)self)->call((u32)(*(u8 (*)[84])(whole_frame + 0)), 0);
-        v1 = *(s8 *)((*(u8 (*)[84])(whole_frame + 0)) + 66);
-        if (v1 == -1) {
-            ((T *)self)->fn_006827d0(0);
+    fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+    if (frame.fixture[67] != -1) {
+        ((V4_0 *)(s32)this)->call((u32)frame.fixture, 0);
+        group_index = frame.fixture[66];
+        if (group_index == -1) {
+            clear_table(0);
             return;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 12) + v1 * 4))->fn_006827d0(0);
+        ((League *)((s32 *)this->child_stages)[group_index])->clear_table(0);
     }
 }

@@ -1,48 +1,37 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    Date get_date_in_year(s16);  // fn_0040a7d0
+    Date add_days_to_date(s32);  // fn_0054c5b0
+};
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009cf684[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00ae2c74[];
-extern "C" u8 g_00ae2c90[];
-struct T {
-    Date fn_0040a7d0(s16);
-    s32 fn_004cf6d0(s32);
-    Date fn_0054c5b0(s32);
-    s32 fn_005c6710(s32);
-    s8 fn_00794610(s32, s32);
-    s8 fn_008e8a60(s32, s32);
-};
+void before() {}
 
-s8 T::fn_00794610(s32 a1, s32 a2)
+s8 BrazilRules::check_signing_eligibility(Person *person, s32 offer)
 {
-    s32 self = (s32)this;
-    u8 local_1c[8];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)(a2 + 20);
-    if (v3 != 0 && *(s32 *)v3 != *(s32 *)g_009cf684 && ((T *)*(s32 *)g_00ae2c74)->fn_005c6710(v3) == 0) {
-        Date o_frame_0 = ((T *)(*(s32 *)(self + 4) + 6))->fn_0040a7d0(*(s16 *)(a2 + 44));
-        v2 = a1 + 62;
-        if (date_earlier((u32)(u8 *)&o_frame_0, v2) != 0) {
-            v1 = 5;
+    char text[8];
+    s8 signing_block_reason;
+    Date *joined_date;
+    Competition *competition;
+    competition = (Competition *)*(s32 *)(offer + 20);
+    if (competition != 0 && *(s32 *)competition != g_009cf684 && ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0) {
+        Date deadline = ((T *)(this->field_4 + 6))->get_date_in_year(*(s16 *)(offer + 44));
+        joined_date = &person->joined_club;
+        if (date_earlier((u32)&deadline, (s32)joined_date) != 0) {
+            signing_block_reason = 5;
         } else {
-            if ((a1 == 0 || *(s32 *)a1 < *(s32 *)g_00ae2364) && ((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(a1) == 0) {
-                *(Words2 *)local_1c = *(Words2 *)g_00ae2c90;
-                if (date_earlier((u32)local_1c, (u32)&(((T *)v2)->fn_0054c5b0(3))) != 0) {
+            if ((person == 0 || *(s32 *)person < person_count) && contract_manager_2->find_second_contract(person) == 0) {
+                *(Words2 *)(s32)text = *(Words2 *)(s32)&game_date;
+                if (date_earlier((u32)text, (u32)&((T *)joined_date)->add_days_to_date(3)) != 0) {
                     return (s8)2;
                 }
             }
-            v1 = ((T *)self)->fn_008e8a60(a1, a2);
+            signing_block_reason = get_signing_block_reason(person, (Preferences *)offer);
         }
     } else {
-        v1 = 0;
+        signing_block_reason = 0;
     }
-    return v1;
+    return signing_block_reason;
 }

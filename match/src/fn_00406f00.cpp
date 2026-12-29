@@ -1,334 +1,275 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009874ec[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_00521e60(s32, s32, s32, s32, s32, s32, s32);
-void fn_00521eb0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-void fn_0068a160(s32, s32, s32, s32, s32, s32, s32, s16, s32);
-void fn_0068a1c0(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    s32 fn_00406f00(s8, s32, s32, s32);
-};
-
-s32 T::fn_00406f00(s8 a1, s32 a2, s32 a3, s32 a4)
+s32 ArgSecond::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    if (a1 == -1) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 1;
+    char unused[256];
+    char unused_2[256];
+    s32 value;
+    if (stage == -1) {
+        value = 0;
+        if (has_groups != 0) {
+            *(s32 *)has_groups = 1;
         }
-        *(s16 *)a2 = 25;
-        v6 = fn_00944e46(1625);
-        if (v6 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_009874ec, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 177);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)team_total = 25;
+        s32 rounds = allocate(1625);
+        if (rounds == 0) {
+            REPORT_ERROR(arg_second_source, 177);
             return 0;
         }
-        fn_0068a160(v6, 0, 7, 7, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 0, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 0, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 1, 14, 7, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 1, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 1, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 2, 21, 7, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 2, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 2, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 3, 24, 7, 0, 1, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 3, 0, -1, -1, -1, 0);
-        fn_0068a160(v6, 4, 28, 7, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 4, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 4, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 5, 4, 8, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 5, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 5, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 6, 11, 8, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 6, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 6, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 7, 14, 8, 0, 1, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 7, 0, -1, -1, -1, 0);
-        fn_0068a160(v6, 8, 18, 8, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 8, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 8, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 9, 25, 8, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 9, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 9, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 10, 29, 8, 0, 1, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 10, 0, -1, -1, -1, 0);
-        fn_0068a160(v6, 11, 2, 9, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 11, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 11, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 12, 9, 9, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 12, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 12, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 13, 12, 9, 0, 1, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 13, 0, -1, -1, -1, 0);
-        fn_0068a160(v6, 14, 16, 9, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 14, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 14, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 15, 23, 9, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 15, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 15, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 16, 26, 9, 0, 1, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 16, 0, -1, -1, -1, 0);
-        fn_0068a160(v6, 17, 30, 9, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 17, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 17, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 18, 6, 10, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 18, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 18, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 19, 13, 10, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 19, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 19, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 20, 20, 10, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 20, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 20, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 21, 27, 10, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 21, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 21, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 22, 4, 11, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 22, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 22, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 23, 11, 11, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 23, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 23, 1, -1, -1, -1, 0);
-        fn_0068a160(v6, 24, 18, 11, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v6, 24, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v6, 24, 1, -1, -1, -1, 0);
-        return v6;
+        set_round_date(rounds, 0, 7, 7, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 0, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 0, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 1, 14, 7, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 1, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 1, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 2, 21, 7, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 2, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 2, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 3, 24, 7, 0, 1, 2, this->year, 0);
+        set_round_draw(rounds, 3, 0, -1, -1, -1, 0);
+        set_round_date(rounds, 4, 28, 7, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 4, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 4, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 5, 4, 8, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 5, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 5, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 6, 11, 8, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 6, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 6, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 7, 14, 8, 0, 1, 2, this->year, 0);
+        set_round_draw(rounds, 7, 0, -1, -1, -1, 0);
+        set_round_date(rounds, 8, 18, 8, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 8, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 8, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 9, 25, 8, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 9, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 9, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 10, 29, 8, 0, 1, 2, this->year, 0);
+        set_round_draw(rounds, 10, 0, -1, -1, -1, 0);
+        set_round_date(rounds, 11, 2, 9, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 11, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 11, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 12, 9, 9, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 12, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 12, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 13, 12, 9, 0, 1, 2, this->year, 0);
+        set_round_draw(rounds, 13, 0, -1, -1, -1, 0);
+        set_round_date(rounds, 14, 16, 9, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 14, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 14, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 15, 23, 9, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 15, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 15, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 16, 26, 9, 0, 1, 2, this->year, 0);
+        set_round_draw(rounds, 16, 0, -1, -1, -1, 0);
+        set_round_date(rounds, 17, 30, 9, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 17, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 17, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 18, 6, 10, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 18, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 18, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 19, 13, 10, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 19, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 19, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 20, 20, 10, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 20, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 20, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 21, 27, 10, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 21, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 21, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 22, 4, 11, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 22, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 22, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 23, 11, 11, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 23, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 23, 1, -1, -1, -1, 0);
+        set_round_date(rounds, 24, 18, 11, 0, 5, 1, this->year, 0);
+        set_round_draw(rounds, 24, 0, 6, 1, 1, 0);
+        set_round_draw(rounds, 24, 1, -1, -1, -1, 0);
+        return rounds;
     }
-    if (a1 < 3) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 1;
+    if (stage < 3) {
+        value = 0;
+        if (has_groups != 0) {
+            *(s32 *)has_groups = 1;
         }
-        *(s16 *)a2 = 14;
-        *(s16 *)a3 = a1 + 1000;
-        v5 = fn_00944e46(910);
-        if (v5 == 0) {
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_009874ec, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 328);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)team_total = 14;
+        *(s16 *)name_id = stage + 1000;
+        s32 rounds_2 = allocate(910);
+        if (rounds_2 == 0) {
+            REPORT_ERROR(arg_second_source, 328);
             return 0;
         }
-        fn_0068a160(v5, 0, 2, 1, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 0, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 0, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 1, 9, 1, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 1, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 1, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 2, 12, 1, 1, 1, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 2, 0, -1, -1, -1, 0);
-        fn_0068a160(v5, 3, 16, 1, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 3, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 3, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 4, 23, 1, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 4, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 4, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 5, 2, 2, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 5, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 5, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 6, 9, 2, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 6, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 6, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 7, 12, 2, 1, 1, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 7, 0, -1, -1, -1, 0);
-        fn_0068a160(v5, 8, 16, 2, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 8, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 8, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 9, 23, 2, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 9, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 9, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 10, 30, 2, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 10, 0, -1, -1, -1, 0);
-        fn_0068a160(v5, 11, 2, 3, 1, 1, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 11, 0, -1, -1, -1, 0);
-        fn_0068a160(v5, 12, 6, 3, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 12, 0, 6, 1, 1, 0);
-        fn_0068a1c0(v5, 12, 1, -1, -1, -1, 0);
-        fn_0068a160(v5, 13, 13, 3, 1, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v5, 13, 0, -1, -1, -1, 0);
-        return v5;
+        set_round_date(rounds_2, 0, 2, 1, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 0, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 0, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 1, 9, 1, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 1, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 1, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 2, 12, 1, 1, 1, 2, this->year, 0);
+        set_round_draw(rounds_2, 2, 0, -1, -1, -1, 0);
+        set_round_date(rounds_2, 3, 16, 1, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 3, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 3, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 4, 23, 1, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 4, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 4, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 5, 2, 2, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 5, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 5, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 6, 9, 2, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 6, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 6, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 7, 12, 2, 1, 1, 2, this->year, 0);
+        set_round_draw(rounds_2, 7, 0, -1, -1, -1, 0);
+        set_round_date(rounds_2, 8, 16, 2, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 8, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 8, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 9, 23, 2, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 9, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 9, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 10, 30, 2, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 10, 0, -1, -1, -1, 0);
+        set_round_date(rounds_2, 11, 2, 3, 1, 1, 2, this->year, 0);
+        set_round_draw(rounds_2, 11, 0, -1, -1, -1, 0);
+        set_round_date(rounds_2, 12, 6, 3, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 12, 0, 6, 1, 1, 0);
+        set_round_draw(rounds_2, 12, 1, -1, -1, -1, 0);
+        set_round_date(rounds_2, 13, 13, 3, 1, 5, 1, this->year, 0);
+        set_round_draw(rounds_2, 13, 0, -1, -1, -1, 0);
+        return rounds_2;
     }
-    if (a1 == 3) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 0;
+    if (stage == 3) {
+        value = 0;
+        if (has_groups != 0) {
+            *(s32 *)has_groups = 0;
         }
-        *(s16 *)a2 = 3;
-        *(s16 *)a3 = 1114;
-        v4 = fn_00944e46(312);
-        if (v4 == 0) {
-            {
-                u8 file_name_3[256];
-                u8 file_type_4[256];
-                fn_00944cff((u32)g_009874ec, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 419);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)team_total = 3;
+        *(s16 *)name_id = 1114;
+        s32 final_rounds = allocate(312);
+        if (final_rounds == 0) {
+            REPORT_ERROR(arg_second_source, 419);
             return 0;
         }
-        fn_00521e60(v4, 0, 14, 3, 1, 6, *(s16 *)(self + 64));
-        fn_00521eb0(v4, 0, 20, 3, 1, 5, 1, *(s16 *)(self + 64), 0);
-        *(s16 *)(v4 + 7) = 120;
-        *(s16 *)(v4 + 9) = 0;
-        *(s16 *)(v4 + 11) = 0;
-        *(s16 *)(v4 + 13) = 2560;
-        *(s8 *)(v4 + 23) = 8;
-        *(s16 *)(v4 + 24) = 8;
-        *(s16 *)(v4 + 26) = 4;
-        *(s16 *)(v4 + 28) = 8;
-        *(s16 *)(v4 + 15) = 2052;
-        *(s16 *)(v4 + 30) = 0;
-        *(s8 *)(v4 + 32) = 0;
-        *(s8 *)(v4 + 33) = 2;
-        *(s8 *)(v4 + 34) = 3;
-        *(s32 *)(v4 + 92) = 0;
-        *(s32 *)(v4 + 96) = 0;
-        *(s32 *)(v4 + 100) = 0;
-        fn_00521e60(v4, 1, 24, 3, 1, 2, *(s16 *)(self + 64));
-        fn_00521eb0(v4, 1, 27, 3, 1, 5, 1, *(s16 *)(self + 64), 0);
-        *(s16 *)(v4 + 111) = 130;
-        *(s16 *)(v4 + 113) = 1;
-        *(s16 *)(v4 + 115) = 0;
-        *(s16 *)(v4 + 117) = 0;
-        *(s8 *)(v4 + 127) = 8;
-        *(s16 *)(v4 + 128) = 4;
-        *(s16 *)(v4 + 130) = 2;
-        *(s16 *)(v4 + 132) = 0;
-        *(s16 *)(v4 + 119) = 2052;
-        *(s16 *)(v4 + 134) = 0;
-        *(s8 *)(v4 + 136) = 0;
-        *(s8 *)(v4 + 137) = 2;
-        *(s8 *)(v4 + 138) = 3;
-        *(s32 *)(v4 + 196) = 0;
-        *(s32 *)(v4 + 200) = 0;
-        *(s32 *)(v4 + 204) = 0;
-        fn_00521e60(v4, 2, 1, 4, 1, 2, *(s16 *)(self + 64));
-        fn_00521eb0(v4, 2, 4, 4, 1, 5, 1, *(s16 *)(self + 64), 0);
-        *(s16 *)(v4 + 215) = 150;
-        *(s16 *)(v4 + 217) = 2;
-        *(s16 *)(v4 + 219) = 0;
-        *(s16 *)(v4 + 221) = 0;
-        *(s8 *)(v4 + 231) = 8;
-        *(s16 *)(v4 + 232) = 2;
-        *(s16 *)(v4 + 234) = 1;
-        *(s16 *)(v4 + 236) = 0;
-        *(s16 *)(v4 + 223) = 2052;
-        *(s16 *)(v4 + 238) = 0;
-        *(s8 *)(v4 + 240) = 0;
-        *(s8 *)(v4 + 241) = 2;
-        *(s8 *)(v4 + 242) = 7;
-        *(s32 *)(v4 + 300) = 0;
-        *(s32 *)(v4 + 304) = 0;
-        *(s32 *)(v4 + 308) = 0;
-        return v4;
+        set_round_day(final_rounds, 0, 14, 3, 1, 6, this->year);
+        set_round_dates_with_time(final_rounds, 0, 20, 3, 1, 5, 1, this->year, 0);
+        *(s16 *)(final_rounds + 7) = 120;
+        *(s16 *)(final_rounds + 9) = 0;
+        *(s16 *)(final_rounds + 11) = 0;
+        *(s16 *)(final_rounds + 13) = 2560;
+        *(s8 *)(final_rounds + 23) = 8;
+        *(s16 *)(final_rounds + 24) = 8;
+        *(s16 *)(final_rounds + 26) = 4;
+        *(s16 *)(final_rounds + 28) = 8;
+        *(s16 *)(final_rounds + 15) = 2052;
+        *(s16 *)(final_rounds + 30) = 0;
+        *(s8 *)(final_rounds + 32) = 0;
+        *(s8 *)(final_rounds + 33) = 2;
+        *(s8 *)(final_rounds + 34) = 3;
+        *(s32 *)(final_rounds + 92) = 0;
+        *(s32 *)(final_rounds + 96) = 0;
+        *(s32 *)(final_rounds + 100) = 0;
+        set_round_day(final_rounds, 1, 24, 3, 1, 2, this->year);
+        set_round_dates_with_time(final_rounds, 1, 27, 3, 1, 5, 1, this->year, 0);
+        *(s16 *)(final_rounds + 111) = 130;
+        *(s16 *)(final_rounds + 113) = 1;
+        *(s16 *)(final_rounds + 115) = 0;
+        *(s16 *)(final_rounds + 117) = 0;
+        *(s8 *)(final_rounds + 127) = 8;
+        *(s16 *)(final_rounds + 128) = 4;
+        *(s16 *)(final_rounds + 130) = 2;
+        *(s16 *)(final_rounds + 132) = 0;
+        *(s16 *)(final_rounds + 119) = 2052;
+        *(s16 *)(final_rounds + 134) = 0;
+        *(s8 *)(final_rounds + 136) = 0;
+        *(s8 *)(final_rounds + 137) = 2;
+        *(s8 *)(final_rounds + 138) = 3;
+        *(s32 *)(final_rounds + 196) = 0;
+        *(s32 *)(final_rounds + 200) = 0;
+        *(s32 *)(final_rounds + 204) = 0;
+        set_round_day(final_rounds, 2, 1, 4, 1, 2, this->year);
+        set_round_dates_with_time(final_rounds, 2, 4, 4, 1, 5, 1, this->year, 0);
+        *(s16 *)(final_rounds + 215) = 150;
+        *(s16 *)(final_rounds + 217) = 2;
+        *(s16 *)(final_rounds + 219) = 0;
+        *(s16 *)(final_rounds + 221) = 0;
+        *(s8 *)(final_rounds + 231) = 8;
+        *(s16 *)(final_rounds + 232) = 2;
+        *(s16 *)(final_rounds + 234) = 1;
+        *(s16 *)(final_rounds + 236) = 0;
+        *(s16 *)(final_rounds + 223) = 2052;
+        *(s16 *)(final_rounds + 238) = 0;
+        *(s8 *)(final_rounds + 240) = 0;
+        *(s8 *)(final_rounds + 241) = 2;
+        *(s8 *)(final_rounds + 242) = 7;
+        *(s32 *)(final_rounds + 300) = 0;
+        *(s32 *)(final_rounds + 304) = 0;
+        *(s32 *)(final_rounds + 308) = 0;
+        return final_rounds;
     }
-    if (a1 == 4) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 0;
+    if (stage == 4) {
+        value = 0;
+        if (has_groups != 0) {
+            *(s32 *)has_groups = 0;
         }
-        *(s16 *)a2 = 1;
-        *(s16 *)a3 = 1115;
-        v3 = fn_00944e46(104);
-        if (v3 == 0) {
-            {
-                u8 file_name_5[256];
-                u8 file_type_6[256];
-                fn_00944cff((u32)g_009874ec, 0, 0, (s32)file_name_5, (s32)file_type_6);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 497);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)team_total = 1;
+        *(s16 *)name_id = 1115;
+        s32 rounds_c = allocate(104);
+        if (rounds_c == 0) {
+            REPORT_ERROR(arg_second_source, 497);
             return 0;
         }
-        fn_00521e60(v3, 0, 12, 4, 1, 6, *(s16 *)(self + 64));
-        fn_00521eb0(v3, 0, 15, 4, 1, 2, 2, *(s16 *)(self + 64), 0);
-        *(s16 *)(v3 + 24) = 2;
-        *(s16 *)(v3 + 28) = 2;
-        *(s16 *)(v3 + 7) = 0;
-        *(s16 *)(v3 + 9) = 0;
-        *(s16 *)(v3 + 11) = 0;
-        *(s16 *)(v3 + 13) = 512;
-        *(s8 *)(v3 + 23) = 6;
-        *(s16 *)(v3 + 26) = 1;
-        *(s16 *)(v3 + 15) = 2052;
-        *(s16 *)(v3 + 30) = 0;
-        *(s8 *)(v3 + 32) = 0;
-        *(s8 *)(v3 + 33) = 2;
-        *(s8 *)(v3 + 34) = 4;
-        *(s32 *)(v3 + 92) = 0;
-        *(s32 *)(v3 + 96) = 0;
-        *(s32 *)(v3 + 100) = 0;
-        return v3;
+        set_round_day(rounds_c, 0, 12, 4, 1, 6, this->year);
+        set_round_dates_with_time(rounds_c, 0, 15, 4, 1, 2, 2, this->year, 0);
+        *(s16 *)(rounds_c + 24) = 2;
+        *(s16 *)(rounds_c + 28) = 2;
+        *(s16 *)(rounds_c + 7) = 0;
+        *(s16 *)(rounds_c + 9) = 0;
+        *(s16 *)(rounds_c + 11) = 0;
+        *(s16 *)(rounds_c + 13) = 512;
+        *(s8 *)(rounds_c + 23) = 6;
+        *(s16 *)(rounds_c + 26) = 1;
+        *(s16 *)(rounds_c + 15) = 2052;
+        *(s16 *)(rounds_c + 30) = 0;
+        *(s8 *)(rounds_c + 32) = 0;
+        *(s8 *)(rounds_c + 33) = 2;
+        *(s8 *)(rounds_c + 34) = 4;
+        *(s32 *)(rounds_c + 92) = 0;
+        *(s32 *)(rounds_c + 96) = 0;
+        *(s32 *)(rounds_c + 100) = 0;
+        return rounds_c;
     }
-    if (a1 == 5) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 0;
+    if (stage == 5) {
+        value = 0;
+        if (has_groups != 0) {
+            *(s32 *)has_groups = 0;
         }
-        *(s16 *)a2 = 1;
-        *(s16 *)a3 = 1116;
-        v1 = fn_00944e46(104);
-        if (v1 == 0) {
-            {
-                u8 file_name_7[256];
-                u8 file_type_8[256];
-                fn_00944cff((u32)g_009874ec, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_7, file_type_8, 537);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)team_total = 1;
+        *(s16 *)name_id = 1116;
+        s32 rounds_d = allocate(104);
+        if (rounds_d == 0) {
+            REPORT_ERROR(arg_second_source, 537);
             return 0;
         }
-        fn_00521e60(v1, 0, 12, 4, 1, 6, *(s16 *)(self + 64));
-        fn_00521eb0(v1, 0, 15, 4, 1, 2, 2, *(s16 *)(self + 64), 0);
-        *(s16 *)(v1 + 24) = 2;
-        *(s16 *)(v1 + 28) = 2;
-        *(s16 *)(v1 + 7) = 0;
-        *(s16 *)(v1 + 9) = 0;
-        *(s16 *)(v1 + 11) = 0;
-        *(s16 *)(v1 + 13) = 512;
-        *(s8 *)(v1 + 23) = 6;
-        *(s16 *)(v1 + 26) = 1;
-        *(s16 *)(v1 + 15) = 2052;
-        *(s16 *)(v1 + 30) = 0;
-        *(s8 *)(v1 + 32) = 0;
-        *(s8 *)(v1 + 33) = 2;
-        *(s8 *)(v1 + 34) = 4;
-        *(s32 *)(v1 + 92) = 0;
-        *(s32 *)(v1 + 96) = 0;
-        *(s32 *)(v1 + 100) = 0;
-        return v1;
+        set_round_day(rounds_d, 0, 12, 4, 1, 6, this->year);
+        set_round_dates_with_time(rounds_d, 0, 15, 4, 1, 2, 2, this->year, 0);
+        *(s16 *)(rounds_d + 24) = 2;
+        *(s16 *)(rounds_d + 28) = 2;
+        *(s16 *)(rounds_d + 7) = 0;
+        *(s16 *)(rounds_d + 9) = 0;
+        *(s16 *)(rounds_d + 11) = 0;
+        *(s16 *)(rounds_d + 13) = 512;
+        *(s8 *)(rounds_d + 23) = 6;
+        *(s16 *)(rounds_d + 26) = 1;
+        *(s16 *)(rounds_d + 15) = 2052;
+        *(s16 *)(rounds_d + 30) = 0;
+        *(s8 *)(rounds_d + 32) = 0;
+        *(s8 *)(rounds_d + 33) = 2;
+        *(s8 *)(rounds_d + 34) = 4;
+        *(s32 *)(rounds_d + 92) = 0;
+        *(s32 *)(rounds_d + 96) = 0;
+        *(s32 *)(rounds_d + 100) = 0;
+        return rounds_d;
     }
     return 0;
 }

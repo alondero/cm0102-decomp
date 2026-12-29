@@ -1,83 +1,68 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_009469e0(s32) throw();
+}
 
-extern "C" u8 g_009899fc[];
-extern "C" u8 g_00991944[];
-extern "C" s32 g_009cebe0;
-extern "C" u8 g_009cec18[];
-extern "C" u8 g_009cec50[];
-extern "C" u8 g_009cec6c[];
-extern "C" u8 g_00b5dedc[];
-extern "C" u8 g_00b5e008[];
-s32 fn_0090bde0(s32, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" s32 fn_009469e0(s32);
-extern "C" void fn_009470b8(s32, s32, ...);
-extern "C" s32 fn_00951c50(s32, s32);
-
-u32 fn_005f2700(s32 a1)
+char *get_history_title(s32 name)
 {
-    u8 local_20[32];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    *(s8 *)g_00b5e008 = 0;
-    fn_00944c9f((u32)g_00b5dedc, (u32)g_009cec50, a1);
-    v1 = fn_00945b00(fn_0090bde0((u32)g_009cec18, (u32)g_00b5dedc), (u32)g_009899fc);
-    if (v1 != 0) {
-        if ((s8)(*(s8 *)(v1 + 12) & 16) == 0) {
+    char text[32];
+    char *file;
+    s32 count;
+    s32 value;
+    history_title[0] = 0;
+    print_to_text(g_00b5dedc, history_file_format, name);
+    file = open_file(build_file_path(history_folder, g_00b5dedc), text_read_mode);
+    if (file != 0) {
+        if ((s8)(file[12] & 16) == 0) {
             do {
-                v5 = g_009cebe0;
-                if (v5 != -1) {
-                    g_009cebe0 = -1;
+                s32 current_history_file_2 = current_history_file;
+                if (current_history_file_2 != -1) {
+                    current_history_file = -1;
                 } else {
-                    v5 = fn_009469e0(v1);
+                    current_history_file_2 = here::fn_009469e0((s32)file);
                 }
-                if (v5 != -1 && v5 == 123) {
-                    fn_009470b8(v1, (u32)g_00991944, (u32)local_20);
-                    if (fn_00951c50((u32)local_20, (u32)g_009cec6c) == 0) {
-                        v4 = g_009cebe0;
+                if (current_history_file_2 != -1 && current_history_file_2 == 123) {
+                    fn_009470b8(file, string_format, text);
+                    if (string_length_checked(text, g_009cec6c) == 0) {
+                        s32 current_history_file_3 = current_history_file;
                         do {
-                            if (v4 != -1) {
-                                g_009cebe0 = -1;
-                                v3 = v4;
-                                v4 = -1;
+                            if (current_history_file_3 != -1) {
+                                current_history_file = -1;
+                                value = current_history_file_3;
+                                current_history_file_3 = -1;
                             } else {
-                                v3 = fn_009469e0(v1);
-                                v4 = g_009cebe0;
+                                value = here::fn_009469e0((s32)file);
+                                current_history_file_3 = current_history_file;
                             }
-                        } while (v3 == 32);
-                        if (v3 != 125) {
-                            v2 = 0;
+                        } while (value == 32);
+                        if (value != 125) {
+                            count = 0;
                             do {
-                                if (v3 == -1) {
+                                if (value == -1) {
                                     break;
                                 }
-                                *(s8 *)((u32)g_00b5e008 + v2) = v3;
-                                v2 = v2 + 1;
-                                if (v4 != -1) {
-                                    g_009cebe0 = -1;
-                                    v3 = v4;
-                                    v4 = -1;
+                                *(s8 *)((u32)history_title + count) = value;
+                                count++;
+                                if (current_history_file_3 != -1) {
+                                    current_history_file = -1;
+                                    value = current_history_file_3;
+                                    current_history_file_3 = -1;
                                 } else {
-                                    v3 = fn_009469e0(v1);
-                                    v4 = g_009cebe0;
+                                    value = here::fn_009469e0((s32)file);
+                                    current_history_file_3 = current_history_file;
                                 }
-                            } while (v3 != 125);
+                            } while (value != 125);
                         } else {
-                            v2 = 0;
+                            count = 0;
                         }
-                        *(s8 *)((u32)g_00b5e008 + v2) = 0;
-                        fn_00945a09(v1);
-                        return (u32)g_00b5e008;
+                        *(s8 *)((u32)history_title + count) = 0;
+                        close_file((s32)file);
+                        return history_title;
                     }
                 }
-            } while ((s8)(*(s8 *)(v1 + 12) & 16) == 0);
+            } while ((s8)(file[12] & 16) == 0);
         }
-        fn_00945a09(v1);
+        close_file((s32)file);
     }
     return 0;
 }

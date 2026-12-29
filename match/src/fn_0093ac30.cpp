@@ -1,39 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0093ac30(s32 a1)
+void define_function(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    u32 v8;
-    s32 v9;
-    u16 v10;
-    v4 = *(s32 *)(a1 + 40);
-    v3 = *(s32 *)(a1 + 32) -= 4;
-    v2 = *(s32 *)(v4 + 144) + *(s32 *)v3 * 8;
-    v10 = *(u8 *)(v4 + 201);
-    *(s16 *)(v2 + 6) = v10;
-    *(s32 *)v2 = *(s32 *)a1 - *(s32 *)(v4 + v10 * 4 + 156);
-    v1 = *(s32 *)a1;
-    v9 = *(u8 *)v1;
-    *(s32 *)(a1 + 4) = v9;
-    *(s32 *)a1 = v1 + 1;
-    if (v9 != 45) {
+    s32 next_opcode;
+    u8 *code_ptr;
+    s32 graphics = *(s32 *)(context + 40);
+    s32 stack_top = *(s32 *)(context + 32) -= 4;
+    s32 entry = *(s32 *)(graphics + 144) + *(s32 *)stack_top * 8;
+    u16 font_program = *(u8 *)(graphics + 201);
+    *(s16 *)(entry + 6) = font_program;
+    *(s32 *)entry = *(s32 *)context - ((s32 *)graphics)[font_program + 39];
+    s32 code_start = *(s32 *)context;
+    s32 first_opcode = *(u8 *)code_start;
+    *(s32 *)(context + 4) = first_opcode;
+    *(s32 *)context = code_start + 1;
+    if (first_opcode != 45) {
         do {
-            v7 = *(s32 *)(a1 + 4);
-            v6 = *(s32 *)a1;
-            v8 = v7 - 64;
-            switch ((s32)v8) {
+            s32 opcode = *(s32 *)(context + 4);
+            code_ptr = (u8 *)*(s32 *)context;
+            u32 push_kind = opcode - 64;
+            switch ((s32)push_kind) {
             case 0:
-                v6 = v6 + *(u8 *)v6 + 1;
+                code_ptr = (u8 *)((s32)code_ptr + *code_ptr + 1);
                 break;
             case 1:
-                v6 = v6 + *(u8 *)v6 * 2 + 1;
+                code_ptr = (u8 *)((s32)code_ptr + *code_ptr * 2 + 1);
                 break;
             case 112:
             case 113:
@@ -43,7 +34,7 @@ void fn_0093ac30(s32 a1)
             case 117:
             case 118:
             case 119:
-                v6 = v6 + v7 - 175;
+                code_ptr = (u8 *)((s32)code_ptr + opcode - 175);
                 break;
             case 120:
             case 121:
@@ -53,14 +44,14 @@ void fn_0093ac30(s32 a1)
             case 125:
             case 126:
             case 127:
-                v6 = v6 + v7 * 2 - 366;
+                code_ptr = (u8 *)((s32)code_ptr + opcode * 2 - 366);
                 break;
             }
-            *(s32 *)a1 = v6;
-            v5 = *(u8 *)v6;
-            *(s32 *)(a1 + 4) = v5;
-            *(s32 *)a1 = v6 + 1;
-        } while (v5 != 45);
+            *(s32 *)context = (s32)code_ptr;
+            next_opcode = *code_ptr;
+            *(s32 *)(context + 4) = next_opcode;
+            *(s32 *)context = (s32)(code_ptr + 1);
+        } while (next_opcode != 45);
     }
-    *(s16 *)(v2 + 4) = *(s16 *)a1 - v1 - 1;
+    *(s16 *)(entry + 4) = *(s16 *)context - code_start - 1;
 }

@@ -1,489 +1,461 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_4 {
     u8 field : 4;
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8ccd0[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_008b2be0(s32, s32);
-    s32 fn_008b4b20(s32, s32);
-};
+#pragma pack(1)
 
-void T::fn_008b2be0(s32 a1, s32 a2)
+void TrainingManager::apply_training_changes(Person *person, s32 changes)
 {
-    u8 whole_frame[520];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    u32 v9;
-    u32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s8 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s8 v20;
-    s8 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s8 v28;
-    s8 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s8 v35;
-    s8 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s8 v50;
-    s8 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    v4 = 0;
-    v5 = 0;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a8ccd0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1203);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        u8 unused[4];
+        s32 value;
+        u8 unused_2[512];
+    } frame;
+    s32 learning_records;
+    s32 i;
+    Player *player;
+    s8 count;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s8 count_2;
+    u32 value_5;
+    u32 value_6;
+    s8 *state;
+    s32 one_on_ones;
+    s32 value_7;
+    s8 value_8;
+    s8 value_9;
+    s32 handling;
+    s32 positioning;
+    s32 value_10;
+    s32 value_11;
+    s8 value_12;
+    s8 value_13;
+    s32 teamwork;
+    s32 movement;
+    s32 marking;
+    s32 decisions;
+    s32 penalties;
+    s32 value_14;
+    s8 other_delta;
+    s8 other_target;
+    s32 long_shots;
+    s32 value_15;
+    s32 finishing;
+    s32 strength;
+    s32 value_16;
+    s8 fitness_delta;
+    s8 fitness_target;
+    s32 stamina;
+    s32 reflexes;
+    s32 value_17;
+    s32 pace;
+    s32 value_18;
+    s32 natural_fitness;
+    s32 jumping;
+    s32 value_19;
+    s32 agility;
+    s32 acceleration;
+    s32 throw_ins;
+    s32 value_20;
+    s32 value_21;
+    s8 delta;
+    s8 target;
+    s32 technique;
+    s32 tackling;
+    s32 passing;
+    s32 heading;
+    s32 free_kicks;
+    s32 dribbling;
+    s32 crossing;
+    s32 corners;
+    count = 0;
+    value_2 = 0;
+    if (person == 0) {
+        REPORT_ERROR(training_manager_source, 1203);
         return;
     }
-    v3 = *(s32 *)(a1 + 97);
-    if (v3 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a8ccd0, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1210);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    player = person->player;
+    if (player == 0) {
+        REPORT_ERROR(training_manager_source, 1210);
         return;
     }
-    if (*(s32 *)a1 < *(s32 *)g_00ae2364) {
-        v11 = *(s32 *)(self + 0x651d) + *(s32 *)v3 * 6;
-        v51 = *(s8 *)(a2 + 3);
-        if (v51 != 0) {
-            v50 = (v51 + (*(s8 *)(v11 + 4) >> 4)) / 2 - (*(s8 *)(v11 + 4) >> 4) / 2;
-            if (v50 != 0) {
-                v49 = v50;
-                v59 = *(s8 *)(v3 + 34) + v49;
-                if (v59 < 1) {
-                    v59 = 1;
-                } else if (v59 > 20) {
-                    v59 = 20;
+    if (*(s32 *)person < person_count) {
+        state = (s8 *)((s32)this->player_schedules + *(s32 *)player * 6);
+        target = *(s8 *)(changes + 3);
+        if (target != 0) {
+            delta = (target + (state[4] >> 4)) / 2 - (state[4] >> 4) / 2;
+            if (delta != 0) {
+                value_21 = delta;
+                corners = player->corners + value_21;
+                if (corners < 1) {
+                    corners = 1;
+                } else if (corners > 20) {
+                    corners = 20;
                 }
-                *(s8 *)(v3 + 34) = v59;
-                v48 = v49 * 6;
-                v58 = *(s8 *)(v3 + 35) + v48;
-                if (v58 < -125) {
-                    v58 = -125;
-                } else if (v58 > 125) {
-                    v58 = 125;
+                player->corners = corners;
+                value_20 = value_21 * 6;
+                crossing = player->crossing + value_20;
+                if (crossing < -125) {
+                    crossing = -125;
+                } else if (crossing > 125) {
+                    crossing = 125;
                 }
-                *(s8 *)(v3 + 35) = v58;
-                v57 = *(s8 *)(v3 + 38) + v48;
-                if (v57 < -125) {
-                    v57 = -125;
-                } else if (v57 > 125) {
-                    v57 = 125;
+                player->crossing = crossing;
+                dribbling = player->dribbling + value_20;
+                if (dribbling < -125) {
+                    dribbling = -125;
+                } else if (dribbling > 125) {
+                    dribbling = 125;
                 }
-                *(s8 *)(v3 + 38) = v57;
-                v56 = *(s8 *)(v3 + 41) + v49;
-                if (v56 < 1) {
-                    v56 = 1;
-                } else if (v56 > 20) {
-                    v56 = 20;
+                player->dribbling = dribbling;
+                free_kicks = player->free_kicks + value_21;
+                if (free_kicks < 1) {
+                    free_kicks = 1;
+                } else if (free_kicks > 20) {
+                    free_kicks = 20;
                 }
-                *(s8 *)(v3 + 41) = v56;
-                v55 = *(s8 *)(v3 + 43) + v48;
-                if (v55 < -125) {
-                    v55 = -125;
-                } else if (v55 > 125) {
-                    v55 = 125;
+                player->free_kicks = free_kicks;
+                heading = player->heading + value_20;
+                if (heading < -125) {
+                    heading = -125;
+                } else if (heading > 125) {
+                    heading = 125;
                 }
-                *(s8 *)(v3 + 43) = v55;
-                v54 = *(s8 *)(v3 + 55) + v48;
-                if (v54 < -125) {
-                    v54 = -125;
-                } else if (v54 > 125) {
-                    v54 = 125;
+                player->heading = heading;
+                passing = player->passing + value_20;
+                if (passing < -125) {
+                    passing = -125;
+                } else if (passing > 125) {
+                    passing = 125;
                 }
-                *(s8 *)(v3 + 55) = v54;
-                v53 = *(s8 *)(v3 + 62) + v48;
-                if (v53 < -125) {
-                    v53 = -125;
-                } else if (v53 > 125) {
-                    v53 = 125;
+                player->passing = passing;
+                tackling = player->tackling + value_20;
+                if (tackling < -125) {
+                    tackling = -125;
+                } else if (tackling > 125) {
+                    tackling = 125;
                 }
-                *(s8 *)(v3 + 62) = v53;
-                v52 = *(s8 *)(v3 + 64) + v49;
-                if (v52 < 1) {
-                    v52 = 1;
-                } else if (v52 > 20) {
-                    v52 = 20;
+                player->tackling = tackling;
+                technique = player->technique + value_21;
+                if (technique < 1) {
+                    technique = 1;
+                } else if (technique > 20) {
+                    technique = 20;
                 }
-                v47 = v48 + *(s8 *)(v3 + 65);
-                *(s8 *)(v3 + 64) = v52;
-                if (v47 < -125) {
-                    v47 = -125;
-                } else if (v47 > 125) {
-                    v47 = 125;
+                throw_ins = value_20 + player->throw_ins;
+                player->technique = technique;
+                if (throw_ins < -125) {
+                    throw_ins = -125;
+                } else if (throw_ins > 125) {
+                    throw_ins = 125;
                 }
-                *(s8 *)(v3 + 65) = v47;
+                player->throw_ins = throw_ins;
             }
-            *(s8 *)(v11 + 4) = (*(s8 *)(v11 + 4) & 240) + *(s8 *)(a2 + 3) * 16 ^ ((Bits0_4 *)(v11 + 4))->field;
+            state[4] = (state[4] & 240) + *(s8 *)(changes + 3) * 16 ^ ((Bits0_4 *)(s32)(state + 4))->field;
         }
-        v36 = *(s8 *)a2;
-        if (v36 != 0) {
-            v35 = (v36 + ((s8)(*(s8 *)(v11 + 3) * 16) >> 4)) / 2 - ((s8)(*(s8 *)(v11 + 3) * 16) >> 4) / 2;
-            if (v35 != 0) {
-                v34 = v35;
-                v46 = *(s8 *)(v3 + 27) + v34;
-                if (v46 < 1) {
-                    v46 = 1;
-                } else if (v46 > 20) {
-                    v46 = 20;
+        fitness_target = *(s8 *)changes;
+        if (fitness_target != 0) {
+            fitness_delta = (fitness_target + ((s8)(state[3] * 16) >> 4)) / 2 - ((s8)(state[3] * 16) >> 4) / 2;
+            if (fitness_delta != 0) {
+                value_16 = fitness_delta;
+                acceleration = player->acceleration + value_16;
+                if (acceleration < 1) {
+                    acceleration = 1;
+                } else if (acceleration > 20) {
+                    acceleration = 20;
                 }
-                *(s8 *)(v3 + 27) = v46;
-                v45 = *(s8 *)(v3 + 29) + v34;
-                if (v45 < 1) {
-                    v45 = 1;
-                } else if (v45 > 20) {
-                    v45 = 20;
+                player->acceleration = acceleration;
+                agility = player->agility + value_16;
+                if (agility < 1) {
+                    agility = 1;
+                } else if (agility > 20) {
+                    agility = 20;
                 }
-                v44 = v3 + 46;
-                *(s8 *)(v3 + 29) = v45;
-                v43 = *(s8 *)v44 + v34;
-                if (v43 < 1) {
-                    v43 = 1;
-                } else if (v43 > 20) {
-                    v43 = 20;
+                value_19 = (s32)&player->jumping;
+                player->agility = agility;
+                jumping = *(s8 *)value_19 + value_16;
+                if (jumping < 1) {
+                    jumping = 1;
+                } else if (jumping > 20) {
+                    jumping = 20;
                 }
-                *(s8 *)(v3 + 46) = v43;
-                v42 = *(s8 *)(v3 + 52) + v34;
-                if (v42 < 1) {
-                    v42 = 1;
-                } else if (v42 > 20) {
-                    v42 = 20;
+                player->jumping = jumping;
+                natural_fitness = player->natural_fitness + value_16;
+                if (natural_fitness < 1) {
+                    natural_fitness = 1;
+                } else if (natural_fitness > 20) {
+                    natural_fitness = 20;
                 }
-                v41 = v3 + 54;
-                *(s8 *)(v3 + 52) = v42;
-                v40 = *(s8 *)v41 + v34;
-                if (v40 < 1) {
-                    v40 = 1;
-                } else if (v40 > 20) {
-                    v40 = 20;
+                value_18 = (s32)&player->pace;
+                player->natural_fitness = natural_fitness;
+                pace = *(s8 *)value_18 + value_16;
+                if (pace < 1) {
+                    pace = 1;
+                } else if (pace > 20) {
+                    pace = 20;
                 }
-                v39 = v3 + 58;
-                *(s8 *)(v3 + 54) = v40;
-                v38 = *(s8 *)v39 + v34 * 6;
-                if (v38 < -125) {
-                    v38 = -125;
-                } else if (v38 > 125) {
-                    v38 = 125;
+                value_17 = (s32)&player->reflexes;
+                player->pace = pace;
+                reflexes = *(s8 *)value_17 + value_16 * 6;
+                if (reflexes < -125) {
+                    reflexes = -125;
+                } else if (reflexes > 125) {
+                    reflexes = 125;
                 }
-                *(s8 *)(v3 + 58) = v38;
-                v37 = *(s8 *)(v3 + 60) + v34;
-                if (v37 < 1) {
-                    v37 = 1;
-                } else if (v37 > 20) {
-                    v37 = 20;
+                player->reflexes = reflexes;
+                stamina = player->stamina + value_16;
+                if (stamina < 1) {
+                    stamina = 1;
+                } else if (stamina > 20) {
+                    stamina = 20;
                 }
-                v33 = v34 + *(s8 *)(v3 + 61);
-                *(s8 *)(v3 + 60) = v37;
-                if (v33 < 1) {
-                    v33 = 1;
-                } else if (v33 > 20) {
-                    v33 = 20;
+                strength = value_16 + player->strength;
+                player->stamina = stamina;
+                if (strength < 1) {
+                    strength = 1;
+                } else if (strength > 20) {
+                    strength = 20;
                 }
-                *(s8 *)(v3 + 61) = v33;
+                player->strength = strength;
             }
-            ((Bits0_4 *)(v11 + 3))->field = ((s8)(*(s8 *)(v11 + 3) * 16) >> 4) + *(s8 *)a2;
+            ((Bits0_4 *)(s32)(state + 3))->field = ((s8)(state[3] * 16) >> 4) + *(s8 *)changes;
         }
-        v29 = *(s8 *)(a2 + 2);
-        if (v29 != 0) {
-            v28 = (v29 + ((s8)(*(s8 *)(v11 + 4) * 16) >> 4)) / 2 - ((s8)(*(s8 *)(v11 + 4) * 16) >> 4) / 2;
-            if (v28 != 0) {
-                v27 = v28 * 6;
-                v32 = *(s8 *)(v3 + 39) + v27;
-                if (v32 < -125) {
-                    v32 = -125;
-                } else if (v32 > 125) {
-                    v32 = 125;
+        other_target = *(s8 *)(changes + 2);
+        if (other_target != 0) {
+            other_delta = (other_target + ((s8)(state[4] * 16) >> 4)) / 2 - ((s8)(state[4] * 16) >> 4) / 2;
+            if (other_delta != 0) {
+                value_14 = other_delta * 6;
+                finishing = player->finishing + value_14;
+                if (finishing < -125) {
+                    finishing = -125;
+                } else if (finishing > 125) {
+                    finishing = 125;
                 }
-                v31 = v3 + 49;
-                *(s8 *)(v3 + 39) = v32;
-                v30 = *(s8 *)v31 + v27;
-                if (v30 < -125) {
-                    v30 = -125;
-                } else if (v30 > 125) {
-                    v30 = 125;
+                value_15 = (s32)&player->long_shots;
+                player->finishing = finishing;
+                long_shots = *(s8 *)value_15 + value_14;
+                if (long_shots < -125) {
+                    long_shots = -125;
+                } else if (long_shots > 125) {
+                    long_shots = 125;
                 }
-                *(s8 *)(v3 + 49) = v30;
-                v26 = v27 + *(s8 *)(v3 + 56);
-                if (v26 < -125) {
-                    v26 = -125;
-                } else if (v26 > 125) {
-                    v26 = 125;
+                player->long_shots = long_shots;
+                penalties = value_14 + player->penalties;
+                if (penalties < -125) {
+                    penalties = -125;
+                } else if (penalties > 125) {
+                    penalties = 125;
                 }
-                *(s8 *)(v3 + 56) = v26;
+                player->penalties = penalties;
             }
-            ((Bits0_4 *)(v11 + 4))->field = ((s8)(*(s8 *)(v11 + 4) * 16) >> 4) + *(s8 *)(a2 + 2);
+            ((Bits0_4 *)(s32)(state + 4))->field = ((s8)(state[4] * 16) >> 4) + *(s8 *)(changes + 2);
         }
-        v21 = *(s8 *)(a2 + 1);
-        if (v21 != 0) {
-            v20 = (v21 + (*(s8 *)(v11 + 3) >> 4)) / 2 - (*(s8 *)(v11 + 3) >> 4) / 2;
-            if (v20 != 0) {
-                v19 = v20;
-                v18 = v19 * 6;
-                v25 = *(s8 *)(v3 + 36) + v18;
-                if (v25 < -125) {
-                    v25 = -125;
-                } else if (v25 > 125) {
-                    v25 = 125;
+        value_13 = *(s8 *)(changes + 1);
+        if (value_13 != 0) {
+            value_12 = (value_13 + (state[3] >> 4)) / 2 - (state[3] >> 4) / 2;
+            if (value_12 != 0) {
+                value_11 = value_12;
+                value_10 = value_11 * 6;
+                decisions = player->decisions + value_10;
+                if (decisions < -125) {
+                    decisions = -125;
+                } else if (decisions > 125) {
+                    decisions = 125;
                 }
-                *(s8 *)(v3 + 36) = v25;
-                v24 = *(s8 *)(v3 + 50) + v18;
-                if (v24 < -125) {
-                    v24 = -125;
-                } else if (v24 > 125) {
-                    v24 = 125;
+                player->decisions = decisions;
+                marking = player->marking + value_10;
+                if (marking < -125) {
+                    marking = -125;
+                } else if (marking > 125) {
+                    marking = 125;
                 }
-                *(s8 *)(v3 + 50) = v24;
-                v23 = *(s8 *)(v3 + 51) + v18;
-                if (v23 < -125) {
-                    v23 = -125;
-                } else if (v23 > 125) {
-                    v23 = 125;
+                player->marking = marking;
+                movement = player->movement + value_10;
+                if (movement < -125) {
+                    movement = -125;
+                } else if (movement > 125) {
+                    movement = 125;
                 }
-                *(s8 *)(v3 + 51) = v23;
-                v22 = *(s8 *)(v3 + 63) + v19;
-                if (v22 < 1) {
-                    v22 = 1;
-                } else if (v22 > 20) {
-                    v22 = 20;
+                player->movement = movement;
+                teamwork = player->teamwork + value_11;
+                if (teamwork < 1) {
+                    teamwork = 1;
+                } else if (teamwork > 20) {
+                    teamwork = 20;
                 }
-                v17 = v18 + *(s8 *)(v3 + 57);
-                *(s8 *)(v3 + 63) = v22;
-                if (v17 < -125) {
-                    v17 = -125;
-                } else if (v17 > 125) {
-                    v17 = 125;
+                positioning = value_10 + player->positioning;
+                player->teamwork = teamwork;
+                if (positioning < -125) {
+                    positioning = -125;
+                } else if (positioning > 125) {
+                    positioning = 125;
                 }
-                *(s8 *)(v3 + 57) = v17;
+                player->positioning = positioning;
             }
-            *(s8 *)(v11 + 3) = *(s8 *)(a2 + 1) * 16 + (*(s8 *)(v11 + 3) & 240) ^ ((Bits0_4 *)(v11 + 3))->field;
+            state[3] = *(s8 *)(changes + 1) * 16 + (state[3] & 240) ^ ((Bits0_4 *)(s32)(state + 3))->field;
         }
-        v15 = *(s8 *)(a2 + 4);
-        if (v15 != 0) {
-            v14 = (v15 + ((s8)(*(s8 *)(v11 + 5) * 16) >> 4)) / 2 - ((s8)(*(s8 *)(v11 + 5) * 16) >> 4) / 2;
-            if (v14 != 0) {
-                v13 = v14 * 6;
-                v16 = *(s8 *)(v3 + 42) + v13;
-                if (v16 < -125) {
-                    v16 = -125;
-                } else if (v16 > 125) {
-                    v16 = 125;
+        value_9 = *(s8 *)(changes + 4);
+        if (value_9 != 0) {
+            value_8 = (value_9 + ((s8)(state[5] * 16) >> 4)) / 2 - ((s8)(state[5] * 16) >> 4) / 2;
+            if (value_8 != 0) {
+                value_7 = value_8 * 6;
+                handling = player->handling + value_7;
+                if (handling < -125) {
+                    handling = -125;
+                } else if (handling > 125) {
+                    handling = 125;
                 }
-                *(s8 *)(v3 + 42) = v16;
-                v12 = v13 + *(s8 *)(v3 + 53);
-                if (v12 < -125) {
-                    v12 = -125;
-                } else if (v12 > 125) {
-                    v12 = 125;
+                player->handling = handling;
+                one_on_ones = value_7 + player->one_on_ones;
+                if (one_on_ones < -125) {
+                    one_on_ones = -125;
+                } else if (one_on_ones > 125) {
+                    one_on_ones = 125;
                 }
-                *(s8 *)(v3 + 53) = v12;
+                player->one_on_ones = one_on_ones;
             }
-            ((Bits0_4 *)(v11 + 5))->field = ((s8)(*(s8 *)(v11 + 5) * 16) >> 4) + *(s8 *)(a2 + 4);
+            ((Bits0_4 *)(s32)(state + 5))->field = ((s8)(state[5] * 16) >> 4) + *(s8 *)(changes + 4);
         }
-        v1 = ((T *)self)->fn_008b4b20(a1, (u32)&(*(s32 *)(whole_frame + 4)));
-        if (v1 > 0) {
-            v8 = 1;
-            if (*(s8 *)(v3 + 15) < 15) {
-                v8 = 0;
+        learning_records = find_learning_records(person, (u32)&frame.value);
+        if (learning_records > 0) {
+            count_2 = 1;
+            if (player->goalkeeper < 15) {
+                count_2 = 0;
             }
-            if (*(s8 *)(v3 + 16) >= 15) {
-                v8 = v8 + 1;
+            if (player->sweeper >= 15) {
+                count_2++;
             }
-            if (*(s8 *)(v3 + 17) >= 15) {
-                v8 = v8 + 1;
+            if (player->defender >= 15) {
+                count_2++;
             }
-            if (*(s8 *)(v3 + 18) >= 15) {
-                v8 = v8 + 1;
+            if (player->defensive_midfielder >= 15) {
+                count_2++;
             }
-            if (*(s8 *)(v3 + 19) >= 15) {
-                v8 = v8 + 1;
+            if (player->midfielder >= 15) {
+                count_2++;
             }
-            if (*(s8 *)(v3 + 20) >= 15) {
-                v8 = v8 + 1;
+            if (player->attacking_midfielder >= 15) {
+                count_2++;
             }
-            if (*(s8 *)(v3 + 21) >= 15) {
-                v8 = v8 + 1;
+            if (player->attacker >= 15) {
+                count_2++;
             }
-            if (*(s8 *)(v3 + 24) >= 15) {
-                v5 = 1;
+            if (player->left_side >= 15) {
+                value_2 = 1;
             }
-            v4 = v5;
-            if (*(s8 *)(v3 + 25) >= 15) {
-                v4 = v5 + 1;
+            count = value_2;
+            if (player->central >= 15) {
+                count = value_2 + 1;
             }
-            if (*(s8 *)(v3 + 23) >= 15) {
-                v4 = v4 + 1;
+            if (player->right_side >= 15) {
+                count++;
             }
         } else {
-            v8 = 0;
+            count_2 = 0;
         }
-        for (v2 = 0; v2 < v1; v2 = v2 + 1) {
-            v7 = *&(*(s32 *)(whole_frame + 4));
-            v6 = *(s16 *)(v7 + v2 * 8 + 4);
-            if (*(s8 *)(v7 + v2 * 8 + 6) >= 15) {
-                if (v6 <= 32) {
-                    if (v6 != 32) {
-                        v10 = v6 - 1;
-                        switch ((s32)v10) {
+        for (i = 0; i < learning_records; i++) {
+            value_4 = frame.value;
+            value_3 = *(s16 *)(value_4 + i * 8 + 4);
+            if (*(s8 *)(value_4 + i * 8 + 6) >= 15) {
+                if (value_3 <= 32) {
+                    if (value_3 != 32) {
+                        value_6 = value_3 - 1;
+                        switch ((s32)value_6) {
                         case 0:
-                            *(s8 *)(v3 + 15) = 20;
+                            player->goalkeeper = 20;
                             break;
                         case 1:
-                            *(s8 *)(v3 + 16) = 20;
+                            player->sweeper = 20;
                             break;
                         case 3:
-                            *(s8 *)(v3 + 17) = 20;
+                            player->defender = 20;
                             break;
                         case 7:
-                            *(s8 *)(v3 + 18) = 20;
+                            player->defensive_midfielder = 20;
                             break;
                         case 15:
-                            *(s8 *)(v3 + 19) = 20;
+                            player->midfielder = 20;
                             break;
                         }
                     } else {
-                        *(s8 *)(v3 + 20) = 20;
+                        player->attacking_midfielder = 20;
                     }
-                } else if (v6 <= 512) {
-                    switch (v6) {
+                } else if (value_3 <= 512) {
+                    switch (value_3) {
                     case 128:
-                        *(s8 *)(v3 + 24) = 20;
+                        player->left_side = 20;
                         break;
                     case 64:
-                        *(s8 *)(v3 + 21) = 20;
+                        player->attacker = 20;
                         break;
                     case 512:
-                        *(s8 *)(v3 + 25) = 20;
+                        player->central = 20;
                         break;
                     }
-                } else if (v6 == 2048) {
-                    *(s8 *)(v3 + 23) = 20;
+                } else if (value_3 == 2048) {
+                    player->right_side = 20;
                 }
-            } else if (v6 <= 32) {
-                if (v6 != 32) {
-                    v9 = v6 - 1;
-                    switch ((s32)v9) {
+            } else if (value_3 <= 32) {
+                if (value_3 != 32) {
+                    value_5 = value_3 - 1;
+                    switch ((s32)value_5) {
                     case 0:
-                        if (v8 > 1) {
-                            *(s8 *)(v3 + 15) = 1;
-                            v8 = v8 - 1;
+                        if (count_2 > 1) {
+                            player->goalkeeper = 1;
+                            count_2--;
                         }
                         break;
                     case 1:
-                        if (v8 > 1) {
-                            *(s8 *)(v3 + 16) = 1;
-                            v8 = v8 - 1;
+                        if (count_2 > 1) {
+                            player->sweeper = 1;
+                            count_2--;
                         }
                         break;
                     case 3:
-                        if (v8 > 1) {
-                            *(s8 *)(v3 + 17) = 1;
-                            v8 = v8 - 1;
+                        if (count_2 > 1) {
+                            player->defender = 1;
+                            count_2--;
                         }
                         break;
                     case 7:
-                        if (v8 > 1) {
-                            *(s8 *)(v3 + 18) = 1;
-                            v8 = v8 - 1;
+                        if (count_2 > 1) {
+                            player->defensive_midfielder = 1;
+                            count_2--;
                         }
                         break;
                     case 15:
-                        if (v8 > 1) {
-                            *(s8 *)(v3 + 19) = 1;
-                            v8 = v8 - 1;
+                        if (count_2 > 1) {
+                            player->midfielder = 1;
+                            count_2--;
                         }
                         break;
                     }
-                } else if (v8 > 1) {
-                    *(s8 *)(v3 + 20) = 1;
-                    v8 = v8 - 1;
+                } else if (count_2 > 1) {
+                    player->attacking_midfielder = 1;
+                    count_2--;
                 }
             } else {
-                if (v6 <= 512) {
-                    switch (v6) {
+                if (value_3 <= 512) {
+                    switch (value_3) {
                     case 128:
-                        if (v4 > 1) {
-                            *(s8 *)(v3 + 24) = 1;
+                        if (count > 1) {
+                            player->left_side = 1;
                         } else {
                             goto L209_l;
                         }
                         break;
                     case 64:
-                        if (v8 > 1) {
-                            *(s8 *)(v3 + 21) = 1;
-                            v8 = v8 - 1;
+                        if (count_2 > 1) {
+                            player->attacker = 1;
+                            count_2--;
                             goto L209_l;
                         }
                         goto L209_l;
                     case 512:
-                        if (v4 > 1) {
-                            *(s8 *)(v3 + 25) = 1;
+                        if (count > 1) {
+                            player->central = 1;
                         } else {
                             goto L209_l;
                         }
@@ -491,12 +463,12 @@ void T::fn_008b2be0(s32 a1, s32 a2)
                     default:
                         goto L209_l;
                     }
-                } else if (v6 == 2048 && v4 > 1) {
-                    *(s8 *)(v3 + 23) = 1;
+                } else if (value_3 == 2048 && count > 1) {
+                    player->right_side = 1;
                 } else {
                     goto L209_l;
                 }
-                v4 = v4 - 1;
+                count--;
             }
         L209_l:;
             ;

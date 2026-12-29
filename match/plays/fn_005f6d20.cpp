@@ -1,117 +1,97 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s8 fn_005f6d20();
-    void fn_005f7330(s32, s32);
-    s32 fn_006826d0(s32);
-    void fn_00684cd0();
+    void send_period_winner_news(s32, s32);  // fn_005f7330
 };
-struct V68_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void call(s32, s8, s32, s32, s32); };
+SLOT(26, V68_0, void, (s32, s8, s32, s32, s32));
 
-s8 T::fn_005f6d20()
+s8 League::make_split_fixtures_hol_first()
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    ((T *)self)->fn_00684cd0();
-    if (*(s8 *)(self + 238) == 0) {
-        v5 = 1;
-    } else if (*(s8 *)(self + 239) == 0) {
-        v5 = 2;
-    } else if (*(s8 *)(self + 240) == 0) {
-        v5 = 3;
+    s8 value;
+    char *table_entries;
+    s8 *pointer;
+    update_table_status();
+    if (*(s8 *)&this->entry_list == 0) {
+        value = 1;
+    } else if (*(s8 *)((s32)this + 239) == 0) {
+        value = 2;
+    } else if (*(s8 *)((s32)this + 240) == 0) {
+        value = 3;
     } else {
-        v6 = *(s8 *)(self + 241);
-        if (v6 == 0) {
-            v5 = 4;
+        s8 result = *(s8 *)((s32)this + 241);
+        if (result == 0) {
+            value = 4;
         } else {
-            return v6;
+            return result;
         }
     }
-    v4 = v5;
-    v3 = v4 - 1;
-    if (*(s32 *)(self + 48) >= v3) {
-        v15 = *(s16 *)(self + 62);
-        v2 = 0;
-        if (v15 > 0) {
-            v11 = *(s32 *)(*(s32 *)(*(s32 *)(self + 12) + v4 * 4 - 4) + 177);
-            v18 = v11 + 55;
+    s32 current_stage = value;
+    s32 current_stage_2 = current_stage - 1;
+    if ((s32)this->current_stage >= current_stage_2) {
+        s32 team_count = this->team_count;
+        s32 result_2 = 0;
+        if (team_count > 0) {
+            s32 value_2 = *(s32 *)(((s32 *)this->child_stages)[current_stage - 1] + 177);
+            pointer = (s8 *)(value_2 + 55);
             do {
-                if (*(s8 *)v18 == 1) {
-                    v10 = *(s32 *)(v11 + v2 * 59);
-                    if (v10 != 0) {
-                        v13 = 0;
-                        if (v15 > 0) {
-                            v14 = *(s32 *)(self + 177);
-                            v17 = v14;
+                if (*pointer == 1) {
+                    s32 value_3 = *(s32 *)(value_2 + result_2 * 59);
+                    if (value_3 != 0) {
+                        s32 count = 0;
+                        if (team_count > 0) {
+                            table_entries = this->table_entries;
+                            s32 value_4 = (s32)table_entries;
                             do {
-                                if (*(s32 *)v17 == v10) {
-                                    v16 = *(s8 *)(v17 + 55);
-                                    if (v16 != 0 && v16 != 5) {
-                                        v12 = v13 * 59;
-                                        *(s8 *)(v12 + v14 + 55) = 1;
-                                        ((T *)self)->fn_005f7330(*(s32 *)(v12 + *(s32 *)(self + 177)), v5);
-                                        ((V68_0 *)self)->call(*(s32 *)(v12 + *(s32 *)(self + 177)), *(s8 *)(self + 68), 2, 2, 7);
+                                if (*(s32 *)value_4 == value_3) {
+                                    s8 value_5 = *(s8 *)(value_4 + 55);
+                                    if (value_5 != 0 && value_5 != 5) {
+                                        s32 value_6 = count * 59;
+                                        *(s8 *)(value_6 + (s32)table_entries + 55) = 1;
+                                        ((T *)this)->send_period_winner_news(*(s32 *)(value_6 + (s32)this->table_entries), value);
+                                        ((V68_0 *)(s32)this)->call(*(s32 *)(value_6 + (s32)this->table_entries), this->group_index, 2, 2, 7);
                                         break;
                                     }
                                 }
-                                v13 = v13 + 1;
-                                v17 = v17 + 59;
-                            } while (v13 < v15);
+                                count++;
+                                value_4 += 59;
+                            } while (count < team_count);
                         }
-                        if (v4 <= *(s32 *)(self + 48)) {
+                        if (current_stage <= (s32)this->current_stage) {
                             do {
-                                for (v9 = 0; v9 < *(s16 *)(self + 62); v9 = v9 + 1) {
-                                    if (*(s32 *)*(s32 *)((T *)*(s32 *)(*(s32 *)(self + 12) + v4 * 4))->fn_006826d0(v9) == *(s32 *)v10) {
-                                        *(s8 *)(((T *)*(s32 *)(*(s32 *)(self + 12) + v4 * 4))->fn_006826d0(v9) + 55) = -2;
+                                for (s32 i = 0; i < this->team_count; i++) {
+                                    if (*(s32 *)*(s32 *)((WcAsiaLeague *)((s32 *)this->child_stages)[current_stage])->get_team_entry(i) == *(s32 *)value_3) {
+                                        *(s8 *)(((WcAsiaLeague *)((s32 *)this->child_stages)[current_stage])->get_team_entry(i) + 55) = -2;
                                         break;
                                     }
                                 }
-                                v4 = v4 + 1;
-                            } while (v4 <= *(s32 *)(self + 48));
+                                current_stage++;
+                            } while (current_stage <= (s32)this->current_stage);
                         }
-                        v8 = *(s8 *)(self + 238);
-                        if (v8 == 0) {
-                            *(s8 *)(self + 238) = 1;
-                            return v8;
+                        s8 entry_list = *(s8 *)&this->entry_list;
+                        if (entry_list == 0) {
+                            *(s8 *)&this->entry_list = 1;
+                            return entry_list;
                         }
-                        v7 = *(s8 *)(self + 239);
-                        if (v7 == 0) {
-                            *(s8 *)(self + 239) = 1;
-                            return v7;
+                        s8 result_3 = *(s8 *)((s32)this + 239);
+                        if (result_3 == 0) {
+                            *(s8 *)((s32)this + 239) = 1;
+                            return result_3;
                         }
-                        v1 = *(s8 *)(self + 240);
-                        if (v1 == 0) {
-                            *(s8 *)(self + 240) = 1;
-                            return v1;
+                        s8 result_4 = *(s8 *)((s32)this + 240);
+                        if (result_4 == 0) {
+                            *(s8 *)((s32)this + 240) = 1;
+                            return result_4;
                         }
-                        *(s8 *)(self + 241) = 1;
-                        return v1;
+                        *(s8 *)((s32)this + 241) = 1;
+                        return result_4;
                     }
-                    return v2;
+                    return result_2;
                 }
-                v2 = v2 + 1;
-                v18 = v18 + 59;
-            } while (v2 < v15);
-            return v2;
+                result_2++;
+                pointer += 59;
+            } while (result_2 < team_count);
+            return result_2;
         }
         return 0;
     }
-    return v3;
+    return current_stage_2;
 }

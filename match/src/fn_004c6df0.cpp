@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_004c6df0()
+void destroy_three_months_date()
 {
-
 }

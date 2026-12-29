@@ -1,9 +1,4 @@
-#include "match.h"
-
-struct T {
-    u8 fn_0068aad0(s32, void *);
-};
-
+#include "game.h"
 static __forceinline s32 cm_fn_0068aad0_select(u8 *record, s32 arg_a, s8 lo, s8 hi)
 {
     s32 field_1c;
@@ -17,25 +12,22 @@ static __forceinline s32 cm_fn_0068aad0_select(u8 *record, s32 arg_a, s8 lo, s8 
     return 0;
 }
 
-u8 T::fn_0068aad0(s32 arg_a, void *record_ptr)
+u8 BraRegSp::get_match_points(s32 arg_a, void *record_ptr)
 {
     void *self = (void *)this;
     u8 *base;
     u8 *record;
-    s8 dl;
-    s8 bl;
-    u16 flags;
     base = (u8 *)self;
     record = (u8 *)record_ptr;
-    dl = (s8)record[0x43];
-    bl = (s8)record[0x44];
+    s8 dl = (s8)record[0x43];
+    s8 bl = (s8)record[0x44];
     if (dl != bl) {
         if (cm_fn_0068aad0_select(record, arg_a, dl, bl)) {
             return base[0xc2];
         }
         return 0;
     } else {
-        flags = *(u16 *)(base + 0xab);
+        u16 flags = *(u16 *)(base + 171);
         if ((flags & 2) != 0) {
             dl = (s8)record[0x47];
             bl = (s8)record[0x48];

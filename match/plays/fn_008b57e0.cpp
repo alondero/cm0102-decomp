@@ -1,9 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_008b5820(s32, s32);
-
-s16 fn_008b57e0(s32 a1)
+s16 check_schedule_file(char *path)
 {
-    u8 local_6c[108];
-    return fn_008b5820(a1, (u32)local_6c) != 0 ? 1 : 2;
+    char out_header[108];
+    return read_schedule_header(path, (u32)out_header) != 0 ? 1 : 2;
 }

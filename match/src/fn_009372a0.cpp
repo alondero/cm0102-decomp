@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_009372a0(s32 a1, s32 a2)
+s32 read_control_value(s32 context, s32 entry_index)
 {
-    return *(s32 *)(*(s32 *)(*(s32 *)(a1 + 40) + 8) + a2 * 4);
+    return ((s32 *)*(s32 *)(*(s32 *)(context + 40) + 8))[entry_index];
 }

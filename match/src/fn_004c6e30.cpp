@@ -1,14 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1040[];
-extern "C" void fn_0094627a(s32);
-void fn_004c6e50();
-struct T {
-    void fn_0054a110();
-};
-
-void fn_004c6e30()
+void init_five_months_date()
 {
-    ((T *)(u32)g_00ae1040)->fn_0054a110();
-    fn_0094627a((u32)fn_004c6e50);
+    ((Date *)&date_five_months_ahead)->init_default_date_2();
+    at_exit((u32)destroy_five_months_date);
 }

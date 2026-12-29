@@ -9,7 +9,7 @@ struct Span {
 };
 extern "C" u8 g_00ae2428[];
 extern "C" u8 g_00ae249d[];
-extern "C" void fn_0054cda0();
+extern "C" void destroy_shared_span();  // fn_0054cda0
 extern "C" s32 atexit(void (*)());
 #define SPAN (*(Span *)g_00ae2428)
 
@@ -20,7 +20,7 @@ Span Span::fn_0054cc30(Span other)
         SPAN.day = 40;
         SPAN.year = 1972;
         SPAN.leap = 1;
-        atexit(fn_0054cda0);
+        atexit(destroy_shared_span);
     }
     if (other.year > year || other.year == year && other.day > day) {
         return other.fn_0054cc30(*this);

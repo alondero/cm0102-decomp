@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_005c22a0(u8);
-    u32 fn_005c22d0();
-};
-
-u32 T::fn_005c22a0(u8 flag)
+Friendly *Friendly::delete_friendly(u8 flag)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_005c22d0();
+    ((Friendly *)self)->free_friendly_tables();
     if ((flag & 1) != 0) {
-        fn_00944c94((void *)self);
+        delete_object((s32)(void *)self);
     }
-    return self;
+    return (Friendly *)self;
 }

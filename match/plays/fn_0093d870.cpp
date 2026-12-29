@@ -1,256 +1,196 @@
-#include "match.h"
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-s32 fn_009443a0(s32, s32);
-void fn_009445d0(s32, s32);
-s16 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
+#pragma pack(1)
 
-void fn_0093d870(s32 a1, s32 a2, s16 a3, s32 a4)
+void embolden_glyph(s32 glyph, Finance *memory, s16 amount, s32 factor)
 {
-    u8 whole_frame[72];
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s16 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s16 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s16 v35;
-    s16 v36;
-    s16 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s16 v41;
-    s16 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s16 v47;
-    s32 v48;
-    s32 v49;
-    s16 v50;
-    s16 v51;
-    s32 v52;
-    s16 v53;
-    s16 v54;
-    s32 v55;
-    s16 v56;
-    s16 v57;
-    s16 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    v37 = a3 / 12;
-    v36 = fn_009446e0(*(s32 *)a4, v37) - v37;
-    v35 = v36 * 2;
-    if (v35 < 0) {
-        v35 = -v35;
+    struct Frame {
+        char text[8];
+        u8 unused[24];
+        char text_2[8];
+        u8 unused_2[32];
+    } frame;
+    Club *saved;
+    s32 length;
+    s16 next_x;
+    s16 step = amount / 12;
+    s16 half_width = multiply_fixed(*(s32 *)factor, step) - step;
+    s16 max_move = half_width * 2;
+    if (max_move < 0) {
+        max_move = -max_move;
     }
-    v20 = *(s16 *)(a1 + 52);
-    if (v20 > 0 && v36 != 0) {
-        v19 = *(s16 *)(*(s32 *)(a1 + 60) + v20 * 2 - 2) + 1;
-        v1 = fn_009443a0(a2, v19 * 4);
-        v60 = 0;
-        v18 = v1 + v19 * 2;
-        if (v19 > 0) {
-            v62 = v1 - v18;
+    s16 contour_count = *(s16 *)(glyph + 52);
+    if (contour_count > 0 && half_width != 0) {
+        s32 point_count = ((s16 *)*(s32 *)(glyph + 60))[contour_count - 1] + 1;
+        saved = (Club *)allocate_guarded_memory(memory, point_count * 4);
+        s32 i = 0;
+        s32 saved_y = (s32)saved + point_count * 2;
+        if (point_count > 0) {
+            s32 x_delta = (s32)saved - saved_y;
             do {
-                v61 = v18 + v60 * 2;
-                *(s16 *)(v61 + v62) = *(s16 *)(*(s32 *)(a1 + 64) + v60++ * 2);
-                *(s16 *)v61 = *(s16 *)(*(s32 *)(a1 + 68) + v60 * 2 - 2);
-            } while (v60 < v19);
+                s32 y_slot = saved_y + i * 2;
+                *(s16 *)(y_slot + x_delta) = ((s16 *)*(s32 *)(glyph + 64))[i++];
+                *(s16 *)y_slot = ((s16 *)*(s32 *)(glyph + 68))[i - 1];
+            } while (i < point_count);
         }
-        for (v23 = 0; v23 < *(s16 *)(a1 + 52); v23 = v23 + 1) {
-            v25 = *(s16 *)(*(s32 *)(a1 + 56) + v23 * 2);
-            v24 = *(s16 *)(*(s32 *)(a1 + 60) + v23 * 2);
-            v50 = *(s16 *)(*(s32 *)(a1 + 64) + v24 * 2);
-            v55 = *(s32 *)(a1 + 68);
-            *(s16 *)(*(u8 (*)[8])(whole_frame + 32)) = *(s16 *)(*(s32 *)(a1 + 64) + v25 * 2);
-            v53 = *(s16 *)(v55 + v24 * 2);
-            *(s16 *)((*(u8 (*)[8])(whole_frame + 32)) + 4) = *(s16 *)(*(s32 *)(a1 + 68) + v25 * 2);
-            *(s32 *)(*(u8 (*)[8])(whole_frame + 0)) = *(s32 *)(*(u8 (*)[8])(whole_frame + 32));
-            v26 = *(s32 *)((*(u8 (*)[8])(whole_frame + 32)) + 4);
-            if (v25 <= v24) {
-                v59 = v25 + 1;
+        for (s32 contour = 0; contour < *(s16 *)(glyph + 52); contour++) {
+            s32 first = ((s16 *)*(s32 *)(glyph + 56))[contour];
+            s32 last = ((s16 *)*(s32 *)(glyph + 60))[contour];
+            s16 previous_x = ((s16 *)*(s32 *)(glyph + 64))[last];
+            s32 y_base = *(s32 *)(glyph + 68);
+            *(s16 *)frame.text_2 = ((s16 *)*(s32 *)(glyph + 64))[first];
+            s16 previous_y = ((s16 *)y_base)[last];
+            *(s16 *)&frame.text_2[4] = ((s16 *)*(s32 *)(glyph + 68))[first];
+            *(s32 *)frame.text = *(s32 *)frame.text_2;
+            s32 current_y = *(s32 *)&frame.text_2[4];
+            if (first <= last) {
+                s32 next = first + 1;
                 while (1) {
-                    v54 = v26;
-                    v33 = *(s32 *)(*(u8 (*)[8])(whole_frame + 0));
-                    v41 = v33;
-                    v42 = v33;
-                    v51 = v33;
-                    if (v59 > v24) {
-                        *(Words2 *)(*(u8 (*)[8])(whole_frame + 0)) = *(Words2 *)(*(u8 (*)[8])(whole_frame + 32));
-                        v47 = *(s32 *)(*(u8 (*)[8])(whole_frame + 0));
+                    s16 last_y = current_y;
+                    s32 current_x = *(s32 *)frame.text;
+                    s16 shifted_x = current_x;
+                    s16 moved_x = current_x;
+                    s16 original_x = current_x;
+                    if (next > last) {
+                        *(Words2 *)(s32)frame.text = *(Words2 *)(s32)frame.text_2;
+                        next_x = *(s32 *)frame.text;
                     } else {
-                        v47 = *(s16 *)(*(s32 *)(a1 + 64) + v25 * 2 + 2);
-                        v58 = *(s16 *)(*(s32 *)(a1 + 68) + v25 * 2 + 2);
-                        *(s32 *)(*(u8 (*)[8])(whole_frame + 0)) = (u16)v47;
-                        *(s16 *)((*(u8 (*)[8])(whole_frame + 0)) + 4) = v58;
+                        next_x = ((s16 *)*(s32 *)(glyph + 64))[first + 1];
+                        s16 next_y = ((s16 *)*(s32 *)(glyph + 68))[first + 1];
+                        *(s32 *)frame.text = (u16)next_x;
+                        *(s16 *)&frame.text[4] = next_y;
                     }
-                    v57 = v53 - v26;
-                    v56 = v26 - *(s32 *)((*(u8 (*)[8])(whole_frame + 0)) + 4);
-                    if (v57 > 0) {
-                        v50 = v50 + v36;
-                        v42 = v33 + v36;
-                    } else if (v57 < 0) {
-                        v50 = v50 - v36;
-                        v42 = v33 - v36;
+                    s16 rise_in = previous_y - current_y;
+                    s16 rise_out = current_y - *(s32 *)&frame.text[4];
+                    if (rise_in > 0) {
+                        previous_x += half_width;
+                        moved_x = current_x + half_width;
+                    } else if (rise_in < 0) {
+                        previous_x -= half_width;
+                        moved_x = current_x - half_width;
                     }
-                    if (v56 > 0) {
-                        v41 = v33 + v36;
-                        v47 = *(s32 *)(*(u8 (*)[8])(whole_frame + 0)) + v36;
-                    } else if (v56 < 0) {
-                        v41 = v33 - v36;
-                        v47 = *(s32 *)(*(u8 (*)[8])(whole_frame + 0)) - v36;
+                    if (rise_out > 0) {
+                        shifted_x = current_x + half_width;
+                        next_x = *(s32 *)frame.text + half_width;
+                    } else if (rise_out < 0) {
+                        shifted_x = current_x - half_width;
+                        next_x = *(s32 *)frame.text - half_width;
                     }
-                    if (v42 == v41) {
-                        *(s16 *)(*(s32 *)(a1 + 64) + v25 * 2) = v42;
+                    if (moved_x == shifted_x) {
+                        ((s16 *)*(s32 *)(glyph + 64))[first] = moved_x;
                     } else {
-                        v40 = v25 * 2;
-                        v39 = v40 + *(s32 *)(a1 + 68);
-                        v43 = v40 + *(s32 *)(a1 + 64);
-                        v30 = (s16)v26;
-                        v49 = v42 - v50;
-                        v52 = v30 - v53;
-                        v46 = v47 - v41;
-                        v45 = *(s16 *)((*(u8 (*)[8])(whole_frame + 0)) + 4) - v30;
-                        v48 = v46 * v52 - v45 * v49;
-                        if (v48 != 0) {
-                            v44 = fn_00944840((v30 - v53) * v49 - (v41 - v50) * v52, v48);
-                            *(s16 *)v43 = fn_009446e0(v46, v44) + v41;
-                            *(s16 *)v39 = fn_009446e0(v45, v44) + v26;
+                        s32 offset = first * 2;
+                        s32 y_ptr = offset + *(s32 *)(glyph + 68);
+                        s32 x_ptr = offset + *(s32 *)(glyph + 64);
+                        s32 y_value = (s16)current_y;
+                        s32 in_dx = moved_x - previous_x;
+                        s32 in_dy = y_value - previous_y;
+                        s32 out_dx = next_x - shifted_x;
+                        s32 out_dy = *(s16 *)&frame.text[4] - y_value;
+                        s32 cross = out_dx * in_dy - out_dy * in_dx;
+                        if (cross != 0) {
+                            s32 ratio = divide_fixed((y_value - previous_y) * in_dx - (shifted_x - previous_x) * in_dy, cross);
+                            *(s16 *)x_ptr = multiply_fixed(out_dx, ratio) + shifted_x;
+                            *(s16 *)y_ptr = multiply_fixed(out_dy, ratio) + current_y;
                         } else {
-                            *(s16 *)v43 = (v42 + v41) / 2;
-                            *(s16 *)v39 = v30 * 2 / 2;
+                            *(s16 *)x_ptr = (moved_x + shifted_x) / 2;
+                            *(s16 *)y_ptr = y_value * 2 / 2;
                         }
-                        v34 = *(s32 *)(a1 + 64);
-                        v38 = v34 + v25 * 2;
-                        v32 = *(s16 *)(v34 + v25 * 2) - (s16)v33;
-                        v29 = *(s16 *)(*(s32 *)(a1 + 68) + v25 * 2) - v30;
-                        v31 = v32;
-                        if (v32 <= 0) {
-                            v31 = -v32;
+                        s32 x_base = *(s32 *)(glyph + 64);
+                        s32 point_ptr = x_base + first * 2;
+                        s32 move_x = ((s16 *)x_base)[first] - (s16)current_x;
+                        s32 move_y = ((s16 *)*(s32 *)(glyph + 68))[first] - y_value;
+                        s32 abs_x = move_x;
+                        if (move_x <= 0) {
+                            abs_x = -move_x;
                         }
-                        v28 = v29;
-                        if (v29 <= 0) {
-                            v28 = -v29;
+                        s32 abs_y = move_y;
+                        if (move_y <= 0) {
+                            abs_y = -move_y;
                         }
-                        if (v31 > v28) {
-                            v27 = (v28 >> 1) + v31;
+                        if (abs_x > abs_y) {
+                            length = (abs_y >> 1) + abs_x;
                         } else {
-                            v27 = (v31 >> 1) + v28;
+                            length = (abs_x >> 1) + abs_y;
                         }
-                        if (v27 > v35) {
-                            *(s16 *)v38 = v35 * v32 / v27 + v33;
-                            *(s16 *)(*(s32 *)(a1 + 68) + v25 * 2) = v35 * v29 / v27 + v26;
+                        if (length > max_move) {
+                            *(s16 *)point_ptr = max_move * move_x / length + current_x;
+                            ((s16 *)*(s32 *)(glyph + 68))[first] = max_move * move_y / length + current_y;
                         }
                     }
-                    v25 = v25 + 1;
-                    v59 = v59 + 1;
-                    if (v25 > v24) {
+                    first++;
+                    next++;
+                    if (first > last) {
                         break;
                     }
-                    v26 = *(s32 *)((*(u8 (*)[8])(whole_frame + 0)) + 4);
-                    v50 = v51;
-                    v53 = v54;
+                    current_y = *(s32 *)&frame.text[4];
+                    previous_x = original_x;
+                    previous_y = last_y;
                 }
             }
         }
-        for (v11 = 0; v11 < *(s16 *)(a1 + 52); v11 = v11 + 1) {
-            v12 = *(s16 *)(*(s32 *)(a1 + 60) + v11 * 2);
-            v13 = *(s16 *)(*(s32 *)(a1 + 56) + v11 * 2);
-            if (v13 <= v12) {
-                v15 = v12 * 2;
-                v22 = v1 - v18;
+        for (s32 ring = 0; ring < *(s16 *)(glyph + 52); ring++) {
+            s32 ring_last = ((s16 *)*(s32 *)(glyph + 60))[ring];
+            s32 point = ((s16 *)*(s32 *)(glyph + 56))[ring];
+            if (point <= ring_last) {
+                s32 last_offset = ring_last * 2;
+                s32 copy_delta = (s32)saved - saved_y;
                 while (1) {
-                    v16 = v13 * 2;
-                    v21 = *(s32 *)(a1 + 64);
-                    if ((*(s16 *)(v18 + v16 + v22) - *(s16 *)(v15 + v1)) * (*(s16 *)(v16 + v21) - *(s16 *)(v21 + v15)) < 0) {
-                        *(s16 *)(v16 + v21) = *(s16 *)(v21 + v15);
+                    s32 point_offset = point * 2;
+                    s32 x_base_again = *(s32 *)(glyph + 64);
+                    if ((*(s16 *)(saved_y + point_offset + copy_delta) - *(s16 *)(last_offset + (s32)saved)) * (*(s16 *)(point_offset + x_base_again) - *(s16 *)(x_base_again + last_offset)) < 0) {
+                        *(s16 *)(point_offset + x_base_again) = *(s16 *)(x_base_again + last_offset);
                     }
-                    v17 = *(s32 *)(a1 + 68);
-                    v14 = *(s16 *)(v17 + v15);
-                    if ((*(s16 *)(v16 + v18) - *(s16 *)(v15 + v18)) * (*(s16 *)(v16 + v17) - v14) < 0) {
-                        *(s16 *)(v16 + v17) = v14;
+                    s32 y_base_again = *(s32 *)(glyph + 68);
+                    s16 anchor_y = *(s16 *)(y_base_again + last_offset);
+                    if ((*(s16 *)(point_offset + saved_y) - *(s16 *)(last_offset + saved_y)) * (*(s16 *)(point_offset + y_base_again) - anchor_y) < 0) {
+                        *(s16 *)(point_offset + y_base_again) = anchor_y;
                     }
-                    v13 = v13 + 1;
-                    if (v13 > v12) {
+                    point++;
+                    if (point > ring_last) {
                         break;
                     }
-                    v15 = v16;
+                    last_offset = point_offset;
                 }
             }
         }
-        for (v2 = 0; v2 < *(s16 *)(a1 + 52); v2 = v2 + 1) {
-            v3 = *(s16 *)(*(s32 *)(a1 + 60) + v2 * 2);
-            v9 = *(s16 *)(*(s32 *)(a1 + 64) + v3 * 2);
-            v7 = 1;
-            v4 = *(s16 *)(*(s32 *)(a1 + 56) + v2 * 2);
-            v10 = v3;
-            if (v4 <= v3) {
+        for (s32 value = 0; value < *(s16 *)(glyph + 52); value++) {
+            s32 end_point = ((s16 *)*(s32 *)(glyph + 60))[value];
+            s32 sum = ((s16 *)*(s32 *)(glyph + 64))[end_point];
+            s32 run = 1;
+            s32 point_index = ((s16 *)*(s32 *)(glyph + 56))[value];
+            s32 run_end = end_point;
+            if (point_index <= end_point) {
                 do {
-                    if (*(s16 *)(v1 + v4 * 2) == *(s16 *)(v1 + v10 * 2)) {
-                        v9 = v9 + *(s16 *)(*(s32 *)(a1 + 64) + v4 * 2);
-                        v7 = v7 + 1;
+                    if (((s16 *)saved)[point_index] == ((s16 *)saved)[run_end]) {
+                        sum += ((s16 *)*(s32 *)(glyph + 64))[point_index];
+                        run++;
                     } else {
-                        if (v7 > 1) {
-                            v8 = v9 / v7;
-                            v4 = v4 - 1;
-                            *(s16 *)(*(s32 *)(a1 + 64) + v10 * 2) = v8;
-                            *(s16 *)(*(s32 *)(a1 + 64) + v4 * 2) = v8;
-                            v6 = v7 - 1;
-                            if (v7 > 2) {
-                                v5 = v6 - 1;
+                        if (run > 1) {
+                            s16 average = sum / run;
+                            point_index--;
+                            ((s16 *)*(s32 *)(glyph + 64))[run_end] = average;
+                            ((s16 *)*(s32 *)(glyph + 64))[point_index] = average;
+                            s32 remaining = run - 1;
+                            if (run > 2) {
+                                s32 left = remaining - 1;
                                 do {
-                                    v4 = v4 - 1;
-                                    v5 = v5 - 1;
-                                    *(s16 *)(*(s32 *)(a1 + 64) + v4 * 2) = v8;
-                                } while (v5 != 0);
+                                    point_index--;
+                                    left--;
+                                    ((s16 *)*(s32 *)(glyph + 64))[point_index] = average;
+                                } while (left != 0);
                             }
                         }
-                        v9 = *(s16 *)(*(s32 *)(a1 + 64) + v4 * 2);
-                        v7 = 1;
-                        v10 = v4;
+                        sum = ((s16 *)*(s32 *)(glyph + 64))[point_index];
+                        run = 1;
+                        run_end = point_index;
                     }
-                    v4 = v4 + 1;
-                } while (v4 <= v3);
+                    point_index++;
+                } while (point_index <= end_point);
             }
         }
-        fn_009445d0(a2, v1);
+        check_guarded_memory(memory, saved);
     }
 }

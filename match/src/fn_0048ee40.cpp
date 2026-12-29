@@ -1,66 +1,43 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_0099bddc[];
-extern "C" u8 g_0099be0c[];
-extern "C" u8 g_0099be70[];
-extern "C" u8 g_0099bf24[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00de1f64[];
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_0048ee40(s32, s32, s32);
-    void fn_004ae660(s32);
-    void fn_004ae8a0(s32, s32, s32);
-    s32 fn_00785830(s32);
-};
-
-void T::fn_0048ee40(s32 a1, s32 a2, s32 a3)
+void Comp::format_promotion_news(s32 news, s32 competition_side, CompText *text_out)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v2 = ((T *)a1)->fn_00785830(4);
-    if (a2 != 0) {
-        if (v2 == 1) {
-            v7 = ((T *)a1)->fn_00785830(1);
-            v5 = ((T *)a1)->fn_00785830(2);
-            v6 = ((T *)a1)->fn_00785830(3);
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_0099bf24, *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s8 *)(v5 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v5 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v6 * 107 + *(s32 *)g_00ae23d0 + 82), *(s8 *)(v6 * 107 + *(s32 *)g_00ae23d0 + 82), v7 * 581 + *(s32 *)g_00ae23b4 + 56, *(s32 *)(self + 4) + 4, v5 * 581 + *(s32 *)g_00ae23b4 + 56, v6 * 107 + *(s32 *)g_00ae23d0 + 56);
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            ((T *)a3)->fn_004ae8a0(v7 * 581 + *(s32 *)g_00ae23b4 + 56, 2005, v7 * 581 + *(s32 *)g_00ae23b4);
-            ((T *)a3)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v5 * 581 + 56, 2005, *(s32 *)g_00ae23b4 + v5 * 581);
-            ((T *)a3)->fn_004ae8a0(*(s32 *)(self + 4) + 4, 2000, *(s32 *)(self + 4));
-            ((T *)a3)->fn_004ae8a0(v6 * 107 + *(s32 *)g_00ae23d0 + 56, 2000, v5 * 107 + *(s32 *)g_00ae23d0);
+    s8 kind = ((NewsObject *)news)->get_value(4);
+    if (competition_side != 0) {
+        if (kind == 1) {
+            s32 value = ((NewsObject *)news)->get_value(1);
+            s32 value_2 = ((NewsObject *)news)->get_value(2);
+            s32 value_3 = ((NewsObject *)news)->get_value(3);
+            format_text(text_buffer, g_0099bf24, clubs[value].short_name_gender, clubs[value].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[value_2].short_name_gender, clubs[value_2].short_name_gender, competitions[value_3].short_name_gender, competitions[value_3].short_name_gender, clubs[value].short_name, this->competition->name, clubs[value_2].short_name, competitions[value_3].short_name);
+            text_out->set_text(text_buffer);
+            text_out->add_replacement(clubs[value].short_name, 2005, (s32)&clubs[value]);
+            text_out->add_replacement(clubs[value_2].short_name, 2005, (s32)&clubs[value_2]);
+            text_out->add_replacement(this->competition->name, 2000, (s32)this->competition);
+            text_out->add_replacement(competitions[value_3].short_name, 2000, (s32)&competitions[value_2]);
             return;
         }
-        if (v2 == 2) {
-            v4 = ((T *)a1)->fn_00785830(1);
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_0099be70, *(s8 *)(v4 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v4 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(*(s32 *)(self + 4) + 55), *(s8 *)(*(s32 *)(self + 4) + 55), v4 * 581 + *(s32 *)g_00ae23b4 + 56, *(s32 *)(self + 4) + 4);
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            ((T *)a3)->fn_004ae8a0(v4 * 581 + *(s32 *)g_00ae23b4 + 56, 2005, v4 * 581 + *(s32 *)g_00ae23b4);
-            ((T *)a3)->fn_004ae8a0(*(s32 *)(self + 4) + 4, 2000, *(s32 *)(self + 4));
+        if (kind == 2) {
+            s32 value_4 = ((NewsObject *)news)->get_value(1);
+            format_text(text_buffer, g_0099be70, clubs[value_4].short_name_gender, clubs[value_4].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[value_4].short_name, this->competition->name);
+            text_out->set_text(text_buffer);
+            text_out->add_replacement(clubs[value_4].short_name, 2005, (s32)&clubs[value_4]);
+            text_out->add_replacement(this->competition->name, 2000, (s32)this->competition);
             return;
         }
     } else {
-        if (v2 == 1) {
-            v3 = ((T *)a1)->fn_00785830(1);
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_0099be0c, *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s8 *)(*(s32 *)(self + 4) + 82), v3 * 581 + *(s32 *)g_00ae23b4 + 56, *(s32 *)(self + 4) + 56);
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            ((T *)a3)->fn_004ae8a0(v3 * 581 + *(s32 *)g_00ae23b4 + 56, 2005, v3 * 581 + *(s32 *)g_00ae23b4);
-            ((T *)a3)->fn_004ae8a0(*(s32 *)(self + 4) + 56, 2000, *(s32 *)(self + 4));
+        if (kind == 1) {
+            s32 value_5 = ((NewsObject *)news)->get_value(1);
+            format_text(text_buffer, g_0099be0c, clubs[value_5].short_name_gender, clubs[value_5].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[value_5].short_name, this->competition->short_name);
+            text_out->set_text(text_buffer);
+            text_out->add_replacement(clubs[value_5].short_name, 2005, (s32)&clubs[value_5]);
+            text_out->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
             return;
         }
-        if (v2 == 2) {
-            v1 = ((T *)a1)->fn_00785830(1);
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_0099bddc, *(s8 *)(v1 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v1 * 581 + *(s32 *)g_00ae23b4 + 82), v1 * 581 + *(s32 *)g_00ae23b4 + 56);
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            ((T *)a3)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v1 * 581 + 56, 2005, *(s32 *)g_00ae23b4 + v1 * 581);
+        if (kind == 2) {
+            s32 value_6 = ((NewsObject *)news)->get_value(1);
+            format_text(text_buffer, g_0099bddc, clubs[value_6].short_name_gender, clubs[value_6].short_name_gender, clubs[value_6].short_name);
+            text_out->set_text(text_buffer);
+            text_out->add_replacement(clubs[value_6].short_name, 2005, (s32)&clubs[value_6]);
         }
     }
 }

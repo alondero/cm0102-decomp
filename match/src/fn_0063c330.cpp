@@ -1,12 +1,7 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_0063c330(u32, s32);
-};
 
-void T::fn_0063c330(u32 a1, s32 a2)
+void IrelandRules::clear_window_limits(u32 value, s32 limits)
 {
-    s32 self = (s32)this;
-    memset((s32 *)a2, -1, 42);
+    memset((s32 *)limits, -1, 42);
 }

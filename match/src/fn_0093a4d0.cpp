@@ -1,38 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0093a4d0(s32 a1)
+s32 skip_if_false(s32 context)
 {
-    s32 part_1;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    u32 v6;
-    s32 v7;
-    v4 = *(s32 *)(a1 + 32) -= 4;
-    if (*(s32 *)v4 == 0) {
-        v5 = 1;
+    u8 *code_ptr;
+    s32 current;
+    u32 push_kind;
+    s32 stack_top = *(s32 *)(context + 32) -= 4;
+    if (*(s32 *)stack_top == 0) {
+        s32 depth = 1;
         do {
-            v2 = *(s32 *)a1;
-            v7 = *(u8 *)v2;
-            v1 = v2 + 1;
-            part_1 = a1 + 4;
-            *(s32 *)part_1 = v7;
-            *(s32 *)a1 = v1;
-            switch (v7) {
+            s32 code = *(s32 *)context;
+            s32 opcode = *(u8 *)code;
+            code_ptr = (u8 *)(code + 1);
+            s32 value = context + 4;
+            *(s32 *)value = opcode;
+            *(s32 *)context = (s32)code_ptr;
+            switch (opcode) {
             default:
-                v3 = *(s32 *)(a1 + 4);
-                v6 = v3 - 64;
-                switch ((s32)v6) {
+                current = *(s32 *)(context + 4);
+                push_kind = current - 64;
+                switch ((s32)push_kind) {
                 case 0:
-                    v1 = v1 + *(u8 *)v1 + 1;
-                    *(s32 *)a1 = v1;
+                    code_ptr = (u8 *)((s32)code_ptr + *code_ptr + 1);
+                    *(s32 *)context = (s32)code_ptr;
                     continue;
                 case 1:
-                    v1 = v1 + *(u8 *)v1 * 2 + 1;
-                    *(s32 *)a1 = v1;
+                    code_ptr = (u8 *)((s32)code_ptr + *code_ptr * 2 + 1);
+                    *(s32 *)context = (s32)code_ptr;
                     continue;
                 case 112:
                 case 113:
@@ -42,8 +36,8 @@ s32 fn_0093a4d0(s32 a1)
                 case 117:
                 case 118:
                 case 119:
-                    v1 = v1 + v3 - 175;
-                    *(s32 *)a1 = v1;
+                    code_ptr = (u8 *)((s32)code_ptr + current - 175);
+                    *(s32 *)context = (s32)code_ptr;
                     continue;
                 case 120:
                 case 121:
@@ -53,25 +47,25 @@ s32 fn_0093a4d0(s32 a1)
                 case 125:
                 case 126:
                 case 127:
-                    v1 = v1 + v3 * 2 - 366;
+                    code_ptr = (u8 *)((s32)code_ptr + current * 2 - 366);
                     break;
                 }
-                *(s32 *)a1 = v1;
+                *(s32 *)context = (s32)code_ptr;
                 break;
             case 89:
-                v5 = v5 - 1;
+                depth--;
                 break;
             case 88:
-                v5 = v5 + 1;
+                depth++;
                 break;
             case 27:
-                if (v5 == 1) {
-                    return v1;
+                if (depth == 1) {
+                    return (s32)code_ptr;
                 }
                 break;
             }
-        } while (v5 != 0);
-        return v1;
+        } while (depth != 0);
+        return (s32)code_ptr;
     }
-    return v4;
+    return stack_top;
 }

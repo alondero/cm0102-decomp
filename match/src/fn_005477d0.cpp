@@ -1,12 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_005477d0(u32 first, u32 second)
+u32 does_club_dislike_person(Person *first, Club *second)
 {
     if (!first || !second) {
         return 0;
     }
-    if (*(u32 *)(second + 0xa7) == first || *(u32 *)(second + 0xab) == first || *(u32 *)(second + 0xaf) == first) {
+    if (second->disliked_staff[0] == first || second->disliked_staff[1] == first || second->disliked_staff[2] == first) {
         return 1;
     }
     return 0;

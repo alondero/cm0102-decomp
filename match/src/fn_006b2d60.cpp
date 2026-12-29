@@ -1,13 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_006b2d80();
-void fn_006b3440();
-struct T {
-    u32 fn_007fe600(u32, u32, u32, u32, u32);
-};
-
-u32 fn_006b2d60()
+u32 open_holiday_screen()
 {
-    return ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_006b2d80, (u32)fn_006b3440, 1, 0, 0);
+    return screens.open_page((u32)draw_holiday_screen, (char *)(u32)holiday_screen_click, 1, 0, 0);
 }

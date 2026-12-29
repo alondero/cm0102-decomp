@@ -1,40 +1,35 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_0094c0fe(s32, s32, s32, s32, s32, s32, s32, s32) throw();
+    void fn_0094c3a0(s32, s32) throw();
+}
 
-extern "C" s32 g_00de3048;
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_0094c0fe(s32, s32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_0094c3a0(s32, s32);
-
-extern "C" s32 fn_009532a6(s32 a1)
+extern "C" char *fn_009532a6(char *result)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    v3 = g_00de3048;
-    if (v3 == 0) {
-        v4 = a1;
-        if (*(s8 *)a1 != 0) {
+    char *allocate_2;
+    char *count;
+    s32 value = g_00de3048;
+    if (value == 0) {
+        count = result;
+        if (*result != 0) {
             do {
-                v5 = *(s8 *)v4;
-                if (v5 >= 65 && v5 <= 90) {
-                    *(s8 *)v4 = v5 + 32;
+                s8 value_2 = *count;
+                if (value_2 >= 65 && value_2 <= 90) {
+                    *count = value_2 + 32;
                 }
-                v4 = v4 + 1;
-            } while (*(s8 *)v4 != 0);
+                count++;
+            } while (*count != 0);
         }
     } else {
-        v2 = fn_0094c0fe(v3, 256, a1, -1, 0, 0, 0, 1);
-        v1 = 0;
-        if (v2 != 0) {
-            v1 = fn_00944e46(v2);
-            if (v1 != 0 && fn_0094c0fe(g_00de3048, 256, a1, -1, v1, v2, 0, 1) != 0) {
-                fn_0094c3a0(a1, v1);
+        s32 value_3 = here::fn_0094c0fe(value, 256, (s32)result, -1, 0, 0, 0, 1);
+        allocate_2 = 0;
+        if (value_3 != 0) {
+            allocate_2 = (char *)allocate(value_3);
+            if (allocate_2 != 0 && here::fn_0094c0fe(g_00de3048, 256, (s32)result, -1, (s32)allocate_2, value_3, 0, 1) != 0) {
+                here::fn_0094c3a0((s32)result, (s32)allocate_2);
             }
         }
-        fn_009452ca(v1);
+        free_memory((s32)allocate_2);
     }
-    return a1;
+    return result;
 }

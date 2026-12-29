@@ -1,130 +1,97 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+
+};
+extern "C" s32 g_00b7431c;
 void before() {}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a17bec[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b7431c;
-extern "C" u8 g_00b74450[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-void fn_005a8f60();
-void fn_007423c0();
-void fn_00742de0();
-struct T {
-    s32 fn_00785830(s32);
-    s32 fn_00786b70(s32, s32, s32);
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
-
-void fn_00741f50(s32 a1, s32 a2)
+void open_media_response_screen(Person *person, s32 news_id)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    Message o_frame(0, 0);
-    v1 = -1;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a17bec, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x3b7c);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 topic;
+    s32 club_index;
+    s32 value_7;
+    Message message(0, 0);
+    value = -1;
+    if (person == 0) {
+        REPORT_ERROR(media_source, 0x3b7c);
         return;
     }
-    if (((T *)g_00b7431c)->fn_00786b70(a1, a2, (u32)(u8 *)&o_frame) == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a17bec, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x3b83);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (((NewsObject *)(T *)g_00b7431c)->find_news(person, news_id, (NewsObject2 *)&message) == 0) {
+        REPORT_ERROR(media_source, 0x3b83);
         return;
     }
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_007423c0, (u32)fn_00742de0, 1, (u32)fn_005a8f60, 0) != 0) {
-        v9 = *(s32 *)&o_frame;
-        if (v9 <= 3046) {
-            switch (v9) {
+    if (screens.open_page((u32)draw_media_response_screen, (char *)(u32)click_media_response_screen, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
+        value_7 = *(s32 *)&message;
+        if (value_7 <= 3046) {
+            switch (value_7) {
             case 3039:
-                v6 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(15);
-                v5 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(16);
-                v4 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(17);
-                v3 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(18);
-                v8 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(4);
-                v7 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(9);
-                v2 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(1);
+                value_6 = ((NewsObject *)&message)->get_value(15);
+                value_5 = ((NewsObject *)&message)->get_value(16);
+                value_4 = ((NewsObject *)&message)->get_value(17);
+                value_3 = ((NewsObject *)&message)->get_value(18);
+                club_index = ((NewsObject *)&message)->get_value(4);
+                topic = ((NewsObject *)&message)->get_value(9);
+                value_2 = ((NewsObject *)&message)->get_value(1);
                 goto L26_l;
             case 3037:
-                v6 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(0);
-                v5 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(1);
-                v4 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(2);
-                v3 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(3);
-                v8 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(4);
-                v7 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(5);
+                value_6 = ((NewsObject *)&message)->get_value(0);
+                value_5 = ((NewsObject *)&message)->get_value(1);
+                value_4 = ((NewsObject *)&message)->get_value(2);
+                value_3 = ((NewsObject *)&message)->get_value(3);
+                club_index = ((NewsObject *)&message)->get_value(4);
+                topic = ((NewsObject *)&message)->get_value(5);
                 break;
             case 3046:
-                v6 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(0);
-                v5 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(1);
-                v4 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(2);
-                v3 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(3);
-                v8 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(9);
-                v7 = 130;
-                v2 = 0;
-                v1 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(10);
+                value_6 = ((NewsObject *)&message)->get_value(0);
+                value_5 = ((NewsObject *)&message)->get_value(1);
+                value_4 = ((NewsObject *)&message)->get_value(2);
+                value_3 = ((NewsObject *)&message)->get_value(3);
+                club_index = ((NewsObject *)&message)->get_value(9);
+                topic = 130;
+                value_2 = 0;
+                value = ((NewsObject *)&message)->get_value(10);
                 goto L28_l;
             default:
                 goto L20_l;
             }
         } else {
-            if (v9 != 3048) {
-                if (v9 != 4028) {
+            if (value_7 != 3048) {
+                if (value_7 != 4028) {
                     goto L20_l;
                 }
-                v6 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(0);
-                v5 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(1);
-                v4 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(2);
-                v3 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(3);
-                v8 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(4);
-                v7 = 31;
-                v7 = 31;
-                if (((T *)(u32)(u8 *)&o_frame)->fn_00785830(15) != 0) {
-                    v1 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(16);
-                    if (v1 >= 0) {
-                        v7 = 31;
-                        if (v1 > *(s32 *)g_00ae235c - 1) {
+                value_6 = ((NewsObject *)&message)->get_value(0);
+                value_5 = ((NewsObject *)&message)->get_value(1);
+                value_4 = ((NewsObject *)&message)->get_value(2);
+                value_3 = ((NewsObject *)&message)->get_value(3);
+                club_index = ((NewsObject *)&message)->get_value(4);
+                topic = 31;
+                topic = 31;
+                if (((NewsObject *)&message)->get_value(15) != 0) {
+                    value = ((NewsObject *)&message)->get_value(16);
+                    if (value >= 0) {
+                        topic = 31;
+                        if (value > club_count - 1) {
                             goto L27_l;
                         }
-                        goto L28_l;
+                    } else {
+                        goto L27_l;
                     }
-                    goto L27_l;
                 }
                 goto L28_l;
             }
-            v6 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(0);
-            v5 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(1);
-            v4 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(2);
-            v3 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(3);
-            v8 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(8);
-            v2 = 0;
-            v7 = 0;
+            value_6 = ((NewsObject *)&message)->get_value(0);
+            value_5 = ((NewsObject *)&message)->get_value(1);
+            value_4 = ((NewsObject *)&message)->get_value(2);
+            value_3 = ((NewsObject *)&message)->get_value(3);
+            club_index = ((NewsObject *)&message)->get_value(8);
+            value_2 = 0;
+            topic = 0;
             goto L26_l;
         }
     L16_l:;
@@ -132,29 +99,29 @@ void fn_00741f50(s32 a1, s32 a2)
         goto L27_l;
     L20_l:;
         ;
-        v6 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(0);
-        v5 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(1);
-        v4 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(2);
-        v3 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(3);
-        v8 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(4);
-        v7 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(9);
+        value_6 = ((NewsObject *)&message)->get_value(0);
+        value_5 = ((NewsObject *)&message)->get_value(1);
+        value_4 = ((NewsObject *)&message)->get_value(2);
+        value_3 = ((NewsObject *)&message)->get_value(3);
+        club_index = ((NewsObject *)&message)->get_value(4);
+        topic = ((NewsObject *)&message)->get_value(9);
         goto L16_l;
     L26_l:;
         ;
     L27_l:;
         ;
-        v1 = -1;
+        value = -1;
     L28_l:;
         ;
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, v8, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, v7, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, 3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, v6, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, v5, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, v4, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, v3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(8, v2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(9, v1, 0);
+        screens.set_page_value(0, news_id, 0);
+        screens.set_page_value(1, club_index, 0);
+        screens.set_page_value(2, topic, 0);
+        screens.set_page_value(3, 3, 0);
+        screens.set_page_value(4, value_6, 0);
+        screens.set_page_value(5, value_5, 0);
+        screens.set_page_value(6, value_4, 0);
+        screens.set_page_value(7, value_3, 0);
+        screens.set_page_value(8, value_2, 0);
+        screens.set_page_value(9, value, 0);
     }
 }

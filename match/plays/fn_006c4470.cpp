@@ -1,73 +1,73 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a15884[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 match_eng_source[];  // g_00a15884
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 random_below(s32);  // fn_0090cfc0
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
-    void fn_006c4470();
-    s32 fn_006ceb90(s32, s32, s32);
-    void fn_006f0630();
-    void fn_006f46b0(s32, s32);
-    void fn_007160e0(s32);
-    s8 fn_00716270();
-    s8 fn_00716310();
+    void set_up_corner_or_goal_kick();  // fn_006c4470
+    s32 pick_set_piece_taker(s32, s32, s32);  // fn_006ceb90
+    void take_ball_possession();  // fn_006f0630
+    void move_player_to_square(s32, s32);  // fn_006f46b0
+    void set_busy_time(s32);  // fn_007160e0
+    s8 get_forward_run_instruction();  // fn_00716270
+    s8 get_ball_instruction();  // fn_00716310
 };
 
-void T::fn_006c4470()
+void T::set_up_corner_or_goal_kick()
 {
     u8 whole_frame[512];
     s32 self = (s32)this;
 
 
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    u8 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    u8 v11;
-    u8 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    s8 v17;
-    s8 v18;
-    s8 v19;
-    s8 v20;
-    s8 v21;
-    v3 = 0;
+    s32 taker;
+    s8 team;
+    s32 side;
+    s32 count;
+    s32 player;
+    s8 value;
+    u8 value_2;
+    s32 value_3;
+    s8 value_4;
+    s32 value_5;
+    u8 value_6;
+    u8 value_7;
+    s8 value_8;
+    s8 value_9;
+    s8 value_10;
+    s8 value_11;
+    s8 value_12;
+    s8 ball_instruction;
+    s8 forward_run_instruction;
+    s8 ball_instruction_2;
+    s8 forward_run_instruction_2;
+    side = 0;
     *(s8 *)(self + *(s8 *)(self + 0x8eae) * 54 + 0xf5c7) += 1;
-    v2 = *(s8 *)(self + 0x8eae);
+    team = *(s8 *)(self + 0x8eae);
     *(s8 *)(self + 0x8eb1) = 3;
     *(s8 *)(self + 0x8eae) = -1;
     do {
-        v5 = self + v3 * 0x22d8 + 0x4796;
-        v4 = 0;
-        while (v4 < 20) {
-            v9 = *(s8 *)(v5 + 25);
-            if (v9 >= 0) {
-                if (v3 == 1) {
-                    if (v2 == v3) {
-                        v21 = ((T *)v5)->fn_00716270();
-                        switch (v21) {
+        player = self + side * 0x22d8 + 0x4796;
+        count = 0;
+        while (count < 20) {
+            value_4 = *(s8 *)(player + 25);
+            if (value_4 >= 0) {
+                if (side == 1) {
+                    if (team == side) {
+                        forward_run_instruction_2 = ((T *)player)->get_forward_run_instruction();
+                        switch (forward_run_instruction_2) {
                         default:
-                            v8 = (v2 == v3) * 27 + v9 * 54;
-                            v10 = *(s32 *)(self + 0xf572);
+                            value_3 = (team == side) * 27 + value_4 * 54;
+                            value_5 = *(s32 *)(self + 0xf572);
                             goto L20_l;
                         case 2:
                             break;
@@ -75,31 +75,31 @@ void T::fn_006c4470()
                             goto L21_l;
                         }
                     } else {
-                        v20 = ((T *)v5)->fn_00716310();
-                        switch (v20) {
+                        ball_instruction_2 = ((T *)player)->get_ball_instruction();
+                        switch (ball_instruction_2) {
                         case 3:
                             break;
                         default:
-                            v12 = *(u8 *)(*(s32 *)(self + 0xf572) + (v2 == v3) * 108 + v9 * 216 + 59);
-                            v13 = v12 & 15;
-                            v6 = v12 >> 4;
+                            value_7 = *(u8 *)(*(s32 *)(self + 0xf572) + (team == side) * 108 + value_4 * 216 + 59);
+                            value_8 = value_7 & 15;
+                            value = value_7 >> 4;
                             goto L23_l;
                         case 4:
                             goto L16_l;
                         }
                     }
-                    v17 = 4 - fn_0090cfc0(2);
-                    v13 = v17 + fn_0090cfc0(2);
-                    v6 = 6;
+                    value_12 = 4 - random_below(2);
+                    value_8 = value_12 + random_below(2);
+                    value = 6;
                     goto L23_l;
                 }
-                if (v3 == v2) {
-                    v19 = ((T *)v5)->fn_00716270();
-                    switch (v19) {
+                if (side == team) {
+                    forward_run_instruction = ((T *)player)->get_forward_run_instruction();
+                    switch (forward_run_instruction) {
                     default:
-                        v11 = *(u8 *)(*(s32 *)(self + 0xf56e) + (v2 == v3) * 108 + v9 * 216 + 59);
-                        v13 = v11 & 15;
-                        v6 = v11 >> 4;
+                        value_6 = *(u8 *)(*(s32 *)(self + 0xf56e) + (team == side) * 108 + value_4 * 216 + 59);
+                        value_8 = value_6 & 15;
+                        value = value_6 >> 4;
                         goto L23_l;
                     case 1:
                         goto L16_l;
@@ -107,11 +107,11 @@ void T::fn_006c4470()
                         break;
                     }
                 } else {
-                    v18 = ((T *)v5)->fn_00716310();
-                    switch (v18) {
+                    ball_instruction = ((T *)player)->get_ball_instruction();
+                    switch (ball_instruction) {
                     default:
-                        v8 = (v2 == v3) * 27 + v9 * 54;
-                        v10 = *(s32 *)(self + 0xf56e);
+                        value_3 = (team == side) * 27 + value_4 * 54;
+                        value_5 = *(s32 *)(self + 0xf56e);
                         goto L20_l;
                     case 4:
                         goto L21_l;
@@ -119,68 +119,68 @@ void T::fn_006c4470()
                         break;
                     }
                 }
-                v14 = 4 - fn_0090cfc0(2);
-                v13 = v14 + fn_0090cfc0(2);
-                v6 = 5;
+                value_9 = 4 - random_below(2);
+                value_8 = value_9 + random_below(2);
+                value = 5;
                 goto L23_l;
             L16_l:;
                 ;
-                v16 = 4 - fn_0090cfc0(2);
-                v13 = v16 + fn_0090cfc0(2);
-                v6 = 11 - fn_0090cfc0(2);
+                value_11 = 4 - random_below(2);
+                value_8 = value_11 + random_below(2);
+                value = 11 - random_below(2);
                 goto L23_l;
             L20_l:;
                 ;
-                v7 = *(u8 *)(v10 + v8 * 4 + 48);
-                v13 = v7 & 15;
-                v6 = v7 >> 4;
+                value_2 = *(u8 *)(value_5 + value_3 * 4 + 48);
+                value_8 = value_2 & 15;
+                value = value_2 >> 4;
                 goto L23_l;
             L21_l:;
                 ;
-                v15 = 4 - fn_0090cfc0(2);
-                v13 = v15 + fn_0090cfc0(2);
-                v6 = fn_0090cfc0(2);
+                value_10 = 4 - random_below(2);
+                value_8 = value_10 + random_below(2);
+                value = random_below(2);
             L23_l:;
                 ;
-                if (v13 < 0 || v13 >= 9 || v6 < 0 || v6 >= 12) {
+                if (value_8 < 0 || value_8 >= 9 || value < 0 || value >= 12) {
                     {
                         u8 file_name[256];
                         u8 file_type[256];
-                        fn_00944cff((u32)g_00a15884, 0, 0, (s32)file_name, (s32)file_type);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x2449);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
+                        split_path((u32)match_eng_source, 0, 0, (s32)file_name, (s32)file_type);
+                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x2449);
+                        show_message((u32)error_title, (u32)message_text, 0);
+                        *(s32 *)left_button_down = 0;
                     }
-                    fn_005cc7d0();
-                    fn_005a8f60();
-                    fn_00945934(-1);
+                    shut_down_game();
+                    do_nothing_finland_awards();
+                    exit_program(-1);
                 } else {
-                    ((T *)v5)->fn_006f46b0(v13, v6);
-                    ((T *)v5)->fn_007160e0(0);
+                    ((T *)player)->move_player_to_square(value_8, value);
+                    ((T *)player)->set_busy_time(0);
                 }
             }
-            v5 = v5 + 446;
-            v4 = v4 + 1;
+            player += 446;
+            count++;
         }
-        v3 = v3 + 1;
-    } while (v3 < 2);
-    v1 = ((T *)self)->fn_006ceb90(v2, 3, 0);
-    if (v2 != 0) {
-        if (*(s8 *)(self + 0x8ea7) > -fn_0090cfc0(2) + 4) {
-            ((T *)v1)->fn_006f46b0(0, 0);
+        side++;
+    } while (side < 2);
+    taker = ((T *)self)->pick_set_piece_taker(team, 3, 0);
+    if (team != 0) {
+        if (*(s8 *)(self + 0x8ea7) > -random_below(2) + 4) {
+            ((T *)taker)->move_player_to_square(0, 0);
         } else {
-            ((T *)v1)->fn_006f46b0(8, 0);
+            ((T *)taker)->move_player_to_square(8, 0);
         }
-        ((T *)v1)->fn_006f0630();
-        *(s16 *)(v1 + 412) = 200;
+        ((T *)taker)->take_ball_possession();
+        *(s16 *)(taker + 412) = 200;
         return;
     }
-    if (*(s8 *)(self + 0x8ea7) > -fn_0090cfc0(2) + 4) {
-        ((T *)v1)->fn_006f46b0(0, 11);
+    if (*(s8 *)(self + 0x8ea7) > -random_below(2) + 4) {
+        ((T *)taker)->move_player_to_square(0, 11);
     } else {
-        ((T *)v1)->fn_006f46b0(8, 11);
+        ((T *)taker)->move_player_to_square(8, 11);
     }
-    ((T *)v1)->fn_006f0630();
-    *(s16 *)(v1 + 412) = 200;
-    *(s16 *)(v1 + 410) = *(s8 *)(self + 0x8ea7) != 0 ? 90 : 270;
+    ((T *)taker)->take_ball_possession();
+    *(s16 *)(taker + 412) = 200;
+    *(s16 *)(taker + 410) = *(s8 *)(self + 0x8ea7) != 0 ? 90 : 270;
 }

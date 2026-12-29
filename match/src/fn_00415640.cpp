@@ -1,15 +1,9 @@
-#include "match.h"
-
-extern "C" u8 g_00ae31aa[];
-extern "C" u8 g_00aebdea[];
-extern "C" u8 g_00aebdec[];
+#include "game.h"
 struct T {
-    u32 fn_00415640(s32, s32, s32, s32);
-    s32 fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 
-u32 T::fn_00415640(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 AwardScreens::add_tab(s32 tab_bar, char *label, s32 enabled, s32 param_c)
 {
-    s32 self = (s32)this;
-    return ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055f990(2, 0, 0, 0, 0, 0, 0, 16, *(s16 *)g_00ae31aa, *(s16 *)g_00aebdec, 1, 1, *(s16 *)g_00aebdea, a2, 0, a3, a4, a1);
+    return ((T *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (s32)label, 0, enabled, param_c, tab_bar);
 }

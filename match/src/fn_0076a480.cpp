@@ -1,12 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0076a480(s32 a1, s32 a2)
+s32 compare_scores_ascending(s32 left, s32 right)
 {
-    if (*(float *)(a1 + 4) < *(float *)(a2 + 4)) {
+    if (*(float *)(left + 4) < *(float *)(right + 4)) {
         return -1;
     }
-    if (*(float *)(a1 + 4) > *(float *)(a2 + 4)) {
+    if (*(float *)(left + 4) > *(float *)(right + 4)) {
         return 1;
     }
     return 0;

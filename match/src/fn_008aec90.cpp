@@ -1,45 +1,43 @@
-#include "match.h"
-
+#include "game.h"
 struct Words4 {
     u32 at[4];
 };
+struct T {
+    s32 send_datagram(s32, s32, s32, s32, s32, s16);  // fn_008aec90
+};
 s32 __stdcall fn_00944c5e(s32, s32, s32, s32, s32, s32);
 s16 __stdcall fn_00944c64(s32);
-struct T {
-    s32 fn_008aec90(s32, s32, s32, s32, s32, s16);
-};
 
-s32 T::fn_008aec90(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s16 a6)
+s32 T::send_datagram(s32 value, s32 length, s32 port, s32 address, s32 address_length, s16 idx)
 {
     s32 self = (s32)this;
-    u8 local_10[16];
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    v1 = 0;
-    if (a1 != 0 && a2 > 0) {
-        if (a4 == 0) {
-            v4 = self + 648;
-            v6 = self + 24;
-            v2 = 20;
+    u8 text[16];
+    s16 sent;
+    s32 left;
+    s32 unused;
+    s16 net_port;
+    s32 local_address;
+    sent = 0;
+    if (value != 0 && length > 0) {
+        if (address == 0) {
+            s32 slot = self + 648;
+            local_address = self + 24;
+            left = 20;
             do {
-                if (*(s32 *)v4 != -1) {
-                    *(Words4 *)local_10 = *(Words4 *)v6;
-                    *(s16 *)local_10 = 2;
-                    v5 = fn_00944c64(a3);
-                    *(s16 *)(local_10 + 2) = v5;
-                    v1 = v1 + fn_00944c5e(*(s32 *)v4, a1, a2, 0, (u32)local_10, 16);
+                if (*(s32 *)slot != -1) {
+                    *(Words4 *)(s32)text = *(Words4 *)local_address;
+                    *(s16 *)text = 2;
+                    net_port = fn_00944c64(port);
+                    *(s16 *)&text[2] = net_port;
+                    sent = sent + fn_00944c5e(*(s32 *)slot, value, length, 0, (u32)text, 16);
                 }
-                v4 = v4 + 4;
-                v6 = v6 + 32;
-                v2 = v2 - 1;
-            } while (v2 != 0);
-            return v1;
+                slot = slot + 4;
+                local_address = local_address + 32;
+                left = left - 1;
+            } while (left != 0);
+            return sent;
         }
-        return fn_00944c5e(*(s32 *)(self + a6 * 4 + 648), a1, a2, 0, a4, a5);
+        return fn_00944c5e(((s32 *)self)[idx + 162], value, length, 0, address, address_length);
     }
     return 0;
 }

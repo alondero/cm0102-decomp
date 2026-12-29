@@ -1,54 +1,50 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090cfc0(s32);
-
-void fn_00547e70(s32 a1, s32 a2, s32 a3)
+void add_disliked_club(Person *person, Club *club, s32 replace_random)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (a1 != 0) {
-        v3 = *(s32 *)(a1 + 101);
-        if (v3 != 0) {
-            if (a2 != 0) {
-                if (*(s32 *)(a2 + 167) != a1) {
-                    if (*(s32 *)(a2 + 171) != a1) {
-                        if (*(s32 *)(a2 + 175) != a1) {
-                            if (*(s32 *)(v3 + 4) == a2) {
-                                *(s32 *)(v3 + 4) = 0;
+    Preferences *preferences_2;
+    if (person != 0) {
+        preferences_2 = person->preferences;
+        if (preferences_2 != 0) {
+            if (club != 0) {
+                if (club->disliked_staff[0] != person) {
+                    if (club->disliked_staff[1] != person) {
+                        if (club->disliked_staff[2] != person) {
+                            if (preferences_2->favourite_clubs[0] == club) {
+                                preferences_2->favourite_clubs[0] = 0;
                                 return;
                             }
-                            if (*(s32 *)(v3 + 8) == a2) {
-                                *(s32 *)(v3 + 8) = 0;
+                            if (preferences_2->favourite_clubs[1] == club) {
+                                preferences_2->favourite_clubs[1] = 0;
                                 return;
                             }
-                            if (*(s32 *)(v3 + 12) == a2) {
-                                *(s32 *)(v3 + 12) = 0;
+                            if (preferences_2->favourite_clubs[2] == club) {
+                                preferences_2->favourite_clubs[2] = 0;
                                 return;
                             }
-                            if (*(s32 *)(v3 + 16) == 0) {
-                                *(s32 *)(v3 + 16) = a2;
+                            if (preferences_2->disliked_clubs[0] == 0) {
+                                preferences_2->disliked_clubs[0] = club;
                                 return;
                             }
-                            if (*(s32 *)(v3 + 20) == 0) {
-                                *(s32 *)(v3 + 20) = a2;
+                            if (preferences_2->disliked_clubs[1] == 0) {
+                                preferences_2->disliked_clubs[1] = club;
                                 return;
                             }
-                            if (*(s32 *)(v3 + 24) == 0) {
-                                *(s32 *)(v3 + 24) = a2;
+                            if (preferences_2->disliked_clubs[2] == 0) {
+                                preferences_2->disliked_clubs[2] = club;
                                 return;
                             }
-                            if (a3 != 0) {
-                                v2 = fn_0090cfc0(3);
-                                switch (v2) {
+                            if (replace_random != 0) {
+                                s32 result = random_below(3);
+                                switch (result) {
                                 case 2:
-                                    *(s32 *)(*(s32 *)(a1 + 101) + 24) = a2;
+                                    person->preferences->disliked_clubs[2] = club;
                                     break;
                                 case 1:
-                                    *(s32 *)(*(s32 *)(a1 + 101) + 20) = a2;
+                                    person->preferences->disliked_clubs[1] = club;
                                     break;
                                 case 0:
-                                    *(s32 *)(*(s32 *)(a1 + 101) + 16) = a2;
+                                    person->preferences->disliked_clubs[0] = club;
                                     break;
                                 }
                             }

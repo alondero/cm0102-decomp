@@ -1,34 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00987e24[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_004149a0(s32, s32);
-};
-
-u32 T::fn_004149a0(s32 a1, s32 a2)
+u32 AwardManager::find_manager_vote(Person *manager, Person *nominee)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    if (a1 != 0) {
-        v1 = *(s32 *)a1 - *(s32 *)g_00ae2364 + 16;
-        if (v1 >= 0 && v1 <= 16) {
-            return *(s32 *)(self + v1 * 12 + 28) != a2 ? 0 : self + v1 * 12 + 28;
+    char file_type[256];
+    char file_name[256];
+    if (manager != 0) {
+        s32 manager_slot = *(s32 *)manager - person_count + 16;
+        if (manager_slot >= 0 && manager_slot <= 16) {
+            return *(s32 *)((s32)this + manager_slot * 12 + 28) != (s32)nominee ? 0 : (s32)this + manager_slot * 12 + 28;
         }
-        fn_00944cff((u32)g_00987e24, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 993);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path(award_manager_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 993);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
     return 0;
 }

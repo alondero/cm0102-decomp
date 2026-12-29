@@ -1,18 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00936ee0(s32 a1, s32 a2, s32 a3)
+s32 round_up_to_grid(s32 context, s32 distance, s32 compensation)
 {
-    s32 v1;
-    if (a2 >= 0) {
-        v1 = a2 + a3 + 63 & 0xffffffc0u;
+    s32 result;
+    if (distance >= 0) {
+        result = distance + compensation + 63 & 0xffffffc0u;
     } else {
-        v1 = -(a3 - a2 + 63 & 0xffffffc0u);
+        result = -(compensation - distance + 63 & 0xffffffc0u);
     }
-    if ((v1 ^ a2) < 0) {
-        if (a2 != 0) {
+    if ((result ^ distance) < 0) {
+        if (distance != 0) {
             return 0;
         }
     }
-    return v1;
+    return result;
 }

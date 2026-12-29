@@ -1,74 +1,65 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_0040a240(s32, s8, u8, s8, s8);
-    s32 fn_004a4850(s32);
-};
-
-s8 T::fn_0040a240(s32 a1, s8 a2, u8 a3, s8 a4, s8 a5)
+s8 ArgentinaAwards2::record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, s8 final_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    u32 v2;
-    u32 v3;
-    s16 v4;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 >= 0) {
-        if (a2 < 3) {
-            v4 = a5 * 3;
-            *(s8 *)(v1 + 115) = a3 * 3;
-            *(s8 *)(v1 + 116) = a4 * 3;
-            *(s8 *)(v1 + 117) = v4;
-            return v4;
+    char *stats_entry;
+    stats_entry = this->field_8->find_club_record(club);
+    if (stage >= 0) {
+        if (stage < 3) {
+            s16 result = final_place * 3;
+            stats_entry[115] = group_place * 3;
+            stats_entry[116] = cup_place * 3;
+            stats_entry[117] = result;
+            return result;
         }
-        if (a2 == 3) {
-            a4 = 1;
-            v3 = (u8)a5 - 1;
-            switch ((s32)v3) {
+        if (stage == 3) {
+            cup_place = 1;
+            u32 value = (u8)final_place - 1;
+            switch ((s32)value) {
             case 0:
-                a5 = 1;
+                final_place = 1;
                 break;
             case 1:
-                a5 = 2;
+                final_place = 2;
                 break;
             case 2:
-                a5 = 5;
+                final_place = 5;
                 break;
             case 3:
-                a5 = 8;
+                final_place = 8;
                 break;
             default:
                 break;
             }
-            v2 = a3 - 1;
-            switch ((s32)v2) {
+            u32 value_2 = group_place - 1;
+            switch ((s32)value_2) {
             case 0:
-                *(s8 *)(v1 + 116) = 1;
-                *(s8 *)(v1 + 115) = 1;
-                *(s8 *)(v1 + 117) = a5;
-                return a5;
+                stats_entry[116] = 1;
+                stats_entry[115] = 1;
+                stats_entry[117] = final_place;
+                return final_place;
             case 1:
-                *(s8 *)(v1 + 116) = 1;
-                *(s8 *)(v1 + 115) = 2;
-                *(s8 *)(v1 + 117) = a5;
-                return a5;
+                stats_entry[116] = 1;
+                stats_entry[115] = 2;
+                stats_entry[117] = final_place;
+                return final_place;
             case 2:
-                *(s8 *)(v1 + 116) = 1;
-                *(s8 *)(v1 + 115) = 5;
-                *(s8 *)(v1 + 117) = a5;
-                return a5;
+                stats_entry[116] = 1;
+                stats_entry[115] = 5;
+                stats_entry[117] = final_place;
+                return final_place;
             case 3:
-                *(s8 *)(v1 + 116) = 1;
-                *(s8 *)(v1 + 115) = 8;
-                *(s8 *)(v1 + 117) = a5;
-                return a5;
+                stats_entry[116] = 1;
+                stats_entry[115] = 8;
+                stats_entry[117] = final_place;
+                return final_place;
             default:
                 ;
             }
         }
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return a5;
+    stats_entry[116] = cup_place;
+    stats_entry[115] = group_place;
+    stats_entry[117] = final_place;
+    return final_place;
 }

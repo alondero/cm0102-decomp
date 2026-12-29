@@ -1,52 +1,45 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae2a38[];
-struct T {
-    s64 fn_00598800(s32, s32, s32, s32, s32);
-    s32 fn_005a0590(s32);
-    void fn_008e8330(s32, u32, s32);
-};
 
-void T::fn_008e8330(s32 a1, u32 a2, s32 a3)
+void TransferOffer::add_offer_clauses(Person *person, Club *unused_club, Club *buying_club)
 {
-    s32 self = (s32)this;
-    float v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v7 = *(s32 *)(a1 + 97);
-    if (v7 != 0 && *(s16 *)(v7 + 7) - *(s16 *)(v7 + 5) >= 25 && *(s8 *)(self + 63) == 0 && *(s32 *)(self + 58) == 0 && *(s32 *)(self + 53) == 0) {
-        v6 = ((T *)*(s32 *)g_00ae2a38)->fn_005a0590(a3);
-        v2 = *(s32 *)(self + 27);
-        if (((T *)v6)->fn_00598800(0, 0, 0, 1, 0) <= v2 * 2) {
-            v3 = *(s16 *)(a3 + 128);
-            if (v3 < 15 && *(s16 *)(*(s32 *)(a1 + 97) + 11) / 500 - v3 > 2) {
-                *(s32 *)(self + 27) = (s32)((float)v2 * 0.8);
-                *(s8 *)(self + 63) = 20;
+    float fee_amount;
+    s32 fee;
+    s16 reputation;
+    Player *player;
+    Nation *nation;
+    Finance3 *balance;
+    Player *player_2;
+    player_2 = person->player;
+    if (player_2 != 0 && player_2->potential_ability - player_2->current_ability >= 25 && this->field_3f == 0 && this->field_3a == 0 && this->appearance_fee == 0) {
+        balance = (Finance3 *)((Finance *)*(s32 *)g_00ae2a38)->get_club_finances(buying_club);
+        fee = (s32)this->fee;
+        if (balance->get_transfer_funds(0, 0, 0, 1, 0) <= fee * 2) {
+            reputation = buying_club->reputation;
+            if (reputation < 15 && person->player->current_reputation / 500 - reputation > 2) {
+                this->fee = (Club *)(s32)((float)fee * 0.8);
+                this->field_3f = 20;
                 return;
             }
-            v5 = *(s32 *)(a1 + 26);
-            if (v5 != 0 && *(s16 *)(v5 + 142) > 0x1388) {
-                v4 = *(s32 *)(a1 + 97);
-                if (v4 != 0 && *(s16 *)(v4 + 11) > 0x109a && *(s8 *)(a1 + 34) == 0) {
-                    v1 = (float)v2;
-                    *(s32 *)(self + 58) = (s32)(v1 * 0.3);
-                    *(s8 *)(self + 62) = 10;
+            nation = person->nation;
+            if (nation != 0 && nation->reputation > 0x1388) {
+                player = person->player;
+                if (player != 0 && player->current_reputation > 0x109a && person->international_caps == 0) {
+                    fee_amount = (float)fee;
+                    this->field_3a = (s32)(fee_amount * 0.3);
+                    this->field_3e = 10;
                     goto L19_l;
                 }
             }
-            if (*(s16 *)(*(s32 *)(a1 + 97) + 11) / 500 - v3 >= -3) {
+            if (person->player->current_reputation / 500 - reputation >= -3) {
                 return;
             }
-            v1 = (float)v2;
-            *(s32 *)(self + 53) = (s32)(v1 * 0.3);
-            *(s8 *)(self + 57) = 20;
+            fee_amount = (float)fee;
+            this->appearance_fee = (s32)(fee_amount * 0.3);
+            this->field_39 = 20;
         L19_l:;
             ;
-            *(s32 *)(self + 27) = (s32)(v1 * 0.8);
+            this->fee = (Club *)(s32)(fee_amount * 0.8);
         }
     }
 }

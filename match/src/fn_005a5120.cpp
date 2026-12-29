@@ -1,32 +1,27 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u32 fn_00944c94(u32);
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    u32 fn_005a5120();
-    void fn_0068d040();
-};
-
-u32 T::fn_005a5120()
+char *Fine::clear_fine_tables()
 {
-    u32 self = (u32)this;
-    u32 value;
-    value = *(u32 *)self;
+    u32 *self = (u32 *)this;
+    u32 value = *self;
     if (value) {
-        ((T *)value)->fn_0068d040();
-        fn_00944c94(value);
-        *(u32 *)self = 0;
+        ((CompScreens *)value)->delete_all_items();
+        delete_object(value);
+        *self = 0;
     }
-    value = *(u32 *)(self + 4u);
+    value = self[1];
     if (value) {
-        ((T *)value)->fn_0068d040();
-        fn_00944c94(value);
-        *(u32 *)(self + 4u) = 0;
+        ((CompScreens *)value)->delete_all_items();
+        delete_object(value);
+        self[1] = 0;
     }
-    value = *(u32 *)(self + 8u);
+    value = self[2];
     if (value) {
-        value = fn_009452ca(value);
-        *(u32 *)(self + 8u) = 0;
+        value = here::fn_009452ca(value);
+        self[2] = 0;
     }
-    return value;
+    return (char *)value;
 }

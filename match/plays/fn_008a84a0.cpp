@@ -1,82 +1,60 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8b94c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s16 fn_006e1cf0(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 *memcpy(s32 *, s32 *, u32);
+#include "game.h"
 struct T {
-    u32 fn_008a84a0();
-    s32 fn_008ab480(s32, s32);
+    s32 get_shirt_person(s32, s32);  // fn_008ab480
 };
+extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
-u32 T::fn_008a84a0()
+u32 TacticsScreens::pick_match_captain()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    s16 v7;
-    s16 v8;
-    s32 v9;
-    if (*(s32 *)(self + 3648) == 0) {
-        v3 = 255;
-        if (*(s32 *)(self + 4) != 0) {
-            v7 = 0;
-            v4 = 0;
-            v9 = self + 0x2735;
+    s32 captain_id;
+    s32 value;
+    s32 best_shirt;
+    s8 i;
+    s8 found;
+    Person *shirt_person;
+    s16 best_score;
+    s16 score;
+    MatchPl *player;
+    if (this->field_e40 == 0) {
+        best_shirt = 255;
+        if (this->match_engine != 0) {
+            best_score = 0;
+            i = 0;
+            player = (MatchPl *)((s32)this + 0x2735);
             do {
-                if (*(s8 *)(v9 + 25) >= 0) {
-                    v8 = fn_006e1cf0(0, v9, *(s32 *)self);
-                    if ((s8)v3 == -1 || v8 > v7) {
-                        v3 = (u8)v4;
-                        v7 = v8;
+                if (player->position_slot >= 0) {
+                    score = rate_captain_suitability(0, player, (Club *)*(s32 *)this);
+                    if ((s8)best_shirt == -1 || score > best_score) {
+                        best_shirt = (u8)i;
+                        best_score = score;
                     }
                 }
-                v4 = v4 + 1;
-                v9 = v9 + 446;
-            } while (v4 < 20);
-            if ((s8)v3 > -1) {
-                v2 = self + (s8)v3 * 446 + 0x279e;
-                if (*(s32 *)v2 == 0) {
-                    {
-                        u8 file_name[256];
-                        u8 file_type[256];
-                        fn_00944cff((u32)g_00a8b94c, 0, 0, (s32)file_name, (s32)file_type);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x14e7);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
+                i++;
+                player = (MatchPl *)&player->field_1ae[4];
+            } while (i < 20);
+            if ((s8)best_shirt > -1) {
+                value = (s32)this + (s8)best_shirt * 446 + 0x279e;
+                if (*(s32 *)value == 0) {
+                    REPORT_ERROR(tactics_screens_source, 0x14e7);
                 } else {
-                    v5 = 0;
-                    while (v5 < 20) {
-                        v6 = ((T *)self)->fn_008ab480(v5, 0);
-                        if (v6 != 0 && *(s32 *)v6 == *(s32 *)(self + 0x4a20)) {
+                    found = 0;
+                    while (found < 20) {
+                        shirt_person = (Person *)((T *)this)->get_shirt_person(found, 0);
+                        if (shirt_person != 0 && *(s32 *)shirt_person == this->captain_id) {
                             goto L19_l;
                         }
-                        v5 = v5 + 1;
+                        found++;
                     }
-                    v5 = -1;
+                    found = -1;
                 L19_l:;
                     ;
-                    if (v5 != (s8)v3) {
-                        memcpy((s32 *)(self + 0x4a63), (s32 *)(self + 3652), 0x3c1f);
-                        *(s32 *)(self + 0xc4de) = 1;
-                        v1 = *(s32 *)*(s32 *)v2;
-                        *(s32 *)(self + 0x4a5f) = 1;
-                        *(s32 *)(self + 0x4a20) = v1;
+                    if (found != (s8)best_shirt) {
+                        memcpy((s32 *)((s32)this + 0x4a63), (s32 *)((s32)this + 3652), 0x3c1f);
+                        this->is_changed = 1;
+                        captain_id = *(s32 *)*(s32 *)value;
+                        this->field_4a5f = 1;
+                        this->captain_id = captain_id;
                     }
                     return 1;
                 }

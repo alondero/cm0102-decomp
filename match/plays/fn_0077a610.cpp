@@ -1,65 +1,42 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
-extern "C" s32 g_00ae2c90;
-extern "C" s32 g_00ae2c94;
-extern "C" s32 g_00b74318;
-extern "C" s32 g_00b7431c;
-extern "C" u8 g_00b74450[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
+#include "game.h"
 struct T {
     s32 fn_004a7f20(s32, s32);
-    s32 fn_0076d780(s32, s32);
-    void fn_0076d7e0(s32, s32);
-    void fn_0076fd10(s32, s32, s32);
-    void fn_00786d30(s32, s32, s32, s32, s32);
-    s32 fn_007ff010(s32);
+    s32 get_squad_type(s32, s32);  // fn_0076d780
+    void set_news_value(s32, s32, s32, s32, s32);  // fn_00786d30
 };
+extern "C" s32 g_00b7431c;
 
-s32 fn_0077a610(s32 a1)
+s32 run_squad_update_click(s32 widget)
 {
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    v13 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v13 == 2) {
-        v6 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-        v7 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-        v9 = ((T *)(u32)g_00b74450)->fn_007ff010(2);
-        v8 = ((T *)(u32)g_00b74450)->fn_007ff010(3);
-        v12 = v6 + 215;
-        v10 = 50;
-        do {
-            v11 = *(s32 *)v12;
-            if (v11 != 0 && *(s32 *)v11 < *(s32 *)g_00ae2364 && (s8)(*(s8 *)(v11 + 94) & (v7 != 0 ? 8 : 4)) != 0 && ((T *)(v11 + 41))->fn_004a7f20(g_00ae2c90, g_00ae2c94) != 0) {
-                ((T *)g_00b74318)->fn_0076fd10(v11, *(s32 *)(v6 + 83), ((T *)g_00b74318)->fn_0076d780(v6, v7));
+    Club *team;
+    Person *person;
+    Person *member;
+    Person **slot;
+    s32 command = row_first_or_usual((u32)&screens, (s16)widget);
+    if (command == 2) {
+        team = (Club *)screens.get_page_value(0);
+        s32 is_youth = screens.get_page_value(1);
+        person = (Person *)screens.get_page_value(2);
+        s32 news_id = screens.get_page_value(3);
+        slot = team->squad;
+        for (s32 slots_left = 50; slots_left != 0; slots_left--) {
+            member = *slot;
+            if (member != 0 && *(s32 *)member < person_count && (s8)(member->playing_squad & (is_youth != 0 ? 8 : 4)) != 0 && ((T *)&member->joined_nation)->fn_004a7f20(*(s32 *)&game_date, (s32)g_00ae2c94) != 0) {
+                competition_manager->add_call_up_news(member, team->nation, ((T *)competition_manager)->get_squad_type((s32)team, is_youth));
             }
-            v12 = v12 + 4;
-            v10 = v10 - 1;
-        } while (v10 != 0);
-        ((T *)g_00b7431c)->fn_00786d30(v9, v8, 7, 1, 0);
-        ((T *)g_00b74318)->fn_0076d7e0(*(s32 *)(v6 + 83), ((T *)g_00b74318)->fn_0076d780(v6, v7));
+            slot++;
+        }
+        ((T *)g_00b7431c)->set_news_value((s32)person, news_id, 7, 1, 0);
+        competition_manager->clear_squad_confirmed((u32 *)team->nation, ((T *)competition_manager)->get_squad_type((s32)team, is_youth));
         return -9;
     }
-    v2 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v2 == 1) {
+    s32 cancel_command = row_first_or_usual((u32)&screens, (s16)widget);
+    if (cancel_command == 1) {
         return -9;
     }
-    v1 = fn_007615d0(a1);
-    if (v1 == 0) {
-        return fn_007643d0(a1);
+    s32 result = run_menubar_action(widget);
+    if (result == 0) {
+        return follow_screen_link(widget);
     }
-    return v1;
+    return result;
 }

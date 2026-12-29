@@ -1,15 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae3184[];
-extern "C" u8 g_00ae31a8[];
-
-u16 fn_00839590(u32 arg)
+u16 pick_title_colour(s32 arg)
 {
-    u16 value;
-    value = *(u16 *)g_00ae3184;
+    u16 value = *(u16 *)&light_grey_colour;
     if (arg != 0) {
         return value;
     }
-    value = *(u16 *)g_00ae31a8;
+    value = *(u16 *)&red_colour;
     return value;
 }

@@ -4,25 +4,21 @@ struct Bits0_1 {
     u8 field : 1;
 };
 
-void fn_0093a1b0(s32 a1)
+void fn_0093a1b0(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v3 = *(s32 *)(a1 + 40);
-    v2 = *(s32 *)(a1 + 32) -= 4;
-    v1 = 0;
-    v4 = *(s32 *)v2;
-    if ((s8)(v4 & 1) != 0) {
-        v1 = 1;
+    s32 graphics = *(s32 *)(context + 40);
+    s32 stack_top = *(s32 *)(context + 32) -= 4;
+    s32 value = 0;
+    s32 selector = *(s32 *)stack_top;
+    if ((s8)(selector & 1) != 0) {
+        value = 1;
     }
-    if ((s8)(v4 & 2) != 0 && ((Bits0_1 *)(v3 + 183))->field != 0) {
-        v1 = v1 | 256;
+    if ((s8)(selector & 2) != 0 && ((Bits0_1 *)(graphics + 183))->field != 0) {
+        value = value | 256;
     }
-    if ((s8)(v4 & 4) != 0 && (s8)(*(s8 *)(v3 + 183) & 2) != 0) {
-        v1 = v1 | 512;
+    if ((s8)(selector & 4) != 0 && (s8)(*(s8 *)(graphics + 183) & 2) != 0) {
+        value = value | 512;
     }
-    *(s32 *)v2 = v1;
-    *(s32 *)(a1 + 32) += 4;
+    *(s32 *)stack_top = value;
+    *(s32 *)(context + 32) += 4;
 }

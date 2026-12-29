@@ -1,112 +1,69 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad5888[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b74318;
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_004b07d0();
-struct T {
-    void fn_004a2540(s32, s32);
-    void fn_00775220(s32, s32);
-    void fn_0092f680();
-};
-
-void T::fn_0092f680()
+void WorldCup::rank_entrants()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s16 v2;
-    s16 v3;
-    s16 v4;
-    if (*(s32 *)(self + 8) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad5888, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1649);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    Finance *sorted;
+    s16 next;
+    if (this->statistics == 0) {
+        REPORT_ERROR(world_cup_source, 1649);
         return;
     }
-    if (*(s16 *)(self + 54) < 32) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00ad5888, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1656);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        *(s16 *)(self + 54) = 32;
+    if (this->qualifier_count < 32) {
+        REPORT_ERROR(world_cup_source, 1656);
+        this->qualifier_count = 32;
     }
-    v1 = fn_00944e46(*(s16 *)(self + 54) * 4);
-    if (v1 == 0) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_00ad5888, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 1664);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    sorted = (Finance *)allocate(this->qualifier_count * 4);
+    if (sorted == 0) {
+        REPORT_ERROR(world_cup_source, 1664);
         return;
     }
-    v4 = 0;
-    if (*(s16 *)(self + 54) > 0) {
+    s16 i = 0;
+    if (this->qualifier_count > 0) {
         do {
-            v3 = v4 + 1;
-            *(s32 *)(v1 + v4 * 4) = *(s32 *)(*(s32 *)(self + 20) + v4 * 6);
-            v4 = v3;
-        } while (v3 < *(s16 *)(self + 54));
+            next = i + 1;
+            ((s32 *)sorted)[i] = *(s32 *)(this->qualifiers + i * 6);
+            i = next;
+        } while (next < this->qualifier_count);
     }
-    fn_00945333(v1, *(s16 *)(self + 54), 4, (u32)fn_004b07d0);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)v1, 1);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 4), 2);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 8), 3);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 12), 4);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 16), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 20), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 24), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 28), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 32), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 36), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 40), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 44), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 48), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 52), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 56), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 60), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 64), 17);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 68), 17);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 72), 17);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 76), 17);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 80), 17);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 84), 17);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 88), 17);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 92), 17);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 96), 25);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 100), 25);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 104), 25);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 108), 25);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 112), 25);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 116), 25);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 120), 25);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 124), 25);
-    for (v2 = 0; v2 < *(s16 *)(self + 54); v2 = v2 + 1) {
-        ((T *)g_00b74318)->fn_00775220(*(s32 *)(*(s32 *)(v1 + v2 * 4) + 83), *(s32 *)(self + 4));
+    here::fn_00945333((s32)sorted, this->qualifier_count, 4, (u32)compare_club_reputation_nulls_last);
+    this->statistics->add_club_result((Club *)*(s32 *)sorted, 1);
+    this->statistics->add_club_result(sorted->competition, 2);
+    this->statistics->add_club_result((Club *)sorted->club_id, 3);
+    this->statistics->add_club_result(sorted->stages, 4);
+    this->statistics->add_club_result((Club *)sorted->field_10, 5);
+    this->statistics->add_club_result((Club *)sorted->field_14, 5);
+    this->statistics->add_club_result(sorted->average_table, 5);
+    this->statistics->add_club_result(sorted->field_1c, 5);
+    this->statistics->add_club_result(sorted->field_20, 9);
+    this->statistics->add_club_result(sorted->field_24, 9);
+    this->statistics->add_club_result(sorted->field_28, 9);
+    this->statistics->add_club_result(sorted->field_2c, 9);
+    this->statistics->add_club_result(sorted->current_stage, 9);
+    this->statistics->add_club_result(sorted->average_count, 9);
+    this->statistics->add_club_result(sorted->field_38, 9);
+    this->statistics->add_club_result(sorted->field_3c, 9);
+    this->statistics->add_club_result(sorted->year, 17);
+    this->statistics->add_club_result(sorted->group_index, 17);
+    this->statistics->add_club_result(sorted->field_48, 17);
+    this->statistics->add_club_result(sorted->field_4c, 17);
+    this->statistics->add_club_result(sorted->field_50, 17);
+    this->statistics->add_club_result(sorted->field_54, 17);
+    this->statistics->add_club_result(sorted->field_58, 17);
+    this->statistics->add_club_result((Club *)sorted->field_5c, 17);
+    this->statistics->add_club_result(sorted->field_60, 25);
+    this->statistics->add_club_result(sorted->field_64, 25);
+    this->statistics->add_club_result(sorted->field_68, 25);
+    this->statistics->add_club_result(sorted->field_6c, 25);
+    this->statistics->add_club_result(sorted->field_70, 25);
+    this->statistics->add_club_result(sorted->field_74, 25);
+    this->statistics->add_club_result(sorted->field_78, 25);
+    this->statistics->add_club_result(sorted->field_7c, 25);
+    for (s16 j = 0; j < this->qualifier_count; j++) {
+        competition_manager->set_nation_competition((Nation *)*(s32 *)(((s32 *)sorted)[j] + 83), this->competition);
     }
-    fn_009452ca(v1);
+    free_memory((s32)sorted);
 }

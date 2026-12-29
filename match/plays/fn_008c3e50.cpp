@@ -1,19 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1050[];
-struct T {
-    s32 fn_004cf5a0(s32);
-    u32 fn_008c3e50(s32, s8);
-};
-
-u32 T::fn_008c3e50(s32 a1, s8 a2)
+u32 TransferManager::count_appearances_for_bonus(Person *person, s8 kind)
 {
-    s32 self = (s32)this;
-    if (a2 == 4) {
-        return *(u8 *)(a1 + 34) - *(u8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8 + 7);
+    if (kind == 4) {
+        return *(u8 *)&person->international_caps - *(u8 *)((s32)this->person_flags + *(s32 *)person * 8 + 7);
     }
-    if (((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1) != 0) {
-        return (u16)*(s16 *)(((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1) + 59);
+    if (contract_manager_2->find_contract(person) != 0) {
+        return (u16)*(s16 *)((s32)contract_manager_2->find_contract(person) + 59);
     }
     return 0;
 }

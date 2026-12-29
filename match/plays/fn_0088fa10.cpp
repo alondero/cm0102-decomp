@@ -1,65 +1,57 @@
-#include "match.h"
-
-extern "C" s32 g_009cf5ec;
+#include "game.h"
 extern "C" s32 g_00adadfc;
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_0088fa10(s32, s8, u8, u8, u8);
-};
 
-s32 T::fn_0088fa10(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+char *SwePrm::set_club_status(Club *club, s8 stage, u8 first_level, u8 second_level, u8 third_level)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 == -1) {
-        if (a4 == 3) {
-            a4 = 1;
+    char *record;
+    record = this->statistics->find_club_record(club);
+    if (stage == -1) {
+        if (second_level == 3) {
+            second_level = 1;
         }
-        if (a5 == 3) {
-            *(s8 *)(v1 + 115) = a3;
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 117) = a5;
-            return v1;
+        if (third_level == 3) {
+            record[115] = first_level;
+            record[116] = second_level;
+            record[117] = third_level;
+            return record;
         }
-    } else if (a2 == 0) {
-        v2 = g_009cf5ec;
-        if (*(s32 *)*(s32 *)(a1 + 87) == v2) {
-            v1 = ((T *)*(s32 *)(*(s32 *)(g_00adadfc + v2 * 4) + 8))->fn_004a4850(a1);
-            switch (a4) {
+    } else if (stage == 0) {
+        s32 competition_id = g_009cf5ec;
+        if (*(s32 *)club->division == competition_id) {
+            record = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + competition_id * 4) + 8))->find_club_record(club);
+            switch (second_level) {
             case 2:
-                *(s8 *)(v1 + 116) = 13;
+                record[116] = 13;
                 break;
             case 1:
-                *(s8 *)(v1 + 116) = 10;
+                record[116] = 10;
                 break;
             }
-            switch (a5) {
+            switch (third_level) {
             case 2:
-                *(s8 *)(v1 + 117) = 13;
+                record[117] = 13;
                 break;
             case 1:
-                *(s8 *)(v1 + 117) = 10;
+                record[117] = 10;
                 break;
             }
-            switch (a3) {
+            switch (first_level) {
             case 2:
-                *(s8 *)(v1 + 115) = 13;
+                record[115] = 13;
                 break;
             case 1:
-                *(s8 *)(v1 + 115) = 10;
+                record[115] = 10;
                 break;
             }
         } else {
-            *(s8 *)(v1 + 116) = a4 * 2 - 1;
-            *(s8 *)(v1 + 115) = a3 * 2 - 1;
-            *(s8 *)(v1 + 117) = a5 * 2 - 1;
-            return v1;
+            record[116] = second_level * 2 - 1;
+            record[115] = first_level * 2 - 1;
+            record[117] = third_level * 2 - 1;
+            return record;
         }
     }
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    record[115] = first_level;
+    record[116] = second_level;
+    record[117] = third_level;
+    return record;
 }

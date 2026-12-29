@@ -1,57 +1,41 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_00413410();
-    void fn_0058e330();
-    void fn_007682b0();
-};
-
-void T::fn_00413410()
+void AwardManager2::destroy_award_manager()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    if (*(s32 *)(self + 8) != 0) {
-        v6 = 0;
-        do {
-            v7 = *(s32 *)(v6 + *(s32 *)(self + 8));
-            if (v7 != 0) {
-                ((T *)v7)->fn_007682b0();
-                fn_00944c94(v7);
+    s32 *self = (s32 *)this;
+    NationAwards *nation_awards;
+    if (self[2] != 0) {
+        for (s32 i = 0; i < 120; i += 4) {
+            nation_awards = (NationAwards *)*(s32 *)(i + self[2]);
+            if (nation_awards != 0) {
+                nation_awards->free_nation_awards();
+                delete_object((s32)nation_awards);
             }
-            v6 = v6 + 4;
-        } while (v6 < 120);
-        fn_009452ca(*(s32 *)(self + 8));
+        }
+        free_memory(self[2]);
     }
-    v5 = *(s32 *)self;
-    if (v5 != 0) {
-        ((T *)v5)->fn_0058e330();
-        fn_00944c94(v5);
+    s32 value = *self;
+    if (value != 0) {
+        ((FileLlist *)value)->destroy_file_list();
+        delete_object(value);
     }
-    v4 = *(s32 *)(self + 4);
-    if (v4 != 0) {
-        ((T *)v4)->fn_0058e330();
-        fn_00944c94(v4);
+    s32 value_2 = self[1];
+    if (value_2 != 0) {
+        ((FileLlist *)value_2)->destroy_file_list();
+        delete_object(value_2);
     }
-    v3 = *(s32 *)(self + 16);
-    if (v3 != 0) {
-        ((T *)v3)->fn_0058e330();
-        fn_00944c94(v3);
+    s32 value_3 = self[4];
+    if (value_3 != 0) {
+        ((FileLlist *)value_3)->destroy_file_list();
+        delete_object(value_3);
     }
-    v2 = *(s32 *)(self + 12);
-    if (v2 != 0) {
-        ((T *)v2)->fn_0058e330();
-        fn_00944c94(v2);
+    s32 value_4 = self[3];
+    if (value_4 != 0) {
+        ((FileLlist *)value_4)->destroy_file_list();
+        delete_object(value_4);
     }
-    v1 = *(s32 *)(self + 20);
-    if (v1 != 0) {
-        fn_009452ca(v1);
+    s32 value_5 = self[5];
+    if (value_5 != 0) {
+        free_memory(value_5);
     }
 }

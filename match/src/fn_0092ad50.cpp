@@ -1,57 +1,51 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0092ad50(s32, s8, u8, u8, u8);
-    s32 fn_004a4850(s32);
-};
-
-void T::fn_0092ad50(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+void WorldClubChamp::set_club_status_2(Club *club, s8 stage, u8 top_place, u8 second_place, u8 last_place)
 {
-    s32 self = (s32)this;
-    s32 v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 2) {
-        switch (a4) {
+    u8 *record = (u8 *)this->statistics->find_club_record(club);
+    if (stage < 2) {
+        switch (second_place) {
         case 1:
         case 2:
-            a4 = 1;
+            second_place = 1;
             break;
         case 3:
-            a4 = 7;
+            second_place = 7;
             break;
         case 4:
-            a4 = 10;
+            second_place = 10;
             break;
         }
-        switch (a5) {
+        switch (last_place) {
         case 1:
-            a5 = 4;
+            last_place = 4;
             break;
         case 2:
-            a5 = 5;
+            last_place = 5;
             break;
         case 3:
-            a5 = 7;
+            last_place = 7;
             break;
         case 4:
-            a5 = 10;
+            last_place = 10;
             break;
         }
-        switch (a3) {
+        switch (top_place) {
         case 1:
-            a3 = 1;
+            top_place = 1;
             break;
         case 2:
-            a3 = 5;
+            top_place = 5;
             break;
         case 3:
-            a3 = 7;
+            top_place = 7;
             break;
         case 4:
-            a3 = 10;
+            top_place = 10;
             break;
         }
     }
-    *(u8 *)(v1 + 116) = a4;
-    *(u8 *)(v1 + 115) = a3;
-    *(u8 *)(v1 + 117) = a5;
+    record[116] = second_place;
+    record[115] = top_place;
+    record[117] = last_place;
 }

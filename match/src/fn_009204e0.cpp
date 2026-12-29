@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_009204e0(u32);
-    void fn_00920500();
-};
-
-u32 T::fn_009204e0(u32 flags)
+WcSouthAmericanLeague *WcSouthAmericanLeague::delete_wc_south_american_league(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_00920500();
+    ((WcSouthAmericanLeague *)self)->destroy_simple_league();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (WcSouthAmericanLeague *)self;
 }

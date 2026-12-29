@@ -1,16 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0043f070(s32);
-    void fn_00769c70(s32, s32);
-};
-
-void T::fn_0043f070(s32 a1)
+void ArgentinaRules::refresh_own_award(TeamAward *award)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 4);
-    if (a1 == *(s32 *)v1 || a1 == *(s32 *)(v1 + 20) || a1 == *(s32 *)(v1 + 40) || a1 == *(s32 *)(v1 + 56) || a1 == *(s32 *)(v1 + 72) || a1 == *(s32 *)(v1 + 88) || a1 == *(s32 *)(v1 + 104) || a1 == *(s32 *)(v1 + 120) || a1 == *(s32 *)(v1 + 136) || a1 == *(s32 *)(v1 + 152) || a1 == *(s32 *)(v1 + 168) || a1 == *(s32 *)(v1 + 184) || a1 == *(s32 *)(v1 + 200) || a1 == *(s32 *)(v1 + 216)) {
-        ((T *)self)->fn_00769c70(*(s32 *)*(s32 *)(a1 + 9), a1);
+    Finance *windows;
+    windows = (Finance *)this->windows;
+    if ((s32)award == *(s32 *)windows || (s32)award == windows->field_14 || (s32)award == (s32)windows->field_28 || (s32)award == (s32)windows->field_38 || (s32)award == (s32)windows->field_48 || (s32)award == (s32)windows->field_58 || (s32)award == (s32)windows->field_68 || (s32)award == (s32)windows->field_78 || (s32)award == *(s32 *)&windows->field_88 || award == windows->field_98 || award == windows->field_a8 || award == windows->field_b8 || award == windows->field_c8 || award == windows->field_d8) {
+        pick_team_of_week(*(s32 *)award->division, award);
     }
 }

@@ -1,14 +1,14 @@
 #include "match.h"
 #include "classes.h"
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c3734[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 scrman_source[];  // g_009c3734
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
@@ -20,10 +20,10 @@ struct Packet {
         if ((u32)(n + sizeof(s8)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 133);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 133);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s8 *)at = v;
@@ -34,10 +34,10 @@ struct Packet {
         if ((u32)(n + sizeof(s16)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 134);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 134);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s16 *)at = v;
@@ -48,10 +48,10 @@ struct Packet {
         if ((u32)(n + sizeof(s32)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 141);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 141);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s32 *)at = v;
@@ -64,62 +64,55 @@ struct Packet {
     }
 };
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c3734[];
-extern "C" u8 g_00a7ddbc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 scrman_source[];  // g_009c3734
+extern "C" u8 scrman_source_2[];  // g_00a7ddbc
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
 #pragma pack(push, 1)
 struct T {
     u8 pad0[0x37fe]; Packet packet;
-    void fn_00564080(s32, s32, s32);
-    s32 fn_0077ac30(s32, s32, s16);
-    void fn_00801350(s16, s32);
+    void receive_screen_message(s32, s32, s32);  // fn_00564080
+    s32 send_packet(s32, s32, s16);  // fn_0077ac30
+    void send_control_long(s16, s32);  // fn_00801350
 };
 #pragma pack(pop)
 
 
 struct Row { u8 size[768]; };
-void T::fn_00801350(s16 a1, s32 a2)
+void T::send_control_long(s16 control, s32 value)
 {
     s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    if (a1 != -1) {
+    u8 unused[256];
+    u8 unused_2[256];
+    if (control != -1) {
         packet.n = 0;
         ;
         packet.w133(8);
-        packet.w134(a1);
+        packet.w134(control);
         packet.w133(5);
-        packet.w141(a2);
+        packet.w141(value);
         ;
-        v1 = *(s16 *)((u8 *)&((Row *)self)[*(s16 *)(self + 0x382a)] + 2004); v2 = (s32)&((Row *)self)[*(s16 *)(self + 0x382a)];
-        if (v1 == 0) {
-            ((T *)(self + 0x3844))->fn_00564080(*(s32 *)(self + 0x3840), 0, (s32)&packet);
+        s16 sender = *(s16 *)((u8 *)&((Row *)self)[*(s16 *)(self + 0x382a)] + 2004); s32 row = (s32)&((Row *)self)[*(s16 *)(self + 0x382a)];
+        if (sender == 0) {
+            ((T *)(self + 0x3844))->receive_screen_message(*(s32 *)(self + 0x3840), 0, (s32)&packet);
             return;
         }
-        if (*(s32 *)(*(s32 *)(v2 + 2044) + 0x12f53d) != 0) {
-            ((T *)(self + 0x132ea5))->fn_00564080(*(s32 *)(self + 0x3840), 0, (s32)&packet);
+        if (*(s32 *)(*(s32 *)(row + 2044) + 0x12f53d) != 0) {
+            ((T *)(self + 0x132ea5))->receive_screen_message(*(s32 *)(self + 0x3840), 0, (s32)&packet);
             return;
         }
-        s32 n = packet.n; s32 p = (s32)packet.p; if (((T *)*(s32 *)(self + 0x3840))->fn_0077ac30(p, n, v1) == 0) {
+        s32 n = packet.n; s32 p = (s32)packet.p; if (((T *)*(s32 *)(self + 0x3840))->send_packet(p, n, sender) == 0) {
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                fn_00944cff((u32)g_00a7ddbc, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_7, (s32)file_type_8, 2784);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2784);
+                show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)left_button_down = 0;
             }
         }
     }

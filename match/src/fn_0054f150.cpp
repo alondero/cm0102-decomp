@@ -1,578 +1,573 @@
-#include "match.h"
+#include "game.h"
 
-u32 fn_00932c30(s32, s32, s32, s32);
-extern "C" u32 fn_00945bfe(s32, s32, s32, s32);
-
-u32 fn_0054f150(s32 a1, s32 mem, s32 data, u32 count)
+u32 read_old_player_records(char *stream, s32 mem, s32 data, u32 count)
 {
-    u32 v1;
-    u32 v2;
-    s32 v3;
-    s32 v4;
-    u32 v5;
-    u32 v6;
-    u32 v7;
-    u32 v8;
-    u32 v9;
-    u32 v10;
-    u32 v11;
-    u32 v12;
-    u32 v13;
-    u32 v14;
-    u32 v15;
-    u32 v16;
-    u32 v17;
-    u32 v18;
-    u32 v19;
-    u32 v20;
-    u32 v21;
-    u32 v22;
-    u32 v23;
-    u32 v24;
-    u32 v25;
-    u32 v26;
-    u32 v27;
-    u32 v28;
-    u32 v29;
-    u32 v30;
-    u32 v31;
-    u32 v32;
-    u32 v33;
-    u32 v34;
-    u32 v35;
-    u32 v36;
-    u32 v37;
-    u32 v38;
-    u32 v39;
-    u32 v40;
-    u32 v41;
-    u32 v42;
-    u32 v43;
-    u32 v44;
-    u32 v45;
-    u32 v46;
-    u32 v47;
-    u32 v48;
-    u32 v49;
-    u32 v50;
-    u32 v51;
-    u32 v52;
-    u32 v53;
-    u32 v54;
-    u32 v55;
-    u32 v56;
-    u32 v57;
-    u32 v58;
-    u32 v59;
-    u32 v60;
-    u32 v61;
-    u32 v62;
-    u32 v63;
-    u32 v64;
-    u32 v65;
+    u32 buffered;
+    s32 record;
+    u32 buffered_2;
+    u32 buffered_3;
+    u32 buffered_4;
+    u32 buffered_5;
+    u32 buffered_6;
+    u32 buffered_7;
+    u32 buffered_8;
+    u32 buffered_9;
+    u32 buffered_10;
+    u32 buffered_11;
+    u32 buffered_12;
+    u32 buffered_13;
+    u32 buffered_14;
+    u32 buffered_15;
+    u32 buffered_16;
+    u32 buffered_17;
+    u32 buffered_18;
+    u32 buffered_19;
+    u32 buffered_20;
+    u32 buffered_21;
+    u32 buffered_22;
+    u32 buffered_23;
+    u32 buffered_24;
+    u32 buffered_25;
+    u32 buffered_26;
+    u32 buffered_27;
+    u32 buffered_28;
+    u32 buffered_29;
+    u32 buffered_30;
+    u32 buffered_31;
+    u32 buffered_32;
+    u32 buffered_33;
+    u32 buffered_34;
+    u32 buffered_35;
+    u32 buffered_36;
+    u32 buffered_37;
+    u32 buffered_38;
+    u32 buffered_39;
+    u32 buffered_40;
+    u32 buffered_41;
+    u32 buffered_42;
+    u32 buffered_43;
+    u32 buffered_44;
+    u32 buffered_45;
+    u32 buffered_46;
+    u32 buffered_47;
+    u32 buffered_48;
+    u32 buffered_49;
+    u32 buffered_50;
+    u32 buffered_51;
+    u32 buffered_52;
+    u32 buffered_53;
+    u32 buffered_54;
+    u32 buffered_55;
+    u32 buffered_56;
+    u32 buffered_57;
+    u32 buffered_58;
+    u32 buffered_59;
+    u32 buffered_60;
+    u32 buffered_61;
+    u32 buffered_62;
     u8 tmp;
-    for (v1 = 0; v1 < count; v1++) {
+    for (u32 index = 0; index < count; index++) {
         ;
         ;
             if (mem != 0) {
-                v3 = data + v1 * 70;
-                v65 = fn_00932c30(v3, 4, 1, a1);
+                record = data + index * 70;
+                buffered_62 = read_buffered((char *)record, 4, 1, stream);
             } else {
-                v3 = data + v1 * 70;
-                v65 = fn_00945bfe(v3, 4, 1, a1);
+                record = data + index * 70;
+                buffered_62 = read_file(record, 4, 1, stream);
             }
-            if (v65 < 1) {
+            if (buffered_62 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v64 = fn_00932c30(v3 + 4, 1, 1, a1);
+                buffered_61 = read_buffered((char *)(record + 4), 1, 1, stream);
             } else {
-                v64 = fn_00945bfe(v3 + 4, 1, 1, a1);
+                buffered_61 = read_file(record + 4, 1, 1, stream);
             }
-            if (v64 < 1) {
+            if (buffered_61 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v63 = fn_00932c30(v3 + 5, 2, 1, a1);
+                buffered_60 = read_buffered((char *)(record + 5), 2, 1, stream);
             } else {
-                v63 = fn_00945bfe(v3 + 5, 2, 1, a1);
+                buffered_60 = read_file(record + 5, 2, 1, stream);
             }
-            if (v63 < 1) {
+            if (buffered_60 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v62 = fn_00932c30(v3 + 7, 2, 1, a1);
+                buffered_59 = read_buffered((char *)(record + 7), 2, 1, stream);
             } else {
-                v62 = fn_00945bfe(v3 + 7, 2, 1, a1);
+                buffered_59 = read_file(record + 7, 2, 1, stream);
             }
-            if (v62 < 1) {
+            if (buffered_59 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v61 = fn_00932c30((u32)&tmp, 1, 1, a1);
+                buffered_58 = read_buffered((char *)&tmp, 1, 1, stream);
             } else {
-                v61 = fn_00945bfe((u32)&tmp, 1, 1, a1);
+                buffered_58 = read_file((u32)&tmp, 1, 1, stream);
             }
-            if (v61 < 1) {
+            if (buffered_58 < 1) {
                 return 0;
             }
-            *(s16 *)(v3 + 9) = *(u8 *)(u32)&tmp;
+            *(s16 *)(record + 9) = tmp;
             if (mem != 0) {
-                v60 = fn_00932c30((u32)&tmp, 1, 1, a1);
+                buffered_57 = read_buffered((char *)&tmp, 1, 1, stream);
             } else {
-                v60 = fn_00945bfe((u32)&tmp, 1, 1, a1);
+                buffered_57 = read_file((u32)&tmp, 1, 1, stream);
             }
-            if (v60 < 1) {
+            if (buffered_57 < 1) {
                 return 0;
             }
-            *(s16 *)(v3 + 11) = *(u8 *)(u32)&tmp;
+            *(s16 *)(record + 11) = tmp;
             if (mem != 0) {
-                v59 = fn_00932c30((u32)&tmp, 1, 1, a1);
+                buffered_56 = read_buffered((char *)&tmp, 1, 1, stream);
             } else {
-                v59 = fn_00945bfe((u32)&tmp, 1, 1, a1);
+                buffered_56 = read_file((u32)&tmp, 1, 1, stream);
             }
-            if (v59 < 1) {
+            if (buffered_56 < 1) {
                 return 0;
             }
-            *(s16 *)(v3 + 13) = *(u8 *)(u32)&tmp;
+            *(s16 *)(record + 13) = tmp;
             if (mem != 0) {
-                v58 = fn_00932c30(v3 + 15, 1, 1, a1);
+                buffered_55 = read_buffered((char *)(record + 15), 1, 1, stream);
             } else {
-                v58 = fn_00945bfe(v3 + 15, 1, 1, a1);
+                buffered_55 = read_file(record + 15, 1, 1, stream);
             }
-            if (v58 < 1) {
-                return 0;
-            }
-            if (mem != 0) {
-                v57 = fn_00932c30(v3 + 16, 1, 1, a1);
-            } else {
-                v57 = fn_00945bfe(v3 + 16, 1, 1, a1);
-            }
-            if (v57 < 1) {
+            if (buffered_55 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v56 = fn_00932c30(v3 + 17, 1, 1, a1);
+                buffered_54 = read_buffered((char *)(record + 16), 1, 1, stream);
             } else {
-                v56 = fn_00945bfe(v3 + 17, 1, 1, a1);
+                buffered_54 = read_file(record + 16, 1, 1, stream);
             }
-            if (v56 < 1) {
+            if (buffered_54 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v55 = fn_00932c30(v3 + 18, 1, 1, a1);
+                buffered_53 = read_buffered((char *)(record + 17), 1, 1, stream);
             } else {
-                v55 = fn_00945bfe(v3 + 18, 1, 1, a1);
+                buffered_53 = read_file(record + 17, 1, 1, stream);
             }
-            if (v55 < 1) {
+            if (buffered_53 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v54 = fn_00932c30(v3 + 19, 1, 1, a1);
+                buffered_52 = read_buffered((char *)(record + 18), 1, 1, stream);
             } else {
-                v54 = fn_00945bfe(v3 + 19, 1, 1, a1);
+                buffered_52 = read_file(record + 18, 1, 1, stream);
             }
-            if (v54 < 1) {
+            if (buffered_52 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v53 = fn_00932c30(v3 + 20, 1, 1, a1);
+                buffered_51 = read_buffered((char *)(record + 19), 1, 1, stream);
             } else {
-                v53 = fn_00945bfe(v3 + 20, 1, 1, a1);
+                buffered_51 = read_file(record + 19, 1, 1, stream);
             }
-            if (v53 < 1) {
+            if (buffered_51 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v52 = fn_00932c30(v3 + 21, 1, 1, a1);
+                buffered_50 = read_buffered((char *)(record + 20), 1, 1, stream);
             } else {
-                v52 = fn_00945bfe(v3 + 21, 1, 1, a1);
+                buffered_50 = read_file(record + 20, 1, 1, stream);
             }
-            if (v52 < 1) {
+            if (buffered_50 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v51 = fn_00932c30(v3 + 22, 1, 1, a1);
+                buffered_49 = read_buffered((char *)(record + 21), 1, 1, stream);
             } else {
-                v51 = fn_00945bfe(v3 + 22, 1, 1, a1);
+                buffered_49 = read_file(record + 21, 1, 1, stream);
             }
-            if (v51 < 1) {
+            if (buffered_49 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v50 = fn_00932c30(v3 + 23, 1, 1, a1);
+                buffered_48 = read_buffered((char *)(record + 22), 1, 1, stream);
             } else {
-                v50 = fn_00945bfe(v3 + 23, 1, 1, a1);
+                buffered_48 = read_file(record + 22, 1, 1, stream);
             }
-            if (v50 < 1) {
+            if (buffered_48 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v49 = fn_00932c30(v3 + 24, 1, 1, a1);
+                buffered_47 = read_buffered((char *)(record + 23), 1, 1, stream);
             } else {
-                v49 = fn_00945bfe(v3 + 24, 1, 1, a1);
+                buffered_47 = read_file(record + 23, 1, 1, stream);
             }
-            if (v49 < 1) {
+            if (buffered_47 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v48 = fn_00932c30(v3 + 25, 1, 1, a1);
+                buffered_46 = read_buffered((char *)(record + 24), 1, 1, stream);
             } else {
-                v48 = fn_00945bfe(v3 + 25, 1, 1, a1);
+                buffered_46 = read_file(record + 24, 1, 1, stream);
             }
-            if (v48 < 1) {
+            if (buffered_46 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v47 = fn_00932c30(v3 + 26, 1, 1, a1);
+                buffered_45 = read_buffered((char *)(record + 25), 1, 1, stream);
             } else {
-                v47 = fn_00945bfe(v3 + 26, 1, 1, a1);
+                buffered_45 = read_file(record + 25, 1, 1, stream);
             }
-            if (v47 < 1) {
+            if (buffered_45 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v46 = fn_00932c30(v3 + 27, 1, 1, a1);
+                buffered_44 = read_buffered((char *)(record + 26), 1, 1, stream);
             } else {
-                v46 = fn_00945bfe(v3 + 27, 1, 1, a1);
+                buffered_44 = read_file(record + 26, 1, 1, stream);
             }
-            if (v46 < 1) {
+            if (buffered_44 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v45 = fn_00932c30(v3 + 28, 1, 1, a1);
+                buffered_43 = read_buffered((char *)(record + 27), 1, 1, stream);
             } else {
-                v45 = fn_00945bfe(v3 + 28, 1, 1, a1);
+                buffered_43 = read_file(record + 27, 1, 1, stream);
             }
-            if (v45 < 1) {
+            if (buffered_43 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v44 = fn_00932c30(v3 + 29, 1, 1, a1);
+                buffered_42 = read_buffered((char *)(record + 28), 1, 1, stream);
             } else {
-                v44 = fn_00945bfe(v3 + 29, 1, 1, a1);
+                buffered_42 = read_file(record + 28, 1, 1, stream);
             }
-            if (v44 < 1) {
+            if (buffered_42 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v43 = fn_00932c30(v3 + 30, 1, 1, a1);
+                buffered_41 = read_buffered((char *)(record + 29), 1, 1, stream);
             } else {
-                v43 = fn_00945bfe(v3 + 30, 1, 1, a1);
+                buffered_41 = read_file(record + 29, 1, 1, stream);
             }
-            if (v43 < 1) {
+            if (buffered_41 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v42 = fn_00932c30(v3 + 31, 1, 1, a1);
+                buffered_40 = read_buffered((char *)(record + 30), 1, 1, stream);
             } else {
-                v42 = fn_00945bfe(v3 + 31, 1, 1, a1);
+                buffered_40 = read_file(record + 30, 1, 1, stream);
             }
-            if (v42 < 1) {
+            if (buffered_40 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v41 = fn_00932c30(v3 + 32, 1, 1, a1);
+                buffered_39 = read_buffered((char *)(record + 31), 1, 1, stream);
             } else {
-                v41 = fn_00945bfe(v3 + 32, 1, 1, a1);
+                buffered_39 = read_file(record + 31, 1, 1, stream);
             }
-            if (v41 < 1) {
+            if (buffered_39 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v40 = fn_00932c30(v3 + 33, 1, 1, a1);
+                buffered_38 = read_buffered((char *)(record + 32), 1, 1, stream);
             } else {
-                v40 = fn_00945bfe(v3 + 33, 1, 1, a1);
+                buffered_38 = read_file(record + 32, 1, 1, stream);
             }
-            if (v40 < 1) {
+            if (buffered_38 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v39 = fn_00932c30(v3 + 34, 1, 1, a1);
+                buffered_37 = read_buffered((char *)(record + 33), 1, 1, stream);
             } else {
-                v39 = fn_00945bfe(v3 + 34, 1, 1, a1);
+                buffered_37 = read_file(record + 33, 1, 1, stream);
             }
-            if (v39 < 1) {
+            if (buffered_37 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v38 = fn_00932c30(v3 + 35, 1, 1, a1);
+                buffered_36 = read_buffered((char *)(record + 34), 1, 1, stream);
             } else {
-                v38 = fn_00945bfe(v3 + 35, 1, 1, a1);
+                buffered_36 = read_file(record + 34, 1, 1, stream);
             }
-            if (v38 < 1) {
+            if (buffered_36 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v37 = fn_00932c30(v3 + 36, 1, 1, a1);
+                buffered_35 = read_buffered((char *)(record + 35), 1, 1, stream);
             } else {
-                v37 = fn_00945bfe(v3 + 36, 1, 1, a1);
+                buffered_35 = read_file(record + 35, 1, 1, stream);
             }
-            if (v37 < 1) {
+            if (buffered_35 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v36 = fn_00932c30(v3 + 37, 1, 1, a1);
+                buffered_34 = read_buffered((char *)(record + 36), 1, 1, stream);
             } else {
-                v36 = fn_00945bfe(v3 + 37, 1, 1, a1);
+                buffered_34 = read_file(record + 36, 1, 1, stream);
             }
-            if (v36 < 1) {
+            if (buffered_34 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v35 = fn_00932c30(v3 + 38, 1, 1, a1);
+                buffered_33 = read_buffered((char *)(record + 37), 1, 1, stream);
             } else {
-                v35 = fn_00945bfe(v3 + 38, 1, 1, a1);
+                buffered_33 = read_file(record + 37, 1, 1, stream);
             }
-            if (v35 < 1) {
+            if (buffered_33 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v34 = fn_00932c30(v3 + 39, 1, 1, a1);
+                buffered_32 = read_buffered((char *)(record + 38), 1, 1, stream);
             } else {
-                v34 = fn_00945bfe(v3 + 39, 1, 1, a1);
+                buffered_32 = read_file(record + 38, 1, 1, stream);
             }
-            if (v34 < 1) {
+            if (buffered_32 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v33 = fn_00932c30(v3 + 40, 1, 1, a1);
+                buffered_31 = read_buffered((char *)(record + 39), 1, 1, stream);
             } else {
-                v33 = fn_00945bfe(v3 + 40, 1, 1, a1);
+                buffered_31 = read_file(record + 39, 1, 1, stream);
             }
-            if (v33 < 1) {
+            if (buffered_31 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v32 = fn_00932c30(v3 + 41, 1, 1, a1);
+                buffered_30 = read_buffered((char *)(record + 40), 1, 1, stream);
             } else {
-                v32 = fn_00945bfe(v3 + 41, 1, 1, a1);
+                buffered_30 = read_file(record + 40, 1, 1, stream);
             }
-            if (v32 < 1) {
+            if (buffered_30 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v31 = fn_00932c30(v3 + 42, 1, 1, a1);
+                buffered_29 = read_buffered((char *)(record + 41), 1, 1, stream);
             } else {
-                v31 = fn_00945bfe(v3 + 42, 1, 1, a1);
+                buffered_29 = read_file(record + 41, 1, 1, stream);
             }
-            if (v31 < 1) {
+            if (buffered_29 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v30 = fn_00932c30(v3 + 43, 1, 1, a1);
+                buffered_28 = read_buffered((char *)(record + 42), 1, 1, stream);
             } else {
-                v30 = fn_00945bfe(v3 + 43, 1, 1, a1);
+                buffered_28 = read_file(record + 42, 1, 1, stream);
             }
-            if (v30 < 1) {
+            if (buffered_28 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v29 = fn_00932c30(v3 + 44, 1, 1, a1);
+                buffered_27 = read_buffered((char *)(record + 43), 1, 1, stream);
             } else {
-                v29 = fn_00945bfe(v3 + 44, 1, 1, a1);
+                buffered_27 = read_file(record + 43, 1, 1, stream);
             }
-            if (v29 < 1) {
+            if (buffered_27 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v28 = fn_00932c30(v3 + 45, 1, 1, a1);
+                buffered_26 = read_buffered((char *)(record + 44), 1, 1, stream);
             } else {
-                v28 = fn_00945bfe(v3 + 45, 1, 1, a1);
+                buffered_26 = read_file(record + 44, 1, 1, stream);
             }
-            if (v28 < 1) {
+            if (buffered_26 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v27 = fn_00932c30(v3 + 46, 1, 1, a1);
+                buffered_25 = read_buffered((char *)(record + 45), 1, 1, stream);
             } else {
-                v27 = fn_00945bfe(v3 + 46, 1, 1, a1);
+                buffered_25 = read_file(record + 45, 1, 1, stream);
             }
-            if (v27 < 1) {
+            if (buffered_25 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v26 = fn_00932c30(v3 + 47, 1, 1, a1);
+                buffered_24 = read_buffered((char *)(record + 46), 1, 1, stream);
             } else {
-                v26 = fn_00945bfe(v3 + 47, 1, 1, a1);
+                buffered_24 = read_file(record + 46, 1, 1, stream);
             }
-            if (v26 < 1) {
+            if (buffered_24 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v25 = fn_00932c30(v3 + 48, 1, 1, a1);
+                buffered_23 = read_buffered((char *)(record + 47), 1, 1, stream);
             } else {
-                v25 = fn_00945bfe(v3 + 48, 1, 1, a1);
+                buffered_23 = read_file(record + 47, 1, 1, stream);
             }
-            if (v25 < 1) {
+            if (buffered_23 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v24 = fn_00932c30(v3 + 49, 1, 1, a1);
+                buffered_22 = read_buffered((char *)(record + 48), 1, 1, stream);
             } else {
-                v24 = fn_00945bfe(v3 + 49, 1, 1, a1);
+                buffered_22 = read_file(record + 48, 1, 1, stream);
             }
-            if (v24 < 1) {
+            if (buffered_22 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v23 = fn_00932c30(v3 + 50, 1, 1, a1);
+                buffered_21 = read_buffered((char *)(record + 49), 1, 1, stream);
             } else {
-                v23 = fn_00945bfe(v3 + 50, 1, 1, a1);
+                buffered_21 = read_file(record + 49, 1, 1, stream);
             }
-            if (v23 < 1) {
+            if (buffered_21 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v22 = fn_00932c30(v3 + 51, 1, 1, a1);
+                buffered_20 = read_buffered((char *)(record + 50), 1, 1, stream);
             } else {
-                v22 = fn_00945bfe(v3 + 51, 1, 1, a1);
+                buffered_20 = read_file(record + 50, 1, 1, stream);
             }
-            if (v22 < 1) {
+            if (buffered_20 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v21 = fn_00932c30(v3 + 52, 1, 1, a1);
+                buffered_19 = read_buffered((char *)(record + 51), 1, 1, stream);
             } else {
-                v21 = fn_00945bfe(v3 + 52, 1, 1, a1);
+                buffered_19 = read_file(record + 51, 1, 1, stream);
             }
-            if (v21 < 1) {
+            if (buffered_19 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v20 = fn_00932c30(v3 + 53, 1, 1, a1);
+                buffered_18 = read_buffered((char *)(record + 52), 1, 1, stream);
             } else {
-                v20 = fn_00945bfe(v3 + 53, 1, 1, a1);
+                buffered_18 = read_file(record + 52, 1, 1, stream);
             }
-            if (v20 < 1) {
+            if (buffered_18 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v19 = fn_00932c30(v3 + 54, 1, 1, a1);
+                buffered_17 = read_buffered((char *)(record + 53), 1, 1, stream);
             } else {
-                v19 = fn_00945bfe(v3 + 54, 1, 1, a1);
+                buffered_17 = read_file(record + 53, 1, 1, stream);
             }
-            if (v19 < 1) {
+            if (buffered_17 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v18 = fn_00932c30(v3 + 55, 1, 1, a1);
+                buffered_16 = read_buffered((char *)(record + 54), 1, 1, stream);
             } else {
-                v18 = fn_00945bfe(v3 + 55, 1, 1, a1);
+                buffered_16 = read_file(record + 54, 1, 1, stream);
             }
-            if (v18 < 1) {
+            if (buffered_16 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v17 = fn_00932c30(v3 + 56, 1, 1, a1);
+                buffered_15 = read_buffered((char *)(record + 55), 1, 1, stream);
             } else {
-                v17 = fn_00945bfe(v3 + 56, 1, 1, a1);
+                buffered_15 = read_file(record + 55, 1, 1, stream);
             }
-            if (v17 < 1) {
+            if (buffered_15 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v16 = fn_00932c30(v3 + 57, 1, 1, a1);
+                buffered_14 = read_buffered((char *)(record + 56), 1, 1, stream);
             } else {
-                v16 = fn_00945bfe(v3 + 57, 1, 1, a1);
+                buffered_14 = read_file(record + 56, 1, 1, stream);
             }
-            if (v16 < 1) {
+            if (buffered_14 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v15 = fn_00932c30(v3 + 58, 1, 1, a1);
+                buffered_13 = read_buffered((char *)(record + 57), 1, 1, stream);
             } else {
-                v15 = fn_00945bfe(v3 + 58, 1, 1, a1);
+                buffered_13 = read_file(record + 57, 1, 1, stream);
             }
-            if (v15 < 1) {
+            if (buffered_13 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v14 = fn_00932c30(v3 + 59, 1, 1, a1);
+                buffered_12 = read_buffered((char *)(record + 58), 1, 1, stream);
             } else {
-                v14 = fn_00945bfe(v3 + 59, 1, 1, a1);
+                buffered_12 = read_file(record + 58, 1, 1, stream);
             }
-            if (v14 < 1) {
+            if (buffered_12 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v13 = fn_00932c30(v3 + 60, 1, 1, a1);
+                buffered_11 = read_buffered((char *)(record + 59), 1, 1, stream);
             } else {
-                v13 = fn_00945bfe(v3 + 60, 1, 1, a1);
+                buffered_11 = read_file(record + 59, 1, 1, stream);
             }
-            if (v13 < 1) {
+            if (buffered_11 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v12 = fn_00932c30(v3 + 61, 1, 1, a1);
+                buffered_10 = read_buffered((char *)(record + 60), 1, 1, stream);
             } else {
-                v12 = fn_00945bfe(v3 + 61, 1, 1, a1);
+                buffered_10 = read_file(record + 60, 1, 1, stream);
             }
-            if (v12 < 1) {
+            if (buffered_10 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v11 = fn_00932c30(v3 + 62, 1, 1, a1);
+                buffered_9 = read_buffered((char *)(record + 61), 1, 1, stream);
             } else {
-                v11 = fn_00945bfe(v3 + 62, 1, 1, a1);
+                buffered_9 = read_file(record + 61, 1, 1, stream);
             }
-            if (v11 < 1) {
+            if (buffered_9 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v10 = fn_00932c30(v3 + 63, 1, 1, a1);
+                buffered_8 = read_buffered((char *)(record + 62), 1, 1, stream);
             } else {
-                v10 = fn_00945bfe(v3 + 63, 1, 1, a1);
+                buffered_8 = read_file(record + 62, 1, 1, stream);
             }
-            if (v10 < 1) {
+            if (buffered_8 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v9 = fn_00932c30(v3 + 64, 1, 1, a1);
+                buffered_7 = read_buffered((char *)(record + 63), 1, 1, stream);
             } else {
-                v9 = fn_00945bfe(v3 + 64, 1, 1, a1);
+                buffered_7 = read_file(record + 63, 1, 1, stream);
             }
-            if (v9 < 1) {
+            if (buffered_7 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v8 = fn_00932c30(v3 + 65, 1, 1, a1);
+                buffered_6 = read_buffered((char *)(record + 64), 1, 1, stream);
             } else {
-                v8 = fn_00945bfe(v3 + 65, 1, 1, a1);
+                buffered_6 = read_file(record + 64, 1, 1, stream);
             }
-            if (v8 < 1) {
+            if (buffered_6 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v7 = fn_00932c30(v3 + 66, 1, 1, a1);
+                buffered_5 = read_buffered((char *)(record + 65), 1, 1, stream);
             } else {
-                v7 = fn_00945bfe(v3 + 66, 1, 1, a1);
+                buffered_5 = read_file(record + 65, 1, 1, stream);
             }
-            if (v7 < 1) {
+            if (buffered_5 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v6 = fn_00932c30(v3 + 67, 1, 1, a1);
+                buffered_4 = read_buffered((char *)(record + 66), 1, 1, stream);
             } else {
-                v6 = fn_00945bfe(v3 + 67, 1, 1, a1);
+                buffered_4 = read_file(record + 66, 1, 1, stream);
             }
-            if (v6 < 1) {
+            if (buffered_4 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v5 = fn_00932c30(v3 + 68, 1, 1, a1);
+                buffered_3 = read_buffered((char *)(record + 67), 1, 1, stream);
             } else {
-                v5 = fn_00945bfe(v3 + 68, 1, 1, a1);
+                buffered_3 = read_file(record + 67, 1, 1, stream);
             }
-            if (v5 < 1) {
+            if (buffered_3 < 1) {
                 return 0;
             }
             if (mem != 0) {
-                v2 = fn_00932c30(v3 + 69, 1, 1, a1);
+                buffered_2 = read_buffered((char *)(record + 68), 1, 1, stream);
             } else {
-                v2 = fn_00945bfe(v3 + 69, 1, 1, a1);
+                buffered_2 = read_file(record + 68, 1, 1, stream);
             }
-            if (v2 < 1) {
+            if (buffered_2 < 1) {
+                return 0;
+            }
+            if (mem != 0) {
+                buffered = read_buffered((char *)(record + 69), 1, 1, stream);
+            } else {
+                buffered = read_file(record + 69, 1, 1, stream);
+            }
+            if (buffered < 1) {
                 return 0;
             }
             ;

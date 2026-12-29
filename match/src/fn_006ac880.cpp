@@ -1,65 +1,45 @@
-#include "match.h"
-
-extern "C" u8 g_00a12d64[];
-extern "C" u8 g_00a12dac[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00de1f64[];
-void fn_0053dba0(s32, s32, s32, u8);
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_004ae660(s32);
-    void fn_004ae8a0(s32, s32, s32);
-    void fn_006ac880(s32, s32, s32);
-    s32 fn_00785830(s8);
-};
 
-void T::fn_006ac880(s32 a1, s32 a2, s32 a3)
+void ManagerManager::describe_board_trophy_message(s32 news, s32 want_body, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    u8 local_1f4[500];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    v9 = ((T *)a1)->fn_00785830(0);
-    v12 = ((T *)a1)->fn_00785830(1);
-    v11 = ((T *)a1)->fn_00785830(2);
-    v10 = ((T *)a1)->fn_00785830(3);
-    v2 = ((T *)a1)->fn_00785830(4);
-    v5 = ((T *)a1)->fn_00785830(5);
-    v14 = ((T *)a1)->fn_00785830(6);
-    ((T *)a1)->fn_00785830(7);
-    v8 = *(s32 *)g_00ae23bc + v9 * 110;
-    v3 = *(s32 *)g_00ae23b4;
-    v1 = v3 + v2 * 581;
-    v4 = v3 + v5 * 581;
-    v13 = *(s32 *)g_00ae23d0 + v14 * 107;
-    fn_0053dba0(v8, (u32)local_1f4, 500, 1);
-    if (a2 != 0) {
-        v6 = v4 + 4;
-        v7 = v1 + 4;
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_00a12dac, *(s8 *)(v1 + 55), *(s8 *)(v1 + 55), *(s8 *)(v4 + 55), *(s8 *)(v4 + 55), *(s8 *)(v13 + 82), *(s8 *)(v13 + 82), v7, (u32)local_1f4, v6, v13 + 56);
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-        if (fn_0053e990(v8, v12, v11, v10, 0) != 0) {
-            ((T *)a3)->fn_004ae8a0((u32)local_1f4, 2010, v8);
+    char out[500];
+    Club *club;
+    Club *clubs_2;
+    Club *other_club;
+    char *name;
+    char *name_2;
+    Person *person;
+    char *value;
+    Club *value_2;
+    Club *value_3;
+    Competition *competition;
+    s32 person_index = ((NewsObject *)news)->get_value(0);
+    value_3 = (Club *)((NewsObject *)news)->get_value(1);
+    value_2 = (Club *)((NewsObject *)news)->get_value(2);
+    value = (char *)((NewsObject *)news)->get_value(3);
+    s32 club_index = ((NewsObject *)news)->get_value(4);
+    s32 other_index = ((NewsObject *)news)->get_value(5);
+    s32 competition_index = ((NewsObject *)news)->get_value(6);
+    ((NewsObject *)news)->get_value(7);
+    person = (Person *)(*(s32 *)g_00ae23bc + person_index * 110);
+    clubs_2 = clubs;
+    club = &clubs_2[club_index];
+    other_club = &clubs_2[other_index];
+    competition = &competitions[competition_index];
+    format_person_name(person, out, 500, 1);
+    if (want_body != 0) {
+        name = other_club->name;
+        name_2 = club->name;
+        format_text(text_buffer, g_00a12dac, club->name_gender, club->name_gender, other_club->name_gender, other_club->name_gender, competition->short_name_gender, competition->short_name_gender, name_2, out, name, competition->short_name);
+        comp_text->set_text(text_buffer);
+        if (matches_person_identity(person, value_3, value_2, value, 0) != 0) {
+            comp_text->add_replacement(out, 2010, (s32)person);
         }
-        ((T *)a3)->fn_004ae8a0(v7, 2005, v1);
-        ((T *)a3)->fn_004ae8a0(v6, 2005, v4);
+        comp_text->add_replacement(name_2, 2005, (s32)club);
+        comp_text->add_replacement(name, 2005, (s32)other_club);
         return;
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a12d64, *(s8 *)(v1 + 82), *(s8 *)(v1 + 82), v1 + 56);
-    ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+    format_text(text_buffer, g_00a12d64, club->short_name_gender, club->short_name_gender, club->short_name);
+    comp_text->set_text(text_buffer);
 }

@@ -1,8 +1,8 @@
-#include "match.h"
-
+#include "game.h"
 struct Words3 {
     u32 at[3];
 };
+#pragma pack(1)
 s32 __stdcall fn_00944c2e(s32, s32);
 void __stdcall fn_00944c3a(s32);
 s16 __stdcall fn_00944c64(s32);
@@ -10,39 +10,35 @@ s32 __stdcall fn_00944c76(s32, s32, s32);
 void __stdcall fn_00944c7c(s32, s32, s32);
 s32 __stdcall fn_00944c88(s32, s32, s32, s32, s32);
 s32 __stdcall fn_00944c8e(s32, s32, s32);
-struct T {
-    u32 fn_008aea80(s32);
-    void fn_008aee20(s32, s32);
-    s32 fn_008af290();
-};
 
-u32 T::fn_008aea80(s32 a1)
+u32 Tcpip::open_broadcast_sockets(s32 port)
 {
-    u8 whole_frame[32];
-    s32 self = (s32)this;
-
-
-
-
-
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v2 = 0;
-    v11 = *(s32 *)(self + 1206);
-    *&(*(s32 *)(whole_frame + 4)) = 1;
-    if (v11 == 0) {
-        if (fn_00944c2e(257, self + 808) == 0) {
-            *(s32 *)(self + 1206) = 1;
-            if (((T *)self)->fn_008af290() != 0) {
+    struct Frame {
+        s32 value;
+        s32 value_2;
+        u8 unused[4];
+        s32 part_c;
+        s32 value_3;
+        char text[12];
+    } frame;
+    s32 result;
+    s16 i;
+    s32 offset;
+    s32 socket_c;
+    s32 socket_b;
+    s32 new_socket;
+    s32 count_out;
+    s32 left;
+    s32 *slot;
+    s32 old_socket;
+    s32 is_listening;
+    i = 0;
+    is_listening = this->is_listening;
+    frame.value_2 = 1;
+    if (is_listening == 0) {
+        if (fn_00944c2e(257, (s32)&this->listen_sockets[20]) == 0) {
+            this->is_listening = 1;
+            if (test_loopback_connection() != 0) {
                 goto L4_l;
             }
         }
@@ -50,56 +46,54 @@ u32 T::fn_008aea80(s32 a1)
     }
 L4_l:;
     ;
-    v9 = self + 648;
-    v8 = 20;
-    do {
-        v10 = *(s32 *)v9;
-        if (v10 != -1) {
-            fn_00944c3a(v10);
-            *(s32 *)v9 = -1;
+    slot = this->broadcast_sockets;
+    for (left = 20; left != 0; left--) {
+        old_socket = *slot;
+        if (old_socket != -1) {
+            fn_00944c3a(old_socket);
+            *slot = -1;
         }
-        v9 = v9 + 4;
-        v8 = v8 - 1;
-    } while (v8 != 0);
-    v7 = self + 6;
-    ((T *)self)->fn_008aee20(self + 8, v7);
-    v1 = 0;
-    if (*(s16 *)v7 > 0) {
-        v1 = 0;
+        slot++;
+    }
+    count_out = (s32)&this->field_6;
+    list_network_adapters((s32)this + 8, count_out);
+    result = 0;
+    if (*(s16 *)count_out > 0) {
+        result = 0;
         do {
-            v6 = fn_00944c8e(2, 2, 17);
-            *(s32 *)(self + v2 * 4 + 648) = v6;
-            if (v6 != -1) {
-                if (fn_00944c88(v6, 0xffff, 32, (u32)&(*(s32 *)(whole_frame + 4)), 4) == -1) {
-                    fn_00944c3a(*(s32 *)(self + v2 * 4 + 648));
+            new_socket = fn_00944c8e(2, 2, 17);
+            this->broadcast_sockets[i] = new_socket;
+            if (new_socket != -1) {
+                if (fn_00944c88(new_socket, 0xffff, 32, (u32)&frame.value_2, 4) == -1) {
+                    fn_00944c3a(this->broadcast_sockets[i]);
                 } else {
-                    v5 = *(s32 *)(self + v2 * 4 + 648);
-                    *&(*(s32 *)(whole_frame + 12)) = 1;
-                    fn_00944c7c(v5, -0x7ffb9982, (u32)&(*(s32 *)(whole_frame + 12)));
-                    v4 = *(s32 *)(self + v2 * 4 + 648);
-                    *(s16 *)&(*(s32 *)(whole_frame + 0)) = 1;
-                    *(s16 *)((u8 *)&(*(s32 *)(whole_frame + 0)) + 2) = 0;
-                    fn_00944c88(v4, 0xffff, 128, (u32)&(*(s32 *)(whole_frame + 0)), 4);
-                    fn_00944c88(*(s32 *)(self + v2 * 4 + 648), 0xffff, 1, (u32)&(*(s32 *)(whole_frame + 4)), 4);
-                    v3 = v2 * 32;
-                    *&(*(s32 *)(whole_frame + 16)) = *(s32 *)(v3 + self + 8);
-                    *(s16 *)&(*(s32 *)(whole_frame + 16)) = 2;
-                    *(Words3 *)(*(u8 (*)[12])(whole_frame + 20)) = *(Words3 *)(v3 + self + 12);
-                    *(s16 *)((u8 *)&(*(s32 *)(whole_frame + 16)) + 2) = fn_00944c64(a1);
-                    if (fn_00944c76(*(s32 *)(self + v2 * 4 + 648), (u32)&(*(s32 *)(whole_frame + 16)), 16) == -1) {
-                        fn_00944c3a(*(s32 *)(self + v2 * 4 + 648));
-                        fn_00944c3a(*(s32 *)(self + v2 * 4 + 648));
+                    socket_b = this->broadcast_sockets[i];
+                    frame.part_c = 1;
+                    fn_00944c7c(socket_b, -0x7ffb9982, (u32)&frame.part_c);
+                    socket_c = this->broadcast_sockets[i];
+                    *(s16 *)&frame.value = 1;
+                    *(s16 *)((u8 *)&frame.value + 2) = 0;
+                    fn_00944c88(socket_c, 0xffff, 128, (u32)&frame.value, 4);
+                    fn_00944c88(this->broadcast_sockets[i], 0xffff, 1, (u32)&frame.value_2, 4);
+                    offset = i * 32;
+                    frame.value_3 = *(s32 *)(offset + (s32)this + 8);
+                    *(s16 *)&frame.value_3 = 2;
+                    *(Words3 *)(s32)frame.text = *(Words3 *)(offset + (s32)this + 12);
+                    *(s16 *)((u8 *)&frame.value_3 + 2) = fn_00944c64(port);
+                    if (fn_00944c76(this->broadcast_sockets[i], (u32)&frame.value_3, 16) == -1) {
+                        fn_00944c3a(this->broadcast_sockets[i]);
+                        fn_00944c3a(this->broadcast_sockets[i]);
                     } else {
-                        v1 = 1;
+                        result = 1;
                         goto L19_l;
                     }
                 }
-                *(s32 *)(self + v2 * 4 + 648) = -1;
+                this->broadcast_sockets[i] = -1;
             }
         L19_l:;
             ;
-            v2 = v2 + 1;
-        } while (v2 < *(s16 *)(self + 6));
+            i++;
+        } while (i < this->field_6);
     }
-    return v1;
+    return result;
 }

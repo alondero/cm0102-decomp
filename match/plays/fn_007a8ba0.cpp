@@ -1,116 +1,109 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+
+};
+extern "C" s32 g_00b7431c;
+#pragma optimize("p", on)
 void before() {}
 
-extern "C" s32 g_00b7431c;
-s32 fn_006e86d0(s32, s32, s32, s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_00785790(s32, s32);
-    void fn_00786090(s32, s32, s32, s32, s32, s32);
-    void fn_007a8ba0(s32, s32);
-};
-
-#pragma optimize("p", on)
-void T::fn_007a8ba0(s32 a1, s32 a2)
+void PlayerRegen::send_youth_signing_news(Person *person, Club *club)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s16 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    v5 = 0;
-    v3 = 0;
-    v1 = 0;
-    if (a1 != 0 && a2 != 0) {
-        Message o_frame(3022, 0);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(a1 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(a1 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(a1 + 12) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)a2);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(s8 *)(a1 + 24));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, *(s8 *)(a2 + 127) > 15);
-        v8 = -1;
-        v9 = 255;
-        v6 = 0;
-        while (v8 < 5) {
-            if (v5 != 0) {
+    s8 ability_level;
+    s32 value;
+    s8 potential_level;
+    s32 value_2;
+    Person *reporter;
+    Person *person_2;
+    Person *coach;
+    s8 coach_slot;
+    s32 value_3;
+    s32 reputation;
+    s16 result;
+    s32 value_4;
+    s32 value_5;
+    s32 result_2;
+    reporter = 0;
+    potential_level = 0;
+    ability_level = 0;
+    if (person != 0 && club != 0) {
+        Message message(3022, 0);
+        ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&message)->set_value(1, person->first_name->id);
+        ((NewsObject *)&message)->set_value(2, person->second_name->id);
+        ((NewsObject *)&message)->set_value(3, person->common_name->id);
+        ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&message)->set_value(5, *(s8 *)&person->year_of_birth);
+        ((NewsObject *)&message)->set_value(6, club->training > 15);
+        coach_slot = -1;
+        value_3 = 255;
+        person_2 = 0;
+        while (coach_slot < 5) {
+            if (reporter != 0) {
                 goto L21_l;
             }
-            if (v8 == -1) {
-                v7 = *(s32 *)(a2 + 211);
+            if (coach_slot == -1) {
+                coach = club->assistant_manager;
             } else {
-                v7 = *(s32 *)(a2 + v8 * 4 + 415);
+                coach = club->coaches[coach_slot];
             }
-            if (v7 != 0) {
-                v14 = fn_006e86d0(v7, a1, a2, 2, (s32)((double)(fn_0090cfc0(2500) + *(s16 *)(a2 + 128) / 2) + (double)*(s8 *)(a2 + 127) * 12.5));
-                v11 = fn_006e86d0(v7, a1, a2, 1, v14);
-                v10 = *(s16 *)(a2 + 128);
-                v13 = (s16)v14;
-                v12 = v10 / 50 + 75;
-                if (v13 > v12) {
-                    v4 = 2;
-                } else if (v13 > v10 / 100 + 50) {
-                    v4 = 1;
+            if (coach != 0) {
+                result_2 = estimate_player_ability(coach, person, club, 2, (s32)((double)(random_below(2500) + club->reputation / 2) + (double)club->training * 12.5));
+                result = estimate_player_ability(coach, person, club, 1, result_2);
+                reputation = club->reputation;
+                value_5 = (s16)result_2;
+                value_4 = reputation / 50 + 75;
+                if (value_5 > value_4) {
+                    value_2 = 2;
+                } else if (value_5 > reputation / 100 + 50) {
+                    value_2 = 1;
                 } else {
                     goto L13_l;
                 }
-                v3 = v4;
-                v6 = v7;
+                potential_level = value_2;
+                person_2 = coach;
             L13_l:;
                 ;
-                if (v11 > v12) {
-                    v2 = 2;
-                } else if (v11 > v10 / 100 + 50) {
-                    v2 = 1;
+                if (result > value_4) {
+                    value = 2;
+                } else if (result > reputation / 100 + 50) {
+                    value = 1;
                 } else {
                     goto L18_l;
                 }
-                v1 = v2;
-                v6 = v7;
+                ability_level = value;
+                person_2 = coach;
             L18_l:;
                 ;
-                v5 = v6;
+                reporter = person_2;
             }
-            v8 = v9 + 1;
-            v9 = (u8)v8;
+            coach_slot = value_3 + 1;
+            value_3 = (u8)coach_slot;
         }
-        if (v5 == 0) {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(11, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(12, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(13, -1);
+        if (reporter == 0) {
+            ((NewsObject *)&message)->set_value(7, -1);
+            ((NewsObject *)&message)->set_value(8, -1);
+            ((NewsObject *)&message)->set_value(9, -1);
+            ((NewsObject *)&message)->set_value(10, -1);
+            ((NewsObject *)&message)->set_value(11, -1);
+            ((NewsObject *)&message)->set_value(12, -1);
+            ((NewsObject *)&message)->set_value(13, -1);
             goto L30_l;
         }
     L21_l:;
         ;
-        if (v5 == *(s32 *)(a2 + 211)) {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, 1);
+        if (reporter == club->assistant_manager) {
+            ((NewsObject *)&message)->set_value(7, 1);
         } else {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, 0);
+            ((NewsObject *)&message)->set_value(7, 0);
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s32 *)v5);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, *(s32 *)(*(s32 *)(v5 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, *(s32 *)(*(s32 *)(v5 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(11, *(s32 *)(*(s32 *)(v5 + 12) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(12, v3);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(13, v1);
+        ((NewsObject *)&message)->set_value(8, *(s32 *)reporter);
+        ((NewsObject *)&message)->set_value(9, reporter->first_name->id);
+        ((NewsObject *)&message)->set_value(10, reporter->second_name->id);
+        ((NewsObject *)&message)->set_value(11, reporter->common_name->id);
+        ((NewsObject *)&message)->set_value(12, potential_level);
+        ((NewsObject *)&message)->set_value(13, ability_level);
     L30_l:;
         ;
-        ((T *)g_00b7431c)->fn_00786090((u32)(u8 *)&o_frame, a2, 0, 0, 0, 0);
+        ((NewsObject *)(T *)g_00b7431c)->send_to_scope((char *)&message, club, 0, 0, 0, 0);
     }
 }

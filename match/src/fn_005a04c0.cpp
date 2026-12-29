@@ -1,37 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009c9b40[];
-extern "C" u8 g_009c9db4[];
-extern "C" u8 g_009c9e34[];
-extern "C" u8 g_00ae23d0[];
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    s32 fn_004ae660(s32);
-    u32 fn_005a04c0(s32, s32, s32);
-    s32 fn_00785830(s32);
-};
-
-u32 T::fn_005a04c0(s32 a1, s32 a2, s32 a3)
+u32 Finance::fill_competition_news_text(s32 message, s32 is_plan, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
     {
-        u8 local_1388[5000];
-        if (a2 == 0) {
+        char out[5000];
+        if (is_plan == 0) {
             {
-                fn_0066f4e0((u32)local_1388, (u32)g_009c9b40);
+                format_text(out, g_009c9b40);
             }
         } else {
-            v1 = ((T *)a1)->fn_00785830(1);
-            v2 = ((T *)a1)->fn_00785830(2);
-            switch (v2) {
+            s32 competition_index = ((NewsObject *)message)->get_value(1);
+            s8 kind = ((NewsObject *)message)->get_value(2);
+            switch (kind) {
             case 1:
                 {
-                    fn_0066f4e0((u32)local_1388, (u32)g_009c9e34, *(s8 *)(v1 * 107 + *(s32 *)g_00ae23d0 + 55), *(s8 *)(v1 * 107 + *(s32 *)g_00ae23d0 + 55), v1 * 107 + *(s32 *)g_00ae23d0 + 4);
+                    format_text(out, g_009c9e34, competitions[competition_index].name_gender, competitions[competition_index].name_gender, competitions[competition_index].name);
                     break;
                     case 0:
-                        fn_0066f4e0((u32)local_1388, (u32)g_009c9db4, *(s8 *)(v1 * 107 + *(s32 *)g_00ae23d0 + 55), *(s8 *)(v1 * 107 + *(s32 *)g_00ae23d0 + 55), v1 * 107 + *(s32 *)g_00ae23d0 + 4);
+                        format_text(out, g_009c9db4, competitions[competition_index].name_gender, competitions[competition_index].name_gender, competitions[competition_index].name);
                 }
                 break;
             default:
@@ -39,7 +25,7 @@ u32 T::fn_005a04c0(s32 a1, s32 a2, s32 a3)
             }
         }
         {
-            return ((T *)a3)->fn_004ae660((u32)local_1388);
+            return comp_text->set_text(out);
         }
     }
 }

@@ -1,24 +1,13 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
-extern "C" s32 g_00ad91fc;
-extern "C" s32 g_00ad9290;
-extern "C" s32 g_00ad9294;
-extern "C" s32 g_00ad9298;
-extern "C" s32 g_00ad92a0;
-extern "C" s32 g_00ad92a4;
-extern "C" s32 g_00ad92a8;
-extern "C" s32 g_00de3060;
 struct ST { u16 y, mo, dow, d, h, mi, s, ms; };
 extern "C" ST g_00de30ac;
 extern "C" ST g_00de3100;
 struct TM { s32 sec, min, hour, mday, mon, year, wday, yday, isdst; };
-extern "C" void fn_0094cdcd(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 extern "C" s32 fn_0094cc21(TM *tb)
 {
-    s32 ms;
-    if (g_00ad91fc == 0) {
+    if (has_daylight_time == 0) {
         return 0;
     }
     if (tb->year != g_00ad9290 || tb->year != g_00ad92a0) {
@@ -38,25 +27,25 @@ extern "C" s32 fn_0094cc21(TM *tb)
             fn_0094cdcd(0, 1, tb->year, 10, 5, 0, 0, 2, 0, 0, 0);
         }
     }
-    if (g_00ad9294 < g_00ad92a4) {
-        if (tb->yday < g_00ad9294 || tb->yday > g_00ad92a4) {
+    if (dst_start_day < dst_end_day) {
+        if (tb->yday < dst_start_day || tb->yday > dst_end_day) {
             return 0;
         }
-        if (tb->yday > g_00ad9294 && tb->yday < g_00ad92a4) {
+        if (tb->yday > dst_start_day && tb->yday < dst_end_day) {
             return 1;
         }
     } else {
-        if (tb->yday < g_00ad92a4 || tb->yday > g_00ad9294) {
+        if (tb->yday < dst_end_day || tb->yday > dst_start_day) {
             return 1;
         }
-        if (tb->yday > g_00ad92a4 && tb->yday < g_00ad9294) {
+        if (tb->yday > dst_end_day && tb->yday < dst_start_day) {
             return 0;
         }
     }
-    ms = ((tb->hour * 60 + tb->min) * 60 + tb->sec) * 1000;
-    if (tb->yday == g_00ad9294) {
+    s32 ms = ((tb->hour * 60 + tb->min) * 60 + tb->sec) * 1000;
+    if (tb->yday == dst_start_day) {
         return ms >= g_00ad9298;
     } else {
-        return ms < g_00ad92a8;
+        return ms < dst_transition_ms;
     }
 }

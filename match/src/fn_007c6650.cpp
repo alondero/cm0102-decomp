@@ -1,105 +1,97 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a78310[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 player_stats_source[];  // g_00a78310
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     s32 fn_0058f110(s32, s32);
-    u32 fn_007c6650(s32);
+    u32 clear_player_stats(s32);  // fn_007c6650
 };
 
-u32 T::fn_007c6650(s32 a1)
+u32 T::clear_player_stats(s32 person)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    if (a1 == 0) {
+    if (person == 0) {
         {
-            u8 local_200[256];
+            u8 file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00a78310, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x1071);
+                u8 file_name[256];
+                split_path((u32)player_stats_source, 0, 0, (u32)file_name, (u32)file_type);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)file_name, (u32)file_type, 0x1071);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        fn_005cc7d0();
-        fn_005a8f60();
-        fn_00945934(-1);
+        show_message((u32)error_title, (u32)message_text, 0);
+        *(s32 *)left_button_down = 0;
+        shut_down_game();
+        do_nothing_finland_awards();
+        exit_program(-1);
     }
-    v2 = *(s32 *)(a1 + 97);
-    if (v2 == 0) {
+    s32 player_data = *(s32 *)(person + 97);
+    if (player_data == 0) {
         {
-            u8 local_200_1[256];
+            u8 file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_00a78310, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 0x1075);
+                u8 file_type_2[256];
+                split_path((u32)player_stats_source, 0, 0, (u32)file_name_2, (u32)file_type_2);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)file_name_2, (u32)file_type_2, 0x1075);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        fn_005cc7d0();
-        fn_005a8f60();
-        fn_00945934(-1);
+        show_message((u32)error_title, (u32)message_text, 0);
+        *(s32 *)left_button_down = 0;
+        shut_down_game();
+        do_nothing_finland_awards();
+        exit_program(-1);
     }
-    v1 = *(s32 *)v2 * 39 + *(s32 *)(self + 48);
-    v8 = *(s32 *)v1;
-    if (v8 != -1) {
-        *(s16 *)(v8 * 32 + *(s32 *)(self + 4) + 14) = -1;
+    s32 record = *(s32 *)player_data * 39 + *(s32 *)(self + 48);
+    s32 value = *(s32 *)record;
+    if (value != -1) {
+        *(s16 *)(value * 32 + *(s32 *)(self + 4) + 14) = -1;
         *(s32 *)(self + 56) += 1;
-        *(s32 *)v1 = -1;
+        *(s32 *)record = -1;
     }
-    v7 = *(s32 *)(v1 + 4);
-    if (v7 != -1) {
-        *(s16 *)(v7 * 32 + *(s32 *)(self + 4) + 14) = -1;
+    s32 value_2 = *(s32 *)(record + 4);
+    if (value_2 != -1) {
+        *(s16 *)(value_2 * 32 + *(s32 *)(self + 4) + 14) = -1;
         *(s32 *)(self + 56) += 1;
-        *(s32 *)(v1 + 4) = -1;
+        *(s32 *)(record + 4) = -1;
     }
-    v6 = *(s32 *)(v1 + 8);
-    if (v6 != -1) {
-        *(s16 *)(v6 * 32 + *(s32 *)(self + 4) + 14) = -1;
+    s32 value_3 = *(s32 *)(record + 8);
+    if (value_3 != -1) {
+        *(s16 *)(value_3 * 32 + *(s32 *)(self + 4) + 14) = -1;
         *(s32 *)(self + 56) += 1;
-        *(s32 *)(v1 + 8) = -1;
+        *(s32 *)(record + 8) = -1;
     }
-    v5 = *(s32 *)(v1 + 12);
-    if (v5 != -1) {
-        *(s16 *)(v5 * 32 + *(s32 *)(self + 4) + 14) = -1;
+    s32 value_4 = *(s32 *)(record + 12);
+    if (value_4 != -1) {
+        *(s16 *)(value_4 * 32 + *(s32 *)(self + 4) + 14) = -1;
         *(s32 *)(self + 56) += 1;
-        *(s32 *)(v1 + 12) = -1;
+        *(s32 *)(record + 12) = -1;
     }
-    v4 = *(s32 *)(v1 + 16);
-    if (v4 != -1) {
-        *(s16 *)(v4 * 32 + *(s32 *)(self + 4) + 14) = -1;
+    s32 value_5 = *(s32 *)(record + 16);
+    if (value_5 != -1) {
+        *(s16 *)(value_5 * 32 + *(s32 *)(self + 4) + 14) = -1;
         *(s32 *)(self + 56) += 1;
-        *(s32 *)(v1 + 16) = -1;
+        *(s32 *)(record + 16) = -1;
     }
-    v3 = *(s32 *)(v1 + 20);
-    if (v3 != -1) {
-        *(s16 *)(v3 * 32 + *(s32 *)(self + 4) + 14) = -1;
+    s32 value_6 = *(s32 *)(record + 20);
+    if (value_6 != -1) {
+        *(s16 *)(value_6 * 32 + *(s32 *)(self + 4) + 14) = -1;
         *(s32 *)(self + 56) += 1;
-        *(s32 *)(v1 + 20) = -1;
+        *(s32 *)(record + 20) = -1;
     }
-    *(s16 *)(v1 + 32) = 0;
-    *(s16 *)(v1 + 34) = 0;
-    *(s8 *)(v1 + 38) = 0;
-    *(s8 *)(v1 + 37) = 0;
-    *(s8 *)(v1 + 36) = 0;
-    return ((T *)*(s32 *)self)->fn_0058f110(v1 + 24, v1 + 28);
+    *(s16 *)(record + 32) = 0;
+    *(s16 *)(record + 34) = 0;
+    *(s8 *)(record + 38) = 0;
+    *(s8 *)(record + 37) = 0;
+    *(s8 *)(record + 36) = 0;
+    return ((T *)*(s32 *)self)->fn_0058f110(record + 24, record + 28);
 }

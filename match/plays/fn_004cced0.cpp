@@ -1,76 +1,64 @@
-#include "match.h"
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00ae2d0c;
 extern "C" s32 g_00de1f54;
-s32 fn_00540a50(s32, s32, s32);
+#pragma pack(1)
 struct T {
-    u32 fn_004cced0(s32, s32);
-    s32 fn_0054c5b0(s32, s32);
-    void fn_008e3db0(s32, s32, s32, s32);
+
 };
 
-u32 T::fn_004cced0(s32 a1, s32 a2)
+Club *ContractManager::review_squad_listing_requests(Club *club, Competition *competition)
 {
-    u8 whole_frame[32];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    if (a1 != 0) {
-        v1 = fn_00540a50(a1, (u32)&(*(s32 *)(whole_frame + 4)), 1);
-        if (v1 != 0 && *&(*(s32 *)(whole_frame + 4)) == 0) {
-            return v1;
+    struct Frame {
+        u8 unused[4];
+        s32 out_info;
+        u8 unused_2[8];
+        char text[8];
+        char text_2[8];
+    } frame;
+    Club *linked;
+    Person *player;
+    Person **players_2;
+    Date *date;
+    if (club != 0) {
+        linked = get_linked_club(club, (Person *)&frame.out_info, 1);
+        if (linked != 0 && frame.out_info == 0) {
+            return linked;
         }
-        v2 = 0;
-        do {
-            if (v2 == 1) {
-                a1 = v1;
+        for (s8 i = 0; i < 2; i++) {
+            if (i == 1) {
+                club = linked;
             }
-            if (a1 != 0) {
-                v8 = a1 + 215;
-                v3 = 50;
+            if (club != 0) {
+                players_2 = club->squad;
+                s32 count = 50;
                 do {
-                    v7 = *(s32 *)v8;
-                    if (v7 != 0) {
-                        v10 = *(s32 *)g_00ae2364;
-                        v6 = *(s32 *)v7;
-                        if (v6 < v10 && v7 != 0 && v6 < v10) {
-                            v5 = *(s32 *)(v6 * 79 + g_00ae2d0c);
-                            if (v5 >= 0) {
-                                v4 = v5 * 80 + *(s32 *)self;
-                                if (v4 != 0 && *(s32 *)(v4 + 4) == *(s32 *)a1 && *(s8 *)(v4 + 28) == 1) {
-                                    v9 = v4 + 37;
-                                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 16)) = *(Words2 *)g_00ae2c90;
-                                    if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 16)), ((T *)v9)->fn_0054c5b0((u32)(*(u8 (*)[8])(whole_frame + 24)), 45)) == 0) {
-                                        *(s8 *)(v4 + 28) = 2;
-                                        ((T *)g_00de1f54)->fn_008e3db0(*(s32 *)v8, a2, 0, v4);
+                    player = *players_2;
+                    if (player != 0) {
+                        s32 person_count_2 = person_count;
+                        s32 value = *(s32 *)player;
+                        if (value < person_count_2 && player != 0 && value < person_count_2) {
+                            s32 value_2 = *(s32 *)(value * 79 + (s32)person_contract_index);
+                            if (value_2 >= 0) {
+                                s32 clause = value_2 * 80 + *(s32 *)this;
+                                if (clause != 0 && *(s32 *)(clause + 4) == *(s32 *)club && *(s8 *)(clause + 28) == 1) {
+                                    date = (Date *)(clause + 37);
+                                    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&game_date;
+                                    if (date_earlier((u32)frame.text, (s32)date->add_days_to_date((u32)frame.text_2, 45)) == 0) {
+                                        *(s8 *)(clause + 28) = 2;
+                                        ((TransferManager *)(T *)g_00de1f54)->post_release_clause_news(*players_2, competition, 0, clause);
                                     }
                                 }
                             }
                         }
                     }
-                    v8 = v8 + 4;
-                    v3 = v3 - 1;
-                } while (v3 != 0);
+                    players_2++;
+                    count--;
+                } while (count != 0);
             }
-            v2 = v2 + 1;
-        } while (v2 < 2);
-        return v1;
+        }
+        return linked;
     }
-    return a1;
+    return club;
 }

@@ -1,22 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    void fn_004ae630();
-    void fn_0068d040();
-};
-
-void T::fn_004ae630()
+void CompText::destroy_comp_text()
 {
-    u32 self = (u32)this;
-    u32 pointer;
-    pointer = *(u32 *)self;
+    u32 *self = (u32 *)this;
+    u32 pointer = *self;
     if (pointer != 0) {
-        fn_00944c94((void *)pointer);
+        delete_object((s32)(void *)pointer);
     }
-    pointer = *(u32 *)(self + 4u);
+    pointer = self[1];
     if (pointer != 0) {
-        ((T *)pointer)->fn_0068d040();
-        fn_00944c94((void *)pointer);
+        ((CompScreens *)pointer)->delete_all_items();
+        delete_object((s32)(void *)pointer);
     }
 }

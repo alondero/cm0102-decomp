@@ -1,58 +1,45 @@
-#include "match.h"
-
-extern "C" s32 g_00ae2a38;
+#include "game.h"
 struct T {
-    void fn_0048e3e0(s32, s32, s32, s32, s32, s32, s32);
-    void fn_00522240(s32, s32, s16, s32);
-    void fn_005999a0(s32);
-    s32 fn_005a0590(s32);
+    void send_big_gate_news(s32, s32, s32, s32, s32, s32, s32);  // fn_0048e3e0
 };
+extern "C" s32 g_00ae2a38;
 
-void T::fn_00522240(s32 a1, s32 a2, s16 a3, s32 a4)
+void Cup::pay_round_prize_money(s32 winner, s32 loser, s16 round, s32 match)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s16 v9;
-    v7 = *(s8 *)(a1 + 5);
-    v8 = 0;
-    if (*(s16 *)(a4 + 48) == 310 && v7 == 1) {
-        v7 = 3;
+    s32 *pointer;
+    s8 value = *(s8 *)(winner + 5);
+    s32 value_2 = 0;
+    if (*(s16 *)(match + 48) == 310 && value == 1) {
+        value = 3;
     }
-    v3 = *(s32 *)(self + 163);
-    v2 = a3 * 104 + v3;
-    v6 = *(s32 *)(v2 + 96);
-    v1 = *(s32 *)(v2 + 100);
-    v5 = v2;
-    if (v6 == -1) {
-        v4 = *(s32 *)(self + 40) / (*(s16 *)(self + 60) - a3) / *(s16 *)(v5 + 26);
-        if (v1 == -1) {
-            v6 = v4 * 3 / 4;
-            v1 = v4 / 4;
+    s32 round_table = this->round_table;
+    pointer = (s32 *)(round * 104 + round_table);
+    s32 winner_prize = pointer[24];
+    s32 loser_prize = pointer[25];
+    s32 value_3 = (s32)pointer;
+    if (winner_prize == -1) {
+        s32 value_4 = this->prize_fund / (this->round_count - round) / *(s16 *)(value_3 + 26);
+        if (loser_prize == -1) {
+            winner_prize = value_4 * 3 / 4;
+            loser_prize = value_4 / 4;
         } else {
-            v6 = v4;
+            winner_prize = value_4;
         }
     }
-    if (a3 + 1 < *(s16 *)(self + 60)) {
-        v9 = *(s16 *)(v5 + 111);
-        if (v9 != 140) {
-            v8 = v5;
-            *(s16 *)&v8 = v9;
+    if (round + 1 < this->round_count) {
+        s16 value_5 = *(s16 *)(value_3 + 111);
+        if (value_5 != 140) {
+            value_2 = value_3;
+            *(s16 *)&value_2 = value_5;
         }
     }
-    if (v6 != 0) {
-        ((T *)self)->fn_0048e3e0(*(s32 *)a1, v6, v6 >> 31, -1, v8, a4, v7);
-        ((T *)((T *)g_00ae2a38)->fn_005a0590(*(s32 *)a1))->fn_005999a0(v6);
-        *(s32 *)(self + 40) -= v6;
+    if (winner_prize != 0) {
+        ((T *)this)->send_big_gate_news(*(s32 *)winner, winner_prize, winner_prize >> 31, -1, value_2, match, value);
+        ((Finance2 *)((Finance *)(T *)g_00ae2a38)->get_club_finances((Club *)*(s32 *)winner))->add_other_income(winner_prize);
+        this->prize_fund -= winner_prize;
     }
-    if (v1 != 0) {
-        ((T *)((T *)g_00ae2a38)->fn_005a0590(*(s32 *)a2))->fn_005999a0(v1);
-        *(s32 *)(self + 40) -= v1;
+    if (loser_prize != 0) {
+        ((Finance2 *)((Finance *)(T *)g_00ae2a38)->get_club_finances((Club *)*(s32 *)loser))->add_other_income(loser_prize);
+        this->prize_fund -= loser_prize;
     }
 }

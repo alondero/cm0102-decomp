@@ -1,366 +1,359 @@
-#include "match.h"
-
-extern "C" s32 g_00de1f44;
+#include "game.h"
 extern "C" s32 abs(s32);
-void fn_0053a610(s32, s32, s32, s32, s32, s32);
-void fn_0053aa10(s32, s32, s32);
-struct T {
-    void fn_008b3640(s32, s32);
-};
-
 #pragma optimize("p", on)
-void fn_00538ec0(s32 a1)
+#pragma pack(1)
+
+void balance_player_attributes(Person *person)
 {
-    u8 whole_frame[632];
-
-
-
-
-
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s16 v20;
-    s32 v21;
-    s8 v22;
-    s32 v23;
-    s16 v24;
-    s16 v25;
-    s32 v26;
-    s8 v27;
-    s8 v28;
-    s8 v29;
-    s8 v30;
-    s16 v31;
-    s32 v32;
-    s32 v33;
-    s8 v34;
-    s32 v35;
-    s8 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s16 v42;
-    s16 v43;
-    s32 v44;
-    s32 v45;
-    s8 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    s32 v65;
-    s32 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s8 v70;
-    s8 v71;
-    s8 v72;
-    s32 v73;
-    s32 v74;
-    if (a1 != 0) {
-        v74 = *(s32 *)(a1 + 97);
-        *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 9) = v74;
-        if (v74 != 0) {
-            v73 = g_00de1f44;
-            if (v73 != 0) {
-                ((T *)v73)->fn_008b3640(a1, 0);
+    struct Frame {
+        char text[19];
+        char text_2[20];
+        s8 value;
+        char text_3[192];
+        s32 values[100];
+    } frame;
+    TrainingManager *training_manager_2;
+    s8 decisions;
+    s8 value_2;
+    s8 positioning;
+    Player *player;
+    s8 decisions_2;
+    s8 anticipation;
+    s8 positioning_2;
+    s8 reflexes;
+    s8 value_3;
+    s8 reflexes_2;
+    s8 handling;
+    s8 value_4;
+    s8 count;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s32 count_2;
+    s32 value_8;
+    s16 value_9;
+    s32 value_10;
+    s8 count_3;
+    s32 *count_4;
+    s16 value_11;
+    s16 value_12;
+    s32 value_13;
+    s8 value_14;
+    s8 value_15;
+    s8 count_5;
+    s8 value_16;
+    s16 value_17;
+    s32 value_18;
+    s32 *count_6;
+    s8 value_19;
+    s32 value_20;
+    s8 value_21;
+    Player *player_2;
+    s32 left;
+    s32 value_22;
+    s32 value_23;
+    s32 value_24;
+    s16 current_ability;
+    s16 value_25;
+    s32 deficit;
+    s32 value_26;
+    s8 work_rate;
+    Player *player_3;
+    s32 value_27;
+    s32 technique;
+    s32 value_28;
+    s32 technique_2;
+    Player *player_4;
+    s32 value_29;
+    s32 pace;
+    s32 value_30;
+    s32 pace_2;
+    Player *player_5;
+    s32 value_31;
+    s32 acceleration;
+    s32 value_32;
+    s32 value_33;
+    Player *player_6;
+    s32 value_34;
+    s32 value_35;
+    s32 value_36;
+    s32 value_37;
+    s32 value_38;
+    s32 value_39;
+    s32 value_40;
+    s8 right_foot;
+    s8 left_foot;
+    s8 acceleration_2;
+    TrainingManager *training_manager_3;
+    Player *player_7;
+    if (person != 0) {
+        player_7 = person->player;
+        *(s32 *)&frame.text_2[9] = (s32)player_7;
+        if (player_7 != 0) {
+            training_manager_3 = training_manager;
+            if (training_manager_3 != 0) {
+                training_manager_3->undo_or_redo_training(person, 0);
             }
-            v62 = *(s32 *)(a1 + 97);
-            v72 = *(s8 *)(v62 + 27);
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = *(s8 *)(v62 + 47);
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12) = v72;
-            v66 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4);
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = *(s8 *)(v62 + 54);
-            v67 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4);
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = *(s8 *)(v62 + 46);
-            v71 = *(s8 *)(v62 + 48);
-            v65 = (s32)((double)v67 * 1.5) - (s32)((double)v66 * -0.8) - (s32)((double)*(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) * -0.5) - (s32)((double)*(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12) * -1.2);
-            v70 = *(s8 *)(v62 + 59);
-            if (v70 >= v71) {
-                v70 = v71;
+            player_6 = person->player;
+            acceleration_2 = player_6->acceleration;
+            *(s32 *)&frame.text[4] = player_6->leadership;
+            *(s32 *)&frame.text[12] = acceleration_2;
+            value_37 = *(s32 *)&frame.text[4];
+            *(s32 *)&frame.text[4] = player_6->pace;
+            value_38 = *(s32 *)&frame.text[4];
+            *(s32 *)&frame.text[4] = player_6->jumping;
+            left_foot = player_6->left_foot;
+            value_36 = (s32)((double)value_38 * 1.5) - (s32)((double)value_37 * -0.8) - (s32)((double)*(s32 *)&frame.text[4] * -0.5) - (s32)((double)*(s32 *)&frame.text[12] * -1.2);
+            right_foot = player_6->right_foot;
+            if (right_foot >= left_foot) {
+                right_foot = left_foot;
             }
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = *(s8 *)(v62 + 64);
-            v68 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4);
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = *(s8 *)(v62 + 63);
-            v69 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4);
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = v70;
-            v64 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4);
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = (s32)((double)v69 * 0.8) - (s32)((double)v68 * -0.8);
-            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = *(s8 *)(v62 + 68) + v65 + *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) - (s32)((double)v64 * -0.75);
-            v37 = *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 9);
-            v44 = (*(s16 *)(v37 + 5) / 2 - (s32)((double)*(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) * 1.3605442176870748) + 55) / 2;
-            if (v44 < -14) {
-                v45 = v44 / 15;
-                v63 = v45;
-                if (v45 <= -2) {
-                    v63 = -2;
+            *(s32 *)&frame.text[4] = player_6->technique;
+            value_39 = *(s32 *)&frame.text[4];
+            *(s32 *)&frame.text[4] = player_6->teamwork;
+            value_40 = *(s32 *)&frame.text[4];
+            *(s32 *)&frame.text[4] = right_foot;
+            value_35 = *(s32 *)&frame.text[4];
+            *(s32 *)&frame.text[4] = (s32)((double)value_40 * 0.8) - (s32)((double)value_39 * -0.8);
+            *(s32 *)&frame.text[4] = player_6->work_rate + value_36 + *(s32 *)&frame.text[4] - (s32)((double)value_35 * -0.75);
+            player_2 = (Player *)*(s32 *)&frame.text_2[9];
+            deficit = (player_2->current_ability / 2 - (s32)((double)*(s32 *)&frame.text[4] * 1.3605442176870748) + 55) / 2;
+            if (deficit < -14) {
+                value_26 = deficit / 15;
+                value_34 = value_26;
+                if (value_26 <= -2) {
+                    value_34 = -2;
                 }
-                v60 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12);
-                if (v63 + v60 < 1) {
-                    v59 = 1;
+                value_32 = *(s32 *)&frame.text[12];
+                if (value_34 + value_32 < 1) {
+                    acceleration = 1;
                 } else {
-                    v61 = v45;
-                    if (v45 <= -2) {
-                        v61 = -2;
+                    value_33 = value_26;
+                    if (value_26 <= -2) {
+                        value_33 = -2;
                     }
-                    v59 = v61 + v60;
+                    acceleration = value_33 + value_32;
                 }
-                *(s8 *)(v62 + 27) = v59;
-                v58 = v45;
-                if (v45 <= -2) {
-                    v58 = -2;
+                player_6->acceleration = acceleration;
+                value_31 = value_26;
+                if (value_26 <= -2) {
+                    value_31 = -2;
                 }
-                v57 = *(s32 *)(a1 + 97);
-                v56 = *(s8 *)(v57 + 54);
-                if (v58 + v56 < 1) {
-                    v54 = 1;
+                player_5 = person->player;
+                pace_2 = player_5->pace;
+                if (value_31 + pace_2 < 1) {
+                    pace = 1;
                 } else {
-                    v55 = v45;
-                    if (v45 <= -2) {
-                        v55 = -2;
+                    value_30 = value_26;
+                    if (value_26 <= -2) {
+                        value_30 = -2;
                     }
-                    v54 = v56 + v55;
+                    pace = pace_2 + value_30;
                 }
-                *(s8 *)(v57 + 54) = v54;
-                v53 = v45;
-                if (v45 <= -2) {
-                    v53 = -2;
+                player_5->pace = pace;
+                value_29 = value_26;
+                if (value_26 <= -2) {
+                    value_29 = -2;
                 }
-                v52 = *(s32 *)(a1 + 97);
-                v51 = *(s8 *)(v52 + 64);
-                if (v53 + v51 < 1) {
-                    v49 = 1;
+                player_4 = person->player;
+                technique_2 = player_4->technique;
+                if (value_29 + technique_2 < 1) {
+                    technique = 1;
                 } else {
-                    v50 = v45;
-                    if (v45 <= -2) {
-                        v50 = -2;
+                    value_28 = value_26;
+                    if (value_26 <= -2) {
+                        value_28 = -2;
                     }
-                    v49 = v51 + v50;
+                    technique = technique_2 + value_28;
                 }
-                *(s8 *)(v52 + 64) = v49;
-                v48 = v45;
-                if (v45 <= -2) {
-                    v48 = -2;
+                player_4->technique = technique;
+                value_27 = value_26;
+                if (value_26 <= -2) {
+                    value_27 = -2;
                 }
-                v47 = *(s32 *)(a1 + 97);
-                v46 = *(s8 *)(v47 + 68);
-                if (v48 + v46 < 1) {
-                    *(s8 *)(v47 + 68) = 1;
+                player_3 = person->player;
+                work_rate = player_3->work_rate;
+                if (value_27 + work_rate < 1) {
+                    player_3->work_rate = 1;
                 } else {
-                    if (v45 <= -2) {
-                        v45 = -2;
+                    if (value_26 <= -2) {
+                        value_26 = -2;
                     }
-                    *(s8 *)(v47 + 68) = v46 + v45;
+                    player_3->work_rate = work_rate + value_26;
                 }
             }
-            v40 = v44 - 20;
-            v42 = *(s16 *)(v37 + 5);
-            v43 = *(s8 *)(*(s32 *)(a1 + 97) + 54) * *(s8 *)(*(s32 *)(a1 + 97) + 27) / 2;
-            if (v43 > v42) {
-                v41 = v43 - v42;
-                if (v41 >= 25) {
-                    v41 = 25;
+            value_23 = deficit - 20;
+            current_ability = player_2->current_ability;
+            value_25 = person->player->pace * person->player->acceleration / 2;
+            if (value_25 > current_ability) {
+                value_24 = value_25 - current_ability;
+                if (value_24 >= 25) {
+                    value_24 = 25;
                 }
-                v40 = v40 - v41;
+                value_23 -= value_24;
             }
-            if (v40 < -40) {
-                *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = -40;
+            if (value_23 < -40) {
+                *(s32 *)&frame.text[4] = -40;
             } else {
-                *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) = v40 <= 0 ? v40 : 0;
+                *(s32 *)&frame.text[4] = value_23 <= 0 ? value_23 : 0;
             }
-            v38 = 63;
-            v39 = (u32)((*(u8 (*)[192])(whole_frame + 40)) + 2);
+            value_22 = (u32)&frame.text_3[2];
+            for (left = 63; left != 0; left--) {
+                *(s16 *)(value_22 - 2) = -127;
+                *(s8 *)value_22 = -127;
+                value_22 += 3;
+            }
+            unpack_player_attributes((s8 *)player_2, (s8 *)person, (s16 *)frame.text_3, (u8 *)frame.text_2, (u8 *)&frame.value, (u8 *)frame.text);
+            value_21 = frame.text_2[0] + 2;
+            frame.text[1] = 0;
+            frame.text[11] = value_21;
             do {
-                *(s16 *)(v39 - 2) = -127;
-                *(s8 *)v39 = -127;
-                v39 = v39 + 3;
-                v38 = v38 - 1;
-            } while (v38 != 0);
-            fn_0053a610(v37, a1, (u32)(*(u8 (*)[192])(whole_frame + 40)), (u32)(*(u8 (*)[20])(whole_frame + 19)), (u32)&(*(s8 *)(whole_frame + 39)), (u32)(*(u8 (*)[19])(whole_frame + 0)));
-            v36 = *(s8 *)(*(u8 (*)[20])(whole_frame + 19)) + 2;
-            *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 1) = 0;
-            *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 11) = v36;
-            do {
-                v35 = 0;
-                *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12) = 0;
-                *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 13) = 0;
-                *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 5) = 30;
+                value_20 = 0;
+                *(s32 *)&frame.text[12] = 0;
+                *(s32 *)&frame.text_2[13] = 0;
+                *(s32 *)&frame.text_2[5] = 30;
                 do {
-                    v29 = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 11);
-                    v28 = 0;
-                    *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 1) = v35;
-                    *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 2) = 0;
-                    *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 3) = -1;
-                    if (v29 < *(s8 *)(*(u8 (*)[19])(whole_frame + 0))) {
-                        v33 = (u32)(*(u8 (*)[400])(whole_frame + 232)) + v29 * 4;
-                        v32 = (u32)(*(u8 (*)[192])(whole_frame + 40)) + v29 * 3;
+                    count_5 = frame.text[11];
+                    value_15 = 0;
+                    *(s32 *)&frame.text_2[1] = value_20;
+                    frame.text[2] = 0;
+                    frame.text[3] = -1;
+                    if (count_5 < frame.text[0]) {
+                        count_6 = &frame.values[count_5];
+                        value_18 = (u32)frame.text_3 + count_5 * 3;
                         do {
-                            if (v29 != 30 && v29 != 24) {
-                                v31 = *(s16 *)v32;
-                                if (abs(v31) <= *(s16 *)((*(u8 (*)[20])(whole_frame + 19)) + 5)) {
-                                    v34 = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 2) + 1;
-                                    *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 1) += v31;
-                                    *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 2) = v34;
-                                    *(s32 *)v33 = 1;
+                            if (count_5 != 30 && count_5 != 24) {
+                                value_17 = *(s16 *)value_18;
+                                if (abs(value_17) <= *(s16 *)&frame.text_2[5]) {
+                                    value_19 = frame.text[2] + 1;
+                                    *(s32 *)&frame.text_2[1] += value_17;
+                                    frame.text[2] = value_19;
+                                    *count_6 = 1;
                                 } else {
-                                    v30 = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 3);
-                                    *(s32 *)v33 = 0;
-                                    if (v30 == -1 || v31 > *(s16 *)((u32)(*(u8 (*)[192])(whole_frame + 40)) + v30 * 3)) {
-                                        *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 3) = v29;
+                                    value_16 = frame.text[3];
+                                    *count_6 = 0;
+                                    if (value_16 == -1 || value_17 > *(s16 *)((u32)frame.text_3 + value_16 * 3)) {
+                                        frame.text[3] = count_5;
                                     }
                                 }
                             }
-                            v29 = v29 + 1;
-                            v33 = v33 + 4;
-                            v32 = v32 + 3;
-                        } while (v29 < *(s8 *)(*(u8 (*)[19])(whole_frame + 0)));
-                        v28 = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 2);
-                        if (v28 < 12) {
-                            v35 = 0;
+                            count_5++;
+                            count_6++;
+                            value_18 += 3;
+                        } while (count_5 < frame.text[0]);
+                        value_15 = frame.text[2];
+                        if (value_15 < 12) {
+                            value_20 = 0;
                         } else {
                             break;
                         }
                     }
-                    *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 5) += 5;
-                } while (v28 < 12);
-                v27 = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 3);
-                if (v27 > -1) {
-                    *(s32 *)((u32)(*(u8 (*)[400])(whole_frame + 232)) + v27 * 4) = 1;
+                    *(s32 *)&frame.text_2[5] += 5;
+                } while (value_15 < 12);
+                value_14 = frame.text[3];
+                if (value_14 > -1) {
+                    frame.values[value_14] = 1;
                 }
-                v22 = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 11);
-                v26 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 4) - *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 1) / *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 2);
-                v25 = v26;
-                *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 5) = v26;
-                if (v22 < *(s8 *)(*(u8 (*)[19])(whole_frame + 0))) {
-                    v18 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12);
-                    v19 = *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 13);
-                    v21 = (u32)(*(u8 (*)[192])(whole_frame + 40)) + v22 * 3;
-                    v23 = (u32)(*(u8 (*)[400])(whole_frame + 232)) + v22 * 4;
-                    *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 1) = v23;
+                count_3 = frame.text[11];
+                value_13 = *(s32 *)&frame.text[4] - *(s32 *)&frame.text_2[1] / frame.text[2];
+                value_12 = value_13;
+                *(s32 *)&frame.text_2[5] = value_13;
+                if (count_3 < frame.text[0]) {
+                    count_2 = *(s32 *)&frame.text[12];
+                    value_8 = *(s32 *)&frame.text_2[13];
+                    value_10 = (u32)frame.text_3 + count_3 * 3;
+                    count_4 = &frame.values[count_3];
+                    *(s32 *)&frame.text_2[1] = (s32)count_4;
                     while (1) {
-                        if (v22 != 30 && v22 != 24 && v22 != *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 3)) {
-                            if (*(s32 *)v23 == 1) {
-                                v24 = *(s16 *)v21 += v25;
-                                if (v24 < -125) {
-                                    *(s16 *)v21 = -125;
-                                } else if (v24 > 125) {
-                                    *(s16 *)v21 = 125;
+                        if (count_3 != 30 && count_3 != 24 && count_3 != frame.text[3]) {
+                            if (*count_4 == 1) {
+                                value_11 = *(s16 *)value_10 += value_12;
+                                if (value_11 < -125) {
+                                    *(s16 *)value_10 = -125;
+                                } else if (value_11 > 125) {
+                                    *(s16 *)value_10 = 125;
                                 } else {
-                                    *(s16 *)v21 = v24;
+                                    *(s16 *)value_10 = value_11;
                                 }
                             } else {
-                                if (*(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 1) == 0) {
-                                    v20 = *(s16 *)v21;
-                                    if (v20 > 0 && *(s8 *)(*(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 9) + 15) < 15) {
-                                        if (v22 >= 17 && v22 <= 18) {
-                                            *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12) = v20;
-                                            v18 = v18 + 1;
-                                            v23 = *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 1);
-                                            v19 = v19 + (s32)((double)*(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12) + (double)*(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12));
+                                if (frame.text[1] == 0) {
+                                    value_9 = *(s16 *)value_10;
+                                    if (value_9 > 0 && *(s8 *)(*(s32 *)&frame.text_2[9] + 15) < 15) {
+                                        if (count_3 >= 17 && count_3 <= 18) {
+                                            *(s32 *)&frame.text[12] = value_9;
+                                            count_2++;
+                                            count_4 = (s32 *)*(s32 *)&frame.text_2[1];
+                                            value_8 += (s32)((double)*(s32 *)&frame.text[12] + (double)*(s32 *)&frame.text[12]);
                                             goto L82_l;
                                         }
-                                        v18 = v18 + 1;
-                                        v19 = v19 + v20;
+                                        count_2++;
+                                        value_8 += value_9;
                                         goto L82_l;
                                     }
                                 }
-                                *(s32 *)v23 = 1;
+                                *count_4 = 1;
                             }
                         L82_l:;
                             ;
-                            if (*(s16 *)(*(u8 (*)[192])(whole_frame + 40)) < 15 && *(s8 *)(v21 + 2) == 1) {
-                                *(s16 *)v21 = -120;
+                            if (*(s16 *)frame.text_3 < 15 && *(s8 *)(value_10 + 2) == 1) {
+                                *(s16 *)value_10 = -120;
                             }
                         }
-                        v22 = v22 + 1;
-                        v23 = v23 + 4;
-                        v21 = v21 + 3;
-                        *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 1) = v23;
-                        if (v22 >= *(s8 *)(*(u8 (*)[19])(whole_frame + 0))) {
+                        count_3++;
+                        count_4++;
+                        value_10 += 3;
+                        *(s32 *)&frame.text_2[1] = (s32)count_4;
+                        if (count_3 >= frame.text[0]) {
                             break;
                         }
-                        v25 = *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 5);
+                        value_12 = *(s32 *)&frame.text_2[5];
                     }
-                    *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 13) = v19;
-                    *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12) = v18;
+                    *(s32 *)&frame.text_2[13] = value_8;
+                    *(s32 *)&frame.text[12] = count_2;
                 }
-                v16 = *(s32 *)((*(u8 (*)[19])(whole_frame + 0)) + 12);
-                v17 = *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 13);
-                v14 = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 11);
-                if (v14 < *(s8 *)(*(u8 (*)[19])(whole_frame + 0))) {
+                value_6 = *(s32 *)&frame.text[12];
+                value_7 = *(s32 *)&frame.text_2[13];
+                count = frame.text[11];
+                if (count < frame.text[0]) {
                     do {
-                        if (v16 <= 1 || v17 <= 85) {
+                        if (value_6 <= 1 || value_7 <= 85) {
                             break;
                         }
-                        if (v14 != 30 && v14 != 24 && *(s32 *)((u32)(*(u8 (*)[400])(whole_frame + 232)) + v14 * 4) != 1) {
-                            v15 = (u32)(*(u8 (*)[192])(whole_frame + 40)) + v14 * 3;
-                            *(s16 *)v15 -= (v17 - 85) / v16;
-                            if (*(s16 *)v15 < 0) {
-                                *(s16 *)v15 = 0;
+                        if (count != 30 && count != 24 && frame.values[count] != 1) {
+                            value_5 = (u32)frame.text_3 + count * 3;
+                            *(s16 *)value_5 -= (value_7 - 85) / value_6;
+                            if (*(s16 *)value_5 < 0) {
+                                *(s16 *)value_5 = 0;
                             }
                         }
-                        v14 = v14 + 1;
-                    } while (v14 < *(s8 *)(*(u8 (*)[19])(whole_frame + 0)));
+                        count++;
+                    } while (count < frame.text[0]);
                 }
-                v13 = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 1) += 1;
-            } while (v13 < 2);
-            v5 = *(s32 *)((*(u8 (*)[20])(whole_frame + 19)) + 9);
-            fn_0053aa10(v5, a1, (u32)(*(u8 (*)[192])(whole_frame + 40)));
-            if (*(s8 *)(v5 + 15) == 20) {
-                v11 = *(s8 *)(v5 + 58);
-                v12 = *(s8 *)(v5 + 42);
-                v10 = (v12 + v11) / 2;
-                v9 = v11 - v10;
-                v7 = *(s8 *)(v5 + 30);
-                *(s8 *)(v5 + 42) = v12 - v10;
-                v6 = *(s8 *)(v5 + 36);
-                *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 1) = v7;
-                *(s8 *)(v5 + 58) = v9;
-                v4 = *(s8 *)(v5 + 57);
-                v3 = (v7 + v6 + v4) / 3;
-                v8 = v4 - v3;
-                v2 = v6 - v3;
-                *(s8 *)(v5 + 30) = *(s8 *)((*(u8 (*)[19])(whole_frame + 0)) + 1) - v3;
-                *(s8 *)(v5 + 57) = v8;
-                *(s8 *)(v5 + 36) = v2;
+                value_4 = frame.text[1] += 1;
+            } while (value_4 < 2);
+            player = (Player *)*(s32 *)&frame.text_2[9];
+            pack_player_attributes((u8 *)player, (u8 *)person, (u8 *)frame.text_3);
+            if (player->goalkeeper == 20) {
+                reflexes_2 = player->reflexes;
+                handling = player->handling;
+                value_3 = (handling + reflexes_2) / 2;
+                reflexes = reflexes_2 - value_3;
+                anticipation = player->anticipation;
+                player->handling = handling - value_3;
+                decisions_2 = player->decisions;
+                frame.text[1] = anticipation;
+                player->reflexes = reflexes;
+                positioning = player->positioning;
+                value_2 = (anticipation + decisions_2 + positioning) / 3;
+                positioning_2 = positioning - value_2;
+                decisions = decisions_2 - value_2;
+                player->anticipation = frame.text[1] - value_2;
+                player->positioning = positioning_2;
+                player->decisions = decisions;
             }
-            v1 = g_00de1f44;
-            if (v1 != 0) {
-                ((T *)v1)->fn_008b3640(a1, 1);
+            training_manager_2 = training_manager;
+            if (training_manager_2 != 0) {
+                training_manager_2->undo_or_redo_training(person, 1);
             }
         }
     }

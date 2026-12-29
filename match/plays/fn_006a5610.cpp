@@ -1,133 +1,121 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae2c90[];
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    s32 fn_0054cdb0(s32, s32);
-    void fn_0068d0d0(s32, s32);
-    void fn_0069aba0(s32, s32);
-    void fn_006a5610(s32, s32);
-    void fn_006a5a60(s32, s32, s32);
-};
-struct V74_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual s8 call(s32); };
+SLOT(29, V74_0, s8, (s32));
 
-void T::fn_006a5610(s32 a1, s32 a2)
+void ManagerManager::judge_competition_finish(Competition *competition, Club *club)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s16 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s16 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    u32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    v39 = *(s32 *)(a2 + 207);
-    if (v39 != 0 && *(s32 *)(g_00adadfc + *(s32 *)a1 * 4) != 0) {
-        v9 = ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v39 + 62), *(s32 *)(v39 + 66));
-        if (v9 < 365) {
-            v38 = *(s32 *)a2 * 73;
-            v37 = *(s32 *)self;
-            v36 = v38 + v37 + 6;
-            if (*(s16 *)(v38 + v37 + 6) < 0x1964) {
-                *(s16 *)v36 = 0x1964;
+    u8 text[8];
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    char *text_2;
+    s32 value_4;
+    s16 value_5;
+    LinkedList *pending_sackings;
+    s32 value_6;
+    s32 days_as_manager;
+    s32 value_7;
+    char *text_3;
+    s32 value_8;
+    s16 value_9;
+    s32 value_10;
+    s32 value_11;
+    char *text_4;
+    s32 value_12;
+    s16 value_13;
+    LinkedList *pending_sackings_2;
+    s32 value_14;
+    s16 *pointer;
+    s32 value_15;
+    s32 value_16;
+    char *text_5;
+    s32 value_17;
+    s32 value_18;
+    char *text_6;
+    s32 value_19;
+    s32 value_20;
+    char *text_7;
+    s32 value_21;
+    s32 value_22;
+    char *text_8;
+    s32 value_23;
+    u32 outcome;
+    s32 value_24;
+    char *text_9;
+    s32 value_25;
+    s32 manager;
+    manager = (s32)club->manager;
+    if (manager != 0 && *(s32 *)(g_00adadfc + *(s32 *)competition * 4) != 0) {
+        days_as_manager = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(manager + 62), (Person *)*(s32 *)(manager + 66));
+        if (days_as_manager < 365) {
+            value_25 = *(s32 *)club * 73;
+            text_9 = (char *)*(s32 *)this;
+            value_24 = value_25 + (s32)text_9 + 6;
+            if (*(s16 *)(value_25 + (s32)text_9 + 6) < 0x1964) {
+                *(s16 *)value_24 = 0x1964;
             }
         }
-        v35 = ((V74_0 *)*(s32 *)(g_00adadfc + *(s32 *)a1 * 4))->call(a2) + 3;
-        switch ((s32)v35) {
+        outcome = ((V74_0 *)*(s32 *)(g_00adadfc + *(s32 *)competition * 4))->call((s32)club) + 3;
+        switch ((s32)outcome) {
         case 6:
-            *(s16 *)(*(s32 *)a2 * 73 + *(s32 *)self + 6) += 1250;
-            v34 = *(s32 *)a2 * 73;
-            v33 = *(s32 *)self;
-            v32 = v34 + v33 + 6;
-            if (*(s16 *)(v34 + v33 + 6) > 0x2710) {
-                *(s16 *)v32 = 0x2710;
+            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) += 1250;
+            value_23 = *(s32 *)club * 73;
+            text_8 = (char *)*(s32 *)this;
+            value_22 = value_23 + (s32)text_8 + 6;
+            if (*(s16 *)(value_23 + (s32)text_8 + 6) > 0x2710) {
+                *(s16 *)value_22 = 0x2710;
             }
-            v31 = *(s32 *)a2 * 73;
-            v30 = *(s32 *)self;
-            v29 = v31 + v30 + 6;
-            if (*(s16 *)(v31 + v30 + 6) < 0x2134) {
-                *(s16 *)v29 = 0x2134;
+            value_21 = *(s32 *)club * 73;
+            text_7 = (char *)*(s32 *)this;
+            value_20 = value_21 + (s32)text_7 + 6;
+            if (*(s16 *)(value_21 + (s32)text_7 + 6) < 0x2134) {
+                *(s16 *)value_20 = 0x2134;
             }
-            ((T *)self)->fn_006a5a60(a1, a2, 3);
+            post_competition_verdict_news(competition, club, 3);
             return;
         case 5:
-            *(s16 *)(*(s32 *)a2 * 73 + *(s32 *)self + 6) += 750;
-            v28 = *(s32 *)a2 * 73;
-            v27 = *(s32 *)self;
-            v26 = v28 + v27 + 6;
-            if (*(s16 *)(v28 + v27 + 6) > 0x2710) {
-                *(s16 *)v26 = 0x2710;
+            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) += 750;
+            value_19 = *(s32 *)club * 73;
+            text_6 = (char *)*(s32 *)this;
+            value_18 = value_19 + (s32)text_6 + 6;
+            if (*(s16 *)(value_19 + (s32)text_6 + 6) > 0x2710) {
+                *(s16 *)value_18 = 0x2710;
             }
-            v25 = *(s32 *)a2 * 73;
-            v24 = *(s32 *)self;
-            v23 = v25 + v24 + 6;
-            if (*(s16 *)(v25 + v24 + 6) < 0x1964) {
-                *(s16 *)v23 = 0x1964;
+            value_17 = *(s32 *)club * 73;
+            text_5 = (char *)*(s32 *)this;
+            value_16 = value_17 + (s32)text_5 + 6;
+            if (*(s16 *)(value_17 + (s32)text_5 + 6) < 0x1964) {
+                *(s16 *)value_16 = 0x1964;
             }
-            ((T *)self)->fn_006a5a60(a1, a2, 2);
-            if (fn_00600a50(a2, 0, 1, 0, 0) == 0 && v9 > 3650 && (s16)(fn_0090cfc0(0x3a98) + 3750) < *(s16 *)(a2 + 128)) {
-                v22 = *(s32 *)a2;
-                *(s8 *)local_8 = 1;
-                *(s32 *)(local_8 + 2) = v22;
-                *(s8 *)(local_8 + 1) = 6;
+            post_competition_verdict_news(competition, club, 2);
+            if (is_managed_by_human(club, 0, 1, 0, 0) == 0 && days_as_manager > 3650 && (s16)(random_below(0x3a98) + 3750) < club->reputation) {
+                value_15 = *(s32 *)club;
+                *(s8 *)text = 1;
+                *(s32 *)&text[2] = value_15;
+                *(s8 *)&text[1] = 6;
                 goto L50_l;
             }
             return;
         case 3:
-            *(s16 *)(*(s32 *)a2 * 73 + *(s32 *)self + 6) -= 250;
-            v21 = *(s32 *)self + *(s32 *)a2 * 73;
-            if (*(s16 *)(v21 + 14) == -3) {
-                *(s16 *)(v21 + 6) = 3500;
-                ((T *)self)->fn_006a5a60(a1, a2, 0);
-                if (v9 > 3650) {
-                    v20 = *(s32 *)a2;
-                    *(s8 *)local_8 = 1;
-                    *(s32 *)(local_8 + 2) = v20;
-                    *(s8 *)(local_8 + 1) = 6;
+            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 250;
+            pointer = (s16 *)(*(s32 *)this + *(s32 *)club * 73);
+            if (pointer[7] == -3) {
+                pointer[3] = 3500;
+                post_competition_verdict_news(competition, club, 0);
+                if (days_as_manager > 3650) {
+                    value_14 = *(s32 *)club;
+                    *(s8 *)text = 1;
+                    *(s32 *)&text[2] = value_14;
+                    *(s8 *)&text[1] = 6;
                     goto L50_l;
                 }
-                if (*(s16 *)(a2 + 128) > 0x1a5e && v9 > 1460) {
-                    if (fn_0090cfc0(0x3a98) < *(s16 *)(a2 + 128)) {
-                        v19 = *(s32 *)(self + 4);
-                        *(s32 *)(local_8 + 2) = *(s32 *)a2;
-                        *(s8 *)local_8 = 1;
-                        *(s8 *)(local_8 + 1) = 6;
-                        ((T *)v19)->fn_0068d0d0((u32)local_8, 6);
+                if (club->reputation > 0x1a5e && days_as_manager > 1460) {
+                    if (random_below(0x3a98) < club->reputation) {
+                        pending_sackings_2 = this->pending_sackings;
+                        *(s32 *)&text[2] = *(s32 *)club;
+                        *(s8 *)text = 1;
+                        *(s8 *)&text[1] = 6;
+                        pending_sackings_2->append_item((u32)text, 6);
                         return;
                     }
                     goto L43_l;
@@ -135,27 +123,27 @@ void T::fn_006a5610(s32 a1, s32 a2)
             }
             return;
         case 2:
-            v8 = 1;
-            *(s16 *)(*(s32 *)a2 * 73 + *(s32 *)self + 6) -= 750;
-            v17 = *(s32 *)a2 * 73;
-            v16 = *(s32 *)self;
-            v18 = *(s16 *)(v17 + v16 + 6);
-            v15 = v17 + v16 + 6;
-            if (v18 > 3500) {
-                *(s16 *)v15 = 3500;
-            } else if (v18 < 1) {
-                *(s16 *)v15 = 1;
+            value_6 = 1;
+            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 750;
+            value_12 = *(s32 *)club * 73;
+            text_4 = (char *)*(s32 *)this;
+            value_13 = *(s16 *)(value_12 + (s32)text_4 + 6);
+            value_11 = value_12 + (s32)text_4 + 6;
+            if (value_13 > 3500) {
+                *(s16 *)value_11 = 3500;
+            } else if (value_13 < 1) {
+                *(s16 *)value_11 = 1;
             }
-            ((T *)self)->fn_006a5a60(a1, a2, -1);
-            if (v9 > 1460) {
-                v14 = *(s32 *)a2;
-                *(s8 *)local_8 = 1;
-                *(s32 *)(local_8 + 2) = v14;
-                *(s8 *)(local_8 + 1) = 6;
+            post_competition_verdict_news(competition, club, -1);
+            if (days_as_manager > 1460) {
+                value_10 = *(s32 *)club;
+                *(s8 *)text = 1;
+                *(s32 *)&text[2] = value_10;
+                *(s8 *)&text[1] = 6;
                 goto L50_l;
             }
-            if (v9 > 730) {
-                if (fn_0090cfc0(0x4e20) < *(s16 *)(a2 + 128)) {
+            if (days_as_manager > 730) {
+                if (random_below(0x4e20) < club->reputation) {
                 } else {
                     goto L43_l;
                 }
@@ -164,21 +152,21 @@ void T::fn_006a5610(s32 a1, s32 a2)
             }
             break;
         case 1:
-            v2 = 1;
-            v8 = 1;
-            *(s16 *)(*(s32 *)a2 * 73 + *(s32 *)self + 6) -= 1250;
-            v12 = *(s32 *)a2 * 73;
-            v11 = *(s32 *)self;
-            v13 = *(s16 *)(v12 + v11 + 6);
-            v10 = v12 + v11 + 6;
-            if (v13 > 3000) {
-                *(s16 *)v10 = 3000;
-            } else if (v13 < 1) {
-                *(s16 *)v10 = 1;
+            value_2 = 1;
+            value_6 = 1;
+            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 1250;
+            value_8 = *(s32 *)club * 73;
+            text_3 = (char *)*(s32 *)this;
+            value_9 = *(s16 *)(value_8 + (s32)text_3 + 6);
+            value_7 = value_8 + (s32)text_3 + 6;
+            if (value_9 > 3000) {
+                *(s16 *)value_7 = 3000;
+            } else if (value_9 < 1) {
+                *(s16 *)value_7 = 1;
             }
-            ((T *)self)->fn_006a5a60(a1, a2, -2);
-            if (v9 <= 730) {
-                if (fn_0090cfc0(0x3a98) + 1250 >= *(s16 *)(a2 + 128)) {
+            post_competition_verdict_news(competition, club, -2);
+            if (days_as_manager <= 730) {
+                if (random_below(0x3a98) + 1250 >= club->reputation) {
                     goto L43_l;
                 }
             } else {
@@ -186,40 +174,40 @@ void T::fn_006a5610(s32 a1, s32 a2)
             }
             break;
         case 0:
-            v2 = 1;
-            *(s16 *)(*(s32 *)a2 * 73 + *(s32 *)self + 6) -= 1750;
-            v5 = *(s32 *)a2 * 73;
-            v4 = *(s32 *)self;
-            v6 = *(s16 *)(v5 + v4 + 6);
-            v3 = v5 + v4 + 6;
-            if (v6 > 3000) {
-                *(s16 *)v3 = 3000;
-            } else if (v6 < 1) {
-                *(s16 *)v3 = 1;
+            value_2 = 1;
+            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 1750;
+            value_4 = *(s32 *)club * 73;
+            text_2 = (char *)*(s32 *)this;
+            value_5 = *(s16 *)(value_4 + (s32)text_2 + 6);
+            value_3 = value_4 + (s32)text_2 + 6;
+            if (value_5 > 3000) {
+                *(s16 *)value_3 = 3000;
+            } else if (value_5 < 1) {
+                *(s16 *)value_3 = 1;
             }
-            ((T *)self)->fn_006a5a60(a1, a2, -3);
+            post_competition_verdict_news(competition, club, -3);
             goto L49_l;
         default:
             return;
         }
-        v7 = *(s32 *)(self + 4);
-        *(s32 *)(local_8 + 2) = *(s32 *)a2;
-        *(s8 *)local_8 = v8;
-        *(s8 *)(local_8 + 1) = 0;
-        ((T *)v7)->fn_0068d0d0((u32)local_8, 6);
+        pending_sackings = this->pending_sackings;
+        *(s32 *)&text[2] = *(s32 *)club;
+        *(s8 *)text = value_6;
+        *(s8 *)&text[1] = 0;
+        pending_sackings->append_item((u32)text, 6);
         return;
     L43_l:;
         ;
-        ((T *)self)->fn_0069aba0(a2, 0);
+        consider_sacking(club, 0);
         return;
     L49_l:;
         ;
-        v1 = *(s32 *)a2;
-        *(s8 *)local_8 = v2;
-        *(s32 *)(local_8 + 2) = v1;
-        *(s8 *)(local_8 + 1) = 0;
+        value = *(s32 *)club;
+        *(s8 *)text = value_2;
+        *(s32 *)&text[2] = value;
+        *(s8 *)&text[1] = 0;
     L50_l:;
         ;
-        ((T *)*(s32 *)(self + 4))->fn_0068d0d0((u32)local_8, 6);
+        this->pending_sackings->append_item((u32)text, 6);
     }
 }

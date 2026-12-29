@@ -1,22 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0055e5f0(s32 a1, s32 a2)
+s32 compare_ban_keys(s32 left, s32 right)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v4 = *(s32 *)(a1 + 4);
-    v3 = *(s32 *)(a2 + 4);
-    if (v4 != v3) {
-        return v4 - v3;
+    s32 value = *(s32 *)(left + 4);
+    s32 value_2 = *(s32 *)(right + 4);
+    if (value != value_2) {
+        return value - value_2;
     }
-    v2 = *(s32 *)a1;
-    if (v2 != -1) {
-        v1 = *(s32 *)a2;
-        if (v1 != -1) {
-            return v2 - v1;
+    s32 value_3 = *(s32 *)left;
+    if (value_3 != -1) {
+        s32 value_4 = *(s32 *)right;
+        if (value_4 != -1) {
+            return value_3 - value_4;
         }
     }
     return 0;

@@ -11,6 +11,7 @@
     play.py check [OUT [SCENARIO]]          everything stored in match/plays, in one build: plays three days and saves the game, or that scenario
     play.py store OUT                       take the result over into match/plays, with what each source was seen to do
     play.py watch SCENARIO                  play the original once more and note all functions it calls, those too that the rig's list lacks
+    play.py carry [COMMIT]                  after a rewrite: sources that give the same machine code as in that commit keep their answers
     play.py show                            how much of the game is exact, plays, does the same in the emulator, or is idle
 
 An exact source compiles to the bytes the game has anyway, so its original bytes stay. Every other source goes into a new
@@ -20,8 +21,10 @@ well under a minute, and leaving a function out is one jump less. OUT gets cm010
 from __future__ import annotations
 
 import argparse
+import contextlib
 import functools
 import hashlib
+import io
 import itertools
 import json
 import os
@@ -30,6 +33,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -375,11 +379,18 @@ def drafted(va: int) -> tuple[list[str], str]:
     return [], str(why)
 
 
+SCALAR = r"^ *(?:s8|u8|s16|u16|s32|u32|s64|u64|float|double|char|(?:const )?\w+ \*+) ?(\w+);$"
+
+
 def never_set(source: str) -> list[str]:
-    """Variables a draft reads and nothing sets: the tool has lost an assignment."""
-    text = re.sub(r"^ *(?:const )?\w+ v\d+;$|\bvirtual [^;]*;", "", source, flags=re.M)
-    used, is_set = set(re.findall(r"\bv\d+\b", text)), set(re.findall(r"(?<!\w)(v\d+) = ", text)) | set(re.findall(r"&(v\d+)\b", text))
-    return [v for v in dict.fromkeys(re.findall(r"^ *\w+ (v\d+);$", source, re.M)) if v in used - is_set]
+    """Variables a draft reads and nothing sets: the tool has lost an assignment. What is so on purpose has a name with `unset`."""
+    if "__asm" in source:                       # there a value may come out of the instructions
+        return []
+    body = re.sub(r"(?ms)^( *)(?:struct|union) ?\w* ?\{\n.*?^\1\}", "", source[max(0, source.find("\n{\n")):])
+    text = re.sub(SCALAR, "", body, flags=re.M)
+    words = set(re.findall(r"\w+", text))
+    is_set = set(re.findall(r"(?<![\w.>])(\w+) = ", text)) | set(re.findall(r"&(\w+)\b", text))
+    return [v for v in dict.fromkeys(re.findall(SCALAR, body, re.M)) if v in words - is_set and not v.startswith("unset")]
 
 
 def set_too_late(sources: dict[int, str]) -> dict[int, str]:
@@ -391,6 +402,8 @@ def set_too_late(sources: dict[int, str]) -> dict[int, str]:
             va = int(name[3:], 16)
             if m := re.search(r"C4700: local variable '(\w+)'", error):
                 text = re.sub(rf"^( *)(?=[\w ]+ (?:{m[1]}(?:\[\d+\])+|{m[1] if m[1].startswith('unset') else '-'});$)", r"\1static ", todo[va], flags=re.M)
+                if m[1] == "frame":          # the whole frame with names for its parts
+                    text = re.sub(r"^( *)(?=struct(?: \w+)? \{\n(?:\1 .*\n)+\1\} frame;$)", r"\1static ", text, flags=re.M)
                 found, again = (found | {va: m[1]}, again) if text == todo[va] else (found, again | {va: text})
         todo = again
     return found
@@ -774,6 +787,7 @@ RANK = {"same": 0, "partly": 1, "not checked": 2, "": 2, "explained": 2, "differ
 INPUTS = 60
 ENOUGH = 80             # per cent of the function that the inputs reach; below it the emulator is right about a part only
 EXPLAINED = re.compile(r"^// Emulator: differs, but \S", re.M)       # someone read why, and wrote it there: the function may be stored, unverified
+EXPLAINED_WHY = re.compile(EXPLAINED.pattern + r".*", re.M)
 RUNS = 10               # and so many of them have to say something and to come to the end
 
 
@@ -977,14 +991,87 @@ def store(out: Path) -> None:
             path.unlink()
             continue
         rows[key] = said
+    write_seen(rows)
+
+
+def write_seen(rows: dict[str, dict[str, str]]) -> None:
     lines = ["\t".join([key, *(f"{where}={word}" for where, word in sorted(said.items()))]) + "\n" for key, said in sorted(rows.items())]
     (PLAYS / "seen.tsv").write_text("".join(lines), encoding="utf-8", newline="\n")
 
 
-def seen() -> dict[str, dict[str, str]]:
-    path = PLAYS / "seen.tsv"
+def seen(folder: Path | None = None) -> dict[str, dict[str, str]]:
+    path = (folder or PLAYS) / "seen.tsv"
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     return {key: dict(word.split("=") for word in words) for key, *words in (line.split("\t") for line in lines)}
+
+
+@contextlib.contextmanager
+def headers_of(folder: Path):
+    """Compile with the headers of this copy of match/."""
+    now, match.HERE = match.HERE, folder
+    match.header.cache_clear()
+    match.reached.cache_clear()
+    try:
+        yield
+    finally:
+        match.HERE = now
+        match.header.cache_clear()
+        match.reached.cache_clear()
+
+
+def machine_code(sources: dict[int, str]) -> dict[int, tuple]:
+    """What an answer rests on: the linked code and data of each function, the pins it sets itself, and a reason written for the emulator."""
+    out = {}
+    for name, (data, _) in match.compile_all({f"fn_{va:08x}": s for va, s in sources.items()}).items():
+        va = int(name[3:], 16)
+        with contextlib.suppress(match.Unresolved):
+            if data and (pinned := settled(va, sources[va])) is not None:
+                out[va] = place(va, data, sources[va], 0x01000000), sorted(pinned.items()), [m[0] for m in EXPLAINED_WHY.finditer(sources[va])]
+    return out
+
+
+TABLES = ("classes.tsv", "symbols.tsv", "constants.tsv", "functions.tsv")       # what match.py takes addresses from
+
+
+def moved_in(old: Path, new: Path) -> bool:
+    """Whether a name of both tables stands for another address, or an address of both for another size"""
+    def rows(path: Path) -> dict[str, list[str]]:
+        lines = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines() if line and line[0] != "#"] if path.exists() else []
+        return {row[1]: row[:1] for row in lines} if path.name in ("classes.tsv", "symbols.tsv") else {row[0]: row[1:] for row in lines}
+    a, b = rows(old), rows(new)
+    return any(b[name] != a[name] for name in a.keys() & b.keys())
+
+
+def carry(before: Path) -> None:
+    """The answers for the stored sources of `before`, an older copy of match/, hold for those of today that give the same machine code."""
+    match.game()                                # with the tables of today, before the older headers are in use
+    if moved := [name for name in TABLES if moved_in(before / name, match.HERE / name)]:
+        raise SystemExit(f"{', '.join(moved)}: a name has another address now, so the code of the older sources cannot be told")
+    known, now = seen(), match.load(PLAYS)
+    known = {key: said for key, said in seen(before / "plays").items() if key not in known} | known         # one carried in vain has its answers there
+    old = {va: s for va, s in match.load(before / "plays").items() if va in now}
+    with headers_of(before):
+        keys = {va: Verdicts.key(va, s) for va, s in old.items()}
+    todo = {va for va in old if Verdicts.key(va, now[va]) not in known and keys[va] in known and "" not in known[keys[va]]}
+    with headers_of(before):
+        earlier = machine_code({va: old[va] for va in todo})
+    today = machine_code({va: now[va] for va in todo})
+    same_code = {va for va in earlier if earlier[va] == today.get(va)}
+    rows = {key: said for key, said in known.items() if "" in said}
+    for va, source in now.items():
+        key = Verdicts.key(va, source)
+        rows.setdefault(key, known.get(key) or (known[keys[va]] if va in same_code else {}))
+    write_seen(rows)
+    left = sorted(todo - same_code)
+    print(f"{len(same_code)} of {len(todo)} rewritten sources give the same code and keep their answers" + "".join(f"\n  fn_{va:08x} has to play again" for va in left))
+
+
+def copy_of(revision: str, folder: Path) -> Path:
+    """match/ as it was committed there"""
+    packed = subprocess.run(["git", "archive", revision, "match"], cwd=match.HERE.parent, capture_output=True, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(packed)) as tar:
+        tar.extractall(folder, filter="data")
+    return folder / "match"
 
 
 def levels() -> dict[int, str]:
@@ -1074,7 +1161,7 @@ def write(folder: Path, sources: dict[int, str], original: bytes) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "watch", "check", "store", "show"))
+    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "watch", "check", "store", "show", "carry"))
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("scenario", nargs="?")
     parser.add_argument("--drafts", type=Path, action="append", help="a folder of sources; the first folder is tried first")
@@ -1085,6 +1172,10 @@ def main() -> None:
     parser.add_argument("--work", type=Path, help="where `reference` puts its raw logs, 2 bytes for each random number (default: beside the kept runs)")
     a = parser.parse_args()
     if a.what == "show":
+        return show()
+    if a.what == "carry":
+        with tempfile.TemporaryDirectory() as folder:
+            carry(copy_of(str(a.out or "HEAD"), Path(folder)))
         return show()
     if a.what == "check":
         sys.exit(not check(a.out or env.ROOT / "CM0102/Runtime/play-check", (a.scenario,) if a.scenario else CHECKED, a.seconds))

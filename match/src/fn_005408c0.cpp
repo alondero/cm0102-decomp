@@ -1,27 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-s32 fn_0053d980(s32, s32, s32);
-
-u8 fn_005408c0(s32 a1, s32 a2)
+u8 get_reputation_scope(Person *person, Person *viewer)
 {
-    if (a2 != 0) {
-        if (*(s32 *)(a1 + 57) != 0 && *(s32 *)(a1 + 57) == *(s32 *)(a2 + 57)) {
+    if (viewer != 0) {
+        if (person->club != 0 && person->club == viewer->club) {
             return 0;
         }
-        if (*(s32 *)(a1 + 57) != 0 && *(s32 *)(a2 + 57) != 0 && *(s32 *)(*(s32 *)(a1 + 57) + 83) == *(s32 *)(*(s32 *)(a2 + 57) + 83)) {
+        if (person->club != 0 && viewer->club != 0 && person->club->nation == viewer->club->nation) {
             return 0;
         }
-        if (*(s32 *)(a1 + 26) == *(s32 *)(a2 + 26)) {
+        if (person->nation == viewer->nation) {
             return 2;
         }
-        if (fn_0053d980(a2, *(s32 *)(a1 + 26), 1) == 0) {
+        if (is_foreign_player(viewer, person->nation, 1) == 0) {
             return 2;
         }
-        if (*(s32 *)(a1 + 57) != 0 && fn_0053d980(a2, *(s32 *)(*(s32 *)(a1 + 57) + 83), 1) == 0) {
+        if (person->club != 0 && is_foreign_player(viewer, person->club->nation, 1) == 0) {
             return 3;
         }
-        if (*(s32 *)a2 < *(s32 *)g_00ae2364 - 16 && *(s32 *)(a1 + 97) != 0 && *(s32 *)(a2 + 57) != 0 && *(s16 *)(*(s32 *)(a1 + 97) + 9) + *(s16 *)(*(s32 *)(a2 + 57) + 128) >= 0x36b0) {
+        if (*(s32 *)viewer < person_count - 16 && person->player != 0 && viewer->club != 0 && person->player->home_reputation + viewer->club->reputation >= 0x36b0) {
             return 3;
         }
     }

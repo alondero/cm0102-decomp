@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
-extern "C" s32 fn_0094f5b0(s32, s32);
 
 extern "C" u32 fn_0094a698()
 {

@@ -1,149 +1,147 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00935f90(s32, s32, s32, s32, s32);
-
-u32 fn_00935cb0(s32 a1)
+u32 find_stem_partners(s32 hinter)
 {
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    u16 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    u16 v32;
-    v7 = 0;
-    v2 = 0;
-    v22 = *(s32 *)(a1 + 40);
-    v31 = *(s16 *)(*(s32 *)(a1 + 10) + *(s16 *)(a1 + 4) * 2 - 2);
-    if (v31 >= 0) {
-        v3 = 0;
-        v4 = 0;
+    s32 entry_index;
+    s16 done;
+    s32 i;
+    s32 candidate_count;
+    s32 point;
+    s32 is_straight;
+    s32 zero;
+    s32 k;
+    s16 j;
+    s16 other;
+    s32 out_dy;
+    s32 out_dx;
+    s32 best_out;
+    s32 score_out;
+    s32 distance;
+    s32 abs_dx;
+    s32 dx;
+    s32 abs_dy;
+    s32 dy;
+    s32 cross_out;
+    s32 point_flags;
+    s32 flags;
+    s32 vertical_bits;
+    u16 other_flags;
+    s32 horizontal_bits;
+    s32 in_dy;
+    s32 in_dx;
+    s32 best_in;
+    s32 score_in;
+    s32 cross_in;
+    s32 last_point;
+    u16 flag;
+    zero = 0;
+    done = 0;
+    flags = *(s32 *)(hinter + 40);
+    last_point = ((s16 *)*(s32 *)(hinter + 10))[*(s16 *)(hinter + 4) - 1];
+    if (last_point >= 0) {
+        i = 0;
+        candidate_count = 0;
         do {
-            *(s16 *)(*(s32 *)(a1 + 52) + v3 * 2) = -1;
-            *(s16 *)(*(s32 *)(a1 + 56) + v3 * 2) = -1;
-            v32 = *(u16 *)(v22 + v3 * 2);
-            if ((s8)(v32 & 131) != 0 && (s8)(v32 >> 8 & 120) != 0 && *(s16 *)(*(s32 *)(a1 + 28) + v3 * 2) != v3) {
-                v4 = v4 + 1;
-                *(s16 *)(*(s32 *)(a1 + 36) + v4 * 2 - 2) = v3;
+            ((s16 *)*(s32 *)(hinter + 52))[i] = -1;
+            ((s16 *)*(s32 *)(hinter + 56))[i] = -1;
+            flag = ((u16 *)flags)[i];
+            if ((s8)(flag & 131) != 0 && (s8)(flag >> 8 & 120) != 0 && ((s16 *)*(s32 *)(hinter + 28))[i] != i) {
+                candidate_count++;
+                ((s16 *)*(s32 *)(hinter + 36))[candidate_count - 1] = i;
             }
-            v3 = v3 + 1;
-        } while (v3 <= v31);
+            i++;
+        } while (i <= last_point);
     } else {
-        v3 = 0;
-        v4 = 0;
+        i = 0;
+        candidate_count = 0;
     }
-    if (v4 > 0) {
-        v1 = 0;
-        v21 = a1;
+    if (candidate_count > 0) {
+        entry_index = 0;
+        point_flags = hinter;
         while (1) {
-            v9 = v7;
-            v5 = *(s16 *)(*(s32 *)(a1 + 36) + v1 * 2);
-            v11 = *(s32 *)(*(s32 *)(a1 + 76) + v5 * 4);
-            v21 = (u16)*(s16 *)(v22 + v5 * 2);
-            v27 = *(s32 *)(*(s32 *)(a1 + 64) + v5 * 4);
-            v26 = *(s32 *)(*(s32 *)(a1 + 68) + v5 * 4);
-            v12 = *(s32 *)(*(s32 *)(a1 + 72) + v5 * 4);
-            if (v12 == v27) {
-                v6 = 1;
-                if (v11 == v26) {
+            j = zero;
+            point = ((s16 *)*(s32 *)(hinter + 36))[entry_index];
+            out_dy = ((s32 *)*(s32 *)(hinter + 76))[point];
+            point_flags = (u16)((s16 *)flags)[point];
+            in_dx = ((s32 *)*(s32 *)(hinter + 64))[point];
+            in_dy = ((s32 *)*(s32 *)(hinter + 68))[point];
+            out_dx = ((s32 *)*(s32 *)(hinter + 72))[point];
+            if (out_dx == in_dx) {
+                is_straight = 1;
+                if (out_dy == in_dy) {
                     goto L13_l;
                 }
             }
-            v6 = v7;
+            is_straight = zero;
         L13_l:;
             ;
-            v13 = 0x7fff;
-            v28 = 0x7fff;
-            v8 = 0;
+            best_out = 0x7fff;
+            best_in = 0x7fff;
+            k = 0;
             do {
-                v10 = *(s16 *)(*(s32 *)(a1 + 36) + v8 * 2);
-                if (v10 != v5) {
-                    v24 = *(u16 *)(v22 + v10 * 2);
-                    v23 = v24 & 0x5000;
-                    v25 = v24 & 0x2800;
-                    if (v25 != 0 && (v21 & 0x2800) != 0 || v23 != 0 && (v21 & 0x5000) != 0) {
-                        v17 = *(s16 *)(*(s32 *)(a1 + 44) + v10 * 2) - *(s16 *)(*(s32 *)(a1 + 44) + v5 * 2);
-                        v19 = *(s16 *)(*(s32 *)(a1 + 48) + v10 * 2) - *(s16 *)(*(s32 *)(a1 + 48) + v5 * 2);
-                        v16 = v17;
-                        if (v17 < 0) {
-                            v16 = -v17;
+                other = ((s16 *)*(s32 *)(hinter + 36))[k];
+                if (other != point) {
+                    other_flags = ((u16 *)flags)[other];
+                    vertical_bits = other_flags & 0x5000;
+                    horizontal_bits = other_flags & 0x2800;
+                    if (horizontal_bits != 0 && (point_flags & 0x2800) != 0 || vertical_bits != 0 && (point_flags & 0x5000) != 0) {
+                        dx = ((s16 *)*(s32 *)(hinter + 44))[other] - ((s16 *)*(s32 *)(hinter + 44))[point];
+                        dy = ((s16 *)*(s32 *)(hinter + 48))[other] - ((s16 *)*(s32 *)(hinter + 48))[point];
+                        abs_dx = dx;
+                        if (dx < 0) {
+                            abs_dx = -dx;
                         }
-                        v18 = v19;
-                        if (v19 < 0) {
-                            v18 = -v19;
+                        abs_dy = dy;
+                        if (dy < 0) {
+                            abs_dy = -dy;
                         }
-                        if (v16 > v18) {
-                            v15 = (v18 >> 2) + (v16 >> 1);
+                        if (abs_dx > abs_dy) {
+                            distance = (abs_dy >> 2) + (abs_dx >> 1);
                         } else {
-                            v15 = (v18 >> 1) + (v16 >> 2);
+                            distance = (abs_dy >> 1) + (abs_dx >> 2);
                         }
-                        if (v15 < v28 && (v25 != 0 && (v21 & 2048) != 0 || v23 != 0 && (v21 & 0x1000) != 0)) {
-                            v30 = v19 * v27 - v17 * v26 >> 14;
-                            if (v30 < 0) {
-                                v30 = -v30;
+                        if (distance < best_in && (horizontal_bits != 0 && (point_flags & 2048) != 0 || vertical_bits != 0 && (point_flags & 0x1000) != 0)) {
+                            cross_in = dy * in_dx - dx * in_dy >> 14;
+                            if (cross_in < 0) {
+                                cross_in = -cross_in;
                             }
-                            v29 = v30 + v15;
-                            if (v29 < v28) {
-                                if (fn_00935f90(a1, v5, v10, v27, v26) != 0) {
-                                    *(s16 *)(*(s32 *)(a1 + 52) + v5 * 2) = v10;
-                                    v28 = v29;
+                            score_in = cross_in + distance;
+                            if (score_in < best_in) {
+                                if (is_facing_point(hinter, point, other, in_dx, in_dy) != 0) {
+                                    ((s16 *)*(s32 *)(hinter + 52))[point] = other;
+                                    best_in = score_in;
                                 }
                             }
                         }
-                        if (v6 == 0 && v15 < v13 && (v25 != 0 && (v21 & 0x2000) != 0 || v23 != 0 && (v21 & 0x4000) != 0)) {
-                            v20 = v19 * v12 - v17 * v11 >> 14;
-                            if (v20 < 0) {
-                                v20 = -v20;
+                        if (is_straight == 0 && distance < best_out && (horizontal_bits != 0 && (point_flags & 0x2000) != 0 || vertical_bits != 0 && (point_flags & 0x4000) != 0)) {
+                            cross_out = dy * out_dx - dx * out_dy >> 14;
+                            if (cross_out < 0) {
+                                cross_out = -cross_out;
                             }
-                            v14 = v20 + v15;
-                            if (v14 < v13) {
-                                if (fn_00935f90(a1, v5, v10, v12, v11) != 0) {
-                                    *(s16 *)(*(s32 *)(a1 + 56) + v5 * 2) = v10;
-                                    v13 = v14;
+                            score_out = cross_out + distance;
+                            if (score_out < best_out) {
+                                if (is_facing_point(hinter, point, other, out_dx, out_dy) != 0) {
+                                    ((s16 *)*(s32 *)(hinter + 56))[point] = other;
+                                    best_out = score_out;
                                 }
                             }
                         }
                     }
                 }
-                v9 = v9 + 1;
-                v8 = v9;
-            } while (v8 < v4);
-            if (v6 != 0) {
-                *(s16 *)(*(s32 *)(a1 + 56) + v5 * 2) = *(s16 *)(*(s32 *)(a1 + 52) + v5 * 2);
+                j++;
+                k = j;
+            } while (k < candidate_count);
+            if (is_straight != 0) {
+                ((s16 *)*(s32 *)(hinter + 56))[point] = ((s16 *)*(s32 *)(hinter + 52))[point];
             }
-            v2 = v2 + 1;
-            v1 = v2;
-            if (v1 >= v4) {
+            done++;
+            entry_index = done;
+            if (entry_index >= candidate_count) {
                 break;
             }
-            v7 = 0;
+            zero = 0;
         }
-        return v1;
+        return entry_index;
     }
-    return v3;
+    return i;
 }

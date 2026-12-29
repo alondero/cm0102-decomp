@@ -1,19 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_007293c0();
-};
-
-u32 T::fn_007293c0()
+char *MatchStats::free_index()
 {
-    u32 self = (u32)this;
-    u32 value;
-    value = *(u32 *)self;
+    u32 *self = (u32 *)this;
+    char *value;
+    value = (char *)*self;
     if (value != 0) {
-        value = fn_00944c94((void *)value);
-        *(u32 *)self = 0;
-        *(u32 *)(self + 4) = 0;
+        value = delete_object((s32)(void *)value);
+        *self = 0;
+        self[1] = 0;
     }
     return value;
 }

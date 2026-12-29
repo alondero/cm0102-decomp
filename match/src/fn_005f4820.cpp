@@ -1,8 +1,8 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cedd4[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 hol_cup_source[];  // g_009cedd4
 extern "C" u8 g_009cf338[];
 extern "C" u8 g_009cf568[];
 extern "C" u8 g_009cf56c[];
@@ -10,23 +10,23 @@ extern "C" u8 g_009cf6e8[];
 extern "C" u8 g_009cf6f0[];
 extern "C" u8 g_009cf6f8[];
 extern "C" u8 g_009cf764[];
-extern "C" u8 g_00ae235c[];
+extern "C" u8 club_count[];  // g_00ae235c
 extern "C" u8 g_00ae23a8[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004afb40(s32, s32);
-void fn_004afbd0(s32, s16, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+extern "C" u8 clubs[];  // g_00ae23b4
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void shuffle_pointers(s32, s32);  // fn_004afb40
+void shuffle_top_clubs(s32, s16, s32);  // fn_004afbd0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945501(s32, s32);
-void fn_0053fe50();
+extern "C" s32 absolute_value(s32, s32);  // fn_00945501
+void compare_clubs_by_latitude_database();  // fn_0053fe50
 #pragma pack(1)
 struct T { u8 x[238]; s32 *team; s32 count;
-    u32 fn_005f4820();
+    u32 choose_dutch_cup_entrants();  // fn_005f4820
 };
 
 inline s32 has(s32 *team, s32 count, s32 p) {
@@ -35,7 +35,7 @@ inline s32 has(s32 *team, s32 count, s32 p) {
     return 0;
 }
 
-u32 T::fn_005f4820()
+u32 T::choose_dutch_cup_entrants()
 {
     s32 self = (s32)this;
     s32 a[300];
@@ -47,19 +47,19 @@ u32 T::fn_005f4820()
 #define TEAM team
 #define COUNT count
 #define DIVISION (*(s32 *)g_00ae23a8 + *(s32 *)g_009cf338 * 290)
-#define CLUBS for (p = *(s32 *)g_00ae23b4, i = 0; i < *(s32 *)g_00ae235c; i++, p += 581)
+#define CLUBS for (p = *(s32 *)clubs, i = 0; i < *(s32 *)club_count; i++, p += 581)
 #define IS(x) (*(s32 *)(p + 87) != 0 && *(s32 *)*(s32 *)(p + 87) == *(s32 *)(x))
     COUNT = 86;
     na = 0;
-    TEAM = (s32 *)fn_00945501(4, 86);
+    TEAM = (s32 *)absolute_value(4, 86);
     if (TEAM == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009cedd4, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 812);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)hol_cup_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 812);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return 0;
     }
@@ -77,27 +77,27 @@ u32 T::fn_005f4820()
     }
     for (i = 0; i < 50; i++)
         TEAM[n++] = TEAM[i];
-    fn_00945333((s32)TEAM, n, 4, (u32)fn_0053fe50);
+    fn_00945333((s32)TEAM, n, 4, (u32)compare_clubs_by_latitude_database);
     for (i = 0; i < n; i++)
         for (j = i + 1; j < n; j++)
             if (TEAM[i] == TEAM[j]) TEAM[j] = 0;
-    fn_004afbd0((u32)a, na, 50);
+    shuffle_top_clubs((u32)a, na, 50);
     for (i = 0; i < 50; i++)
         for (j = 0; j < n; j++)
             if (TEAM[j] == 0) {
                 TEAM[j] = a[i];
                 break;
             }
-    fn_004afb40((s32)&TEAM[0], 8);
-    fn_004afb40((s32)&TEAM[8], 8);
-    fn_004afb40((s32)&TEAM[16], 8);
-    fn_004afb40((s32)&TEAM[24], 8);
-    fn_004afb40((s32)&TEAM[32], 8);
-    fn_004afb40((s32)&TEAM[40], 8);
-    fn_004afb40((s32)&TEAM[48], 8);
-    fn_004afb40((s32)&TEAM[56], 8);
-    fn_004afb40((s32)&TEAM[64], 8);
-    fn_004afb40((s32)&TEAM[72], n - 72);
+    shuffle_pointers((s32)&TEAM[0], 8);
+    shuffle_pointers((s32)&TEAM[8], 8);
+    shuffle_pointers((s32)&TEAM[16], 8);
+    shuffle_pointers((s32)&TEAM[24], 8);
+    shuffle_pointers((s32)&TEAM[32], 8);
+    shuffle_pointers((s32)&TEAM[40], 8);
+    shuffle_pointers((s32)&TEAM[48], 8);
+    shuffle_pointers((s32)&TEAM[56], 8);
+    shuffle_pointers((s32)&TEAM[64], 8);
+    shuffle_pointers((s32)&TEAM[72], n - 72);
     CLUBS {
         if (IS(g_009cf568) && n < COUNT && *(s32 *)(p + 475) == *(s32 *)g_009cf6f8)
             TEAM[n++] = p;
@@ -113,7 +113,7 @@ u32 T::fn_005f4820()
     if (n < COUNT) {
         for (i = 0; i < COUNT; i++) {
             if (TEAM[i] == 0) {
-                for (p = *(s32 *)g_00ae23b4, k = 0; k < *(s32 *)g_00ae235c; k++, p += 581) {
+                for (p = *(s32 *)clubs, k = 0; k < *(s32 *)club_count; k++, p += 581) {
                     if (IS(g_009cf764) && *(s32 *)(p + 83) == DIVISION) {
                         if (!has(TEAM, COUNT, p)) {
                             TEAM[i] = p;

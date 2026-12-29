@@ -1,11 +1,10 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" __declspec(dllimport) void __stdcall GlobalMemoryStatus(s32);
 
-u32 fn_007a1710()
+u32 get_total_memory_megabytes()
 {
-    u8 local_20[32];
-    *(s32 *)local_20 = 32;
-    GlobalMemoryStatus((u32)local_20);
-    return (u32)(*(s32 *)(local_20 + 20) + *(s32 *)(local_20 + 12)) >> 20;
+    s32 values[8];
+    values[0] = 32;
+    GlobalMemoryStatus((u32)values);
+    return (u32)(values[5] + values[3]) >> 20;
 }

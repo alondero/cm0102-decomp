@@ -1,85 +1,62 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009cf314[];
-extern "C" u8 g_009cf79c[];
-extern "C" u8 g_009cf7a0[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00ae2c92[];
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-struct T {
-    void fn_005faec0(s32);
-    s32 fn_0068d1b0();
-    void fn_00785790(s32, s32);
-    void fn_00786640(s32, s32);
-    void fn_00786780(s32);
-};
 
-void T::fn_005faec0(s32 a1)
+void HostCountry::announce_hosts(LinkedList *entries)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    *(s32 *)(a1 + 10) = *(s32 *)(a1 + 2);
-    v1 = ((T *)a1)->fn_0068d1b0();
-    if (v1 != 0) {
-        v2 = a1;
+    LinkedList *linked_list;
+    Continent *continent;
+    Continent *continent_2;
+    entries->field_a = entries->field_2;
+    s32 item = entries->next_item();
+    if (item != 0) {
+        linked_list = entries;
         do {
-            v9 = *(s32 *)v1;
-            v8 = *(s8 *)(v9 + 30);
-            if (v8 <= 0 && v8 != -3 || *(u16 *)g_00ae2c92 != *(u16 *)(v9 + 4) - 8) {
-                v10 = *(s32 *)v9;
-                if (v10 != *(s32 *)g_009cf7a0 && (v10 != *(s32 *)g_009cf79c || *(s16 *)(v9 + 4) != 2006 || *(s32 *)(v9 + 6) != *(s32 *)g_009cf314)) {
-                    if (v8 == -1) {
-                        Message o_frame_0(4, 0);
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(0, *(s32 *)*(s32 *)v1);
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(1, *(u16 *)(*(s32 *)v1 + 4));
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(2, *(s32 *)(*(s32 *)v1 + 6));
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(3, *(s32 *)(*(s32 *)v1 + 10));
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(4, *(s32 *)(*(s32 *)v1 + 14));
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(5, *(s32 *)(*(s32 *)v1 + 18));
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(6, *(s32 *)(*(s32 *)v1 + 22));
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(7, *(s32 *)(*(s32 *)v1 + 26));
-                        v7 = *(s32 *)(*(s32 *)*(s32 *)v1 * 107 + *(s32 *)g_00ae23d0 + 89);
-                        if (v7 != 0) {
-                            ((T *)*(s32 *)g_00b7431c)->fn_00786640((u32)(u8 *)&o_frame_0, v7);
+            s32 value = *(s32 *)item;
+            s8 value_2 = *(s8 *)(value + 30);
+            if (value_2 <= 0 && value_2 != -3 || *(u16 *)&game_year != *(u16 *)(value + 4) - 8) {
+                s32 value_3 = *(s32 *)value;
+                if (value_3 != g_009cf7a0 && (value_3 != g_009cf79c || *(s16 *)(value + 4) != 2006 || *(s32 *)(value + 6) != g_009cf314)) {
+                    if (value_2 == -1) {
+                        Message news(4, 0);
+                        ((NewsObject *)&news)->set_value(0, *(s32 *)*(s32 *)item);
+                        ((NewsObject *)&news)->set_value(1, *(u16 *)(*(s32 *)item + 4));
+                        ((NewsObject *)&news)->set_value(2, *(s32 *)(*(s32 *)item + 6));
+                        ((NewsObject *)&news)->set_value(3, *(s32 *)(*(s32 *)item + 10));
+                        ((NewsObject *)&news)->set_value(4, *(s32 *)(*(s32 *)item + 14));
+                        ((NewsObject *)&news)->set_value(5, *(s32 *)(*(s32 *)item + 18));
+                        ((NewsObject *)&news)->set_value(6, *(s32 *)(*(s32 *)item + 22));
+                        ((NewsObject *)&news)->set_value(7, *(s32 *)(*(s32 *)item + 26));
+                        continent_2 = competitions[*(s32 *)*(s32 *)item].continent;
+                        if (continent_2 != 0) {
+                            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_continent((char *)&news, continent_2);
                         } else {
-                            ((T *)*(s32 *)g_00b7431c)->fn_00786780((u32)(u8 *)&o_frame_0);
+                            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_all((char *)&news);
                         }
                     } else {
                         {
                         Message o_frame_e0(5, 0);
-                        v6 = *(s32 *)v1;
-                        v5 = *(s8 *)(v6 + 30);
-                        if (v5 == -3) {
-                            v5 = 0;
+                        s32 value_4 = *(s32 *)item;
+                        s8 value_5 = *(s8 *)(value_4 + 30);
+                        if (value_5 == -3) {
+                            value_5 = 0;
                         }
-                        ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(0, *(s32 *)v6);
-                        ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(1, *(u16 *)(*(s32 *)v1 + 4));
-                        v4 = v5 * 8;
-                        ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(2, *(s32 *)(*(s32 *)v1 + v4 + 6));
-                        ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(3, *(s32 *)(*(s32 *)v1 + v4 + 10));
-                        v3 = *(s32 *)(*(s32 *)*(s32 *)v1 * 107 + *(s32 *)g_00ae23d0 + 89);
-                        if (v3 != 0) {
-                            ((T *)*(s32 *)g_00b7431c)->fn_00786640((u32)(u8 *)&o_frame_e0, v3);
+                        ((NewsObject *)&o_frame_e0)->set_value(0, *(s32 *)value_4);
+                        ((NewsObject *)&o_frame_e0)->set_value(1, *(u16 *)(*(s32 *)item + 4));
+                        s32 value_6 = value_5 * 8;
+                        ((NewsObject *)&o_frame_e0)->set_value(2, *(s32 *)(*(s32 *)item + value_6 + 6));
+                        ((NewsObject *)&o_frame_e0)->set_value(3, *(s32 *)(*(s32 *)item + value_6 + 10));
+                        continent = competitions[*(s32 *)*(s32 *)item].continent;
+                        if (continent != 0) {
+                            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_continent((char *)&o_frame_e0, continent);
                         } else {
-                            ((T *)*(s32 *)g_00b7431c)->fn_00786780((u32)(u8 *)&o_frame_e0);
+                            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_all((char *)&o_frame_e0);
                         }
                         }
-                        v2 = a1;
+                        linked_list = entries;
                     }
                 }
             }
-            v1 = ((T *)v2)->fn_0068d1b0();
-        } while (v1 != 0);
+            item = linked_list->next_item();
+        } while (item != 0);
     }
 }

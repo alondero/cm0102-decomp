@@ -1,18 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_004cbb60(u32, u32);
-    u32 fn_004cbd20(u32, u32, u32);
-    u32 fn_004cc0b0(u32, u32);
-};
-
-u32 T::fn_004cc0b0(u32 first, u32 second)
+u32 ContractManager::recall_if_at_link(Person *first, Club *second)
 {
     u32 self = (u32)this;
-    u8 result;
-    result = ((T *)self)->fn_004cbb60(first, second);
+    u8 result = ((ContractManager *)self)->get_club_link_kind(first, second);
     if (result != 1 && result != 3) {
         return 0;
     }
-    return ((T *)self)->fn_004cbd20(first, second, 0);
+    return ((ContractManager *)self)->recall_or_move_staff(first, second, 0);
 }

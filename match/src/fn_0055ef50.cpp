@@ -1,14 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0055ef50(s32);
-};
-
-u32 T::fn_0055ef50(s32 a1)
+Display *Display::construct_display(s32 mode)
 {
     s32 self = (s32)this;
     *(s32 *)(self + 0x12f525) = 0;
-    *(s32 *)(self + 0x12f541) = a1;
+    *(s32 *)(self + 0x12f541) = mode;
     *(s32 *)(self + 0x12f521) = 0;
     *(s32 *)(self + 0x12f505) = 0;
     *(s32 *)(self + 0x12f555) = 0;
@@ -26,5 +22,5 @@ u32 T::fn_0055ef50(s32 a1)
     *(s8 *)(self + 0x12f4fe) = 0;
     *(s16 *)(self + 0x12f501) = -1;
     *(s16 *)(self + 0x12f503) = -1;
-    return self;
+    return (Display *)self;
 }

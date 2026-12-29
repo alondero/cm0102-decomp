@@ -1,47 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf590[];
-extern "C" u8 g_009d037c[];
-extern "C" u8 g_009d0380[];
-extern "C" u8 g_009d0384[];
-extern "C" u8 g_009d0388[];
-extern "C" u8 g_009d038c[];
-extern "C" u8 g_009d0390[];
-extern "C" u8 g_009d0394[];
-extern "C" u8 g_009d0398[];
-extern "C" u8 g_009d039c[];
-extern "C" u8 g_009d03a0[];
-extern "C" u8 g_009d03a4[];
-extern "C" u8 g_009d03a8[];
-extern "C" u8 g_00aa1fb4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-s16 fn_0090a000(s32 a1)
+s16 get_side_conference_code(s32 club)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(a1 + 87);
-    if (v2 != 0 && *(s32 *)v2 == *(s32 *)g_009cf590) {
-        v1 = *(s32 *)a1;
-        if (v1 == *(s32 *)g_009d0390 || v1 == *(s32 *)g_009d0394 || v1 == *(s32 *)g_009d0388 || v1 == *(s32 *)g_009d0384 || v1 == *(s32 *)g_009d03a4 || v1 == *(s32 *)g_009d0380) {
+    char file_type[256];
+    char file_name[256];
+    s32 division = *(s32 *)(club + 87);
+    if (division != 0 && *(s32 *)division == g_009cf590) {
+        s32 club_id = *(s32 *)club;
+        if (club_id == g_009d0390 || club_id == g_009d0394 || club_id == g_009d0388 || club_id == g_009d0384 || club_id == g_009d03a4 || club_id == g_009d0380) {
             return 1043;
         }
-        if (v1 == *(s32 *)g_009d03a8 || v1 == *(s32 *)g_009d03a0 || v1 == *(s32 *)g_009d039c || v1 == *(s32 *)g_009d0398 || v1 == *(s32 *)g_009d038c || v1 == *(s32 *)g_009d037c) {
+        if (club_id == g_009d03a8 || club_id == g_009d03a0 || club_id == g_009d039c || club_id == g_009d0398 || club_id == g_009d038c || club_id == g_009d037c) {
             return 1044;
         }
-        fn_00944cff((u32)g_00aa1fb4, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1859);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path(usa_mls_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 1859);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
     return 0;
 }

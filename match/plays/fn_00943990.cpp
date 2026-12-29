@@ -1,76 +1,60 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00941580(s32);
-s16 fn_009415c0(s32);
-s32 fn_009443a0(s32, s32);
-
-u32 fn_00943990(s32 a1, s32 a2)
+Club *load_kerning_table(Finance *memory, Club *stream)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s16 v11;
-    s32 v12;
-    v1 = fn_009443a0(a1, 14);
-    *(s32 *)v1 = a1;
-    *(s16 *)(v1 + 4) = fn_009415c0(a2);
-    v11 = fn_009415c0(a2);
-    v10 = 1;
-    v12 = v1 + 4;
-    *(s32 *)(v1 + 6) = v11;
-    if (*(s16 *)v12 == 1) {
-        if (v11 == 0) {
-            *(s32 *)(v1 + 6) = fn_00941580(a2);
+    s32 kerning = allocate_guarded_memory(memory, 14);
+    *(s32 *)kerning = (s32)memory;
+    *(s16 *)(kerning + 4) = read_word(stream);
+    s16 count_word = read_word(stream);
+    s32 is_long_form = 1;
+    s32 version_ptr = kerning + 4;
+    *(s32 *)(kerning + 6) = count_word;
+    if (*(s16 *)version_ptr == 1) {
+        if (count_word == 0) {
+            *(s32 *)(kerning + 6) = read_dword(stream);
         } else {
-            v10 = 0;
+            is_long_form = 0;
         }
     } else {
-        v10 = 0;
+        is_long_form = 0;
     }
-    *(s32 *)(v1 + 10) = fn_009443a0(a1, *(s32 *)(v1 + 6) * 4);
-    for (v2 = 0; v2 < *(s32 *)(v1 + 6); v2 = v2 + 1) {
-        v3 = fn_009443a0(a1, 16);
-        *(s32 *)v3 = a1;
-        if (v10 != 0) {
-            *(s32 *)(v3 + 6) = fn_00941580(a2);
-            *(s16 *)(v3 + 10) = fn_009415c0(a2);
-            fn_009415c0(a2);
-            *(s16 *)(v3 + 4) = *(u8 *)(v3 + 10);
+    *(s32 *)(kerning + 10) = allocate_guarded_memory(memory, *(s32 *)(kerning + 6) * 4);
+    for (s32 i = 0; i < *(s32 *)(kerning + 6); i++) {
+        s32 subtable = allocate_guarded_memory(memory, 16);
+        *(s32 *)subtable = (s32)memory;
+        if (is_long_form != 0) {
+            *(s32 *)(subtable + 6) = read_dword(stream);
+            *(s16 *)(subtable + 10) = read_word(stream);
+            read_word(stream);
+            *(s16 *)(subtable + 4) = *(u8 *)(subtable + 10);
         } else {
-            *(s16 *)(v3 + 4) = fn_009415c0(a2);
-            *(s32 *)(v3 + 6) = (u16)fn_009415c0(a2);
-            *(s16 *)(v3 + 10) = fn_009415c0(a2);
+            *(s16 *)(subtable + 4) = read_word(stream);
+            *(s32 *)(subtable + 6) = (u16)read_word(stream);
+            *(s16 *)(subtable + 10) = read_word(stream);
         }
-        v9 = v3 + 4;
-        *(s32 *)(v3 + 12) = 0;
-        if (*(s16 *)v9 == 0 && *(s32 *)(v3 + 6) > 0) {
-            v4 = fn_009443a0(a1, 16);
-            *(s32 *)v4 = a1;
-            *(s16 *)(v4 + 4) = fn_009415c0(a2);
-            *(s16 *)(v4 + 6) = fn_009415c0(a2);
-            *(s16 *)(v4 + 8) = fn_009415c0(a2);
-            *(s16 *)(v4 + 10) = fn_009415c0(a2);
-            v8 = fn_009443a0(a1, *(u16 *)(v4 + 4) * 6);
-            v7 = v4 + 4;
-            *(s32 *)(v4 + 12) = v8;
-            v5 = 0;
-            if (*(u16 *)v7 > 0) {
+        s32 format_ptr = subtable + 4;
+        *(s32 *)(subtable + 12) = 0;
+        if (*(s16 *)format_ptr == 0 && *(s32 *)(subtable + 6) > 0) {
+            s32 pairs = allocate_guarded_memory(memory, 16);
+            *(s32 *)pairs = (s32)memory;
+            *(s16 *)(pairs + 4) = read_word(stream);
+            *(s16 *)(pairs + 6) = read_word(stream);
+            *(s16 *)(pairs + 8) = read_word(stream);
+            *(s16 *)(pairs + 10) = read_word(stream);
+            s32 pair_block = allocate_guarded_memory(memory, *(u16 *)(pairs + 4) * 6);
+            s32 pair_count_ptr = pairs + 4;
+            *(s32 *)(pairs + 12) = pair_block;
+            s32 j = 0;
+            if (*(u16 *)pair_count_ptr > 0) {
                 do {
-                    *(s32 *)(*(s32 *)(v4 + 12) + v5 * 6) = fn_00941580(a2);
-                    *(s16 *)(*(s32 *)(v4 + 12) + v5 * 6 + 4) = fn_009415c0(a2);
-                    v5 = v5 + 1;
-                } while (v5 < *(u16 *)(v4 + 4));
+                    *(s32 *)(*(s32 *)(pairs + 12) + j * 6) = read_dword(stream);
+                    *(s16 *)(*(s32 *)(pairs + 12) + j * 6 + 4) = read_word(stream);
+                    j++;
+                } while (j < *(u16 *)(pairs + 4));
             }
-            *(s32 *)(v3 + 12) = v4;
+            *(s32 *)(subtable + 12) = pairs;
         }
-        *(s32 *)(*(s32 *)(v1 + 10) + v2 * 4) = v3;
+        ((s32 *)*(s32 *)(kerning + 10))[i] = subtable;
     }
-    return v1;
+    return (Club *)kerning;
 }

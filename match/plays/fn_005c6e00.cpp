@@ -1,55 +1,47 @@
-#include "match.h"
-
-extern "C" s8 *strcpy(s8 *, s8 *);
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_005c6e00(s32, s8, s32, s8, s8, s16, s16, s16, s32, s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
 
-s32 T::fn_005c6e00(s32 a1, s8 a2, s32 a3, s8 a4, s8 a5, s16 a6, s16 a7, s16 a8, s32 a9, s32 a10)
+Club *Friendly::create_friendly_slot(Club *club, s8 kind, ClubRecords2 *date_record, s8 rule_a, s8 rule_b, s16 match_a, s16 match_b, s16 count, s32 stats, char *name)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v2 = 0;
-    while (v2 < 127) {
-        if (*(s32 *)(v2 * 105 + self + 177) == 0) {
-            v1 = v2 * 105 + self + 177;
-            if (v1 == 0) {
+    char text[8];
+    s8 *flags;
+    s32 *club_list;
+    s16 index = 0;
+    while (index < 127) {
+        if (*(s32 *)(index * 105 + (s32)this + 177) == 0) {
+            s32 slot = index * 105 + (s32)this + 177;
+            if (slot == 0) {
                 return 0;
             }
-            *(s8 *)(v1 + 12) = a2;
-            *(s8 *)(v1 + 13) = a4;
-            *(s32 *)v1 = a1;
-            *(s8 *)(v1 + 14) = a5;
-            ((T *)(v1 + 4))->fn_00417c10((u32)local_8, a3);
-            *(s16 *)(v1 + 17) = a7;
-            *(s16 *)(v1 + 19) = a8;
-            *(s32 *)(v1 + 101) = 0;
-            *(s32 *)(v1 + 41) = 0;
-            *(s32 *)(v1 + 45) = 0;
-            *(s16 *)(v1 + 15) = a6;
-            v4 = v1 + 37;
-            strcpy((s8 *)(v1 + 49), (s8 *)a10);
-            v6 = v1 + 21;
-            v3 = 4;
+            *(s8 *)(slot + 12) = kind;
+            *(s8 *)(slot + 13) = rule_a;
+            *(s32 *)slot = (s32)club;
+            *(s8 *)(slot + 14) = rule_b;
+            ((T *)(slot + 4))->copy_date((u32)text, (s32)date_record);
+            *(s16 *)(slot + 17) = match_b;
+            *(s16 *)(slot + 19) = count;
+            *(s32 *)(slot + 101) = 0;
+            *(s32 *)(slot + 41) = 0;
+            *(s32 *)(slot + 45) = 0;
+            *(s16 *)(slot + 15) = match_a;
+            flags = (s8 *)(slot + 37);
+            strcpy((char *)(s8 *)(slot + 49), name);
+            club_list = (s32 *)(slot + 21);
+            s32 count_2 = 4;
             do {
-                v5 = a9 + 4;
-                *(s32 *)v6 = *(s32 *)a9;
-                *(s8 *)v4 = 1;
-                v6 = v6 + 4;
-                v4 = v4 + 1;
-                v3 = v3 - 1;
-                a9 = v5;
-            } while (v3 != 0);
-            return v1;
+                s32 value = stats + 4;
+                *club_list = *(s32 *)stats;
+                *flags = 1;
+                club_list++;
+                flags++;
+                count_2--;
+                stats = value;
+            } while (count_2 != 0);
+            return (Club *)slot;
         }
-        v2 = v2 + 1;
+        index++;
     }
     return 0;
 }

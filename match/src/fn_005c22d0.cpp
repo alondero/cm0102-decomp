@@ -1,16 +1,6 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 struct Each69_fn_005a53c0 { u8 body[0x69]; ~Each69_fn_005a53c0() {} };
-
-extern "C" u8 g_00ae2350[];
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_0068d040();
-};
 struct V0_0 {  virtual void call(s32); };
-
 struct fn_0048c650 { virtual ~fn_0048c650(); };
 struct Blank { u8 body[1]; Blank() {} ~Blank() {} };
 #pragma pack(push, 1)
@@ -19,77 +9,65 @@ struct fn_005c22d0 : fn_0048c650 { u8 gap_4[0xa3]; Blank m_a7; u8 gap_a8[0x9]; E
 
 fn_005c22d0::~fn_005c22d0()
 {
-    s32 self = (s32)this;
+    Friendly *self = (Friendly *)this;
     u8 frame[4];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v13 = self + 278;
-    v11 = 127;
-    do {
-        if (*(s32 *)(v13 - 101) != 0) {
-            v12 = *(s32 *)v13;
-            if (v12 != 0) {
-                ((V0_0 *)v12)->call(1);
+    CompScreens *entry_list;
+    char *friendly_schedule;
+    char *release_dates;
+    s32 value = (s32)self + 278;
+    for (s32 left = 127; left != 0; left--) {
+        if (*(s32 *)(value - 101) != 0) {
+            s32 value_2 = *(s32 *)value;
+            if (value_2 != 0) {
+                ((V0_0 *)value_2)->call(1);
             }
         }
-        v13 = v13 + 105;
-        v11 = v11 - 1;
-    } while (v11 != 0);
-    v10 = *(s32 *)(self + 0x34d8);
-    if (v10 != 0) {
-        fn_009452ca(v10);
+        value += 105;
     }
-    v9 = *(s32 *)(self + 0x34c8);
-    if (v9 != 0) {
-        ((T *)v9)->fn_0068d040();
-        fn_00944c94(v9);
+    release_dates = self->release_dates;
+    if (release_dates != 0) {
+        free_memory((s32)release_dates);
     }
-    v8 = *(s32 *)(self + 0x34cc);
-    if (v8 != 0) {
-        ((T *)v8)->fn_0068d040();
-        fn_00944c94(v8);
+    s32 friendly_records = (s32)self->friendly_records;
+    if (friendly_records != 0) {
+        ((CompScreens *)friendly_records)->delete_all_items();
+        delete_object(friendly_records);
     }
-    v7 = *(s32 *)(self + 0x34d0);
-    if (v7 != 0) {
-        ((T *)v7)->fn_0068d040();
-        fn_00944c94(v7);
+    s32 day_list = (s32)self->day_list;
+    if (day_list != 0) {
+        ((CompScreens *)day_list)->delete_all_items();
+        delete_object(day_list);
     }
-    v6 = *(s32 *)(self + 0x34d4);
-    if (v6 != 0) {
-        ((T *)v6)->fn_0068d040();
-        fn_00944c94(v6);
+    s32 match_list = (s32)self->match_list;
+    if (match_list != 0) {
+        ((CompScreens *)match_list)->delete_all_items();
+        delete_object(match_list);
     }
-    v5 = *(s32 *)(self + 0x34ec);
-    if (v5 != 0) {
-        fn_009452ca(v5);
+    s32 friendly_list = (s32)self->friendly_list;
+    if (friendly_list != 0) {
+        ((CompScreens *)friendly_list)->delete_all_items();
+        delete_object(friendly_list);
     }
-    v4 = *(s32 *)(self + 0x34fa);
-    if (v4 != 0) {
-        fn_009452ca(v4);
+    friendly_schedule = self->friendly_schedule;
+    if (friendly_schedule != 0) {
+        free_memory((s32)friendly_schedule);
     }
-    if (*(s32 *)(self + 0x34f6) != 0) {
-        for (v2 = 0; v2 < *(s32 *)g_00ae2350; v2 = v2 + 1) {
-            v3 = *(s32 *)(*(s32 *)(self + 0x34f6) + v2 * 4);
-            if (v3 != 0) {
-                ((T *)v3)->fn_0068d040();
-                fn_00944c94(v3);
+    s32 value_3 = self->field_34fa;
+    if (value_3 != 0) {
+        free_memory(value_3);
+    }
+    if (self->entry_lists != 0) {
+        for (s32 i = 0; i < nation_count; i++) {
+            entry_list = (CompScreens *)((s32 *)self->entry_lists)[i];
+            if (entry_list != 0) {
+                entry_list->delete_all_items();
+                delete_object((s32)entry_list);
             }
         }
-        fn_009452ca(*(s32 *)(self + 0x34f6));
+        free_memory(self->entry_lists);
     }
-    v1 = *(s32 *)(self + 0x3502);
-    if (v1 != 0) {
-        fn_009452ca(v1);
+    s32 rival_pairs = self->rival_pairs;
+    if (rival_pairs != 0) {
+        free_memory(rival_pairs);
     }
 }

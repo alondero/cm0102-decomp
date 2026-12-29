@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_006847b0();
-};
-
-s32 T::fn_006847b0()
+s32 League2::has_relegation_places()
 {
-    s32 self = (s32)this;
-    return *(s8 *)(self + 193) != 0;
+    return this->field_c1 != 0;
 }

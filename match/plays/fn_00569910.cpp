@@ -1,65 +1,53 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 struct Held8t11 { u8 gap[0x8]; Date date; u8 rest[0x1]; Held8t11() {} ~Held8t11() {} };
-
-extern "C" u8 g_009c384c[];
-extern "C" s32 g_00dd7110;
 extern "C" s32 abs(s32);
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932c30(s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct T {
-    u8 fn_00569910(s32);
-    void fn_0068d0d0(s32, s32);
-};
+void before() {}
 
-u8 T::fn_00569910(s32 a1)
+u8 Dispute::load_dispute_file(char *save_name)
 {
-    s32 self = (s32)this;
-    u8 frame__0[8];
-    s32 local_2c;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    Held8t11 o_frame_8;
-    if (abs(g_00dd7110) >= 0x3e046 && a1 != 0) {
-        *&local_2c = fn_009326e0(a1, (u32)g_009c384c, 0, 22, 4);
-        if (*&local_2c != 0) {
-            if (fn_00932c30((u32)(u8 *)&frame__0, 4, 1, *&local_2c) == 1) {
-                v6 = *(s32 *)&frame__0;
-                if (v6 == 0) {
-                    fn_00932b00((u32)&local_2c);
+    s32 *self = (s32 *)this;
+    char frame__0[8];
+    s32 result;
+    s32 index;
+    LinkedList *linked_list;
+    s32 unused;
+    s32 read_count;
+    char *allocate_2;
+    s32 frame__0_2;
+    Held8t11 held8t11;
+    if (abs(save_version) >= 0x3e046 && save_name != 0) {
+        result = (s32)open_zip_entry(save_name, g_009c384c, 0, 22, 4);
+        if (result != 0) {
+            if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) == 1) {
+                frame__0_2 = *(s32 *)&frame__0;
+                if (frame__0_2 == 0) {
+                    flush_buffered((u32)&result);
                     return 0;
                 }
-                v5 = fn_00944e46(v6);
-                *(s32 *)(self + 4) = v5;
-                if (v5 != 0) {
-                    v4 = fn_00932c30(v5, 1, *(s32 *)&frame__0, *&local_2c);
-                    if (v4 == *(s32 *)&frame__0 && fn_00932c30((u32)((u8 *)&frame__0 + 4), 4, 1, *&local_2c) == 1) {
-                        v2 = (u32)new fn_0068d020();
-                        *(s32 *)self = v2;
-                        for (v1 = 0; v1 < *(s32 *)((u8 *)&frame__0 + 4); v1 = v1 + 1) {
-                            if (fn_00932c30((u32)(u8 *)&o_frame_8, 17, 1, *&local_2c) != 1) {
+                allocate_2 = (char *)allocate(frame__0_2);
+                self[1] = (s32)allocate_2;
+                if (allocate_2 != 0) {
+                    read_count = read_buffered(allocate_2, 1, *(s32 *)&frame__0, (char *)result);
+                    if (read_count == *(s32 *)&frame__0 && read_buffered((char *)(u32)((u8 *)&frame__0 + 4), 4, 1, (char *)result) == 1) {
+                        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                        *self = (s32)linked_list;
+                        for (index = 0; index < *(s32 *)((u8 *)&frame__0 + 4); index++) {
+                            if (read_buffered((char *)&held8t11, 17, 1, (char *)result) != 1) {
                                 goto L4_l;
                             }
-                            ((T *)*(s32 *)self)->fn_0068d0d0((u32)(u8 *)&o_frame_8, 17);
+                            ((LinkedList *)*self)->append_item((u32)&held8t11, 17);
                         }
-                        fn_00932b00((u32)&local_2c);
+                        flush_buffered((u32)&result);
                         return 1;
                     }
                 }
-                fn_00932b00((u32)&local_2c);
+                flush_buffered((u32)&result);
                 return 0;
             }
         L4_l:;
             ;
-            fn_00932b00((u32)&local_2c);
+            flush_buffered((u32)&result);
             return 0;
         }
     }

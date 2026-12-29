@@ -1,108 +1,105 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00944760(s32, s32);
-
-u32 fn_0093a240(s32 a1)
+u32 apply_binary_operator(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    u32 v9;
-    v3 = *(s32 *)(a1 + 32) - 4;
-    v9 = *(s32 *)(a1 + 4) - 80;
-    v2 = *(s32 *)v3;
-    v1 = *(s32 *)(v3 - 4);
-    v4 = v3 - 4;
-    switch ((s32)v9) {
+    s32 left;
+    s32 right;
+    s32 *stack_top;
+    s32 result_slot;
+    s32 quotient;
+    s32 product;
+    s32 difference;
+    s32 sum;
+    u32 operation;
+    stack_top = (s32 *)(*(s32 *)(context + 32) - 4);
+    operation = *(s32 *)(context + 4) - 80;
+    right = *stack_top;
+    left = stack_top[-1];
+    result_slot = (s32)(stack_top - 1);
+    switch ((s32)operation) {
     case 0:
-        *(s32 *)v4 = v1 < v2;
-        *(s32 *)(a1 + 32) = v3;
-        return v1;
+        *(s32 *)result_slot = left < right;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return left;
     case 1:
-        *(s32 *)v4 = v1 <= v2;
-        *(s32 *)(a1 + 32) = v3;
-        return v1;
+        *(s32 *)result_slot = left <= right;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return left;
     case 2:
-        *(s32 *)v4 = v1 > v2;
-        *(s32 *)(a1 + 32) = v3;
-        return v1;
+        *(s32 *)result_slot = left > right;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return left;
     case 3:
-        *(s32 *)v4 = v1 >= v2;
-        *(s32 *)(a1 + 32) = v3;
-        return v1;
+        *(s32 *)result_slot = left >= right;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return left;
     case 4:
-        *(s32 *)v4 = v1 == v2;
-        *(s32 *)(a1 + 32) = v3;
-        return v1;
+        *(s32 *)result_slot = left == right;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return left;
     case 5:
-        *(s32 *)v4 = v1 != v2;
-        *(s32 *)(a1 + 32) = v3;
-        return v1;
+        *(s32 *)result_slot = left != right;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return left;
     case 10:
-        if (v1 == 0 || v2 == 0) {
+        if (left == 0 || right == 0) {
             goto L13_l;
         }
         break;
     case 11:
-        if (v1 == 0 && v2 == 0) {
+        if (left == 0 && right == 0) {
             goto L13_l;
         }
         break;
     case 16:
-        v8 = v1 + v2;
-        *(s32 *)v4 = v8;
-        *(s32 *)(a1 + 32) = v3;
-        return v8;
+        sum = left + right;
+        *(s32 *)result_slot = sum;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return sum;
     case 17:
-        v7 = v1 - v2;
-        *(s32 *)v4 = v7;
-        *(s32 *)(a1 + 32) = v3;
-        return v7;
+        difference = left - right;
+        *(s32 *)result_slot = difference;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return difference;
     case 19:
-        v6 = fn_00944760(v1, v2);
-        *(s32 *)v4 = v6;
-        *(s32 *)(a1 + 32) = v3;
-        return v6;
+        product = multiply_to_fraction(left, right);
+        *(s32 *)result_slot = product;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return product;
     case 18:
-        v5 = v1 * 64 / v2;
-        *(s32 *)(v3 - 4) = v5;
-        *(s32 *)(a1 + 32) = v3;
-        return v5;
+        quotient = left * 64 / right;
+        stack_top[-1] = quotient;
+        *(s32 *)(context + 32) = (s32)stack_top;
+        return quotient;
     case 59:
-        if (v1 < v2) {
-            *(s32 *)v4 = v2;
-            *(s32 *)(a1 + 32) = v3;
-            return v2;
+        if (left < right) {
+            *(s32 *)result_slot = right;
+            *(s32 *)(context + 32) = (s32)stack_top;
+            return right;
         }
         goto L22_l;
     case 60:
-        if (v1 > v2) {
-            v1 = v2;
-            goto L22_l;
+        if (left > right) {
+            left = right;
         }
         goto L22_l;
     default:
         goto L23_l;
     }
-    *(s32 *)v4 = 1;
-    *(s32 *)(a1 + 32) = v3;
+    *(s32 *)result_slot = 1;
+    *(s32 *)(context + 32) = (s32)stack_top;
     return 1;
 L13_l:;
     ;
-    *(s32 *)v4 = 0;
-    *(s32 *)(a1 + 32) = v3;
+    *(s32 *)result_slot = 0;
+    *(s32 *)(context + 32) = (s32)stack_top;
     return 0;
 L22_l:;
     ;
-    *(s32 *)v4 = v1;
-    v4 = v3;
+    *(s32 *)result_slot = left;
+    result_slot = (s32)stack_top;
 L23_l:;
     ;
-    *(s32 *)(a1 + 32) = v4;
-    return v1;
+    *(s32 *)(context + 32) = result_slot;
+    return left;
 }

@@ -1,92 +1,74 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_2 {
     u8 field : 2;
 };
 struct T {
     s8 fn_0076d810(s32, s32, s32);
-    void fn_00775ba0(s32);
 };
 
-void T::fn_00775ba0(s32 a1)
+void NationalTeams::remove_from_candidates(Person *person)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    u8 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    v9 = *(s32 *)(a1 + 26);
-    if (v9 != 0 && *(s32 *)(a1 + 97) != 0) {
-        v8 = *(s32 *)(self + 4) + *(s32 *)v9 * 110;
-        v12 = ((T *)self)->fn_0076d810(a1, v8, 0);
-        v11 = v12;
-        if (*(s16 *)(v8 + v11 * 4 + 15) < *(s16 *)(*(s32 *)(a1 + 97) + 9)) {
-            v5 = *(s32 *)(v8 + 8);
-            if (v12 > 0) {
-                v6 = v8 + 14;
-                v18 = v11;
+    Nation *team;
+    Nation *nation;
+    Person **candidate;
+    nation = person->nation;
+    if (nation != 0 && person->player != 0) {
+        s32 record = this->nation_records + *(s32 *)nation * 110;
+        s8 group = ((T *)this)->fn_0076d810((s32)person, record, 0);
+        s32 group_index = group;
+        if (*(s16 *)(record + group_index * 4 + 15) < person->player->home_reputation) {
+            s32 group_start = *(s32 *)(record + 8);
+            if (group > 0) {
+                s32 size_slot = record + 14;
+                s32 groups_left = group_index;
                 do {
-                    v7 = v6 + 4;
-                    v5 = v5 + *(u8 *)v6;
-                    v18 = v18 - 1;
-                    v6 = v7;
-                } while (v18 != 0);
+                    s32 value = size_slot + 4;
+                    group_start += *(u8 *)size_slot;
+                    groups_left--;
+                    size_slot = value;
+                } while (groups_left != 0);
             }
-            v10 = *(u8 *)(v8 + v11 * 4 + 13);
-            v16 = v8 + v11 * 4 + 13;
-            v4 = v10 + v5;
-            v13 = *(s32 *)(v8 + 8);
-            if (v12 > 0) {
-                v14 = v8 + 14;
+            u8 filled = *(u8 *)(record + group_index * 4 + 13);
+            s32 filled_slot = record + group_index * 4 + 13;
+            s32 group_end = filled + group_start;
+            s32 position = *(s32 *)(record + 8);
+            if (group > 0) {
+                s32 capacity_slot = record + 14;
                 do {
-                    v15 = v14 + 4;
-                    v13 = v13 + *(u8 *)v14;
-                    v11 = v11 - 1;
-                    v14 = v15;
-                } while (v11 != 0);
+                    s32 value_2 = capacity_slot + 4;
+                    position += *(u8 *)capacity_slot;
+                    group_index--;
+                    capacity_slot = value_2;
+                } while (group_index != 0);
             }
-            if (v13 < v4) {
-                v17 = *(s32 *)(self + 12) + v13 * 4;
+            if (position < group_end) {
+                candidate = (Person **)((s32)this->senior_candidates + position * 4);
                 do {
-                    if (*(s32 *)v17 == a1) {
-                        *(s8 *)v16 = v10 - 1;
-                        *(s32 *)(*(s32 *)(self + 12) + v13 * 4) = *(s32 *)(*(s32 *)(self + 12) + v4 * 4 - 4);
+                    if (*candidate == person) {
+                        *(s8 *)filled_slot = filled - 1;
+                        ((s32 *)this->senior_candidates)[position] = ((s32 *)this->senior_candidates)[group_end - 1];
                         break;
                     }
-                    v13 = v13 + 1;
-                    v17 = v17 + 4;
-                } while (v13 < v4);
+                    position++;
+                    candidate++;
+                } while (position < group_end);
             }
         }
-        v3 = *(s32 *)(a1 + 36);
-        if (v3 != 0) {
-            v2 = 0;
-            while (v2 < 50) {
-                if (*(s32 *)(v3 + v2 * 4 + 215) == a1) {
-                    *(s32 *)(v3 + v2 * 4 + 215) = 0;
-                    v1 = ((Bits0_2 *)(a1 + 94))->field;
-                    *(s32 *)(a1 + 36) = 0;
-                    *(s8 *)(a1 + 94) = v1;
+        team = person->national_job_nation;
+        if (team != 0) {
+            s8 i = 0;
+            while (i < 50) {
+                if (*(s32 *)((s32)team + i * 4 + 215) == (s32)person) {
+                    *(s32 *)((s32)team + i * 4 + 215) = 0;
+                    s8 squad_flags = ((Bits0_2 *)(s32)&person->playing_squad)->field;
+                    person->national_job_nation = 0;
+                    person->playing_squad = squad_flags;
                     return;
                 }
-                v2 = v2 + 1;
+                i++;
             }
-            *(s32 *)(a1 + 36) = 0;
-            *(s8 *)(a1 + 94) = ((Bits0_2 *)(a1 + 94))->field;
+            person->national_job_nation = 0;
+            person->playing_squad = ((Bits0_2 *)(s32)&person->playing_squad)->field;
             return;
         }
     }

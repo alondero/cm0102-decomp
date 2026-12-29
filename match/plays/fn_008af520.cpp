@@ -1,67 +1,53 @@
-#include "match.h"
-
-struct Date {
+#include "game.h"
+struct OwnDate {
     u8 b[8];
 };
-struct Money {
+struct OwnMoney {
     u8 b[4];
 };
-struct Message {
+struct OwnMessage {
     u8 b[224];
 };
-struct List {
+struct OwnList {
     u8 b[14];
 };
-struct Text {
+struct OwnText {
     u8 b[8];
 };
-struct Search {
+struct OwnSearch {
     u8 b[79];
 };
-extern "C" u8 g_009703f0[];
-struct T {
-    void fn_00412e40(s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_0054a110();
-    u32 fn_008af520(s32, s32, s32, s32, s32, s32, s8, s8, s32, s32);
-    void fn_008af660(s32);
-    void fn_008afdc0();
-};
 
-u32 T::fn_008af520(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s8 a7, s8 a8, s32 a9, s32 a10)
+TeamAward *TeamAward::construct_team_award_2(s32 first_value, s32 second_value, s32 name_index, s32 value_a, s32 value_b, s32 competition_id, s8 extra_flag, s8 formation, char *file, s32 value)
 {
     s32 self = (s32)this;
     u8 frame[4];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    ((T *)self)->fn_00412e40(a1, a2, a3, a4, a5, a6, a9, a10);
-    ((T *)(self + 29))->fn_0054a110();
-    v3 = self + 78;
-    ((T *)(v3 + 500))->fn_0054a110();
-    ((T *)(v3 + 508))->fn_0054a110();
-    *(s8 *)(self + 37) = a7;
+    ((TeamAward *)self)->construct_team_award(first_value, second_value, name_index, value_a, value_b, competition_id, file, value);
+    ((Date *)(self + 29))->init_default_date_2();
+    s32 base = self + 78;
+    ((Date *)(base + 500))->init_default_date_2();
+    ((Date *)(base + 508))->init_default_date_2();
+    *(s8 *)(self + 37) = extra_flag;
     *(s8 *)(self + 595) = 3;
-    *(s8 *)(self + 604) = a8;
+    *(s8 *)(self + 604) = formation;
     *(s32 *)self = (u32)g_009703f0;
     *(s8 *)(self + 4) = 0;
     *(s32 *)(self + 596) = -1;
     *(s32 *)(self + 600) = -1;
-    v2 = self + 82;
-    v1 = 20;
-    do {
-        *(s32 *)(v2 - 4) = -1;
-        *(s32 *)v2 = -1;
-        *(s32 *)(v2 + 4) = -1;
-        *(s32 *)(v2 + 8) = -1;
-        *(s32 *)(v2 + 12) = -1;
-        *(s32 *)(v2 + 17) = 0;
-        v2 = v2 + 25;
-        v1 = v1 - 1;
-    } while (v1 != 0);
-    *(s8 *)(self + 594) = 0;
-    ((T *)self)->fn_008afdc0();
-    if (a9 != 0) {
-        ((T *)self)->fn_008af660(a9);
+    s32 entry = self + 82;
+    for (s32 left = 20; left != 0; left--) {
+        *(s32 *)(entry - 4) = -1;
+        *(s32 *)entry = -1;
+        *(s32 *)(entry + 4) = -1;
+        *(s32 *)(entry + 8) = -1;
+        *(s32 *)(entry + 12) = -1;
+        *(s32 *)(entry + 17) = 0;
+        entry += 25;
     }
-    return self;
+    *(s8 *)(self + 594) = 0;
+    ((TeamAward *)self)->set_formation_positions();
+    if (file != 0) {
+        ((TeamAward *)self)->load_from_file(file);
+    }
+    return (TeamAward *)self;
 }

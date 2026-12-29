@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00418420(s32 a1, s32 a2)
+s32 compare_nominee_votes(s32 first, s32 second)
 {
-    return *(s16 *)(a2 + 12) - *(s16 *)(a1 + 12);
+    return *(s16 *)(second + 12) - *(s16 *)(first + 12);
 }

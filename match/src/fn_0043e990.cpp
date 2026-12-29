@@ -1,89 +1,61 @@
-#include "match.h"
-#include "classes.h"
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009cf994[];
-extern "C" u8 g_009cf998[];
-extern "C" u8 g_009cf9a4[];
-extern "C" u8 g_009cf9b0[];
-extern "C" u8 g_009cf9b4[];
-extern "C" u8 g_009cf9bc[];
-extern "C" u8 g_009cf9c0[];
-extern "C" u8 g_009cf9c8[];
-extern "C" u8 g_009cf9d0[];
-extern "C" u8 g_009cf9d4[];
-extern "C" u8 g_009cf9dc[];
-extern "C" u8 g_009cf9e0[];
-extern "C" u8 g_009cf9e4[];
-extern "C" u8 g_009cf9ec[];
-struct T {
-    void fn_0043e990(s32);
-    s32 fn_00549f70(s16, s8, s16, s16);
-    void fn_00768310(s32);
-    void fn_00768cf0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_007698f0(s32, s32);
-};
 
-void T::fn_0043e990(s32 a1)
+void NationAwards::give_awards_on_date(s32 date)
 {
-    s32 self = (s32)this;
-    u8 local_10[8];
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    *(Words2 *)local_10 = *(Words2 *)&Date(10, 6, year_of((Date *)a1), -1);
-
-    if (*(Date *)local_10 == *(Date *)a1) {
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9c0, a1, *(s32 *)(*(s32 *)(self + 4) + 44), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9c0, a1, *(s32 *)(*(s32 *)(self + 4) + 48), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9c0, a1, *(s32 *)(*(s32 *)(self + 4) + 52), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf998, a1, *(s32 *)(*(s32 *)(self + 4) + 60), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf998, a1, *(s32 *)(*(s32 *)(self + 4) + 64), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf998, a1, *(s32 *)(*(s32 *)(self + 4) + 68), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9c8, a1, *(s32 *)(*(s32 *)(self + 4) + 76), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9c8, a1, *(s32 *)(*(s32 *)(self + 4) + 80), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9c8, a1, *(s32 *)(*(s32 *)(self + 4) + 84), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9b4, a1, *(s32 *)(*(s32 *)(self + 4) + 92), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9b4, a1, *(s32 *)(*(s32 *)(self + 4) + 96), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9b4, a1, *(s32 *)(*(s32 *)(self + 4) + 100), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9d4, a1, *(s32 *)(*(s32 *)(self + 4) + 108), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9d4, a1, *(s32 *)(*(s32 *)(self + 4) + 112), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9d4, a1, *(s32 *)(*(s32 *)(self + 4) + 116), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf994, a1, *(s32 *)(*(s32 *)(self + 4) + 124), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf994, a1, *(s32 *)(*(s32 *)(self + 4) + 128), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf994, a1, *(s32 *)(*(s32 *)(self + 4) + 132), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9a4, a1, *(s32 *)(*(s32 *)(self + 4) + 140), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9a4, a1, *(s32 *)(*(s32 *)(self + 4) + 144), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9a4, a1, *(s32 *)(*(s32 *)(self + 4) + 148), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9d0, a1, *(s32 *)(*(s32 *)(self + 4) + 156), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9d0, a1, *(s32 *)(*(s32 *)(self + 4) + 160), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9d0, a1, *(s32 *)(*(s32 *)(self + 4) + 164), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9bc, a1, *(s32 *)(*(s32 *)(self + 4) + 172), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9bc, a1, *(s32 *)(*(s32 *)(self + 4) + 176), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9bc, a1, *(s32 *)(*(s32 *)(self + 4) + 180), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9dc, a1, *(s32 *)(*(s32 *)(self + 4) + 188), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9dc, a1, *(s32 *)(*(s32 *)(self + 4) + 192), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9dc, a1, *(s32 *)(*(s32 *)(self + 4) + 196), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9b0, a1, *(s32 *)(*(s32 *)(self + 4) + 204), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9b0, a1, *(s32 *)(*(s32 *)(self + 4) + 208), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9b0, a1, *(s32 *)(*(s32 *)(self + 4) + 212), -1, 1, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9e4, a1, *(s32 *)(*(s32 *)(self + 4) + 220), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9e4, a1, *(s32 *)(*(s32 *)(self + 4) + 224), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9e4, a1, *(s32 *)(*(s32 *)(self + 4) + 228), -1, 1, 17, -1, -1, -1, -1);
+    char text[8];
+    char unused[8];
+    *(Words2 *)(s32)text = *(Words2 *)&Date(10, 6, year_of((Date *)date), -1);
+    if (*(Date *)(s32)text == *(Date *)date) {
+        award_best_competition_players(g_009cf9c0, (Date *)date, (Club *)*(s32 *)(this->awards + 44), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9c0, (Date *)date, (Club *)*(s32 *)(this->awards + 48), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9c0, (Date *)date, (Club *)*(s32 *)(this->awards + 52), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf998, (Date *)date, (Club *)*(s32 *)(this->awards + 60), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf998, (Date *)date, (Club *)*(s32 *)(this->awards + 64), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf998, (Date *)date, (Club *)*(s32 *)(this->awards + 68), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9c8, (Date *)date, (Club *)*(s32 *)(this->awards + 76), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9c8, (Date *)date, (Club *)*(s32 *)(this->awards + 80), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9c8, (Date *)date, (Club *)*(s32 *)(this->awards + 84), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9b4, (Date *)date, (Club *)*(s32 *)(this->awards + 92), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9b4, (Date *)date, (Club *)*(s32 *)(this->awards + 96), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9b4, (Date *)date, (Club *)*(s32 *)(this->awards + 100), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9d4, (Date *)date, (Club *)*(s32 *)(this->awards + 108), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9d4, (Date *)date, (Club *)*(s32 *)(this->awards + 112), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9d4, (Date *)date, (Club *)*(s32 *)(this->awards + 116), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf994, (Date *)date, (Club *)*(s32 *)(this->awards + 124), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf994, (Date *)date, (Club *)*(s32 *)(this->awards + 128), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf994, (Date *)date, (Club *)*(s32 *)(this->awards + 132), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9a4, (Date *)date, (Club *)*(s32 *)(this->awards + 140), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9a4, (Date *)date, (Club *)*(s32 *)(this->awards + 144), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9a4, (Date *)date, (Club *)*(s32 *)(this->awards + 148), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9d0, (Date *)date, (Club *)*(s32 *)(this->awards + 156), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9d0, (Date *)date, (Club *)*(s32 *)(this->awards + 160), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9d0, (Date *)date, (Club *)*(s32 *)(this->awards + 164), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9bc, (Date *)date, (Club *)*(s32 *)(this->awards + 172), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9bc, (Date *)date, (Club *)*(s32 *)(this->awards + 176), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9bc, (Date *)date, (Club *)*(s32 *)(this->awards + 180), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9dc, (Date *)date, (Club *)*(s32 *)(this->awards + 188), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9dc, (Date *)date, (Club *)*(s32 *)(this->awards + 192), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9dc, (Date *)date, (Club *)*(s32 *)(this->awards + 196), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9b0, (Date *)date, (Club *)*(s32 *)(this->awards + 204), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9b0, (Date *)date, (Club *)*(s32 *)(this->awards + 208), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9b0, (Date *)date, (Club *)*(s32 *)(this->awards + 212), -1, 1, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9e4, (Date *)date, (Club *)*(s32 *)(this->awards + 220), -1, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9e4, (Date *)date, (Club *)*(s32 *)(this->awards + 224), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9e4, (Date *)date, (Club *)*(s32 *)(this->awards + 228), -1, 1, 17, -1, -1, -1, -1);
     }
-    *(Words2 *)local_10 = *(Words2 *)&Date(16, 11, year_of((Date *)a1), -1);
-
-    if (*(Date *)local_10 == *(Date *)a1) {
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9ec, a1, *(s32 *)(*(s32 *)(self + 4) + 4), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_007698f0(*(s32 *)g_009cf9ec, *(s32 *)(*(s32 *)(self + 4) + 16));
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9ec, a1, *(s32 *)(*(s32 *)(self + 4) + 8), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9ec, a1, *(s32 *)(*(s32 *)(self + 4) + 12), 21, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9e0, a1, *(s32 *)(*(s32 *)(self + 4) + 24), -1, 0, 17, -1, -1, -1, -1);
-        ((T *)self)->fn_007698f0(*(s32 *)g_009cf9e0, *(s32 *)(*(s32 *)(self + 4) + 36));
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9e0, a1, *(s32 *)(*(s32 *)(self + 4) + 28), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf9e0, a1, *(s32 *)(*(s32 *)(self + 4) + 32), 21, 0, 17, -1, -1, -1, -1);
+    *(Words2 *)(s32)text = *(Words2 *)&Date(16, 11, year_of((Date *)date), -1);
+    if (*(Date *)(s32)text == *(Date *)date) {
+        award_best_competition_players(g_009cf9ec, (Date *)date, (Club *)*(s32 *)(this->awards + 4), -1, 0, 17, -1, -1, -1, -1);
+        award_league_team(g_009cf9ec, (Club *)*(s32 *)(this->awards + 16));
+        award_best_competition_players(g_009cf9ec, (Date *)date, (Club *)*(s32 *)(this->awards + 8), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9ec, (Date *)date, (Club *)*(s32 *)(this->awards + 12), 21, 0, 17, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9e0, (Date *)date, (Club *)*(s32 *)(this->awards + 24), -1, 0, 17, -1, -1, -1, -1);
+        award_league_team(g_009cf9e0, (Club *)*(s32 *)(this->awards + 36));
+        award_best_competition_players(g_009cf9e0, (Date *)date, (Club *)*(s32 *)(this->awards + 28), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf9e0, (Date *)date, (Club *)*(s32 *)(this->awards + 32), 21, 0, 17, -1, -1, -1, -1);
     }
-    ((T *)self)->fn_00768310(a1);
+    update_month_ratings((Date *)date);
 }

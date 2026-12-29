@@ -1,49 +1,29 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7ad38[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
+#include "game.h"
 struct Ev { s8 a, b, c, d, e, f; void set(s8 x0, s8 x1, s8 x2, s8 x3, s8 x4, s8 x5) { a = x0; b = x1; c = x2; d = x3; e = x4; f = x5; } };
-struct T {
-    u32 fn_007ec7e0();
-};
 
-u32 T::fn_007ec7e0()
+u32 RussiaRules::set_russian_transfer_windows()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    *(s8 *)(self + 8) = 2;
-    v5 = fn_00944e46(24);
-    *(s32 *)(self + 4) = v5;
-    if (v5 == 0) {
+    char unused[256];
+    char unused_2[256];
+    s32 result;
+    this->field_8 = 2;
+    s32 windows = allocate(24);
+    this->transfer_windows = windows;
+    if (windows == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a7ad38, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 77);
-            v6 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(g_00a7ad38, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 77);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v6;
+        return result;
     }
-    (*(Ev **)(self + 4))[0].set(20, 0, -1, 15, 11, 1);
-    (*(Ev **)(self + 4))[1].set(20, 0, 4, 24, 2, 0);
-    (*(Ev **)(self + 4))[2].set(20, 1, 2, 28, 5, 1);
-    Ev *last = &(*(Ev **)(self + 4))[3];
+    (*(Ev **)(s32)&this->transfer_windows)[0].set(20, 0, -1, 15, 11, 1);
+    (*(Ev **)(s32)&this->transfer_windows)[1].set(20, 0, 4, 24, 2, 0);
+    (*(Ev **)(s32)&this->transfer_windows)[2].set(20, 1, 2, 28, 5, 1);
+    Ev *last = &(*(Ev **)(s32)&this->transfer_windows)[3];
     last->f = 0;
     last->a = 20;
     last->b = 1;

@@ -1,50 +1,44 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" __declspec(dllimport) s32 __stdcall MultiByteToWideChar(s32, s32, s32, s32, s32, s32);
-extern "C" s32 g_00ad8fd0;
-extern "C" u8 g_00ad91dc[];
-extern "C" s32 g_00de2f8c;
-extern "C" s32 g_00de3048;
-extern "C" s32 g_00de3058;
 
-extern "C" s32 fn_0094e2fc(s32 a1, s32 a2, s32 a3)
+extern "C" s32 fn_0094e2fc(s32 value, s32 value_2, s32 value_3)
 {
-    u32 v1;
-    s32 v2;
-    u8 v3;
-    if (a2 != 0 && a3 != 0) {
-        v3 = *(u8 *)a2;
-        if (v3 == 0) {
-            if (a1 != 0) {
-                *(s16 *)a1 = 0;
+    u32 max_char_bytes_2;
+    s32 max_char_bytes_3;
+    u8 value_4;
+    if (value_2 != 0 && value_3 != 0) {
+        value_4 = *(u8 *)value_2;
+        if (value_4 == 0) {
+            if (value != 0) {
+                *(s16 *)value = 0;
             }
         } else {
             if (g_00de3048 == 0) {
-                if (a1 != 0) {
-                    *(s16 *)a1 = v3;
+                if (value != 0) {
+                    *(s16 *)value = value_4;
                 }
             } else {
-                if ((s8)(*(s8 *)(g_00ad8fd0 + v3 * 2 + 1) & 128) != 0) {
-                    v2 = *(s32 *)g_00ad91dc;
-                    if (v2 > 1) {
-                        if (a3 >= v2) {
-                            if (MultiByteToWideChar(g_00de3058, 9, a2, v2, a1, a1 != 0) != 0) {
-                                return *(s32 *)g_00ad91dc;
+                if ((s8)(*(s8 *)(char_type_table + value_4 * 2 + 1) & 128) != 0) {
+                    max_char_bytes_3 = max_char_bytes;
+                    if (max_char_bytes_3 > 1) {
+                        if (value_3 >= max_char_bytes_3) {
+                            if (MultiByteToWideChar(locale_codepage, 9, value_2, max_char_bytes_3, value, value != 0) != 0) {
+                                return max_char_bytes;
                             }
                         } else {
                             goto L21_l;
                         }
                     }
-                    v1 = *(u32 *)g_00ad91dc;
-                    if ((u32)a3 >= v1 && *(s8 *)(a2 + 1) != 0) {
-                        return v1;
+                    max_char_bytes_2 = *(u32 *)&max_char_bytes;
+                    if ((u32)value_3 >= max_char_bytes_2 && *(s8 *)(value_2 + 1) != 0) {
+                        return max_char_bytes_2;
                     }
-                } else if (MultiByteToWideChar(g_00de3058, 9, a2, 1, a1, a1 != 0) != 0) {
+                } else if (MultiByteToWideChar(locale_codepage, 9, value_2, 1, value, value != 0) != 0) {
                     goto L14_l;
                 }
             L21_l:;
                 ;
-                g_00de2f8c = 42;
+                error_number = 42;
                 return -1;
             }
         L14_l:;

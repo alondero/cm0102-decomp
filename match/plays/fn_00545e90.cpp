@@ -1,149 +1,141 @@
-#include "match.h"
-
-extern "C" u8 g_009b59b8[];
-extern "C" u8 g_009b59c0[];
+#include "game.h"
 extern "C" s32 g_00adadfc;
-extern "C" s32 g_00b74350;
-struct T {
-    s32 fn_004a4850(s32);
-    double fn_007c1e30(s32, s32, s32, float);
-};
-
 #pragma optimize("p", on)
-u16 fn_00545e90(s32 a1, s32 a2)
+
+u16 get_club_standing_for_person(Club *club, Person *person)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    double v6;
-    double v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    u8 v13;
-    double v14;
-    s8 v15;
-    s32 v16;
-    double v17;
-    s16 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    v11 = *(s32 *)(a1 + 87);
-    if (v11 == 0) {
-        return *(s16 *)(a1 + 128);
+    s32 value;
+    Preferences *preferences_2;
+    Club *club_2;
+    s32 unused;
+    s32 preference_bonus;
+    double number;
+    double position_factor;
+    s32 position;
+    s16 team_count;
+    s32 competition;
+    Competition *division;
+    char *club_record;
+    u8 value_2;
+    double number_2;
+    s8 last_position;
+    s32 value_3;
+    double weighted_stat;
+    s16 value_4;
+    Preferences *preferences_3;
+    Club *club_3;
+    s32 unused_2;
+    division = club->division;
+    if (division == 0) {
+        return club->reputation;
     }
-    v10 = *(s32 *)(g_00adadfc + *(s32 *)v11 * 4);
-    if (v10 != 0 && *(s16 *)(v11 + 105) * 500 > *(s16 *)(a1 + 128)) {
-        v12 = ((T *)*(s32 *)(v10 + 8))->fn_004a4850(a1);
-        if (v12 == 0) {
+    competition = *(s32 *)(g_00adadfc + *(s32 *)division * 4);
+    if (competition != 0 && division->reputation * 500 > club->reputation) {
+        club_record = ((CompStats *)*(s32 *)(competition + 8))->find_club_record(club);
+        if (club_record == 0) {
             return 0;
         }
-        v9 = *(s16 *)(v10 + 62);
-        v8 = *(u8 *)(v12 + 115) - 1;
-        if (v9 != 0 && v9 != 20) {
-            v8 = v8 * 20 / v9;
+        team_count = *(s16 *)(competition + 62);
+        position = *(u8 *)(club_record + 115) - 1;
+        if (team_count != 0 && team_count != 20) {
+            position = position * 20 / team_count;
         }
-        if (v8 < 0) {
-            v8 = 0;
-        } else if (v8 > 19) {
-            v8 = 19;
+        if (position < 0) {
+            position = 0;
+        } else if (position > 19) {
+            position = 19;
         }
-        v7 = *(double *)((u32)g_009b59c0 + v8 * 8);
-        v13 = *(u8 *)(v12 + 4);
-        if (v13 < 20) {
-            if (*(s32 *)(a1 + 91) == *(s32 *)(a1 + 87)) {
-                if (v9 != 0 && v9 != 20) {
-                    v16 = (*(s8 *)(a1 + 95) * 20 - 20) / v9;
-                    if (v16 < 0) {
-                        v14 = *(double *)g_009b59c0;
+        position_factor = ((double *)g_009b59c0)[position];
+        value_2 = *(u8 *)(club_record + 4);
+        if (value_2 < 20) {
+            if (club->last_division == club->division) {
+                if (team_count != 0 && team_count != 20) {
+                    value_3 = (club->last_position * 20 - 20) / team_count;
+                    if (value_3 < 0) {
+                        number_2 = *(double *)g_009b59c0;
                         goto L26_l;
                     }
-                    if (v16 > 19) {
-                        v16 = 19;
+                    if (value_3 > 19) {
+                        value_3 = 19;
                     }
-                    v14 = *(double *)((u32)g_009b59c0 + v16 * 8);
+                    number_2 = ((double *)g_009b59c0)[value_3];
                     goto L26_l;
                 }
-                v15 = *(s8 *)(a1 + 95);
-                if (v15 > 0 && v15 < 21) {
-                    v14 = *(double *)((u32)g_009b59b8 + v15 * 8);
+                last_position = club->last_position;
+                if (last_position > 0 && last_position < 21) {
+                    number_2 = ((double *)g_009b59b8)[last_position];
                     goto L26_l;
                 }
             }
-            v14 = 1.3;
+            number_2 = 1.3;
         L26_l:;
             ;
-            v7 = ((double)(-v13 + 20) * v14 + (double)v13 * v7) * 0.05;
+            position_factor = ((double)(-value_2 + 20) * number_2 + (double)value_2 * position_factor) * 0.05;
         }
-        v5 = 0;
-        if (a2 != 0) {
-            v5 = 0;
-            if (*(s32 *)(a2 + 97) != 0) {
-                v20 = club_of(a2);
-                if (v20 == a1) {
-                    v17 = ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a2 + 97), 6, 20, v7);
-                    v19 = *(s32 *)(a2 + 101);
-                    v7 = (v17 + v7) * 0.5;
-                    v5 = 0;
-                    if (v19 != 0) {
-                        if (*(s32 *)(v19 + 4) != a1 && *(s32 *)(v19 + 8) != a1 && *(s32 *)(v19 + 12) != a1) {
-                            v5 = 0;
-                            if (v19 != 0) {
-                                if (*(s32 *)(v19 + 16) != a1 && *(s32 *)(v19 + 20) != a1) {
-                                    v5 = 0;
-                                    if (*(s32 *)(v19 + 24) != a1) {
+        preference_bonus = 0;
+        if (person != 0) {
+            preference_bonus = 0;
+            if (person->player != 0) {
+                club_3 = club_of(person);
+                if (club_3 == club) {
+                    weighted_stat = ((PlayerStats2 *)player_stats)->get_weighted_stat(person->player, 6, 20, position_factor);
+                    preferences_3 = person->preferences;
+                    position_factor = (weighted_stat + position_factor) * 0.5;
+                    preference_bonus = 0;
+                    if (preferences_3 != 0) {
+                        if (preferences_3->favourite_clubs[0] != club && preferences_3->favourite_clubs[1] != club && preferences_3->favourite_clubs[2] != club) {
+                            preference_bonus = 0;
+                            if (preferences_3 != 0) {
+                                if (preferences_3->disliked_clubs[0] != club && preferences_3->disliked_clubs[1] != club) {
+                                    preference_bonus = 0;
+                                    if (preferences_3->disliked_clubs[2] != club) {
                                         goto L44_l;
                                     }
                                 }
-                                v5 = -500;
+                                preference_bonus = -500;
                             }
                         } else {
-                            v5 = 500;
+                            preference_bonus = 500;
                         }
                     }
                 } else {
-                    v5 = 0;
+                    preference_bonus = 0;
                 }
             }
         }
     L44_l:;
         ;
-        v6 = v7 * 14.0 - 18.0;
-        v18 = *(s16 *)(*(s32 *)(a1 + 87) + 105) * 500;
-        if (v6 < 0.0) {
-            v6 = 0.0;
-        } else if (v6 > 10.0) {
-            v6 = 10.0;
+        number = position_factor * 14.0 - 18.0;
+        value_4 = club->division->reputation * 500;
+        if (number < 0.0) {
+            number = 0.0;
+        } else if (number > 10.0) {
+            number = 10.0;
         }
-        return (s32)(((10.0 - v6) * (double)*(s16 *)(a1 + 128) + (double)v18 * v6) * 0.1) + v5;
+        return (s32)(((10.0 - number) * (double)club->reputation + (double)value_4 * number) * 0.1) + preference_bonus;
     }
-    v1 = 0;
-    if (a2 != 0) {
-        v1 = 0;
-        if (*(s32 *)(a2 + 97) != 0) {
-            v3 = club_of(a2);
-            v1 = 0;
-            if (v3 == a1) {
-                v2 = *(s32 *)(a2 + 101);
-                v1 = 0;
-                if (v2 != 0) {
-                    if (*(s32 *)(v2 + 4) == a1 || *(s32 *)(v2 + 8) == a1 || *(s32 *)(v2 + 12) == a1) {
-                        return *(s16 *)(a1 + 128) + 500;
+    value = 0;
+    if (person != 0) {
+        value = 0;
+        if (person->player != 0) {
+            club_2 = club_of(person);
+            value = 0;
+            if (club_2 == club) {
+                preferences_2 = person->preferences;
+                value = 0;
+                if (preferences_2 != 0) {
+                    if (preferences_2->favourite_clubs[0] == club || preferences_2->favourite_clubs[1] == club || preferences_2->favourite_clubs[2] == club) {
+                        return club->reputation + 500;
                     }
-                    v1 = 0;
-                    if (v2 != 0) {
-                        if (*(s32 *)(v2 + 16) != a1 && *(s32 *)(v2 + 20) != a1) {
-                            v1 = 0;
-                            if (*(s32 *)(v2 + 24) != a1) {
+                    value = 0;
+                    if (preferences_2 != 0) {
+                        if (preferences_2->disliked_clubs[0] != club && preferences_2->disliked_clubs[1] != club) {
+                            value = 0;
+                            if (preferences_2->disliked_clubs[2] != club) {
                                 goto L65_l;
                             }
                         }
-                        v1 = -500;
+                        value = -500;
                     }
                 }
             }
@@ -151,5 +143,5 @@ u16 fn_00545e90(s32 a1, s32 a2)
     }
 L65_l:;
     ;
-    return *(s16 *)(a1 + 128) + v1;
+    return club->reputation + value;
 }

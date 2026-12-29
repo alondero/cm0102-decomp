@@ -1,16 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2d0c[];
-
-void fn_00549c90(s32 a1)
+void clear_person_links(Person *person)
 {
-    s32 v1;
-    if (a1 != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364) {
-        v1 = 0;
+    if (person != 0 && *(s32 *)person < person_count) {
+        s32 count = 0;
         do {
-            *(s32 *)(*(s32 *)a1 * 79 + v1 * 20 + *(s32 *)g_00ae2d0c + 39) = -1;
-            *(s32 *)(*(s32 *)a1 * 79 + v1++ * 20 + *(s32 *)g_00ae2d0c + 55) = -1;
-        } while (v1 < 2);
+            *(s32 *)(*(s32 *)person * 79 + count * 20 + (s32)person_contract_index + 39) = -1;
+            *(s32 *)(*(s32 *)person * 79 + count++ * 20 + (s32)person_contract_index + 55) = -1;
+        } while (count < 2);
     }
 }

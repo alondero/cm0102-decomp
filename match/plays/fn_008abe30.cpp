@@ -1,110 +1,97 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    s16 get_slot_player(s32, s32);  // fn_005b2ae0
+};
 struct Bits0_4 {
     u8 field : 4;
 };
 extern "C" s32 g_00ae28f0;
 extern "C" s32 g_00b63d28;
-extern "C" s32 g_00b74318;
-extern "C" s32 g_00de1d08;
-s32 fn_0053b900(s32);
-void fn_006e2000(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    s32 fn_0055d270(s32, s32, s32, s32);
-    s16 fn_005b2ae0(s32, s32);
-    s8 fn_0062c400(s32);
-    s32 fn_007757d0(s32, s32, s32, s32, s32);
-    s32 fn_00896660(s32, s32);
-    u32 fn_008abe30();
-};
+#pragma pack(1)
+void before() {}
 
-u32 T::fn_008abe30()
+u32 TacticsScreens::pick_opponent_lineup()
 {
-    u8 whole_frame[280];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    *(s16 *)(*(u8 (*)[56])(whole_frame + 4)) = 1;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 22) = 1;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 26) = 16;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 28) = 64;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 30) = 64;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 34) = 16;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 36) = 64;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 38) = 64;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 42) = 16;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 44) = 64;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 46) = 64;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 50) = 16;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 52) = 64;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 54) = 64;
-    memset((s32 *)(self + 3568), 0, 80);
-    v9 = *(s32 *)(self + 3557);
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 2) = 132;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 4) = 260;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 6) = 1028;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 8) = 2052;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 10) = 144;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 12) = 272;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 14) = 1040;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 16) = 2064;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 18) = 320;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 20) = 1088;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 24) = 4;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 32) = 4;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 40) = 4;
-    *(s16 *)((*(u8 (*)[56])(whole_frame + 4)) + 48) = 4;
-    if (v9 == 0) {
-        v1 = 0;
-    } else if (*(s32 *)(self + 3553) == 0) {
-        v1 = 0;
+    struct Frame {
+        u8 unused[4];
+        s16 values[28];
+        u8 unused_2[8];
+        s32 values_2[50];
+        u8 unused_3[12];
+    } frame;
+    s32 result;
+    s16 *role;
+    Formation *formation;
+    Person *person;
+    Club *opponent_club;
+    frame.values[0] = 1;
+    frame.values[11] = 1;
+    frame.values[13] = 16;
+    frame.values[14] = 64;
+    frame.values[15] = 64;
+    frame.values[17] = 16;
+    frame.values[18] = 64;
+    frame.values[19] = 64;
+    frame.values[21] = 16;
+    frame.values[22] = 64;
+    frame.values[23] = 64;
+    frame.values[25] = 16;
+    frame.values[26] = 64;
+    frame.values[27] = 64;
+    memset(this->shirt_people, 0, 80);
+    opponent_club = this->opponent_club;
+    frame.values[1] = 132;
+    frame.values[2] = 260;
+    frame.values[3] = 1028;
+    frame.values[4] = 2052;
+    frame.values[5] = 144;
+    frame.values[6] = 272;
+    frame.values[7] = 1040;
+    frame.values[8] = 2064;
+    frame.values[9] = 320;
+    frame.values[10] = 1088;
+    frame.values[12] = 4;
+    frame.values[16] = 4;
+    frame.values[20] = 4;
+    frame.values[24] = 4;
+    if (opponent_club == 0) {
+        result = 0;
+    } else if (this->field_de1 == 0) {
+        result = 0;
     } else {
-        v2 = 0;
-        v8 = 0;
-        v6 = 50;
-        do {
-            v7 = *(s32 *)(*(s32 *)(self + 3557) + v8 + 215);
-            if (v7 != 0 && *(s32 *)(v7 + 97) != 0 && ((T *)g_00b63d28)->fn_0062c400(v7) != 2 && ((T *)g_00ae28f0)->fn_0055d270(v7, *(s32 *)(self + 3494), 1, 0) == 0) {
-                Date o_frame(*(s16 *)(self + 3516), *(s16 *)(self + 3514));
-                if (((T *)g_00b74318)->fn_007757d0(v7, (u32)(u8 *)&o_frame, *(s32 *)(self + 3557), 0, 0) == 0) {
-                    *(s32 *)((u32)(*(u8 (*)[200])(whole_frame + 68)) + v2++ * 4) = v7;
+        s8 count = 0;
+        s32 offset = 0;
+        for (s32 i = 50; i != 0; i--) {
+            person = (Person *)*(s32 *)((s32)this->opponent_club + offset + 215);
+            if (person != 0 && person->player != 0 && ((Injury *)(T *)g_00b63d28)->get_injury_state(person) != 2 && ((Discipline *)(T *)g_00ae28f0)->check_player_suspended(person, (s32)this->field_da6, 1, 0) == 0) {
+                Date date(this->field_dbc, this->field_dba);
+                if (competition_manager->get_international_duty_team(person, &date, this->opponent_club, 0, 0) == 0) {
+                    frame.values_2[count++] = (s32)person;
                 }
             }
-            v8 = v8 + 4;
-            v6 = v6 - 1;
-        } while (v6 != 0);
-        if (v2 == 0) {
-            v1 = 0;
+            offset += 4;
+        }
+        if (count == 0) {
+            result = 0;
         } else {
-            v5 = ((T *)g_00de1d08)->fn_00896660(*(s32 *)(self + 3557), 0);
-            if (v5 != 0) {
-                v3 = 0;
-                v4 = (u32)(*(u8 (*)[56])(whole_frame + 4));
+            formation = (Formation *)tactics_manager->get_club_formation(this->opponent_club, 0);
+            if (formation != 0) {
+                s8 position = 0;
+                role = frame.values;
                 do {
-                    *(s16 *)v4 = ((T *)v5)->fn_005b2ae0(v3, 0);
-                    v3 = v3 + 1;
-                    v4 = v4 + 2;
-                } while (v3 < 11);
+                    *role = ((T *)formation)->get_slot_player(position, 0);
+                    position++;
+                    role++;
+                } while (position < 11);
             }
-            if (fn_0053b900(*(s32 *)(self + 3557)) != 0) {
-                fn_006e2000((u32)(*(u8 (*)[200])(whole_frame + 68)), v2, (u32)(*(u8 (*)[56])(whole_frame + 4)), 11, ((Bits0_4 *)(self + 3551))->field, self + 3568, 0x2014, *(s32 *)(self + 3557), 0, 0, 0, 0, 0, 0, 0);
+            if (is_human_club(this->opponent_club) != 0) {
+                assign_players_to_positions((u32)frame.values_2, count, (u32)frame.values, 11, ((Bits0_4 *)((s32)this + 3551))->field, (s32)this->shirt_people, 0x2014, this->opponent_club, 0, 0, 0, 0, 0, 0, 0);
             } else {
-                fn_006e2000((u32)(*(u8 (*)[200])(whole_frame + 68)), v2, (u32)(*(u8 (*)[56])(whole_frame + 4)), 11, ((Bits0_4 *)(self + 3551))->field, self + 3568, 0x2042, *(s32 *)(self + 3557), 0, 0, 0, 0, 0, 0, 0);
+                assign_players_to_positions((u32)frame.values_2, count, (u32)frame.values, 11, ((Bits0_4 *)((s32)this + 3551))->field, (s32)this->shirt_people, 0x2042, this->opponent_club, 0, 0, 0, 0, 0, 0, 0);
             }
-            v1 = 1;
+            result = 1;
         }
     }
-    return v1;
+    return result;
 }

@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_0090f4d0(u8);
-    void fn_0090f4f0();
-};
-
-u32 T::fn_0090f4d0(u8 flags)
+WcAfricanCup *WcAfricanCup::delete_this(u8 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_0090f4f0();
+    ((WcAfricanCup *)self)->free_world_african_cup();
     if (flags & 1) {
-        fn_00944c94((void *)self);
+        delete_object((s32)(void *)self);
     }
-    return self;
+    return (WcAfricanCup *)self;
 }

@@ -1,222 +1,211 @@
-#include "match.h"
-
-extern "C" s32 g_009c36e8;
-extern "C" s32 g_00b67a14;
-extern "C" s32 g_00b67a20;
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b67a38;
+#include "game.h"
 struct T {
-    void fn_00402d10();
-    s16 fn_00560490();
-    s32 fn_005617c0(s32);
-    void fn_00561f10(s32);
-    void fn_005eec20();
-    void fn_005eecb0();
+    s32 edit_text_field(s32);  // fn_005617c0
+    void update_scrollbar(s32);  // fn_00561f10
 };
 
-s16 T::fn_00560490()
+s16 Display::poll_mouse_over_items()
 {
     s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s16 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s16 v17;
-    s16 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s16 v25;
-    s16 v26;
-    s16 v27;
-    s16 v28;
-    s16 v29;
-    s16 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s16 v34;
-    s16 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s16 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    v30 = -1;
-    v16 = 1;
+    s16 item;
+    s16 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s16 i;
+    s16 *pointer;
+    s16 item_2;
+    s16 value_5;
+    s16 *pointer_2;
+    s32 value_6;
+    s32 value_7;
+    s16 *pointer_3;
+    s32 value_8;
+    s32 value_9;
+    s32 pass;
+    s16 item_3;
+    s16 value_10;
+    s16 *pointer_4;
+    s32 value_11;
+    s32 value_12;
+    s16 *pointer_5;
+    s32 value_13;
+    s32 value_14;
+    s16 result;
+    s16 index;
+    s16 j;
+    s16 item_4;
+    s16 item_5;
+    s16 clicked;
+    s32 value_15;
+    s32 value_16;
+    s32 value_17;
+    s16 value_18;
+    s16 area;
+    s32 value_19;
+    s32 right_button_down_2;
+    s32 value_20;
+    s32 value_21;
+    s32 value_22;
+    s32 right_button_down_3;
+    s32 mouse_x_2;
+    s32 value_23;
+    s16 *pointer_6;
+    s32 value_24;
+    s32 value_25;
+    s16 item_6;
+    s32 value_26;
+    s32 value_27;
+    s32 value_28;
+    s32 mouse_y_2;
+    s32 mouse_x_3;
+    s32 value_29;
+    clicked = -1;
+    pass = 1;
     do {
-        for (v26 = 0; v26 < *(s16 *)(self + 0x12f4f8); v26 = v26 + 1) {
-            v31 = self + v26 * 2 + 0x12eb96;
-            v40 = *(s16 *)(self + v26 * 2 + 0x12eb96) * 396 + self;
-            v39 = v40;
-            v53 = *(s32 *)(v40 + 0xba96a);
-            if ((s8)(v53 & 2) != 0) {
-                v50 = 1;
-                if ((s16)v16 == 1) {
-                    if ((v53 & 256) != 0) {
-                        v41 = g_00b67a38;
+        for (index = 0; index < *(s16 *)(self + 0x12f4f8); index++) {
+            value_15 = self + index * 2 + 0x12eb96;
+            value_22 = ((s16 *)self)[index + 619979] * 396 + self;
+            value_21 = value_22;
+            value_29 = *(s32 *)(value_22 + 0xba96a);
+            if ((s8)(value_29 & 2) != 0) {
+                value_28 = 1;
+                if ((s16)pass == 1) {
+                    if ((value_29 & 256) != 0) {
+                        right_button_down_3 = right_button_down;
                     } else {
-                        v41 = *(s32 *)g_00b67a34;
+                        right_button_down_3 = left_button_down;
                     }
-                    v52 = g_00b67a20;
-                    if (v52 >= *(s32 *)(v39 + 0xba96e) && v52 <= *(s32 *)(v39 + 0xba976)) {
-                        v51 = g_00b67a14;
-                        if (v51 >= *(s32 *)(v39 + 0xba972) && v51 <= *(s32 *)(v39 + 0xba97a)) {
-                            if (v41 != 0) {
-                                if (*(s32 *)(v39 + 0xbaae6) == 0) {
-                                    ((T *)(v39 + 0xba95e))->fn_005eec20();
+                    mouse_x_3 = mouse_x;
+                    if (mouse_x_3 >= *(s32 *)(value_21 + 0xba96e) && mouse_x_3 <= *(s32 *)(value_21 + 0xba976)) {
+                        mouse_y_2 = mouse_y;
+                        if (mouse_y_2 >= *(s32 *)(value_21 + 0xba972) && mouse_y_2 <= *(s32 *)(value_21 + 0xba97a)) {
+                            if (right_button_down_3 != 0) {
+                                if (*(s32 *)(value_21 + 0xbaae6) == 0) {
+                                    ((Guio *)(value_21 + 0xba95e))->show_highlight();
                                 }
-                                v30 = *(s16 *)v31;
+                                clicked = *(s16 *)value_15;
                                 goto L14_l;
                             }
                             goto L11_l;
                         }
                     }
-                    v50 = 0;
+                    value_28 = 0;
                 L11_l:;
                     ;
-                    if (*(s32 *)(v39 + 0xbaae6) != 0) {
-                        ((T *)(v39 + 0xba95e))->fn_005eecb0();
+                    if (*(s32 *)(value_21 + 0xbaae6) != 0) {
+                        ((Guio *)(value_21 + 0xba95e))->clear_highlight();
                     }
-                    if (v50 == 0) {
+                    if (value_28 == 0) {
                         goto L17_l;
                     }
                 L14_l:;
                     ;
-                    v49 = *(s16 *)v31 * 396 + self;
-                    v48 = v49;
-                    if (*(s32 *)(v49 + 0xba966) != 0 || *(s16 *)(v48 + 0xba9da) != -1) {
-                        g_009c36e8 = 2;
+                    value_27 = *(s16 *)value_15 * 396 + self;
+                    value_26 = value_27;
+                    if (*(s32 *)(value_27 + 0xba966) != 0 || *(s16 *)(value_26 + 0xba9da) != -1) {
+                        pending_cursor_kind = 2;
                     }
                 }
             }
         L17_l:;
             ;
-            v47 = *(s16 *)v31;
-            if ((s8)(*(s8 *)(self + v47 * 396 + 0xba96a) & 8) != 0 && ((T *)self)->fn_005617c0(v47) != 0) {
-                v25 = *(s16 *)(self + v26 * 2 + 0x12eb96);
-                if (v26 < *(s16 *)(self + 0x12f4f8)) {
+            item_6 = *(s16 *)value_15;
+            if ((s8)(*(s8 *)(self + item_6 * 396 + 0xba96a) & 8) != 0 && ((T *)self)->edit_text_field(item_6) != 0) {
+                result = ((s16 *)self)[index + 619979];
+                if (index < *(s16 *)(self + 0x12f4f8)) {
                     do {
-                        v29 = *(s16 *)(self + v26 * 2 + 0x12eb96);
-                        if ((s8)(*(s8 *)(self + v29 * 396 + 0xba96a) & 8) != 0) {
-                            ((T *)self)->fn_005617c0(v29);
+                        item_5 = ((s16 *)self)[index + 619979];
+                        if ((s8)(*(s8 *)(self + item_5 * 396 + 0xba96a) & 8) != 0) {
+                            ((T *)self)->edit_text_field(item_5);
                         }
-                        v26 = v26 + 1;
-                    } while (v26 < *(s16 *)(self + 0x12f4f8));
+                        index++;
+                    } while (index < *(s16 *)(self + 0x12f4f8));
                 }
-                if ((s16)v16 == 1) {
-                    for (v27 = 0; v27 < *(s16 *)(self + 0x12f4f8); v27 = v27 + 1) {
-                        v28 = *(s16 *)(self + v27 * 2 + 0x12eb96);
-                        if ((s8)(*(s8 *)(self + v28 * 396 + 0xba96a) & 8) != 0) {
-                            ((T *)self)->fn_005617c0(v28);
+                if ((s16)pass == 1) {
+                    for (j = 0; j < *(s16 *)(self + 0x12f4f8); j++) {
+                        item_4 = ((s16 *)self)[j + 619979];
+                        if ((s8)(*(s8 *)(self + item_4 * 396 + 0xba96a) & 8) != 0) {
+                            ((T *)self)->edit_text_field(item_4);
                         }
                     }
                 }
-                return v25;
+                return result;
             }
         }
-        for (v6 = 0; v6 < *(s16 *)(self + 0x12f4f6); v6 = v6 + 1) {
-            v5 = self + v6 * 2 + 0x12e9a2;
-            v46 = *(s16 *)v5;
-            v45 = self + v46 * 3056;
-            v44 = v46 + v45;
-            if (*(s32 *)(v46 + v45 + 3053) != 0 && *(s16 *)(v44 + 530) == -1) {
-                *(s16 *)(v44 + 2940) = *(s16 *)(v44 + 2938);
+        for (i = 0; i < *(s16 *)(self + 0x12f4f6); i++) {
+            value_4 = self + i * 2 + 0x12e9a2;
+            value_25 = *(s16 *)value_4;
+            value_24 = self + value_25 * 3056;
+            pointer_6 = (s16 *)(value_25 + value_24);
+            if (*(s32 *)(value_25 + value_24 + 3053) != 0 && pointer_6[265] == -1) {
+                pointer_6[1470] = pointer_6[1469];
                 while (1) {
-                    v4 = *(s16 *)v5;
-                    v3 = self + v4 * 3056;
-                    v2 = *(s16 *)(v4 + v3 + 2940);
-                    v7 = v4 + v3 + 4;
-                    if (v2 < *(s16 *)(v4 + v3 + 2936)) {
-                        v1 = *(s16 *)(v7 + v2 * 2 + 530);
-                        *(s16 *)(v7 + 2936) = v2 + 1;
-                        if (v1 != -1) {
-                            v36 = self + v1 * 396;
-                            if (*(s32 *)(v36 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)v5 * 3057 + self + *(s16 *)(*(s16 *)v5 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)v5 * 3057 + self + 2992) - 1) {
-                                v43 = *(s32 *)(v36 + 0xba96a);
-                                if ((s8)(v43 & 2) != 0 && (s16)v16 == 1) {
-                                    if ((v43 & 256) != 0) {
-                                        v37 = g_00b67a38;
+                    value_3 = *(s16 *)value_4;
+                    value_2 = self + value_3 * 3056;
+                    value = *(s16 *)(value_3 + value_2 + 2940);
+                    pointer = (s16 *)(value_3 + value_2 + 4);
+                    if (value < *(s16 *)(value_3 + value_2 + 2936)) {
+                        item = pointer[value + 265];
+                        pointer[1468] = value + 1;
+                        if (item != -1) {
+                            value_19 = self + item * 396;
+                            if (*(s32 *)(value_19 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)value_4 * 3057 + self + *(s16 *)(*(s16 *)value_4 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_4 * 3057 + self + 2992) - 1) {
+                                value_23 = *(s32 *)(value_19 + 0xba96a);
+                                if ((s8)(value_23 & 2) != 0 && (s16)pass == 1) {
+                                    if ((value_23 & 256) != 0) {
+                                        right_button_down_2 = right_button_down;
                                     } else {
-                                        v37 = *(s32 *)g_00b67a34;
+                                        right_button_down_2 = left_button_down;
                                     }
-                                    v42 = g_00b67a20;
-                                    if (v42 >= *(s32 *)(v36 + 0xba96e) && v42 <= *(s32 *)(v36 + 0xba976) && g_00b67a14 >= *(s32 *)(v36 + 0xba972) && g_00b67a14 <= *(s32 *)(v36 + 0xba97a)) {
-                                        v38 = 1;
-                                        if (v37 != 0) {
-                                            if (*(s32 *)(v36 + 0xbaae6) == 0) {
-                                                ((T *)(v36 + 0xba95e))->fn_005eec20();
+                                    mouse_x_2 = mouse_x;
+                                    if (mouse_x_2 >= *(s32 *)(value_19 + 0xba96e) && mouse_x_2 <= *(s32 *)(value_19 + 0xba976) && mouse_y >= *(s32 *)(value_19 + 0xba972) && mouse_y <= *(s32 *)(value_19 + 0xba97a)) {
+                                        value_20 = 1;
+                                        if (right_button_down_2 != 0) {
+                                            if (*(s32 *)(value_19 + 0xbaae6) == 0) {
+                                                ((Guio *)(value_19 + 0xba95e))->show_highlight();
                                             }
-                                            v30 = v1;
+                                            clicked = item;
                                             goto L44_l;
                                         }
                                     } else {
-                                        v38 = 0;
+                                        value_20 = 0;
                                     }
-                                    if (*(s32 *)(v36 + 0xbaae6) != 0) {
-                                        ((T *)(v36 + 0xba95e))->fn_005eecb0();
+                                    if (*(s32 *)(value_19 + 0xbaae6) != 0) {
+                                        ((Guio *)(value_19 + 0xba95e))->clear_highlight();
                                     }
-                                    if (v38 == 0) {
+                                    if (value_20 == 0) {
                                         goto L47_l;
                                     }
                                 L44_l:;
                                     ;
-                                    if (*(s32 *)(v36 + 0xba966) != 0 || *(s16 *)(v36 + 0xba9da) != -1) {
-                                        g_009c36e8 = 2;
+                                    if (*(s32 *)(value_19 + 0xba966) != 0 || *(s16 *)(value_19 + 0xba9da) != -1) {
+                                        pending_cursor_kind = 2;
                                     }
                                 }
                             L47_l:;
                                 ;
-                                if ((s8)(*(s8 *)(v36 + 0xba96a) & 8) != 0) {
-                                    if (((T *)self)->fn_005617c0(v1) == 0) {
-                                    } else {
-                                        if (v6 < *(s16 *)(self + 0x12f4f6)) {
+                                if ((s8)(*(s8 *)(value_19 + 0xba96a) & 8) != 0) {
+                                    if (((T *)self)->edit_text_field(item) != 0) {
+                                        if (i < *(s16 *)(self + 0x12f4f6)) {
                                             do {
-                                                v24 = *(s16 *)(self + v6 * 2 + 0x12e9a2);
-                                                v20 = self + v6 * 2 + 0x12e9a2;
-                                                v23 = self + v24 * 3056;
-                                                v22 = v24 + v23;
-                                                if (*(s32 *)(v24 + v23 + 3053) != 0 && *(s16 *)(v22 + 530) == -1) {
-                                                    *(s16 *)(v22 + 2940) = *(s16 *)(v22 + 2938);
+                                                value_14 = ((s16 *)self)[i + 619729];
+                                                value_11 = self + i * 2 + 0x12e9a2;
+                                                value_13 = self + value_14 * 3056;
+                                                pointer_5 = (s16 *)(value_14 + value_13);
+                                                if (*(s32 *)(value_14 + value_13 + 3053) != 0 && pointer_5[265] == -1) {
+                                                    pointer_5[1470] = pointer_5[1469];
                                                     while (1) {
-                                                        v19 = *(s16 *)v20 * 3057 + self + 4;
-                                                        v18 = *(s16 *)(v19 + 2936);
-                                                        if (v18 < *(s16 *)(v19 + 2932)) {
-                                                            v17 = *(s16 *)(v19 + v18 * 2 + 530);
-                                                            *(s16 *)(v19 + 2936) = v18 + 1;
-                                                            if (v17 != -1) {
-                                                                v21 = self + v17 * 396;
-                                                                if (*(s32 *)(v21 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)v20 * 3057 + self + *(s16 *)(*(s16 *)v20 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)v20 * 3057 + self + 2992) - 1) {
-                                                                    if ((s8)(*(s8 *)(v21 + 0xba96a) & 8) != 0) {
-                                                                        ((T *)self)->fn_005617c0(v17);
+                                                        pointer_4 = (s16 *)(*(s16 *)value_11 * 3057 + self + 4);
+                                                        value_10 = pointer_4[1468];
+                                                        if (value_10 < pointer_4[1466]) {
+                                                            item_3 = pointer_4[value_10 + 265];
+                                                            pointer_4[1468] = value_10 + 1;
+                                                            if (item_3 != -1) {
+                                                                value_12 = self + item_3 * 396;
+                                                                if (*(s32 *)(value_12 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)value_11 * 3057 + self + *(s16 *)(*(s16 *)value_11 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_11 * 3057 + self + 2992) - 1) {
+                                                                    if ((s8)(*(s8 *)(value_12 + 0xba96a) & 8) != 0) {
+                                                                        ((T *)self)->edit_text_field(item_3);
                                                                     }
                                                                 } else {
                                                                     break;
@@ -229,28 +218,28 @@ s16 T::fn_00560490()
                                                         }
                                                     }
                                                 }
-                                                v6 = v6 + 1;
-                                            } while (v6 < *(s16 *)(self + 0x12f4f6));
+                                                i++;
+                                            } while (i < *(s16 *)(self + 0x12f4f6));
                                         }
-                                        if ((s16)v16 == 1 && v6 < *(s16 *)(self + 0x12f4f6)) {
+                                        if ((s16)pass == 1 && i < *(s16 *)(self + 0x12f4f6)) {
                                             do {
-                                                v15 = *(s16 *)(self + v6 * 2 + 0x12e9a2);
-                                                v11 = self + v6 * 2 + 0x12e9a2;
-                                                v14 = self + v15 * 3056;
-                                                v13 = v15 + v14;
-                                                if (*(s32 *)(v15 + v14 + 3053) != 0 && *(s16 *)(v13 + 530) == -1) {
-                                                    *(s16 *)(v13 + 2940) = *(s16 *)(v13 + 2938);
+                                                value_9 = ((s16 *)self)[i + 619729];
+                                                value_6 = self + i * 2 + 0x12e9a2;
+                                                value_8 = self + value_9 * 3056;
+                                                pointer_3 = (s16 *)(value_9 + value_8);
+                                                if (*(s32 *)(value_9 + value_8 + 3053) != 0 && pointer_3[265] == -1) {
+                                                    pointer_3[1470] = pointer_3[1469];
                                                     while (1) {
-                                                        v10 = *(s16 *)v11 * 3057 + self + 4;
-                                                        v9 = *(s16 *)(v10 + 2936);
-                                                        if (v9 < *(s16 *)(v10 + 2932)) {
-                                                            v8 = *(s16 *)(v10 + v9 * 2 + 530);
-                                                            *(s16 *)(v10 + 2936) = v9 + 1;
-                                                            if (v8 != -1) {
-                                                                v12 = self + v8 * 396;
-                                                                if (*(s32 *)(v12 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)v11 * 3057 + self + *(s16 *)(*(s16 *)v11 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)v11 * 3057 + self + 2992) - 1) {
-                                                                    if ((s8)(*(s8 *)(v12 + 0xba96a) & 8) != 0) {
-                                                                        ((T *)self)->fn_005617c0(v8);
+                                                        pointer_2 = (s16 *)(*(s16 *)value_6 * 3057 + self + 4);
+                                                        value_5 = pointer_2[1468];
+                                                        if (value_5 < pointer_2[1466]) {
+                                                            item_2 = pointer_2[value_5 + 265];
+                                                            pointer_2[1468] = value_5 + 1;
+                                                            if (item_2 != -1) {
+                                                                value_7 = self + item_2 * 396;
+                                                                if (*(s32 *)(value_7 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)value_6 * 3057 + self + *(s16 *)(*(s16 *)value_6 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_6 * 3057 + self + 2992) - 1) {
+                                                                    if ((s8)(*(s8 *)(value_7 + 0xba96a) & 8) != 0) {
+                                                                        ((T *)self)->edit_text_field(item_2);
                                                                     }
                                                                 } else {
                                                                     break;
@@ -263,10 +252,10 @@ s16 T::fn_00560490()
                                                         }
                                                     }
                                                 }
-                                                v6 = v6 + 1;
-                                            } while (v6 < *(s16 *)(self + 0x12f4f6));
+                                                i++;
+                                            } while (i < *(s16 *)(self + 0x12f4f6));
                                         }
-                                        return v1;
+                                        return item;
                                     }
                                 }
                             } else {
@@ -280,44 +269,42 @@ s16 T::fn_00560490()
                     }
                 }
             }
-            v35 = *(s16 *)v5;
-            if (*(s32 *)(v35 * 3057 + self + 3057) != 0 && (s16)v16 == 1) {
-                ((T *)self)->fn_00561f10(v35);
+            area = *(s16 *)value_4;
+            if (*(s32 *)(area * 3057 + self + 3057) != 0 && (s16)pass == 1) {
+                ((T *)self)->update_scrollbar(area);
             }
         }
-        v16 = v16 + 1;
-    } while ((s16)v16 <= 2);
-    if (v30 != -1) {
-        v33 = v30 * 396 + self;
-        v34 = *(s16 *)(v33 + 0xba9da);
-        v32 = v33;
-        if (v34 != -1) {
-            ((T *)(v34 * 3057 + self + 4))->fn_00402d10();
+        pass++;
+    } while ((s16)pass <= 2);
+    if (clicked != -1) {
+        value_17 = clicked * 396 + self;
+        value_18 = *(s16 *)(value_17 + 0xba9da);
+        value_16 = value_17;
+        if (value_18 != -1) {
+            ((Area *)(value_18 * 3057 + self + 4))->redraw_and_refresh();
             *(s32 *)self = 1;
-            *(s16 *)(self + 0x12f52d) = *(s16 *)(v32 + 0xba9da);
-            *(s32 *)g_00b67a34 = 0;
-            if (*(s32 *)(v32 + 0xba966) == 0) {
+            *(s16 *)(self + 0x12f52d) = *(s16 *)(value_16 + 0xba9da);
+            left_button_down = 0;
+            if (*(s32 *)(value_16 + 0xba966) == 0) {
                 goto L64_l;
             }
         }
-        if ((s8)(*(s8 *)(v32 + 0xba96a) & 64) != 0) {
+        if ((s8)(*(s8 *)(value_16 + 0xba96a) & 64) != 0) {
             *(s32 *)self = 3;
-            *(s32 *)(self + 0x12f509) = g_00b67a20;
-            *(s32 *)(self + 0x12f50d) = g_00b67a14;
-            *(s16 *)(self + 0x12f531) = v30;
-            *(s32 *)(self + 0x12f511) = *(s32 *)(v32 + 0xba96e);
-            *(s32 *)(self + 0x12f515) = *(s32 *)(v32 + 0xba972);
-            *(s32 *)(self + 0x12f519) = *(s32 *)(v32 + 0xba976);
-            *(s32 *)(self + 0x12f51d) = *(s32 *)(v32 + 0xba97a);
+            *(s32 *)(self + 0x12f509) = mouse_x;
+            *(s32 *)(self + 0x12f50d) = mouse_y;
+            *(s16 *)(self + 0x12f531) = clicked;
+            *(s32 *)(self + 0x12f511) = *(s32 *)(value_16 + 0xba96e);
+            *(s32 *)(self + 0x12f515) = *(s32 *)(value_16 + 0xba972);
+            *(s32 *)(self + 0x12f519) = *(s32 *)(value_16 + 0xba976);
+            *(s32 *)(self + 0x12f51d) = *(s32 *)(value_16 + 0xba97a);
             *(s32 *)(self + 0x12f521) = 0;
         } else {
-            goto L65_l;
+            return clicked;
         }
     L64_l:;
         ;
-        v30 = -1;
+        clicked = -1;
     }
-L65_l:;
-    ;
-    return v30;
+    return clicked;
 }

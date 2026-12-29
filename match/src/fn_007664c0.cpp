@@ -1,13 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-struct T {
-    void fn_007664c0(s32);
-};
-
-void T::fn_007664c0(s32 a1)
+void MiniLeague::save_extra_data(char *file)
 {
-    s32 self = (s32)this;
-    fn_00945ce6(self + 178, 8, 1, a1);
-    fn_00945ce6(self + 186, 2, 1, a1);
+    write_file((s32)this + 178, 8, 1, file);
+    write_file((s32)&this->fixture_data, 2, 1, file);
 }

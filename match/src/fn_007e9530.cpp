@@ -1,154 +1,153 @@
 #include "match.h"
 #include "classes.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7ac58[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_00521e60(s32, s32, s32, s32, s32, s32, s32);
-void fn_00521eb0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 rus_cup_source[];  // g_00a7ac58
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void set_round_day(s32, s32, s32, s32, s32, s32, s32);  // fn_00521e60
+void set_round_dates_with_time(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00521eb0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" s32 allocate(s32);  // fn_00944e46
 struct T {
-    u32 fn_007e9530(s8, s32, s32, s32);
+    u32 fn_007e9530(s8, s32, s32, s32);  // get_round_schedule
 };
 
-u32 T::fn_007e9530(s8 a1, s32 a2, s32 a3, s32 a4)
+u32 T::fn_007e9530(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
 {
     s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    if (a1 == -1) {
-        if (a4 != 0) {
-            *(s32 *)a4 = 0;
+    u8 unused[256];
+    u8 unused_2[256];
+    if (stage == -1) {
+        if (out_flag != 0) {
+            *(s32 *)out_flag = 0;
         }
-        *(s16 *)a2 = 6;
-        *(s16 *)a3 = 0;
-        v1 = fn_00944e46(624);
-        if (v1 == 0) {
+        *(s16 *)out_rounds = 6;
+        *(s16 *)out_points = 0;
+        s32 rounds = allocate(624);
+        if (rounds == 0) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                fn_00944cff((u32)g_00a7ac58, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 177);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+                split_path((u32)rus_cup_source, 0, 0, (s32)file_name, (s32)file_type);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 177);
+                show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)left_button_down = 0;
             }
         } else {
-            fn_00521e60(v1, 0, 23, 5, 0, 2, *(s16 *)(self + 64));
-            fn_00521eb0(v1, 0, 30, 5, 0, 2, 2, *(s16 *)(self + 64), 0);
-            *(s16 *)(v1 + 7) = 20;
-            *(s16 *)(v1 + 9) = 0;
-            *(s16 *)(v1 + 11) = 0;
-            *(s16 *)(v1 + 13) = 3;
-            *(s8 *)(v1 + 23) = 4;
-            *(s16 *)(v1 + 24) = 32;
-            *(s16 *)(v1 + 26) = 16;
-            *(s16 *)(v1 + 28) = 32;
-            *(s16 *)(v1 + 15) = 0;
-            *(s16 *)(v1 + 30) = 0;
-            *(s8 *)(v1 + 32) = 0;
-            *(s8 *)(v1 + 33) = 1;
-            *(s8 *)(v1 + 34) = 0;
-            *(s32 *)(v1 + 92) = 0;
-            *(s32 *)(v1 + 96) = -1;
-            *(s32 *)(v1 + 100) = 0;
-            fn_00521e60(v1, 1, 10, 6, 0, 5, *(s16 *)(self + 64));
-            fn_00521eb0(v1, 1, 12, 9, 0, 1, 2, *(s16 *)(self + 64), 0);
-            *(s16 *)(v1 + 111) = 30;
-            *(s16 *)(v1 + 113) = 1;
-            *(s16 *)(v1 + 115) = 8;
-            *(s16 *)(v1 + 117) = 1027;
-            *(s16 *)(v1 + 119) = 0;
-            *(s8 *)(v1 + 127) = 4;
-            *(s16 *)(v1 + 128) = 32;
-            *(s16 *)(v1 + 130) = 16;
-            *(s16 *)(v1 + 132) = 16;
-            *(s16 *)(v1 + 134) = 32;
-            *(s8 *)(v1 + 136) = 0;
-            *(s8 *)(v1 + 137) = 1;
-            *(s8 *)(v1 + 138) = 0;
-            *(s32 *)(v1 + 196) = 0;
-            *(s32 *)(v1 + 200) = -1;
-            *(s32 *)(v1 + 204) = 0;
-            fn_00521e60(v1, 2, 13, 9, 0, 2, *(s16 *)(self + 64));
-            fn_00521eb0(v1, 2, 13, 10, 0, 5, 1, *(s16 *)(self + 64), 0);
-            *(s16 *)(v1 + 215) = 40;
-            *(s16 *)(v1 + 217) = 2;
-            *(s16 *)(v1 + 219) = 0;
-            *(s16 *)(v1 + 221) = 1027;
-            *(s16 *)(v1 + 223) = 0;
-            *(s8 *)(v1 + 231) = 4;
-            *(s16 *)(v1 + 232) = 16;
-            *(s16 *)(v1 + 234) = 8;
-            *(s16 *)(v1 + 236) = 0;
-            *(s16 *)(v1 + 238) = 0;
-            *(s8 *)(v1 + 240) = 0;
-            *(s8 *)(v1 + 241) = 1;
-            *(s8 *)(v1 + 242) = 0;
-            *(s32 *)(v1 + 300) = 0;
-            *(s32 *)(v1 + 304) = -1;
-            *(s32 *)(v1 + 308) = 0;
-            fn_00521e60(v1, 3, 14, 10, 0, 6, *(s16 *)(self + 64));
-            fn_00521eb0(v1, 3, 4, 3, 1, 1, 2, *(s16 *)(self + 64), 0);
-            *(s16 *)(v1 + 319) = 120;
-            *(s16 *)(v1 + 321) = 3;
-            *(s16 *)(v1 + 323) = 0;
-            *(s16 *)(v1 + 325) = 1027;
-            *(s16 *)(v1 + 327) = 0;
-            *(s8 *)(v1 + 335) = 6;
-            *(s16 *)(v1 + 336) = 8;
-            *(s16 *)(v1 + 338) = 4;
-            *(s16 *)(v1 + 340) = 0;
-            *(s16 *)(v1 + 342) = 0;
-            *(s8 *)(v1 + 344) = 0;
-            *(s8 *)(v1 + 345) = 1;
-            *(s8 *)(v1 + 346) = 0;
-            *(s32 *)(v1 + 404) = 0;
-            *(s32 *)(v1 + 408) = -1;
-            *(s32 *)(v1 + 412) = 0;
-            fn_00521e60(v1, 4, 5, 3, 1, 2, *(s16 *)(self + 64));
-            fn_00521eb0(v1, 4, 3, 4, 1, 2, 2, *(s16 *)(self + 64), 0);
-            *(s16 *)(v1 + 423) = 130;
-            *(s16 *)(v1 + 425) = 4;
-            *(s16 *)(v1 + 427) = 0;
-            *(s16 *)(v1 + 429) = 1027;
-            *(s16 *)(v1 + 431) = 0;
-            *(s8 *)(v1 + 439) = 6;
-            *(s16 *)(v1 + 440) = 4;
-            *(s16 *)(v1 + 442) = 2;
-            *(s16 *)(v1 + 444) = 0;
-            *(s16 *)(v1 + 446) = 0;
-            *(s8 *)(v1 + 448) = 0;
-            *(s8 *)(v1 + 449) = 1;
-            *(s8 *)(v1 + 450) = 0;
-            *(s32 *)(v1 + 508) = 0;
-            *(s32 *)(v1 + 512) = -1;
-            *(s32 *)(v1 + 516) = 0;
-            fn_00521e60(v1, 5, 4, 4, 1, 3, *(s16 *)(self + 64));
-            fn_00521eb0(v1, 5, 21, 4, 1, 1, 2, *(s16 *)(self + 64), 4);
-            *(s32 *)(v1 + 616) = -1;
-            *(s16 *)(v1 + 527) = 150;
-            *(s16 *)(v1 + 529) = 5;
-            *(s16 *)(v1 + 531) = 0;
-            *(s16 *)(v1 + 533) = 3;
-            *(s16 *)(v1 + 535) = 0;
-            *(s8 *)(v1 + 543) = 6;
-            *(s16 *)(v1 + 544) = 2;
-            *(s16 *)(v1 + 546) = 1;
-            *(s16 *)(v1 + 548) = 0;
-            *(s16 *)(v1 + 550) = 0;
-            *(s8 *)(v1 + 552) = 0;
-            *(s8 *)(v1 + 553) = 1;
-            *(s8 *)(v1 + 554) = 0;
-            *(s32 *)(v1 + 612) = 0;
-            *(s32 *)(v1 + 620) = 0;
-            return v1;
+            set_round_day(rounds, 0, 23, 5, 0, 2, *(s16 *)(self + 64));
+            set_round_dates_with_time(rounds, 0, 30, 5, 0, 2, 2, *(s16 *)(self + 64), 0);
+            *(s16 *)(rounds + 7) = 20;
+            *(s16 *)(rounds + 9) = 0;
+            *(s16 *)(rounds + 11) = 0;
+            *(s16 *)(rounds + 13) = 3;
+            *(s8 *)(rounds + 23) = 4;
+            *(s16 *)(rounds + 24) = 32;
+            *(s16 *)(rounds + 26) = 16;
+            *(s16 *)(rounds + 28) = 32;
+            *(s16 *)(rounds + 15) = 0;
+            *(s16 *)(rounds + 30) = 0;
+            *(s8 *)(rounds + 32) = 0;
+            *(s8 *)(rounds + 33) = 1;
+            *(s8 *)(rounds + 34) = 0;
+            *(s32 *)(rounds + 92) = 0;
+            *(s32 *)(rounds + 96) = -1;
+            *(s32 *)(rounds + 100) = 0;
+            set_round_day(rounds, 1, 10, 6, 0, 5, *(s16 *)(self + 64));
+            set_round_dates_with_time(rounds, 1, 12, 9, 0, 1, 2, *(s16 *)(self + 64), 0);
+            *(s16 *)(rounds + 111) = 30;
+            *(s16 *)(rounds + 113) = 1;
+            *(s16 *)(rounds + 115) = 8;
+            *(s16 *)(rounds + 117) = 1027;
+            *(s16 *)(rounds + 119) = 0;
+            *(s8 *)(rounds + 127) = 4;
+            *(s16 *)(rounds + 128) = 32;
+            *(s16 *)(rounds + 130) = 16;
+            *(s16 *)(rounds + 132) = 16;
+            *(s16 *)(rounds + 134) = 32;
+            *(s8 *)(rounds + 136) = 0;
+            *(s8 *)(rounds + 137) = 1;
+            *(s8 *)(rounds + 138) = 0;
+            *(s32 *)(rounds + 196) = 0;
+            *(s32 *)(rounds + 200) = -1;
+            *(s32 *)(rounds + 204) = 0;
+            set_round_day(rounds, 2, 13, 9, 0, 2, *(s16 *)(self + 64));
+            set_round_dates_with_time(rounds, 2, 13, 10, 0, 5, 1, *(s16 *)(self + 64), 0);
+            *(s16 *)(rounds + 215) = 40;
+            *(s16 *)(rounds + 217) = 2;
+            *(s16 *)(rounds + 219) = 0;
+            *(s16 *)(rounds + 221) = 1027;
+            *(s16 *)(rounds + 223) = 0;
+            *(s8 *)(rounds + 231) = 4;
+            *(s16 *)(rounds + 232) = 16;
+            *(s16 *)(rounds + 234) = 8;
+            *(s16 *)(rounds + 236) = 0;
+            *(s16 *)(rounds + 238) = 0;
+            *(s8 *)(rounds + 240) = 0;
+            *(s8 *)(rounds + 241) = 1;
+            *(s8 *)(rounds + 242) = 0;
+            *(s32 *)(rounds + 300) = 0;
+            *(s32 *)(rounds + 304) = -1;
+            *(s32 *)(rounds + 308) = 0;
+            set_round_day(rounds, 3, 14, 10, 0, 6, *(s16 *)(self + 64));
+            set_round_dates_with_time(rounds, 3, 4, 3, 1, 1, 2, *(s16 *)(self + 64), 0);
+            *(s16 *)(rounds + 319) = 120;
+            *(s16 *)(rounds + 321) = 3;
+            *(s16 *)(rounds + 323) = 0;
+            *(s16 *)(rounds + 325) = 1027;
+            *(s16 *)(rounds + 327) = 0;
+            *(s8 *)(rounds + 335) = 6;
+            *(s16 *)(rounds + 336) = 8;
+            *(s16 *)(rounds + 338) = 4;
+            *(s16 *)(rounds + 340) = 0;
+            *(s16 *)(rounds + 342) = 0;
+            *(s8 *)(rounds + 344) = 0;
+            *(s8 *)(rounds + 345) = 1;
+            *(s8 *)(rounds + 346) = 0;
+            *(s32 *)(rounds + 404) = 0;
+            *(s32 *)(rounds + 408) = -1;
+            *(s32 *)(rounds + 412) = 0;
+            set_round_day(rounds, 4, 5, 3, 1, 2, *(s16 *)(self + 64));
+            set_round_dates_with_time(rounds, 4, 3, 4, 1, 2, 2, *(s16 *)(self + 64), 0);
+            *(s16 *)(rounds + 423) = 130;
+            *(s16 *)(rounds + 425) = 4;
+            *(s16 *)(rounds + 427) = 0;
+            *(s16 *)(rounds + 429) = 1027;
+            *(s16 *)(rounds + 431) = 0;
+            *(s8 *)(rounds + 439) = 6;
+            *(s16 *)(rounds + 440) = 4;
+            *(s16 *)(rounds + 442) = 2;
+            *(s16 *)(rounds + 444) = 0;
+            *(s16 *)(rounds + 446) = 0;
+            *(s8 *)(rounds + 448) = 0;
+            *(s8 *)(rounds + 449) = 1;
+            *(s8 *)(rounds + 450) = 0;
+            *(s32 *)(rounds + 508) = 0;
+            *(s32 *)(rounds + 512) = -1;
+            *(s32 *)(rounds + 516) = 0;
+            set_round_day(rounds, 5, 4, 4, 1, 3, *(s16 *)(self + 64));
+            set_round_dates_with_time(rounds, 5, 21, 4, 1, 1, 2, *(s16 *)(self + 64), 4);
+            *(s32 *)(rounds + 616) = -1;
+            *(s16 *)(rounds + 527) = 150;
+            *(s16 *)(rounds + 529) = 5;
+            *(s16 *)(rounds + 531) = 0;
+            *(s16 *)(rounds + 533) = 3;
+            *(s16 *)(rounds + 535) = 0;
+            *(s8 *)(rounds + 543) = 6;
+            *(s16 *)(rounds + 544) = 2;
+            *(s16 *)(rounds + 546) = 1;
+            *(s16 *)(rounds + 548) = 0;
+            *(s16 *)(rounds + 550) = 0;
+            *(s8 *)(rounds + 552) = 0;
+            *(s8 *)(rounds + 553) = 1;
+            *(s8 *)(rounds + 554) = 0;
+            *(s32 *)(rounds + 612) = 0;
+            *(s32 *)(rounds + 620) = 0;
+            return rounds;
         }
     }
     return 0;

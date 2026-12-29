@@ -1,26 +1,15 @@
-#include "match.h"
-
-extern "C" u8 g_009ccfbc[];
-extern "C" u8 g_009cd030[];
-extern "C" u8 g_009cf300[];
+#include "game.h"
 extern "C" u8 g_00ae23a8[];
-extern "C" u8 g_00ae2c90[];
-void fn_006181d0(s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    s32 fn_005c1ed0(s32, s32, s32, s32, s32);
-    s32 fn_008e8e50(s32, s32);
-};
 
-s32 T::fn_005c1ed0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s32 ItalyRules::is_loan_return_allowed(s32 club, s32 person, char *out, Date *date, s32 reason)
 {
-u8 local_64[100];
- if (a4 == 0) a4 = (u32)g_00ae2c90;
- if (!((T *)this)->fn_008e8e50(a4, 0)) {
- if (a3) {
- fn_006181d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf300 * 290, (u32)local_64, 100, 10);
- if (a1 == *(s32 *)(a2 + 57)) fn_0066f4e0(a3, (u32)g_009cd030, 100, 100, (u32)local_64);
- else fn_0066f4e0(a3, (u32)g_009ccfbc, 100, 100, (u32)local_64);
+char out_2[100];
+ if (date == 0) date = &game_date;
+ if (!is_window_open(date, 0)) {
+ if (out) {
+ get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + g_009cf300 * 290), out_2, 100, 10);
+ if (club == *(s32 *)(person + 57)) format_text(out, g_009cd030, 100, 100, out_2);
+ else format_text(out, g_009ccfbc, 100, 100, out_2);
  }
  return 0;
  }

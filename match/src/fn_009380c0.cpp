@@ -1,10 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009447e0(s32, s16);
-
-s32 fn_009380c0(s32 a1, s32 a2, s32 a3)
+s32 project_vector(StaffRecords *context, TeamAward *dx, TeamAward *dy)
 {
-    s32 v1;
-    v1 = fn_009447e0(a2, *(s16 *)(a1 + 20));
-    return fn_009447e0(a3, *(s16 *)(a1 + 22)) + v1;
+    s32 x_part = multiply_by_fraction(dx, *(s16 *)&context->field_14);
+    return multiply_by_fraction(dy, context->field_16) + x_part;
 }

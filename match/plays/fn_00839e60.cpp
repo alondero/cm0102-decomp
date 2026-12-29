@@ -1,160 +1,141 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a825a4[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae2364[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 shortlist_manager_source[];  // g_00a825a4
+extern "C" u8 contract_manager_2[];  // g_00ae1050
+extern "C" u8 nation_count[];  // g_00ae2350
+extern "C" u8 person_count[];  // g_00ae2364
 extern "C" s32 g_00ae23a8;
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 random_below(s32);  // fn_0090cfc0
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" s32 allocate(s32);  // fn_00944e46
+extern "C" void free_memory(s32);  // fn_009452ca
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
-    s32 fn_004cf5f0(s32, s32);
-    void fn_00839e60(u32);
-    s8 fn_00844300(s32, s32);
+    s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
+    void build_transfer_lists(u32);  // fn_00839e60
+    s8 fits_position_list(s32, s32);  // fn_00844300
 };
 
-void T::fn_00839e60(u32 a1)
+void T::build_transfer_lists(u32 value)
 {
     u8 whole_frame[512];
     s32 self = (s32)this;
 
 
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    v17 = 2;
-    v19 = self + 24;
+    s32 match_count;
+    s32 table = 2;
+    s32 slot = self + 24;
     do {
-        v18 = 16;
+        s32 left = 16;
         do {
-            v20 = *(s32 *)v19;
-            if (v20 != 0) {
-                fn_009452ca(v20);
-                *(s32 *)v19 = 0;
+            s32 block = *(s32 *)slot;
+            if (block != 0) {
+                free_memory(block);
+                *(s32 *)slot = 0;
             }
-            v19 = v19 + 4;
-            v18 = v18 - 1;
-        } while (v18 != 0);
-        v17 = v17 - 1;
-    } while (v17 != 0);
+            slot = slot + 4;
+            left = left - 1;
+        } while (left != 0);
+        table = table - 1;
+    } while (table != 0);
     *(s32 *)(self + 216) = 0;
-    v13 = 0;
+    s8 manager = 0;
     do {
-        v16 = *(s32 *)g_00ae23bc;
-        v15 = 0;
-        if (*(s32 *)g_00ae2364 > 0) {
-            v14 = 0;
+        s32 person = *(s32 *)g_00ae23bc;
+        s32 value_2 = 0;
+        if (*(s32 *)person_count > 0) {
+            match_count = 0;
             do {
-                if (((T *)self)->fn_00844300(v16, v13) != 0) {
-                    v14 = v14 + 1;
+                if (((T *)self)->fits_position_list(person, manager) != 0) {
+                    match_count = match_count + 1;
                 }
-                v15 = v15 + 1;
-                v16 = v16 + 110;
-            } while (v15 < *(s32 *)g_00ae2364);
+                value_2 = value_2 + 1;
+                person = person + 110;
+            } while (value_2 < *(s32 *)person_count);
         } else {
-            v14 = 0;
+            match_count = 0;
         }
-        if (v14 > *(s32 *)(self + 216)) {
-            *(s32 *)(self + 216) = v14;
+        if (match_count > *(s32 *)(self + 216)) {
+            *(s32 *)(self + 216) = match_count;
         }
-        v13 = v13 + 1;
-    } while (v13 < 16);
-    v10 = 0;
+        manager = manager + 1;
+    } while (manager < 16);
+    s32 value_3 = 0;
     do {
-        v11 = 0;
+        s8 value_4 = 0;
         do {
-            v12 = fn_00944e46(*(s32 *)(self + 216) * 12);
-            *(s32 *)(self + v11 * 4 + v10 * 4 + 24) = v12;
-            if (v12 == 0) {
+            s32 memory = allocate(*(s32 *)(self + 216) * 12);
+            *(s32 *)(self + value_4 * 4 + value_3 * 4 + 24) = memory;
+            if (memory == 0) {
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 268);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
+                    split_path((u32)shortlist_manager_source, 0, 0, (s32)file_name, (s32)file_type);
+                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 268);
+                    show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)left_button_down = 0;
                 }
-                fn_005cc7d0();
-                fn_005a8f60();
-                fn_00945934(-1);
+                shut_down_game();
+                do_nothing_finland_awards();
+                exit_program(-1);
             }
-            v11 = v11 + 1;
-        } while (v11 < 16);
-        v10 = v10 + 16;
-    } while (v10 < 32);
+            value_4 = value_4 + 1;
+        } while (value_4 < 16);
+        value_3 = value_3 + 16;
+    } while (value_3 < 32);
     memset((s32 *)(self + 152), 0, 64);
-    v6 = *(s32 *)g_00ae23bc;
-    for (v1 = 0; v1 < *(s32 *)g_00ae2364 - 16; v1 = v1 + 1, v6 = v6 + 110) {
-        v2 = 0;
+    s32 entry_person = *(s32 *)g_00ae23bc;
+    for (s32 person_index = 0; person_index < *(s32 *)person_count - 16; person_index = person_index + 1, entry_person = entry_person + 110) {
+        s8 list = 0;
         do {
-            if (((T *)self)->fn_00844300(v6, v2) != 0) {
-                v9 = *(s32 *)(self + v2 * 4 + 152);
-                if (v9 >= *(s32 *)(self + 216)) {
+            if (((T *)self)->fits_position_list(entry_person, list) != 0) {
+                s32 position = *(s32 *)(self + list * 4 + 152);
+                if (position >= *(s32 *)(self + 216)) {
                     {
                         u8 file_name_1[256];
                         u8 file_type_2[256];
-                        fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 289);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
+                        split_path((u32)shortlist_manager_source, 0, 0, (s32)file_name_1, (s32)file_type_2);
+                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 289);
+                        show_message((u32)error_title, (u32)message_text, 0);
+                        *(s32 *)left_button_down = 0;
                     }
-                    fn_005cc7d0();
-                    fn_005a8f60();
-                    fn_00945934(-1);
+                    shut_down_game();
+                    do_nothing_finland_awards();
+                    exit_program(-1);
                 } else {
-                    *(s32 *)(*(s32 *)(self + v2 * 4 + 24) + v9 * 12) = v1;
-                    *(s32 *)(*(s32 *)(self + v2 * 4 + 88) + *(s32 *)(self + v2 * 4 + 152) * 12) = v1;
-                    v7 = *(s32 *)(v6 + 26);
-                    if (v7 == 0) {
-                        v8 = fn_0090cfc0(*(s32 *)g_00ae2350);
-                        v7 = g_00ae23a8 + v8 * 290;
-                        *(s32 *)(v6 + 26) = v7;
+                    *(s32 *)(*(s32 *)(self + list * 4 + 24) + position * 12) = person_index;
+                    *(s32 *)(*(s32 *)(self + list * 4 + 88) + *(s32 *)(self + list * 4 + 152) * 12) = person_index;
+                    s32 nation = *(s32 *)(entry_person + 26);
+                    if (nation == 0) {
+                        s32 nation_id = random_below(*(s32 *)nation_count);
+                        nation = g_00ae23a8 + nation_id * 290;
+                        *(s32 *)(entry_person + 26) = nation;
                     }
-                    *(s32 *)(*(s32 *)(self + v2 * 4 + 24) + *(s32 *)(self + v2 * 4 + 152) * 12 + 4) = *(s32 *)v7;
-                    *(s32 *)(*(s32 *)(self + v2 * 4 + 88) + *(s32 *)(self + v2 * 4 + 152) * 12 + 4) = *(s32 *)*(s32 *)(v6 + 26);
-                    *(s32 *)(*(s32 *)(self + v2 * 4 + 24) + *(s32 *)(self + v2 * 4 + 152) * 12 + 8) = *(s32 *)(v6 + 82);
-                    v4 = club_of(v6);
-                    v3 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v6, v4);
-                    if (v3 != 0) {
-                        *(s32 *)(*(s32 *)(self + v2 * 4 + 88) + *(s32 *)(self + v2 * 4 + 152) * 12 + 8) = *(s8 *)(v3 + 61);
+                    *(s32 *)(*(s32 *)(self + list * 4 + 24) + *(s32 *)(self + list * 4 + 152) * 12 + 4) = *(s32 *)nation;
+                    *(s32 *)(*(s32 *)(self + list * 4 + 88) + *(s32 *)(self + list * 4 + 152) * 12 + 4) = *(s32 *)*(s32 *)(entry_person + 26);
+                    *(s32 *)(*(s32 *)(self + list * 4 + 24) + *(s32 *)(self + list * 4 + 152) * 12 + 8) = *(s32 *)(entry_person + 82);
+                    s32 club = club_of(entry_person);
+                    s32 contract = ((T *)*(s32 *)contract_manager_2)->find_contract_with_club(entry_person, club);
+                    if (contract != 0) {
+                        *(s32 *)(*(s32 *)(self + list * 4 + 88) + *(s32 *)(self + list * 4 + 152) * 12 + 8) = *(s8 *)(contract + 61);
                     } else {
-                        *(s32 *)(*(s32 *)(self + v2 * 4 + 88) + *(s32 *)(self + v2 * 4 + 152) * 12 + 8) = 100;
+                        *(s32 *)(*(s32 *)(self + list * 4 + 88) + *(s32 *)(self + list * 4 + 152) * 12 + 8) = 100;
                     }
-                    *(s32 *)(self + v2 * 4 + 152) += 1;
+                    *(s32 *)(self + list * 4 + 152) += 1;
                 }
             }
-            v2 = v2 + 1;
-        } while (v2 < 16);
+            list = list + 1;
+        } while (list < 16);
     }
 }

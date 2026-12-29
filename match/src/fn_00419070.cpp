@@ -1,33 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-struct T {
-    u8 fn_00419070(s32);
-    s32 fn_0068d1b0();
-};
-
-u8 T::fn_00419070(s32 a1)
+u8 Awol::is_person_disciplined(Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 != 0) {
-        if (*(s32 *)a1 < *(s32 *)g_00ae2364) {
-            v4 = *(s32 *)(self + 8);
-            if (v4 != 0) {
-                v2 = 0;
-                *(s32 *)(v4 + 10) = *(s32 *)(v4 + 2);
-                v1 = *(s32 *)(self + 8);
-                if (*(s16 *)v1 > 0) {
+    LinkedList *offence_list;
+    LinkedList *offence_list_2;
+    if (person != 0) {
+        if (*(s32 *)person < person_count) {
+            offence_list_2 = this->offence_list;
+            if (offence_list_2 != 0) {
+                s32 count = 0;
+                offence_list_2->field_a = offence_list_2->field_2;
+                offence_list = this->offence_list;
+                if (*(s16 *)offence_list > 0) {
                     while (1) {
-                        v3 = ((T *)v1)->fn_0068d1b0();
-                        if (v3 != 0) {
-                            if (*(s32 *)v3 != *(s32 *)a1) {
-                                v1 = *(s32 *)(self + 8);
-                                v2 = v2 + 1;
-                                if (v2 >= *(s16 *)v1) {
+                        s32 item = offence_list->next_item();
+                        if (item != 0) {
+                            if (*(s32 *)item != *(s32 *)person) {
+                                offence_list = this->offence_list;
+                                count++;
+                                if (count >= *(s16 *)offence_list) {
                                     break;
                                 }
                             } else {

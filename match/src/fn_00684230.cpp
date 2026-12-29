@@ -1,70 +1,56 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00b7431c[];
-extern "C" void fn_00944c94(s32);
-struct fn_0077bbe0 { u8 body[0xdf]; fn_0077bbe0(s32, s32); };
+#include "game.h"
 struct T {
-    Date fn_00417c10(s32);
-    void fn_0054a2d0(s16, s32);
-    void fn_00684230();
-    void fn_00785790(s8, s32);
-    void fn_007861e0(s32, s32);
+    void move_to_weekday(s16, s32);  // fn_0054a2d0
+    void set_value(s8, s32);  // fn_00785790
     s32 fn_007875e0(s32);
 };
+extern "C" u8 g_00b7431c[];
+struct fn_0077bbe0 { u8 body[0xdf]; fn_0077bbe0(s32, s32); };
 
-void T::fn_00684230()
+void League::send_group_draw_news()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    v1 = 0;
-    if (*(s16 *)(self + 62) <= 8) {
-        v2 = 0;
-        if (*(s16 *)(self + 62) > 0) {
+    s32 news = 0;
+    if (this->team_count <= 8) {
+        s8 count = 0;
+        if (this->team_count > 0) {
             do {
-                if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(*(s32 *)(*(s32 *)(self + 177) + v2 * 59)) != 0) {
-                    if (v1 == 0) {
-                        v1 = (u32)new fn_0077bbe0(21, v1);
-                        Date o_frame_10(*(s16 *)*(s32 *)(self + 186), (s16)(*(s16 *)(*(s32 *)(self + 186) + 2) + *(s16 *)(self + 64)));
-                        Date o_frame_0;
-                        Date o_frame_8;
-                        ((T *)(u32)(u8 *)&o_frame_0)->fn_00417c10((u32)(u8 *)&o_frame_10);
-                        v5 = 0;
-                        while (v5 < 8) {
-                            if (*(s8 *)(v5 * 7 + *(s32 *)(self + 186) + 11) == -1) {
+                if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(*(s32 *)((s32)this->table_entries + count * 59)) != 0) {
+                    if (news == 0) {
+                        news = (u32)(new fn_0077bbe0(21, news));
+                        Date date(*(s16 *)this->fixture_list, (s16)(*(s16 *)(this->fixture_list + 2) + this->year));
+                        Date date_2;
+                        Date date_3;
+                        ((ClubRecords2 *)&date_2)->copy_date(&date);
+                        s8 count_2 = 0;
+                        while (count_2 < 8) {
+                            if (*(s8 *)(count_2 * 7 + (s32)this->fixture_list + 11) == -1) {
                                 break;
                             }
-                            ((T *)(u32)(u8 *)&o_frame_10)->fn_0054a2d0(*(s8 *)(v5 * 7 + *(s32 *)(self + 186) + 9), (u32)(u8 *)&o_frame_8);
-                            if (date_later((u32)(u8 *)&o_frame_0, (u32)(u8 *)&o_frame_8) != 0) {
-                                ((T *)(u32)(u8 *)&o_frame_0)->fn_00417c10((u32)(u8 *)&o_frame_8);
+                            ((T *)&date)->move_to_weekday(*(s8 *)(count_2 * 7 + (s32)this->fixture_list + 9), (u32)&date_3);
+                            if (date_later((u32)&date_2, (u32)&date_3) != 0) {
+                                ((ClubRecords2 *)&date_2)->copy_date(&date_3);
                             }
-                            v5 = v5 + 1;
+                            count_2++;
                         }
-                        ((T *)v1)->fn_00785790(0, *(s32 *)*(s32 *)(self + 4));
-                        ((T *)v1)->fn_00785790(1, *(s16 *)(self + 58));
-                        ((T *)v1)->fn_00785790(3, *(s16 *)&o_frame_0);
-                        ((T *)v1)->fn_00785790(4, (u16)*(s32 *)((u8 *)&o_frame_0 + 2));
-                        ((T *)v1)->fn_00785790(5, *(s16 *)(self + 62) - 1);
+                        ((T *)news)->set_value(0, *(s32 *)this->competition);
+                        ((T *)news)->set_value(1, this->competition_name_id);
+                        ((T *)news)->set_value(3, date_2.day);
+                        ((T *)news)->set_value(4, (u16)*(s32 *)&date_2.year);
+                        ((T *)news)->set_value(5, this->team_count - 1);
                     }
-                    ((T *)v1)->fn_00785790(2, *(s32 *)*(s32 *)(*(s32 *)(self + 177) + v2 * 59));
-                    v4 = 6;
-                    for (v3 = 0; v3 < *(s16 *)(self + 62); v3 = v3 + 1) {
-                        if (v3 != v2) {
-                            ((T *)v1)->fn_00785790(v4++, *(s32 *)*(s32 *)(v3 * 59 + *(s32 *)(self + 177)));
+                    ((T *)news)->set_value(2, *(s32 *)*(s32 *)((s32)this->table_entries + count * 59));
+                    s8 count_3 = 6;
+                    for (s8 i = 0; i < this->team_count; i++) {
+                        if (i != count) {
+                            ((T *)news)->set_value(count_3++, *(s32 *)*(s32 *)(i * 59 + (s32)this->table_entries));
                         }
                     }
-                    ((T *)*(s32 *)g_00b7431c)->fn_007861e0(v1, *(s32 *)(*(s32 *)(self + 177) + v2 * 59));
+                    ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)news, (Club *)*(s32 *)((s32)this->table_entries + count * 59));
                 }
-                v2 = v2 + 1;
-            } while (v2 < *(s16 *)(self + 62));
-            if (v1 != 0) {
-                fn_00944c94(v1);
+                count++;
+            } while (count < this->team_count);
+            if (news != 0) {
+                delete_object(news);
             }
         }
     }

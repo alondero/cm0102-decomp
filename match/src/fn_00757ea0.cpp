@@ -1,29 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00757ea0(s32 a1, s32 a2)
+s32 compare_interest_entries(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    if (a1 == 0) {
+    if (first == 0) {
         return -1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return 1;
     }
-    v2 = *(s32 *)a1;
-    v1 = *(s32 *)a2;
-    if (v2 == v1) {
-        v2 = *(s32 *)(a1 + 4);
-        if (v2 != -1) {
-            v1 = *(s32 *)(a2 + 4);
-            if (v1 != -1) {
-                goto L8_l;
+    s32 value = *(s32 *)first;
+    s32 value_2 = *(s32 *)second;
+    if (value == value_2) {
+        value = *(s32 *)(first + 4);
+        if (value != -1) {
+            value_2 = *(s32 *)(second + 4);
+            if (value_2 != -1) {
+                return value - value_2;
             }
         }
         return 0;
     }
-L8_l:;
-    ;
-    return v2 - v1;
+    return value - value_2;
 }

@@ -1,23 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_007ca3f0(s32, s8, s8, u8, u8);
-};
-
-s32 T::fn_007ca3f0(s32 a1, s8 a2, s8 a3, u8 a4, u8 a5)
+char *PolLgeCup::set_club_status(Club *club, s8 round, s8 yellow_limit, u8 second_limit, u8 third_limit)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 1) {
-        *(s8 *)(v1 + 116) = a4 < 5 ? 1 : 9;
-        *(s8 *)(v1 + 115) = a3 * 2;
-        *(s8 *)(v1 + 117) = a5 < 5 ? 8 : 16;
-        return v1;
+    char *entry;
+    entry = this->statistics->find_club_record(club);
+    if (round < 1) {
+        entry[116] = second_limit < 5 ? 1 : 9;
+        entry[115] = yellow_limit * 2;
+        entry[117] = third_limit < 5 ? 8 : 16;
+        return entry;
     }
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    entry[115] = yellow_limit;
+    entry[116] = second_limit;
+    entry[117] = third_limit;
+    return entry;
 }

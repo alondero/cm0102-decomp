@@ -1,7 +1,4 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct cm_seh {
     void *prev;
     u32 handler;
@@ -9,30 +6,28 @@ struct cm_seh {
 };
 extern "C" u8 g_00b7431c[];
 struct T {
-    u32 fn_00785790(u32, u32);
-    u32 fn_007861e0(void *, void *);
+
 };
 
-void fn_0058a980(u32 *arg1, u32 *arg2, u32 arg3)
+void post_compensation_news(u32 *club, u32 *person, u32 amount)
 {
     u32 *items;
     u32 *p;
-    u32 value;
     Message o_buffer(0x0fc2u, 0u);
-    items = arg2;
-    value = *items;
-    ((T *)(u8 *)&o_buffer)->fn_00785790(0, value);
-    p = *(u32 **)((u8 *)items + 4);
+    items = person;
+    u32 value = *items;
+    ((NewsObject *)&o_buffer)->set_value(0, value);
+    p = (u32 *)(*(u32 **)(s32)(items + 1));
     value = *(u32 *)((u8 *)p + 0x33);
-    ((T *)(u8 *)&o_buffer)->fn_00785790(1, value);
-    p = *(u32 **)((u8 *)items + 8);
+    ((NewsObject *)&o_buffer)->set_value(1, value);
+    p = (u32 *)(*(u32 **)(s32)(items + 2));
     value = *(u32 *)((u8 *)p + 0x33);
-    ((T *)(u8 *)&o_buffer)->fn_00785790(2, value);
-    p = *(u32 **)((u8 *)items + 0x0c);
+    ((NewsObject *)&o_buffer)->set_value(2, value);
+    p = (u32 *)(*(u32 **)(s32)(items + 3));
     value = *(u32 *)((u8 *)p + 0x33);
-    ((T *)(u8 *)&o_buffer)->fn_00785790(3, value);
-    ((T *)(u8 *)&o_buffer)->fn_00785790(4, arg3);
-    value = *arg1;
-    ((T *)(u8 *)&o_buffer)->fn_00785790(5, value);
-    ((T *)*(void **)g_00b7431c)->fn_007861e0((void *)(u8 *)&o_buffer, (void *)arg1);
+    ((NewsObject *)&o_buffer)->set_value(3, value);
+    ((NewsObject *)&o_buffer)->set_value(4, amount);
+    value = *club;
+    ((NewsObject *)&o_buffer)->set_value(5, value);
+    ((NewsObject *)(T *)*(void **)g_00b7431c)->send_to_club((char *)&o_buffer, (Club *)club);
 }

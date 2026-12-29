@@ -1,7 +1,4 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
@@ -9,45 +6,29 @@ struct A1 {
 };
 extern "C" u8 g_00ae2a38[];
 extern "C" u8 g_00b7431c[];
-struct T {
-    u8 fn_005986b0();
-    u32 fn_005a0590(u32);
-    void fn_006a9350(u32, s8, s8);
-    u32 fn_00785790(u32, u32);
-    u32 fn_007861e0(u32, u32);
-};
 
-void T::fn_006a9350(u32 arg2, s8 arg3, s8 arg4)
+void ManagerManager::post_board_answer_news(Club *club, s8 request, s8 answer)
 {
     u32 self = (u32)this;
-    u32 obj;
-    u32 v0;
-    u32 v1;
-    u32 self_dword0;
-    s16 field_word;
-    u8 al;
-    s8 cvar;
+    Finance *obj;
     u8 flag;
-    s32 f4;
-    u32 f0;
-    if (arg2 != 0) {
-        obj = ((T *)*(u32 *)g_00ae2a38)->fn_005a0590(arg2);
+    if (club != 0) {
+        obj = (Finance *)((Finance *)*(u32 *)g_00ae2a38)->get_club_finances(club);
         if (obj != 0) {
             Message o_local_ec(0x1786u, 0u);
-            ((T *)(u8 *)&o_local_ec)->fn_00785790(0u, *(u32 *)arg2);
-            ((T *)(u8 *)&o_local_ec)->fn_00785790(1u, (u32)(s32)arg3);
-            ((T *)(u8 *)&o_local_ec)->fn_00785790(2u, (u32)(s32)arg4);
-            ((T *)(u8 *)&o_local_ec)->fn_00785790(3u, (u32)(s32)*(s16 *)(*(u32 *)self + *(u32 *)arg2 * 73u + 6u));
-            al = ((T *)obj)->fn_005986b0();
-            cvar = (s8)al;
+            ((NewsObject *)&o_local_ec)->set_value(0u, *(u32 *)club);
+            ((NewsObject *)&o_local_ec)->set_value(1u, (u32)(s32)request);
+            ((NewsObject *)&o_local_ec)->set_value(2u, (u32)(s32)answer);
+            ((NewsObject *)&o_local_ec)->set_value(3u, (u32)(s32)*(s16 *)(*(u32 *)self + *(u32 *)club * 73u + 6u));
+            u8 al = obj->get_wealth_rating();
+            s8 cvar = (s8)al;
             if (cvar < -2 || cvar >= 0) {
                 flag = 0u;
             } else {
                 flag = 1u;
             }
-            f4 = *(s32 *)(obj + 4u);
-            if (f4 > 0) {
-            } else {
+            s32 f4 = (s32)obj->competition;
+            if (f4 <= 0) {
                 if (f4 < 0) {
                     flag = 1u;
                 } else {
@@ -56,9 +37,9 @@ void T::fn_006a9350(u32 arg2, s8 arg3, s8 arg4)
                     }
                 }
             }
-            ((T *)(u8 *)&o_local_ec)->fn_00785790(4u, (u32)(s32)(s8)flag);
-            ((T *)(u8 *)&o_local_ec)->fn_00785790(5u, 0u);
-            ((T *)(void *)*(u32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_local_ec, arg2);
+            ((NewsObject *)&o_local_ec)->set_value(4u, (u32)(s32)(s8)flag);
+            ((NewsObject *)&o_local_ec)->set_value(5u, 0u);
+            ((NewsObject *)(void *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_local_ec, club);
         }
     }
 }

@@ -11,7 +11,6 @@ extern "C" void fn_009531a6(LD12 *pld, s32 pow, s32 mult)
     LD12 tmp;
     LD12 *table = g_00ad9998 - 8;
     LD12 *e;
-    s32 n;
     if (pow == 0) {
         return;
     }
@@ -24,7 +23,7 @@ extern "C" void fn_009531a6(LD12 *pld, s32 pow, s32 mult)
     }
     while (pow != 0) {
         table += 7;
-        n = pow & 7;
+        s32 n = pow & 7;
         pow >>= 3;
         if (n != 0) {
             e = table + n;

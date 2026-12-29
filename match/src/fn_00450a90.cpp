@@ -1,12 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_00450a90(u32);
-};
-
-u32 T::fn_00450a90(u32 arg1)
+ClubRecords *ClubRecords::set_amount(s32 amount)
 {
     void *self = (void *)this;
-    *(u32 *)self = arg1;
-    return (u32)self;
+    *(u32 *)self = amount;
+    return (ClubRecords *)self;
 }

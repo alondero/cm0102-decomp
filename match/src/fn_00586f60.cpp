@@ -1,20 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00586f60(s32 a1, s32 a2)
+s32 compare_clubs_by_seeding(s32 first, s32 second)
 {
-    s16 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    v4 = *(s32 *)a2;
-    v2 = *(s32 *)a1;
-    v5 = *(s8 *)(v2 + 479) - *(s8 *)(v4 + 479);
-    if (v5 == 0) {
-        v1 = *(s16 *)(v2 + 128);
-        v3 = *(s16 *)(v4 + 128);
-        return v3 - v1;
+    Club *club;
+    Club *club_2;
+    club_2 = (Club *)*(s32 *)second;
+    club = (Club *)*(s32 *)first;
+    s32 result = club->euro_seeding - club_2->euro_seeding;
+    if (result == 0) {
+        s16 reputation = club->reputation;
+        s16 reputation_2 = club_2->reputation;
+        return reputation_2 - reputation;
     }
-    return v5;
+    return result;
 }

@@ -1,27 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009446e0(s32, s32);
-s32 fn_009447e0(s32, s32);
-
-void fn_009372c0(s32 a1, s32 a2)
+void read_stretched_value(s32 context, s32 entry_index)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s16 v5;
-    v5 = *(s16 *)(a1 + 22);
-    v2 = *(s32 *)(a1 + 40);
-    v4 = *(s16 *)(a1 + 20);
-    if (v5 != 0) {
-        if (v4 != 0) {
-            v3 = fn_009447e0(*(s32 *)(v2 + 188), v5 * v5 + 0x2000 >> 14);
-            v1 = fn_009447e0(*(s32 *)(v2 + 184), v4 * v4 + 0x2000 >> 14) + v3;
+    TeamAward *ratio;
+    Finance *font;
+    s16 y_part = *(s16 *)(context + 22);
+    font = (Finance *)*(s32 *)(context + 40);
+    s16 x_part = *(s16 *)(context + 20);
+    if (y_part != 0) {
+        if (x_part != 0) {
+            s32 y_square = multiply_by_fraction(font->field_bc, y_part * y_part + 0x2000 >> 14);
+            ratio = (TeamAward *)(multiply_by_fraction(font->field_b8, x_part * x_part + 0x2000 >> 14) + y_square);
         } else {
-            v1 = *(s32 *)(v2 + 188);
+            ratio = font->field_bc;
         }
     } else {
-        v1 = *(s32 *)(v2 + 184);
+        ratio = font->field_b8;
     }
-    fn_009446e0(*(s32 *)(*(s32 *)(*(s32 *)(a1 + 40) + 8) + a2 * 4), v1);
+    multiply_fixed(((s32 *)*(s32 *)(*(s32 *)(context + 40) + 8))[entry_index], (s32)ratio);
 }

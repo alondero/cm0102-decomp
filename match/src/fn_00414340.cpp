@@ -1,40 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00987e24[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_00414340(s32);
-};
-
-s32 T::fn_00414340(s32 a1)
+TransferRules *AwardManager::get_nation_awards(Nation *nation)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    if (a1 == 0) {
-        fn_00944cff((u32)g_00987e24, a1, a1, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 691);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-        *(s32 *)g_00b67a34 = a1;
+    char file_type[256];
+    char file_name[256];
+    TransferRules *awards;
+    if (nation == 0) {
+        split_path(award_manager_source, (char *)nation, (char *)nation, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 691);
+        show_message(error_title, message_text, (s32)nation);
+        left_button_down = (s32)nation;
         return 0;
     }
-    v2 = 0;
-    do {
-        v1 = *(s32 *)(*(s32 *)(self + 8) + v2 * 4);
-        if (v1 != 0 && *(s8 *)(v1 + 18) == 1 && *(s32 *)(v1 + 14) == a1) {
-            return v1;
+    for (s8 index = 0; index < 30; index++) {
+        awards = (TransferRules *)((s32 *)this->nation_awards)[index];
+        if (awards != 0 && awards->field_12 == 1 && awards->field_e == (s32)nation) {
+            return awards;
         }
-        v2 = v2 + 1;
-    } while (v2 < 30);
+    }
     return 0;
 }

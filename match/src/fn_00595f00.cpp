@@ -1,61 +1,41 @@
-#include "match.h"
-
-extern "C" u8 g_009cf7fc[];
-extern "C" u8 g_009cf7f8[];
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23d0[];
-struct T {
-    void fn_006830b0(s32, s32, s32);
-    void fn_006831a0(s32, s32, s32);
-    void fn_00595f00();
-};
 
-void T::fn_00595f00()
+void League::apply_promotion_relegation()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s16 v9;
-    v9 = 0;
-    v3 = *(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf7f8 * 4);
-    v8 = *(s32 *)(*(s32 *)(v3 + 12) + 8);
-    if (*(s16 *)(v8 + 62) > 0) {
+    s32 *count;
+    s32 *league;
+    s32 value;
+    s16 index = 0;
+    league = (s32 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7f8];
+    s32 value_2 = *(s32 *)(league[3] + 8);
+    if (*(s16 *)(value_2 + 62) > 0) {
         do {
-            if (*(s8 *)(*(s32 *)(v8 + 167) + v9 * 6 + 5) == 1 && *(s32 *)(*(s32 *)(*(s32 *)(v8 + 167) + v9 * 6) + 87) != *(s32 *)(v3 + 4)) {
-                ((T *)self)->fn_006830b0(*(s32 *)(*(s32 *)(v8 + 167) + v9 * 6), *(s32 *)(v3 + 4), 1);
+            if (*(s8 *)(*(s32 *)(value_2 + 167) + index * 6 + 5) == 1 && *(s32 *)(*(s32 *)(*(s32 *)(value_2 + 167) + index * 6) + 87) != league[1]) {
+                move_club_to_division((Club *)*(s32 *)(*(s32 *)(value_2 + 167) + index * 6), (Competition *)league[1], 1);
             }
-            v9 = v9 + 1;
-        } while (v9 < *(s16 *)(v8 + 62));
+            index++;
+        } while (index < *(s16 *)(value_2 + 62));
     }
-    v5 = -1;
-    do {
-        if (v5 == -1) {
-            v6 = v3;
+    for (s8 group = -1; group < 1; group++) {
+        if (group == -1) {
+            value = (s32)league;
         } else {
-            v6 = *(s32 *)(*(s32 *)(v3 + 12) + v5 * 4);
+            value = ((s32 *)league[3])[group];
         }
-        v7 = 0;
-        if (*(s16 *)(v6 + 62) > 0) {
+        s16 count_2 = 0;
+        if (*(s16 *)(value + 62) > 0) {
             do {
-                if (*(s8 *)(v7 * 59 + *(s32 *)(v6 + 177) + 55) == 3) {
-                    ((T *)self)->fn_006831a0(*(s32 *)(v7 * 59 + *(s32 *)(v6 + 177)), *(s32 *)g_009cf7fc * 107 + *(s32 *)g_00ae23d0, 1);
+                if (*(s8 *)(count_2 * 59 + *(s32 *)(value + 177) + 55) == 3) {
+                    relegate_club((Club *)*(s32 *)(count_2 * 59 + *(s32 *)(value + 177)), &competitions[g_009cf7fc], 1);
                 }
-                v7 = v7 + 1;
-            } while (v7 < *(s16 *)(v6 + 62));
+                count_2++;
+            } while (count_2 < *(s16 *)(value + 62));
         }
-        v5 = v5 + 1;
-    } while (v5 < 1);
-    v2 = v3 + 238;
-    v1 = 4;
-    do {
-        ((T *)self)->fn_006830b0(*(s32 *)g_00ae23b4 + *(s32 *)v2 * 581, *(s32 *)g_009cf7f8 * 107 + *(s32 *)g_00ae23d0, 1);
-        v2 = v2 + 4;
-        v1 = v1 - 1;
-    } while (v1 != 0);
+    }
+    count = (s32 *)((s32)league + 238);
+    for (s32 left = 4; left != 0; left--) {
+        move_club_to_division(&clubs[*count], &competitions[g_009cf7f8], 1);
+        count++;
+    }
 }

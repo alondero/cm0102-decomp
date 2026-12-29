@@ -1,54 +1,47 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-
 #pragma optimize("p", on)
-s32 fn_00932230(s32 a1, s32 a2)
+
+s32 compare_ability_rating(s32 first, s32 second)
 {
-    double v1;
-    s32 v2;
-    s32 v3;
-    double v4;
-    s8 v5;
-    double v6;
-    s32 v7;
-    double v8;
-    s8 v9;
-    v9 = *(s8 *)(a1 + 14);
-    if (v9 < 3) {
-        return *(s8 *)(a2 + 14) >= 3;
+    Player *second_player;
+    Person *people;
+    Player *first_player;
+    s8 first_games = *(s8 *)(first + 14);
+    if (first_games < 3) {
+        return *(s8 *)(second + 14) >= 3;
     }
-    v5 = *(s8 *)(a2 + 14);
-    if (v5 < 3) {
+    s8 second_games = *(s8 *)(second + 14);
+    if (second_games < 3) {
         return -1;
     }
-    v8 = (double)v9 * 0.02;
-    v6 = (double)(*(s16 *)(a1 + 15) + *(s16 *)(a1 + 12) * 2 + *(s16 *)(a1 + 10) + *(s16 *)(a1 + 8)) / (double)v9 + (v8 + v8);
-    v3 = *(s32 *)g_00ae23bc;
-    v7 = *(s32 *)(v3 + *(s32 *)a1 * 110 + 97);
-    v4 = (double)v5 * 0.02;
-    v1 = (double)(*(s16 *)(a2 + 15) + *(s16 *)(a2 + 12) * 2 + *(s16 *)(a2 + 10) + *(s16 *)(a2 + 8)) / (double)v5 + (v4 + v4);
-    if (v7 != 0 && *(s8 *)(v7 + 21) > 14) {
-        v6 = v6 * 1.2000000476837158;
-    } else if (v7 != 0 && *(s8 *)(v7 + 20) > 14) {
-        v6 = v6 * 1.0499999523162842;
+    double first_bonus = (double)first_games * 0.02;
+    double first_score = (double)(*(s16 *)(first + 15) + *(s16 *)(first + 12) * 2 + *(s16 *)(first + 10) + *(s16 *)(first + 8)) / (double)first_games + (first_bonus + first_bonus);
+    people = (Person *)*(s32 *)g_00ae23bc;
+    first_player = people[*(s32 *)first].player;
+    double second_bonus = (double)second_games * 0.02;
+    double second_score = (double)(*(s16 *)(second + 15) + *(s16 *)(second + 12) * 2 + *(s16 *)(second + 10) + *(s16 *)(second + 8)) / (double)second_games + (second_bonus + second_bonus);
+    if (first_player != 0 && first_player->attacker > 14) {
+        first_score = first_score * 1.2000000476837158;
+    } else if (first_player != 0 && first_player->attacking_midfielder > 14) {
+        first_score = first_score * 1.0499999523162842;
     }
-    v2 = *(s32 *)(v3 + *(s32 *)a2 * 110 + 97);
-    if (v2 != 0 && *(s8 *)(v2 + 21) > 14) {
-        v1 = v1 * 1.2000000476837158;
-    } else if (v2 != 0 && *(s8 *)(v2 + 20) > 14) {
-        v1 = v1 * 1.0499999523162842;
+    second_player = people[*(s32 *)second].player;
+    if (second_player != 0 && second_player->attacker > 14) {
+        second_score = second_score * 1.2000000476837158;
+    } else if (second_player != 0 && second_player->attacking_midfielder > 14) {
+        second_score = second_score * 1.0499999523162842;
     }
-    if (v7 != 0) {
-        v6 = v6 * (double)*(s16 *)(v7 + 5) * 0.0062500000931322575;
+    if (first_player != 0) {
+        first_score = first_score * (double)first_player->current_ability * 0.0062500000931322575;
     }
-    if (v2 != 0) {
-        v1 = v1 * (double)*(s16 *)(v2 + 5) * 0.0062500000931322575;
+    if (second_player != 0) {
+        second_score = second_score * (double)second_player->current_ability * 0.0062500000931322575;
     }
-    if (v6 > v1) {
+    if (first_score > second_score) {
         return -1;
     }
-    if (v6 < v1) {
+    if (first_score < second_score) {
         return 1;
     }
     return 0;

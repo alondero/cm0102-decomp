@@ -1,17 +1,8 @@
-#include "match.h"
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-void fn_00937090(s32, s32, s32, s32, s32);
-void fn_00942200(s32, s32, s32);
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_00941e80();
-void fn_00941ea0();
-void fn_00941ef0();
-
 struct Rate {
     s16 factor;
     s16 shift[1];
@@ -22,119 +13,106 @@ struct Rate {
     s16 pad;
 };
 
-void fn_00941ba0(s32 a1, s32 a2, s32 a3)
+void set_hinting_size(s32 context, s32 x_ppem, s32 y_ppem)
 {
     Rate rate;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v10;
+    Finance *graphics;
+    Preferences *zone;
     s32 i;
     s32 value;
-    s32 sample;
-    u16 v18;
-    s32 factor;
-    s32 shift;
-    s32 divisor;
-    s32 add;
-    s32 scale;
-    if (a1 != 0) {
-        if (*(s32 *)(a1 + 4) != a2 || *(s32 *)(a1 + 8) != a3) {
-            v2 = a1 + 24;
-            *(s32 *)(a1 + 4) = a2;
-            *(s32 *)(a1 + 8) = a3;
-            *(s32 *)(v2 + 184) = 0x10000;
-            *(s32 *)(v2 + 188) = 0x10000;
-            if (a2 == a3) {
-                *(s8 *)(v2 + 182) = 1;
-                *(s16 *)(v2 + 12) = a2;
+    if (context != 0) {
+        if (*(s32 *)(context + 4) != x_ppem || *(s32 *)(context + 8) != y_ppem) {
+            graphics = (Finance *)(context + 24);
+            *(s32 *)(context + 4) = x_ppem;
+            *(s32 *)(context + 8) = y_ppem;
+            graphics->field_b8 = (TeamAward *)0x10000;
+            graphics->field_bc = (TeamAward *)0x10000;
+            if (x_ppem == y_ppem) {
+                *(s8 *)((s32)graphics + 182) = 1;
+                *(s16 *)&graphics->stages = x_ppem;
             } else {
-                *(s8 *)(v2 + 182) = 0;
-                if (a2 > a3) {
-                    *(s16 *)(v2 + 12) = a2;
-                    *(s32 *)(v2 + 188) = fn_00944840(a3, a2);
+                *(s8 *)((s32)graphics + 182) = 0;
+                if (x_ppem > y_ppem) {
+                    *(s16 *)&graphics->stages = x_ppem;
+                    graphics->field_bc = (TeamAward *)divide_fixed(y_ppem, x_ppem);
                 } else {
-                    *(s16 *)(v2 + 12) = a3;
-                    *(s32 *)(v2 + 184) = fn_00944840(a2, a3);
+                    *(s16 *)&graphics->stages = y_ppem;
+                    graphics->field_b8 = (TeamAward *)divide_fixed(x_ppem, y_ppem);
                 }
             }
-            v18 = *(u16 *)(v2 + 12);
-            *(s32 *)(v2 + 20) = 0;
-            *(s16 *)(v2 + 14) = v18;
-            *(s32 *)(v2 + 24) = 0;
-            *(s32 *)(v2 + 28) = 0;
-            *(s32 *)(v2 + 16) = v18 * 0x10000;
-            *(s32 *)(v2 + 32) = 0;
-            fn_00942200(v18, *(u16 *)(a1 + 228), (u32)&rate);
-            shift = *(s32 *)rate.shift;
-            divisor = rate.divisor;
-            v10 = *(s32 *)(a1 + 16);
-            factor = *(s32 *)&rate;
-            add = rate.add;
-            scale = rate.scale;
+            u16 pixels_per_em = *(u16 *)&graphics->stages;
+            graphics->field_14 = 0;
+            *(s16 *)((s32)graphics + 14) = pixels_per_em;
+            graphics->average_table = 0;
+            graphics->field_1c = 0;
+            graphics->field_10 = pixels_per_em * 0x10000;
+            graphics->field_20 = 0;
+            prepare_scale_ratio(pixels_per_em, *(u16 *)(context + 228), (u32)&rate);
+            s32 shift = *(s32 *)rate.shift;
+            s32 divisor = rate.divisor;
+            s32 value_count = *(s32 *)(context + 16);
+            s32 factor = *(s32 *)&rate;
+            s32 add = rate.add;
+            s32 scale = rate.scale;
             switch (rate.kind) {
             case 2:
-                *(s32 *)(v2 + 152) = (u32)fn_00941ef0;
-                for (i = 0; i < v10; i++) {
-                    value = fn_009446e0(*(s16 *)(*(s32 *)(a1 + 12) + i * 2), scale);
-                    *(s32 *)(*(s32 *)(v2 + 8) + i * 4) = value;
+                graphics->field_98 = (TeamAward *)(u32)scale_units_by_fixed;
+                for (i = 0; i < value_count; i++) {
+                    value = multiply_fixed(((s16 *)*(s32 *)(context + 12))[i], scale);
+                    ((s32 *)graphics->club_id)[i] = value;
                 }
                 break;
             case 1:
-                *(s32 *)(v2 + 152) = (u32)fn_00941ea0;
-                for (i = 0; i < v10; i++) {
-                    sample = *(s16 *)(*(s32 *)(a1 + 12) + i * 2);
+                graphics->field_98 = (TeamAward *)(u32)scale_units_by_divide;
+                for (i = 0; i < value_count; i++) {
+                    s32 sample = ((s16 *)*(s32 *)(context + 12))[i];
                     if (sample > -1) {
                         value = ((s16)factor * sample + add) / divisor;
                     } else {
                         value = -((add - (s16)factor * sample) / divisor);
                     }
-                    *(s32 *)(*(s32 *)(v2 + 8) + i * 4) = value;
+                    ((s32 *)graphics->club_id)[i] = value;
                 }
                 break;
             case 0:
-                *(s32 *)(v2 + 152) = (u32)fn_00941e80;
-                for (i = 0; i < v10; i++) {
-                    value = *(s16 *)(*(s32 *)(a1 + 12) + i * 2) * (s16)factor + add >> (s16)shift;
-                    *(s32 *)(*(s32 *)(v2 + 8) + i * 4) = value;
+                graphics->field_98 = (TeamAward *)(u32)scale_units_by_shift;
+                for (i = 0; i < value_count; i++) {
+                    value = ((s16 *)*(s32 *)(context + 12))[i] * (s16)factor + add >> (s16)shift;
+                    ((s32 *)graphics->club_id)[i] = value;
                 }
                 break;
             }
-            *(s32 *)(v2 + 168) = (s16)factor;
-            *(s16 *)(v2 + 180) = shift;
-            *(s32 *)(v2 + 172) = divisor;
-            *(s32 *)(v2 + 176) = add;
-            *(s32 *)(v2 + 164) = scale;
-            v6 = *(s16 *)(a1 + 230);
-            v7 = 0;
-            v4 = a1 + 244;
-            if (v6 > 0) {
+            graphics->field_a8 = (TeamAward *)(s16)factor;
+            *(s16 *)&graphics->cash_balance = shift;
+            graphics->field_ac = divisor;
+            graphics->field_b0 = add;
+            graphics->field_a4 = scale;
+            s32 zone_count = *(s16 *)(context + 230);
+            s32 i_2 = 0;
+            zone = (Preferences *)(context + 244);
+            if (zone_count > 0) {
                 do {
-                    v7 = v7 + 1;
-                    *(s32 *)(*(s32 *)v4 + v7 * 4 - 4) = 0;
-                    *(s32 *)(*(s32 *)(v4 + 4) + v7 * 4 - 4) = 0;
-                    *(s32 *)(*(s32 *)(v4 + 8) + v7 * 4 - 4) = 0;
-                    *(s32 *)(*(s32 *)(v4 + 12) + v7 * 4 - 4) = 0;
-                    *(s16 *)(*(s32 *)(v4 + 16) + v7 * 2 - 2) = 0;
-                    *(s16 *)(*(s32 *)(v4 + 20) + v7 * 2 - 2) = 0;
-                    *(s8 *)(*(s32 *)(v4 + 24) + v7 - 1) = 0;
-                    *(s8 *)(v7 + *(s32 *)(v4 + 40) - 1) = 0;
-                } while (v7 < v6);
+                    i_2++;
+                    ((s32 *)*(s32 *)zone)[i_2 - 1] = 0;
+                    ((s32 *)zone->favourite_clubs[0])[i_2 - 1] = 0;
+                    ((s32 *)zone->favourite_clubs[1])[i_2 - 1] = 0;
+                    ((s32 *)zone->favourite_clubs[2])[i_2 - 1] = 0;
+                    ((s16 *)zone->disliked_clubs[0])[i_2 - 1] = 0;
+                    ((s16 *)zone->disliked_clubs[1])[i_2 - 1] = 0;
+                    *(s8 *)((s32)zone->disliked_clubs[2] + i_2 - 1) = 0;
+                    *(s8 *)(i_2 + (s32)zone->disliked_staff[0] - 1) = 0;
+                } while (i_2 < zone_count);
             }
-            v3 = *(s32 *)(v2 + 156);
-            if (v3 != 0) {
-                v5 = v2 + 36;
-                v1 = v2 + 88;
-                *(s8 *)(v2 + 201) = 0;
-                memcpy((s32 *)v1, (s32 *)v5, 52);
-                *(s8 *)(v2 + 200) = 1;
-                *(s16 *)(v2 + 202) = 0;
-                fn_00937090(v4, v3, *(s32 *)(a1 + 232) + v3, v2, 0);
-                memcpy((s32 *)v5, (s32 *)v1, 52);
+            s32 control_program = graphics->field_9c;
+            if (control_program != 0) {
+                s32 defaults = (s32)&graphics->field_24;
+                s32 saved_state = (s32)&graphics->field_58;
+                *(s8 *)((s32)graphics + 201) = 0;
+                memcpy((s32 *)saved_state, (s32 *)defaults, 52);
+                *(s8 *)&graphics->field_c8 = 1;
+                *(s16 *)((s32)graphics + 202) = 0;
+                run_bytecode(zone, control_program, *(s32 *)(context + 232) + control_program, graphics, 0);
+                memcpy((s32 *)defaults, (s32 *)saved_state, 52);
             }
         }
     }

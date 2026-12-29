@@ -1,71 +1,53 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2c90[];
-s32 fn_00547840(s32, s32);
-void fn_00587c60(s32, s32, s32);
-struct T {
-    s32 fn_004cf5f0(s32, s32);
-    void fn_00867700(s32, s32);
-};
-
-void fn_005d7190(s32 a1)
+void complain_about_disliked_staff(Club *club)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v1 = 50;
-    v6 = a1 + 215;
-    do {
-        v10 = *(s32 *)v6;
-        if (v10 != 0) {
-            v2 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v10, a1);
-            if (v2 != 0) {
-                v7 = *(s32 *)v6;
-                if (*(s32 *)(v7 + 101) != 0) {
-                    v4 = 0;
-                    v9 = a1 + 215;
-                    while (v4 < 50) {
-                        v8 = *(s32 *)v9;
-                        if (v7 != v8 && v8 != 0 && fn_00547840(v8, v7) != 0) {
-                            v3 = *(s32 *)(a1 + v4 * 4 + 215);
-                            if (v3 != 0) {
-                                v5 = *(s32 *)v6;
-                                if (*(s16 *)g_00ae2c90 % 14 + *(s32 *)v5 == 0) {
-                                    if (v3 == *(s32 *)(a1 + 207)) {
-                                        fn_00587c60(v5, v3, 0);
-                                        ((T *)v2)->fn_00867700(0x2000, 0);
-                                        goto L21_l;
+    Person *target;
+    Person *complainer;
+    Person **squad;
+    Person *player;
+    Person *teammate;
+    Person **slot;
+    Person *person;
+    squad = club->squad;
+    for (s32 left = 50; left != 0; left--) {
+        person = *squad;
+        if (person != 0) {
+            s32 contract = contract_manager_2->find_contract_with_club(person, club);
+            if (contract != 0) {
+                player = *squad;
+                if (player->preferences != 0) {
+                    s32 index = 0;
+                    slot = club->squad;
+                    while (index < 50) {
+                        teammate = *slot;
+                        if (player != teammate && teammate != 0 && is_disliked_person_of(teammate, player) != 0) {
+                            target = club->squad[index];
+                            if (target != 0) {
+                                complainer = *squad;
+                                if (game_date.day % 14 + *(s32 *)complainer == 0) {
+                                    if (target == club->manager) {
+                                        post_friction_news(complainer, target, 0);
+                                        ((StaffContracts *)contract)->add_complaint(0x2000, 0);
+                                        break;
                                     }
-                                    if (v3 == *(s32 *)(a1 + 211)) {
-                                        fn_00587c60(v5, v3, 1);
-                                        ((T *)v2)->fn_00867700(0x1000, 0);
-                                        goto L21_l;
+                                    if (target == club->assistant_manager) {
+                                        post_friction_news(complainer, target, 1);
+                                        ((StaffContracts *)contract)->add_complaint(0x1000, 0);
+                                        break;
                                     }
-                                    fn_00587c60(v5, v3, 2);
-                                    ((T *)v2)->fn_00867700(2048, 0);
-                                    goto L21_l;
+                                    post_friction_news(complainer, target, 2);
+                                    ((StaffContracts *)contract)->add_complaint(2048, 0);
                                 }
-                                goto L21_l;
                             }
-                            goto L21_l;
+                            break;
                         }
-                        v4 = v4 + 1;
-                        v9 = v9 + 4;
+                        index++;
+                        slot++;
                     }
                 }
             }
         }
-    L21_l:;
-        ;
-        v6 = v6 + 4;
-        v1 = v1 - 1;
-    } while (v1 != 0);
+        squad++;
+    }
 }

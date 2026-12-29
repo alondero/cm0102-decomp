@@ -1,71 +1,63 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s8 g_00a5a390;
-extern "C" u8 g_00ae2364[];
-s32 fn_0053b900(s32);
-struct T {
-    u8 fn_00729bd0(s32, s32);
-};
-
-u8 T::fn_00729bd0(s32 a1, s32 a2)
+u8 MatchStats::get_record_keep_group(Preferences *fixture, char *record)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    u32 v3;
-    u32 v4;
-    s32 v5;
-    u32 v6;
-    s16 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v10 = *(s32 *)g_00ae2364;
-    v8 = *(s32 *)(a1 + 28);
-    v12 = *(s32 *)(v8 + 207);
-    if (v12 != 0) {
-        v13 = *(s32 *)v12;
-        if (v13 >= v10 - 16 && v13 < v10 && *(s8 *)(v12 + 95) != 0) {
+    s8 stadium;
+    s8 result;
+    u32 disliked_staff;
+    u32 value;
+    s32 value_2;
+    u32 value_3;
+    s16 value_4;
+    Club *home_club;
+    s32 value_5;
+    s32 people_total;
+    s32 value_6;
+    Person *manager;
+    s32 value_7;
+    people_total = person_count;
+    home_club = (Club *)fixture->favourite_staff[0];
+    manager = home_club->manager;
+    if (manager != 0) {
+        value_7 = *(s32 *)manager;
+        if (value_7 >= people_total - 16 && value_7 < people_total && manager->classification != 0) {
             goto L31_l;
         }
     }
-    v9 = *(s32 *)(*(s32 *)(a1 + 32) + 207);
-    if (v9 != 0) {
-        v11 = *(s32 *)v9;
-        if (v11 >= v10 - 16 && v11 < v10 && *(s8 *)(v9 + 95) != 0) {
+    value_5 = *(s32 *)((s32)fixture->favourite_staff[1] + 207);
+    if (value_5 != 0) {
+        value_6 = *(s32 *)value_5;
+        if (value_6 >= people_total - 16 && value_6 < people_total && *(s8 *)(value_5 + 95) != 0) {
             goto L31_l;
         }
     }
-    if (*(s8 *)(a2 + 76) == 0 || g_00a5a390 == 0) {
-        if (*(s8 *)(a1 + 64) == 0) {
-            if (*(s8 *)(a1 + 58) != 1) {
+    if (record[76] == 0 || g_00a5a390 == 0) {
+        if (*(s8 *)((s32)fixture + 64) == 0) {
+            if (*(s8 *)((s32)fixture + 58) != 1) {
                 return 2;
             }
             return 3;
         }
-        if (fn_0053b900(v8) != 0) {
-            if (*(s8 *)(a1 + 64) != 0) {
-                v7 = *(s16 *)(*(s32 *)(a1 + 28) + 128);
-                if (v7 * 2 >= 0x2710 || v7 >= 0x157c) {
+        if (is_human_club(home_club) != 0) {
+            if (*(s8 *)((s32)fixture + 64) != 0) {
+                value_4 = *(s16 *)((s32)fixture->favourite_staff[0] + 128);
+                if (value_4 * 2 >= 0x2710 || value_4 >= 0x157c) {
                     goto L31_l;
                 }
             }
             return 2;
         }
-        v6 = *(s8 *)(a1 + 58) - 1;
-        switch ((s32)v6) {
+        value_3 = *(s8 *)((s32)fixture + 58) - 1;
+        switch ((s32)value_3) {
         case 0:
             goto L10_l;
         case 7:
-            v5 = *(s16 *)(a1 + 50);
-            if (v5 >= 1055 && v5 <= 1062) {
+            value_2 = *(s16 *)((s32)fixture + 50);
+            if (value_2 >= 1055 && value_2 <= 1062) {
                 goto L31_l;
             }
-            v4 = *(s16 *)(a1 + 48) - 120;
-            switch ((s32)v4) {
+            value = *(s16 *)&fixture->disliked_staff[2] - 120;
+            switch ((s32)value) {
             case 0:
             case 1:
             case 2:
@@ -95,8 +87,8 @@ u8 T::fn_00729bd0(s32 a1, s32 a2)
         case 8:
             break;
         case 5:
-            v3 = *(s16 *)(a1 + 48);
-            switch ((s32)v3) {
+            disliked_staff = *(s16 *)&fixture->disliked_staff[2];
+            switch ((s32)disliked_staff) {
             case 130:
             case 131:
             case 132:
@@ -108,8 +100,8 @@ u8 T::fn_00729bd0(s32 a1, s32 a2)
             case 142:
             case 143:
             case 144:
-                v2 = *(s16 *)(*(s32 *)(a1 + 20) + 105) <= 12;
-                return v2;
+                result = *(s16 *)&fixture->disliked_clubs[1]->stadium <= 12;
+                return result;
             case 0:
             case 150:
             case 151:
@@ -121,11 +113,11 @@ u8 T::fn_00729bd0(s32 a1, s32 a2)
             }
             break;
         default:
-            v1 = *(s8 *)(*(s32 *)(a1 + 20) + 105);
-            if (v1 > 13) {
+            stadium = *(s8 *)&fixture->disliked_clubs[1]->stadium;
+            if (stadium > 13) {
                 return 1;
             }
-            if (v1 > 6) {
+            if (stadium > 6) {
                 return 2;
             }
             return 3;

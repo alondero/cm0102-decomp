@@ -1,14 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00934480(u32 a1, u32 a2, u16 a3, u32 a4, s16 a5)
+void snap_point_toward_width(u32 hinter, u32 outline, u16 enabled, u32 point, s16 width_index)
 {
-    if (a3 == 0) return;
-    u32 *array = *(u32 **)(a2 + 0x18);
-    s32 value = array[a4];
+    if (enabled == 0) return;
+    u32 *array = *(u32 **)(outline + 0x18);
+    s32 value = array[point];
     s32 result = value;
-    if (a5 != 9999) {
-        s32 limit = *(s32 *)(a1 + 0x5c + (s16)a5 * 4);
+    if (width_index != 9999) {
+        s32 limit = ((s32 *)hinter)[(s16)width_index + 23];
         if (value > limit) { result = value - 0x60; if (limit > result) result = limit; } else { result = value + 0x60; if (limit < result) result = limit; }
     }
-    array[a4] = (result + 0x20) & ~0x3f;
+    array[point] = (result + 0x20) & ~0x3f;
 }

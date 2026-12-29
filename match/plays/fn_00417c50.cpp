@@ -1,186 +1,156 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s16 fn_0090cfc0(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_004183f0();
-void fn_00418420();
-struct T {
-    s16 fn_00417c50(s32, s16);
-};
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-s16 T::fn_00417c50(s32 a1, s16 a2)
+s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
 {
     s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s16 v6;
-    s8 v7;
-    s32 v8;
-    s16 v9;
-    s16 v10;
-    s16 v11;
-    s16 v12;
-    s16 v13;
-    s16 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s16 v18;
-    s16 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s16 v23;
-    s16 v24;
-    s32 v25;
-    s32 v26;
-    s16 v27;
-    s16 v28;
-    s32 v29;
-    s32 v30;
-    s16 v31;
-    v5 = 0;
-    v9 = 0;
-    v11 = 0;
-    v13 = 0;
-    v18 = 0;
-    v23 = 0;
-    v27 = 0;
-    v31 = *(s16 *)(self + 4);
-    v8 = *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2;
-    if (v31 == 0) {
-        return v31;
+    Club *club;
+    Continent *continent;
+    Nation *nation;
+    Club *clubs_2;
+    Continent *continent_2;
+    Nation *nation_2;
+    Club *clubs_3;
+    Nation *nation_3;
+    Club *clubs_4;
+    Competition *division;
+    s16 limit = 0;
+    s16 limit_2 = 0;
+    s16 limit_3 = 0;
+    s16 limit_4 = 0;
+    s16 limit_5 = 0;
+    s16 limit_6 = 0;
+    s16 limit_7 = 0;
+    s16 result = *(s16 *)(self + 4);
+    s32 club_total = club_count - nation_count * 2;
+    if (result == 0) {
+        return result;
     }
-    fn_00945333(*(s32 *)self, v31, 14, (u32)fn_004183f0);
-    v7 = *(s8 *)(self + 40);
-    if (v7 == 0) {
-        v29 = *(s32 *)g_00ae23b4;
-        if (v8 > 0) {
+    here::fn_00945333(*(s32 *)self, result, 14, (u32)compare_nominee_scores);
+    s8 value = *(s8 *)(self + 40);
+    if (value == 0) {
+        clubs_4 = clubs;
+        if (club_total > 0) {
             do {
-                v30 = *(s32 *)(v29 + 87);
-                if (v30 != 0 && *(s32 *)v30 == *(s32 *)(self + 41) && fn_00600a50(v29, 0, 1, 0, 0) == 0) {
-                    v28 = fn_0090cfc0(v27);
-                    *(s16 *)(*(s32 *)self + v28 * 14 + 12) += 1;
-                    v27 = v27 + 1;
-                    if (v27 >= *(s16 *)(self + 4)) {
-                        v27 = 0;
+                division = clubs_4->division;
+                if (division != 0 && *(s32 *)division == *(s32 *)(self + 41) && is_managed_by_human(clubs_4, 0, 1, 0, 0) == 0) {
+                    s16 result_2 = random_below(limit_7);
+                    *(s16 *)(*(s32 *)self + result_2 * 14 + 12) += 1;
+                    limit_7++;
+                    if (limit_7 >= *(s16 *)(self + 4)) {
+                        limit_7 = 0;
                     }
                 }
-                v29 = v29 + 581;
-                v8 = v8 - 1;
-            } while (v8 != 0);
+                clubs_4++;
+                club_total--;
+            } while (club_total != 0);
         }
-    } else if (v7 == 1) {
-        v25 = *(s32 *)g_00ae23b4;
-        if (v8 > 0) {
+    } else if (value == 1) {
+        clubs_3 = clubs;
+        if (club_total > 0) {
             do {
-                v26 = *(s32 *)(v25 + 83);
-                if (v26 != 0 && *(s32 *)v26 == *(s32 *)(self + 45) && fn_00600a50(v25, 0, 1, 0, 0) == 0) {
-                    v24 = fn_0090cfc0(v23);
-                    *(s16 *)(*(s32 *)self + v24 * 14 + 12) += 1;
-                    v23 = v23 + 1;
-                    if (v23 >= *(s16 *)(self + 4)) {
-                        v23 = 0;
+                nation_3 = clubs_3->nation;
+                if (nation_3 != 0 && *(s32 *)nation_3 == *(s32 *)(self + 45) && is_managed_by_human(clubs_3, 0, 1, 0, 0) == 0) {
+                    s16 result_3 = random_below(limit_6);
+                    *(s16 *)(*(s32 *)self + result_3 * 14 + 12) += 1;
+                    limit_6++;
+                    if (limit_6 >= *(s16 *)(self + 4)) {
+                        limit_6 = 0;
                     }
                 }
-                v25 = v25 + 581;
-                v8 = v8 - 1;
-            } while (v8 != 0);
+                clubs_3++;
+                club_total--;
+            } while (club_total != 0);
         }
-    } else if (v7 == 2) {
-        v20 = *(s32 *)g_00ae23b4;
-        if (v8 > 0) {
+    } else if (value == 2) {
+        clubs_2 = clubs;
+        if (club_total > 0) {
             do {
-                v22 = *(s32 *)(v20 + 83);
-                if (v22 != 0) {
-                    v21 = *(s32 *)(v22 + 113);
-                    if (v21 != 0 && *(s32 *)v21 == *(s32 *)(self + 49) && fn_00600a50(v20, 0, 1, 0, 0) == 0) {
-                        v19 = fn_0090cfc0(v18);
-                        *(s16 *)(*(s32 *)self + v19 * 14 + 12) += 1;
-                        v18 = v18 + 1;
-                        if (v18 >= *(s16 *)(self + 4)) {
-                            v18 = 0;
+                nation_2 = clubs_2->nation;
+                if (nation_2 != 0) {
+                    continent_2 = nation_2->continent;
+                    if (continent_2 != 0 && *(s32 *)continent_2 == *(s32 *)(self + 49) && is_managed_by_human(clubs_2, 0, 1, 0, 0) == 0) {
+                        s16 result_4 = random_below(limit_5);
+                        *(s16 *)(*(s32 *)self + result_4 * 14 + 12) += 1;
+                        limit_5++;
+                        if (limit_5 >= *(s16 *)(self + 4)) {
+                            limit_5 = 0;
                         }
                     }
                 }
-                v20 = v20 + 581;
-                v8 = v8 - 1;
-            } while (v8 != 0);
+                clubs_2++;
+                club_total--;
+            } while (club_total != 0);
         }
-    } else if (v7 == 3) {
-        v15 = *(s32 *)g_00ae23b4 + v8 * 581;
-        if (v8 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350) {
+    } else if (value == 3) {
+        club = &clubs[club_total];
+        if (club_total < club_count - nation_count) {
             do {
-                v17 = *(s32 *)(v15 + 83);
-                if (v17 != 0) {
-                    v16 = *(s32 *)(v17 + 113);
-                    if (v16 != 0 && *(s32 *)v16 == *(s32 *)(self + 49) && fn_00600a50(v15, 0, 1, 0, 0) == 0) {
-                        v14 = fn_0090cfc0(v13);
-                        *(s16 *)(*(s32 *)self + v14 * 14 + 12) += 1;
-                        v13 = v13 + 1;
-                        if (v13 >= *(s16 *)(self + 4)) {
-                            v13 = 0;
+                nation = club->nation;
+                if (nation != 0) {
+                    continent = nation->continent;
+                    if (continent != 0 && *(s32 *)continent == *(s32 *)(self + 49) && is_managed_by_human(club, 0, 1, 0, 0) == 0) {
+                        s16 result_5 = random_below(limit_4);
+                        *(s16 *)(*(s32 *)self + result_5 * 14 + 12) += 1;
+                        limit_4++;
+                        if (limit_4 >= *(s16 *)(self + 4)) {
+                            limit_4 = 0;
                         }
                     }
                 }
-                v8 = v8 + 1;
-                v15 = v15 + 581;
-            } while (v8 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350);
+                club_total++;
+                club++;
+            } while (club_total < club_count - nation_count);
         }
-    } else if (v7 == 4) {
-        if (v8 > 0) {
+    } else if (value == 4) {
+        if (club_total > 0) {
             do {
-                v12 = fn_0090cfc0(v11);
-                *(s16 *)(*(s32 *)self + v12 * 14 + 12) += 1;
-                v11 = v11 + 1;
-                if (v11 >= *(s16 *)(self + 4)) {
-                    v11 = 0;
+                s16 result_6 = random_below(limit_3);
+                *(s16 *)(*(s32 *)self + result_6 * 14 + 12) += 1;
+                limit_3++;
+                if (limit_3 >= *(s16 *)(self + 4)) {
+                    limit_3 = 0;
                 }
-                v8 = v8 - 1;
-            } while (v8 != 0);
+                club_total--;
+            } while (club_total != 0);
         }
-    } else if (v7 == 5) {
-        if (v8 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350) {
+    } else if (value == 5) {
+        if (club_total < club_count - nation_count) {
             do {
-                v10 = fn_0090cfc0(v9);
-                *(s16 *)(*(s32 *)self + v10 * 14 + 12) += 1;
-                v9 = v9 + 1;
-                if (v9 >= *(s16 *)(self + 4)) {
-                    v9 = 0;
+                s16 result_7 = random_below(limit_2);
+                *(s16 *)(*(s32 *)self + result_7 * 14 + 12) += 1;
+                limit_2++;
+                if (limit_2 >= *(s16 *)(self + 4)) {
+                    limit_2 = 0;
                 }
-                v8 = v8 + 1;
-            } while (v8 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350);
+                club_total++;
+            } while (club_total < club_count - nation_count);
         }
-    } else if (v7 == 6) {
-        for (v4 = 0; v4 < *(s32 *)g_00ae235c; v4 = v4 + 1) {
-            v6 = fn_0090cfc0(v5);
-            *(s16 *)(*(s32 *)self + v6 * 14 + 12) += 1;
-            v5 = v5 + 1;
-            if (v5 >= *(s16 *)(self + 4)) {
-                v5 = 0;
+    } else if (value == 6) {
+        for (s32 i = 0; i < club_count; i++) {
+            s16 result_8 = random_below(limit);
+            *(s16 *)(*(s32 *)self + result_8 * 14 + 12) += 1;
+            limit++;
+            if (limit >= *(s16 *)(self + 4)) {
+                limit = 0;
             }
         }
     }
-    fn_00945333(*(s32 *)self, *(s16 *)(self + 4), 14, (u32)fn_00418420);
-    v2 = 0;
-    v1 = 0;
-    if (a2 > 0) {
+    here::fn_00945333(*(s32 *)self, *(s16 *)(self + 4), 14, (u32)compare_nominee_votes);
+    s32 count = 0;
+    s16 result_9 = 0;
+    if (winner_count > 0) {
         do {
-            if (v2 >= *(s16 *)(self + 4)) {
-                return v1;
+            if (count >= *(s16 *)(self + 4)) {
+                return result_9;
             }
-            v2 = v2 + 1;
-            *(s32 *)(a1 + v1++ * 4) = *(s32 *)g_00ae23bc + *(s32 *)(v2 * 14 + *(s32 *)self - 14) * 110;
-        } while (v2 < a2);
-        return v1;
+            count++;
+            ((s32 *)winners)[result_9++] = *(s32 *)g_00ae23bc + *(s32 *)(count * 14 + *(s32 *)self - 14) * 110;
+        } while (count < winner_count);
+        return result_9;
     }
     return 0;
 }

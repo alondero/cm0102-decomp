@@ -1,41 +1,32 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_004bfa30(s32, s16, s16, s8, s32, s32);
+}
 
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00de1f64[];
-extern "C" u8 g_00de234c[];
-void fn_004bfa30(s32, s16, s16, s8, s32, s32);
-extern "C" s32 strcmp(s8 *, s8 *);
-
-s32 fn_0048da90(s32 a1, s32 a2)
+s32 compare_match_dates(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s16 v5;
-    s16 v6;
-    v6 = *(s16 *)(a1 + 14);
-    v5 = *(s16 *)(a2 + 14);
-    if (v6 > v5) {
+    s16 first_year = *(s16 *)(first + 14);
+    s16 second_year = *(s16 *)(second + 14);
+    if (first_year > second_year) {
         return 1;
     }
-    if (v6 < v5) {
+    if (first_year < second_year) {
         return -1;
     }
-    v4 = *(s16 *)(a1 + 12);
-    v3 = *(s16 *)(a2 + 12);
-    if (v4 > v3) {
+    s16 first_day = *(s16 *)(first + 12);
+    s16 second_day = *(s16 *)(second + 12);
+    if (first_day > second_day) {
         return 1;
     }
-    if (v4 < v3) {
+    if (first_day < second_day) {
         return -1;
     }
-    v2 = *(s16 *)(*(s32 *)(a2 + 8) * 107 + *(s32 *)g_00ae23d0 + 105) - *(s16 *)(*(s32 *)(a1 + 8) * 107 + *(s32 *)g_00ae23d0 + 105);
-    if (v2 == 0) {
-        fn_004bfa30(0, *(s16 *)(a1 + 16), *(s16 *)(a1 + 18), 1, (u32)g_00de1f64, 1000);
-        fn_004bfa30(0, *(s16 *)(a2 + 16), *(s16 *)(a2 + 18), 1, (u32)g_00de234c, 1000);
-        v1 = strcmp((s8 *)g_00de1f64, (s8 *)g_00de234c);
-        return v1;
+    s32 reputation_gap = competitions[*(s32 *)(second + 8)].reputation - competitions[*(s32 *)(first + 8)].reputation;
+    if (reputation_gap == 0) {
+        here::fn_004bfa30(0, *(s16 *)(first + 16), *(s16 *)(first + 18), 1, (u32)text_buffer, 1000);
+        here::fn_004bfa30(0, *(s16 *)(second + 16), *(s16 *)(second + 18), 1, (u32)g_00de234c, 1000);
+        s32 name_order = strcmp(text_buffer, g_00de234c);
+        return name_order;
     }
-    return v2;
+    return reputation_gap;
 }

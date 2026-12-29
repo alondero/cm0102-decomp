@@ -1,31 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009b8448[];
-extern "C" u8 g_009b8460[];
-struct T {
-    s16 fn_0054cf70();
-};
-
-s16 T::fn_0054cf70()
+s16 DbFiles::day_of_month()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    v2 = (u32)g_009b8460;
-    if (*(s32 *)(self + 4) == 0) {
-        v2 = (u32)g_009b8448;
+    s16 *count;
+    s32 month_table = (u32)leap_month_starts;
+    if (this->field_4 == 0) {
+        month_table = (u32)month_start_days;
     }
-    v1 = 11;
-    v3 = *(s16 *)self;
-    v4 = v2 + 22;
-    while (v1 >= 0) {
-        if (*(s16 *)v4 < v3) {
-            return v3 - *(s16 *)(v2 + v1 * 2);
+    s32 month_index_2 = 11;
+    s16 day_number = *(s16 *)this;
+    count = (s16 *)(month_table + 22);
+    while (month_index_2 >= 0) {
+        if (*count < day_number) {
+            return day_number - ((s16 *)month_table)[month_index_2];
         }
-        v1 = v1 - 1;
-        v4 = v4 - 2;
+        month_index_2--;
+        count--;
     }
     return -1;
 }

@@ -1,61 +1,48 @@
-#include "match.h"
-
-extern "C" s16 g_00ae2c92;
-s32 fn_0053b3d0(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00905cb0();
-struct T {
-    void fn_00903b50();
-};
-
+#include "game.h"
 #pragma optimize("p", on)
-void T::fn_00903b50()
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
+
+void UefaSeeding::rank_nation_coefficients()
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s16 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    v2 = 0;
-    v1 = 0;
-    for (v3 = 0; v3 < *(s8 *)(self + 1080); v3 = v3 + 1) {
-        v5 = v3 * 18 + self;
-        v4 = v5;
-        v6 = *(s32 *)(v5 + 4);
-        if (g_00ae2c92 != 2001) {
-            *(s32 *)(v6 + 224) = *(s32 *)(v6 + 232);
-            *(s32 *)(v6 + 228) = *(s32 *)(v6 + 236);
-            *(s32 *)(v6 + 232) = *(s32 *)(v6 + 240);
-            *(s32 *)(v6 + 236) = *(s32 *)(v6 + 244);
-            *(s32 *)(v6 + 240) = *(s32 *)(v6 + 248);
-            *(s32 *)(v6 + 244) = *(s32 *)(v6 + 252);
-            *(s32 *)(v6 + 248) = *(s32 *)(v6 + 256);
-            *(s32 *)(v6 + 252) = *(s32 *)(v6 + 260);
-            *(s32 *)(v6 + 256) = *(s32 *)(v6 + 264);
-            *(s32 *)(v6 + 260) = *(s32 *)(v6 + 268);
-            v7 = *(s8 *)(v4 + 17);
-            if (v7 != 0) {
-                v2 = 0;
-                *(double *)(v6 + 264) = (double)*(s16 *)(v4 + 15) / (double)v7;
+    s16 zero = 0;
+    s8 rank = 0;
+    for (s8 i = 0; i < this->nation_count; i++) {
+        s32 row = i * 18 + (s32)this;
+        s32 record = row;
+        s32 nation = *(s32 *)(row + 4);
+        if (game_year != 2001) {
+            *(s32 *)(nation + 224) = *(s32 *)(nation + 232);
+            *(s32 *)(nation + 228) = *(s32 *)(nation + 236);
+            *(s32 *)(nation + 232) = *(s32 *)(nation + 240);
+            *(s32 *)(nation + 236) = *(s32 *)(nation + 244);
+            *(s32 *)(nation + 240) = *(s32 *)(nation + 248);
+            *(s32 *)(nation + 244) = *(s32 *)(nation + 252);
+            *(s32 *)(nation + 248) = *(s32 *)(nation + 256);
+            *(s32 *)(nation + 252) = *(s32 *)(nation + 260);
+            *(s32 *)(nation + 256) = *(s32 *)(nation + 264);
+            *(s32 *)(nation + 260) = *(s32 *)(nation + 268);
+            s8 clubs_entered = *(s8 *)(record + 17);
+            if (clubs_entered != 0) {
+                zero = 0;
+                *(double *)(nation + 264) = (double)*(s16 *)(record + 15) / (double)clubs_entered;
             } else {
-                v2 = 0;
-                *(s32 *)(v6 + 264) = 0;
-                *(s32 *)(v6 + 268) = 0;
+                zero = 0;
+                *(s32 *)(nation + 264) = 0;
+                *(s32 *)(nation + 268) = 0;
             }
         }
-        v1 = v2;
-        *(float *)(v4 + 8) = *(double *)(v6 + 256) + *(double *)(v6 + 248) + *(double *)(v6 + 240) + *(double *)(v6 + 232) + *(double *)(v6 + 224);
-        *(s8 *)(v4 + 17) = v2;
-        *(s16 *)(v4 + 15) = v2;
+        rank = zero;
+        *(float *)(record + 8) = *(double *)(nation + 256) + *(double *)(nation + 248) + *(double *)(nation + 240) + *(double *)(nation + 232) + *(double *)(nation + 224);
+        *(s8 *)(record + 17) = zero;
+        *(s16 *)(record + 15) = zero;
     }
-    fn_00945333(self, *(s8 *)(self + 1080), 18, (u32)fn_00905cb0);
-    if (*(s8 *)(self + 1080) > v1) {
+    here::fn_00945333((s32)this, this->nation_count, 18, (u32)compare_scores_descending_uefa_seeding);
+    if (this->nation_count > rank) {
         do {
-            *(s8 *)(fn_0053b3d0(*(s32 *)(self + v1 * 18 + 4)) + 479) = v1;
-            v1 = v1 + 1;
-        } while (v1 < *(s8 *)(self + 1080));
+            get_national_team((Nation *)*(s32 *)((s32)this + rank * 18 + 4))->euro_seeding = rank;
+            rank++;
+        } while (rank < this->nation_count);
     }
 }

@@ -1,20 +1,16 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    void fn_005b2ba0(u32, u32, u32);
-    void fn_008b0730(u32);
+    void set_slot_player(u32, u32, u32);  // fn_005b2ba0
 };
-
 static __forceinline void cm_row(u32 target, u32 index, u32 flags)
 {
-    ((T *)target)->fn_005b2ba0(index, flags, 0u);
+    ((T *)target)->set_slot_player(index, flags, 0u);
 }
 
-void T::fn_008b0730(u32 target)
+void TrainingEditSession::get_formation_positions(u32 target)
 {
     u32 self = (u32)this;
-    u8 mode;
-    mode = *(u8 *)(self + 0x25c);
+    u8 mode = *(u8 *)(self + 0x25c);
     if (mode == 0) {
         cm_row(target, 0u, 1u);
         cm_row(target, 1u, 0x804u);

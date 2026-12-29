@@ -1,10 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00938c40(s32 a1)
+s32 copy_indexed_value(s32 context)
 {
-    s32 v1;
-    v1 = *(s32 *)(a1 + 32) - 4;
-    *(s32 *)v1 = *(s32 *)(v1 - *(s32 *)v1 * 4);
-    return v1;
+    s32 stack_top = *(s32 *)(context + 32) - 4;
+    *(s32 *)stack_top = *(s32 *)(stack_top - *(s32 *)stack_top * 4);
+    return stack_top;
 }

@@ -1,166 +1,122 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098b148[];
-extern "C" u8 g_0098b150[];
-extern "C" u8 g_0098b1fc[];
-extern "C" u8 g_0098b484[];
-extern "C" u8 g_0098b48c[];
-extern "C" u8 g_0098b498[];
-extern "C" u8 g_0098b4a4[];
-extern "C" u8 g_0098b4b4[];
-extern "C" u8 g_0098b4c8[];
-extern "C" u8 g_0098b4d0[];
-extern "C" u8 g_0098b4e0[];
-extern "C" u8 g_0098b4f4[];
-extern "C" u8 g_0098b50c[];
-extern "C" u8 g_0098b528[];
-extern "C" u8 g_0098b544[];
-extern "C" u8 g_0098b564[];
-extern "C" u8 g_0098b588[];
-extern "C" u8 g_0098b5ac[];
-extern "C" u8 g_0098b5d4[];
-extern "C" u8 g_0098b600[];
-extern "C" u8 g_00ad9c70[];
-extern "C" s8 g_00ad9ca2;
-extern "C" s32 g_00ad9ca4;
-extern "C" u8 g_00ad9ca8[];
-extern "C" s8 g_00ad9cc8;
-extern "C" u8 g_00ad9ccc[];
-extern "C" u8 g_00ad9d00[];
-extern "C" u8 g_00ad9d34[];
-extern "C" u8 g_00ad9d68[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" u32 strlen(s8 *);
-
-u32 fn_00441c10(s32 a1, s16 a2, s64 a3, s8 a5)
+u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
 {
-    u8 whole_frame[552];
-
-
-
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s64 v6;
-    s32 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    s8 v17;
-    s8 v18;
-    s8 v19;
-    s8 v20;
-    s8 v21;
-    s8 v22;
-    s8 v23;
-    s8 v24;
-    s8 v25;
-    s8 v26;
-    s8 v27;
-    s8 v28;
-    s8 v29;
-    s8 v30;
-    s8 v31;
-    s8 v32;
-    u32 v33;
-    u32 v34;
-    s32 v35;
-    s32 v36;
-    s64 v37;
-    v37 = 0;
-    if (a1 == 0 || a2 < 25) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_0098b1fc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 755);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        u8 unused[4];
+        char text[27];
+        u8 unused_2[521];
+    } frame;
+    s32 value;
+    s16 count;
+    char *text_2;
+    s8 digit_char;
+    s8 digit;
+    s64 value_2;
+    s32 value_3;
+    s8 digit_count;
+    s8 value_4;
+    s8 value_5;
+    s8 value_6;
+    s8 value_7;
+    s8 value_8;
+    s8 value_9;
+    s8 value_10;
+    s8 value_11;
+    s8 value_12;
+    s8 value_13;
+    s8 value_14;
+    s8 value_15;
+    s8 value_16;
+    s8 value_17;
+    s8 value_18;
+    s8 value_19;
+    s8 value_20;
+    s8 value_21;
+    s8 value_22;
+    s8 value_23;
+    s8 value_24;
+    s8 value_25;
+    s8 value_26;
+    s8 value_27;
+    u32 value_28;
+    u32 value_29;
+    s32 count_2;
+    s8 *count_3;
+    s64 total;
+    total = 0;
+    if (out == 0 || size < 25) {
+        REPORT_ERROR(cash_source, 755);
         return 0;
     }
-    v4 = 0;
-    *(s8 *)a1 = 0;
-    *(s8 *)(*(u8 (*)[27])(whole_frame + 4)) = 0;
-    v8 = 0;
-    while (v8 < 15) {
-        if (v37 >= a3) {
+    digit_char = 0;
+    *(s8 *)out = 0;
+    frame.text[0] = 0;
+    digit_count = 0;
+    while (digit_count < 15) {
+        if (total >= amount) {
             break;
         }
-        v7 = v8 * 8;
-        v6 = *(s64 *)((u32)g_0098b148 + v7);
-        v5 = (s8)(a3 % *(s64 *)((u32)g_0098b150 + v7) / v6);
-        v8 = v8 + 1;
-        if (v8 > 0) {
-            v35 = v8;
-            v36 = (u32)(*(u8 (*)[27])(whole_frame + 4)) + v35;
+        value_3 = digit_count * 8;
+        value_2 = *(s64 *)((u32)g_0098b148 + value_3);
+        digit = (s8)(amount % *(s64 *)((u32)g_0098b150 + value_3) / value_2);
+        digit_count++;
+        if (digit_count > 0) {
+            count_2 = digit_count;
+            count_3 = (s8 *)((u32)frame.text + count_2);
             do {
-                *(s8 *)v36 = *(s8 *)(v36 - 1);
-                v36 = v36 - 1;
-                v35 = v35 - 1;
-            } while (v35 != 0);
+                *count_3 = count_3[-1];
+                count_3--;
+                count_2--;
+            } while (count_2 != 0);
         }
-        v4 = v5 + 48;
-        *(s8 *)(*(u8 (*)[27])(whole_frame + 4)) = v4;
-        v37 = v37 + v5 * v6;
+        digit_char = digit + 48;
+        frame.text[0] = digit_char;
+        total += digit * value_2;
     }
-    if ((s8)(a5 & 2) != 0) {
-        v34 = strlen((s8 *)(*(u8 (*)[27])(whole_frame + 4))) - 1;
-        switch ((s32)v34) {
+    if ((s8)(flags & 2) != 0) {
+        value_29 = strlen(frame.text) - 1;
+        switch ((s32)value_29) {
         case 14:
-            fn_00944c9f(a1, (u32)g_0098b600, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 7), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 8), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 9), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 10), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 11), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 12), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 13), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 14), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b600, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], thousands_separator, frame.text[9], frame.text[10], frame.text[11], thousands_separator, frame.text[12], frame.text[13], frame.text[14], currency_suffix);
+            break;
         case 13:
-            fn_00944c9f(a1, (u32)g_0098b5d4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 7), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 8), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 9), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 10), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 11), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 12), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 13), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b5d4, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], thousands_separator, frame.text[8], frame.text[9], frame.text[10], thousands_separator, frame.text[11], frame.text[12], frame.text[13], currency_suffix);
+            break;
         case 12:
-            fn_00944c9f(a1, (u32)g_0098b5ac, (u32)g_00ad9ca8, v4, g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 7), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 8), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 9), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 10), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 11), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 12), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b5ac, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], thousands_separator, frame.text[7], frame.text[8], frame.text[9], thousands_separator, frame.text[10], frame.text[11], frame.text[12], currency_suffix);
+            break;
         case 11:
-            fn_00944c9f(a1, (u32)g_0098b588, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 7), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 8), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 9), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 10), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 11), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b588, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], thousands_separator, frame.text[9], frame.text[10], frame.text[11], currency_suffix);
+            break;
         case 10:
-            fn_00944c9f(a1, (u32)g_0098b564, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 7), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 8), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 9), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 10), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b564, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], thousands_separator, frame.text[8], frame.text[9], frame.text[10], currency_suffix);
+            break;
         case 9:
-            fn_00944c9f(a1, (u32)g_0098b544, (u32)g_00ad9ca8, v4, g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 7), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 8), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 9), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b544, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], thousands_separator, frame.text[7], frame.text[8], frame.text[9], currency_suffix);
+            break;
         case 8:
-            fn_00944c9f(a1, (u32)g_0098b528, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 7), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 8), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b528, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], currency_suffix);
+            break;
         case 7:
-            fn_00944c9f(a1, (u32)g_0098b50c, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 7), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b50c, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], currency_suffix);
+            break;
         case 6:
-            fn_00944c9f(a1, (u32)g_0098b4f4, (u32)g_00ad9ca8, v4, g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 6), (u32)g_00ad9c70);
-            goto L188_l;
+            print_to_text((char *)out, g_0098b4f4, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], currency_suffix);
+            break;
         case 5:
-            fn_00944c9f(a1, (u32)g_0098b4e0, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), (u32)g_00ad9c70);
+            print_to_text((char *)out, g_0098b4e0, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], currency_suffix);
             break;
         case 4:
-            fn_00944c9f(a1, (u32)g_0098b4b4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), (u32)g_00ad9c70);
+            print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], currency_suffix);
             goto L132_l;
         case 3:
             if (g_00ad9ca4 == 0) {
-                fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), (u32)g_00ad9c70);
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], currency_suffix);
                 goto L149_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), (u32)g_00ad9c70);
+            print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], frame.text[2], frame.text[3], currency_suffix);
             goto L44_l;
         case 2:
             goto L176_l;
@@ -172,175 +128,175 @@ u32 fn_00441c10(s32 a1, s16 a2, s64 a3, s8 a5)
             goto L187_l;
         }
     } else {
-        v33 = strlen((s8 *)(*(u8 (*)[27])(whole_frame + 4))) - 1;
-        switch ((s32)v33) {
+        value_28 = strlen(frame.text) - 1;
+        switch ((s32)value_28) {
         case 14:
-            v25 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4);
-            if (v25 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4b4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), v25, (u32)g_00ad9d34);
+            value_20 = frame.text[4];
+            if (value_20 != 48) {
+                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_20, trillion_suffix);
                 goto L132_l;
             }
-            v21 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3);
-            if (v21 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9cc8, v21, (u32)g_00ad9d34);
+            value_16 = frame.text[3];
+            if (value_16 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_16, trillion_suffix);
                 goto L149_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), (u32)g_00ad9d34);
+            print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], trillion_suffix);
             goto L175_l;
         case 13:
-            v20 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3);
-            if (v20 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), v20, (u32)g_00ad9d34);
+            value_15 = frame.text[3];
+            if (value_15 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_15, trillion_suffix);
                 goto L149_l;
             }
-            v32 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2);
-            if (v32 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9cc8, v32, (u32)g_00ad9d34);
+            value_27 = frame.text[2];
+            if (value_27 != 48) {
+                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_27, trillion_suffix);
                 goto L44_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b48c, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), (u32)g_00ad9d34);
+            print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], trillion_suffix);
             goto L185_l;
         case 12:
-            v31 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2);
-            if (v31 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), v31, (u32)g_00ad9d34);
+            value_26 = frame.text[2];
+            if (value_26 != 48) {
+                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_26, trillion_suffix);
                 goto L44_l;
             }
-            v12 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1);
-            if (v12 == 48) {
-                fn_00944c9f(a1, (u32)g_0098b4c8, (u32)g_00ad9ca8, v4, (u32)g_00ad9d34);
+            value_7 = frame.text[1];
+            if (value_7 == 48) {
+                print_to_text((char *)out, money_format_5, currency_symbol, digit_char, trillion_suffix);
                 goto L98_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, g_00ad9cc8, v12, (u32)g_00ad9d34);
+            print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_7, trillion_suffix);
             goto L175_l;
         case 11:
-            if (*(s8 *)g_00ad9ccc != 0) {
-                v24 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4);
-                if (v24 != 48) {
-                    fn_00944c9f(a1, (u32)g_0098b4b4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), v24, (u32)g_00ad9ccc);
+            if (billion_suffix[0] != 0) {
+                value_19 = frame.text[4];
+                if (value_19 != 48) {
+                    print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_19, billion_suffix);
                     goto L132_l;
                 }
-                v19 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3);
-                if (v19 != 48) {
-                    fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9cc8, v19, (u32)g_00ad9ccc);
+                value_14 = frame.text[3];
+                if (value_14 != 48) {
+                    print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_14, billion_suffix);
                     goto L149_l;
                 }
-                fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), (u32)g_00ad9ccc);
+                print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], billion_suffix);
                 goto L175_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b4e0, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 5), (u32)g_00ad9d68);
+            print_to_text((char *)out, g_0098b4e0, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], million_suffix);
             break;
         case 10:
-            if (*(s8 *)g_00ad9ccc != 0) {
-                v18 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3);
-                if (v18 != 48) {
-                    fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), v18, (u32)g_00ad9ccc);
+            if (billion_suffix[0] != 0) {
+                value_13 = frame.text[3];
+                if (value_13 != 48) {
+                    print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_13, billion_suffix);
                     goto L149_l;
                 }
-                v30 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2);
-                if (v30 != 48) {
-                    fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9cc8, v30, (u32)g_00ad9ccc);
+                value_25 = frame.text[2];
+                if (value_25 != 48) {
+                    print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_25, billion_suffix);
                     goto L44_l;
                 }
-                fn_00944c9f(a1, (u32)g_0098b48c, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), (u32)g_00ad9ccc);
+                print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], billion_suffix);
                 goto L185_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b4b4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4), (u32)g_00ad9d68);
+            print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], million_suffix);
             goto L132_l;
         case 9:
-            if (*(s8 *)g_00ad9ccc != 0) {
-                v29 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2);
-                if (v29 != 48) {
-                    fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), v29, (u32)g_00ad9ccc);
+            if (billion_suffix[0] != 0) {
+                value_24 = frame.text[2];
+                if (value_24 != 48) {
+                    print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_24, billion_suffix);
                     goto L44_l;
                 }
-                v11 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1);
-                if (v11 != 48) {
-                    fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, g_00ad9cc8, v11, (u32)g_00ad9ccc);
+                value_6 = frame.text[1];
+                if (value_6 != 48) {
+                    print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_6, billion_suffix);
                     goto L175_l;
                 }
-                fn_00944c9f(a1, (u32)g_0098b4c8, (u32)g_00ad9ca8, v4, (u32)g_00ad9ccc);
+                print_to_text((char *)out, money_format_5, currency_symbol, digit_char, billion_suffix);
                 goto L98_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, g_00ad9ca2, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), (u32)g_00ad9d68);
+            print_to_text((char *)out, money_format_3, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], million_suffix);
             goto L149_l;
         case 8:
-            v23 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4);
-            if (v23 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4b4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), v23, (u32)g_00ad9d68);
+            value_18 = frame.text[4];
+            if (value_18 != 48) {
+                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_18, million_suffix);
                 goto L132_l;
             }
-            v17 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3);
-            if (v17 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9cc8, v17, (u32)g_00ad9d68);
+            value_12 = frame.text[3];
+            if (value_12 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_12, million_suffix);
                 goto L149_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), (u32)g_00ad9d68);
+            print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], million_suffix);
             goto L175_l;
         case 7:
-            v16 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3);
-            if (v16 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), v16, (u32)g_00ad9d68);
+            value_11 = frame.text[3];
+            if (value_11 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_11, million_suffix);
                 goto L149_l;
             }
-            v28 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2);
-            if (v28 == 48) {
-                fn_00944c9f(a1, (u32)g_0098b48c, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), (u32)g_00ad9d68);
+            value_23 = frame.text[2];
+            if (value_23 == 48) {
+                print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], million_suffix);
                 goto L185_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9cc8, v28, (u32)g_00ad9d68);
+            print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_23, million_suffix);
             goto L44_l;
         case 6:
-            v26 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2);
-            if (v26 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), v26, (u32)g_00ad9d68);
+            value_21 = frame.text[2];
+            if (value_21 != 48) {
+                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_21, million_suffix);
                 goto L44_l;
             }
-            v10 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1);
-            if (v10 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, g_00ad9cc8, v10, (u32)g_00ad9d68);
+            value_5 = frame.text[1];
+            if (value_5 != 48) {
+                print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_5, million_suffix);
                 goto L175_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b4c8, (u32)g_00ad9ca8, v4, (u32)g_00ad9d68);
+            print_to_text((char *)out, money_format_5, currency_symbol, digit_char, million_suffix);
             goto L98_l;
         case 5:
-            v22 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 4);
-            if (v22 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4b4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3), v22, (u32)g_00ad9d00);
+            value_17 = frame.text[4];
+            if (value_17 != 48) {
+                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_17, thousand_suffix);
                 goto L132_l;
             }
-            v15 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3);
-            if (v15 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), g_00ad9cc8, v15, (u32)g_00ad9d00);
+            value_10 = frame.text[3];
+            if (value_10 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_10, thousand_suffix);
                 goto L149_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), (u32)g_00ad9d00);
+            print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], thousand_suffix);
             goto L175_l;
         case 4:
-            v14 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 3);
-            if (v14 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4a4, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), v14, (u32)g_00ad9d00);
+            value_9 = frame.text[3];
+            if (value_9 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_9, thousand_suffix);
                 goto L149_l;
             }
-            v27 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2);
-            if (v27 == 48) {
-                fn_00944c9f(a1, (u32)g_0098b48c, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), (u32)g_00ad9d00);
+            value_22 = frame.text[2];
+            if (value_22 == 48) {
+                print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], thousand_suffix);
                 goto L185_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), g_00ad9cc8, v27, (u32)g_00ad9d00);
+            print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_22, thousand_suffix);
             goto L44_l;
         case 3:
-            v13 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2);
-            if (v13 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b4d0, (u32)g_00ad9ca8, v4, g_00ad9cc8, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), v13, (u32)g_00ad9d00);
+            value_8 = frame.text[2];
+            if (value_8 != 48) {
+                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_8, thousand_suffix);
                 goto L44_l;
             }
-            v9 = *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1);
-            if (v9 != 48) {
-                fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, g_00ad9cc8, v9, (u32)g_00ad9d00);
+            value_4 = frame.text[1];
+            if (value_4 != 48) {
+                print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_4, thousand_suffix);
                 goto L175_l;
             }
-            fn_00944c9f(a1, (u32)g_0098b4c8, (u32)g_00ad9ca8, v4, (u32)g_00ad9d00);
+            print_to_text((char *)out, money_format_5, currency_symbol, digit_char, thousand_suffix);
             goto L98_l;
         case 2:
             goto L176_l;
@@ -370,34 +326,34 @@ L175_l:;
     goto L188_l;
 L176_l:;
     ;
-    fn_00944c9f(a1, (u32)g_0098b498, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 2), (u32)g_00ad9c70);
+    print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], currency_suffix);
     goto L175_l;
 L177_l:;
     ;
-    fn_00944c9f(a1, (u32)g_0098b48c, (u32)g_00ad9ca8, v4, *(s8 *)((*(u8 (*)[27])(whole_frame + 4)) + 1), (u32)g_00ad9c70);
+    print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], currency_suffix);
 L185_l:;
     ;
     goto L188_l;
 L186_l:;
     ;
-    fn_00944c9f(a1, (u32)g_0098b4c8, (u32)g_00ad9ca8, v4, (u32)g_00ad9c70);
+    print_to_text((char *)out, money_format_5, currency_symbol, digit_char, currency_suffix);
     goto L98_l;
 L187_l:;
     ;
-    fn_00944c9f(a1, (u32)g_0098b484, (u32)g_00ad9ca8, (u32)g_00ad9c70);
+    print_to_text((char *)out, g_0098b484, currency_symbol, currency_suffix);
 L188_l:;
     ;
-    v2 = 0;
-    if (*(s8 *)a1 != 0) {
-        v3 = a1;
+    count = 0;
+    if (*(s8 *)out != 0) {
+        text_2 = (char *)out;
         do {
-            if (*(s8 *)v3 == 32) {
-                *(s8 *)v3 = 124;
+            if (*text_2 == 32) {
+                *text_2 = 124;
             }
-            v2 = v2 + 1;
-            v1 = v2;
-            v3 = v1 + a1;
-        } while (*(s8 *)(v1 + a1) != 0);
+            count++;
+            value = count;
+            text_2 = (char *)(value + out);
+        } while (*(s8 *)(value + out) != 0);
     }
     return 1;
 }

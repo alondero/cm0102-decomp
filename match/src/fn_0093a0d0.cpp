@@ -1,33 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-u16 fn_009446e0(s32, s32);
-s32 fn_009447e0(s32, s32);
-
-void fn_0093a0d0(s32 a1)
+void push_pixels_per_em(s32 context)
 {
-    u16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s16 v6;
-    v2 = *(s32 *)(a1 + 40);
-    v1 = *(s16 *)(v2 + 12);
-    if (*(s8 *)(v2 + 182) == 0) {
-        v6 = *(s16 *)(a1 + 22);
-        v5 = *(s16 *)(a1 + 20);
-        if (v6 != 0) {
-            if (v5 != 0) {
-                v4 = fn_009447e0(*(s32 *)(v2 + 188), v6 * v6 + 0x2000 >> 14);
-                v3 = fn_009447e0(*(s32 *)(v2 + 184), v5 * v5 + 0x2000 >> 14) + v4;
+    s32 stretch;
+    s32 graphics = *(s32 *)(context + 40);
+    u16 size = *(s16 *)(graphics + 12);
+    if (*(s8 *)(graphics + 182) == 0) {
+        s16 vector_y = *(s16 *)(context + 22);
+        s16 vector_x = *(s16 *)(context + 20);
+        if (vector_y != 0) {
+            if (vector_x != 0) {
+                s32 result = multiply_by_fraction((TeamAward *)*(s32 *)(graphics + 188), vector_y * vector_y + 0x2000 >> 14);
+                stretch = multiply_by_fraction((TeamAward *)*(s32 *)(graphics + 184), vector_x * vector_x + 0x2000 >> 14) + result;
             } else {
-                v3 = *(s32 *)(v2 + 188);
+                stretch = *(s32 *)(graphics + 188);
             }
         } else {
-            v3 = *(s32 *)(v2 + 184);
+            stretch = *(s32 *)(graphics + 184);
         }
-        v1 = fn_009446e0(v1, v3);
+        size = multiply_fixed(size, stretch);
     }
-    *(s32 *)*(s32 *)(a1 + 32) = v1;
-    *(s32 *)(a1 + 32) = *(s32 *)(a1 + 32) + 4;
+    *(s32 *)*(s32 *)(context + 32) = size;
+    *(s32 *)(context + 32) = *(s32 *)(context + 32) + 4;
 }

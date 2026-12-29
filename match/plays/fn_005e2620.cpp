@@ -1,5 +1,4 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" __declspec(dllimport) void __stdcall UpdateWindow(s32);
 extern "C" __declspec(dllimport) s32 __stdcall CreateWindowExA(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern "C" __declspec(dllimport) void __stdcall GetWindowRect(s32, s32);
@@ -14,91 +13,61 @@ extern "C" __declspec(dllimport) s32 GetCursor();
 extern "C" __declspec(dllimport) void __stdcall MoveWindow(s32, s32, s32, s32, s32, s32);
 extern "C" __declspec(dllimport) void __stdcall SetWindowLongA(s32, s32, s32);
 extern "C" __declspec(dllimport) void __stdcall ShowWindow(s32, s32);
-extern "C" u8 g_009870e0[];
-extern "C" s32 g_009cd804;
-extern "C" s32 g_009cd808;
-extern "C" u8 g_009cd80c[];
-extern "C" u8 g_009cd828[];
-extern "C" u8 g_009cd8f0[];
-extern "C" u8 g_009cd9b4[];
-extern "C" s32 g_00ae3144;
-extern "C" s32 g_00ae314c;
-extern "C" u8 g_00ae3158[];
-extern "C" s32 g_00ae3180;
-extern "C" s32 g_00ae318c;
-extern "C" u8 g_00ae3194[];
-extern "C" s32 g_00ae3198;
-extern "C" s32 g_00ae319c;
-extern "C" u8 g_00ae31a4[];
-extern "C" s32 g_00aebdd0;
-extern "C" s32 g_00aebdd8;
-extern "C" u8 g_00aebde4[];
-extern "C" s16 g_00aebdea;
-extern "C" s32 g_00aebe08;
-extern "C" s32 g_00aebe0c;
-extern "C" s32 g_00aebe18;
-extern "C" s32 g_00aebe1c;
-extern "C" s32 g_00aebe20;
-extern "C" s32 g_00aebe24;
-extern "C" u8 g_00aebe2c[];
-extern "C" s32 g_00b67a18;
-extern "C" s32 g_00b67a2c;
-extern "C" u8 g_00ca0000[];
-void fn_005e2eb0(s32, s32, s32, s32);
-void fn_005e3b50(s32, s32, s32, s32, s32, s32);
-void fn_005e4560();
-s32 fn_005e4a60(s32);
-void fn_005e8290(s32, s32, s32);
-s32 __stdcall fn_00944c1c(s32, s32, s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_0068d630();
-struct V8_0 { virtual void v0(); virtual void v1(); virtual void call(s32); };
+SLOT(2, V8_0, void, (s32));
+#pragma pack(1)
+namespace here {
+    void fn_0068d630();
+}
+s32 __stdcall fn_00944c1c(s32, s32, s32);
 
-u32 fn_005e2620(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6)
+u32 init_display(s32 width, s32 height, s32 depth, Person *charset, s32 fullscreen, char *title)
 {
-    u8 whole_frame[168];
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    v4 = 0;
-    g_00aebe0c = 1;
+    struct Frame {
+        u8 unused[4];
+        s32 values[10];
+        s32 values_2[4];
+        s32 values_3[18];
+        s32 values_4[9];
+    } frame;
+    s32 bottom;
+    s32 right;
+    s32 fonts;
+    s32 buttons;
+    s32 screen_surface_2;
+    s32 direct_draw_2;
+    s32 direct_draw_3;
+    s32 direct_draw_4;
+    s32 value;
+    s32 screen_surface_3;
+    s32 screen_clipper_2;
+    s32 main_window_2;
+    s32 value_2;
+    s32 value_3;
+    s32 app_instance_2;
+    s32 value_4;
+    s32 app_instance_3;
+    buttons = 0;
+    is_display_disabled = 1;
     if (g_009cd808 != 0) {
         g_009cd808 = 0;
-        if (g_00aebe18 == 0) {
-            g_00aebe18 = GetCursor();
+        if (original_cursor == 0) {
+            original_cursor = GetCursor();
         }
         if (g_00aebe1c == 0) {
-            g_00aebe1c = LoadCursorA(g_00b67a18, 105);
+            g_00aebe1c = LoadCursorA(app_instance, 105);
         }
         if (g_00aebe24 == 0) {
-            g_00aebe24 = LoadCursorA(g_00b67a18, 101);
+            g_00aebe24 = LoadCursorA(app_instance, 101);
         }
-        if (g_00aebe20 == 0) {
-            g_00aebe20 = LoadCursorA(g_00b67a18, 103);
+        if (arrow_cursor == 0) {
+            arrow_cursor = LoadCursorA(app_instance, 103);
         }
         if (g_00aebe1c == 0) {
             g_00aebe1c = LoadCursorA(0, 0x7f02);
         }
-        if (g_00aebe20 == 0) {
-            g_00aebe20 = LoadCursorA(0, 0x7f00);
+        if (arrow_cursor == 0) {
+            arrow_cursor = LoadCursorA(0, 0x7f00);
         }
         if (g_00aebe24 == 0) {
             g_00aebe24 = LoadCursorA(0, 0x7f00);
@@ -109,159 +78,158 @@ u32 fn_005e2620(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6)
             SetCursor(g_00aebe1c);
             ShowCursor(1);
         }
-        v17 = g_00b67a18;
-        *(s32 *)(*(u8 (*)[40])(whole_frame + 4)) = 0;
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 4) = (u32)fn_0068d630;
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 8) = 0;
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 12) = 0;
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 16) = v17;
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 20) = LoadIconA(v17, 104);
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 24) = 0;
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 28) = 0;
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 32) = 0;
-        *(s32 *)((*(u8 (*)[40])(whole_frame + 4)) + 36) = (u32)g_009cd9b4;
-        RegisterClassA((u32)(*(u8 (*)[40])(whole_frame + 4)));
-        g_00ae3180 = GetSystemMetrics(7);
-        g_00ae318c = GetSystemMetrics(8);
-        g_00ae3144 = GetSystemMetrics(4) + g_00ae318c;
-        GetWindowRect(GetDesktopWindow(), (u32)(*(u8 (*)[16])(whole_frame + 44)));
-        v14 = *(s32 *)((*(u8 (*)[16])(whole_frame + 44)) + 8);
-        v13 = *(s32 *)((*(u8 (*)[16])(whole_frame + 44)) + 12);
-        g_00aebdd8 = v14;
-        g_00ae3198 = v13;
-        if (a5 != 0) {
-            v15 = g_00b67a18;
-            v16 = GetSystemMetrics(1);
-            v12 = CreateWindowExA(0, (u32)g_009cd9b4, a6, -0x7ff80000, 0, 0, GetSystemMetrics(0), v16, 0, 0, v15, 0);
+        app_instance_3 = app_instance;
+        frame.values[0] = 0;
+        frame.values[1] = (u32)here::fn_0068d630;
+        frame.values[2] = 0;
+        frame.values[3] = 0;
+        frame.values[4] = app_instance_3;
+        frame.values[5] = LoadIconA(app_instance_3, 104);
+        frame.values[6] = 0;
+        frame.values[7] = 0;
+        frame.values[8] = 0;
+        frame.values[9] = (u32)g_009cd9b4;
+        RegisterClassA((u32)frame.values);
+        window_frame_width = GetSystemMetrics(7);
+        window_frame_height = GetSystemMetrics(8);
+        window_top_height = GetSystemMetrics(4) + window_frame_height;
+        GetWindowRect(GetDesktopWindow(), (u32)frame.values_2);
+        value_3 = frame.values_2[2];
+        value_2 = frame.values_2[3];
+        g_00aebdd8 = value_3;
+        g_00ae3198 = value_2;
+        if (fullscreen != 0) {
+            app_instance_2 = app_instance;
+            value_4 = GetSystemMetrics(1);
+            main_window_2 = CreateWindowExA(0, (u32)g_009cd9b4, (s32)title, -0x7ff80000, 0, 0, GetSystemMetrics(0), value_4, 0, 0, app_instance_2, 0);
         } else {
-            v12 = CreateWindowExA(0, (u32)g_009cd9b4, a6, 0xa0000, (v14 - g_00ae3180 * 2 - a1) / 2, (v13 - g_00ae3144 - g_00ae318c - a2) / 2, g_00ae3180 * 2 + a1, g_00ae3144 + g_00ae318c + a2, 0, 0, g_00b67a18, 0);
+            main_window_2 = CreateWindowExA(0, (u32)g_009cd9b4, (s32)title, 0xa0000, (value_3 - window_frame_width * 2 - width) / 2, (value_2 - window_top_height - window_frame_height - height) / 2, window_frame_width * 2 + width, window_top_height + window_frame_height + height, 0, 0, app_instance, 0);
         }
-        g_00b67a2c = v12;
-        if (v12 != 0) {
-            UpdateWindow(v12);
-            ShowWindow(g_00b67a2c, 5);
-            if (fn_00944c1c(0, (u32)g_00ae3194, 0) != 0) {
-            } else {
-                v4 = 0;
+        main_window = main_window_2;
+        if (main_window_2 != 0) {
+            UpdateWindow(main_window_2);
+            ShowWindow(main_window, 5);
+            if (fn_00944c1c(0, (u32)&direct_draw, 0) == 0) {
+                buttons = 0;
                 goto L48_l;
             }
         }
-        if (a5 != 0) {
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd8f0, 0);
+        if (fullscreen != 0) {
+            show_message(error_title, display_error_message_2, 0);
             return 0;
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_009cd828, 0);
+        show_message(error_title, display_error_message, 0);
         return 0;
     }
-    ShowWindow(g_00b67a2c, 0);
-    ((void (__stdcall *)(s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)g_00ae3194 + 80))(*(s32 *)g_00ae3194, g_00b67a2c, 8);
-    v11 = *(s32 *)g_00aebe2c;
-    if (v11 != 0) {
-        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)v11 + 8))(v11);
-        *(s32 *)g_00aebe2c = 0;
+    ShowWindow(main_window, 0);
+    ((void (__stdcall *)(s32, s32, s32))*(s32 *)(*(s32 *)direct_draw + 80))(direct_draw, main_window, 8);
+    screen_clipper_2 = screen_clipper;
+    if (screen_clipper_2 != 0) {
+        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)screen_clipper_2 + 8))(screen_clipper_2);
+        screen_clipper = 0;
     }
-    v10 = *(s32 *)g_00aebde4;
-    if (*(s32 *)g_00ae31a4 != v10 && v10 != 0) {
-        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)v10 + 8))(v10);
+    screen_surface_3 = screen_surface;
+    if (g_00ae31a4 != screen_surface_3 && screen_surface_3 != 0) {
+        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)screen_surface_3 + 8))(screen_surface_3);
     }
-    if (*(s32 *)g_00ae31a4 != 0) {
-        ((V8_0 *)*(s32 *)g_00ae31a4)->call(*(s32 *)g_00ae31a4);
+    if (g_00ae31a4 != 0) {
+        ((V8_0 *)g_00ae31a4)->call(g_00ae31a4);
     }
-    *(s32 *)g_00ae31a4 = 0;
-    *(s32 *)g_00aebde4 = 0;
-    if (a5 != 0) {
-        SetWindowLongA(g_00b67a2c, -16, -0x7ff80000);
-        v9 = GetSystemMetrics(1);
-        MoveWindow(g_00b67a2c, 0, 0, GetSystemMetrics(0), v9, 0);
+    g_00ae31a4 = 0;
+    screen_surface = 0;
+    if (fullscreen != 0) {
+        SetWindowLongA(main_window, -16, -0x7ff80000);
+        value = GetSystemMetrics(1);
+        MoveWindow(main_window, 0, 0, GetSystemMetrics(0), value, 0);
     } else {
-        SetWindowLongA(g_00b67a2c, -16, (u32)g_00ca0000);
-        MoveWindow(g_00b67a2c, (g_00ae3180 * 2 + g_00aebdd8 - a1) / 2, (g_00ae3198 + g_00ae318c - g_00ae3144 - a2) / 2, g_00ae3180 * 2 + a1, g_00ae3144 + g_00ae318c + a2, 0);
+        SetWindowLongA(main_window, -16, (u32)g_00ca0000);
+        MoveWindow(main_window, (window_frame_width * 2 + g_00aebdd8 - width) / 2, (g_00ae3198 + window_frame_height - window_top_height - height) / 2, window_frame_width * 2 + width, window_top_height + window_frame_height + height, 0);
     }
-    ShowWindow(g_00b67a2c, 5);
+    ShowWindow(main_window, 5);
 L48_l:;
     ;
-    v8 = *(s32 *)g_00ae3194;
-    if (a5 != v4) {
-        if (((s32 (__stdcall *)(s32, s32, s32))*(s32 *)(*(s32 *)v8 + 80))(v8, g_00b67a2c, 19) != 0) {
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd8f0, v4);
+    direct_draw_4 = direct_draw;
+    if (fullscreen != buttons) {
+        if (((s32 (__stdcall *)(s32, s32, s32))*(s32 *)(*(s32 *)direct_draw_4 + 80))(direct_draw_4, main_window, 19) != 0) {
+            show_message(error_title, display_error_message_2, buttons);
             return 0;
         }
-        if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)g_00ae3194 + 84))(*(s32 *)g_00ae3194, a1, a2, 16) != 0) {
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd8f0, v4);
+        if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)direct_draw + 84))(direct_draw, width, height, 16) != 0) {
+            show_message(error_title, display_error_message_2, buttons);
             return 0;
         }
-    } else if (((s32 (__stdcall *)(s32, s32, s32))*(s32 *)(*(s32 *)v8 + 80))(v8, g_00b67a2c, 8) != 0 || ((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)g_00ae3194 + 84))(*(s32 *)g_00ae3194, g_00aebdd8, g_00ae3198, 16) != 0) {
-        fn_005e8290((u32)g_009870e0, (u32)g_009cd828, v4);
+    } else if (((s32 (__stdcall *)(s32, s32, s32))*(s32 *)(*(s32 *)direct_draw_4 + 80))(direct_draw_4, main_window, 8) != 0 || ((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)direct_draw + 84))(direct_draw, g_00aebdd8, g_00ae3198, 16) != 0) {
+        show_message(error_title, display_error_message, buttons);
         return 0;
     }
-    v7 = *(s32 *)g_00ae3194;
-    *(s32 *)(*(u8 (*)[72])(whole_frame + 60)) = 108;
-    *(s32 *)((*(u8 (*)[72])(whole_frame + 60)) + 4) = 1;
-    *(s32 *)((*(u8 (*)[36])(whole_frame + 132)) + 32) = 512;
-    if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)v7 + 24))(v7, (u32)(*(u8 (*)[72])(whole_frame + 60)), (u32)g_00ae31a4, v4) != 0) {
-        if (a5 != v4) {
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd8f0, v4);
+    direct_draw_3 = direct_draw;
+    frame.values_3[0] = 108;
+    frame.values_3[1] = 1;
+    frame.values_4[8] = 512;
+    if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)direct_draw_3 + 24))(direct_draw_3, (u32)frame.values_3, (u32)&g_00ae31a4, buttons) != 0) {
+        if (fullscreen != buttons) {
+            show_message(error_title, display_error_message_2, buttons);
             return 0;
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_009cd828, v4);
+        show_message(error_title, display_error_message, buttons);
         return 0;
     }
-    if ((s8)(a3 & 2) != 0) {
-        v6 = *(s32 *)g_00ae3194;
-        *(s32 *)((*(u8 (*)[72])(whole_frame + 60)) + 4) = 7;
-        *(s32 *)((*(u8 (*)[36])(whole_frame + 132)) + 32) = 2112;
-        *(s32 *)((*(u8 (*)[72])(whole_frame + 60)) + 12) = a1;
-        *(s32 *)((*(u8 (*)[72])(whole_frame + 60)) + 8) = a2;
-        if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)v6 + 24))(v6, (u32)(*(u8 (*)[72])(whole_frame + 60)), (u32)g_00aebde4, v4) != 0) {
-            if (a5 != v4) {
-                fn_005e8290((u32)g_009870e0, (u32)g_009cd8f0, v4);
+    if ((s8)(depth & 2) != 0) {
+        direct_draw_2 = direct_draw;
+        frame.values_3[1] = 7;
+        frame.values_4[8] = 2112;
+        frame.values_3[3] = width;
+        frame.values_3[2] = height;
+        if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)direct_draw_2 + 24))(direct_draw_2, (u32)frame.values_3, (u32)&screen_surface, buttons) != 0) {
+            if (fullscreen != buttons) {
+                show_message(error_title, display_error_message_2, buttons);
                 return 0;
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd828, v4);
+            show_message(error_title, display_error_message, buttons);
             return 0;
         }
-        v5 = *(s32 *)g_00ae31a4;
+        screen_surface_2 = g_00ae31a4;
     } else {
-        v5 = *(s32 *)g_00ae31a4;
-        *(s32 *)g_00aebde4 = v5;
+        screen_surface_2 = g_00ae31a4;
+        screen_surface = screen_surface_2;
     }
-    g_00aebe08 = a1;
-    g_00ae314c = a3;
-    g_00aebdd0 = a2;
-    if (((s32 (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)v5 + 88))(v5, (u32)(*(u8 (*)[72])(whole_frame + 60))) != 0) {
-        if (a5 != v4) {
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd8f0, v4);
+    screen_width = width;
+    g_00ae314c = depth;
+    screen_height = height;
+    if (((s32 (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 88))(screen_surface_2, (u32)frame.values_3) != 0) {
+        if (fullscreen != buttons) {
+            show_message(error_title, display_error_message_2, buttons);
             return 0;
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_009cd828, v4);
+        show_message(error_title, display_error_message, buttons);
         return 0;
     }
-    memcpy((s32 *)g_00ae3158, (s32 *)(*(u8 (*)[36])(whole_frame + 132)), 32);
-    if (a5 == 0 && *(s32 *)g_00aebe2c == 0) {
-        if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)g_00ae3194 + 16))(*(s32 *)g_00ae3194, a5, (u32)g_00aebe2c, a5) != 0) {
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd828, a5);
+    memcpy((s32 *)pixel_format, frame.values_4, 32);
+    if (fullscreen == 0 && screen_clipper == 0) {
+        if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)direct_draw + 16))(direct_draw, fullscreen, (u32)&screen_clipper, fullscreen) != 0) {
+            show_message(error_title, display_error_message, fullscreen);
             return 0;
         }
-        if (((s32 (__stdcall *)(s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)g_00aebe2c + 32))(*(s32 *)g_00aebe2c, 0, g_00b67a2c) != 0) {
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd828, 0);
+        if (((s32 (__stdcall *)(s32, s32, s32))*(s32 *)(*(s32 *)screen_clipper + 32))(screen_clipper, 0, main_window) != 0) {
+            show_message(error_title, display_error_message, 0);
             return 0;
         }
-        if (((s32 (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)*(s32 *)g_00ae31a4 + 112))(*(s32 *)g_00ae31a4, *(s32 *)g_00aebe2c) != 0) {
-            fn_005e8290((u32)g_009870e0, (u32)g_009cd828, 0);
+        if (((s32 (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)g_00ae31a4 + 112))(g_00ae31a4, screen_clipper) != 0) {
+            show_message(error_title, display_error_message, 0);
             return 0;
         }
     }
-    g_00aebe0c = 0;
-    fn_005e4560();
-    v3 = fn_005e4a60(a4);
-    if (v3 == 0) {
-        fn_005e8290((u32)g_009870e0, (u32)g_009cd80c, v3);
+    is_display_disabled = 0;
+    set_up_colours();
+    fonts = load_fonts(charset);
+    if (fonts == 0) {
+        show_message(error_title, g_009cd80c, fonts);
         return 0;
     }
-    v1 = a2 - 1;
-    v2 = a1 - 1;
-    fn_005e3b50(0, 0, v2, v1, 4, g_00aebdea);
-    fn_005e2eb0(0, 0, v2, v1);
-    g_00ae319c = a5;
+    bottom = height - 1;
+    right = width - 1;
+    draw_box(0, 0, right, bottom, 4, black_colour);
+    present_screen_area(0, 0, right, bottom);
+    g_00ae319c = fullscreen;
     return 1;
 }

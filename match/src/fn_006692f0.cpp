@@ -1,29 +1,24 @@
-#include "match.h"
+#include "game.h"
+SLOT(7, V1c_0, void, (s32));
 
-extern "C" u8 g_00b63d6c[];
-extern "C" u8 g_00b64744[];
-struct V1c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void call(s32); };
-
-s32 fn_006692f0()
+s32 update_nation_competitions()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v1 = (u32)g_00b63d6c;
+    s32 *list;
+    list = (s32 *)nation_competition_counts;
     do {
-        if (*(s32 *)(v1 + 4) != 0) {
-            v2 = 0;
-            if (*(s32 *)v1 > 0) {
+        if (list[1] != 0) {
+            s32 index = 0;
+            if (*list > 0) {
                 do {
-                    v3 = *(s32 *)(*(s32 *)(v1 + 4) + v2 * 4);
-                    if (v3 != 0) {
-                        ((V1c_0 *)v3)->call(1);
+                    s32 value = ((s32 *)list[1])[index];
+                    if (value != 0) {
+                        ((V1c_0 *)value)->call(1);
                     }
-                    v2 = v2 + 1;
-                } while (v2 < *(s32 *)v1);
+                    index++;
+                } while (index < *list);
             }
         }
-        v1 = v1 + 72;
-    } while (v1 < (s32)(u32)g_00b64744);
+        list += 18;
+    } while ((s32)list < (s32)(u32)g_00b64744);
     return 1;
 }

@@ -1,14 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0066f4c0();
-};
-
-s32 T::fn_0066f4c0()
+Langlib *Langlib::init_language_entry()
 {
-    s32 self = (s32)this;
-    *(s32 *)self = 0;
-    *(s32 *)(self + 4) = 0;
-    *(s32 *)(self + 8) = 0;
-    return self;
+    s32 *self = (s32 *)this;
+    *self = 0;
+    self[1] = 0;
+    self[2] = 0;
+    return (Langlib *)self;
 }

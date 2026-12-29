@@ -1,79 +1,64 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" s32 g_009cf8a8;
-extern "C" s32 g_009cf8ac;
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" s32 g_00ae23d0;
-extern "C" s32 g_00b7431c;
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_0053fd40();
+#include "game.h"
 struct T {
-    void fn_00515190();
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
     s32 fn_007875e0(s32);
 };
+extern "C" s32 g_00b7431c;
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
+void before() {}
 
-void T::fn_00515190()
+void League::split_clubs_into_divisions()
 {
-    s32 self = (s32)this;
-    u8 local_17c__0[144];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v4 = g_00ae23d0;
-    v10 = *(s32 *)g_00ae235c;
-    v5 = g_009cf8a8 * 107 + v4;
-    v12 = *(s32 *)g_00ae23b4;
-    v3 = g_009cf8ac * 107 + v4;
-    v11 = 0;
-    if (v10 > 0) {
-        v9 = 0;
+    Club *club[36];
+    Competition *competition;
+    Competition *second_division;
+    Competition *competitions_2;
+    Competition *first_division;
+    Club *club_2;
+    s8 found_count;
+    Club *club_3;
+    Competition *division;
+    competitions_2 = competitions;
+    s32 club_count_2 = club_count;
+    first_division = &competitions_2[g_009cf8a8];
+    club_3 = clubs;
+    second_division = &competitions_2[g_009cf8ac];
+    s32 count = 0;
+    if (club_count_2 > 0) {
+        found_count = 0;
         do {
-            v13 = *(s32 *)(v12 + 87);
-            if (v13 == v5 || v13 == v3) {
-                *(s32 *)((u32)local_17c__0 + v9++ * 4) = v12;
-                if (v9 == 32) {
+            division = club_3->division;
+            if (division == first_division || division == second_division) {
+                club[found_count++] = club_3;
+                if (found_count == 32) {
                     break;
                 }
             }
-            v11 = v11 + 1;
-            v12 = v12 + 581;
-        } while (v11 < v10);
+            count++;
+            club_3++;
+        } while (count < club_count_2);
     } else {
-        v9 = 0;
+        found_count = 0;
     }
-    fn_00945333((u32)local_17c__0, v9, 4, (u32)fn_0053fd40);
-    v1 = 0;
-    v6 = (u32)local_17c__0;
+    here::fn_00945333((u32)club, found_count, 4, (u32)compare_clubs_by_latitude);
+    s32 place = 0;
+    s32 value = (u32)club;
     do {
-        v2 = v5;
-        if (v1 >= 16) {
-            v2 = v3;
+        competition = first_division;
+        if (place >= 16) {
+            competition = second_division;
         }
-        v8 = *(s32 *)v6;
-        if (*(s32 *)(v8 + 87) != v2 && ((T *)g_00b7431c)->fn_007875e0(v8) != 0) {
-            Message o_frame(19, 0);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)*(s32 *)v6);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)v2);
-            ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)v6);
+        club_2 = (Club *)*(s32 *)value;
+        if (club_2->division != competition && ((T *)g_00b7431c)->fn_007875e0((s32)club_2) != 0) {
+            Message message(19, 0);
+            ((NewsObject *)&message)->set_value(0, *(s32 *)*(s32 *)value);
+            ((NewsObject *)&message)->set_value(1, *(s32 *)competition);
+            ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&message, (Club *)*(s32 *)value);
         }
-        v1 = v1 + 1;
-        v7 = v6 + 4;
-        *(s32 *)(*(s32 *)v6 + 87) = v2;
-        v6 = v7;
-    } while (v1 < 32);
+        place++;
+        s32 value_2 = value + 4;
+        *(s32 *)(*(s32 *)value + 87) = (s32)competition;
+        value = value_2;
+    } while (place < 32);
 }

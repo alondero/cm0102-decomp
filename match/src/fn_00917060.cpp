@@ -1,51 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4850[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00917060();
-    void fn_00917110();
-    void fn_00917320();
-    void fn_00917830();
-};
-
-void T::fn_00917060()
+void WcConcacafCup::advance_stage()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(self + 48);
-    if (v2 >= *(s32 *)(self + 44) - 1) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4850, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1495);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    s32 current = this->current_stage;
+    if (current >= this->field_2c - 1) {
+        REPORT_ERROR(wc_concacaf_cup_source, 1495);
         return;
     }
-    v1 = v2 + 1;
-    *(s32 *)(self + 48) = v1;
-    switch (v1) {
+    s32 next_stage = current + 1;
+    this->current_stage = next_stage;
+    switch (next_stage) {
     case 6:
-        ((T *)self)->fn_00917830();
+        build_semi_group();
         return;
     case 3:
-        ((T *)self)->fn_00917320();
+        build_central_groups();
         return;
     case 2:
-        ((T *)self)->fn_00917110();
+        build_playoff();
         break;
     }
 }

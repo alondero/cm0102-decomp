@@ -1,177 +1,154 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099c15c[];
-extern "C" u8 g_0099c518[];
-extern "C" u8 g_0099c974[];
-extern "C" u8 g_0099c97c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_0049d930(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 fn_004b01d0(s32);
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_0048d200(s32);
-};
-
-u32 fn_0049d380(s32 a1, s32 a2, s32 a3)
+u32 draw_stage_menus(Comp *comp, s32 selected_stage, s32 top)
 {
-    u8 whole_frame[1128];
-
-
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_0099c15c, a1, a1, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x1f1b);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-            *(s32 *)g_00b67a34 = a1;
-        }
+    struct Frame {
+        u8 unused[4];
+        s32 value;
+        s32 value_2;
+        u8 unused_2[4];
+        char title[200];
+        char title_2[200];
+        char title_3[200];
+        u8 unused_3[512];
+    } frame;
+    s32 stage_index;
+    s32 group_size;
+    Comp *stage;
+    s8 stage_kind;
+    s32 i;
+    s32 unused_4;
+    s32 value_3;
+    s16 competition_name_id;
+    s32 item_index;
+    s32 unused_5;
+    s32 value_4;
+    s8 round_count;
+    s32 j;
+    s32 unused_6;
+    s32 value_5;
+    s32 stage_index_2;
+    s32 value_6;
+    s32 group_id;
+    s32 stage_index_3;
+    s32 last_stage_index;
+    s32 last_stage_index_2;
+    s32 last_stage_index_3;
+    if (comp == 0) {
+        REPORT_ERROR(comp_screens_source, 0x1f1b);
         return 0;
     }
-    v22 = *(s32 *)(a1 + 48);
-    v1 = -1;
-    if (v22 == -1 && *(s8 *)(a1 + 67) == 2) {
+    last_stage_index_3 = comp->last_stage_index;
+    stage_index = -1;
+    if (last_stage_index_3 == -1 && comp->stage_kind == 2) {
         return 0;
     }
-    if (v22 == -1 && *(s8 *)(a1 + 67) == 1 && *(s8 *)(a1 + 172) == 1) {
+    if (last_stage_index_3 == -1 && comp->stage_kind == 1 && comp->round_count == 1) {
         return 0;
     }
-    fn_0066f4e0((u32)(*(u8 (*)[200])(whole_frame + 16)), (u32)g_0099c518);
-    fn_0066f4e0((u32)(*(u8 (*)[200])(whole_frame + 416)), (u32)g_0099c97c);
-    fn_0066f4e0((u32)(*(u8 (*)[200])(whole_frame + 216)), (u32)g_0099c974);
-    v21 = *(s32 *)(a1 + 48);
-    *&(*(s32 *)(whole_frame + 4)) = -1;
-    *&(*(s32 *)(whole_frame + 8)) = -1;
-    if (v21 >= -1) {
+    format_text(frame.title, g_0099c518);
+    format_text(frame.title_3, g_0099c97c);
+    format_text(frame.title_2, g_0099c974);
+    last_stage_index_2 = comp->last_stage_index;
+    frame.value = -1;
+    frame.value_2 = -1;
+    if (last_stage_index_2 >= -1) {
         do {
-            v3 = ((T *)a1)->fn_0048d200(v1);
-            v18 = fn_004b01d0(*(s16 *)(v3 + 58));
-            if (v18 != -1) {
-                v20 = v1 + 1;
-                if (v20 <= *(s32 *)(a1 + 48)) {
-                    v2 = 1;
+            stage = (Comp *)comp->get_stage(stage_index);
+            group_id = get_stage_group_name_id(stage->competition_name_id);
+            if (group_id != -1) {
+                last_stage_index = stage_index + 1;
+                if (last_stage_index <= comp->last_stage_index) {
+                    group_size = 1;
                     do {
-                        if (fn_004b01d0(*(s16 *)(*(s32 *)(*(s32 *)(a1 + 12) + v20 * 4) + 58)) != v18) {
+                        if (get_stage_group_name_id(*(s16 *)(((s32 *)comp->stages)[last_stage_index] + 58)) != group_id) {
                             break;
                         }
-                        v2 = v2 + 1;
-                        v20 = v20 + 1;
-                    } while (v20 <= *(s32 *)(a1 + 48));
+                        group_size++;
+                        last_stage_index++;
+                    } while (last_stage_index <= comp->last_stage_index);
                 } else {
-                    v2 = 1;
+                    group_size = 1;
                 }
-                if (v2 == *(s32 *)(a1 + 48) + 2) {
-                    v19 = v1;
-                    if (v1 < v2 + v1) {
+                if (group_size == comp->last_stage_index + 2) {
+                    stage_index_3 = stage_index;
+                    if (stage_index < group_size + stage_index) {
                         do {
-                            fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 416)), *(s16 *)(((T *)a1)->fn_0048d200(v19) + 58), 0, v19, 0);
-                            v19 = v19 + 1;
-                        } while (v19 < v2 + v1);
-                        v1 = v2 + v1 - 1;
+                            add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title_3, *(s16 *)(comp->get_stage(stage_index_3) + 58), 0, stage_index_3, 0);
+                            stage_index_3++;
+                        } while (stage_index_3 < group_size + stage_index);
+                        stage_index = group_size + stage_index - 1;
                         goto L34_l;
                     }
                 } else {
-                    fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 16)), v18, 0, v1, 0);
-                    if (a2 >= v1) {
-                        v17 = v2 + v1;
-                        if (a2 < v17) {
-                            v16 = v1;
-                            if (v1 < v17) {
+                    add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title, group_id, 0, stage_index, 0);
+                    if (selected_stage >= stage_index) {
+                        value_6 = group_size + stage_index;
+                        if (selected_stage < value_6) {
+                            stage_index_2 = stage_index;
+                            if (stage_index < value_6) {
                                 do {
-                                    fn_0049d930((u32)&(*(s32 *)(whole_frame + 8)), 528, a3, 653, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 416)), *(s16 *)(((T *)a1)->fn_0048d200(v16) + 58), 0, v16, 0);
-                                    v16 = v16 + 1;
-                                } while (v16 < v2 + v1);
+                                    add_stage_menu_item((u32)&frame.value_2, 528, top, 653, top + 20, frame.title_3, *(s16 *)(comp->get_stage(stage_index_2) + 58), 0, stage_index_2, 0);
+                                    stage_index_2++;
+                                } while (stage_index_2 < group_size + stage_index);
                             }
                         }
                     }
                 }
-                v1 = v2 + v1 - 1;
+                stage_index = group_size + stage_index - 1;
             } else {
-                v4 = *(s8 *)(v3 + 67);
-                if (v4 == 1) {
-                    if (*(s32 *)(a1 + 48) == -1) {
-                        for (v13 = 0; v13 < *(s8 *)(v3 + 172); v13 = v13 + 1) {
-                            v15 = *(s16 *)(v3 + 60);
-                            if (v13 == v15 - 2 && *(s16 *)(*(s32 *)(v3 + 163) + v15 * 104 - 97) == 140) {
-                                fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 216)), *(s16 *)(v3 + 58), 140, v1, v15 - 1);
+                stage_kind = stage->stage_kind;
+                if (stage_kind == 1) {
+                    if (comp->last_stage_index == -1) {
+                        for (j = 0; j < stage->round_count; j++) {
+                            value_5 = stage->field_3c;
+                            if (j == value_5 - 2 && *(s16 *)(stage->rounds + value_5 * 104 - 97) == 140) {
+                                add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title_2, stage->competition_name_id, 140, stage_index, value_5 - 1);
                             }
-                            fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 216)), *(s16 *)(v3 + 58), *(s16 *)(v13 * 104 + *(s32 *)(v3 + 163) + 7), v1, v13);
+                            add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title_2, stage->competition_name_id, *(s16 *)(j * 104 + stage->rounds + 7), stage_index, j);
                         }
                     } else {
-                        v12 = *(s8 *)(v3 + 172);
-                        if (v12 == 1) {
-                            fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 16)), *(s16 *)(v3 + 58), *(s16 *)(*(s32 *)(v3 + 163) + 7), v1, 0);
-                            goto L34_l;
-                        }
-                        v8 = *(s16 *)(v3 + 58);
-                        if (v8 == 0) {
-                            v9 = 0;
-                            if (v12 > 0) {
-                                do {
-                                    v11 = *(s16 *)(v3 + 60);
-                                    if (v9 == v11 - 2 && *(s16 *)(*(s32 *)(v3 + 163) + v11 * 104 - 97) == 140) {
-                                        fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 16)), 0, 140, v1, v11 - 1);
-                                    }
-                                    fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 16)), 0, *(s16 *)(v9 * 104 + *(s32 *)(v3 + 163) + 7), v1, v9);
-                                    v9 = v9 + 1;
-                                } while (v9 < *(s8 *)(v3 + 172));
-                            }
+                        round_count = stage->round_count;
+                        if (round_count == 1) {
+                            add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title, stage->competition_name_id, *(s16 *)(stage->rounds + 7), stage_index, 0);
                         } else {
-                            fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 16)), v8, 0, v1, 0);
-                            if (a2 == v1) {
-                                for (v5 = 0; v5 < *(s8 *)(v3 + 172); v5 = v5 + 1) {
-                                    v7 = *(s16 *)(v3 + 60);
-                                    if (v5 == v7 - 2 && *(s16 *)(*(s32 *)(v3 + 163) + v7 * 104 - 97) == 140) {
-                                        fn_0049d930((u32)&(*(s32 *)(whole_frame + 8)), 528, a3, 653, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 216)), 0, 140, v1, v7 - 1);
+                            competition_name_id = stage->competition_name_id;
+                            if (competition_name_id == 0) {
+                                item_index = 0;
+                                if (round_count > 0) {
+                                    do {
+                                        value_4 = stage->field_3c;
+                                        if (item_index == value_4 - 2 && *(s16 *)(stage->rounds + value_4 * 104 - 97) == 140) {
+                                            add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title, 0, 140, stage_index, value_4 - 1);
+                                        }
+                                        add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title, 0, *(s16 *)(item_index * 104 + stage->rounds + 7), stage_index, item_index);
+                                        item_index++;
+                                    } while (item_index < stage->round_count);
+                                }
+                            } else {
+                                add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title, competition_name_id, 0, stage_index, 0);
+                                if (selected_stage == stage_index) {
+                                    for (i = 0; i < stage->round_count; i++) {
+                                        value_3 = stage->field_3c;
+                                        if (i == value_3 - 2 && *(s16 *)(stage->rounds + value_3 * 104 - 97) == 140) {
+                                            add_stage_menu_item((u32)&frame.value_2, 528, top, 653, top + 20, frame.title_2, 0, 140, stage_index, value_3 - 1);
+                                        }
+                                        add_stage_menu_item((u32)&frame.value_2, 528, top, 653, top + 20, frame.title_2, 0, *(s16 *)(i * 104 + stage->rounds + 7), stage_index, i);
                                     }
-                                    fn_0049d930((u32)&(*(s32 *)(whole_frame + 8)), 528, a3, 653, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 216)), 0, *(s16 *)(v5 * 104 + *(s32 *)(v3 + 163) + 7), v1, v5);
                                 }
                             }
                         }
                     }
-                } else if (v4 == 2) {
-                    fn_0049d930((u32)&(*(s32 *)(whole_frame + 4)), 655, a3, 780, a3 + 20, (u32)(*(u8 (*)[200])(whole_frame + 16)), *(s16 *)(v3 + 58), 0, v1, 0);
+                } else if (stage_kind == 2) {
+                    add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title, stage->competition_name_id, 0, stage_index, 0);
                 }
             }
         L34_l:;
             ;
-            v1 = v1 + 1;
-        } while (v1 <= *(s32 *)(a1 + 48));
-        if (*(s16 *)&(*(s32 *)(whole_frame + 4)) != -1 || *(s16 *)&(*(s32 *)(whole_frame + 8)) != -1) {
+            stage_index++;
+        } while (stage_index <= comp->last_stage_index);
+        if (*(s16 *)&frame.value != -1 || *(s16 *)&frame.value_2 != -1) {
             return 1;
         }
     }

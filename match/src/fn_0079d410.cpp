@@ -1,22 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2378[];
-extern "C" u8 g_00ae23d0[];
-
-s32 fn_0079d410(s32 a1, s32 a2)
+s32 compare_competition_entries(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(a1 + 12);
-    v1 = *(s32 *)(a2 + 12);
-    if (v2 >= 0 && v2 <= *(s32 *)g_00ae2378) {
-        if (v1 >= 0 && v1 <= *(s32 *)g_00ae2378) {
-            if (*(s16 *)(v2 * 107 + *(s32 *)g_00ae23d0 + 105) != *(s16 *)(v1 * 107 + *(s32 *)g_00ae23d0 + 105)) {
-                v1 = *(s16 *)(v1 * 107 + *(s32 *)g_00ae23d0 + 105);
-                v2 = *(s16 *)(v2 * 107 + *(s32 *)g_00ae23d0 + 105);
-                return v2 - v1;
+    s32 first_id = *(s32 *)(first + 12);
+    s32 second_id = *(s32 *)(second + 12);
+    if (first_id >= 0 && first_id <= competition_count_2) {
+        if (second_id >= 0 && second_id <= competition_count_2) {
+            if (competitions[first_id].reputation != competitions[second_id].reputation) {
+                second_id = competitions[second_id].reputation;
+                first_id = competitions[first_id].reputation;
+                return first_id - second_id;
             }
-            return v2 - v1;
+            return first_id - second_id;
         }
         return -1;
     }

@@ -1,48 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4680[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    void fn_00684230();
-    void fn_00687430(u8, s32, u8, s32);
-    s32 fn_00912ad0();
-    s16 fn_00912db0(s8);
-};
-
-s32 T::fn_00912ad0()
+s32 League::setup_league_table()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s16 v3;
-    v3 = ((T *)self)->fn_00912db0(-1);
-    *(s16 *)(self + 62) = v3;
-    v2 = fn_00944e46(v3 * 59);
-    *(s32 *)(self + 177) = v2;
-    if (v2 == 0) {
-        fn_00944cff((u32)g_00ad4680, v2, v2, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 781);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    char *memory;
+    s16 count = get_group_size_wc_asia_league(-1);
+    this->team_count = count;
+    memory = (char *)allocate(count * 59);
+    this->table_entries = memory;
+    if (memory == 0) {
+        split_path(wc_asia_league_source, memory, memory, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 781);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v1 = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    s8 i = 0;
+    if (this->team_count > 0) {
         do {
-            ((T *)self)->fn_00687430(v1, *(s32 *)(*(s32 *)(self + 247) + v1 * 4), 0, 0);
-            v1 = v1 + 1;
-        } while (v1 < *(s16 *)(self + 62));
+            set_table_entry(i, (Club *)((s32 *)this->group_slots)[i], 0, 0);
+            i++;
+        } while (i < this->team_count);
     }
-    ((T *)self)->fn_00684230();
+    send_group_draw_news();
     return 1;
 }

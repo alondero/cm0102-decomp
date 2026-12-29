@@ -34,75 +34,74 @@ struct T {
 };
 struct V28_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void call(s32, s32, s32, s32, s32, s32, s32); };
 
-void T::fn_008d0590(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+void T::fn_008d0590(s32 club, s32 other_club, s32 person, s32 start_month, s32 start_year, s32 end_month, s32 end_year)
 {
     s32 self = (s32)this;
-    u16 v1;
-    u16 v2;
-    s8 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    v9 = 0;
-    v8 = self + 2220;
-    v10 = *(s32 *)(a1 + 83);
-    v7 = v8;
-    while (v9 < 28) {
-        if (*(s32 *)(*(s32 *)v7 + 10) == v10) {
-            v6 = *(s32 *)v7;
-            if (v6 != 0) {
-                ((V28_0 *)v6)->call(a1, a2, a4, a5, a6, a7, a3);
+    u16 last_year;
+    u16 first_year;
+    s8 month_2;
+    s32 contract;
+    s16 this_year;
+    s32 rules;
+    s32 rule_slot;
+    s32 value;
+    s8 i;
+    s32 nation;
+    i = 0;
+    value = self + 2220;
+    nation = *(s32 *)(club + 83);
+    rule_slot = value;
+    while (i < 28) {
+        if (*(s32 *)(*(s32 *)rule_slot + 10) == nation) {
+            rules = *(s32 *)rule_slot;
+            if (rules != 0) {
+                ((V28_0 *)rules)->call(club, other_club, start_month, start_year, end_month, end_year, person);
                 goto L6_l;
             }
             break;
         }
-        v9 = v9 + 1;
-        v7 = v7 + 4;
+        i++;
+        rule_slot += 4;
     }
-    ((V28_0 *)*(s32 *)v8)->call(a1, a2, a4, a5, a6, a7, a3);
+    ((V28_0 *)*(s32 *)value)->call(club, other_club, start_month, start_year, end_month, end_year, person);
 L6_l:;
     ;
-    v5 = ((T *)(u32)g_00ae2c90)->fn_0054cf70();
-    v4 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a3);
-    if (v4 != 0 && ((Bits0_6 *)(v4 + 53))->field == 2) {
-        if (*(Date *)g_00ae2c90 > *(Date *)(v4 + 45)) {
-            *(s16 *)a7 = Date().year;
-            goto finish_l;
+    this_year = ((T *)(u32)g_00ae2c90)->fn_0054cf70();
+    contract = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(person);
+    if (contract != 0 && ((Bits0_6 *)(contract + 53))->field == 2) {
+        if (*(Date *)g_00ae2c90 > *(Date *)(contract + 45)) {
+            *(s16 *)end_year = Date().year;
+            return;
         }
-        if (*(u16 *)a7 > *(u16 *)g_00ae2c92 + 5) {
-            *(s16 *)a7 = Date().year;
-            goto finish_l;
+        if (*(u16 *)end_year > *(u16 *)g_00ae2c92 + 5) {
+            *(s16 *)end_year = Date().year;
+            return;
         }
         while (1) {
             {
-                if (!(Date(v5, *(s8 *)a6, *(s16 *)a7, -1) > *(Date *)(v4 + 45))) {
+                if (!(Date(this_year, *(s8 *)end_month, *(s16 *)end_year, -1) > *(Date *)(contract + 45))) {
                     break;
                 }
-                v3 = *(s8 *)a6 -= 1;
-                if (v3 < 0) {
-                    *(s16 *)a7 -= 1;
-                    *(s8 *)a6 = 11;
+                month_2 = *(s8 *)end_month -= 1;
+                if (month_2 < 0) {
+                    *(s16 *)end_year -= 1;
+                    *(s8 *)end_month = 11;
                 }
-                v2 = *(u16 *)a5;
-                v1 = *(u16 *)a7;
-                if (v2 > v1 || v2 == v1 && *(s8 *)a4 > *(s8 *)a6) {
-                    *(s8 *)a4 = *(s8 *)a6;
-                    *(s16 *)a5 = *(s16 *)a7;
+                first_year = *(u16 *)start_year;
+                last_year = *(u16 *)end_year;
+                if (first_year > last_year || first_year == last_year && *(s8 *)start_month > *(s8 *)end_month) {
+                    *(s8 *)start_month = *(s8 *)end_month;
+                    *(s16 *)start_year = *(s16 *)end_year;
                 }
-                if (*(u16 *)a7 < *(u16 *)g_00ae2c92) {
-                    *(s16 *)a7 = Date().year;
-                    goto finish_l;
+                if (*(u16 *)end_year < *(u16 *)g_00ae2c92) {
+                    *(s16 *)end_year = Date().year;
+                    break;
                 }
             }
         }
     } else {
         {
-            *(s16 *)a7 = Date().year;
+            *(s16 *)end_year = Date().year;
         }
     }
-finish_l:;
 }

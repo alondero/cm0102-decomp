@@ -1,46 +1,40 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_00544f30();
-};
-
-void T::fn_00544f30()
+void Database::free_language_tables()
 {
     void *self = (void *)this;
     u8 *base;
-    u32 field;
     base = (u8 *)self;
-    field = *(u32 *)(base + 0x20);
+    u32 field = *(u32 *)(base + 32);
     if (field != 0) {
-        fn_009452ca(field);
+        free_memory(field);
     }
-    field = *(u32 *)(base + 0x24);
+    field = *(u32 *)(base + 36);
     if (field != 0) {
-        fn_009452ca(field);
+        free_memory(field);
     }
-    field = *(u32 *)(base + 0x28);
+    field = *(u32 *)(base + 40);
     if (field != 0) {
-        fn_009452ca(field);
+        free_memory(field);
     }
-    field = *(u32 *)(base + 0x2c);
+    field = *(u32 *)(base + 44);
     if (field != 0) {
-        fn_009452ca(field);
+        free_memory(field);
     }
-    field = *(u32 *)(base + 0x30);
+    field = *(u32 *)(base + 48);
     if (field != 0) {
-        fn_009452ca(field);
+        free_memory(field);
     }
-    field = *(u32 *)(base + 0x34);
+    field = *(u32 *)(base + 52);
     if (field != 0) {
-        fn_009452ca(field);
+        free_memory(field);
     }
-    field = *(u32 *)(base + 0x38);
+    field = *(u32 *)(base + 56);
     if (field != 0) {
-        fn_009452ca(field);
+        free_memory(field);
     }
-    field = *(u32 *)(base + 0x3c);
+    field = *(u32 *)(base + 60);
     if (field != 0) {
-        fn_009452ca(field);
+        free_memory(field);
     }
 }

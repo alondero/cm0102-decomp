@@ -1,89 +1,74 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00ae2a38;
-void fn_00541f90(s32, s32, s32);
-void fn_006e2000(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 fn_006e6340(s32, s32, s32, s32, s32, s32);
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    s32 fn_005a0590(s32);
-};
+#pragma pack(1)
 
-u32 fn_004c0720(s32 a1)
+u32 estimate_club_strength(Club *club)
 {
-    u8 whole_frame[496];
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    v2 = 0;
-    if (a1 == 0) {
+    struct Frame {
+        u8 unused[4];
+        s16 values[16];
+        char text[60];
+        char out_players[200];
+        s32 values_2[50];
+    } frame;
+    s16 *count;
+    Person *person;
+    Person **person_2;
+    s32 *count_2;
+    Finance *finance;
+    s32 money_score = 0;
+    if (club == 0) {
         return -10000000;
     }
-    v12 = g_00ae2a38;
-    if (v12 == 0) {
-        v2 = *(s32 *)(a1 + 101) / 400;
+    finance = (Finance *)(g_00ae2a38);
+    if (finance == 0) {
+        money_score = club->cash / 400;
     } else {
-        v3 = ((T *)v12)->fn_005a0590(a1);
-        if (v3 != 0) {
-            v2 = (s32)(*(s64 *)v3 / 300);
+        s32 club_finances = finance->get_club_finances(club);
+        if (club_finances != 0) {
+            money_score = (s32)(*(s64 *)club_finances / 300);
         }
     }
-    v1 = v2 + *(s16 *)(a1 + 128) * 16;
-    memset((s32 *)(*(u8 (*)[200])(whole_frame + 296)), 0, 200);
-    memset((s32 *)(*(u8 (*)[200])(whole_frame + 96)), 0, 200);
-    memset((s32 *)(*(u8 (*)[60])(whole_frame + 36)), 0, 60);
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 6) = 516;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 8) = 516;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 10) = 516;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 16) = 528;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 18) = 528;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 20) = 528;
-    v8 = 0;
-    *(s16 *)(*(u8 (*)[32])(whole_frame + 4)) = 1;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 2) = 2052;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 4) = 132;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 12) = 2064;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 14) = 144;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 22) = 64;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 24) = 64;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 26) = 64;
-    *(s16 *)((*(u8 (*)[32])(whole_frame + 4)) + 28) = 64;
-    fn_00541f90(a1, (u32)(*(u8 (*)[200])(whole_frame + 96)), 0);
-    v9 = 50;
-    v11 = (u32)(*(u8 (*)[200])(whole_frame + 96));
-    do {
-        v10 = *(s32 *)v11;
-        if (v10 != 0 && *(s32 *)(v10 + 97) != 0) {
-            *(s32 *)((u32)(*(u8 (*)[200])(whole_frame + 296)) + v8++ * 4) = v10;
+    s32 total = money_score + club->reputation * 16;
+    memset(frame.values_2, 0, 200);
+    memset((s32 *)frame.out_players, 0, 200);
+    memset((s32 *)frame.text, 0, 60);
+    frame.values[3] = 516;
+    frame.values[4] = 516;
+    frame.values[5] = 516;
+    frame.values[8] = 528;
+    frame.values[9] = 528;
+    frame.values[10] = 528;
+    s8 count_3 = 0;
+    frame.values[0] = 1;
+    frame.values[1] = 2052;
+    frame.values[2] = 132;
+    frame.values[6] = 2064;
+    frame.values[7] = 144;
+    frame.values[11] = 64;
+    frame.values[12] = 64;
+    frame.values[13] = 64;
+    frame.values[14] = 64;
+    get_combined_squad(club, (u32)frame.out_players, 0);
+    count_2 = (s32 *)frame.out_players;
+    for (s32 left = 50; left != 0; left--) {
+        s32 value = *count_2;
+        if (value != 0 && *(s32 *)(value + 97) != 0) {
+            frame.values_2[count_3++] = value;
         }
-        v11 = v11 + 4;
-        v9 = v9 - 1;
-    } while (v9 != 0);
-    fn_006e2000((u32)(*(u8 (*)[200])(whole_frame + 296)), v8, (u32)(*(u8 (*)[32])(whole_frame + 4)), 15, 0, (u32)(*(u8 (*)[60])(whole_frame + 36)), 2112, a1, 0, 0, 0, 0, 0, 0, 0);
-    v4 = 15;
-    v7 = (u32)(*(u8 (*)[60])(whole_frame + 36));
-    v5 = (u32)(*(u8 (*)[32])(whole_frame + 4));
-    do {
-        v6 = *(s32 *)v7;
-        if (v6 != 0) {
-            v1 = v1 + fn_006e6340(v6, *(s16 *)v5, 2112, a1, -1, 0);
+        count_2++;
+    }
+    assign_players_to_positions((u32)frame.values_2, count_3, (u32)frame.values, 15, 0, (u32)frame.text, 2112, club, 0, 0, 0, 0, 0, 0, 0);
+    person_2 = (Person **)frame.text;
+    count = frame.values;
+    for (s32 left_2 = 15; left_2 != 0; left_2--) {
+        person = *person_2;
+        if (person != 0) {
+            total += rate_player_for_selection(person, *count, 2112, club, -1, 0);
         }
-        v5 = v5 + 2;
-        v7 = v7 + 4;
-        v4 = v4 - 1;
-    } while (v4 != 0);
-    return v1;
+        count++;
+        person_2++;
+    }
+    return total;
 }

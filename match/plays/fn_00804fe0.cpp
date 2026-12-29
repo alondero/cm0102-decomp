@@ -1,164 +1,123 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7de94[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_0053b900(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_00806260(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00540080();
-struct T {
-    void fn_00804fe0(s32, s32);
-};
-
-void T::fn_00804fe0(s32 a1, s32 a2)
+void SearchEng::find_matching_clubs(char *pattern, s32 human_flag)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    v2 = *(s32 *)g_00ae23b4;
-    if (v2 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a7de94, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 91);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 i;
+    Club *club;
+    Club **out;
+    char *continent_other;
+    s32 continent;
+    Nation *other_nation;
+    char *continent_adjective;
+    char *continent_short;
+    char *continent_code;
+    char *continent_name;
+    char *nationality;
+    s32 home_nation;
+    char *nation_code;
+    char *nation_short;
+    char *nation_name;
+    char *code;
+    s32 division;
+    char *short_text;
+    char *name;
+    char *short_name;
+    Nation *nation;
+    club = clubs;
+    if (club == 0) {
+        REPORT_ERROR(search_eng_source, 91);
         return;
     }
-    v3 = *(s32 *)(self + 52);
-    if (v3 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a7de94, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 101);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    out = (Club **)this->results;
+    if (out == 0) {
+        REPORT_ERROR(search_eng_source, 101);
         return;
     }
-    if (a1 == 0) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_00a7de94, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 111);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (pattern == 0) {
+        REPORT_ERROR(search_eng_source, 111);
         return;
     }
-    *(s32 *)(self + 56) = 0;
-    for (v1 = 0; v1 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350; v1 = v1 + 1) {
-        if (fn_0053b900(v2) == a2) {
-            v21 = *(s32 *)(v2 + 83);
-            if (v21 != 0 && *(s32 *)(v21 + 113) != 0) {
-                if (*(s8 *)a1 != 0) {
-                    if (v2 != 0) {
-                        v20 = v2 + 56;
-                        switch (v20) {
+    this->result_count = 0;
+    for (i = 0; i < club_count - nation_count; i++) {
+        if (is_human_club(club) == human_flag) {
+            nation = club->nation;
+            if (nation != 0 && nation->continent != 0) {
+                if (*pattern != 0) {
+                    if (club != 0) {
+                        short_name = club->short_name;
+                        switch ((s32)short_name) {
                         default:
-                            if (fn_00806260(v20 - 52, a1, 0) != 0) {
+                            if (contains_text(short_name - 52, pattern, 0) != 0) {
                                 goto L48_l;
                             }
                             break;
                         case 52:
                             break;
                         }
-                        if (v20 != 0 && fn_00806260(v20, a1, 0) != 0) {
+                        if (short_name != 0 && contains_text(short_name, pattern, 0) != 0) {
                             goto L48_l;
                         }
                     }
-                    v17 = *(s32 *)(v2 + 87);
-                    if (v17 != 0) {
-                        v19 = v17 + 4;
-                        if (v17 != -4 && fn_00806260(v19, a1, 0) != 0) {
+                    division = (s32)club->division;
+                    if (division != 0) {
+                        name = (char *)(division + 4);
+                        if (division != -4 && contains_text(name, pattern, 0) != 0) {
                             goto L48_l;
                         }
-                        v18 = v17 + 56;
-                        if (v18 != 0 && fn_00806260(v18, a1, 0) != 0) {
+                        short_text = (char *)(division + 56);
+                        if (short_text != 0 && contains_text(short_text, pattern, 0) != 0) {
                             goto L48_l;
                         }
-                        v16 = v17 + 83;
-                        if (v16 != 0 && fn_00806260(v16, a1, 0) != 0) {
-                            goto L48_l;
-                        }
-                    }
-                    v12 = *(s32 *)(v2 + 83);
-                    if (v12 != 0) {
-                        v15 = v12 + 4;
-                        if (v12 != -4 && fn_00806260(v15, a1, 0) != 0) {
-                            goto L48_l;
-                        }
-                        v14 = v12 + 56;
-                        if (v14 != 0 && fn_00806260(v14, a1, 0) != 0) {
-                            goto L48_l;
-                        }
-                        v13 = v12 + 83;
-                        if (v13 != 0 && fn_00806260(v13, a1, 0) != 0) {
-                            goto L48_l;
-                        }
-                        v11 = v12 + 87;
-                        if (v11 != 0 && fn_00806260(v11, a1, 0) != 0) {
+                        code = (char *)(division + 83);
+                        if (code != 0 && contains_text(code, pattern, 0) != 0) {
                             goto L48_l;
                         }
                     }
-                    v6 = *(s32 *)(v2 + 83);
-                    if (v6 != 0) {
-                        v5 = *(s32 *)(v6 + 113);
-                        if (v5 != 0) {
-                            v10 = v5 + 4;
-                            if (v5 != -4 && fn_00806260(v10, a1, 0) != 0) {
+                    home_nation = (s32)club->nation;
+                    if (home_nation != 0) {
+                        nation_name = (char *)(home_nation + 4);
+                        if (home_nation != -4 && contains_text(nation_name, pattern, 0) != 0) {
+                            goto L48_l;
+                        }
+                        nation_short = (char *)(home_nation + 56);
+                        if (nation_short != 0 && contains_text(nation_short, pattern, 0) != 0) {
+                            goto L48_l;
+                        }
+                        nation_code = (char *)(home_nation + 83);
+                        if (nation_code != 0 && contains_text(nation_code, pattern, 0) != 0) {
+                            goto L48_l;
+                        }
+                        nationality = (char *)(home_nation + 87);
+                        if (nationality != 0 && contains_text(nationality, pattern, 0) != 0) {
+                            goto L48_l;
+                        }
+                    }
+                    other_nation = club->nation;
+                    if (other_nation != 0) {
+                        continent = (s32)other_nation->continent;
+                        if (continent != 0) {
+                            continent_name = (char *)(continent + 4);
+                            if (continent != -4 && contains_text(continent_name, pattern, 0) != 0) {
                                 goto L48_l;
                             }
-                            v9 = v5 + 31;
-                            if (v9 != 0 && fn_00806260(v9, a1, 0) != 0) {
+                            continent_code = (char *)(continent + 31);
+                            if (continent_code != 0 && contains_text(continent_code, pattern, 0) != 0) {
                                 goto L48_l;
                             }
-                            v8 = v5 + 35;
-                            if (v8 != 0 && fn_00806260(v8, a1, 0) != 0) {
+                            continent_short = (char *)(continent + 35);
+                            if (continent_short != 0 && contains_text(continent_short, pattern, 0) != 0) {
                                 goto L48_l;
                             }
-                            v7 = v5 + 61;
-                            if (v7 != 0 && fn_00806260(v7, a1, 0) != 0) {
+                            continent_adjective = (char *)(continent + 61);
+                            if (continent_adjective != 0 && contains_text(continent_adjective, pattern, 0) != 0) {
                                 goto L48_l;
                             }
-                            v4 = v5 + 163;
-                            if (v4 != 0 && fn_00806260(v4, a1, 0) != 0) {
+                            continent_other = (char *)(continent + 163);
+                            if (continent_other != 0 && contains_text(continent_other, pattern, 0) != 0) {
                                 goto L48_l;
                             }
                         }
@@ -167,14 +126,14 @@ void T::fn_00804fe0(s32 a1, s32 a2)
                 L48_l:;
                     ;
                 }
-                *(s32 *)v3 = v2;
-                v3 = v3 + 4;
-                *(s32 *)(self + 56) += 1;
+                *out = club;
+                out++;
+                this->result_count++;
             }
         }
     L51_l:;
         ;
-        v2 = v2 + 581;
+        club++;
     }
-    fn_00945333(*(s32 *)(self + 52), *(s32 *)(self + 56), 4, (u32)fn_00540080);
+    here::fn_00945333(this->results, this->result_count, 4, (u32)compare_records_by_name);
 }

@@ -1,49 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad6a38[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_00932e10(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_009314e0(s32);
-};
-
-void T::fn_009314e0(s32 a1)
+void YearRatings::save_ratings(char *file)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v1 = self + 4;
-    if (fn_00932e10(v1, 4, 1, a1) != 1) {
+    s32 count_ptr = (s32)&this->field_4;
+    if (write_buffered((char *)count_ptr, 4, 1, file) != 1) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00ad6a38, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 134);
+                char file_name[256];
+                split_path(source_file_path_8, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 134);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     } else {
-        v2 = *(s32 *)v1;
-        if (v2 != 0 && fn_00932e10(*(s32 *)self, 21, v2, a1) != *(s32 *)v1) {
+        s32 count = *(s32 *)count_ptr;
+        if (count != 0 && write_buffered((char *)*(s32 *)this, 21, count, file) != *(s32 *)count_ptr) {
             {
-                u8 local_200_2[256];
+                char file_name_2[256];
                 {
-                    u8 local_100_2[256];
-                    fn_00944cff((u32)g_00ad6a38, 0, 0, (u32)local_200_2, (u32)local_100_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_2, (u32)local_100_2, 143);
+                    char file_type_2[256];
+                    split_path(source_file_path_8, 0, 0, file_name_2, file_type_2);
+                    print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 143);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
     }
 }

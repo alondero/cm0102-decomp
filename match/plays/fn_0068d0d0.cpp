@@ -1,40 +1,36 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+    u32 append_item(s32, s32);  // fn_0068d0d0
+};
+struct fn_0068cfc0 { u8 body[0xe]; fn_0068cfc0(s32, s32); };
 void before() {}
 
-struct fn_0068cfc0 { u8 body[0xe]; fn_0068cfc0(s32, s32); };
-struct T {
-    u32 fn_0068d0d0(s32, s32);
-};
-
-u32 T::fn_0068d0d0(s32 a1, s32 a2)
+u32 T::append_item(s32 value, s32 size)
 {
     s32 self = (s32)this;
     u8 frame[4];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
+    s32 result;
+    ListNode *list_node;
+    ListNode *list_node_2;
+    ListNode *list_node_3;
     if (*(s16 *)self == 0) {
-        v1 = (u32)new fn_0068cfc0(a1, a2);
-        *(s32 *)(self + 2) = v1;
-        if (v1 == 0) {
-            return v1;
+        result = (u32)(new fn_0068cfc0(value, size));
+        *(s32 *)(self + 2) = result;
+        if (result == 0) {
+            return result;
         }
     } else {
-        v4 = (u32)new fn_0068cfc0(a1, a2);
-        *(s32 *)(*(s32 *)(self + 6) + 6) = v4;
-        v2 = *(s32 *)(self + 6);
-        v3 = *(s32 *)(v2 + 6);
-        if (v3 == 0) {
+        list_node_3 = (ListNode *)(u32)(new fn_0068cfc0(value, size));
+        *(s32 *)(*(s32 *)(self + 6) + 6) = (s32)list_node_3;
+        list_node = (ListNode *)*(s32 *)(self + 6);
+        list_node_2 = list_node->field_6;
+        if (list_node_2 == 0) {
             return 0;
         }
-        *(s32 *)(v3 + 10) = v2;
-        v1 = *(s32 *)(*(s32 *)(self + 6) + 6);
+        list_node_2->field_a = list_node;
+        result = *(s32 *)(*(s32 *)(self + 6) + 6);
     }
     *(s16 *)self += 1;
-    *(s32 *)(self + 6) = v1;
-    return *(s32 *)v1;
+    *(s32 *)(self + 6) = result;
+    return *(s32 *)result;
 }

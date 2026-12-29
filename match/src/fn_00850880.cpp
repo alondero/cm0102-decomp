@@ -1,22 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    void fn_00850880(s32, s32, s8, s8, s8);
-};
-
-void T::fn_00850880(s32 a1, s32 a2, s8 a3, s8 a4, s8 a5)
+void SpaFirst::set_club_status(Club *club, s32 value, s8 first_zone, s8 second_zone, s8 third_zone)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a4 == 17 || a4 == 18) {
-        a4 = 16;
+    char *team_stats;
+    team_stats = this->statistics->find_club_record(club);
+    if (second_zone == 17 || second_zone == 18) {
+        second_zone = 16;
     }
-    if (a5 == 17 || a5 == 18) {
-        a5 = 19;
+    if (third_zone == 17 || third_zone == 18) {
+        third_zone = 19;
     }
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 117) = a5;
+    team_stats[115] = first_zone;
+    team_stats[116] = second_zone;
+    team_stats[117] = third_zone;
 }

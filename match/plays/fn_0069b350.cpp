@@ -1,127 +1,106 @@
-#include "match.h"
-
-extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae2c90[];
-s32 fn_0053b900(s32);
-s32 fn_00547770(s32, s32);
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    s32 fn_004a4850(s32);
-    void fn_004ae300(s32, s32, s32, s32);
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_0054cdb0(s32, s32);
     void fn_00690c30(s32, s32, s32);
-    u8 fn_0069b350(s32);
 };
-struct V9c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual s32 call(); };
-
+extern "C" s32 g_00adadfc;
+SLOT(39, V9c_0, s32, ());
 #pragma optimize("p", on)
-u8 T::fn_0069b350(s32 a1)
+#pragma pack(1)
+namespace here {
+    s32 fn_00547770(s32, s32);
+}
+
+u8 ManagerManager::pick_sacking_reason(s32 club_id)
 {
-    u8 whole_frame[24];
-    s32 self = (s32)this;
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s8 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    v3 = a1 * 581;
-    v12 = v3 + *(s32 *)g_00ae23b4;
-    if (fn_0053b900(v12) == 0) {
-        v9 = fn_00547770(v12, (u32)g_00ae2c90);
-        ((T *)self)->fn_00690c30(v12, (u32)&(*(s8 *)(whole_frame + 4)), (u32)&(*(s8 *)(whole_frame + 5)));
-        v17 = 0;
-        v21 = v12 + 215;
-        v18 = 50;
-        do {
-            v20 = *(s32 *)v21;
-            if (v20 != 0 && *(s32 *)(v20 + 97) != 0) {
-                v19 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v20, v12);
-                if (v19 != 0 && (*(s32 *)(v19 + 69) & 0x10000000) != 0) {
-                    v17 = v17 + 1;
+    struct Frame {
+        u8 unused[4];
+        s8 value;
+        s8 value_2;
+        s8 value_3;
+        s8 value_4;
+        u8 unused_2[8];
+        s32 value_5;
+        u8 unused_3[4];
+    } frame;
+    s16 *pointer;
+    char *text;
+    Club *club;
+    Competition *division;
+    Nation *nation;
+    Person *person;
+    Person **squad;
+    s32 value_6 = club_id * 581;
+    club = (Club *)(value_6 + (s32)clubs);
+    if (is_human_club(club) == 0) {
+        s32 value_7 = here::fn_00547770((s32)club, (u32)&game_date);
+        ((T *)this)->fn_00690c30((s32)club, (u32)&frame.value, (u32)&frame.value_2);
+        s8 count = 0;
+        squad = club->squad;
+        for (s32 left = 50; left != 0; left--) {
+            person = *squad;
+            if (person != 0 && person->player != 0) {
+                s32 contract = contract_manager_2->find_contract_with_club(person, club);
+                if (contract != 0 && (*(s32 *)(contract + 69) & 0x10000000) != 0) {
+                    count++;
                 }
             }
-            v21 = v21 + 4;
-            v18 = v18 - 1;
-        } while (v18 != 0);
-        if (v17 > 2) {
+            squad++;
+        }
+        if (count > 2) {
             return 9;
         }
-        if (v9 != 0) {
-            v15 = *(s32 *)(v12 + 87);
-            if (v15 != 0) {
-                v16 = *(s32 *)(v12 + 83);
-                if (v16 != 0 && *(s8 *)(v16 + 284) != 0) {
-                    v14 = *(s32 *)(g_00adadfc + *(s32 *)v15 * 4);
-                    if (v14 != 0) {
-                        v13 = ((T *)*(s32 *)(v14 + 8))->fn_004a4850(v12);
-                        ((T *)*(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(v12 + 87) * 4) + 8))->fn_004ae300(v12, (u32)&(*(s32 *)(whole_frame + 16)), (u32)&(*(s8 *)(whole_frame + 7)), (u32)&(*(s8 *)(whole_frame + 6)));
-                        if (*(u8 *)(v13 + 4) > 25 && *(s32 *)(v13 + 85) > 1 && ((V9c_0 *)*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(v12 + 87) * 4))->call() != 0) {
-                            v11 = *(s16 *)(*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(v12 + 87) * 4) + 62) - *(s8 *)(*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(v12 + 87) * 4) + 193);
-                            if (*(u8 *)(v13 + 115) >= v11 && (u8)*&(*(s32 *)(whole_frame + 16)) < v11) {
+        if (value_7 != 0) {
+            division = club->division;
+            if (division != 0) {
+                nation = club->nation;
+                if (nation != 0 && nation->league_selected != 0) {
+                    s32 value_8 = *(s32 *)(g_00adadfc + *(s32 *)division * 4);
+                    if (value_8 != 0) {
+                        s32 club_record = (s32)((CompStats *)*(s32 *)(value_8 + 8))->find_club_record(club);
+                        ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 8))->get_club_status_values(club, (u32)&frame.value_5, (u32)&frame.value_4, (u32)&frame.value_3);
+                        if (*(u8 *)(club_record + 4) > 25 && *(s32 *)(club_record + 85) > 1 && ((V9c_0 *)*(s32 *)(g_00adadfc + *(s32 *)club->division * 4))->call() != 0) {
+                            s32 value_9 = *(s16 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 62) - *(s8 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 193);
+                            if (*(u8 *)(club_record + 115) >= value_9 && (u8)frame.value_5 < value_9) {
                                 return 11;
                             }
                         }
                     }
                 }
             }
-            v10 = *(s32 *)self + a1 * 73;
-            if (*(double *)(v10 + 48) < *(double *)(v10 + 56) && *(s16 *)(v10 + 18) < -300) {
+            s32 value_10 = *(s32 *)this + club_id * 73;
+            if (*(double *)(value_10 + 48) < *(double *)(value_10 + 56) && *(s16 *)(value_10 + 18) < -300) {
                 return 10;
             }
         }
-        v4 = a1 * 73;
-        if (*(s16 *)(v4 + *(s32 *)self + 18) < -750 && *&(*(s8 *)(whole_frame + 4)) != 1 && fn_0090cfc0(3) == 0) {
+        s32 value_11 = club_id * 73;
+        if (*(s16 *)(value_11 + *(s32 *)this + 18) < -750 && frame.value != 1 && random_below(3) == 0) {
             return 2;
         }
-        if (v9 != 0 && (s8)(*(s8 *)(v4 + *(s32 *)self + 2) & 8) != 0) {
+        if (value_7 != 0 && (s8)(*(s8 *)(value_11 + *(s32 *)this + 2) & 8) != 0) {
             return 7;
         }
-        v8 = *(s32 *)self;
-        v7 = v4 + v8;
-        if (*(s16 *)(v4 + v8 + 16) < -350) {
+        text = (char *)*(s32 *)this;
+        pointer = (s16 *)(value_11 + (s32)text);
+        if (*(s16 *)(value_11 + (s32)text + 16) < -350) {
             return 3;
         }
-        if (*(s16 *)(v7 + 20) < -750) {
+        if (pointer[10] < -750) {
             return 5;
         }
-        v6 = *(s16 *)(v7 + 10);
-        if (v6 < *(s16 *)(v7 + 6)) {
-            v5 = fn_0090cfc0(*(s16 *)(v4 + *(s32 *)self + 6));
-            if (fn_0090cfc0(v6) < v5) {
+        s16 limit = pointer[5];
+        if (limit < pointer[3]) {
+            s32 result = random_below(*(s16 *)(value_11 + *(s32 *)this + 6));
+            if (random_below(limit) < result) {
                 return 8;
             }
         }
-        if (*(s16 *)(v4 + *(s32 *)self + 22) < -750 && fn_0090cfc0(3) != 0) {
+        if (*(s16 *)(value_11 + *(s32 *)this + 22) < -750 && random_below(3) != 0) {
             return 4;
         }
-        v2 = *(s32 *)(v3 + *(s32 *)g_00ae23b4 + 207);
-        if (v2 != 0) {
-            v1 = ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v2 + 62), *(s32 *)(v2 + 66));
-            if (v1 > fn_0090cfc0(2000) + 1000) {
+        s32 value_12 = *(s32 *)(value_6 + (s32)clubs + 207);
+        if (value_12 != 0) {
+            s32 days_since = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(value_12 + 62), (Person *)*(s32 *)(value_12 + 66));
+            if (days_since > random_below(2000) + 1000) {
                 return 6;
             }
         }

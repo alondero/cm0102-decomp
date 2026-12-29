@@ -1,11 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_0094695d(u32);
-
-u32 fn_004c0c10(u32 object)
+u32 close_file_search(s32 object)
 {
-    u32 handle;
-    handle = *(u32 *)object;
+    u32 handle = *(u32 *)object;
     if (handle == 0xffffffffu) {
         return 0xffffffffu;
     }

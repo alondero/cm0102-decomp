@@ -1,34 +1,31 @@
-#include "match.h"
-
-extern "C" s32 *memcpy(s32 *, s32 *, u32);
+#include "game.h"
 struct T {
-    void fn_005b3de0(s32, s32, s32);
-    void fn_005b4120(s32, s32);
-    u32 fn_008a9cb0();
+    void set_places_from_array(s32, s32, s32);  // fn_005b3de0
+    void set_all_places(s32, s32);  // fn_005b4120
 };
+extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
-u32 T::fn_008a9cb0()
+u32 TacticsScreens::revert_position_layout()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (*(s32 *)(self + 3648) != 0) {
+    Formation *formation;
+    if (this->field_e40 != 0) {
         return 0;
     }
-    if (*(s8 *)(self + 0x2727) == 1) {
+    if (this->tactics_view == 1) {
         return 0;
     }
-    if (*(s8 *)(self + 0xc4dd) == 0) {
+    if (this->field_c4dd == 0) {
         return 0;
     }
-    v1 = self + 3652;
-    memcpy((s32 *)(self + 0x4a63), (s32 *)v1, 0x3c1f);
-    *(s32 *)(self + 0xc4de) = 1;
-    if (*(s8 *)(self + 0xc4dd) == 2) {
-        ((T *)v1)->fn_005b4120(*(s8 *)(self + 0x2727) == 2, self + 0xc2cd);
-        *(s32 *)(self + 0x4a5f) = 1;
+    formation = (Formation *)((s32)this + 3652);
+    memcpy((s32 *)((s32)this + 0x4a63), (s32 *)formation, 0x3c1f);
+    this->is_changed = 1;
+    if (this->field_c4dd == 2) {
+        ((T *)formation)->set_all_places(this->tactics_view == 2, (s32)this + 0xc2cd);
+        this->field_4a5f = 1;
         return 1;
     }
-    ((T *)v1)->fn_005b3de0(*(s8 *)(self + 0x2727) == 2, *(s32 *)(self + 0x2729), self + 0xc2a1);
-    *(s32 *)(self + 0x4a5f) = 1;
+    ((T *)formation)->set_places_from_array(this->tactics_view == 2, this->field_2729, (s32)this + 0xc2a1);
+    this->field_4a5f = 1;
     return 1;
 }

@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_005230c0(u8);
-    void fn_00523300();
-};
-
-u32 T::fn_005230c0(u8 flags)
+Cup2 *Cup2::delete_this_cup_stage(u8 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_00523300();
+    ((Cup2 *)self)->destruct_cup_stage();
     if ((flags & 1) != 0) {
-        fn_00944c94((void *)self);
+        delete_object((s32)(void *)self);
     }
-    return self;
+    return (Cup2 *)self;
 }

@@ -1,16 +1,10 @@
-#include "match.h"
+#include "game.h"
+SLOT(7, V1c_0, void, (s32));
 
-struct T {
-    void fn_00850950(s32);
-};
-struct V1c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void call(s32); };
-
-void T::fn_00850950(s32 a1)
+void SpaFirst::save_extra_data(s32 value)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 238);
-    if (v1 != 0) {
-        ((V1c_0 *)v1)->call(1);
+    s32 sub_league = this->field_ee;
+    if (sub_league != 0) {
+        ((V1c_0 *)sub_league)->call(1);
     }
 }

@@ -1,157 +1,129 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s16 fn_00933b20(s32, s32);
+}
 
-s16 fn_00933b20(s32, s32);
-void fn_00934e00(s32);
-void fn_00935140(s32);
-void fn_00935cb0(s32);
-void fn_00936060(s32, s32, s32);
-s32 fn_009362b0(s32, s32, s32, s32, s32, s32);
-s32 fn_0093c680(s32, s32);
-s32 fn_009446e0(s32, s32);
-
-u32 fn_00934b60(s32 a1, s32 a2, s16 a3, u32 a4, s16 a5, s32 a6, s32 a7, s32 a8, s32 a9)
+u32 run_auto_hinter(s32 hinter, s32 outline, s16 direction, u32 mode, s16 command, s32 out_x, s32 x_count, s32 out_y, s32 y_count)
 {
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s16 v13;
-    s32 v14;
-    s32 v15;
-    s16 v16;
-    s16 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s16 v24;
-    s16 v25;
-    s16 v26;
-    s16 v27;
-    *(s16 *)(a1 + 26) = a3;
-    *(s16 *)(a1 + 4) = *(s16 *)a2;
-    *(s32 *)(a1 + 6) = *(s32 *)(a2 + 4);
-    *(s32 *)(a1 + 10) = *(s32 *)(a2 + 8);
-    *(s32 *)(a1 + 14) = *(s32 *)(a2 + 20);
-    *(s32 *)(a1 + 18) = *(s32 *)(a2 + 12);
-    v23 = *(s32 *)(a2 + 16);
-    v8 = 0;
-    *(s32 *)(a1 + 22) = v23;
-    if (a5 == 3) {
-        if (*(s32 *)(a1 + 838) != 0) {
+    s32 result;
+    s8 *flag_ptr;
+    s32 zone;
+    s32 *scaled;
+    s16 *coords;
+    *(s16 *)(hinter + 26) = direction;
+    *(s16 *)(hinter + 4) = *(s16 *)outline;
+    *(s32 *)(hinter + 6) = *(s32 *)(outline + 4);
+    *(s32 *)(hinter + 10) = *(s32 *)(outline + 8);
+    *(s32 *)(hinter + 14) = *(s32 *)(outline + 20);
+    *(s32 *)(hinter + 18) = *(s32 *)(outline + 12);
+    coords = (s16 *)*(s32 *)(outline + 16);
+    s32 contour = 0;
+    *(s32 *)(hinter + 22) = (s32)coords;
+    if (command == 3) {
+        if (*(s32 *)(hinter + 838) != 0) {
             return -100;
         }
-        v26 = *(s16 *)(a1 + 730);
-        v21 = *(s32 *)(a2 + 28);
-        v27 = *(s16 *)(a1 + 732);
-        v18 = *(s16 *)(a2 + 2) + 4;
-        v25 = *(s16 *)(a1 + 734);
-        v24 = *(s16 *)(a1 + 736);
-        v1 = 0;
-        if (v18 > 0) {
+        s16 zone_top = *(s16 *)(hinter + 730);
+        scaled = (s32 *)*(s32 *)(outline + 28);
+        s16 zone_upper = *(s16 *)(hinter + 732);
+        s32 left = *(s16 *)(outline + 2) + 4;
+        s16 zone_lower = *(s16 *)(hinter + 734);
+        s16 zone_bottom = *(s16 *)(hinter + 736);
+        result = 0;
+        if (left > 0) {
             do {
-                v22 = *(s16 *)v23;
-                if (v22 >= v27) {
-                    v20 = 1;
-                    if (v22 >= v26) {
-                        v20 = 0;
+                s32 right = *coords;
+                if (right >= zone_upper) {
+                    zone = 1;
+                    if (right >= zone_top) {
+                        zone = 0;
                     }
                 } else {
-                    v20 = 4;
-                    if (v22 >= v25) {
-                        v20 = 2;
-                    } else if (v22 > v24) {
-                        v20 = 3;
+                    zone = 4;
+                    if (right >= zone_lower) {
+                        zone = 2;
+                    } else if (right > zone_bottom) {
+                        zone = 3;
                     }
                 }
-                v19 = v20 * 4;
-                v23 = v23 + 2;
-                *(s32 *)v21 = fn_009446e0(*(s32 *)(v19 + a1 + 798), v22) + *(s32 *)(v19 + a1 + 778);
-                v21 = v21 + 4;
-                v18 = v18 - 1;
-            } while (v18 != 0);
+                s32 offset = zone * 4;
+                coords++;
+                *scaled = multiply_fixed(*(s32 *)(offset + hinter + 798), right) + *(s32 *)(offset + hinter + 778);
+                scaled++;
+                left--;
+            } while (left != 0);
             return 0;
         }
     } else {
-        v12 = *(s32 *)(a1 + 32);
-        v11 = *(s32 *)(a1 + 28);
-        *(s32 *)(a1 + 80) = 0;
-        v2 = a5;
-        if (*(s16 *)(a1 + 4) > 0) {
+        s32 previous = *(s32 *)(hinter + 32);
+        s32 next = *(s32 *)(hinter + 28);
+        *(s32 *)(hinter + 80) = 0;
+        s16 command_copy = command;
+        if (*(s16 *)(hinter + 4) > 0) {
             do {
-                v13 = *(s16 *)(*(s32 *)(a1 + 10) + v8 * 2);
-                v9 = *(s16 *)(*(s32 *)(a1 + 6) + v8 * 2);
-                v10 = v9;
-                if (v10 < v13) {
-                    v14 = v10 + 1;
-                    v16 = v13;
-                    if (v10 <= v13) {
+                s16 last = ((s16 *)*(s32 *)(hinter + 10))[contour];
+                s16 first = ((s16 *)*(s32 *)(hinter + 6))[contour];
+                s32 point = first;
+                if (point < last) {
+                    s32 following = point + 1;
+                    s16 before = last;
+                    if (point <= last) {
                         while (1) {
-                            v17 = v10;
-                            *(s16 *)(v12 + v10 * 2) = v16;
-                            *(s16 *)(v11 + v10 * 2) = v14;
-                            v15 = v14 + 1;
-                            v16 = v17;
-                            v10 = v14;
-                            if (v14 > v13) {
+                            s16 value = point;
+                            ((s16 *)previous)[point] = before;
+                            ((s16 *)next)[point] = following;
+                            s32 value_2 = following + 1;
+                            before = value;
+                            point = following;
+                            if (following > last) {
                                 break;
                             }
-                            v14 = v15;
+                            following = value_2;
                         }
                     }
-                    *(s16 *)(v11 + v13 * 2) = v9;
+                    ((s16 *)next)[last] = first;
                 } else {
-                    *(s16 *)(v12 + v10 * 2) = v9;
-                    *(s16 *)(v11 + v10 * 2) = v9;
+                    ((s16 *)previous)[point] = first;
+                    ((s16 *)next)[point] = first;
                 }
-                v8 = v8 + 1;
-            } while (v8 < *(s16 *)(a1 + 4));
-            v2 = a5;
+                contour++;
+            } while (contour < *(s16 *)(hinter + 4));
+            command_copy = command;
         }
-        fn_00934e00(a1);
-        fn_00935140(a1);
-        fn_00935cb0(a1);
-        v7 = *(s32 *)(a1 + 40);
-        v3 = 0;
-        if (*(s16 *)(a1 + 4) > 0) {
+        compute_point_directions(hinter);
+        classify_outline_points(hinter);
+        find_stem_partners(hinter);
+        s32 flags = *(s32 *)(hinter + 40);
+        s32 i = 0;
+        if (*(s16 *)(hinter + 4) > 0) {
             do {
-                v4 = *(s16 *)(*(s32 *)(a1 + 10) + v3 * 2);
-                v5 = *(s16 *)(*(s32 *)(a1 + 6) + v3 * 2);
-                if (v5 < v4) {
-                    v6 = v7 + v5 * 2;
+                s32 end = ((s16 *)*(s32 *)(hinter + 10))[i];
+                s32 start = ((s16 *)*(s32 *)(hinter + 6))[i];
+                if (start < end) {
+                    flag_ptr = (s8 *)(flags + start * 2);
                     do {
-                        if ((s8)(*(s8 *)v6 & 2) != 0 && fn_00933b20(a1, v5) >= 0) {
-                            *(s8 *)v6 = *(s8 *)v6 | 64;
+                        if ((s8)(*flag_ptr & 2) != 0 && here::fn_00933b20(hinter, start) >= 0) {
+                            *flag_ptr = *flag_ptr | 64;
                         }
-                        v5 = v5 + 1;
-                        v6 = v6 + 2;
-                    } while (v5 <= v4);
+                        start++;
+                        flag_ptr += 2;
+                    } while (start <= end);
                 }
-                v3 = v3 + 1;
-            } while (v3 < *(s16 *)(a1 + 4));
-            v2 = a5;
+                i++;
+            } while (i < *(s16 *)(hinter + 4));
+            command_copy = command;
         }
-        fn_00936060(a1, *(s32 *)(a1 + 88), a1 + 80);
-        if (v2 == 0) {
-            return fn_0093c680(a2, a1);
+        build_link_list(hinter, *(s32 *)(hinter + 88), hinter + 80);
+        if (command_copy == 0) {
+            return apply_glyph_hints(outline, hinter);
         }
-        if (v2 == 2) {
-            return fn_009362b0(a1, a2, a6, a7, a8, a9);
+        if (command_copy == 2) {
+            return collect_stem_widths(hinter, outline, out_x, x_count, out_y, y_count);
         }
-        v1 = 0;
-        if (v2 != 1) {
-            v1 = -1;
+        result = 0;
+        if (command_copy != 1) {
+            result = -1;
         }
     }
-    return v1;
+    return result;
 }

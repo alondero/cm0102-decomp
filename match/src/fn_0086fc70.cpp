@@ -1,26 +1,15 @@
-#include "match.h"
+#include "game.h"
 extern "C" void *memset(void *, int, u32);
 
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2368[];
-struct T {
-    void fn_0086fc70(u32);
-};
-
-void T::fn_0086fc70(u32 arg)
+void StaffRecords::reset_person_record(Person *arg)
 {
-    s32 self = (s32)this;
-    s32 dest_2;
-    u32 count;
-    u32 index;
-    u32 origin;
-    s32 table;
+    Person *dest_2;
+    char *table;
     s32 dest;
-    u32 i;
-    if ((s32)*(u32 *)arg >= (s32)(*(u32 *)g_00ae2364 - 0x10u) && (s32)*(u32 *)arg < (s32)*(u32 *)g_00ae2364) {
-        origin = *(u32 *)g_00ae2368;
-        table = *(u32 *)(self + 0x08);
-        dest = table + (*(u32 *)arg - *(u32 *)g_00ae2364 + origin + 0x10u) * 210u;
+    if ((s32)*(u32 *)arg >= (s32)(*(u32 *)&person_count - 0x10u) && (s32)*(u32 *)arg < (s32)*(u32 *)&person_count) {
+        u32 origin = *(u32 *)&non_player_count;
+        table = this->staff_records;
+        dest = (s32)table + (*(u32 *)arg - *(u32 *)&person_count + origin + 0x10u) * 210u;
     } else {
         dest_2 = arg;
     }

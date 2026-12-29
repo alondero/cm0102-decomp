@@ -1,63 +1,40 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5ac8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-s32 fn_0053fd40(s32 a1, s32 a2)
+s32 compare_clubs_by_latitude(s32 left, s32 right)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    double v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    double v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v5 = 0.0;
-    v8 = *(s32 *)a1;
-    v4 = *(s32 *)a2;
-    v1 = 0.0;
-    if (v8 == 0 || v4 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009b5ac8, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x3fe7);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    s32 value;
+    s32 value_2;
+    double left_latitude = 0.0;
+    s32 left_club = *(s32 *)left;
+    s32 right_club = *(s32 *)right;
+    double right_latitude = 0.0;
+    if (left_club == 0 || right_club == 0) {
+        REPORT_ERROR(database_source, 0x3fe7);
     } else {
-        v7 = *(s32 *)(v8 + 105);
-        if (v7 != 0) {
-            v6 = *(s32 *)(v7 + 56);
+        s32 value_3 = *(s32 *)(left_club + 105);
+        if (value_3 != 0) {
+            value_2 = *(s32 *)(value_3 + 56);
         } else {
-            v6 = 0;
+            value_2 = 0;
         }
-        v3 = *(s32 *)(v4 + 105);
-        if (v3 != 0) {
-            v2 = *(s32 *)(v3 + 56);
+        s32 value_4 = *(s32 *)(right_club + 105);
+        if (value_4 != 0) {
+            value = *(s32 *)(value_4 + 56);
         } else {
-            v2 = 0;
+            value = 0;
         }
-        if (v6 != 0) {
-            v5 = *(double *)(v6 + 35);
+        if (value_2 != 0) {
+            left_latitude = *(double *)(value_2 + 35);
         }
-        if (v2 != 0) {
-            v1 = *(double *)(v2 + 35);
+        if (value != 0) {
+            right_latitude = *(double *)(value + 35);
         }
-        if (v5 < v1) {
+        if (left_latitude < right_latitude) {
             return -1;
         }
-        if (v5 > v1) {
+        if (left_latitude > right_latitude) {
             return 1;
         }
     }

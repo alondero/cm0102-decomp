@@ -1,88 +1,65 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009f15f4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004c08f0(s32, s32);
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_009452ca(s32);
+#include "game.h"
 struct T {
-    void fn_004a2540(s32, u8);
-    void fn_0068a850();
+    void add_club_result(s32, u8);  // fn_004a2540
 };
 
-void T::fn_0068a850()
+void League::rank_entrants()
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
+    Club *club;
+    Club **club_2;
     if (*(s32 *)(self + 8) == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_009f15f4, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x189e);
+                char file_name[256];
+                split_path(league_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x189e);
             }
         }
-        v11 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        s32 unused = show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return;
     }
-    v1 = fn_00944e46(*(s16 *)(self + 62) * 4);
-    if (v1 == 0) {
+    s32 ranked_clubs = allocate(*(s16 *)(self + 62) * 4);
+    if (ranked_clubs == 0) {
         {
-            u8 local_200_2[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_009f15f4, 0, 0, (u32)local_200_2, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_2, (u32)local_100_2, 0x18a6);
+                char file_type_2[256];
+                split_path(league_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 0x18a6);
             }
         }
-        v10 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        s32 unused_2 = show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return;
     }
-    v5 = 0;
+    s32 count = 0;
     if (*(s16 *)(self + 62) > 0) {
-        v6 = 0;
-        v8 = v1;
+        s32 value = 0;
+        s32 value_2 = ranked_clubs;
         do {
-            v5 = v5 + 1;
-            v9 = v8 + 4;
-            v7 = v6 + 59;
-            *(s32 *)v8 = *(s32 *)(*(s32 *)(self + 177) + v6);
-            v6 = v7;
-            v8 = v9;
-        } while (v5 < *(s16 *)(self + 62));
+            count++;
+            s32 value_3 = value_2 + 4;
+            s32 value_4 = value + 59;
+            *(s32 *)value_2 = *(s32 *)(*(s32 *)(self + 177) + value);
+            value = value_4;
+            value_2 = value_3;
+        } while (count < *(s16 *)(self + 62));
     }
-    fn_004c08f0(v1, *(s16 *)(self + 62));
+    sort_clubs_by_strength(ranked_clubs, *(s16 *)(self + 62));
     if (*(s16 *)(self + 62) > 0) {
-        v2 = 0;
-        v4 = v1;
+        s32 count_2 = 0;
+        club_2 = (Club **)ranked_clubs;
         do {
-            v3 = *(s32 *)v4;
-            if (v3 != 0) {
-                ((T *)*(s32 *)(self + 8))->fn_004a2540(v3, (s8)(v2 + 1));
+            club = *club_2;
+            if (club != 0) {
+                ((T *)*(s32 *)(self + 8))->add_club_result((s32)club, (s8)(count_2 + 1));
             }
-            v2 = v2 + 1;
-            v4 = v4 + 4;
-        } while (v2 < *(s16 *)(self + 62));
+            count_2++;
+            club_2++;
+        } while (count_2 < *(s16 *)(self + 62));
     }
-    fn_009452ca(v1);
+    free_memory(ranked_clubs);
 }

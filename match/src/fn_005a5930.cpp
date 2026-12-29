@@ -1,13 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_005a5930(s32);
-};
-
-void T::fn_005a5930(s32 a1)
+void Fine::halve_club_fine(Club *club)
 {
-    s32 self = (s32)this;
-    if (a1 != 0) {
-        *(s8 *)(*(s32 *)(self + 8) + *(s32 *)a1) = (s32)((double)*(s8 *)(*(s32 *)(self + 8) + *(s32 *)a1) * 0.5);
+    if (club != 0) {
+        *(s8 *)((s32)this->field_8 + *(s32 *)club) = (s32)((double)*(s8 *)((s32)this->field_8 + *(s32 *)club) * 0.5);
     }
 }

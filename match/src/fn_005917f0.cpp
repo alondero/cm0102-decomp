@@ -1,10 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-
-s32 fn_005917f0(s16 a1)
+s32 handle_single_button_screen(s16 button)
 {
-    s32 v1;
-    v1 = row_first_or_usual((u32)g_00b74450, a1);
-    if ((s16)(v1 - 1)) return 0; return -9;
+    s32 value = row_first_or_usual((u32)&screens, button);
+    if ((s16)(value - 1)) return 0; return -9;
 }

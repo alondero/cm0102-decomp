@@ -1,141 +1,131 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-extern "C" s32 g_009cf6f8;
-extern "C" u8 g_00ae23b4[];
-extern "C" s16 g_00ae2c90;
-s32 fn_0090cfc0(s32);
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_005c5270();
-struct T {
-    u32 fn_005c4cb0(s32, s32, s32, s8, s32);
-    s32 fn_0068d1b0();
-};
-
-u32 T::fn_005c4cb0(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5)
+u32 Friendly::find_friendly_opponent(s32 club, char *entries, s32 count, s8 range_days, s32 exclude)
 {
-    s32 self = (s32)this;
-    u8 local_18[24];
-    u32 v1;
-    u32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s16 v18;
-    s16 v19;
-    s32 v20;
-    s32 v21;
-    s8 v22;
-    s32 v23;
-    if (a4 < 1) {
-        a4 = 1;
-    } else if (a4 > 20) {
-        a4 = 20;
+    u8 text[24];
+    u32 entry;
+    u32 value;
+    Club *club_2;
+    Club *club_3;
+    s32 value_2;
+    s32 value_3;
+    Club *clubs_2;
+    s16 reputation;
+    s16 reputation_2;
+    Club *club_4;
+    s32 index;
+    Club *club_ptr;
+    s32 reputation_group;
+    s32 club_index;
+    s32 value_4;
+    s32 *nation;
+    s32 *nation_2;
+    s16 value_5;
+    s16 value_6;
+    s32 item;
+    s32 value_7;
+    s8 count_2;
+    s32 value_8;
+    if (range_days < 1) {
+        range_days = 1;
+    } else if (range_days > 20) {
+        range_days = 20;
     }
-    v14 = *(s32 *)a1;
-    v15 = *(s32 *)g_00ae23b4 + v14;
-    v13 = v14 * 145;
-    *(s32 *)local_18 = 0;
-    *(s8 *)(local_18 + 4) = 0;
-    *(s32 *)(local_18 + 6) = 0;
-    *(s32 *)(local_18 + 10) = 0;
-    v12 = v15 + v13 * 4;
-    *(s32 *)(local_18 + 14) = 0;
-    *(s8 *)(local_18 + 5) = a4;
-    *(s32 *)(local_18 + 18) = 0;
+    club_index = *(s32 *)club;
+    value_4 = (s32)clubs + club_index;
+    reputation_group = club_index * 145;
+    *(s32 *)text = 0;
+    *(s8 *)&text[4] = 0;
+    *(s32 *)&text[6] = 0;
+    *(s32 *)&text[10] = 0;
+    club_ptr = (Club *)(value_4 + reputation_group * 4);
+    *(s32 *)&text[14] = 0;
+    *(s8 *)&text[5] = range_days;
+    *(s32 *)&text[18] = 0;
     do {
-        v1 = fn_00946464((u32)local_18, a2, a3, 22, (u32)fn_005c5270);
-        if (*(s8 *)(local_18 + 5) >= 20) {
-            v1 = a2;
+        entry = here::fn_00946464((u32)text, (s32)entries, count, 22, (u32)compare_friendly_by_strength);
+        if (*(s8 *)&text[5] >= 20) {
+            entry = (u32)entries;
         }
-        *(s8 *)(local_18 + 5) += 1;
-    } while (v1 == 0);
-    v2 = a2 + a3 * 22 - 22;
-    if (v1 < v2) {
+        *(s8 *)&text[5] += 1;
+    } while (entry == 0);
+    value = (s32)entries + count * 22 - 22;
+    if (entry < value) {
         do {
-            v11 = *(s32 *)v1;
-            v10 = *(s32 *)g_00ae23b4 + v11 * 581;
-            if (v12 != v10) {
-                v22 = 0;
-                while (v22 < 4) {
-                    if (a5 != 0) {
-                        v23 = *(s32 *)(a5 + v22 * 4);
-                        if (v23 != 0 && v11 == *(s32 *)v23) {
+            index = *(s32 *)entry;
+            club_4 = &clubs[index];
+            if (club_ptr != club_4) {
+                count_2 = 0;
+                while (count_2 < 4) {
+                    if (exclude != 0) {
+                        value_8 = ((s32 *)exclude)[count_2];
+                        if (value_8 != 0 && index == *(s32 *)value_8) {
                             goto L63_l;
                         }
                     }
-                    v22 = v22 + 1;
+                    count_2++;
                 }
-                v21 = *(s32 *)(v1 + 10);
-                if (v21 != 0) {
-                    *(s32 *)(v21 + 10) = *(s32 *)(v21 + 2);
-                    v20 = ((T *)*(s32 *)(v1 + 10))->fn_0068d1b0();
-                    if (v20 != 0) {
+                value_7 = *(s32 *)(entry + 10);
+                if (value_7 != 0) {
+                    *(s32 *)(value_7 + 10) = *(s32 *)(value_7 + 2);
+                    item = ((LinkedList *)*(s32 *)(entry + 10))->next_item();
+                    if (item != 0) {
                         do {
-                            if (*(s32 *)v20 == *(s32 *)a1) {
+                            if (*(s32 *)item == *(s32 *)club) {
                                 goto L61_l;
                             }
-                            v20 = ((T *)*(s32 *)(v1 + 10))->fn_0068d1b0();
-                        } while (v20 != 0);
+                            item = ((LinkedList *)*(s32 *)(entry + 10))->next_item();
+                        } while (item != 0);
                     }
                 }
-                if (g_00ae2c90 == *(u16 *)(self + 0x34e8) && *(s32 *)(v10 + 475) == g_009cf6f8) {
+                if (*(s16 *)&game_date == this->field_34e8 && club_4->euro_flag == g_009cf6f8) {
                     goto L63_l;
                 }
-                v19 = *(s16 *)(v1 + 14);
-                if (v19 != -1) {
-                    v18 = *(s16 *)(a1 + 14);
-                    if (v18 != -1 && (v19 > *(s16 *)(a1 + 16) || v18 > *(s16 *)(v1 + 16))) {
+                value_6 = *(s16 *)(entry + 14);
+                if (value_6 != -1) {
+                    value_5 = *(s16 *)(club + 14);
+                    if (value_5 != -1 && (value_6 > *(s16 *)(club + 16) || value_5 > *(s16 *)(entry + 16))) {
                         goto L63_l;
                     }
                 }
-                if (v12 != *(s32 *)(v10 + 179) && v10 != *(s32 *)(v12 + 179) && v12 != *(s32 *)(v10 + 183) && v10 != *(s32 *)(v12 + 183) && v12 != *(s32 *)(v10 + 187) && v10 != *(s32 *)(v12 + 187)) {
-                    v17 = *(s32 *)(v10 + 83);
-                    v16 = *(s32 *)(v12 + 83);
-                    if (v16 == *(s32 *)(v17 + 272) || v17 == *(s32 *)(v16 + 272) || v16 == *(s32 *)(v17 + 276) || v17 == *(s32 *)(v16 + 276) || v16 == *(s32 *)(v17 + 280) || v17 == *(s32 *)(v16 + 280)) {
-                        if (fn_0090cfc0(2) != 0) {
-                        } else {
+                if (club_ptr != club_4->rivals[0] && club_4 != club_ptr->rivals[0] && club_ptr != club_4->rivals[1] && club_4 != club_ptr->rivals[1] && club_ptr != club_4->rivals[2] && club_4 != club_ptr->rivals[2]) {
+                    nation_2 = (s32 *)club_4->nation;
+                    nation = (s32 *)club_ptr->nation;
+                    if ((s32)nation == nation_2[68] || (s32)nation_2 == nation[68] || (s32)nation == nation_2[69] || (s32)nation_2 == nation[69] || (s32)nation == nation_2[70] || (s32)nation_2 == nation[70]) {
+                        if (random_below(2) == 0) {
                             goto L61_l;
                         }
                     }
-                    if (*(s32 *)(v12 + 87) != *(s32 *)(v10 + 87)) {
-                        if (*(s8 *)(v1 + 4) <= (s8)(fn_0090cfc0(3) + 3)) {
-                            v7 = *(s32 *)g_00ae23b4;
-                            v5 = *(s32 *)a1;
-                            v6 = v7 + v5;
-                            v4 = v5 * 580 + v6;
-                            v3 = v4;
-                            v9 = *(s16 *)(v4 + 128);
-                            if (v9 < 0x1f40 && v9 < 0x1770 && v9 < 4000 && v9 < 2000) {
-                                if (*(s32 *)(*(s32 *)v1 * 581 + v7 + 83) == *(s32 *)(v3 + 83)) {
+                    if (club_ptr->division != club_4->division) {
+                        if (*(s8 *)(entry + 4) <= (s8)(random_below(3) + 3)) {
+                            clubs_2 = clubs;
+                            value_2 = *(s32 *)club;
+                            value_3 = (s32)clubs_2 + value_2;
+                            club_3 = (Club *)(value_2 * 580 + value_3);
+                            club_2 = club_3;
+                            reputation_2 = club_3->reputation;
+                            if (reputation_2 < 0x1f40 && reputation_2 < 0x1770 && reputation_2 < 4000 && reputation_2 < 2000) {
+                                if (clubs_2[*(s32 *)entry].nation == club_2->nation) {
                                 } else {
                                     goto L63_l;
                                 }
                             } else {
-                                v8 = *(s16 *)(v3 + 128);
-                                if (v8 < 0x1f40 && v8 < 0x1770 && v8 < 4000 && v8 >= 2000) {
-                                    if (*(s8 *)(*(s32 *)(*(s32 *)v1 * 581 + v7 + 83) + 117) == *(s8 *)(*(s32 *)(v3 + 83) + 117)) {
+                                reputation = club_2->reputation;
+                                if (reputation < 0x1f40 && reputation < 0x1770 && reputation < 4000 && reputation >= 2000) {
+                                    if (clubs_2[*(s32 *)entry].nation->region == club_2->nation->region) {
                                     } else {
                                         goto L63_l;
                                     }
-                                } else if (*(s16 *)(v3 + 128) < 0x1f40 && *(s32 *)(*(s32 *)(*(s32 *)v1 * 581 + v7 + 83) + 113) != *(s32 *)(*(s32 *)(v3 + 83) + 113)) {
+                                } else if (club_2->reputation < 0x1f40 && clubs_2[*(s32 *)entry].nation->continent != club_2->nation->continent) {
                                     goto L63_l;
                                 }
                             }
-                            if (*(s8 *)(a1 + 4) <= fn_0090cfc0(2) || *(s32 *)(*(s32 *)v1 * 581 + *(s32 *)g_00ae23b4 + 83) == *(s32 *)(*(s32 *)g_00ae23b4 + *(s32 *)a1 * 581 + 83)) {
-                                if (fn_0090cfc0(5) == 1) {
-                                    return v1;
+                            if (*(s8 *)(club + 4) <= random_below(2) || clubs[*(s32 *)entry].nation == clubs[*(s32 *)club].nation) {
+                                if (random_below(5) == 1) {
+                                    return entry;
                                 }
                             }
                         }
@@ -146,8 +136,8 @@ u32 T::fn_005c4cb0(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5)
             }
         L63_l:;
             ;
-            v1 = v1 + 22;
-        } while (v1 < v2);
+            entry += 22;
+        } while (entry < value);
     }
     return 0;
 }

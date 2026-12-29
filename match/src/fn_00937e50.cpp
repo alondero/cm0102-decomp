@@ -1,39 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009446e0(s32, s32);
-s32 fn_009447e0(s32, s16);
-s32 fn_00944840(s32, s32);
-
-void fn_00937e50(s32 a1, s32 a2, s32 a3, s32 a4)
+void move_point_along_freedom(s32 context, s32 zone, s32 point, TeamAward *distance)
 {
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    v6 = *(s16 *)(a1 + 64);
-    v4 = *(s16 *)(a1 + 24);
-    v2 = *(s16 *)(a1 + 26);
-    if (v6 != 0x4000) {
-        if (v4 != 0) {
-            *(s32 *)(*(s32 *)a2 + a3 * 4) += fn_009446e0(a4, fn_00944840(v4, v6));
-            *(s8 *)(*(s32 *)(a2 + 40) + a3) = *(s8 *)(*(s32 *)(a2 + 40) + a3) | 1;
+    s16 dot = *(s16 *)(context + 64);
+    s16 free_x = *(s16 *)(context + 24);
+    s16 free_y = *(s16 *)(context + 26);
+    if (dot != 0x4000) {
+        if (free_x != 0) {
+            ((s32 *)*(s32 *)zone)[point] += multiply_fixed((s32)distance, divide_fixed(free_x, dot));
+            *(s8 *)(*(s32 *)(zone + 40) + point) = *(s8 *)(*(s32 *)(zone + 40) + point) | 1;
         }
-        if (v2 != 0) {
-            *(s32 *)(*(s32 *)(a2 + 4) + a3 * 4) += fn_009446e0(a4, fn_00944840(v2, v6));
-            *(s8 *)(*(s32 *)(a2 + 40) + a3) = *(s8 *)(*(s32 *)(a2 + 40) + a3) | 2;
+        if (free_y != 0) {
+            ((s32 *)*(s32 *)(zone + 4))[point] += multiply_fixed((s32)distance, divide_fixed(free_y, dot));
+            *(s8 *)(*(s32 *)(zone + 40) + point) = *(s8 *)(*(s32 *)(zone + 40) + point) | 2;
             return;
         }
     } else {
-        if (v4 != 0) {
-            *(s32 *)(*(s32 *)a2 + a3 * 4) += fn_009447e0(a4, v4);
-            *(s8 *)(*(s32 *)(a2 + 40) + a3) = *(s8 *)(*(s32 *)(a2 + 40) + a3) | 1;
+        if (free_x != 0) {
+            ((s32 *)*(s32 *)zone)[point] += multiply_by_fraction(distance, free_x);
+            *(s8 *)(*(s32 *)(zone + 40) + point) = *(s8 *)(*(s32 *)(zone + 40) + point) | 1;
         }
-        if (v2 != 0) {
-            *(s32 *)(*(s32 *)(a2 + 4) + a3 * 4) += fn_009447e0(a4, v2);
-            *(s8 *)(a3 + *(s32 *)(a2 + 40)) = *(s8 *)(a3 + *(s32 *)(a2 + 40)) | 2;
+        if (free_y != 0) {
+            ((s32 *)*(s32 *)(zone + 4))[point] += multiply_by_fraction(distance, free_y);
+            *(s8 *)(point + *(s32 *)(zone + 40)) = *(s8 *)(point + *(s32 *)(zone + 40)) | 2;
         }
     }
 }

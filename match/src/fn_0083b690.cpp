@@ -1,20 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0083b690(s32 a1, s32 a2)
+s32 compare_shortlist_slots(s32 left, s32 right)
 {
-    s32 v1;
-    if (*(s32 *)(a1 + 15) <= -1) {
-        if (*(s32 *)(a2 + 15) > -1) {
+    if (*(s32 *)(left + 15) <= -1) {
+        if (*(s32 *)(right + 15) > -1) {
             return -1;
         }
-        if (*(s32 *)(a1 + 23) <= -1) {
-            if (*(s32 *)(a2 + 23) > -1) {
+        if (*(s32 *)(left + 23) <= -1) {
+            if (*(s32 *)(right + 23) > -1) {
                 return -1;
             }
-            v1 = *(s32 *)(a2 + 11) - *(s32 *)(a1 + 11);
-            if (v1 != 0) {
-                return v1;
+            s32 difference = *(s32 *)(right + 11) - *(s32 *)(left + 11);
+            if (difference != 0) {
+                return difference;
             }
         }
     }

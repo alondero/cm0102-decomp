@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s16 fn_00717400();
-};
-
-s16 T::fn_00717400()
+s16 MatchScreens::get_field_1bc()
 {
-    s32 self = (s32)this;
-    return *(s16 *)(self + 444);
+    return this->field_1bc;
 }

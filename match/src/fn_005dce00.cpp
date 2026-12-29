@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_005dce00()
+s32 return_zero_ger_regional()
 {
     return 0;
 }

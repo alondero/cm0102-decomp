@@ -1,23 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0068ab70(u32, u32);
-};
-
-u32 T::fn_0068ab70(u32 first, u32 second)
+char *League::find_table_row(Club *first, char *second)
 {
     u32 self = (u32)this;
-    u32 base;
-    s16 count;
-    s16 i;
+    char *base;
     base = second;
     if (base == 0) {
-        base = *(u32 *)(self + 0xb1);
+        base = (char *)*(u32 *)(self + 0xb1);
     }
-    i = 0;
+    s16 i = 0;
     while (i < (s16)*(u16 *)(self + 0x3e)) {
-        if (*(u32 *)(base + (u32)(s32)i * 59u) == first) {
-            return base + (u32)(s32)i * 59u;
+        if (*(u32 *)((u32)base + (u32)(s32)i * 59u) == (u32)first) {
+            return (char *)((u32)base + (u32)(s32)i * 59u);
         }
         i = (s16)(i + 1);
     }

@@ -1,32 +1,28 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
+namespace here {
+    s32 fn_0094ae85(s32) throw();
+}
 
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_0094ae85(s32);
-extern "C" void fn_0094af38(s32);
-extern "C" s32 fn_0094af9e(s32);
-
-extern "C" u32 fn_00945a09(s32 a1)
+extern "C" u32 close_file(s32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v1 = -1;
-    v3 = *(s32 *)(a1 + 12);
-    if (v3 & 64) {
-        *(s32 *)(a1 + 12) = 0;
+    Person *person;
+    s32 result = -1;
+    s32 value_2 = *(s32 *)(value + 12);
+    if (value_2 & 64) {
+        *(s32 *)(value + 12) = 0;
         return -1;
     }
-    if (v3 & 131) {
-        v1 = fn_0094af9e(a1);
-        fn_0094af38(a1);
-        if (fn_0094ae85(*(s32 *)(a1 + 16)) < 0) {
-            v1 = -1;
-        } else if ((v2 = *(s32 *)(a1 + 28)) != 0) {
-            fn_009452ca(v2);
-            *(s32 *)(a1 + 28) = 0;
+    if (value_2 & 131) {
+        result = fn_0094af9e(value);
+        fn_0094af38(value);
+        if (here::fn_0094ae85(*(s32 *)(value + 16)) < 0) {
+            result = -1;
+        } else if ((person = (Person *)*(s32 *)(value + 28)) != 0) {
+            free_memory((s32)person);
+            *(s32 *)(value + 28) = 0;
         }
     }
-    *(s32 *)(a1 + 12) = 0;
-    return v1;
+    *(s32 *)(value + 12) = 0;
+    return result;
 }

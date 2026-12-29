@@ -1,253 +1,249 @@
-#include "match.h"
-
-extern "C" s32 g_00de43e8;
+#include "game.h"
 extern "C" u8 g_00de43ec[];
 extern "C" s32 g_00de43f0;
-extern "C" s32 g_00de43f4;
 extern "C" s32 g_00de43f8;
-extern "C" u32 fn_009491ed();
-extern "C" s32 fn_0094929e(s32);
+namespace here {
+    u32 fn_009491ed() throw();
+}
 
-extern "C" u32 fn_00948ee4(s32 a1)
+extern "C" char *fn_00948ee4(s32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    u32 v9;
-    u32 v10;
-    u32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    u32 v17;
-    s8 v18;
-    s32 v19;
-    s32 v20;
-    s8 v21;
-    s32 v22;
-    s32 v23;
-    s8 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    u32 v35;
-    s32 v36;
-    v33 = g_00de43f4;
-    v10 = g_00de43f8;
-    v35 = v10 + v33 * 20;
-    v4 = a1 + 23 & 0xfffffff0u;
-    v28 = (v4 >> 4) - 1;
-    if (v28 < 32) {
-        v29 = 0xffffffffu >> v28;
-        v27 = -1;
+    char *result;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 *pointer;
+    s32 count;
+    s32 value_5;
+    Finance *finance;
+    s32 *pointer_2;
+    s32 *pointer_3;
+    u32 value_6;
+    s32 heap_defer_group_2;
+    s32 *pointer_4;
+    s32 unused;
+    s32 value_7;
+    s32 value_8;
+    u32 value_9;
+    s8 value_10;
+    s32 value_11;
+    s32 value_12;
+    s8 value_13;
+    s32 value_14;
+    s32 value_15;
+    s8 value_16;
+    s32 value_17;
+    s32 value_18;
+    s32 value_19;
+    s32 value_20;
+    s32 value_21;
+    s32 value_22;
+    s32 value_23;
+    s32 value_24;
+    s32 heap_header_count_2;
+    s32 value_25;
+    u32 value_26;
+    s32 value_27;
+    heap_header_count_2 = heap_header_count;
+    pointer_3 = (s32 *)(g_00de43f8);
+    value_26 = (u32)pointer_3 + heap_header_count_2 * 20;
+    value_4 = value + 23 & 0xfffffff0u;
+    value_20 = (value_4 >> 4) - 1;
+    if (value_20 < 32) {
+        value_21 = 0xffffffffu >> value_20;
+        value_19 = -1;
     } else {
-        v29 = 0;
-        v27 = 0xffffffffu >> v28 - 32;
+        value_21 = 0;
+        value_19 = 0xffffffffu >> value_20 - 32;
     }
-    v11 = *(u32 *)g_00de43ec;
-    if (v11 < v35) {
-        v9 = v11;
+    value_6 = *(u32 *)g_00de43ec;
+    if (value_6 < value_26) {
+        pointer_2 = (s32 *)value_6;
         do {
-            if ((*(s32 *)(v9 + 4) & v27 | *(s32 *)v9 & v29) != 0) {
+            if ((pointer_2[1] & value_19 | *pointer_2 & value_21) != 0) {
                 break;
             }
-            v9 = v9 + 20;
-        } while (v9 < v35);
+            pointer_2 += 5;
+        } while ((u32)pointer_2 < value_26);
     } else {
-        v9 = v11;
+        pointer_2 = (s32 *)value_6;
     }
-    if (v9 == v35) {
-        v9 = v10;
+    if ((u32)pointer_2 == value_26) {
+        pointer_2 = pointer_3;
         while (1) {
-            v36 = v9;
-            if (v9 < v11) {
-                if ((*(s32 *)(v9 + 4) & v27 | *(s32 *)v9 & v29) == 0) {
-                    v9 = v9 + 20;
+            value_27 = (s32)pointer_2;
+            if ((u32)pointer_2 < value_6) {
+                if ((pointer_2[1] & value_19 | *pointer_2 & value_21) == 0) {
+                    pointer_2 += 5;
                 } else {
-                    v36 = v9;
+                    value_27 = (s32)pointer_2;
                     break;
                 }
             } else {
                 break;
             }
         }
-        if (v36 == *(s32 *)g_00de43ec) {
+        if (value_27 == *(s32 *)g_00de43ec) {
             while (1) {
-                v34 = v9;
-                if (v9 < v35) {
-                    if (*(s32 *)(v9 + 8) == 0) {
-                        v9 = v9 + 20;
+                value_25 = (s32)pointer_2;
+                if ((u32)pointer_2 < value_26) {
+                    if (pointer_2[2] == 0) {
+                        pointer_2 += 5;
                     } else {
-                        v34 = v9;
+                        value_25 = (s32)pointer_2;
                         break;
                     }
                 } else {
                     break;
                 }
             }
-            if (v34 == v10 + v33 * 20) {
+            if (value_25 == (u32)pointer_3 + heap_header_count_2 * 20) {
                 while (1) {
-                    v32 = v10;
-                    if (v10 < v11) {
-                        if (*(s32 *)(v10 + 8) == 0) {
-                            v10 = v10 + 20;
+                    value_24 = (s32)pointer_3;
+                    if ((u32)pointer_3 < value_6) {
+                        if (pointer_3[2] == 0) {
+                            pointer_3 += 5;
                         } else {
-                            v32 = v10;
+                            value_24 = (s32)pointer_3;
                             break;
                         }
                     } else {
                         break;
                     }
                 }
-                v9 = v10;
-                if (v32 == *(s32 *)g_00de43ec) {
-                    v9 = fn_009491ed();
-                    if (v9 == 0) {
+                pointer_2 = pointer_3;
+                if (value_24 == *(s32 *)g_00de43ec) {
+                    pointer_2 = (s32 *)here::fn_009491ed();
+                    if (pointer_2 == 0) {
                         goto L26_l;
                     }
                 }
             }
-            *(s32 *)*(s32 *)(v9 + 16) = fn_0094929e(v9);
-            if (*(s32 *)*(s32 *)(v9 + 16) != -1) {
+            *(s32 *)pointer_2[4] = fn_0094929e((s32)pointer_2);
+            if (*(s32 *)pointer_2[4] != -1) {
                 goto L27_l;
             }
         L26_l:;
             ;
-            v1 = 0;
-            goto L64_l;
+            result = 0;
+            return result;
         }
     }
 L27_l:;
     ;
-    *(s32 *)g_00de43ec = v9;
-    v8 = *(s32 *)(v9 + 16);
-    v12 = *(s32 *)v8;
-    if (v12 == -1 || (*(s32 *)(v8 + v12 * 4 + 196) & v27 | *(s32 *)(v8 + v12 * 4 + 68) & v29) == 0) {
-        v31 = v8 + 68;
-        if ((*(s32 *)(v8 + 196) & v27 | *(s32 *)(v8 + 68) & v29) == 0) {
-            v12 = 0;
+    *(s32 *)g_00de43ec = (s32)pointer_2;
+    finance = (Finance *)pointer_2[4];
+    heap_defer_group_2 = *(s32 *)finance;
+    if (heap_defer_group_2 == -1 || (((s32 *)finance)[heap_defer_group_2 + 49] & value_19 | ((s32 *)finance)[heap_defer_group_2 + 17] & value_21) == 0) {
+        value_23 = (s32)&finance->group_index;
+        if ((finance->field_c4 & value_19 | (s32)finance->group_index & value_21) == 0) {
+            heap_defer_group_2 = 0;
             while (1) {
-                v12 = v12 + 1;
-                v30 = v31 + 4;
-                if ((*(s32 *)(v31 + 132) & v27 | v29 & *(s32 *)v30) != 0) {
+                heap_defer_group_2++;
+                value_22 = value_23 + 4;
+                if ((*(s32 *)(value_23 + 132) & value_19 | value_21 & *(s32 *)value_22) != 0) {
                     break;
                 }
-                v31 = v30;
+                value_23 = value_22;
             }
         } else {
-            v12 = 0;
+            heap_defer_group_2 = 0;
         }
     }
-    v6 = 0;
-    v7 = v12 * 516 + v8 + 324;
-    v26 = *(s32 *)(v8 + v12 * 4 + 68) & v29;
-    if (v26 == 0) {
-        v26 = *(s32 *)(v8 + v12 * 4 + 196) & v27;
-        v6 = 32;
+    count = 0;
+    value_5 = heap_defer_group_2 * 516 + (s32)finance + 324;
+    value_18 = ((s32 *)finance)[heap_defer_group_2 + 17] & value_21;
+    if (value_18 == 0) {
+        value_18 = ((s32 *)finance)[heap_defer_group_2 + 49] & value_19;
+        count = 32;
     }
     while (1) {
-        if (v26 >= 0) {
-            v26 = v26 * 2;
-            v6 = v6 + 1;
+        if (value_18 >= 0) {
+            value_18 = value_18 * 2;
+            count++;
         } else {
             break;
         }
     }
-    v5 = *(s32 *)(v7 + v6 * 8 + 4);
-    v3 = *(s32 *)v5 - v4;
-    v16 = (v3 >> 4) - 1;
-    if (v16 > 63) {
-        v16 = 63;
+    pointer = (s32 *)*(s32 *)(value_5 + count * 8 + 4);
+    value_3 = *pointer - value_4;
+    value_8 = (value_3 >> 4) - 1;
+    if (value_8 > 63) {
+        value_8 = 63;
     }
-    if (v16 != v6) {
-        v13 = v9;
-        if (*(s32 *)(v5 + 4) == *(s32 *)(v5 + 8)) {
-            if (v6 < 32) {
-                v25 = v8 + v6 + 4;
-                v23 = ~(0x80000000u >> v6);
-                *(s32 *)(v8 + v12 * 4 + 68) = v23 & *(s32 *)(v8 + v12 * 4 + 68);
-                v24 = *(s8 *)v25 -= 1;
-                if (v24 == 0) {
-                    *(s32 *)v9 = *(s32 *)v9 & v23;
-                    v13 = v9;
+    if (value_8 != count) {
+        pointer_4 = pointer_2;
+        if (pointer[1] == pointer[2]) {
+            if (count < 32) {
+                value_17 = (s32)finance + count + 4;
+                value_15 = ~(0x80000000u >> count);
+                ((s32 *)finance)[heap_defer_group_2 + 17] = value_15 & ((s32 *)finance)[heap_defer_group_2 + 17];
+                value_16 = *(s8 *)value_17 -= 1;
+                if (value_16 == 0) {
+                    *pointer_2 = *pointer_2 & value_15;
+                    pointer_4 = pointer_2;
                     goto L46_l;
                 }
             } else {
-                v22 = v8 + v6 + 4;
-                v20 = ~(0x80000000u >> v6 - 32);
-                *(s32 *)(v8 + v12 * 4 + 196) = *(s32 *)(v8 + v12 * 4 + 196) & v20;
-                v21 = *(s8 *)v22 -= 1;
-                if (v21 == 0) {
-                    *(s32 *)(v9 + 4) = *(s32 *)(v9 + 4) & v20;
-                    v13 = v9;
+                value_14 = (s32)finance + count + 4;
+                value_12 = ~(0x80000000u >> count - 32);
+                ((s32 *)finance)[heap_defer_group_2 + 49] = ((s32 *)finance)[heap_defer_group_2 + 49] & value_12;
+                value_13 = *(s8 *)value_14 -= 1;
+                if (value_13 == 0) {
+                    pointer_2[1] = pointer_2[1] & value_12;
+                    pointer_4 = pointer_2;
                     goto L46_l;
                 }
             }
-            v13 = v9;
+            pointer_4 = pointer_2;
         }
     L46_l:;
         ;
-        *(s32 *)(*(s32 *)(v5 + 8) + 4) = *(s32 *)(v5 + 4);
-        *(s32 *)(*(s32 *)(v5 + 4) + 8) = *(s32 *)(v5 + 8);
-        if (v3 != 0) {
-            v19 = v7 + v16 * 8;
-            *(s32 *)(v5 + 4) = *(s32 *)(v7 + v16 * 8 + 4);
-            *(s32 *)(v5 + 8) = v19;
-            *(s32 *)(v19 + 4) = v5;
-            *(s32 *)(*(s32 *)(v5 + 4) + 8) = v5;
-            if (*(s32 *)(v5 + 4) == *(s32 *)(v5 + 8)) {
-                v18 = *(s8 *)(v16 + v8 + 4);
-                v17 = v9 & 0xffffffu | (u8)v18 << 24;
-                if (v16 < 32) {
-                    *(s8 *)(v16 + v8 + 4) = v18 + 1;
-                    if ((s8)(v17 >> 24) == 0) {
-                        *(s32 *)v13 = *(s32 *)v13 | 0x80000000u >> v16;
+        *(s32 *)(pointer[2] + 4) = pointer[1];
+        *(s32 *)(pointer[1] + 8) = pointer[2];
+        if (value_3 != 0) {
+            value_11 = value_5 + value_8 * 8;
+            pointer[1] = *(s32 *)(value_5 + value_8 * 8 + 4);
+            pointer[2] = value_11;
+            *(s32 *)(value_11 + 4) = (s32)pointer;
+            *(s32 *)(pointer[1] + 8) = (s32)pointer;
+            if (pointer[1] == pointer[2]) {
+                value_10 = *(s8 *)(value_8 + (s32)finance + 4);
+                value_9 = (u32)pointer_2 & 0xffffffu | (u8)value_10 << 24;
+                if (value_8 < 32) {
+                    *(s8 *)(value_8 + (s32)finance + 4) = value_10 + 1;
+                    if ((s8)(value_9 >> 24) == 0) {
+                        *pointer_4 = *pointer_4 | 0x80000000u >> value_8;
                     }
-                    *(s32 *)(v8 + v12 * 4 + 68) = *(s32 *)(v8 + v12 * 4 + 68) | 0x80000000u >> v16;
+                    ((s32 *)finance)[heap_defer_group_2 + 17] = ((s32 *)finance)[heap_defer_group_2 + 17] | 0x80000000u >> value_8;
                 } else {
-                    *(s8 *)(v16 + v8 + 4) = v18 + 1;
-                    if ((s8)(v17 >> 24) == 0) {
-                        *(s32 *)(v13 + 4) = *(s32 *)(v13 + 4) | 0x80000000u >> v16 - 32;
+                    *(s8 *)(value_8 + (s32)finance + 4) = value_10 + 1;
+                    if ((s8)(value_9 >> 24) == 0) {
+                        pointer_4[1] = pointer_4[1] | 0x80000000u >> value_8 - 32;
                     }
-                    *(s32 *)(v8 + v12 * 4 + 196) = *(s32 *)(v8 + v12 * 4 + 196) | 0x80000000u >> v16 - 32;
+                    ((s32 *)finance)[heap_defer_group_2 + 49] = ((s32 *)finance)[heap_defer_group_2 + 49] | 0x80000000u >> value_8 - 32;
                 }
             }
-            v9 = v13;
+            pointer_2 = pointer_4;
         } else {
-            v9 = v13;
+            pointer_2 = pointer_4;
             goto L59_l;
         }
     }
-    if (v3 != 0) {
-        *(s32 *)v5 = v3;
-        *(s32 *)(v3 + v5 - 4) = v3;
+    if (value_3 != 0) {
+        *pointer = value_3;
+        *(s32 *)(value_3 + (s32)pointer - 4) = value_3;
     }
 L59_l:;
     ;
-    v2 = v5 + v3;
-    v15 = v4 + 1;
-    *(s32 *)v2 = v15;
-    *(s32 *)(v2 + v4 - 4) = v15;
-    if ((*(s32 *)v7)++ == 0 && v9 == g_00de43f0 && v12 == g_00de43e8) {
+    value_2 = (s32)pointer + value_3;
+    value_7 = value_4 + 1;
+    *(s32 *)value_2 = value_7;
+    *(s32 *)(value_2 + value_4 - 4) = value_7;
+    if ((*(s32 *)value_5)++ == 0 && (u32)pointer_2 == g_00de43f0 && heap_defer_group_2 == heap_defer_group) {
         g_00de43f0 = 0;
     }
-    *(s32 *)v8 = v12;
-    v1 = v2 + 4;
-L64_l:;
-    ;
-    return v1;
+    *(s32 *)finance = heap_defer_group_2;
+    result = (char *)(value_2 + 4);
+    return result;
 }

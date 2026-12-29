@@ -1,73 +1,60 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_004bf850(s8, s8, s16, s16);
+}
 
-extern "C" u8 g_00dd7f00[];
-s32 fn_004bf850(s8, s8, s16, s16);
-struct T {
-    s32 fn_00654180(s32, s8, s8, s32, s32, s32);
-    void fn_00868c50(s32, s32);
-    void fn_00869480(s32, s32, s8);
-    void fn_0086a1c0(s32, s32);
-    void fn_0086bdd0(s32, s32, s16, s32, s8);
-    void fn_0086c000(s32, s32, s16, s16, s32);
-};
-
-s32 T::fn_00654180(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s32 a6)
+s32 ItaSerC2a::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 arg_d, s32 arg_e, s32 arg_f)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (a3 == -1) {
-        if (a2 == 5) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_00868c50(a1, *(s32 *)(self + 4));
+    if (stage == -1) {
+        if (outcome == 5) {
+            staff_records->record_league_title(club, this->competition);
             return 0;
         }
-        if (a2 == 0) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_00869480(a1, *(s32 *)(self + 4), 100);
+        if (outcome == 0) {
+            staff_records->record_promotion(club, this->competition, 100);
             return 0;
         }
-        if (a2 == 1) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 160, 130, 40);
+        if (outcome == 1) {
+            staff_records->record_individual_award(club, this->competition, 160, 130, 40);
             return 0;
         }
-        if (a2 == 3) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086a1c0(a1, *(s32 *)(self + 4));
+        if (outcome == 3) {
+            staff_records->record_relegation(club, this->competition);
             return 0;
         }
     } else {
-        if (a3 == 0) {
-            for (v2 = 0; v2 < *(s16 *)(self + 62); v2 = v2 + 1) {
-                if (*(s32 *)(*(s32 *)(self + 177) + v2 * 59) == a1) {
-                    if (a2 == 1) {
-                        ((T *)*(s32 *)g_00dd7f00)->fn_00869480(a1, *(s32 *)(self + 4), 50);
-                        *(s8 *)(v2 * 59 + *(s32 *)(self + 177) + 55) = 0;
+        if (stage == 0) {
+            for (s32 i = 0; i < this->team_count; i++) {
+                if (*(s32 *)(this->table + i * 59) == (s32)club) {
+                    if (outcome == 1) {
+                        staff_records->record_promotion(club, this->competition, 50);
+                        *(s8 *)(i * 59 + this->table + 55) = 0;
                         return 0;
                     }
-                    if (a2 == 2 || a2 == -1) {
-                        ((T *)*(s32 *)g_00dd7f00)->fn_0086c000(a1, *(s32 *)(self + 4), *(s16 *)(a5 + 50), *(s16 *)(a5 + 48), fn_004bf850(30, 50, *(s16 *)(a5 + 52), 2));
-                        *(s8 *)(v2 * 59 + *(s32 *)(self + 177) + 55) = -2;
+                    if (outcome == 2 || outcome == -1) {
+                        staff_records->record_monthly_award(club, this->competition, *(s16 *)(arg_e + 50), *(s16 *)(arg_e + 48), here::fn_004bf850(30, 50, *(s16 *)(arg_e + 52), 2));
+                        *(s8 *)(i * 59 + this->table + 55) = -2;
                         return 0;
                     }
                 }
             }
         } else {
-            if (a3 == 1) {
-                for (v1 = 0; v1 < *(s16 *)(self + 62); v1 = v1 + 1) {
-                    if (*(s32 *)(*(s32 *)(self + 177) + v1 * 59) == a1) {
-                        if (a2 == 1) {
-                            *(s8 *)(*(s32 *)(self + 177) + v1 * 59 + 55) = -2;
+            if (stage == 1) {
+                for (s32 j = 0; j < this->team_count; j++) {
+                    if (*(s32 *)(this->table + j * 59) == (s32)club) {
+                        if (outcome == 1) {
+                            *(s8 *)(this->table + j * 59 + 55) = -2;
                             return 0;
                         }
-                        if (a2 == 2 || a2 == -1) {
-                            ((T *)*(s32 *)g_00dd7f00)->fn_0086a1c0(a1, *(s32 *)(self + 4));
-                            *(s8 *)(v1 * 59 + *(s32 *)(self + 177) + 55) = 3;
-                            goto L31_l;
+                        if (outcome == 2 || outcome == -1) {
+                            staff_records->record_relegation(club, this->competition);
+                            *(s8 *)(j * 59 + this->table + 55) = 3;
+                            break;
                         }
                     }
                 }
             }
         }
     }
-L31_l:;
-    ;
     return 0;
 }

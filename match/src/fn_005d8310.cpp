@@ -1,64 +1,58 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_005d8310();
-};
-
-u32 T::fn_005d8310()
+u32 GameConfig::set_region_for_language()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 8);
-    if (v1 != 0) {
-        if (v1 == 1) {
-            *(s8 *)(self + 12) = 24;
-            return v1;
+    s32 language = this->language;
+    if (language != 0) {
+        if (language == 1) {
+            this->region_index = 24;
+            return language;
         }
-        if (v1 == 2) {
-            *(s8 *)(self + 12) = 7;
+        if (language == 2) {
+            this->region_index = 7;
             return 1;
         }
-        if (v1 == 3) {
-            *(s8 *)(self + 12) = 7;
+        if (language == 3) {
+            this->region_index = 7;
             return 1;
         }
-        if (v1 == 4) {
-            *(s8 *)(self + 12) = 7;
+        if (language == 4) {
+            this->region_index = 7;
             return 1;
         }
-        if (v1 == 5) {
-            *(s8 *)(self + 12) = 7;
+        if (language == 5) {
+            this->region_index = 7;
             return 1;
         }
-        if (v1 == 6) {
-            *(s8 *)(self + 12) = v1;
+        if (language == 6) {
+            this->region_index = language;
             return 1;
         }
-        if (v1 == 7) {
-            *(s8 *)(self + 12) = 7;
+        if (language == 7) {
+            this->region_index = 7;
             return 1;
         }
-        if (v1 == 8) {
-            *(s8 *)(self + 12) = 16;
+        if (language == 8) {
+            this->region_index = 16;
             return 1;
         }
-        if (v1 == 9) {
-            *(s8 *)(self + 12) = 7;
+        if (language == 9) {
+            this->region_index = 7;
             return 1;
         }
-        if (v1 == 10) {
-            *(s8 *)(self + 12) = 21;
+        if (language == 10) {
+            this->region_index = 21;
             return 1;
         }
-        if (v1 == 11) {
-            *(s8 *)(self + 12) = 15;
+        if (language == 11) {
+            this->region_index = 15;
             return 1;
         }
-        if (v1 == 12) {
-            *(s8 *)(self + 12) = 25;
+        if (language == 12) {
+            this->region_index = 25;
             return 1;
         }
     }
-    *(s8 *)(self + 12) = 0;
+    this->region_index = 0;
     return 1;
 }

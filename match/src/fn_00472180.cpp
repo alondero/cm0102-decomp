@@ -1,66 +1,42 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_004701f0(s32, s32, s32);
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-    s32 fn_00803320(s32);
-};
-
-s32 fn_00472180(s32 a1)
+s32 click_tour_nations(s32 item)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    if ((s16)a1 != -1) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(3)), 0);
+    Club *club;
+    if ((s16)item != -1) {
+        screens.set_page_value(2, screens.get_selected_row(screens.get_page_value(3)), 0);
     }
-    v4 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v3 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    v13 = ((T *)(u32)g_00b74450)->fn_007ff010(4);
-    v14 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v14 == 1) {
-        if (v13 != 0) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(4, 0, 0);
+    club = (Club *)screens.get_page_value(0);
+    s32 nation = screens.get_page_value(1);
+    s32 available_only = screens.get_page_value(4);
+    s32 value = row_first_or_usual((u32)&screens, (s16)item);
+    if (value == 1) {
+        if (available_only != 0) {
+            screens.set_page_value(4, 0, 0);
             return -11;
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, 1, 0);
+        screens.set_page_value(4, 1, 0);
         return -11;
     }
-    v11 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v11 == 2) {
-        v10 = row_second((u32)g_00b74450, (s16)a1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, v10, 0);
+    s32 value_2 = row_first_or_usual((u32)&screens, (s16)item);
+    if (value_2 == 2) {
+        s32 value_3 = row_second((u32)&screens, (s16)item);
+        screens.set_page_value(1, value_3, 0);
         return -11;
     }
-    v8 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v8 == 3) {
+    s32 value_4 = row_first_or_usual((u32)&screens, (s16)item);
+    if (value_4 == 3) {
         return -9;
     }
-    v5 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v5 == 4) {
-        fn_004701f0(v4, 11, v3);
+    s32 value_5 = row_first_or_usual((u32)&screens, (s16)item);
+    if (value_5 == 4) {
+        open_friendly_dates(club, 11, nation);
         return -4;
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 result = run_menubar_action(item);
+    if (result == 0) {
+        s32 result_2 = follow_screen_link(item);
+        return result_2;
     }
-    return v2;
+    return result;
 }

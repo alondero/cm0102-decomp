@@ -1,159 +1,126 @@
-#include "match.h"
-
-extern "C" u8 g_009cf5dc[];
-extern "C" u8 g_009cf5e0[];
-extern "C" u8 g_009cf5e4[];
-extern "C" u8 g_009cf5e8[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00dd7f00[];
-struct T {
-    void fn_007671c0(s32, s32, s8, s16);
-    s32 fn_00768130(s32, s32);
-    void fn_007f6010();
-    s32 fn_0086f950(s32);
-};
 
-void T::fn_007f6010()
+void ScotlandRules::pick_scottish_month_awards()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    v36 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf5dc);
-    if (v36 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 16))->fn_007671c0(*(s32 *)v36, *(s32 *)*(s32 *)(v36 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 club_id;
+    Club *club;
+    s32 club_id_2;
+    Club *club_2;
+    s32 club_id_3;
+    Club *club_3;
+    s32 club_id_4;
+    Club *club_4;
+    s32 club_id_5;
+    Club *club_5;
+    s32 club_id_6;
+    Club *club_6;
+    s32 young_club_id;
+    Club *young_club;
+    s32 club_id_7;
+    Club *club_7;
+    s32 manager = staff_records->find_manager_of_month(g_009cf5dc);
+    if (manager != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 16))->record_winner(*(s32 *)manager, *(s32 *)*(s32 *)(manager + 57), staff_records->field_14, staff_records->field_16);
     }
-    v35 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf5e0);
-    if (v35 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 40))->fn_007671c0(*(s32 *)v35, *(s32 *)*(s32 *)(v35 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 manager_2 = staff_records->find_manager_of_month(g_009cf5e0);
+    if (manager_2 != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 40))->record_winner(*(s32 *)manager_2, *(s32 *)*(s32 *)(manager_2 + 57), staff_records->field_14, staff_records->field_16);
     }
-    v34 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf5e4);
-    if (v34 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 64))->fn_007671c0(*(s32 *)v34, *(s32 *)*(s32 *)(v34 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 manager_3 = staff_records->find_manager_of_month(g_009cf5e4);
+    if (manager_3 != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 64))->record_winner(*(s32 *)manager_3, *(s32 *)*(s32 *)(manager_3 + 57), staff_records->field_14, staff_records->field_16);
     }
-    v33 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf5e8);
-    if (v33 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 88))->fn_007671c0(*(s32 *)v33, *(s32 *)*(s32 *)(v33 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 manager_4 = staff_records->find_manager_of_month(g_009cf5e8);
+    if (manager_4 != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 88))->record_winner(*(s32 *)manager_4, *(s32 *)*(s32 *)(manager_4 + 57), staff_records->field_14, staff_records->field_16);
     }
-    v32 = ((T *)*(s32 *)(self + 10))->fn_00768130(*(s32 *)g_009cf5dc, -1);
-    if (v32 != 0) {
-        v31 = *(s32 *)v32;
-        v30 = *(s32 *)(*(s32 *)g_00ae23bc + v31 * 110 + 57);
-        if (v30 != 0) {
-            v29 = *(s32 *)v30;
+    s32 best = this->month_ratings->find_best_rated(g_009cf5dc, -1);
+    if (best != 0) {
+        s32 person_id = *(s32 *)best;
+        club_7 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + person_id * 110 + 57);
+        if (club_7 != 0) {
+            club_id_7 = *(s32 *)club_7;
         } else {
-            v29 = 0;
+            club_id_7 = 0;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 20))->fn_007671c0(v31, v29, *(s8 *)(*(s32 *)(self + 10) + 12), *(s16 *)(*(s32 *)(self + 10) + 13));
+        ((MonthAward *)*(s32 *)(this->awards + 20))->record_winner(person_id, club_id_7, this->month_ratings->field_c, this->month_ratings->field_d);
     }
-    v28 = ((T *)*(s32 *)(self + 10))->fn_00768130(*(s32 *)g_009cf5dc, 21);
-    if (v28 != 0) {
-        v27 = *(s32 *)v28;
-        v26 = *(s32 *)(*(s32 *)g_00ae23bc + v27 * 110 + 57);
-        if (v26 != 0) {
-            v25 = *(s32 *)v26;
+    s32 young_best = this->month_ratings->find_best_rated(g_009cf5dc, 21);
+    if (young_best != 0) {
+        s32 young_person = *(s32 *)young_best;
+        young_club = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + young_person * 110 + 57);
+        if (young_club != 0) {
+            young_club_id = *(s32 *)young_club;
         } else {
-            v25 = 0;
+            young_club_id = 0;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 24))->fn_007671c0(v27, v25, *(s8 *)(*(s32 *)(self + 10) + 12), *(s16 *)(*(s32 *)(self + 10) + 13));
+        ((MonthAward *)*(s32 *)(this->awards + 24))->record_winner(young_person, young_club_id, this->month_ratings->field_c, this->month_ratings->field_d);
     }
-    v24 = ((T *)*(s32 *)(self + 10))->fn_00768130(*(s32 *)g_009cf5e0, -1);
-    if (v24 != 0) {
-        v23 = *(s32 *)v24;
-        v22 = *(s32 *)(*(s32 *)g_00ae23bc + v23 * 110 + 57);
-        if (v22 != 0) {
-            v21 = *(s32 *)v22;
+    s32 best_rated = this->month_ratings->find_best_rated(g_009cf5e0, -1);
+    if (best_rated != 0) {
+        s32 person_id_2 = *(s32 *)best_rated;
+        club_6 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + person_id_2 * 110 + 57);
+        if (club_6 != 0) {
+            club_id_6 = *(s32 *)club_6;
         } else {
-            v21 = 0;
+            club_id_6 = 0;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 44))->fn_007671c0(v23, v21, *(s8 *)(*(s32 *)(self + 10) + 12), *(s16 *)(*(s32 *)(self + 10) + 13));
+        ((MonthAward *)*(s32 *)(this->awards + 44))->record_winner(person_id_2, club_id_6, this->month_ratings->field_c, this->month_ratings->field_d);
     }
-    v20 = ((T *)*(s32 *)(self + 10))->fn_00768130(*(s32 *)g_009cf5e0, 21);
-    if (v20 != 0) {
-        v19 = *(s32 *)v20;
-        v18 = *(s32 *)(*(s32 *)g_00ae23bc + v19 * 110 + 57);
-        if (v18 != 0) {
-            v17 = *(s32 *)v18;
+    s32 best_rated_2 = this->month_ratings->find_best_rated(g_009cf5e0, 21);
+    if (best_rated_2 != 0) {
+        s32 person_id_3 = *(s32 *)best_rated_2;
+        club_5 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + person_id_3 * 110 + 57);
+        if (club_5 != 0) {
+            club_id_5 = *(s32 *)club_5;
         } else {
-            v17 = 0;
+            club_id_5 = 0;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 48))->fn_007671c0(v19, v17, *(s8 *)(*(s32 *)(self + 10) + 12), *(s16 *)(*(s32 *)(self + 10) + 13));
+        ((MonthAward *)*(s32 *)(this->awards + 48))->record_winner(person_id_3, club_id_5, this->month_ratings->field_c, this->month_ratings->field_d);
     }
-    v16 = ((T *)*(s32 *)(self + 10))->fn_00768130(*(s32 *)g_009cf5e4, -1);
-    if (v16 != 0) {
-        v15 = *(s32 *)v16;
-        v14 = *(s32 *)(*(s32 *)g_00ae23bc + v15 * 110 + 57);
-        if (v14 != 0) {
-            v13 = *(s32 *)v14;
+    s32 best_rated_3 = this->month_ratings->find_best_rated(g_009cf5e4, -1);
+    if (best_rated_3 != 0) {
+        s32 person_id_4 = *(s32 *)best_rated_3;
+        club_4 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + person_id_4 * 110 + 57);
+        if (club_4 != 0) {
+            club_id_4 = *(s32 *)club_4;
         } else {
-            v13 = 0;
+            club_id_4 = 0;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 68))->fn_007671c0(v15, v13, *(s8 *)(*(s32 *)(self + 10) + 12), *(s16 *)(*(s32 *)(self + 10) + 13));
+        ((MonthAward *)*(s32 *)(this->awards + 68))->record_winner(person_id_4, club_id_4, this->month_ratings->field_c, this->month_ratings->field_d);
     }
-    v12 = ((T *)*(s32 *)(self + 10))->fn_00768130(*(s32 *)g_009cf5e4, 21);
-    if (v12 != 0) {
-        v11 = *(s32 *)v12;
-        v10 = *(s32 *)(*(s32 *)g_00ae23bc + v11 * 110 + 57);
-        if (v10 != 0) {
-            v9 = *(s32 *)v10;
+    s32 best_rated_4 = this->month_ratings->find_best_rated(g_009cf5e4, 21);
+    if (best_rated_4 != 0) {
+        s32 person_id_5 = *(s32 *)best_rated_4;
+        club_3 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + person_id_5 * 110 + 57);
+        if (club_3 != 0) {
+            club_id_3 = *(s32 *)club_3;
         } else {
-            v9 = 0;
+            club_id_3 = 0;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 72))->fn_007671c0(v11, v9, *(s8 *)(*(s32 *)(self + 10) + 12), *(s16 *)(*(s32 *)(self + 10) + 13));
+        ((MonthAward *)*(s32 *)(this->awards + 72))->record_winner(person_id_5, club_id_3, this->month_ratings->field_c, this->month_ratings->field_d);
     }
-    v8 = ((T *)*(s32 *)(self + 10))->fn_00768130(*(s32 *)g_009cf5e8, -1);
-    if (v8 != 0) {
-        v7 = *(s32 *)v8;
-        v6 = *(s32 *)(*(s32 *)g_00ae23bc + v7 * 110 + 57);
-        if (v6 != 0) {
-            v5 = *(s32 *)v6;
+    s32 other_best = this->month_ratings->find_best_rated(g_009cf5e8, -1);
+    if (other_best != 0) {
+        s32 other_person = *(s32 *)other_best;
+        club_2 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + other_person * 110 + 57);
+        if (club_2 != 0) {
+            club_id_2 = *(s32 *)club_2;
         } else {
-            v5 = 0;
+            club_id_2 = 0;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 92))->fn_007671c0(v7, v5, *(s8 *)(*(s32 *)(self + 10) + 12), *(s16 *)(*(s32 *)(self + 10) + 13));
+        ((MonthAward *)*(s32 *)(this->awards + 92))->record_winner(other_person, club_id_2, this->month_ratings->field_c, this->month_ratings->field_d);
     }
-    v4 = ((T *)*(s32 *)(self + 10))->fn_00768130(*(s32 *)g_009cf5e8, 21);
-    if (v4 != 0) {
-        v3 = *(s32 *)v4;
-        v2 = *(s32 *)(*(s32 *)g_00ae23bc + v3 * 110 + 57);
-        if (v2 != 0) {
-            v1 = *(s32 *)v2;
+    s32 best_rated_5 = this->month_ratings->find_best_rated(g_009cf5e8, 21);
+    if (best_rated_5 != 0) {
+        s32 person_id_6 = *(s32 *)best_rated_5;
+        club = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + person_id_6 * 110 + 57);
+        if (club != 0) {
+            club_id = *(s32 *)club;
         } else {
-            v1 = 0;
+            club_id = 0;
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 96))->fn_007671c0(v3, v1, *(s8 *)(*(s32 *)(self + 10) + 12), *(s16 *)(*(s32 *)(self + 10) + 13));
+        ((MonthAward *)*(s32 *)(this->awards + 96))->record_winner(person_id_6, club_id, this->month_ratings->field_c, this->month_ratings->field_d);
     }
 }

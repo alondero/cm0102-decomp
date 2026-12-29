@@ -1,104 +1,99 @@
-#include "match.h"
-
-void fn_0090ba90(s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_00402ac0(s32, s32, s16, u32, u32, u32, u32, u8, u32, u8, u32, u32, u16, s16);
-};
 
-void T::fn_00402ac0(s32 a1, s32 a2, s16 a3, u32 a4, u32 a5, u32 a6, u32 a7, u8 a8, u32 a9, u8 a10, u32 a11, u32 a12, u16 a13, s16 a14)
+void AfricanNationsCup::set_up_area(s32 left_edge, s32 top_edge, s16 width_id, u32 left, u32 top, u32 right, u32 bottom, u8 flags, char *row_heights, u8 column_count, char *column_widths, u32 style, u16 font, s16 parent)
 {
     s32 self = (s32)this;
-    u8 v1;
-    s32 v2;
-    u8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s8 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    if (*(s16 *)((u8 *)&a7 + 28) != -1) {
-        v11 = 0;
+    u8 value;
+    s32 value_2;
+    u8 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s16 value_7;
+    s8 value_8;
+    s8 column_total;
+    s32 bottom_value;
+    s32 right_value;
+    s32 top_value;
+    s32 left_value;
+    if (*(s16 *)(&bottom + 7) != -1) {
+        right_value = 0;
         memset((s32 *)(self + 2989), 1, 58);
-        v13 = 0;
-        *(s32 *)&a7 = 0;
-        v12 = 0;
-        *(s8 *)((u8 *)&a7 + 4) = 1;
-        *(s8 *)((u8 *)&a7 + 12) = 0;
-        *(s32 *)((u8 *)&a7 + 8) = 0;
-        *(s32 *)((u8 *)&a7 + 16) = 0;
+        left_value = 0;
+        *(s32 *)&bottom = 0;
+        top_value = 0;
+        *(s8 *)(&bottom + 1) = 1;
+        *(s8 *)(&bottom + 3) = 0;
+        *(s32 *)(&bottom + 2) = 0;
+        *(s32 *)(&bottom + 4) = 0;
         memset((s32 *)(self + 3047), 1, 2);
     } else {
-        if (*(s32 *)&a4 > *(s32 *)&a6) {
-            fn_0090ba90((u32)&a4, (u32)&a6, 4);
+        if (*(s32 *)&left > *(s32 *)&right) {
+            copy_page_row((u32)&left, (u32)&right, 4);
         }
-        v11 = *(s32 *)&a6;
-        v13 = *(s32 *)&a4;
-        v12 = *(s32 *)&a5;
-        if (v12 > *(s32 *)&a7) {
-            fn_0090ba90((u32)&a5, (u32)&a7, 4);
-            v11 = *(s32 *)&a6;
-            v12 = *(s32 *)&a5;
-            v13 = *(s32 *)&a4;
+        right_value = *(s32 *)&right;
+        left_value = *(s32 *)&left;
+        top_value = *(s32 *)&top;
+        if (top_value > *(s32 *)&bottom) {
+            copy_page_row((u32)&top, (u32)&bottom, 4);
+            right_value = *(s32 *)&right;
+            top_value = *(s32 *)&top;
+            left_value = *(s32 *)&left;
         }
     }
-    if (v11 >= 799) {
-        v11 = 799;
+    if (right_value >= 799) {
+        right_value = 799;
     }
-    if (*(s32 *)&a7 >= 599) {
-        *(s32 *)&a7 = 599;
+    if (*(s32 *)&bottom >= 599) {
+        *(s32 *)&bottom = 599;
     }
-    *(s32 *)self = v13 > 0 ? v13 : 0;
-    v9 = *(s8 *)((u8 *)&a7 + 12);
-    *(s32 *)(self + 4) = v12 > 0 ? v12 : 0;
-    v10 = *(s32 *)&a7;
-    *(s32 *)(self + 8) = v11;
-    v8 = *(s8 *)((u8 *)&a7 + 4);
-    *(s32 *)(self + 12) = v10;
-    *(s8 *)(self + 2988) = v9;
-    *(s8 *)(self + 2987) = v8;
+    *(s32 *)self = left_value > 0 ? left_value : 0;
+    column_total = *(s8 *)(&bottom + 3);
+    *(s32 *)(self + 4) = top_value > 0 ? top_value : 0;
+    bottom_value = *(s32 *)&bottom;
+    *(s32 *)(self + 8) = right_value;
+    value_8 = *(s8 *)(&bottom + 1);
+    *(s32 *)(self + 12) = bottom_value;
+    *(s8 *)(self + 2988) = column_total;
+    *(s8 *)(self + 2987) = value_8;
     *(s32 *)(self + 16) = 0x7fffffff;
     *(s32 *)(self + 20) = 0;
     memset((s32 *)(self + 2938), 0, 49);
-    v7 = *(s16 *)((u8 *)&a7 + 24);
-    *(s16 *)(self + 526) = *(s16 *)((u8 *)&a7 + 28);
-    *(s32 *)(self + 516) = a1;
-    *(s32 *)(self + 520) = a2;
-    *(s16 *)(self + 2930) = a3;
-    v6 = *(s32 *)((u8 *)&a7 + 20);
-    *(s16 *)(self + 524) = v7;
+    value_7 = *(s16 *)(&bottom + 6);
+    *(s16 *)(self + 526) = *(s16 *)(&bottom + 7);
+    *(s32 *)(self + 516) = left_edge;
+    *(s32 *)(self + 520) = top_edge;
+    *(s16 *)(self + 2930) = width_id;
+    value_6 = *(s32 *)(&bottom + 5);
+    *(s16 *)(self + 524) = value_7;
     *(s32 *)(self + 3053) = 0;
-    v5 = v6 & 0x80000;
+    value_5 = value_6 & 0x80000;
     *(s32 *)(self + 512) = 0;
     *(s32 *)(self + 2982) = 0;
     *(s16 *)(self + 528) = -1;
     *(s32 *)(self + 3049) = 1;
     *(s16 *)(self + 2934) = -1;
-    *(s32 *)(self + 24) = v6;
+    *(s32 *)(self + 24) = value_6;
     *(s32 *)(self + 508) = -1;
-    if (v5 == 0) {
-        v4 = *(s32 *)((u8 *)&a7 + 8);
-        if (v4 != 0) {
-            v3 = *(u8 *)(self + 2987);
-            if (v3 > 0 && v3 < 30) {
-                memcpy((s32 *)(self + 2989), (s32 *)v4, v3);
+    if (value_5 == 0) {
+        value_4 = *(s32 *)(&bottom + 2);
+        if (value_4 != 0) {
+            value_3 = *(u8 *)(self + 2987);
+            if (value_3 > 0 && value_3 < 30) {
+                memcpy((s32 *)(self + 2989), (s32 *)value_4, value_3);
                 goto L16_l;
             }
         }
         memset((s32 *)(self + 2989), 1, *(u8 *)(self + 2987));
     L16_l:;
         ;
-        v2 = *(s32 *)((u8 *)&a7 + 16);
-        if (v2 != 0) {
-            v1 = *(u8 *)(self + 2988);
-            if (v1 > 0 && v1 < 30) {
-                memcpy((s32 *)(self + 3019), (s32 *)v2, v1);
+        value_2 = *(s32 *)(&bottom + 4);
+        if (value_2 != 0) {
+            value = *(u8 *)(self + 2988);
+            if (value > 0 && value < 30) {
+                memcpy((s32 *)(self + 3019), (s32 *)value_2, value);
                 return;
             }
         }

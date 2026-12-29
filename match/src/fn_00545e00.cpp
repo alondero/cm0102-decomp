@@ -1,20 +1,19 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00616f20(s8, s32, s32, s8);
+}
 
-extern "C" u8 g_00ae232b[];
-void fn_00616f20(s8, s32, s32, s8);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_00545e00(s32 a1, s32 a2)
+s32 compare_positions_by_name(s32 left, s32 right)
 {
-    u8 local_190[200];
-    u8 local_c8[200];
-    if (a1 == 0) {
+    char second[200];
+    char first[200];
+    if (left == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (right == 0) {
         return -1;
     }
-    fn_00616f20(*(s8 *)a1, (u32)local_c8, 200, *(s8 *)g_00ae232b);
-    fn_00616f20(*(s8 *)a2, (u32)local_190, 200, *(s8 *)g_00ae232b);
-    return fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::fn_00616f20(*(s8 *)left, (u32)first, 200, g_00ae232b);
+    here::fn_00616f20(*(s8 *)right, (u32)second, 200, g_00ae232b);
+    return compare_text_folded(first, second, 1, 0);
 }

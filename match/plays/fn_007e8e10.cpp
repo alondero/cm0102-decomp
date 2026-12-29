@@ -1,144 +1,138 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2c90[];
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    u32 fn_007e8e10(s32, s32, s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
 
-u32 T::fn_007e8e10(s32 a1, s32 a2, s32 a3)
+u32 RuleBook::build_ban_from_card(s32 ban, s32 card, s32 count_matches)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    u32 v8;
-    s8 v9;
-    u32 v10;
-    s8 v11;
-    v11 = *(s8 *)(a2 + 44);
-    if (v11 == 0) {
-        v9 = *(s8 *)(a2 + 46);
-    } else if (v11 == 1) {
-        v9 = *(s8 *)(a2 + 47);
+    char text[8];
+    s32 days;
+    s32 value;
+    s8 value_2;
+    s8 value_3;
+    s32 matches;
+    s8 value_4;
+    s8 level;
+    u32 value_5;
+    s8 offence;
+    u32 value_6;
+    s8 card_count;
+    card_count = *(s8 *)(card + 44);
+    if (card_count == 0) {
+        offence = *(s8 *)(card + 46);
+    } else if (card_count == 1) {
+        offence = *(s8 *)(card + 47);
     } else {
-        goto L39_l;
+        return 0;
     }
-    if (a3 != 0) {
-        v10 = v9 - 9;
-        switch ((s32)v10) {
+    if (count_matches != 0) {
+        value_6 = offence - 9;
+        switch ((s32)value_6) {
         case 0:
-            v7 = *(s8 *)(self + 6);
-            if (v7 >= 3) {
-                if (v7 < 8) {
-                    v5 = -255;
-                    v1 = -1;
+            level = this->field_6;
+            if (level >= 3) {
+                if (level < 8) {
+                    matches = -255;
+                    days = -1;
                 } else {
-                    v5 = (u8)(v7 >= 15) + 2;
-                    v1 = -1;
+                    matches = (u8)(level >= 15) + 2;
+                    days = -1;
                 }
             } else {
-                goto L39_l;
+                return 0;
             }
             break;
         case 1:
-            v6 = *(s8 *)(self + 6);
-            if (v6 >= 3) {
-                if (v6 < 5) {
-                    v5 = -255;
-                    v1 = -1;
-                } else if (v6 < 9) {
-                    v5 = -254;
-                    v1 = -1;
-                } else if (v6 < 13) {
-                    v5 = -253;
-                    v1 = -1;
+            value_4 = this->field_6;
+            if (value_4 >= 3) {
+                if (value_4 < 5) {
+                    matches = -255;
+                    days = -1;
+                } else if (value_4 < 9) {
+                    matches = -254;
+                    days = -1;
+                } else if (value_4 < 13) {
+                    matches = -253;
+                    days = -1;
                 } else {
-                    v5 = (u8)(v6 >= 17) + 4;
-                    v1 = -1;
+                    matches = (u8)(value_4 >= 17) + 4;
+                    days = -1;
                 }
             } else {
-                goto L39_l;
+                return 0;
             }
             break;
         case 2:
-            v5 = (u8)(*(s8 *)(self + 6) * 8 / 20 + 4);
-            v1 = -1;
+            matches = (u8)(this->field_6 * 8 / 20 + 4);
+            days = -1;
             break;
         case 3:
-            v5 = (u8)(*(s8 *)(self + 6) * 28 / 20 + 12);
-            v1 = -1;
+            matches = (u8)(this->field_6 * 28 / 20 + 12);
+            days = -1;
             break;
         default:
-            goto L39_l;
+            return 0;
         }
     } else {
-        v8 = v9 - 9;
-        switch ((s32)v8) {
+        value_5 = offence - 9;
+        switch ((s32)value_5) {
         case 0:
-            v4 = *(s8 *)(self + 6);
-            if (v4 >= 3) {
-                if (v4 < 8) {
-                    v1 = 7;
-                    v5 = -1;
+            value_3 = this->field_6;
+            if (value_3 >= 3) {
+                if (value_3 < 8) {
+                    days = 7;
+                    matches = -1;
                     goto L38_l;
                 }
-                v1 = v4 < 15 ? 14 : 21;
-                v5 = -1;
+                days = value_3 < 15 ? 14 : 21;
+                matches = -1;
                 goto L38_l;
             }
-            goto L39_l;
+            return 0;
         case 1:
-            v3 = *(s8 *)(self + 6);
-            if (v3 >= 3) {
-                if (v3 < 5) {
-                    v1 = 7;
-                    v5 = -1;
+            value_2 = this->field_6;
+            if (value_2 >= 3) {
+                if (value_2 < 5) {
+                    days = 7;
+                    matches = -1;
                     goto L38_l;
                 }
-                if (v3 < 9) {
-                    v1 = 14;
-                    v5 = -1;
+                if (value_2 < 9) {
+                    days = 14;
+                    matches = -1;
                     goto L38_l;
                 }
-                if (v3 < 13) {
-                    v1 = 21;
-                    v5 = -1;
+                if (value_2 < 13) {
+                    days = 21;
+                    matches = -1;
                     goto L38_l;
                 }
-                v1 = v3 < 17 ? 28 : 35;
-                v5 = -1;
+                days = value_2 < 17 ? 28 : 35;
+                matches = -1;
                 goto L38_l;
             }
-            goto L39_l;
+            return 0;
         case 2:
-            v2 = *(s8 *)(self + 6) * 8 / 20 + 4;
+            value = this->field_6 * 8 / 20 + 4;
             break;
         case 3:
-            v2 = *(s8 *)(self + 6) * 28 / 20 + 12;
+            value = this->field_6 * 28 / 20 + 12;
             break;
         default:
-            goto L39_l;
+            return 0;
         }
-        v1 = v2 * 7;
-        v5 = -1;
+        days = value * 7;
+        matches = -1;
     }
 L38_l:;
     ;
-    *(s8 *)a1 = v5;
-    *(s8 *)(a1 + 1) = 0;
-    *(s16 *)(a1 + 2) = v1;
-    ((T *)(a1 + 4))->fn_00417c10((u32)local_8, (u32)g_00ae2c90);
-    *(s8 *)(a1 + 16) = 3;
-    *(s32 *)(a1 + 28) = *(s32 *)a2;
-    *(s8 *)(a1 + 111) = *(s8 *)(a2 + 72) == 0;
+    *(s8 *)ban = matches;
+    *(s8 *)(ban + 1) = 0;
+    *(s16 *)(ban + 2) = days;
+    ((T *)(ban + 4))->copy_date((u32)text, (u32)&game_date);
+    *(s8 *)(ban + 16) = 3;
+    *(s32 *)(ban + 28) = *(s32 *)card;
+    *(s8 *)(ban + 111) = *(s8 *)(card + 72) == 0;
     return 1;
-L39_l:;
-    ;
     return 0;
 }

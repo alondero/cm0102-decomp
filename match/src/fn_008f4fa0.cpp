@@ -1,29 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2c92[];
-extern "C" u8 g_00b74450[];
-void fn_008f5080();
-void fn_008f5f40();
-void fn_008f6690();
-struct T {
-    s8 fn_0054cfb0();
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
-
-void fn_008f4fa0()
+void open_transfers_screen()
 {
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_008f5080, (u32)fn_008f5f40, 0, (u32)fn_008f6690, 0) != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, ((T *)(u32)g_00ae2c90)->fn_0054cfb0(), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, *(u16 *)g_00ae2c92, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, 1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, 1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, 1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(8, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(9, 0, 0);
+    if (screens.open_page((u32)draw_transfers_screen, (char *)(u32)click_transfers_screen, 0, (char *)(u32)free_screen_list_transfer_screens, 0) != 0) {
+        screens.set_page_value(0, -1, 0);
+        screens.set_page_value(1, ((DbFiles *)&game_date)->month_index(), 0);
+        screens.set_page_value(2, *(u16 *)&game_year, 0);
+        screens.set_page_value(3, 1, 0);
+        screens.set_page_value(4, 0, 0);
+        screens.set_page_value(5, 0, 0);
+        screens.set_page_value(6, 1, 0);
+        screens.set_page_value(7, 1, 0);
+        screens.set_page_value(8, 0, 0);
+        screens.set_page_value(9, 0, 0);
     }
 }

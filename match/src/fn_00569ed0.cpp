@@ -1,73 +1,54 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2c94[];
 extern "C" u8 g_00de1f54[];
-s32 fn_00547790(s32, s32);
-s32 fn_00547810(s32, s32);
-void fn_00547940(s32, s32, s32);
-void fn_00547af0(s32, s32, s32);
-void fn_00547bd0(s32, s32);
-void fn_00547c10(s32, s32);
 struct T {
     s32 fn_00456770(s32, s32);
-    void fn_00569ed0();
-    void fn_0056a3b0(s32, s32, s32, s32, s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-    void fn_008c16b0(s32, s32, s32);
 };
 
-void T::fn_00569ed0()
+void Dispute::resolve_due_disputes()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v9 = *(s32 *)self;
-    if (v9 != 0) {
-        *(s32 *)(v9 + 10) = *(s32 *)(v9 + 2);
-        for (v1 = 0; v1 < *(s16 *)*(s32 *)self; v1 = v1 + 1) {
-            v2 = ((T *)*(s32 *)self)->fn_0068d1b0();
-            if (v2 == 0) {
+    Club *club;
+    Person *person;
+    Person *person_2;
+    Person *person_3;
+    Person *manager;
+    LinkedList *linked_list;
+    linked_list = (LinkedList *)*(s32 *)this;
+    if (linked_list != 0) {
+        linked_list->field_a = linked_list->field_2;
+        for (s32 i = 0; i < *(s16 *)*(s32 *)this; i++) {
+            s32 entry = ((LinkedList *)*(s32 *)this)->next_item();
+            if (entry == 0) {
                 break;
             }
-            if (((T *)(v2 + 8))->fn_00456770(*(s32 *)g_00ae2c90, *(s32 *)g_00ae2c94) != 0) {
-                v5 = *(s32 *)v2;
-                if (v5 > -1 && v5 < *(s32 *)g_00ae2364 - 1) {
-                    v6 = *(s32 *)g_00ae23bc;
-                    v4 = v5 * 110 + v6;
-                    v3 = *(s32 *)(v4 + 57);
-                    v7 = v4;
-                    if (v3 != 0 && *(s32 *)v3 == *(s32 *)(v2 + 4)) {
-                        if (*(s8 *)(v2 + 16) != 0) {
-                            ((T *)self)->fn_0056a3b0(v7, v3, 1, 0, 0);
+            if (((T *)(entry + 8))->fn_00456770(*(s32 *)&game_date, (s32)g_00ae2c94) != 0) {
+                s32 value = *(s32 *)entry;
+                if (value > -1 && value < person_count - 1) {
+                    person_2 = (Person *)*(s32 *)g_00ae23bc;
+                    person = &person_2[value];
+                    club = person->club;
+                    person_3 = person;
+                    if (club != 0 && *(s32 *)club == *(s32 *)(entry + 4)) {
+                        if (*(s8 *)(entry + 16) != 0) {
+                            post_dispute_news(person_3, club, 1, 0, 0);
                         } else {
-                            ((T *)*(s32 *)g_00de1f54)->fn_008c16b0(v7, 0, -1);
-                            v8 = *(s32 *)(v3 + 207);
-                            if (v8 != 0) {
-                                if (fn_00547810(v7, v8) != 0) {
-                                    fn_00547c10(v7, *(s32 *)(v3 + 207));
+                            ((TransferManager *)*(s32 *)g_00de1f54)->add_listed_player(person_3, 0, -1);
+                            manager = club->manager;
+                            if (manager != 0) {
+                                if (is_favourite_person_of(person_3, manager) != 0) {
+                                    remove_favourite_person(person_3, club->manager);
                                 }
-                                if (fn_00547790(v7, v3) != 0) {
-                                    fn_00547bd0(v3, v7);
+                                if (does_club_favour_person(person_3, club) != 0) {
+                                    remove_club_favourite_person(club, person_3);
                                 }
-                                fn_00547af0(v7, *(s32 *)(v3 + 207), 1);
+                                add_disliked_person(person_3, club->manager, 1);
                             }
-                            fn_00547940(v3, v7, 1);
-                            ((T *)self)->fn_0056a3b0(v7, v3, 2, 0, 0);
+                            add_club_disliked_person(club, person_3, 1);
+                            post_dispute_news(person_3, club, 2, 0, 0);
                         }
                     }
-                    *(s8 *)(*(s32 *)(self + 4) + *(s32 *)v2) = 0;
-                    ((T *)*(s32 *)self)->fn_0068d1f0(v2);
+                    *(s8 *)((s32)this->dispute_flags + *(s32 *)entry) = 0;
+                    ((LinkedList *)*(s32 *)this)->remove_matching_item((char *)entry);
                 }
             }
         }

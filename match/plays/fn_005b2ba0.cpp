@@ -1,131 +1,99 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
+namespace here {
+    void fn_005b7e60(s32, s32, s32, s32);
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005b73a0(s32, s32, s32);
-void fn_005b7e60(s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_005b2ba0(s8, s16, s32);
-    void fn_005b59a0();
-};
-
-s32 T::fn_005b2ba0(s8 a1, s16 a2, s32 a3)
+s32 Formation::set_slot_player(s8 slot, s16 player, s32 immediate)
 {
-    u8 whole_frame[544];
-    s32 self = (s32)this;
-
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s16 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    if (a1 < 0 || a1 > 10) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 287);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        u8 unused[4];
+        char text[18];
+        u8 row_code[6];
+        s16 value;
+        s16 value_2;
+        u8 unused_2[512];
+    } frame;
+    s32 value_3;
+    s8 *slot_position;
+    s16 *slot_positions;
+    if (slot < 0 || slot > 10) {
+        REPORT_ERROR(formation_source, 287);
         return 0;
     }
-    if (a3 != 0) {
-        *(s16 *)(self + a1 * 2 + 334) = a2;
-        *(s32 *)((*(u8 (*)[6])(whole_frame + 22)) + 2) = 0;
-        *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 8) = 0;
+    if (immediate != 0) {
+        ((s16 *)this)[slot + 167] = player;
+        *(s32 *)&frame.row_code[2] = 0;
+        *(s32 *)&frame.text[8] = 0;
     } else {
-        if (*(s16 *)(self + a1 * 2 + 301) != a2) {
-            *(s16 *)(self + a1 * 2 + 301) = a2;
-            ((T *)self)->fn_005b59a0();
-            *(s8 *)(a1 + self + 323) = 1;
-            v14 = 0;
-            v15 = self + 323;
-            v16 = self + 301;
+        if (this->slot_positions[slot] != player) {
+            this->slot_positions[slot] = player;
+            update_formation_shape();
+            *(s8 *)(slot + (s32)this + 323) = 1;
+            s8 count = 0;
+            slot_position = (s8 *)&this->slot_positions[11];
+            slot_positions = this->slot_positions;
             do {
-                if (v14 != a1 && *(s16 *)v16 == a2) {
-                    *(s8 *)v15 = 0;
+                if (count != slot && *slot_positions == player) {
+                    *slot_position = 0;
                 }
-                v14 = v14 + 1;
-                v16 = v16 + 2;
-                v15 = v15 + 1;
-            } while (v14 < 11);
+                count++;
+                slot_positions++;
+                slot_position++;
+            } while (count < 11);
         }
-        *(s16 *)(self + a1 * 2 + 334) = a2;
-        *(s32 *)((*(u8 (*)[6])(whole_frame + 22)) + 2) = 0;
-        *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 8) = 0;
+        ((s16 *)this)[slot + 167] = player;
+        *(s32 *)&frame.row_code[2] = 0;
+        *(s32 *)&frame.text[8] = 0;
     }
     do {
-        v5 = *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 8);
-        v6 = 0;
-        *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 12) = 0;
-        *(s16 *)((*(u8 (*)[18])(whole_frame + 4)) + 4) = *(s16 *)((*(u8 (*)[6])(whole_frame + 22)) + 2);
+        s32 round = *(s32 *)&frame.text[8];
+        s32 count_2 = 0;
+        *(s32 *)&frame.text[12] = 0;
+        *(s16 *)&frame.text[4] = *(s16 *)&frame.row_code[2];
         while (1) {
-            v10 = *(s16 *)(self + a1 * 2 + 301);
-            v13 = *(s16 *)(self + a1 * 2 + 334);
-            *(s16 *)((*(u8 (*)[18])(whole_frame + 4)) + 6) = *(s16 *)((*(u8 (*)[18])(whole_frame + 4)) + 12);
-            if (v10 == v13) {
-                fn_005b7e60(v10, 0, *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 4), (u32)(*(u8 (*)[18])(whole_frame + 4)));
-                v11 = v6 + v5 * 4 + a1 * 24;
-                v12 = *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 4);
-                *(s32 *)(self + v11 * 4 + 356) = *(s32 *)(*(u8 (*)[18])(whole_frame + 4));
-                fn_005b7e60(*(s16 *)(self + a1 * 2 + 301), 1, v12, (u32)(*(u8 (*)[18])(whole_frame + 4)));
-                *(s32 *)(self + v11 * 4 + 404) = *(s32 *)(*(u8 (*)[18])(whole_frame + 4));
+            s16 old_player = this->slot_positions[slot];
+            s16 value_4 = ((s16 *)this)[slot + 167];
+            *(s16 *)&frame.text[6] = *(s16 *)&frame.text[12];
+            if (old_player == value_4) {
+                here::fn_005b7e60(old_player, 0, *(s32 *)&frame.text[4], (u32)frame.text);
+                s32 slot_offset = count_2 + round * 4 + slot * 24;
+                s32 copy_index = *(s32 *)&frame.text[4];
+                ((s32 *)this)[slot_offset + 89] = *(s32 *)frame.text;
+                here::fn_005b7e60(this->slot_positions[slot], 1, copy_index, (u32)frame.text);
+                ((s32 *)this)[slot_offset + 101] = *(s32 *)frame.text;
             } else {
-                fn_005b73a0(v10, (u32)&(*(s16 *)(whole_frame + 28)), (u32)&(*(s16 *)(whole_frame + 30)));
-                fn_005b73a0(*(s16 *)(self + a1 * 2 + 334), (u32)(*(u8 (*)[6])(whole_frame + 22)), (u32)&(*(s16 *)(whole_frame + 30)));
-                if (*(s16 *)(*(u8 (*)[6])(whole_frame + 22)) >= *&(*(s16 *)(whole_frame + 28))) {
-                    fn_005b7e60(*(s16 *)(self + a1 * 2 + 301), 0, *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 4), (u32)(*(u8 (*)[18])(whole_frame + 4)));
-                    v8 = v6 + v5 * 4 + a1 * 24;
-                    v9 = *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 4);
-                    *(s32 *)(self + v8 * 4 + 356) = *(s32 *)(*(u8 (*)[18])(whole_frame + 4));
-                    fn_005b7e60(*(s16 *)(self + a1 * 2 + 334), 1, v9, (u32)(*(u8 (*)[18])(whole_frame + 4)));
-                    *(s32 *)(self + v8 * 4 + 404) = *(s32 *)(*(u8 (*)[18])(whole_frame + 4));
+                split_position_mask(old_player, (u32)&frame.value, (u32)&frame.value_2);
+                split_position_mask(((s16 *)this)[slot + 167], (u32)frame.row_code, (u32)&frame.value_2);
+                if (*(s16 *)frame.row_code >= frame.value) {
+                    here::fn_005b7e60(this->slot_positions[slot], 0, *(s32 *)&frame.text[4], (u32)frame.text);
+                    s32 value_5 = count_2 + round * 4 + slot * 24;
+                    s32 value_6 = *(s32 *)&frame.text[4];
+                    ((s32 *)this)[value_5 + 89] = *(s32 *)frame.text;
+                    here::fn_005b7e60(((s16 *)this)[slot + 167], 1, value_6, (u32)frame.text);
+                    ((s32 *)this)[value_5 + 101] = *(s32 *)frame.text;
                 } else {
-                    fn_005b7e60(*(s16 *)(self + a1 * 2 + 334), 0, *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 4), (u32)(*(u8 (*)[18])(whole_frame + 4)));
-                    v4 = v6 + v5 * 4 + a1 * 24;
-                    v7 = *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 4);
-                    *(s32 *)(self + v4 * 4 + 356) = *(s32 *)(*(u8 (*)[18])(whole_frame + 4));
-                    fn_005b7e60(*(s16 *)(self + a1 * 2 + 301), 1, v7, (u32)(*(u8 (*)[18])(whole_frame + 4)));
-                    *(s32 *)(self + v4 * 4 + 404) = *(s32 *)(*(u8 (*)[18])(whole_frame + 4));
+                    here::fn_005b7e60(((s16 *)this)[slot + 167], 0, *(s32 *)&frame.text[4], (u32)frame.text);
+                    s32 value_7 = count_2 + round * 4 + slot * 24;
+                    s32 value_8 = *(s32 *)&frame.text[4];
+                    ((s32 *)this)[value_7 + 89] = *(s32 *)frame.text;
+                    here::fn_005b7e60(this->slot_positions[slot], 1, value_8, (u32)frame.text);
+                    ((s32 *)this)[value_7 + 101] = *(s32 *)frame.text;
                 }
             }
-            v3 = *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 12) + 1;
-            v6 = v6 + 1;
-            *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 12) = v3;
-            if ((s16)v3 >= 4) {
+            s32 value_9 = *(s32 *)&frame.text[12] + 1;
+            count_2++;
+            *(s32 *)&frame.text[12] = value_9;
+            if ((s16)value_9 >= 4) {
                 break;
             }
-            v5 = *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 8);
+            round = *(s32 *)&frame.text[8];
         }
-        v1 = *(s32 *)((*(u8 (*)[6])(whole_frame + 22)) + 2) + 1;
-        v2 = *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 8) + 1;
-        *(s32 *)((*(u8 (*)[6])(whole_frame + 22)) + 2) = v1;
-        *(s32 *)((*(u8 (*)[18])(whole_frame + 4)) + 8) = v2;
-    } while ((s16)v1 < 3);
-    *(s32 *)(self + 0x187f) = 0;
+        value_3 = *(s32 *)&frame.row_code[2] + 1;
+        s32 value_10 = *(s32 *)&frame.text[8] + 1;
+        *(s32 *)&frame.row_code[2] = value_3;
+        *(s32 *)&frame.text[8] = value_10;
+    } while ((s16)value_3 < 3);
+    this->is_side_loaded = 0;
     return 1;
 }

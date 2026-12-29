@@ -1,16 +1,14 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-extern "C" u8 g_00de2f8c[];
-
-extern "C" void fn_00952e9c(s32 a1)
+extern "C" void fn_00952e9c(s32 value)
 {
-    if (a1 != 1) {
-        if (a1 > 1 && a1 <= 3) {
-            *(s32 *)g_00de2f8c = 34;
+    if (value != 1) {
+        if (value > 1 && value <= 3) {
+            error_number = 34;
             return;
         }
     } else {
-        *(s32 *)g_00de2f8c = 33;
+        error_number = 33;
     }
 }

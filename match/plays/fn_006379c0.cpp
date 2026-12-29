@@ -1,105 +1,61 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, s32, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };
+SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009e9f4c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, s32, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };
-struct T {
-    u32 fn_006379c0(s32);
-    void fn_00684230();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual s32 call(s32, s32, s32, s32); };
-
-u32 T::fn_006379c0(s32 a1)
+u32 League::create_group(s32 group)
 {
-    u8 whole_frame[1064];
-    s32 self = (s32)this;
-
+    s32 whole_frame[266];
     u8 frame[4];
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v8 = 0;
-    v7 = 3;
-    *(s8 *)&(*(s32 *)(whole_frame + 4)) = 1;
-    *(s8 *)((u8 *)&(*(s32 *)(whole_frame + 4)) + 1) = 0;
-    *(s8 *)((u8 *)&(*(s32 *)(whole_frame + 4)) + 2) = 0;
-    *(s8 *)((u8 *)&(*(s32 *)(whole_frame + 4)) + 3) = 0;
-    v3 = ((V3c_0 *)self)->call(a1, (u32)&(*(s32 *)(whole_frame + 16)), (u32)&(*(s32 *)(whole_frame + 20)), 0);
-    if (a1 >= 5) {
-        v7 = 4;
+    s32 result;
+    League *child_stage;
+    s32 *count;
+    s32 taken = 0;
+    s32 group_size = 3;
+    *(s8 *)&whole_frame[1] = 1;
+    *(s8 *)((u8 *)&whole_frame[1] + 1) = 0;
+    *(s8 *)((u8 *)&whole_frame[1] + 2) = 0;
+    *(s8 *)((u8 *)&whole_frame[1] + 3) = 0;
+    s32 round_dates = ((V3c_0 *)(s32)this)->call(group, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
+    if (group >= 5) {
+        group_size = 4;
     }
-    v4 = fn_00944e46((s16)v7 * 4);
-    if (v4 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009e9f4c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 576);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        v1 = 0;
-        return v1;
+    s32 group_clubs = allocate((s16)group_size * 4);
+    if (group_clubs == 0) {
+        REPORT_ERROR(ire_lge_cup_source, 576);
+        result = 0;
+        return result;
     }
-    v9 = 0;
-    v11 = v4;
-    if ((s16)v7 > 0) {
+    s32 index = 0;
+    count = (s32 *)group_clubs;
+    if ((s16)group_size > 0) {
         do {
-            if (v9 >= *(s32 *)(self + 242)) {
+            if (index >= (s32)this->entrant_count) {
                 break;
             }
-            v10 = *(s32 *)(*(s32 *)(self + 238) + v9 * 4);
-            if (v10 != 0) {
-                *(s32 *)v11 = v10;
-                v8 = v8 + 1;
-                v11 = v11 + 4;
-                *(s32 *)(*(s32 *)(self + 238) + v9 * 4) = 0;
+            s32 entry_list = ((s32 *)this->entry_list)[index];
+            if (entry_list != 0) {
+                *count = entry_list;
+                taken++;
+                count++;
+                ((s32 *)this->entry_list)[index] = 0;
             }
-            v9 = v9 + 1;
-        } while (v8 < (s16)v7);
+            index++;
+        } while (taken < (s16)group_size);
     }
-    v5 = (u32)new fn_0068b100(self, v7, v4, 1, *(s32 *)(self + 4), v3, *&(*(s32 *)(whole_frame + 16)), *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, (u32)&(*(s32 *)(whole_frame + 4)), *(s16 *)(self + 64), a1, *&(*(s32 *)(whole_frame + 20)), *(s8 *)(self + 81), 1, 0, *(s16 *)(self + 217), -1, 0, 2);
-    *(s32 *)(*(s32 *)(self + 12) + a1 * 4) = v5;
-    fn_009452ca(v4);
-    fn_009452ca(v3);
-    v2 = *(s32 *)(*(s32 *)(self + 12) + a1 * 4);
-    if (v2 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009e9f4c, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 601);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        v1 = 0;
-        return v1;
+    s32 group_league = (u32)(new fn_0068b100((s32)this, group_size, group_clubs, 1, (s32)this->competition, round_dates, whole_frame[4], this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&whole_frame[1], this->year, group, whole_frame[5], this->field_51, 1, 0, this->field_d9, -1, 0, 2));
+    ((s32 *)this->child_stages)[group] = group_league;
+    free_memory(group_clubs);
+    free_memory(round_dates);
+    child_stage = (League *)((s32 *)this->child_stages)[group];
+    if (child_stage == 0) {
+        REPORT_ERROR(ire_lge_cup_source, 601);
+        result = 0;
+        return result;
     }
-    ((T *)v2)->fn_00684230();
-    *(s32 *)(self + 48) = a1;
-    v1 = 1;
-    return v1;
-    return v1;
+    child_stage->send_group_draw_news();
+    this->current_stage = (Club *)group;
+    result = 1;
+    return result;
+    return result;
 }

@@ -1,199 +1,187 @@
-#include "match.h"
-
-extern "C" s32 g_00ae2a38;
-extern "C" s16 g_00ae2c90;
-extern "C" s16 g_00ae2c92;
-extern "C" u8 g_00b63d99[];
-extern "C" u8 g_00b63d9b[];
-s32 fn_00669360(s32);
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    s8 fn_005986b0();
-    s32 fn_005a0590(s32);
-    void fn_00923010(s32, s32);
-    u32 fn_00923630(u32);
-};
 
-u32 T::fn_00923630(u32 a1)
+};
+extern "C" s32 g_00ae2a38;
+namespace here {
+    s32 fn_00669360(s32);
+}
+
+u32 Weather::get_postponement_reason(Preferences *match)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s16 v8;
-    v2 = *(s32 *)&a1;
-    v1 = *(s32 *)(v2 + 24);
-    if (v1 != 0 && *(s32 *)(v1 + 56) != 0 && *(s32 *)(v1 + 60) != 0) {
-        v1 = *(s32 *)(v2 + 20);
-        if (v1 != 0) {
-            v1 = *(s32 *)(v2 + 28);
-            if (*(s32 *)(v1 + 87) != 0) {
-                if (v1 != 0) {
-                    v1 = fn_00669360(v1);
+    s32 result;
+    Preferences *game;
+    s8 value;
+    Finance *balance;
+    s32 roll;
+    s8 finance_state;
+    s32 home_club;
+    s16 days_left;
+    game = match;
+    result = (s32)game->disliked_clubs[2];
+    if (result != 0 && *(s32 *)(result + 56) != 0 && *(s32 *)(result + 60) != 0) {
+        result = (s32)game->disliked_clubs[1];
+        if (result != 0) {
+            result = (s32)game->favourite_staff[0];
+            if (*(s32 *)(result + 87) != 0) {
+                if (result != 0) {
+                    result = here::fn_00669360(result);
                 } else {
-                    v1 = 255;
+                    result = 255;
                 }
-                v7 = *(s32 *)(v2 + 28);
-                if (*(s32 *)(v2 + 20) == *(s32 *)(v7 + 87) && *(s8 *)(*(s32 *)(v2 + 24) + 76) == 0) {
-                    if ((s8)v1 >= 0 && (s8)v1 < 35) {
-                        v1 = (s8)v1 * 72;
-                        v8 = *(s16 *)((u32)g_00b63d99 + v1);
-                        if (v8 > 60) {
-                            if (*(s16 *)((u32)g_00b63d9b + v1) == g_00ae2c92) {
-                                v1 = g_00ae2c90;
-                                if (v8 - 60 < v1) {
+                home_club = (s32)game->favourite_staff[0];
+                if ((s32)game->disliked_clubs[1] == *(s32 *)(home_club + 87) && game->disliked_clubs[2]->short_name[20] == 0) {
+                    if ((s8)result >= 0 && (s8)result < 35) {
+                        result = (s8)result * 72;
+                        days_left = *(s16 *)((u32)&g_00b63d99 + result);
+                        if (days_left > 60) {
+                            if (*(s16 *)((u32)g_00b63d9b + result) == game_year) {
+                                result = *(s16 *)&game_date;
+                                if (days_left - 60 < result) {
                                     goto L15_l;
                                 }
                             }
-                        } else if (*(s16 *)((u32)g_00b63d9b + v1) == g_00ae2c92 && g_00ae2c90 > 340) {
+                        } else if (*(s16 *)((u32)g_00b63d9b + result) == game_year && *(s16 *)&game_date > 340) {
                             goto L15_l;
                         }
                     }
-                    if (*(s8 *)(v2 + 63) == 2) {
-                        v4 = ((T *)g_00ae2a38)->fn_005a0590(v7);
-                        if (v4 != 0) {
-                            v6 = ((T *)v4)->fn_005986b0();
-                            if (v6 != -2) {
-                                if (v6 == -1 && *(s8 *)(v4 + 358) > 15) {
-                                    v5 = fn_0090cfc0(2500);
+                    if (*(s8 *)((s32)game + 63) == 2) {
+                        balance = (Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances((Club *)home_club);
+                        if (balance != 0) {
+                            finance_state = balance->get_wealth_rating();
+                            if (finance_state != -2) {
+                                if (finance_state == -1 && balance->crowding_score > 15) {
+                                    roll = random_below(2500);
                                 } else {
-                                    v5 = fn_0090cfc0(0x1388);
+                                    roll = random_below(0x1388);
                                 }
                             } else {
-                                v5 = fn_0090cfc0(1000);
+                                roll = random_below(1000);
                             }
-                            if (v5 == 0) {
+                            if (roll == 0) {
                                 return 18;
                             }
                         }
                     }
-                    ((T *)self)->fn_00923010((u32)&a1, v2);
-                    v1 = *(s32 *)&a1;
-                    if ((s8)((u32)v1 >> 8) == 5) {
-                        v3 = *(s8 *)((u8 *)&a1 + 2);
-                        v1 = (u8)v3;
-                        if (v3 < 14 && v3 >= 1) {
-                            v1 = *(s32 *)(v2 + 24);
-                            if (*(s8 *)(v1 + 77) == 0) {
-                                v1 = *(s32 *)(v1 + 60);
-                                if (v1 <= 0x4e20) {
-                                    if (v1 > 0x30d4) {
-                                        v1 = fn_0090cfc0(250);
-                                    } else if (v1 > 0x1388) {
-                                        if (*(s8 *)(*(s32 *)(v2 + 28) + 100) == 1) {
-                                            v1 = fn_0090cfc0(150);
+                    get_match_weather((u32)&match, game);
+                    result = (s32)match;
+                    if ((s8)((u32)result >> 8) == 5) {
+                        value = *(s8 *)((u8 *)&match + 2);
+                        result = (u8)value;
+                        if (value < 14 && value >= 1) {
+                            result = (s32)game->disliked_clubs[2];
+                            if (*(s8 *)(result + 77) == 0) {
+                                result = *(s32 *)(result + 60);
+                                if (result <= 0x4e20) {
+                                    if (result > 0x30d4) {
+                                        result = random_below(250);
+                                    } else if (result > 0x1388) {
+                                        if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                            result = random_below(150);
                                         } else {
-                                            v1 = fn_0090cfc0(30);
+                                            result = random_below(30);
                                         }
-                                    } else if (*(s8 *)(*(s32 *)(v2 + 28) + 100) == 1) {
-                                        v1 = fn_0090cfc0(50);
+                                    } else if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                        result = random_below(50);
                                     } else {
-                                        v1 = fn_0090cfc0(10);
+                                        result = random_below(10);
                                     }
-                                    if (v1 == 0) {
+                                    if (result == 0) {
                                         return 9;
                                     }
                                 }
                             }
                         }
                     } else {
-                        if ((s8)((u32)v1 >> 8) == 8) {
-                            v1 = *(s32 *)(v2 + 24);
-                            if (*(s8 *)(v1 + 77) == 0) {
-                                v1 = *(s32 *)(v1 + 60);
-                                if (v1 <= 0x3a98) {
-                                    if (v1 > 0x1d4c) {
-                                        if (*(s8 *)(*(s32 *)(v2 + 28) + 100) == 1) {
-                                            if (fn_0090cfc0(4) != 0) {
+                        if ((s8)((u32)result >> 8) == 8) {
+                            result = (s32)game->disliked_clubs[2];
+                            if (*(s8 *)(result + 77) == 0) {
+                                result = *(s32 *)(result + 60);
+                                if (result <= 0x3a98) {
+                                    if (result > 0x1d4c) {
+                                        if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                            if (random_below(4) != 0) {
                                                 return 5;
                                             }
                                             goto L80_l;
                                         }
-                                    } else if (*(s8 *)(*(s32 *)(v2 + 28) + 100) != 1) {
-                                        v1 = fn_0090cfc0(25);
-                                        if (v1 == 0) {
-                                            v1 = fn_0090cfc0(3);
-                                            if (v1 != 0) {
+                                    } else if (*(s8 *)((s32)game->favourite_staff[0] + 100) != 1) {
+                                        result = random_below(25);
+                                        if (result == 0) {
+                                            result = random_below(3);
+                                            if (result != 0) {
                                                 return 6;
                                             }
                                             goto L15_l;
                                         }
-                                        goto L92_l;
+                                        return 5;
                                     }
-                                    v1 = fn_0090cfc0(30);
-                                    if (v1 != 0) {
-                                        v1 = fn_0090cfc0(15);
+                                    result = random_below(30);
+                                    if (result != 0) {
+                                        result = random_below(15);
                                         goto L91_l;
                                     }
-                                    goto L84_l;
+                                    return 6;
                                 }
                                 goto L15_l;
                             }
                             goto L15_l;
                         }
-                        if ((s8)((u32)v1 >> 8) != 9) {
+                        if ((s8)((u32)result >> 8) != 9) {
                             goto L15_l;
                         }
-                        if ((s8)v1 == 4) {
-                            if (*(s8 *)(*(s32 *)(v2 + 24) + 77) != 0) {
-                                v1 = fn_0090cfc0(10);
-                                if (v1 != 0) {
+                        if ((s8)result == 4) {
+                            if (game->disliked_clubs[2]->short_name[21] != 0) {
+                                result = random_below(10);
+                                if (result != 0) {
                                     goto L15_l;
                                 }
                             }
-                            if (*(s32 *)(*(s32 *)(v2 + 24) + 60) > 0x2710) {
-                                v1 = fn_0090cfc0(20);
-                                if (v1 == 0) {
-                                    v1 = fn_0090cfc0(10);
+                            if (*(s32 *)&game->disliked_clubs[2]->short_name[4] > 0x2710) {
+                                result = random_below(20);
+                                if (result == 0) {
+                                    result = random_below(10);
                                     goto L83_l;
                                 }
-                                goto L92_l;
+                                return 5;
                             }
-                            if (fn_0090cfc0(50) == 0) {
+                            if (random_below(50) == 0) {
                                 return 6;
                             }
-                            v1 = fn_0090cfc0(8);
+                            result = random_below(8);
                             goto L91_l;
                         }
-                        if (*(s8 *)(*(s32 *)(v2 + 24) + 77) != 0) {
-                            v1 = fn_0090cfc0(20);
-                            if (v1 != 0) {
+                        if (game->disliked_clubs[2]->short_name[21] != 0) {
+                            result = random_below(20);
+                            if (result != 0) {
                                 goto L15_l;
                             }
                         }
-                        if (*(s32 *)(*(s32 *)(v2 + 24) + 60) > 0x2710) {
-                            if (fn_0090cfc0(10) != 0) {
+                        if (*(s32 *)&game->disliked_clubs[2]->short_name[4] > 0x2710) {
+                            if (random_below(10) != 0) {
                                 return 5;
                             }
                         } else {
-                            if (fn_0090cfc0(50) == 0) {
+                            if (random_below(50) == 0) {
                                 return 6;
                             }
-                            v1 = fn_0090cfc0(4);
+                            result = random_below(4);
                             goto L91_l;
                         }
                     L80_l:;
                         ;
-                        v1 = fn_0090cfc0(4);
+                        result = random_below(4);
                     L83_l:;
                         ;
-                        if (v1 != 0) {
+                        if (result != 0) {
                             goto L15_l;
                         }
-                    L84_l:;
-                        ;
                         return 6;
                     L91_l:;
                         ;
-                        if (v1 == 0) {
+                        if (result == 0) {
                             goto L15_l;
                         }
-                    L92_l:;
-                        ;
                         return 5;
                     }
                 }

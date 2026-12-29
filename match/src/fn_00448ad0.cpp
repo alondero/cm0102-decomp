@@ -1,102 +1,93 @@
-#include "match.h"
+#include "game.h"
 
-s16 fn_00669950(s32);
-struct T {
-    u32 fn_00448ad0(s32, s32, s32);
-    s32 fn_00452710(s32, s32);
-    s32 fn_004528d0(s32, s32);
-    void fn_00452cb0(s32, u8);
-};
-
-u32 T::fn_00448ad0(s32 a1, s32 a2, s32 a3)
+u32 ClubRecords::add_transfer_totals(s32 fee, Club *buyer, Club *seller)
 {
-    s32 self = (s32)this;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    if (a2 == 0 || a3 == 0) {
+    s32 season_record;
+    s32 value;
+    s32 count;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s16 club_season_year;
+    s32 all_time_record;
+    s32 season_record_2;
+    s32 value_6;
+    s32 count_2;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 value_11;
+    if (buyer == 0 || seller == 0) {
         return 1;
     }
-    v12 = ((T *)self)->fn_004528d0(a3, 1);
-    v11 = ((T *)self)->fn_00452710(a3, 1);
-    v19 = *(s32 *)(v12 + 875);
-    if (v19 == -1) {
-        v18 = a1;
+    season_record_2 = get_season_record(seller, 1);
+    all_time_record = get_all_time_record(seller, 1);
+    value_11 = *(s32 *)(season_record_2 + 875);
+    if (value_11 == -1) {
+        value_10 = fee;
     } else {
-        v18 = v19 + a1;
+        value_10 = value_11 + fee;
     }
-    *(s32 *)(v12 + 875) = v18;
-    *(s16 *)(v12 + 879) = 0;
-    v10 = fn_00669950(a3);
-    v17 = *(s32 *)(v12 + 875);
-    if (v17 > *(s32 *)(v11 + 875)) {
-        if (v17 >= *(s16 *)(a3 + 128) * 1000 + 0x7a120 && v10 != *(s16 *)(v11 + 879)) {
-            v13 = *(s32 *)(self + 44);
-            v14 = 0;
-            if (v13 > 0) {
-                v16 = *(s32 *)a3;
-                v15 = *(s32 *)(self + 36);
+    *(s32 *)(season_record_2 + 875) = value_10;
+    *(s16 *)(season_record_2 + 879) = 0;
+    club_season_year = get_club_season_year(seller);
+    value_9 = *(s32 *)(season_record_2 + 875);
+    if (value_9 > *(s32 *)(all_time_record + 875)) {
+        if (value_9 >= seller->reputation * 1000 + 0x7a120 && club_season_year != *(s16 *)(all_time_record + 879)) {
+            value_6 = (s32)this->field_2c;
+            count_2 = 0;
+            if (value_6 > 0) {
+                value_8 = *(s32 *)seller;
+                value_7 = (s32)this->field_24;
                 do {
-                    if (*(s32 *)v15 == v16 && *(s8 *)(v15 + 4) == 31) {
+                    if (*(s32 *)value_7 == value_8 && *(s8 *)(value_7 + 4) == 31) {
                         goto L16_l;
                     }
-                    v14 = v14 + 1;
-                    v15 = v15 + 6;
-                } while (v14 < v13);
+                    count_2++;
+                    value_7 += 6;
+                } while (count_2 < value_6);
             }
-            ((T *)self)->fn_00452cb0(*(s32 *)a3, 31);
+            queue_record_news(*(s32 *)seller, 31);
         }
     L16_l:;
         ;
-        *(s32 *)(v11 + 875) = *(s32 *)(v12 + 875);
-        *(s16 *)(v11 + 879) = v10;
+        *(s32 *)(all_time_record + 875) = *(s32 *)(season_record_2 + 875);
+        *(s16 *)(all_time_record + 879) = club_season_year;
     }
-    v3 = ((T *)self)->fn_004528d0(a2, 1);
-    v11 = ((T *)self)->fn_00452710(a2, 1);
-    v9 = *(s32 *)(v3 + 869);
-    if (v9 == -1) {
-        *(s32 *)(v3 + 869) = a1;
+    season_record = get_season_record(buyer, 1);
+    all_time_record = get_all_time_record(buyer, 1);
+    value_5 = *(s32 *)(season_record + 869);
+    if (value_5 == -1) {
+        *(s32 *)(season_record + 869) = fee;
     } else {
-        *(s32 *)(v3 + 869) = v9 + a1;
+        *(s32 *)(season_record + 869) = value_5 + fee;
     }
-    *(s16 *)(v3 + 873) = 0;
-    v10 = fn_00669950(a2);
-    v8 = *(s32 *)(v11 + 869);
-    if (*(s32 *)(v3 + 869) > v8) {
-        if (v8 >= *(s16 *)(a2 + 128) * 1000 + 0x7a120) {
-            v4 = *(s32 *)(self + 44);
-            v5 = 0;
-            if (v4 > 0) {
-                v7 = *(s32 *)a2;
-                v6 = *(s32 *)(self + 36);
+    *(s16 *)(season_record + 873) = 0;
+    club_season_year = get_club_season_year(buyer);
+    value_4 = *(s32 *)(all_time_record + 869);
+    if (*(s32 *)(season_record + 869) > value_4) {
+        if (value_4 >= buyer->reputation * 1000 + 0x7a120) {
+            value = (s32)this->field_2c;
+            count = 0;
+            if (value > 0) {
+                value_3 = *(s32 *)buyer;
+                value_2 = (s32)this->field_24;
                 do {
-                    if (*(s32 *)v6 == v7 && *(s8 *)(v6 + 4) == 30) {
+                    if (*(s32 *)value_2 == value_3 && *(s8 *)(value_2 + 4) == 30) {
                         goto L28_l;
                     }
-                    v5 = v5 + 1;
-                    v6 = v6 + 6;
-                } while (v5 < v4);
+                    count++;
+                    value_2 += 6;
+                } while (count < value);
             }
-            ((T *)self)->fn_00452cb0(*(s32 *)a2, 30);
+            queue_record_news(*(s32 *)buyer, 30);
         L28_l:;
             ;
         }
-        *(s32 *)(v11 + 869) = *(s32 *)(v3 + 869);
-        *(s16 *)(v11 + 873) = v10;
+        *(s32 *)(all_time_record + 869) = *(s32 *)(season_record + 869);
+        *(s16 *)(all_time_record + 873) = club_season_year;
     }
     return 1;
 }

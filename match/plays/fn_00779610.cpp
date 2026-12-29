@@ -1,123 +1,72 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a645e4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00b63c98;
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b74318;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" s16 g_00b77c7a;
-void fn_005e8290(s32, s32, s32);
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    s32 fn_005fd6b0(s32, s32);
     s8 fn_0076d810(s32, s32, s32);
-    s32 fn_0076e010(s32, s32);
-    void fn_00775f90(s32, s32, s32, s32);
-    void fn_00776250(s32, s32, s32);
+    void call_up_replacement(s32, s32, s32, s32);  // fn_00775f90
+    void add_to_squad(s32, s32, s32);  // fn_00776250
     void fn_007762f0(s32, s32, s32);
-    s32 fn_007ff010(s32);
 };
+extern "C" s32 g_00b63c98;
 
-s32 fn_00779610(s32 a1)
+s32 run_squad_change_click(s32 widget)
 {
     u8 whole_frame[512];
-
-
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    v18 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v18 == 2) {
-        v6 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-        v16 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-        v17 = ((T *)(u32)g_00b74450)->fn_007ff010(2);
-        v11 = *(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768);
-        if (v11 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00a645e4, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 310);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+    Person *person;
+    Person *human;
+    s8 old_type;
+    s32 command = row_first_or_usual((u32)&screens, (s16)widget);
+    if (command == 2) {
+        person = (Person *)screens.get_page_value(0);
+        s8 squad_type = screens.get_page_value(1);
+        s32 is_adding = screens.get_page_value(2);
+        human = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+        if (human == 0) {
+            REPORT_ERROR(national_teams_screens_source, 310);
             return 0;
         }
-        v10 = *(s32 *)(v11 + 36);
-        if (v10 == 0) {
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_00a645e4, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 318);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+        s32 team = (s32)human->national_job_nation;
+        if (team == 0) {
+            REPORT_ERROR(national_teams_screens_source, 318);
             return 0;
         }
-        v9 = *(s32 *)(g_00b74318 + 4) + *(s32 *)*(s32 *)(v10 + 83) * 110;
-        v8 = v9;
-        v12 = v9;
-        v13 = v9;
-        v7 = v9;
-        v15 = 0;
-        if (*(s32 *)(v6 + 36) != 0) {
-            v14 = ((T *)(u32)g_00b74450)->fn_007ff010(3);
-            ((T *)g_00b74318)->fn_007762f0(*(s32 *)(v10 + 83), v14, v6);
-            v15 = 0;
-            v7 = v13;
-            if (((T *)g_00b74318)->fn_0076e010(*(s32 *)(v10 + 83), v14) != 0) {
-                v15 = 0;
-                v7 = v12;
-                if (v14 != 0) {
-                    v15 = 0;
-                    v7 = v8;
-                    if (((T *)g_00b63c98)->fn_005fd6b0(v11, 0) == 0) {
-                        v15 = 1;
-                        v7 = ((T *)g_00b74318)->fn_0076d810(v6, v9, (s8)(v14 == 2));
+        s32 nation_record = competition_manager->nation_records + *(s32 *)*(s32 *)(team + 83) * 110;
+        s8 value = nation_record;
+        s8 value_2 = nation_record;
+        s8 value_3 = nation_record;
+        s8 position_group = nation_record;
+        s32 needs_replacement = 0;
+        if (person->national_job_nation != 0) {
+            old_type = screens.get_page_value(3);
+            ((T *)competition_manager)->fn_007762f0(*(s32 *)(team + 83), old_type, (s32)person);
+            needs_replacement = 0;
+            position_group = value_3;
+            if (competition_manager->is_squad_picked((Nation *)*(s32 *)(team + 83), old_type) != 0) {
+                needs_replacement = 0;
+                position_group = value_2;
+                if (old_type != 0) {
+                    needs_replacement = 0;
+                    position_group = value;
+                    if (((HumanManager *)(T *)g_00b63c98)->is_second_option_set(human, 0) == 0) {
+                        needs_replacement = 1;
+                        position_group = ((T *)competition_manager)->fn_0076d810((s32)person, nation_record, (s8)(old_type == 2));
                     }
                 }
             }
         }
-        if (v17 != 0) {
-            ((T *)g_00b74318)->fn_00776250(*(s32 *)(v10 + 83), v16, v6);
+        if (is_adding != 0) {
+            ((T *)competition_manager)->add_to_squad(*(s32 *)(team + 83), squad_type, (s32)person);
         }
-        if ((s8)v15 != 0) {
-            ((T *)g_00b74318)->fn_00775f90(*(s32 *)(v10 + 83), v14, v7, v6);
+        if ((s8)needs_replacement != 0) {
+            ((T *)competition_manager)->call_up_replacement(*(s32 *)(team + 83), old_type, position_group, (s32)person);
         }
         return -9;
     }
-    v2 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v2 == 1) {
+    s32 cancel_command = row_first_or_usual((u32)&screens, (s16)widget);
+    if (cancel_command == 1) {
         return -9;
     }
-    v1 = fn_007615d0(a1);
-    if (v1 == 0) {
-        return fn_007643d0(a1);
+    s32 result = run_menubar_action(widget);
+    if (result == 0) {
+        return follow_screen_link(widget);
     }
-    return v1;
+    return result;
 }

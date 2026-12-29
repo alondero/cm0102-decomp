@@ -1,5 +1,6 @@
-#include "match.h"
+#include "game.h"
 /* strstr: where `part` first stands in `text`. */
+
 extern "C" s8 *fn_00945a60(s8 *text, const s8 *part)
 {
     if (*part == 0) {

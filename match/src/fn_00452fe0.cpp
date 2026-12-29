@@ -1,57 +1,47 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098b6a0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-u32 fn_00452fe0(s32 a1)
+u32 clear_club_record(s32 record)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a1 == 0) {
-        fn_00944cff((u32)g_0098b6a0, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x17ed);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    if (record == 0) {
+        split_path(club_records_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x17ed);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    *(s32 *)(a1 + 497) = -0x40800000;
-    *(s32 *)(a1 + 1) = -1;
-    *(s32 *)(a1 + 8) = -1;
-    *(s32 *)(a1 + 14) = -1;
-    *(s32 *)(a1 + 49) = -1;
-    *(s32 *)(a1 + 84) = -1;
-    *(s32 *)(a1 + 119) = -1;
-    *(s32 *)(a1 + 133) = -1;
-    *(s32 *)(a1 + 164) = -1;
-    *(s32 *)(a1 + 195) = -1;
-    *(s32 *)(a1 + 226) = -1;
-    *(s32 *)(a1 + 257) = -1;
-    *(s32 *)(a1 + 280) = -1;
-    *(s32 *)(a1 + 300) = -1;
-    *(s32 *)(a1 + 320) = -1;
-    *(s32 *)(a1 + 340) = -1;
-    *(s8 *)(a1 + 360) = -1;
-    *(s8 *)(a1 + 387) = -1;
-    *(s8 *)(a1 + 414) = -1;
-    *(s8 *)(a1 + 470) = -1;
-    *(s8 *)(a1 + 528) = -1;
-    *(s8 *)(a1 + 555) = -1;
-    *(s16 *)(a1 + 583) = -1;
-    *(s16 *)(a1 + 609) = -1;
-    *(s32 *)(a1 + 675) = -1;
-    *(s32 *)(a1 + 738) = -1;
-    *(s16 *)(a1 + 761) = -1;
-    *(s32 *)(a1 + 787) = -1;
-    *(s32 *)(a1 + 828) = -1;
-    *(s32 *)(a1 + 869) = -1;
-    *(s32 *)(a1 + 875) = -1;
-    *(s32 *)(a1 + 893) = -1;
+    *(s32 *)(record + 497) = -0x40800000;
+    *(s32 *)(record + 1) = -1;
+    *(s32 *)(record + 8) = -1;
+    *(s32 *)(record + 14) = -1;
+    *(s32 *)(record + 49) = -1;
+    *(s32 *)(record + 84) = -1;
+    *(s32 *)(record + 119) = -1;
+    *(s32 *)(record + 133) = -1;
+    *(s32 *)(record + 164) = -1;
+    *(s32 *)(record + 195) = -1;
+    *(s32 *)(record + 226) = -1;
+    *(s32 *)(record + 257) = -1;
+    *(s32 *)(record + 280) = -1;
+    *(s32 *)(record + 300) = -1;
+    *(s32 *)(record + 320) = -1;
+    *(s32 *)(record + 340) = -1;
+    *(s8 *)(record + 360) = -1;
+    *(s8 *)(record + 387) = -1;
+    *(s8 *)(record + 414) = -1;
+    *(s8 *)(record + 470) = -1;
+    *(s8 *)(record + 528) = -1;
+    *(s8 *)(record + 555) = -1;
+    *(s16 *)(record + 583) = -1;
+    *(s16 *)(record + 609) = -1;
+    *(s32 *)(record + 675) = -1;
+    *(s32 *)(record + 738) = -1;
+    *(s16 *)(record + 761) = -1;
+    *(s32 *)(record + 787) = -1;
+    *(s32 *)(record + 828) = -1;
+    *(s32 *)(record + 869) = -1;
+    *(s32 *)(record + 875) = -1;
+    *(s32 *)(record + 893) = -1;
     return 1;
 }

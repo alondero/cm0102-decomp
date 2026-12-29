@@ -1,109 +1,85 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8b94c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_006cdd00(s32);
-    void fn_006cdd50(s32, s8);
-    void fn_006d6f70(s32, s32, s8, s8, s8, s8, s32);
-    u32 fn_008ac3d0(s8, s8);
-};
-
-u32 T::fn_008ac3d0(s8 a1, s8 a2)
+u32 TacticsScreens::apply_substitution(s8 on_shirt, s8 off_shirt)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    if (a1 < 0 || a1 > 19 || a2 < 0 || a2 > 19) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a8b94c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x2055);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    s32 match_ptr;
+    s32 side;
+    s8 *off_player;
+    s32 side_offset;
+    MatchEng *match;
+    s8 on_minute;
+    MatchPl *on_player;
+    s8 position;
+    s32 capped_minute;
+    s16 minute;
+    s32 period_length;
+    if (on_shirt < 0 || on_shirt > 19 || off_shirt < 0 || off_shirt > 19) {
+        REPORT_ERROR(tactics_screens_source, 0x2055);
     } else {
-        v5 = *(s32 *)(self + 4);
-        if (v5 != 0) {
-            v4 = *(s8 *)(self + 3561) * 20;
-            v7 = v5 + a1 * 446 + v4 * 446 + 0x4796;
-            v3 = v5 + a2 * 446 + v4 * 446 + 0x4796;
-            ((T *)v5)->fn_006cdd00(v7);
-            v10 = *(s16 *)(*(s32 *)(self + 4) + 0x8ed0) / 11;
-            *(s8 *)(v7 + 31) = v10;
-            v11 = *(s16 *)(*(s32 *)(self + 4) + 0x8ed4);
-            if (v11 <= 1155) {
-                if (v11 != 1155) {
-                    if (v11 != 495) {
-                        if (v11 != 990) {
+        match = this->match_engine;
+        if (match != 0) {
+            side_offset = this->team_side * 20;
+            on_player = (MatchPl *)((s32)match + on_shirt * 446 + side_offset * 446 + 0x4796);
+            off_player = (s8 *)((s32)match + off_shirt * 446 + side_offset * 446 + 0x4796);
+            match->add_player_to_square(on_player);
+            minute = this->match_engine->match_clock / 11;
+            on_player->minute_came_on = minute;
+            period_length = this->match_engine->period_end_clock;
+            if (period_length <= 1155) {
+                if (period_length != 1155) {
+                    if (period_length != 495) {
+                        if (period_length != 990) {
                             goto L19_l;
                         }
-                        v9 = (s8)v10;
-                        if ((s8)v10 >= 90) {
-                            v9 = 90;
+                        capped_minute = (s8)minute;
+                        if ((s8)minute >= 90) {
+                            capped_minute = 90;
                         }
                     } else {
-                        v9 = (s8)v10;
-                        if ((s8)v10 >= 45) {
-                            v9 = 45;
+                        capped_minute = (s8)minute;
+                        if ((s8)minute >= 45) {
+                            capped_minute = 45;
                         }
                     }
                 } else {
-                    v9 = (s8)v10;
-                    if ((s8)v10 >= 105) {
-                        v9 = 105;
+                    capped_minute = (s8)minute;
+                    if ((s8)minute >= 105) {
+                        capped_minute = 105;
                     }
                 }
             } else {
-                if (v11 != 1320) {
+                if (period_length != 1320) {
                     goto L19_l;
                 }
-                v9 = (s8)v10;
-                if ((s8)v10 >= 120) {
-                    v9 = 120;
+                capped_minute = (s8)minute;
+                if ((s8)minute >= 120) {
+                    capped_minute = 120;
                 }
             }
-            *(s8 *)(v7 + 31) = v9;
+            on_player->minute_came_on = capped_minute;
         L19_l:;
             ;
-            v8 = *(s8 *)(v3 + 25);
-            if (v8 == -2) {
-                *(s8 *)(v7 + 25) = *(s8 *)(v3 + 26);
+            position = off_player[25];
+            if (position == -2) {
+                on_player->position_slot = off_player[26];
             } else {
-                *(s8 *)(v7 + 25) = v8;
+                on_player->position_slot = position;
             }
-            ((T *)*(s32 *)(self + 4))->fn_006cdd50(v3, -1);
-            v6 = *(s8 *)(v7 + 31);
-            *(s8 *)(v3 + 32) = v6;
-            *(s8 *)(v3 + 25) = -4;
-            *(s8 *)(v3 + 30) = 1;
-            { s32 q = *(s8 *)(self + 3561) * 208 + *(s32 *)(self + 4) + 0x9032; *(s8 *)(q + 23) -= 1; }
-            v2 = self + 3561;
-            v1 = self + 4;
-            if (*(s8 *)(v3 + 34) > -1) {
-                ((T *)*(s32 *)(*(s32 *)v1 + 0x8f7a))->fn_006d6f70(0x20d7, *(s32 *)v1, a1, *(s8 *)v2, a2, *(s8 *)v2, 0);
+            this->match_engine->take_player_off_square((MatchPl *)off_player, -1);
+            on_minute = on_player->minute_came_on;
+            off_player[32] = on_minute;
+            off_player[25] = -4;
+            off_player[30] = 1;
+            { s32 q = this->team_side * 208 + (s32)this->match_engine + 0x9032; *(s8 *)(q + 23) -= 1; }
+            side = (s32)&this->team_side;
+            match_ptr = (s32)&this->match_engine;
+            if (off_player[34] > -1) {
+                ((MatchEng2 *)*(s32 *)(*(s32 *)match_ptr + 0x8f7a))->add_match_event(0x20d7, (MatchEng *)*(s32 *)match_ptr, on_shirt, *(s8 *)side, off_shirt, *(s8 *)side, 0);
                 return 1;
             }
-            ((T *)*(s32 *)(*(s32 *)v1 + 0x8f7a))->fn_006d6f70(0x1f5b, *(s32 *)v1, a1, *(s8 *)v2, a2, *(s8 *)v2, 0);
+            ((MatchEng2 *)*(s32 *)(*(s32 *)match_ptr + 0x8f7a))->add_match_event(0x1f5b, (MatchEng *)*(s32 *)match_ptr, on_shirt, *(s8 *)side, off_shirt, *(s8 *)side, 0);
             return 1;
         }
     }

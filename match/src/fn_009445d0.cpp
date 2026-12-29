@@ -1,41 +1,37 @@
 #include "match.h"
 
-extern "C" void fn_009452ca(s32);
+extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
 
-void fn_009445d0(s32 a1, s32 a2)
+void fn_009445d0(s32 pool, s32 memory)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 == 0) {
+    if (pool == 0) {
         *(s32 *)156 = 0x5500aaff;
         fn_0094791c(16, 0x271b);
     }
-    if (a2 != 0) {
-        v1 = a2 - 16;
-        if (*(s32 *)(a2 - 16) != -0x55ac3a56) {
-            *(s32 *)(a1 + 156) = 0x5500aaff;
-            fn_0094791c(a1 + 16, 0x2719);
+    if (memory != 0) {
+        s32 header = memory - 16;
+        if (*(s32 *)(memory - 16) != -0x55ac3a56) {
+            *(s32 *)(pool + 156) = 0x5500aaff;
+            fn_0094791c(pool + 16, 0x2719);
         }
-        v4 = *(s32 *)(v1 + 4);
-        if (*(s8 *)(v4 + v1 + 16) != 90) {
-            *(s32 *)(a1 + 156) = 0x5500aaff;
-            fn_0094791c(a1 + 16, 0x2719);
+        s32 size = *(s32 *)(header + 4);
+        if (*(s8 *)(size + header + 16) != 90) {
+            *(s32 *)(pool + 156) = 0x5500aaff;
+            fn_0094791c(pool + 16, 0x2719);
         }
-        if (*(s8 *)(v4 + v1 + 17) != -16) {
-            *(s32 *)(a1 + 156) = 0x5500aaff;
-            fn_0094791c(a1 + 16, 0x2719);
+        if (*(s8 *)(size + header + 17) != -16) {
+            *(s32 *)(pool + 156) = 0x5500aaff;
+            fn_0094791c(pool + 16, 0x2719);
         }
-        v3 = *(s32 *)(a1 + 12);
-        v2 = *(s32 *)(v1 + 8);
-        if (*(s32 *)(v3 + v2 * 4) != v1) {
-            *(s32 *)(a1 + 156) = 0x5500aaff;
-            fn_0094791c(a1 + 16, 0x271f);
+        s32 blocks = *(s32 *)(pool + 12);
+        s32 entry_index = *(s32 *)(header + 8);
+        if (*(s32 *)(blocks + entry_index * 4) != header) {
+            *(s32 *)(pool + 156) = 0x5500aaff;
+            fn_0094791c(pool + 16, 0x271f);
         }
-        *(s32 *)(v3 + v2 * 4) = 0;
-        *(s32 *)(a1 + 4) -= 1;
-        fn_009452ca(v1);
+        *(s32 *)(blocks + entry_index * 4) = 0;
+        *(s32 *)(pool + 4) -= 1;
+        free_memory(header);
     }
 }

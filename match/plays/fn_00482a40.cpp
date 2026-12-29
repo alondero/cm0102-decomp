@@ -1,109 +1,88 @@
-#include "match.h"
-
-extern "C" u8 g_0099155c[];
-extern "C" u8 g_0099156c[];
-extern "C" u8 g_0099157c[];
-extern "C" u8 g_00991588[];
-extern "C" u8 g_00991594[];
+#include "game.h"
 extern "C" s32 g_00ae2c74;
-extern "C" s32 g_00b74448;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00de1f64[];
-s32 fn_0053b900(s32);
-s32 fn_0053ca90(s32);
-s8 fn_00544820(s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_00600c90(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_00838de0();
 struct T {
-    s32 fn_005c6830();
-    s32 fn_005c68b0();
-    s32 fn_005c6920();
-    s32 fn_007f8420();
-    s32 fn_007f8500(s32);
-    void fn_00804030(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+
 };
 
-u32 fn_00482a40(s32 a1, s16 a2, s16 a3)
+u32 draw_club_action_button(Club *club, s16 colour, s16 paper)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    if (fn_00838de0() != 0) {
-        if (fn_00600a50(a1, 1, 1, 0, 0) == 0 && fn_00544820(a1) != 0) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00991594);
-            ((T *)(u32)g_00b74450)->fn_00804030(660, 4, 785, 24, 48, a3, 12, 1, a2, (u32)g_00de1f64, 100, 0);
+    Club **fixture;
+    s32 news_item;
+    s32 current_page_slot;
+    s32 value;
+    s16 value_2;
+    s8 count;
+    s32 is_human_club_2;
+    s32 is_human_club_3;
+    s32 is_human_club_4;
+    if (is_new_manager_page() != 0) {
+        if (is_managed_by_human(club, 1, 1, 0, 0) == 0 && is_in_running_competition(club) != 0) {
+            format_text(text_buffer, g_00991594);
+            screens.draw_button(660, 4, 785, 24, 48, paper, 12, 1, colour, text_buffer, 100, 0);
             return 1;
         }
     } else {
-        if (((T *)g_00b74448)->fn_007f8420() != 0 && ((T *)g_00b74448)->fn_007f8500(a1) == 0 && fn_0053b900(a1) == 0) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00991588);
-            ((T *)(u32)g_00b74450)->fn_00804030(660, 4, 785, 24, 48, a3, 12, 1, a2, (u32)g_00de1f64, 106, 0);
+        if (((ScoutManager *)*(s32 *)&scout_manager)->is_search_session_open() != 0 && ((ScoutManager *)*(s32 *)&scout_manager)->is_club_searched(club) == 0 && is_human_club(club) == 0) {
+            format_text(text_buffer, g_00991588);
+            screens.draw_button(660, 4, 785, 24, 48, paper, 12, 1, colour, text_buffer, 106, 0);
             return 1;
         }
-        if (fn_00600c90(a1, 0, 1) == 0) {
-            v2 = ((T *)g_00ae2c74)->fn_005c68b0();
-            if (v2 != 0) {
-                v9 = fn_0053b900(*(s32 *)(v2 + 12));
-                if (fn_0053b900(a1) != 0 == (v9 != 0)) {
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099157c);
-                    ((T *)(u32)g_00b74450)->fn_00804030(660, 4, 785, 24, 48, a3, 12, 1, a2, (u32)g_00de1f64, 102, v2);
+        if (is_managed_by_current_human(club, 0, 1) == 0) {
+            news_item = ((Friendly *)(T *)g_00ae2c74)->find_news_item_for_page();
+            if (news_item != 0) {
+                is_human_club_4 = is_human_club((Club *)*(s32 *)(news_item + 12));
+                if (is_human_club(club) != 0 == (is_human_club_4 != 0)) {
+                    format_text(text_buffer, g_0099157c);
+                    screens.draw_button(660, 4, 785, 24, 48, paper, 12, 1, colour, text_buffer, 102, news_item);
                     return 1;
                 }
             }
-            v1 = ((T *)g_00ae2c74)->fn_005c6920();
-            if (v1 != 0 && *(s32 *)(a1 + 83) == *(s32 *)(v1 + 4)) {
-                v8 = fn_0053b900(a1);
-                if (v8 != 0 == (fn_0053b900(*(s32 *)v1) != 0)) {
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099157c);
-                    ((T *)(u32)g_00b74450)->fn_00804030(660, 4, 785, 24, 48, a3, 12, 1, a2, (u32)g_00de1f64, 103, v1);
+            fixture = (Club **)((Friendly *)(T *)g_00ae2c74)->find_fixture_for_page();
+            if (fixture != 0 && (s32)club->nation == (s32)fixture[1]) {
+                is_human_club_3 = is_human_club(club);
+                if (is_human_club_3 != 0 == (is_human_club(*fixture) != 0)) {
+                    format_text(text_buffer, g_0099157c);
+                    screens.draw_button(660, 4, 785, 24, 48, paper, 12, 1, colour, text_buffer, 103, (s32)fixture);
                     return 1;
                 }
             }
-            v3 = ((T *)g_00ae2c74)->fn_005c6830();
-            if (v3 != 0) {
-                v7 = fn_0053b900(a1);
-                if (v7 != 0 == (fn_0053b900(*(s32 *)v3) != 0)) {
-                    v5 = *(s16 *)(v3 + 19);
-                    v4 = 0;
-                    v6 = 0;
-                    if (v5 > 0) {
+            current_page_slot = ((Friendly *)(T *)g_00ae2c74)->find_current_page_slot();
+            if (current_page_slot != 0) {
+                is_human_club_2 = is_human_club(club);
+                if (is_human_club_2 != 0 == (is_human_club((Club *)*(s32 *)current_page_slot) != 0)) {
+                    value_2 = *(s16 *)(current_page_slot + 19);
+                    value = 0;
+                    count = 0;
+                    if (value_2 > 0) {
                         do {
-                            if (v4 != 0) {
+                            if (value != 0) {
                                 goto L28_l;
                             }
-                            if (*(s32 *)(v3 + v6 * 4 + 21) == a1) {
-                                v4 = 1;
+                            if (*(s32 *)(current_page_slot + count * 4 + 21) == (s32)club) {
+                                value = 1;
                             }
-                            v6 = v6 + 1;
-                        } while (v6 < v5);
-                        if (v4 == 0) {
+                            count++;
+                        } while (count < value_2);
+                        if (value == 0) {
                             goto L29_l;
                         }
                     L28_l:;
                         ;
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_0099156c);
-                        ((T *)(u32)g_00b74450)->fn_00804030(660, 4, 785, 24, 48, a3, 12, 1, a2, (u32)g_00de1f64, 104, v3);
+                        format_text(text_buffer, g_0099156c);
+                        screens.draw_button(660, 4, 785, 24, 48, paper, 12, 1, colour, text_buffer, 104, current_page_slot);
                         return 1;
                     }
                 L29_l:;
                     ;
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099157c);
-                    ((T *)(u32)g_00b74450)->fn_00804030(660, 4, 785, 24, 48, a3, 12, 1, a2, (u32)g_00de1f64, 105, v3);
+                    format_text(text_buffer, g_0099157c);
+                    screens.draw_button(660, 4, 785, 24, 48, paper, 12, 1, colour, text_buffer, 105, current_page_slot);
                     return 1;
                 }
             }
         }
-        if (fn_0053ca90(a1) == 0 && fn_00544820(a1) != 0) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_0099155c);
-            ((T *)(u32)g_00b74450)->fn_00804030(660, 4, 785, 24, 48, a3, 12, 1, a2, (u32)g_00de1f64, 101, 0);
+        if (get_acting_manager(club) == 0 && is_in_running_competition(club) != 0) {
+            format_text(text_buffer, g_0099155c);
+            screens.draw_button(660, 4, 785, 24, 48, paper, 12, 1, colour, text_buffer, 101, 0);
             return 1;
         }
     }

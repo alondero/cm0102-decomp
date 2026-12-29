@@ -1,30 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_004c06c0(s32 a1, s32 a2)
+s32 compare_fixtures(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = *(s8 *)(a1 + 66) - *(s8 *)(a2 + 66);
-    if (v5 == 0) {
-        v4 = *(s16 *)(a1 + 50) - *(s16 *)(a2 + 50);
-        if (v4 == 0) {
-            v3 = *(s16 *)(a1 + 52) - *(s16 *)(a2 + 52);
-            if (v3 == 0) {
-                v2 = *(s16 *)(a1 + 48) - *(s16 *)(a2 + 48);
-                if (v2 == 0) {
-                    v1 = fn_0090c1d0(*(s32 *)(a1 + 28) + 56, *(s32 *)(a2 + 28) + 56, 1, 0);
-                    return v1;
+    s32 result = *(s8 *)(first + 66) - *(s8 *)(second + 66);
+    if (result == 0) {
+        s32 result_2 = *(s16 *)(first + 50) - *(s16 *)(second + 50);
+        if (result_2 == 0) {
+            s32 result_3 = *(s16 *)(first + 52) - *(s16 *)(second + 52);
+            if (result_3 == 0) {
+                s32 result_4 = *(s16 *)(first + 48) - *(s16 *)(second + 48);
+                if (result_4 == 0) {
+                    s32 result_5 = compare_text_folded((char *)(*(s32 *)(first + 28) + 56), (char *)(*(s32 *)(second + 28) + 56), 1, 0);
+                    return result_5;
                 }
-                return v2;
+                return result_4;
             }
-            return v3;
+            return result_3;
         }
-        return v4;
+        return result_2;
     }
-    return v5;
+    return result;
 }

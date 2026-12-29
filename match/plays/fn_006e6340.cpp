@@ -1,6 +1,8 @@
-#include "match.h"
-// number 0x00800000
-
+#include "game.h"
+struct T {
+    s32 fn_0054c8e0(s32, s32);
+    s16 get_jadedness(s32);  // fn_0062c3d0
+};
 struct Bits0_1 {
     u8 field : 1;
 };
@@ -8,535 +10,508 @@ struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-extern "C" u8 g_00a15d50[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae1080[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u16 g_00ae2c92;
 extern "C" s32 g_00b63d28;
-extern "C" s32 g_00b74350;
 extern "C" s32 g_00de1f54;
-s32 fn_005407e0(s32, s32, s32);
-s32 fn_005444a0(s32, s32);
-s32 fn_00547810(s32, s32);
-s32 fn_00547840(s32, s32);
-s32 fn_00547d30(s32, s32);
-s32 fn_00547d60(s32, s32);
-s32 fn_005b7d20(s32);
-s32 fn_006e86d0(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_004cf5a0(s32);
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_0054c8e0(s32, s32);
-    s32 fn_0054cdb0(s32, s32);
-    s16 fn_0062c3d0(s32);
-    s32 fn_0062c590(s32, s32);
-    s32 fn_0062ed70(s32);
-    s8 fn_007c1950(s32);
-    double fn_007c1e30(s32, s32, s32, float);
-    s8 fn_007c6830(s32, s32, s32, s32);
-    s32 fn_008c7260(s32);
-    s32 fn_008c7560(s32, s32, s32);
-};
-
 #pragma optimize("p", on)
-u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
+namespace here {
+    s32 fn_005407e0(s32, s32, s32);
+    s32 fn_005b7d20(s32);
+}
+// number 0x00800000
+
+u32 rate_player_for_selection(s32 person, s16 position, s32 flags, s32 club, s32 slot, s32 staff)
 {
     u8 whole_frame[56];
-
-
-    s32 v1;
-    double v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    double v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s8 v31;
-    s32 v32;
-    s32 v33;
-    double v34;
-    double v35;
-    s32 v36;
-    s16 v37;
-    s32 v38;
-    s32 v39;
-    double v40;
-    double v41;
-    s16 v42;
-    s16 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    double v47;
-    double v48;
-    s32 v49;
-    s32 v50;
-    double v51;
-    s8 v52;
-    s32 v53;
-    s32 v54;
-    s8 v55;
-    float v56;
-    s32 v57;
-    s16 v58;
-    s16 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    float v63;
-    float v64;
-    double v65;
-    s8 v66;
-    s32 v67;
-    s8 v68;
-    s8 v69;
-    double v70;
-    s8 v71;
-    double v72;
-    s32 v73;
-    s32 v74;
-    s32 v75;
-    s32 v76;
-    double v77;
-    s32 v78;
-    s8 v79;
-    s8 v80;
-    s32 v81;
-    s32 v82;
-    s8 v83;
-    s8 v84;
-    s8 v85;
-    s8 v86;
-    s8 v87;
-    s8 v88;
-    s8 v89;
-    s8 v90;
-    s32 v91;
-    s32 v92;
-    s32 v93;
-    s32 v94;
-    s32 v95;
-    s32 v96;
-    u32 v97;
-    s32 v98;
-    s32 v99;
-    s32 v100;
-    s32 v101;
-    u32 v102;
-    s32 v103;
-    s32 v104;
-    s32 v105;
-    u8 v106;
-    u8 v107;
-    u8 v108;
-    s16 v109;
-    s8 v110;
-    double v111;
-    double v112;
-    u8 v113;
-    s32 v114;
-    s8 v115;
-    s32 v116;
-    s32 v117;
-    s32 v118;
-    double v119;
-    s32 v120;
-    s32 v121;
-    s32 v122;
-    float v123;
-    double v124;
-    s16 v125;
-    s32 v126;
-    s32 v127;
-    s16 v128;
-    s32 v129;
-    s32 v130;
-    s32 v131;
-    s32 v132;
-    s32 v133;
-    s32 v134;
-    s32 v135;
-    s32 v136;
-    s32 v137;
-    s32 v138;
-    s32 v139;
-    s32 v140;
-    s32 v141;
-    s32 v142;
-    s32 v143;
-    s8 v144;
-    s32 v145;
-    s32 v146;
-    s32 v147;
-    s32 v148;
-    v54 = 0;
-    v53 = 0;
-    *(s32 *)(*(u8 (*)[36])(whole_frame + 4)) = -1;
-    v134 = 0;
-    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 16) = 0x2710;
-    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 12) = 100;
-    if (a1 != 0) {
-        v21 = *(s32 *)(a1 + 97);
-        if (v21 != 0) {
-            v148 = a3 & 2048;
-            *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 24) = v148;
-            if (v148 == 0 || (a3 & 0x210000) != 0) {
-                v147 = ((T *)g_00b63d28)->fn_0062c590(a1, 0);
-                *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 16) = v147;
-                *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 12) = (s16)v147 / 100;
+    s32 value;
+    double number;
+    Competition *division;
+    Club *club_2;
+    s32 value_2;
+    double number_2;
+    StaffContracts *staff_contracts;
+    s8 value_3;
+    s32 value_4;
+    s32 value_5;
+    u16 *work_permit;
+    s32 value_6;
+    s8 value_7;
+    s32 value_8;
+    s32 value_9;
+    u16 *work_permit_2;
+    s32 value_10;
+    s32 value_11;
+    NonPlayer *manager_stats;
+    Person *manager;
+    Player *player;
+    s32 value_12;
+    s32 value_13;
+    s32 value_14;
+    s32 discipline;
+    s32 value_15;
+    s32 value_16;
+    s32 work_rate;
+    s32 value_17;
+    s32 pace;
+    s8 pace_2;
+    s32 value_18;
+    s32 value_19;
+    double s32_2;
+    double s32_3;
+    s32 value_20;
+    s16 value_21;
+    s32 current_injury;
+    s32 value_22;
+    double number_3;
+    double number_4;
+    s16 value_23;
+    s16 value_24;
+    s32 value_25;
+    s32 value_26;
+    Club *club_3;
+    double number_5;
+    double number_6;
+    s32 value_27;
+    s32 current_injury_2;
+    double number_7;
+    s8 count;
+    s32 value_28;
+    s32 value_29;
+    s8 value_30;
+    float weighted_stat;
+    PlayerStats2 *player_stats_2;
+    s16 result;
+    s16 value_31;
+    s32 value_32;
+    s32 value_33;
+    s32 value_34;
+    float number_8;
+    float default_value;
+    double weighted_stat_2;
+    s8 value_35;
+    s32 value_36;
+    s8 value_37;
+    s8 value_38;
+    double number_9;
+    s8 value_39;
+    double number_10;
+    s32 value_40;
+    s32 result_2;
+    s32 value_41;
+    s32 value_42;
+    double number_11;
+    s32 attacking_midfielder;
+    s8 attacking_midfielder_2;
+    s8 midfielder;
+    s32 value_43;
+    s32 value_44;
+    s8 midfielder_2;
+    s8 attacking_midfielder_3;
+    s8 midfielder_3;
+    s8 defensive_midfielder;
+    s8 wing_back;
+    s8 midfielder_4;
+    s8 defensive_midfielder_2;
+    s8 defender;
+    s32 value_45;
+    s32 central;
+    s32 value_46;
+    s32 central_2;
+    Club *club_4;
+    s32 unused;
+    u32 value_47;
+    Club *contract;
+    Club *club_5;
+    Person *contract_2;
+    Person *contract_3;
+    u32 value_48;
+    s32 value_49;
+    Nation *nation;
+    s32 value_50;
+    u8 value_51;
+    u8 value_52;
+    u8 value_53;
+    s16 whole_frame_2;
+    s8 language_level;
+    double number_12;
+    double s32_4;
+    u8 value_54;
+    s32 value_55;
+    s8 first_language;
+    Nation *nation_2;
+    Player *player_2;
+    Club *club_6;
+    double number_13;
+    s32 value_56;
+    s32 *pointer;
+    s32 value_57;
+    float default_value_2;
+    double number_14;
+    s16 value_58;
+    s32 known_percent;
+    s32 value_59;
+    s16 value_60;
+    s32 value_61;
+    s32 value_62;
+    s32 value_63;
+    s32 *pointer_2;
+    s32 value_64;
+    s32 value_65;
+    Club *club_7;
+    s32 unused_2;
+    s32 whole_frame_3;
+    s32 value_66;
+    s32 value_67;
+    s32 *pointer_3;
+    s32 value_68;
+    s32 value_69;
+    s32 value_70;
+    s8 value_71;
+    s32 value_72;
+    ContractManager *contract_manager_2_2;
+    s32 match_fitness;
+    s32 value_73;
+    value_29 = 0;
+    value_28 = 0;
+    *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] = -1;
+    value_65 = 0;
+    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 16) = 0x2710;
+    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 12) = 100;
+    if (person != 0) {
+        player = (Player *)*(s32 *)(person + 97);
+        if (player != 0) {
+            value_73 = flags & 2048;
+            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 24) = value_73;
+            if (value_73 == 0 || (flags & 0x210000) != 0) {
+                match_fitness = ((Injury *)(T *)g_00b63d28)->get_match_fitness((Person *)person, 0);
+                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 16) = match_fitness;
+                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 12) = (s16)match_fitness / 100;
             }
-            v69 = *(s8 *)(a1 + 24);
-            v146 = *(s32 *)g_00ae1050;
-            if (v146 != 0) {
-                *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 8) = ((T *)v146)->fn_004cf5f0(a1, a4);
+            value_38 = *(s8 *)(person + 24);
+            contract_manager_2_2 = (ContractManager *)*(s32 *)(u8 *)&contract_manager_2;
+            if (contract_manager_2_2 != 0) {
+                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 8) = contract_manager_2_2->find_contract_with_club((Person *)person, (Club *)club);
             } else {
-                *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 8) = 0;
+                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 8) = 0;
             }
-            if (a5 > -1) {
-                v134 = 1;
+            if (slot > -1) {
+                value_65 = 1;
             }
-            if (a6 != 0) {
-                v19 = *(s32 *)(a6 + 105);
-                v20 = a6;
+            if (staff != 0) {
+                manager_stats = (NonPlayer *)*(s32 *)(staff + 105);
+                manager = (Person *)staff;
             } else {
-                if (a4 != 0) {
-                    v20 = *(s32 *)(a4 + 207);
-                    if (v20 != 0) {
-                        v19 = *(s32 *)(v20 + 105);
+                if (club != 0) {
+                    manager = (Person *)*(s32 *)(club + 207);
+                    if (manager != 0) {
+                        manager_stats = manager->non_player;
                         goto L16_l;
                     }
                 }
-                v19 = 0;
-                v20 = 0;
+                manager_stats = 0;
+                manager = 0;
             }
         L16_l:;
             ;
-            v129 = fn_005407e0(a1, v20, 0);
-            v128 = v129;
-            v125 = v129;
-            v145 = fn_005b7d20(v21);
-            *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 20) = v145;
-            v76 = 0;
-            if ((s16)v145 == 0) {
-                v76 = -100;
+            value_61 = here::fn_005407e0(person, (s32)manager, 0);
+            value_60 = value_61;
+            value_58 = value_61;
+            value_72 = here::fn_005b7d20((s32)player);
+            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 20) = value_72;
+            value_42 = 0;
+            if ((s16)value_72 == 0) {
+                value_42 = -100;
             }
-            if ((a3 & 1024) == 0) {
-                if ((s8)(a2 & 1) != 0) {
-                    v75 = v76 + *(s8 *)(v21 + 15) * *(s8 *)(v21 + 15) - 300;
+            if ((flags & 1024) == 0) {
+                if ((s8)(position & 1) != 0) {
+                    value_41 = value_42 + player->goalkeeper * player->goalkeeper - 300;
                     goto L71_l;
                 }
-                if ((s8)(v145 & 1) != 0) {
-                    v75 = v76 - 200;
+                if ((s8)(value_72 & 1) != 0) {
+                    value_41 = value_42 - 200;
                     goto L71_l;
                 }
-                if ((s8)(a2 & 2) != 0) {
-                    v75 = v76 + *(s32 *)((u32)g_00a15d50 + *(s8 *)(v21 + 16) * 4);
+                if ((s8)(position & 2) != 0) {
+                    value_41 = value_42 + ((s32 *)position_selection_scores)[player->sweeper];
                     goto L71_l;
                 }
-                if ((s8)(a2 & 4) != 0) {
-                    v75 = v76 + *(s32 *)((u32)g_00a15d50 + *(s8 *)(v21 + 17) * 4);
+                if ((s8)(position & 4) != 0) {
+                    value_41 = value_42 + ((s32 *)position_selection_scores)[player->defender];
                     goto L71_l;
                 }
-                if (a2 == 8) {
-                    v87 = *(s8 *)(v21 + 22);
-                    v90 = *(s8 *)(v21 + 17);
-                    if (v90 > v87) {
-                        v87 = v90;
+                if (position == 8) {
+                    wing_back = player->wing_back;
+                    defender = player->defender;
+                    if (defender > wing_back) {
+                        wing_back = defender;
                     }
-                    v89 = *(s8 *)(v21 + 18);
-                    if (v89 > v87) {
-                        v87 = v89;
+                    defensive_midfielder_2 = player->defensive_midfielder;
+                    if (defensive_midfielder_2 > wing_back) {
+                        wing_back = defensive_midfielder_2;
                     }
-                    v88 = *(s8 *)(v21 + 19);
-                    if (v88 > v87) {
-                        v87 = v88;
+                    midfielder_4 = player->midfielder;
+                    if (midfielder_4 > wing_back) {
+                        wing_back = midfielder_4;
                     }
-                    v75 = v76 + *(s32 *)((u32)g_00a15d50 + v87 * 4);
+                    value_41 = value_42 + ((s32 *)position_selection_scores)[wing_back];
                     goto L71_l;
                 }
-                if ((s8)(a2 & 8) != 0) {
-                    if ((s16)(a2 & 2048) == 0 && (s8)(a2 & 128) == 0) {
-                        v75 = v76 + *(s32 *)((u32)g_00a15d50 + *(s8 *)(v21 + 18) * 4);
+                if ((s8)(position & 8) != 0) {
+                    if ((s16)(position & 2048) == 0 && (s8)(position & 128) == 0) {
+                        value_41 = value_42 + ((s32 *)position_selection_scores)[player->defensive_midfielder];
                         goto L71_l;
                     }
-                    v75 = v76 + *(s32 *)((u32)g_00a15d50 + *(s8 *)(v21 + 22) * 4);
+                    value_41 = value_42 + ((s32 *)position_selection_scores)[player->wing_back];
                     goto L71_l;
                 }
-                if ((s8)(a2 & 16) != 0) {
-                    if ((s16)(a2 & 2048) == 0 && (s8)(a2 & 128) == 0) {
-                        if (a2 == 16) {
-                            v84 = *(s8 *)(v21 + 20);
-                            v86 = *(s8 *)(v21 + 18);
-                            v144 = v84;
-                            if (v84 <= v86) {
-                                v144 = v86;
+                if ((s8)(position & 16) != 0) {
+                    if ((s16)(position & 2048) == 0 && (s8)(position & 128) == 0) {
+                        if (position == 16) {
+                            attacking_midfielder_3 = player->attacking_midfielder;
+                            defensive_midfielder = player->defensive_midfielder;
+                            value_71 = attacking_midfielder_3;
+                            if (attacking_midfielder_3 <= defensive_midfielder) {
+                                value_71 = defensive_midfielder;
                             }
-                            v85 = *(s8 *)(v21 + 19);
-                            if (v144 > v85) {
-                                if (v84 <= v86) {
-                                    v84 = v86;
+                            midfielder_3 = player->midfielder;
+                            if (value_71 > midfielder_3) {
+                                if (attacking_midfielder_3 <= defensive_midfielder) {
+                                    attacking_midfielder_3 = defensive_midfielder;
                                 }
                             } else {
-                                v84 = v85;
+                                attacking_midfielder_3 = midfielder_3;
                             }
-                            v75 = v76 + *(s32 *)((u32)g_00a15d50 + v84 * 4);
+                            value_41 = value_42 + ((s32 *)position_selection_scores)[attacking_midfielder_3];
                             goto L71_l;
                         }
-                        v83 = *(s8 *)(v21 + 19);
-                        v142 = v83;
-                        v81 = *(s8 *)(v21 + 20) - 5;
-                        v143 = v81;
-                        if (v81 <= v142) {
-                            v143 = v142;
+                        midfielder_2 = player->midfielder;
+                        value_69 = midfielder_2;
+                        value_43 = player->attacking_midfielder - 5;
+                        value_70 = value_43;
+                        if (value_43 <= value_69) {
+                            value_70 = value_69;
                         }
-                        v82 = *(s8 *)(v21 + 18) - 5;
-                        if (v143 > v82) {
-                            if (v81 <= v142) {
-                                v81 = (u8)v83;
+                        value_44 = player->defensive_midfielder - 5;
+                        if (value_70 > value_44) {
+                            if (value_43 <= value_69) {
+                                value_43 = (u8)midfielder_2;
                             }
                         } else {
-                            v81 = (u8)v82;
+                            value_43 = (u8)value_44;
                         }
-                        v75 = v76 + *(s32 *)((u32)g_00a15d50 + (s8)v81 * 4);
+                        value_41 = value_42 + ((s32 *)position_selection_scores)[(s8)value_43];
                         goto L71_l;
                     }
-                    v79 = *(s8 *)(v21 + 20);
-                    v80 = *(s8 *)(v21 + 19);
-                    if (v79 <= v80) {
-                        v79 = v80;
+                    attacking_midfielder_2 = player->attacking_midfielder;
+                    midfielder = player->midfielder;
+                    if (attacking_midfielder_2 <= midfielder) {
+                        attacking_midfielder_2 = midfielder;
                     }
-                    v75 = v76 + *(s32 *)((u32)g_00a15d50 + v79 * 4);
+                    value_41 = value_42 + ((s32 *)position_selection_scores)[attacking_midfielder_2];
                     goto L71_l;
                 }
-                if ((s8)(a2 & 32) != 0) {
-                    if ((s16)(a2 & 2048) == 0 && (s8)(a2 & 128) == 0) {
-                        v78 = *(s8 *)(v21 + 20);
-                        v77 = (double)v78;
-                        *(double *)((*(u8 (*)[16])(whole_frame + 40)) + 8) = (double)(*(s8 *)(v21 + 26) + v78) * 0.5;
-                        if (v77 <= *(double *)((*(u8 (*)[16])(whole_frame + 40)) + 8)) {
-                            v77 = *(double *)((*(u8 (*)[16])(whole_frame + 40)) + 8);
+                if ((s8)(position & 32) != 0) {
+                    if ((s16)(position & 2048) == 0 && (s8)(position & 128) == 0) {
+                        attacking_midfielder = player->attacking_midfielder;
+                        number_11 = (double)attacking_midfielder;
+                        *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = (double)(player->free_role + attacking_midfielder) * 0.5;
+                        if (number_11 <= *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8)) {
+                            number_11 = *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8);
                         }
-                        v75 = v76 + *(s32 *)((u32)g_00a15d50 + (s32)v77 * 4);
+                        value_41 = value_42 + ((s32 *)position_selection_scores)[(s32)number_11];
                         goto L71_l;
                     }
-                    v75 = v76 + *(s32 *)((u32)g_00a15d50 + *(s8 *)(v21 + 20) * 4);
+                    value_41 = value_42 + ((s32 *)position_selection_scores)[player->attacking_midfielder];
                     goto L71_l;
                 }
-                if ((s8)(a2 & 64) != 0) {
-                    v75 = v76 + *(s32 *)((u32)g_00a15d50 + *(s8 *)(v21 + 21) * 4);
+                if ((s8)(position & 64) != 0) {
+                    value_41 = value_42 + ((s32 *)position_selection_scores)[player->attacker];
                     goto L71_l;
                 }
             }
-            v75 = v76 + 100;
+            value_41 = value_42 + 100;
         L71_l:;
             ;
-            if ((a3 & 512) == 0) {
-                if ((s16)(a2 & 0x1000) != 0) {
-                    v74 = v75 + *(s8 *)(v21 + 26) * 10 - 100;
+            if ((flags & 512) == 0) {
+                if ((s16)(position & 0x1000) != 0) {
+                    result_2 = value_41 + player->free_role * 10 - 100;
                     goto L89_l;
                 }
-                if ((s8)(a2 & 128) != 0) {
-                    v74 = v75 + *(s8 *)(v21 + 24) * 10 - 100;
+                if ((s8)(position & 128) != 0) {
+                    result_2 = value_41 + player->left_side * 10 - 100;
                     goto L89_l;
                 }
-                if ((s16)(a2 & 256) != 0) {
-                    v94 = *(s8 *)(v21 + 25);
-                    v93 = *(s8 *)(v21 + 24) / 2;
-                    if (v93 <= v94) {
-                        v93 = v94;
+                if ((s16)(position & 256) != 0) {
+                    central_2 = player->central;
+                    value_46 = player->left_side / 2;
+                    if (value_46 <= central_2) {
+                        value_46 = central_2;
                     }
-                    v74 = *(s8 *)(v21 + 48) + v75 + v93 * 10 - 120;
+                    result_2 = player->left_foot + value_41 + value_46 * 10 - 120;
                     goto L89_l;
                 }
-                if ((s16)(a2 & 512) != 0) {
-                    v74 = v75 + *(s8 *)(v21 + 25) * 10 - 100;
+                if ((s16)(position & 512) != 0) {
+                    result_2 = value_41 + player->central * 10 - 100;
                     goto L89_l;
                 }
-                if ((s16)(a2 & 1024) != 0) {
-                    v92 = *(s8 *)(v21 + 25);
-                    v91 = *(s8 *)(v21 + 23) / 2;
-                    if (v91 <= v92) {
-                        v91 = v92;
+                if ((s16)(position & 1024) != 0) {
+                    central = player->central;
+                    value_45 = player->right_side / 2;
+                    if (value_45 <= central) {
+                        value_45 = central;
                     }
-                    v74 = *(s8 *)(v21 + 59) + v75 + v91 * 10 - 120;
+                    result_2 = player->right_foot + value_41 + value_45 * 10 - 120;
                     goto L89_l;
                 }
-                if ((s16)(a2 & 2048) != 0) {
-                    v74 = v75 + *(s8 *)(v21 + 23) * 10 - 100;
+                if ((s16)(position & 2048) != 0) {
+                    result_2 = value_41 + player->right_side * 10 - 100;
                     goto L89_l;
                 }
             }
-            v74 = v75 + 100;
+            result_2 = value_41 + 100;
         L89_l:;
             ;
-            if ((s8)(a3 & 64) != 0) {
-                v54 = *(s16 *)(v21 + 11) / 50;
-                if (a4 == *(s32 *)(a1 + 57) && a6 != 0) {
-                    v141 = *(s32 *)(a6 + 66);
-                    *(s32 *)((*(u8 (*)[16])(whole_frame + 40)) + 8) = *(s32 *)(a6 + 62);
-                    *(s32 *)((*(u8 (*)[16])(whole_frame + 40)) + 12) = v141;
-                    if (date_earlier((u32)((*(u8 (*)[16])(whole_frame + 40)) + 8), a1 + 62) != 0) {
-                        v140 = ((T *)(u32)g_00ae2c90)->fn_0054c8e0((u32)(*(u8 (*)[16])(whole_frame + 40)), 365);
-                        v139 = *(s32 *)(v140 + 4);
-                        *(s32 *)((*(u8 (*)[16])(whole_frame + 40)) + 8) = *(s32 *)v140;
-                        *(s32 *)((*(u8 (*)[16])(whole_frame + 40)) + 12) = v139;
-                        if (date_earlier((u32)((*(u8 (*)[16])(whole_frame + 40)) + 8), a1 + 62) != 0) {
-                            *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = g_00ae2c92 * 365 + *(s16 *)g_00ae2c90 - *(u16 *)(a1 + 64) * 365 - *(s16 *)(a1 + 62);
-                            v54 = (s32)((1.375 - (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) * 0.001) * (double)v54);
+            if ((s8)(flags & 64) != 0) {
+                value_29 = player->current_reputation / 50;
+                if (club == *(s32 *)(person + 57) && staff != 0) {
+                    value_68 = *(s32 *)(staff + 66);
+                    *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = *(s32 *)(staff + 62);
+                    *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 12) = value_68;
+                    if (date_earlier((u32)(*(u8 (*)[16])(s32)&whole_frame[40] + 8), person + 62) != 0) {
+                        pointer_3 = (s32 *)((T *)(u8 *)&game_date)->fn_0054c8e0((u32)*(u8 (*)[16])(s32)&whole_frame[40], 365);
+                        value_67 = pointer_3[1];
+                        *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = *pointer_3;
+                        *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 12) = value_67;
+                        if (date_earlier((u32)(*(u8 (*)[16])(s32)&whole_frame[40] + 8), person + 62) != 0) {
+                            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *(u16 *)&game_year * 365 + *(s16 *)(u8 *)&game_date - *(u16 *)(person + 64) * 365 - *(s16 *)(person + 62);
+                            value_29 = (s32)((1.375 - (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) * 0.001) * (double)value_29);
                         }
                     }
                 }
-                v53 = 1;
-                if ((s8)v134 != 0) {
-                    v53 = 1;
-                    if (v54 * 200 < a5) {
+                value_28 = 1;
+                if ((s8)value_65 != 0) {
+                    value_28 = 1;
+                    if (value_29 * 200 < slot) {
                         goto L101_l;
                     }
                 }
             }
-            v52 = v53;
-            if ((s8)(a3 & 16) != 0) {
-                v52 = v53 + 1;
-                *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = *(s16 *)(v21 + 9);
-                v62 = *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28);
-                *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = *(s16 *)(*(s32 *)(a1 + 26) + 142);
-                v54 = v54 + (s32)((double)v62 / ((1.8 - (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) * 0.0001) * 50.0));
-                if ((s8)v134 != 0 && v54 * 200 / v52 < a5) {
+            count = value_28;
+            if ((s8)(flags & 16) != 0) {
+                count = value_28 + 1;
+                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = player->home_reputation;
+                value_34 = *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28);
+                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *(s16 *)(*(s32 *)(person + 26) + 142);
+                value_29 += (s32)((double)value_34 / ((1.8 - (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) * 0.0001) * 50.0));
+                if ((s8)value_65 != 0 && value_29 * 200 / count < slot) {
                     goto L101_l;
                 }
             }
-            if ((s8)(a3 & 32) != 0) {
-                v52 = v52 + 1;
-                v54 = v54 + *(s16 *)(v21 + 13) / 50;
-                if ((s8)v134 != 0 && v54 * 200 / v52 < a5) {
+            if ((s8)(flags & 32) != 0) {
+                count++;
+                value_29 += player->world_reputation / 50;
+                if ((s8)value_65 != 0 && value_29 * 200 / count < slot) {
                     goto L101_l;
                 }
             }
-            v138 = a3 & 4;
-            *(s32 *)((*(u8 (*)[16])(whole_frame + 40)) + 8) = v138;
-            if (v138 != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364) {
-                v61 = (s32)(((T *)g_00b74350)->fn_007c1e30(v21, 5, 18, 6.5) * 20.0);
-                if (v61 != 0) {
-                    v52 = v52 + 1;
-                    v54 = v54 + v61;
+            value_66 = flags & 4;
+            *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = value_66;
+            if (value_66 != 0 && *(s32 *)person < *(s32 *)(u8 *)&person_count) {
+                value_33 = (s32)(((PlayerStats2 *)player_stats)->get_weighted_stat(player, 5, 18, 6.5) * 20.0);
+                if (value_33 != 0) {
+                    count++;
+                    value_29 += value_33;
                 }
             }
-            if ((s8)(a3 & 128) != 0) {
-                if (v52 != 0) {
-                    v126 = v54 * 50 / v52;
-                    v125 = v126;
+            if ((s8)(flags & 128) != 0) {
+                if (count != 0) {
+                    known_percent = value_29 * 50 / count;
+                    value_58 = known_percent;
                 } else {
-                    v126 = v129;
+                    known_percent = value_61;
                 }
-                v52 = v52 + 1;
-                *(s32 *)(*(u8 (*)[36])(whole_frame + 4)) = fn_006e86d0(v20, a1, a4, 2, v126);
-                v54 = v54 + (s16)*(s32 *)(*(u8 (*)[36])(whole_frame + 4));
-                if ((s8)v134 != 0 && v54 * 200 / v52 < a5) {
+                count++;
+                *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] = estimate_player_ability(manager, (Person *)person, (Club *)club, 2, known_percent);
+                value_29 = value_29 + (s16)*(s32 *)*(u8 (*)[36])(s32)&whole_frame[4];
+                if ((s8)value_65 != 0 && value_29 * 200 / count < slot) {
                     return -0x2710;
                 }
             } else {
-                v126 = v129;
-                v125 = v128;
+                known_percent = value_61;
+                value_58 = value_60;
             }
-            v137 = a3 & 256;
-            *(s32 *)(*(u8 (*)[16])(whole_frame + 40)) = v137;
-            if (v137 != 0) {
-                if (v52 != 0) {
-                    v135 = club_of(a1);
-                    v127 = v54 * 25;
-                    if (v135 == a4) {
-                        v126 = v127 / v52 + (u16)(*(s16 *)(*(s32 *)(a1 + 97) + 7) * 25);
+            whole_frame_3 = flags & 256;
+            *(s32 *)*(u8 (*)[16])(s32)&whole_frame[40] = whole_frame_3;
+            if (whole_frame_3 != 0) {
+                if (count != 0) {
+                    club_7 = club_of((Person *)person);
+                    value_59 = value_29 * 25;
+                    if ((s32)club_7 == club) {
+                        known_percent = value_59 / count + (u16)(*(s16 *)(*(s32 *)(person + 97) + 7) * 25);
                     } else {
-                        v126 = v127 * 2 / v52;
+                        known_percent = value_59 * 2 / count;
                     }
-                    v125 = v126;
+                    value_58 = known_percent;
                 }
-                v58 = fn_006e86d0(v20, a1, a4, 1, v126);
-                if (*(s16 *)(*(u8 (*)[36])(whole_frame + 4)) > -1) {
-                    v60 = *(s32 *)(*(u8 (*)[36])(whole_frame + 4));
-                    v59 = v60;
-                    if (v58 < (s16)v60) {
-                        v58 = v59;
+                result = estimate_player_ability(manager, (Person *)person, (Club *)club, 1, known_percent);
+                if (*(s16 *)*(u8 (*)[36])(s32)&whole_frame[4] > -1) {
+                    value_32 = *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4];
+                    value_31 = value_32;
+                    if (result < (s16)value_32) {
+                        result = value_31;
                     }
                 }
-                v52 = v52 + 1;
-                v54 = v54 + v58;
-                if ((s8)v134 != 0 && v54 * 200 / v52 < a5) {
+                count++;
+                value_29 += result;
+                if ((s8)value_65 != 0 && value_29 * 200 / count < slot) {
                     goto L101_l;
                 }
             }
-            if ((a3 & 0x40000) != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364) {
-                v63 = (double)((T *)g_00b74350)->fn_007c1950(v21) * 0.2;
-                if (a4 == *(s32 *)(a1 + 57) && a6 != 0) {
-                    v133 = *(s32 *)(a6 + 66);
-                    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = *(s32 *)(a6 + 62);
-                    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 32) = v133;
-                    if (date_earlier((u32)((*(u8 (*)[36])(whole_frame + 4)) + 28), a1 + 62) != 0) {
-                        v132 = ((T *)(u32)g_00ae2c90)->fn_0054c8e0((u32)(*(u8 (*)[36])(whole_frame + 4)), 365);
-                        v131 = *(s32 *)(v132 + 4);
-                        *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = *(s32 *)v132;
-                        *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 32) = v131;
-                        if (date_earlier((u32)((*(u8 (*)[36])(whole_frame + 4)) + 28), a1 + 62) != 0) {
-                            *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = g_00ae2c92 * 365 + *(s16 *)g_00ae2c90 - *(u16 *)(a1 + 64) * 365 - *(s16 *)(a1 + 62);
-                            v63 = ((365.0 - (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28)) * 7.5 + (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) * v63) * 0.0027397260273972603;
+            if ((flags & 0x40000) != 0 && *(s32 *)person < *(s32 *)(u8 *)&person_count) {
+                number_8 = (double)((PlayerStats *)player_stats)->get_recent_form_rating(player) * 0.2;
+                if (club == *(s32 *)(person + 57) && staff != 0) {
+                    value_64 = *(s32 *)(staff + 66);
+                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *(s32 *)(staff + 62);
+                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 32) = value_64;
+                    if (date_earlier((u32)(*(u8 (*)[36])(s32)&whole_frame[4] + 28), person + 62) != 0) {
+                        pointer_2 = (s32 *)((T *)(u8 *)&game_date)->fn_0054c8e0((u32)*(u8 (*)[36])(s32)&whole_frame[4], 365);
+                        value_63 = pointer_2[1];
+                        *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *pointer_2;
+                        *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 32) = value_63;
+                        if (date_earlier((u32)(*(u8 (*)[36])(s32)&whole_frame[4] + 28), person + 62) != 0) {
+                            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *(u16 *)&game_year * 365 + *(s16 *)(u8 *)&game_date - *(u16 *)(person + 64) * 365 - *(s16 *)(person + 62);
+                            number_8 = ((365.0 - (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28)) * 7.5 + (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) * number_8) * 0.0027397260273972603;
                         }
                     }
                 }
-                if (v63 > 6.8) {
-                    v54 = v54 + (s8)(s32)((v63 * 3.125 - 21.0) * (double)v52);
-                    v55 = v52;
+                if (number_8 > 6.8) {
+                    value_29 += (s8)(s32)((number_8 * 3.125 - 21.0) * (double)count);
+                    value_30 = count;
                     goto L153_l;
                 }
-                if (v63 > 0.0) {
-                    v54 = v54 + (s8)(s32)((v63 * 6.25 - 42.0) * (double)v52);
-                    v55 = v52;
+                if (number_8 > 0.0) {
+                    value_29 += (s8)(s32)((number_8 * 6.25 - 42.0) * (double)count);
+                    value_30 = count;
                     goto L153_l;
                 }
             }
-            v55 = v52;
+            value_30 = count;
         L153_l:;
             ;
-            if ((s8)(a3 & 2) != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364) {
-                v123 = 6.800000190734863;
-                if (v55 != 0) {
-                    v130 = v54 / v55;
-                    if (v130 > 150) {
-                        v124 = (double)(v130 - 150) * 0.05000000074505806 + 6.800000190734863;
-                        if (7.3 < v124) {
+            if ((s8)(flags & 2) != 0 && *(s32 *)person < *(s32 *)(u8 *)&person_count) {
+                default_value_2 = 6.800000190734863;
+                if (value_30 != 0) {
+                    value_62 = value_29 / value_30;
+                    if (value_62 > 150) {
+                        number_14 = (double)(value_62 - 150) * 0.05000000074505806 + 6.800000190734863;
+                        if (7.3 < number_14) {
                             goto L161_l;
                         }
                         goto L162_l;
                     }
                 }
-                if (v125 > 150) {
-                    v124 = (double)(v125 - 150) * 0.05000000074505806 + 6.800000190734863;
-                    if (7.3 >= v124) {
+                if (value_58 > 150) {
+                    number_14 = (double)(value_58 - 150) * 0.05000000074505806 + 6.800000190734863;
+                    if (7.3 >= number_14) {
                         goto L162_l;
                     }
                 } else {
@@ -544,300 +519,299 @@ u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
                 }
             L161_l:;
                 ;
-                v124 = 7.3;
+                number_14 = 7.3;
             L162_l:;
                 ;
-                v123 = v124;
+                default_value_2 = number_14;
             L163_l:;
                 ;
-                v56 = ((T *)g_00b74350)->fn_007c1e30(v21, 6, 18, v123);
-                if (a4 == *(s32 *)(a1 + 57) && a6 != 0) {
-                    v122 = *(s32 *)(a6 + 66);
-                    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = *(s32 *)(a6 + 62);
-                    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 32) = v122;
-                    if (date_earlier((u32)((*(u8 (*)[36])(whole_frame + 4)) + 28), a1 + 62) != 0) {
-                        v121 = ((T *)(u32)g_00ae2c90)->fn_0054c8e0((u32)(*(u8 (*)[36])(whole_frame + 4)), 365);
-                        v120 = *(s32 *)(v121 + 4);
-                        *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = *(s32 *)v121;
-                        *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 32) = v120;
-                        if (date_earlier((u32)((*(u8 (*)[36])(whole_frame + 4)) + 28), a1 + 62) != 0) {
-                            *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = g_00ae2c92 * 365 + *(s16 *)g_00ae2c90 - *(u16 *)(a1 + 64) * 365 - *(s16 *)(a1 + 62);
-                            v56 = ((365.0 - (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28)) * 7.5 + (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) * v56) * 0.0027397260273972603;
-                            if (v69 > *(s8 *)(*(s32 *)(a1 + 97) + 15) / 10 + 34) {
-                                v57 = g_00b74350;
-                                if (*(double *)(v57 + 24) != 0.0) {
-                                    v119 = *(double *)(v57 + 16) / *(double *)(v57 + 24);
+                weighted_stat = ((PlayerStats2 *)player_stats)->get_weighted_stat(player, 6, 18, default_value_2);
+                if (club == *(s32 *)(person + 57) && staff != 0) {
+                    value_57 = *(s32 *)(staff + 66);
+                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *(s32 *)(staff + 62);
+                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 32) = value_57;
+                    if (date_earlier((u32)(*(u8 (*)[36])(s32)&whole_frame[4] + 28), person + 62) != 0) {
+                        pointer = (s32 *)((T *)(u8 *)&game_date)->fn_0054c8e0((u32)*(u8 (*)[36])(s32)&whole_frame[4], 365);
+                        value_56 = pointer[1];
+                        *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *pointer;
+                        *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 32) = value_56;
+                        if (date_earlier((u32)(*(u8 (*)[36])(s32)&whole_frame[4] + 28), person + 62) != 0) {
+                            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *(u16 *)&game_year * 365 + *(s16 *)(u8 *)&game_date - *(u16 *)(person + 64) * 365 - *(s16 *)(person + 62);
+                            weighted_stat = ((365.0 - (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28)) * 7.5 + (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) * weighted_stat) * 0.0027397260273972603;
+                            if (value_38 > *(s8 *)(*(s32 *)(person + 97) + 15) / 10 + 34) {
+                                player_stats_2 = (PlayerStats2 *)player_stats;
+                                if (player_stats_2->rating_count != 0.0) {
+                                    number_13 = player_stats_2->rating_total / player_stats_2->rating_count;
                                 } else {
-                                    v119 = 6.8;
+                                    number_13 = 6.8;
                                 }
-                                if (v56 > v119) {
-                                    if (*(double *)(v57 + 24) != 0.0) {
-                                        v56 = (*(double *)(v57 + 16) / *(double *)(v57 + 24) + v56) * 0.5;
-                                        goto L180_l;
+                                if (weighted_stat > number_13) {
+                                    if (player_stats_2->rating_count != 0.0) {
+                                        weighted_stat = (player_stats_2->rating_total / player_stats_2->rating_count + weighted_stat) * 0.5;
+                                    } else {
+                                        weighted_stat = (6.8 + weighted_stat) * 0.5;
                                     }
-                                    v56 = (6.8 + v56) * 0.5;
-                                    goto L180_l;
                                 }
                                 goto L180_l;
                             }
                         }
                     }
                 }
-                v57 = g_00b74350;
+                player_stats_2 = (PlayerStats2 *)player_stats;
             L180_l:;
                 ;
-                if (v56 > 8.0) {
-                    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = v55;
-                    v54 = v54 + (s8)(s32)((v56 * 25.0 - 170.0) * (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28));
-                } else if (v56 > 6.8) {
-                    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = v55;
-                    v54 = v54 + (s8)(s32)((v56 * 12.5 - 85.0) * (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28));
-                } else if (v56 > 0.0) {
-                    *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = v55;
-                    v54 = v54 + (s8)(s32)((v56 * 25.0 - 170.0) * (double)*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 28));
+                if (weighted_stat > 8.0) {
+                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = value_30;
+                    value_29 += (s8)(s32)((weighted_stat * 25.0 - 170.0) * (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28));
+                } else if (weighted_stat > 6.8) {
+                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = value_30;
+                    value_29 += (s8)(s32)((weighted_stat * 12.5 - 85.0) * (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28));
+                } else if (weighted_stat > 0.0) {
+                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = value_30;
+                    value_29 += (s8)(s32)((weighted_stat * 25.0 - 170.0) * (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28));
                 }
-                if (a4 != 0) {
-                    v118 = *(s32 *)(a1 + 57);
-                    if (a4 == v118 || v118 != 0 && *(s32 *)(a4 + 83) == *(s32 *)(v118 + 83)) {
-                        v64 = v56 * 0.9;
-                        v65 = ((T *)v57)->fn_007c1e30(v21, 1, 18, v64);
-                        if (v65 > 6.8) {
-                            v54 = v54 + (s8)(s32)((v65 * 6.25 - 43.0) * (double)v55);
-                        } else if (v65 < v64) {
-                            v54 = v54 + (s8)(s32)(((v65 * 85.0) / v64 - 85.0) * (double)v55);
+                if (club != 0) {
+                    club_6 = (Club *)*(s32 *)(person + 57);
+                    if (club == (s32)club_6 || club_6 != 0 && *(s32 *)(club + 83) == (s32)club_6->nation) {
+                        default_value = weighted_stat * 0.9;
+                        weighted_stat_2 = player_stats_2->get_weighted_stat(player, 1, 18, default_value);
+                        if (weighted_stat_2 > 6.8) {
+                            value_29 += (s8)(s32)((weighted_stat_2 * 6.25 - 43.0) * (double)value_30);
+                        } else if (weighted_stat_2 < default_value) {
+                            value_29 += (s8)(s32)(((weighted_stat_2 * 85.0) / default_value - 85.0) * (double)value_30);
                         }
-                        v54 = v54 + (s32)((((T *)g_00b74350)->fn_007c1e30(v21, 6, 20, 1.4249999523162842) * 40.0 - 60.0) * (double)v55);
+                        value_29 += (s32)((((PlayerStats2 *)player_stats)->get_weighted_stat(player, 6, 20, 1.4249999523162842) * 40.0 - 60.0) * (double)value_30);
                     }
                 }
             }
-            if (v55 != 0) {
-                v1 = v54 / v52;
-                if (v1 > 150) {
-                    v1 = (s32)((double)(v1 - 150) * 1.5 + 150.0);
+            if (value_30 != 0) {
+                value = value_29 / count;
+                if (value > 150) {
+                    value = (s32)((double)(value - 150) * 1.5 + 150.0);
                 }
             } else {
-                v1 = 0;
+                value = 0;
             }
-            if ((s8)(a3 & 8) != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364) {
-                v1 = v1 + (s32)((double)*(s8 *)(v21 + 69) * 1.5 - 15.0);
+            if ((s8)(flags & 8) != 0 && *(s32 *)person < *(s32 *)(u8 *)&person_count) {
+                value += (s32)((double)player->morale * 1.5 - 15.0);
             }
-            if ((a3 & 0x4000) != 0) {
-                v67 = (-*(s16 *)(a4 + 128) + 0x1b58) / 100;
-                v66 = v67;
-                if (v67 < 10) {
-                    v66 = 10;
+            if ((flags & 0x4000) != 0) {
+                value_36 = (-*(s16 *)(club + 128) + 0x1b58) / 100;
+                value_35 = value_36;
+                if (value_36 < 10) {
+                    value_35 = 10;
                 }
-                v117 = *(s32 *)(a1 + 97);
-                if (*(s8 *)(v117 + 15) == 20) {
-                    v68 = 36;
+                player_2 = (Player *)*(s32 *)(person + 97);
+                if (player_2->goalkeeper == 20) {
+                    value_37 = 36;
                 } else {
-                    if (*(s8 *)(v117 + 21) != 20) {
-                        v68 = 35;
-                        if (*(s8 *)(v117 + 20) != 20) {
+                    if (player_2->attacker != 20) {
+                        value_37 = 35;
+                        if (player_2->attacking_midfielder != 20) {
                             goto L211_l;
                         }
                     }
-                    v68 = 34;
+                    value_37 = 34;
                 }
             L211_l:;
                 ;
-                if (v69 > v68) {
-                    v51 = (1.0 - (double)(v69 - v68) / (double)v66) * (double)v1;
-                    *(double *)((*(u8 (*)[36])(whole_frame + 4)) + 28) = (double)(v1 - 5);
-                    if (v51 >= *(double *)((*(u8 (*)[36])(whole_frame + 4)) + 28)) {
-                        v51 = *(double *)((*(u8 (*)[36])(whole_frame + 4)) + 28);
+                if (value_38 > value_37) {
+                    number_7 = (1.0 - (double)(value_38 - value_37) / (double)value_35) * (double)value;
+                    *(double *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = (double)(value - 5);
+                    if (number_7 >= *(double *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28)) {
+                        number_7 = *(double *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28);
                     }
-                    v1 = (s32)v51;
+                    value = (s32)number_7;
                 }
-                v50 = ((T *)g_00b63d28)->fn_0062ed70(a1);
-                if (v50 != 0) {
-                    v1 = v1 - *(s16 *)(v50 + 44);
+                current_injury_2 = ((Injury *)(T *)g_00b63d28)->get_current_injury((Person *)person);
+                if (current_injury_2 != 0) {
+                    value -= *(s16 *)(current_injury_2 + 44);
                 }
-                v114 = *(s32 *)(*(u8 (*)[16])(whole_frame + 40));
-                if (v114 != 0) {
-                    v71 = 25;
-                    if (((Bits0_1 *)((*(u8 (*)[36])(whole_frame + 4)) + 20))->field != 0) {
-                        v71 = 29;
+                value_55 = *(s32 *)*(u8 (*)[16])(s32)&whole_frame[40];
+                if (value_55 != 0) {
+                    value_39 = 25;
+                    if (((Bits0_1 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 20))->field != 0) {
+                        value_39 = 29;
                     }
-                    v70 = 3.5 - (double)v52 * 0.67;
-                    if (v69 > v71 && v70 > 0.0) {
-                        v1 = v1 - (s32)((double)(v69 - v71) * v70);
-                    }
-                }
-                if ((s8)(a2 & 1) == 0) {
-                    v49 = *(s8 *)(v21 + 25) / 2 + *(s8 *)(v21 + 24) / 2 + *(s8 *)(v21 + 23) / 2 + *(s8 *)(v21 + 22) / 2 + *(s8 *)(v21 + 21) / 2 + *(s8 *)(v21 + 20) / 2 + *(s8 *)(v21 + 19) / 2 + *(s8 *)(v21 + 18) / 2 + *(s8 *)(v21 + 17) / 2 + *(s8 *)(v21 + 16) / 2;
-                    if (v49 > 35) {
-                        v1 = v1 + (v49 - 20) * (v49 - 20) / 250;
+                    number_9 = 3.5 - (double)count * 0.67;
+                    if (value_38 > value_39 && number_9 > 0.0) {
+                        value -= (s32)((double)(value_38 - value_39) * number_9);
                     }
                 }
-                v1 = v1 + (s32)((double)(*(s8 *)(v21 + 47) - 10) * 0.6666666666666666);
-                v116 = *(s32 *)(a4 + 83);
-                if (v116 != 0) {
-                    v115 = *(s8 *)(v116 + 119);
-                    if (v115 != *(s8 *)(*(s32 *)(a1 + 26) + 119)) {
-                        v110 = ((T *)g_00b74350)->fn_007c6830(a1, a4, v115, 1);
-                        if (v114 != 0) {
-                            v112 = (double)v110;
-                            *(double *)(*(u8 (*)[16])(whole_frame + 40)) = 26.0 - (double)(s8)(v69 - *(s8 *)(a1 + 86) / 2 + 5) * 0.83;
-                            if (v112 <= *(double *)(*(u8 (*)[16])(whole_frame + 40))) {
-                                v112 = *(double *)(*(u8 (*)[16])(whole_frame + 40));
+                if ((s8)(position & 1) == 0) {
+                    value_27 = player->central / 2 + player->left_side / 2 + player->right_side / 2 + player->wing_back / 2 + player->attacker / 2 + player->attacking_midfielder / 2 + player->midfielder / 2 + player->defensive_midfielder / 2 + player->defender / 2 + player->sweeper / 2;
+                    if (value_27 > 35) {
+                        value += (value_27 - 20) * (value_27 - 20) / 250;
+                    }
+                }
+                value += (s32)((double)(player->leadership - 10) * 0.6666666666666666);
+                nation_2 = (Nation *)*(s32 *)(club + 83);
+                if (nation_2 != 0) {
+                    first_language = nation_2->first_language;
+                    if (first_language != *(s8 *)(*(s32 *)(person + 26) + 119)) {
+                        language_level = ((PlayerStats *)player_stats)->get_language_level((Person *)person, (Club *)club, first_language, 1);
+                        if (value_55 != 0) {
+                            s32_4 = (double)language_level;
+                            *(double *)*(u8 (*)[16])(s32)&whole_frame[40] = 26.0 - (double)(s8)(value_38 - *(s8 *)(person + 86) / 2 + 5) * 0.83;
+                            if (s32_4 <= *(double *)*(u8 (*)[16])(s32)&whole_frame[40]) {
+                                s32_4 = *(double *)*(u8 (*)[16])(s32)&whole_frame[40];
                             }
-                            v110 = (s32)v112;
+                            language_level = (s32)s32_4;
                         } else {
-                            v111 = (double)v1 * 0.06 - 5.0;
-                            if (v111 > (double)v110) {
-                                v110 = (s32)v111;
+                            number_12 = (double)value * 0.06 - 5.0;
+                            if (number_12 > (double)language_level) {
+                                language_level = (s32)number_12;
                             }
                         }
-                        v113 = *(u8 *)(a1 + 34);
-                        if (v113 != 0 && v113 * v113 + *(s16 *)(*(s32 *)(a1 + 26) + 142) > 0x1388 && v110 <= 5) {
-                            v110 = 5;
+                        value_54 = *(u8 *)(person + 34);
+                        if (value_54 != 0 && value_54 * value_54 + *(s16 *)(*(s32 *)(person + 26) + 142) > 0x1388 && language_level <= 5) {
+                            language_level = 5;
                         }
-                        switch (v110) {
+                        switch (language_level) {
                         case 9:
-                            v72 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) != 14) {
-                                v47 = v72 * 0.99;
+                            number_10 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) != 14) {
+                                number_5 = number_10 * 0.99;
                                 goto L264_l;
                             }
                             break;
                         case 8:
-                            v72 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) == 14) {
+                            number_10 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) == 14) {
                                 goto L246_l;
                             }
                             break;
                         case 7:
-                            v72 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) == 14) {
+                            number_10 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) == 14) {
                                 goto L248_l;
                             }
                             goto L246_l;
                         case 6:
-                            v72 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) == 14) {
+                            number_10 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) == 14) {
                                 goto L250_l;
                             }
                             goto L248_l;
                         case 5:
-                            v72 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) == 14) {
+                            number_10 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) == 14) {
                                 goto L252_l;
                             }
                             goto L250_l;
                         case 4:
-                            v72 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) == 14) {
+                            number_10 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) == 14) {
                                 goto L254_l;
                             }
                             goto L252_l;
                         case 3:
-                            v72 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) == 14) {
+                            number_10 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) == 14) {
                                 goto L256_l;
                             }
                             goto L254_l;
                         case 2:
-                            v72 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) == 14) {
-                                v47 = v72 * 0.63;
+                            number_10 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) == 14) {
+                                number_5 = number_10 * 0.63;
                                 goto L264_l;
                             }
                             goto L256_l;
                         case 1:
-                            v48 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) != 14) {
-                                v47 = v48 * 0.63;
+                            number_6 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) != 14) {
+                                number_5 = number_6 * 0.63;
                                 goto L264_l;
                             }
                             goto L263_l;
                         case 0:
-                            v48 = (double)v1;
-                            if (*(s8 *)(*(s32 *)(a1 + 26) + 118) == 14) {
-                                v47 = v48 * 0.45;
+                            number_6 = (double)value;
+                            if (*(s8 *)(*(s32 *)(person + 26) + 118) == 14) {
+                                number_5 = number_6 * 0.45;
                                 goto L264_l;
                             }
                             goto L263_l;
                         default:
                             goto L265_l;
                         }
-                        v47 = v72 * 0.98;
+                        number_5 = number_10 * 0.98;
                         goto L264_l;
                     L246_l:;
                         ;
-                        v47 = v72 * 0.96;
+                        number_5 = number_10 * 0.96;
                         goto L264_l;
                     L248_l:;
                         ;
-                        v47 = v72 * 0.93;
+                        number_5 = number_10 * 0.93;
                         goto L264_l;
                     L250_l:;
                         ;
-                        v47 = v72 * 0.89;
+                        number_5 = number_10 * 0.89;
                         goto L264_l;
                     L252_l:;
                         ;
-                        v47 = v72 * 0.84;
+                        number_5 = number_10 * 0.84;
                         goto L264_l;
                     L254_l:;
                         ;
-                        v47 = v72 * 0.78;
+                        number_5 = number_10 * 0.78;
                         goto L264_l;
                     L256_l:;
                         ;
-                        v47 = v72 * 0.71;
+                        number_5 = number_10 * 0.71;
                         goto L264_l;
                     L263_l:;
                         ;
-                        v47 = v48 * 0.54;
+                        number_5 = number_6 * 0.54;
                     L264_l:;
                         ;
-                        v1 = (s32)v47;
+                        value = (s32)number_5;
                     }
                 }
             }
         L265_l:;
             ;
-            v44 = *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 8);
-            if (v44 != 0 && a4 != 0 && (a3 & 0x2000000) != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364) {
-                v46 = *(s32 *)(a1 + 57);
-                if (v46 == 0) {
-                    if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(a1 + 62), *(s32 *)(a1 + 66)) > 60) {
-                        v40 = (double)v1 * 0.75;
+            value_25 = *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 8);
+            if (value_25 != 0 && club != 0 && (flags & 0x2000000) != 0 && *(s32 *)person < *(s32 *)(u8 *)&person_count) {
+                club_3 = (Club *)*(s32 *)(person + 57);
+                if (club_3 == 0) {
+                    if (((DbFiles *)(u8 *)&game_date)->get_days_since((Club *)*(s32 *)(person + 62), (Person *)*(s32 *)(person + 66)) > 60) {
+                        number_3 = (double)value * 0.75;
                     } else {
                         goto L315_l;
                     }
                 } else {
-                    v109 = *(s16 *)(a4 + 128);
-                    v45 = *(s16 *)(v46 + 128) - 1250;
-                    v43 = *(s8 *)(v44 + 61);
-                    *(s32 *)(*(u8 (*)[16])(whole_frame + 40)) = v109;
-                    if (v109 > v45) {
-                        v42 = v43 + 100;
-                        if (v42 < 125) {
-                            v41 = 0.75;
-                            if (v109 != 0) {
-                                v41 = (((double)v45 / (double)*(s32 *)(*(u8 (*)[16])(whole_frame + 40))) * (double)v42) * 0.00800000037997961;
-                                if (v41 > 1.0) {
-                                    v41 = 1.0;
-                                } else if (v41 < 0.75) {
-                                    v41 = 0.75;
+                    whole_frame_2 = *(s16 *)(club + 128);
+                    value_26 = club_3->reputation - 1250;
+                    value_24 = *(s8 *)(value_25 + 61);
+                    *(s32 *)*(u8 (*)[16])(s32)&whole_frame[40] = whole_frame_2;
+                    if (whole_frame_2 > value_26) {
+                        value_23 = value_24 + 100;
+                        if (value_23 < 125) {
+                            number_4 = 0.75;
+                            if (whole_frame_2 != 0) {
+                                number_4 = (((double)value_26 / (double)*(s32 *)*(u8 (*)[16])(s32)&whole_frame[40]) * (double)value_23) * 0.00800000037997961;
+                                if (number_4 > 1.0) {
+                                    number_4 = 1.0;
+                                } else if (number_4 < 0.75) {
+                                    number_4 = 0.75;
                                 }
                             }
-                            if (v69 > 34) {
-                                v41 = v41 * 0.75;
-                            } else if (v69 > 30) {
-                                v41 = v41 * 0.85;
-                            } else if (v69 > 27) {
-                                v41 = v41 * 0.95;
+                            if (value_38 > 34) {
+                                number_4 = number_4 * 0.75;
+                            } else if (value_38 > 30) {
+                                number_4 = number_4 * 0.85;
+                            } else if (value_38 > 27) {
+                                number_4 = number_4 * 0.95;
                             }
-                            if (*(s8 *)(v21 + 15) == 20) {
-                                if (v69 < 18) {
-                                    v41 = v41 * 0.75;
+                            if (player->goalkeeper == 20) {
+                                if (value_38 < 18) {
+                                    number_4 = number_4 * 0.75;
                                     goto L311_l;
                                 }
-                                if (v69 < 20) {
-                                    v41 = v41 * 0.85;
+                                if (value_38 < 20) {
+                                    number_4 = number_4 * 0.85;
                                     goto L311_l;
                                 }
                             } else {
@@ -846,30 +820,30 @@ u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
                         } else {
                             goto L312_l;
                         }
-                    } else if (v43 < 25 && v69 > 30) {
-                        if (v69 > 37) {
-                            v41 = 0.5;
-                        } else if (v69 > 34) {
-                            v41 = 0.75;
+                    } else if (value_24 < 25 && value_38 > 30) {
+                        if (value_38 > 37) {
+                            number_4 = 0.5;
+                        } else if (value_38 > 34) {
+                            number_4 = 0.75;
                         } else {
-                            v41 = 0.8500000238418579;
+                            number_4 = 0.8500000238418579;
                         }
-                        if (v109 > 0x1482 && v69 < 20) {
-                            if (v43 < -75) {
-                                v41 = 0.5;
-                            } else if (v43 < -25) {
-                                v41 = 0.6499999761581421;
-                            } else if (v43 < 0) {
-                                v41 = 0.8500000238418579;
+                        if (whole_frame_2 > 0x1482 && value_38 < 20) {
+                            if (value_24 < -75) {
+                                number_4 = 0.5;
+                            } else if (value_24 < -25) {
+                                number_4 = 0.6499999761581421;
+                            } else if (value_24 < 0) {
+                                number_4 = 0.8500000238418579;
                             }
                         }
-                        if (*(s8 *)(v21 + 15) == 20) {
-                            if (v69 < 18) {
-                                v41 = v41 * 0.75;
+                        if (player->goalkeeper == 20) {
+                            if (value_38 < 18) {
+                                number_4 = number_4 * 0.75;
                                 goto L311_l;
                             }
-                            if (v69 < 21) {
-                                v41 = v41 * 0.85;
+                            if (value_38 < 21) {
+                                number_4 = number_4 * 0.85;
                                 goto L311_l;
                             }
                         } else {
@@ -878,228 +852,227 @@ u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
                     } else {
                         goto L312_l;
                     }
-                    v41 = v41 * 0.95;
+                    number_4 = number_4 * 0.95;
                 L311_l:;
                     ;
-                    v1 = (s32)((double)v1 * v41);
+                    value = (s32)((double)value * number_4);
                 L312_l:;
                     ;
-                    if (fn_005444a0(a1, 0) != 0) {
-                        v40 = (double)v1 * 0.95;
+                    if (has_first_contract_flag((Person *)person, 0) != 0) {
+                        number_3 = (double)value * 0.95;
                     } else {
                         goto L315_l;
                     }
                 }
-                v1 = (s32)v40;
+                value = (s32)number_3;
             L315_l:;
                 ;
-                if (v69 > 34) {
-                    v108 = *(u8 *)(a1 + 34);
-                    if (v108 == 0) {
-                        v1 = (s32)((double)v1 * 0.25);
+                if (value_38 > 34) {
+                    value_53 = *(u8 *)(person + 34);
+                    if (value_53 == 0) {
+                        value = (s32)((double)value * 0.25);
                         goto L352_l;
                     }
-                    if (v108 < 8) {
-                        v1 = (s32)((double)v1 * 0.5);
+                    if (value_53 < 8) {
+                        value = (s32)((double)value * 0.5);
                         goto L352_l;
                     }
-                    if (v69 > 35 && v108 < 25) {
-                        v1 = (s32)((double)v1 * 0.65);
+                    if (value_38 > 35 && value_53 < 25) {
+                        value = (s32)((double)value * 0.65);
                         goto L352_l;
                     }
-                    if (v108 < 15) {
-                        v1 = (s32)((double)v1 * 0.75);
+                    if (value_53 < 15) {
+                        value = (s32)((double)value * 0.75);
                         goto L352_l;
                     }
-                    if (v108 < 35) {
+                    if (value_53 < 35) {
                     } else {
                         goto L353_l;
                     }
                 } else {
-                    if (v69 > 27) {
-                        v107 = *(u8 *)(a1 + 34);
-                        if (v107 == 0) {
-                            v1 = (s32)((double)v1 * 0.5);
+                    if (value_38 > 27) {
+                        value_52 = *(u8 *)(person + 34);
+                        if (value_52 == 0) {
+                            value = (s32)((double)value * 0.5);
                             goto L352_l;
                         }
-                        if (v107 < 8) {
-                            v1 = (s32)((double)v1 * 0.65);
+                        if (value_52 < 8) {
+                            value = (s32)((double)value * 0.65);
                             goto L352_l;
                         }
-                        if (v107 < 15) {
-                            v1 = (s32)((double)v1 * 0.8);
+                        if (value_52 < 15) {
+                            value = (s32)((double)value * 0.8);
                             goto L352_l;
                         }
                         goto L353_l;
                     }
-                    if (v69 > 24) {
-                        v106 = *(s8 *)(a1 + 34);
-                        if (v106 == 0) {
-                            v1 = (s32)((double)v1 * 0.65);
+                    if (value_38 > 24) {
+                        value_51 = *(s8 *)(person + 34);
+                        if (value_51 == 0) {
+                            value = (s32)((double)value * 0.65);
                             goto L352_l;
                         }
-                        if (v106 < 8) {
-                            v1 = (s32)((double)v1 * 0.75);
+                        if (value_51 < 8) {
+                            value = (s32)((double)value * 0.75);
                             goto L352_l;
                         }
-                        if (v106 < 15) {
+                        if (value_51 < 15) {
                             goto L343_l;
                         }
                     } else {
-                        v106 = *(s8 *)(a1 + 34);
-                        if (v69 > 21) {
-                            if (v106 == 0) {
+                        value_51 = *(s8 *)(person + 34);
+                        if (value_38 > 21) {
+                            if (value_51 == 0) {
                                 goto L343_l;
                             }
-                            if (v106 < 6) {
-                                v1 = (s32)((double)v1 * 0.9);
+                            if (value_51 < 6) {
+                                value = (s32)((double)value * 0.9);
                                 goto L352_l;
                             }
-                            if (v106 < 10) {
-                                v1 = (s32)((double)v1 * 0.95);
+                            if (value_51 < 10) {
+                                value = (s32)((double)value * 0.95);
                                 goto L352_l;
                             }
                         } else {
-                            if (v106 > 10) {
+                            if (value_51 > 10) {
                                 goto L351_l;
                             }
                             goto L353_l;
                         }
                     }
-                    if (v106 > 20) {
-                    } else {
+                    if (value_51 <= 20) {
                         goto L353_l;
                     }
                 L351_l:;
                     ;
-                    v1 = 5;
+                    value = 5;
                     goto L352_l;
                 }
             L343_l:;
                 ;
-                v1 = (s32)((double)v1 * 0.85);
+                value = (s32)((double)value * 0.85);
             L352_l:;
                 ;
             }
         L353_l:;
             ;
-            if (*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 24) == 0) {
-                v39 = *(s16 *)((*(u8 (*)[36])(whole_frame + 4)) + 16);
-                if ((a3 & 0x200000) == 0 && ((T *)g_00b63d28)->fn_0062c3d0(*(s32 *)a1) > 1000) {
-                    v39 = v39 - ((T *)g_00b63d28)->fn_0062c3d0(*(s32 *)a1) + 500;
+            if (*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 24) == 0) {
+                value_22 = *(s16 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 16);
+                if ((flags & 0x200000) == 0 && ((T *)g_00b63d28)->get_jadedness(*(s32 *)person) > 1000) {
+                    value_22 = value_22 - ((T *)g_00b63d28)->get_jadedness(*(s32 *)person) + 500;
                 }
-                if (v39 < 0x1388) {
-                    return v39 + v74 * 100 - 0x30d40;
+                if (value_22 < 0x1388) {
+                    return value_22 + result_2 * 100 - 0x30d40;
                 }
-                if (v39 < 0x2328) {
-                    v1 = v1 + v39 * 3 / 100 - 280;
+                if (value_22 < 0x2328) {
+                    value = value + value_22 * 3 / 100 - 280;
                 } else {
-                    v1 = v1 + (-v39 + 0x2710) / -100;
+                    value += (-value_22 + 0x2710) / -100;
                 }
-                v38 = ((T *)g_00b63d28)->fn_0062ed70(a1);
-                if (v38 != 0) {
-                    v37 = *(s16 *)(v38 + 40);
-                    if (v37 <= 10) {
-                        v1 = v1 - v37 * 2;
+                current_injury = ((Injury *)(T *)g_00b63d28)->get_current_injury((Person *)person);
+                if (current_injury != 0) {
+                    value_21 = *(s16 *)(current_injury + 40);
+                    if (value_21 <= 10) {
+                        value -= value_21 * 2;
                     } else {
-                        v1 = v1 - v37 - 20;
+                        value = value - value_21 - 20;
                     }
                 }
             }
-            if ((a3 & 0x200000) != 0) {
-                v36 = *(s16 *)((*(u8 (*)[36])(whole_frame + 4)) + 12);
-                if (v36 >= 99 && *(s8 *)(v21 + 60) > 14 && *(s8 *)(v21 + 45) < 8 && ((T *)g_00b63d28)->fn_0062c3d0(*(s32 *)a1) < 500) {
-                    v1 = v1 - 200;
+            if ((flags & 0x200000) != 0) {
+                value_20 = *(s16 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 12);
+                if (value_20 >= 99 && player->stamina > 14 && player->injury_proneness < 8 && ((T *)g_00b63d28)->get_jadedness(*(s32 *)person) < 500) {
+                    value -= 200;
                 } else {
-                    v1 = v1 - v36 + 100;
+                    value = value - value_20 + 100;
                 }
             }
-            if ((a3 & 0x1000) != 0 && v19 != 0 && a4 != 0 && v74 >= 100) {
-                if (v69 <= 23) {
-                    v1 = v1 + (s32)((double)(*(s8 *)(v19 + 34) - 10) * 0.6666666666666666);
+            if ((flags & 0x1000) != 0 && manager_stats != 0 && club != 0 && result_2 >= 100) {
+                if (value_38 <= 23) {
+                    value += (s32)((double)(manager_stats->youngsters - 10) * 0.6666666666666666);
                 }
-                if (fn_00547d30(a1, a4) != 0) {
-                    v35 = (double)(v1 - 10);
-                    *(double *)(*(u8 (*)[16])(whole_frame + 40)) = (double)v1 * 0.75;
-                    if (v35 >= *(double *)(*(u8 (*)[16])(whole_frame + 40))) {
-                        v35 = *(double *)(*(u8 (*)[16])(whole_frame + 40));
+                if (is_disliked_club((Person *)person, (Club *)club) != 0) {
+                    s32_3 = (double)(value - 10);
+                    *(double *)*(u8 (*)[16])(s32)&whole_frame[40] = (double)value * 0.75;
+                    if (s32_3 >= *(double *)*(u8 (*)[16])(s32)&whole_frame[40]) {
+                        s32_3 = *(double *)*(u8 (*)[16])(s32)&whole_frame[40];
                     }
-                } else if (fn_00547d60(a1, a4) != 0) {
-                    v35 = (double)(v1 + 10);
-                    *(double *)(*(u8 (*)[16])(whole_frame + 40)) = (double)v1 * 1.1;
-                    if (v35 <= *(double *)(*(u8 (*)[16])(whole_frame + 40))) {
-                        v35 = *(double *)(*(u8 (*)[16])(whole_frame + 40));
+                } else if (is_favourite_club((Person *)person, (Club *)club) != 0) {
+                    s32_3 = (double)(value + 10);
+                    *(double *)*(u8 (*)[16])(s32)&whole_frame[40] = (double)value * 1.1;
+                    if (s32_3 <= *(double *)*(u8 (*)[16])(s32)&whole_frame[40]) {
+                        s32_3 = *(double *)*(u8 (*)[16])(s32)&whole_frame[40];
                     }
                 } else {
                     goto L389_l;
                 }
-                v1 = (s32)v35;
+                value = (s32)s32_3;
             L389_l:;
                 ;
-                if (fn_00547840(a1, a6) != 0) {
-                    v1 = v1 - 50;
-                } else if (fn_00547810(a1, a6) != 0) {
-                    v34 = (double)v1 * 1.25;
-                    *(double *)(*(u8 (*)[16])(whole_frame + 40)) = (double)(v1 + 20);
-                    if (v34 <= *(double *)(*(u8 (*)[16])(whole_frame + 40))) {
-                        v34 = *(double *)(*(u8 (*)[16])(whole_frame + 40));
+                if (is_disliked_person_of((Person *)person, (Person *)staff) != 0) {
+                    value -= 50;
+                } else if (is_favourite_person_of((Person *)person, (Person *)staff) != 0) {
+                    s32_2 = (double)value * 1.25;
+                    *(double *)*(u8 (*)[16])(s32)&whole_frame[40] = (double)(value + 20);
+                    if (s32_2 <= *(double *)*(u8 (*)[16])(s32)&whole_frame[40]) {
+                        s32_2 = *(double *)*(u8 (*)[16])(s32)&whole_frame[40];
                     }
-                    v1 = (s32)v34;
+                    value = (s32)s32_2;
                 }
-                v28 = *(s8 *)(v21 + 68);
-                v25 = *(s8 *)(v19 + 20);
-                *(s32 *)(*(u8 (*)[36])(whole_frame + 4)) = v28;
-                v27 = v28 - 10;
-                v26 = v25 * v27 / 3;
-                if (v26 >= 10) {
-                    v26 = 10;
+                work_rate = player->work_rate;
+                discipline = manager_stats->discipline;
+                *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] = work_rate;
+                value_16 = work_rate - 10;
+                value_15 = discipline * value_16 / 3;
+                if (value_15 >= 10) {
+                    value_15 = 10;
                 }
-                v24 = (*(s8 *)(a1 + 91) - 10) * v25 / 3;
-                if (v24 >= 10) {
-                    v24 = 10;
+                value_14 = (*(s8 *)(person + 91) - 10) * discipline / 3;
+                if (value_14 >= 10) {
+                    value_14 = 10;
                 }
-                v23 = (*(s8 *)(a1 + 89) - 10) * *(s8 *)(v20 + 89) / 3;
-                if (v23 >= 10) {
-                    v23 = 10;
+                value_13 = (*(s8 *)(person + 89) - 10) * manager->loyalty / 3;
+                if (value_13 >= 10) {
+                    value_13 = 10;
                 }
-                v22 = v26 + v24 + v23;
-                v18 = v22;
-                if ((s8)(a2 & 1) == 0) {
-                    if ((s8)(a2 & 128) == 0 && (s16)(a2 & 2048) == 0) {
-                        v105 = 1;
+                value_12 = value_15 + value_14 + value_13;
+                value_11 = value_12;
+                if ((s8)(position & 1) == 0) {
+                    if ((s8)(position & 128) == 0 && (s16)(position & 2048) == 0) {
+                        value_50 = 1;
                     } else {
-                        v105 = 0;
+                        value_50 = 0;
                     }
-                    if ((s8)(a2 & 6) == 0) {
-                        if ((s8)(a2 & 8) != 0) {
-                            v22 = *(s8 *)(v21 + 39) / 15 + v22 + *(s8 *)(v19 + 31) * v27 / 6 + *(s8 *)(v21 + 67) * *(s8 *)(v19 + 14) / 150 + *(s8 *)(v21 + 38) * *(s8 *)(v19 + 14) / 325 + *(s8 *)(v19 + 26) * *(s8 *)(v21 + 50) / 40 + (*(s8 *)(v21 + 40) - 10) * *(s8 *)(v19 + 14) / 8 - 10;
-                            v18 = v22;
-                            if (v105 != 0) {
-                                v22 = v22 + *(s8 *)(v21 + 62) / 15 + *(s32 *)(*(u8 (*)[36])(whole_frame + 4)) - 15;
+                    if ((s8)(position & 6) == 0) {
+                        if ((s8)(position & 8) != 0) {
+                            value_12 = player->finishing / 15 + value_12 + manager_stats->pressing * value_16 / 6 + player->vision * manager_stats->attacking / 150 + player->dribbling * manager_stats->attacking / 325 + manager_stats->marking * player->marking / 40 + (player->flair - 10) * manager_stats->attacking / 8 - 10;
+                            value_11 = value_12;
+                            if (value_50 != 0) {
+                                value_12 = value_12 + player->tackling / 15 + *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] - 15;
                             } else {
                                 goto L430_l;
                             }
-                        } else if ((s8)(a2 & 16) != 0) {
-                            v33 = *(s8 *)(v21 + 39) / 10 + v22 + *(s8 *)(v19 + 31) * (*(s32 *)(*(u8 (*)[36])(whole_frame + 4)) - 10) / 6 + *(s8 *)(v21 + 67) * *(s8 *)(v19 + 14) / 100 + *(s8 *)(v21 + 38) * *(s8 *)(v19 + 14) / 150 + (*(s8 *)(v21 + 40) - 10) * *(s8 *)(v19 + 14) / 5 + *(s8 *)(v19 + 26) * *(s8 *)(v21 + 50) / 60 - 10;
-                            if (v105 == 0) {
-                                v22 = v33 + *(s8 *)(v21 + 35) / 15;
+                        } else if ((s8)(position & 16) != 0) {
+                            value_19 = player->finishing / 10 + value_12 + manager_stats->pressing * (*(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] - 10) / 6 + player->vision * manager_stats->attacking / 100 + player->dribbling * manager_stats->attacking / 150 + (player->flair - 10) * manager_stats->attacking / 5 + manager_stats->marking * player->marking / 60 - 10;
+                            if (value_50 == 0) {
+                                value_12 = value_19 + player->crossing / 15;
                             } else {
-                                v22 = v33 + *(s8 *)(v21 + 55) / 15 + *(s32 *)(*(u8 (*)[36])(whole_frame + 4)) + *(s8 *)(v21 + 62) / 15 - 15;
+                                value_12 = value_19 + player->passing / 15 + *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] + player->tackling / 15 - 15;
                             }
                         } else {
-                            if ((s8)(a2 & 32) != 0) {
-                                v32 = *(s8 *)(v21 + 39) / 8 + v22 + *(s8 *)(v21 + 38) * *(s8 *)(v19 + 14) / 150 + *(s8 *)(v21 + 67) * *(s8 *)(v19 + 14) / 75 + *(s8 *)(v19 + 26) * *(s8 *)(v21 + 50) / 150 + (*(s8 *)(v21 + 40) - 10) * *(s8 *)(v19 + 14) / 4 + *(s8 *)(v19 + 31) * v27 / 8 - 10;
-                                if (v105 == 0) {
-                                    v22 = v32 + *(s8 *)(v21 + 35) / 15;
+                            if ((s8)(position & 32) != 0) {
+                                value_18 = player->finishing / 8 + value_12 + player->dribbling * manager_stats->attacking / 150 + player->vision * manager_stats->attacking / 75 + manager_stats->marking * player->marking / 150 + (player->flair - 10) * manager_stats->attacking / 4 + manager_stats->pressing * value_16 / 8 - 10;
+                                if (value_50 == 0) {
+                                    value_12 = value_18 + player->crossing / 15;
                                 } else {
-                                    v22 = *(s8 *)(v21 + 67) / 15 + v32 + *(s8 *)(v21 + 26) - 15;
+                                    value_12 = player->vision / 15 + value_18 + player->free_role - 15;
                                 }
-                                v18 = v22;
-                                if (*(s8 *)(v21 + 38) > 30) {
-                                    v31 = *(s8 *)(v21 + 54);
-                                    v18 = v22;
-                                    if (v31 > 15) {
-                                        v29 = *(s8 *)(v21 + 27) * (*(s8 *)(v21 + 38) / 3) * v31;
+                                value_11 = value_12;
+                                if (player->dribbling > 30) {
+                                    pace_2 = player->pace;
+                                    value_11 = value_12;
+                                    if (pace_2 > 15) {
+                                        value_17 = player->acceleration * (player->dribbling / 3) * pace_2;
                                     } else {
                                         goto L430_l;
                                     }
@@ -1107,18 +1080,18 @@ u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
                                     goto L430_l;
                                 }
                             } else {
-                                v18 = v22;
-                                if ((s8)(a2 & 64) != 0) {
-                                    v22 = *(s8 *)(v21 + 39) / 5 + v22 + *(s8 *)(v21 + 38) * *(s8 *)(v19 + 14) / 175 + *(s8 *)(v19 + 31) * v27 / 10 + *(s8 *)(v21 + 67) * *(s8 *)(v19 + 14) / 200 + (*(s8 *)(v21 + 40) - 10) * *(s8 *)(v19 + 14) / 3 + *(s8 *)(v19 + 26) * *(s8 *)(v21 + 50) / 400 - 10;
-                                    v18 = v22;
-                                    if (v105 != 0) {
-                                        v30 = *(s8 *)(v21 + 54);
-                                        v22 = v22 + *(s8 *)(v21 + 39) / 15 + *(s8 *)(v21 + 64) + v30 + *(s8 *)(v21 + 51) / 15 - 20;
-                                        v18 = v22;
-                                        if (*(s8 *)(v21 + 38) > 30) {
-                                            v18 = v22;
-                                            if (*(s8 *)(v21 + 54) > 15) {
-                                                v29 = *(s8 *)(v21 + 27) * (*(s8 *)(v21 + 38) / 3) * v30;
+                                value_11 = value_12;
+                                if ((s8)(position & 64) != 0) {
+                                    value_12 = player->finishing / 5 + value_12 + player->dribbling * manager_stats->attacking / 175 + manager_stats->pressing * value_16 / 10 + player->vision * manager_stats->attacking / 200 + (player->flair - 10) * manager_stats->attacking / 3 + manager_stats->marking * player->marking / 400 - 10;
+                                    value_11 = value_12;
+                                    if (value_50 != 0) {
+                                        pace = player->pace;
+                                        value_12 = value_12 + player->finishing / 15 + player->technique + pace + player->movement / 15 - 20;
+                                        value_11 = value_12;
+                                        if (player->dribbling > 30) {
+                                            value_11 = value_12;
+                                            if (player->pace > 15) {
+                                                value_17 = player->acceleration * (player->dribbling / 3) * pace;
                                             } else {
                                                 goto L430_l;
                                             }
@@ -1132,106 +1105,105 @@ u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
                                     goto L430_l;
                                 }
                             }
-                            v22 = v22 + v29 / 1500;
+                            value_12 += value_17 / 1500;
                         }
                     } else {
-                        v22 = *(s8 *)(v19 + 31) * v27 / 8 + v22 + *(s8 *)(v21 + 67) * *(s8 *)(v19 + 14) / 250 + *(s8 *)(v21 + 39) * *(s8 *)(v19 + 14) / 350 + *(s8 *)(v21 + 38) * *(s8 *)(v19 + 14) / 500 + (*(s8 *)(v21 + 40) - 10) * *(s8 *)(v19 + 14) / 10 + *(s8 *)(v19 + 26) * *(s8 *)(v21 + 50) / 40 - 10;
-                        v18 = v22;
-                        if (v105 != 0) {
-                            v22 = v22 + *(s8 *)(v21 + 46) - 15;
+                        value_12 = manager_stats->pressing * value_16 / 8 + value_12 + player->vision * manager_stats->attacking / 250 + player->finishing * manager_stats->attacking / 350 + player->dribbling * manager_stats->attacking / 500 + (player->flair - 10) * manager_stats->attacking / 10 + manager_stats->marking * player->marking / 40 - 10;
+                        value_11 = value_12;
+                        if (value_50 != 0) {
+                            value_12 = value_12 + player->jumping - 15;
                         } else {
                             goto L430_l;
                         }
                     }
-                    v18 = v22;
+                    value_11 = value_12;
                 }
             L430_l:;
                 ;
-                if ((s8)(*(s8 *)((*(u8 (*)[36])(whole_frame + 4)) + 20) & 64) != 0 && (s8)(a2 & 64) != 0) {
-                    v18 = v22 + (*(s8 *)(v21 + 54) * *(s8 *)(v21 + 46) - 200) * *(s8 *)(v19 + 19) / 500;
-                    v22 = v18;
+                if ((s8)(*(s8 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 20) & 64) != 0 && (s8)(position & 64) != 0) {
+                    value_11 = value_12 + (player->pace * player->jumping - 200) * manager_stats->directness / 500;
+                    value_12 = value_11;
                 }
-                if (v22 != 0) {
-                    v17 = (s32)((1.0 - (double)v1 * 0.00375) * (double)v18);
-                    if (v17 < -80) {
-                        v17 = -80;
-                    } else if (v17 > 80) {
-                        v17 = 80;
+                if (value_12 != 0) {
+                    value_10 = (s32)((1.0 - (double)value * 0.00375) * (double)value_11);
+                    if (value_10 < -80) {
+                        value_10 = -80;
+                    } else if (value_10 > 80) {
+                        value_10 = 80;
                     }
-                    v1 = v1 + v17;
+                    value += value_10;
                 }
             }
-            if ((a3 & 0x1000000) != 0 && a4 != 0) {
-                v104 = *(s32 *)(a4 + 83);
-                if (*(s32 *)(a1 + 26) != v104 && *(s32 *)(a1 + 30) != v104) {
-                    v1 = v1 - 50;
+            if ((flags & 0x1000000) != 0 && club != 0) {
+                nation = (Nation *)*(s32 *)(club + 83);
+                if (*(s32 *)(person + 26) != (s32)nation && *(s32 *)(person + 30) != (s32)nation) {
+                    value -= 50;
                 }
             }
-            if ((a3 & 0x10000) != 0) {
-                v7 = *(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 8);
-                v8 = 0;
-                v5 = 0;
-                if (v7 != 0) {
-                    v103 = *(s32 *)(v7 + 69);
-                    if ((v103 & 0x2808) != 0) {
-                        v6 = (double)*(s8 *)(v7 + 68) * 0.6666666666666666;
-                        if (v6 > -25.0) {
-                            v6 = -25.0;
+            if ((flags & 0x10000) != 0) {
+                staff_contracts = (StaffContracts *)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 8);
+                value_3 = 0;
+                value_2 = 0;
+                if (staff_contracts != 0) {
+                    value_49 = staff_contracts->field_45;
+                    if ((value_49 & 0x2808) != 0) {
+                        number_2 = (double)staff_contracts->mood * 0.6666666666666666;
+                        if (number_2 > -25.0) {
+                            number_2 = -25.0;
                         }
-                    } else if (v103 != 0) {
-                        v6 = (double)*(s8 *)(v7 + 68) * 0.4;
-                        if (v6 > -5.0) {
-                            v6 = -5.0;
+                    } else if (value_49 != 0) {
+                        number_2 = (double)staff_contracts->mood * 0.4;
+                        if (number_2 > -5.0) {
+                            number_2 = -5.0;
                         }
                     } else {
                         goto L454_l;
                     }
-                    v5 = (s32)v6;
+                    value_2 = (s32)number_2;
                 L454_l:;
                     ;
-                    v102 = (s8)((Bits4_4 *)(v7 + 79))->field - 1;
-                    switch ((s32)v102) {
+                    value_48 = (s8)((Bits4_4 *)(s32)&staff_contracts->squad_status)->field - 1;
+                    switch ((s32)value_48) {
                     case 0:
-                        v5 = v5 + 25;
-                        if ((a3 & 0x800000) != 0) {
+                        value_2 += 25;
+                        if ((flags & 0x800000) != 0) {
                             goto L473_l;
                         }
                         break;
                     case 1:
-                        v5 = v5 + 15;
-                        if ((a3 & 0x800000) == 0) {
-                            v11 = ((T *)g_00de1f54)->fn_008c7260(a1);
-                            if (v11 != 0) {
-                                v100 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1);
-                                *(s32 *)g_00ae1080 = v100;
-                                if (v100 != 0) {
-                                    v99 = *(s32 *)g_00ae23b4 + *(s32 *)(v100 + 4) * 581;
+                        value_2 += 15;
+                        if ((flags & 0x800000) == 0) {
+                            work_permit = (u16 *)((TransferManager *)(T *)g_00de1f54)->find_work_permit((Person *)person);
+                            if (work_permit != 0) {
+                                contract_2 = ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract((Person *)person);
+                                *(s32 *)(u8 *)&found_contract = (s32)contract_2;
+                                if (contract_2 != 0) {
+                                    club_5 = (Club *)(*(s32 *)(u8 *)&clubs + (s32)contract_2->first_name * 581);
                                     goto L468_l;
                                 }
                                 goto L467_l;
                             }
-                            goto L473_l;
                         }
                         goto L473_l;
                     case 2:
-                        if ((a3 & 0x800000) != 0) {
-                            v5 = v5 + 10;
+                        if ((flags & 0x800000) != 0) {
+                            value_2 += 10;
                             goto L495_l;
                         }
-                        v5 = v5 + (s32)((double)(*(s8 *)(v7 + 62) * 5 - *(s8 *)(v7 + 63) * 5) + ((double)*(s16 *)((*(u8 (*)[36])(whole_frame + 4)) + 12) * 2.5 - 225.0));
+                        value_2 += (s32)((double)(staff_contracts->field_3e * 5 - staff_contracts->field_3f * 5) + ((double)*(s16 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 12) * 2.5 - 225.0));
                         break;
                     case 6:
-                        v5 = v5 - 20;
+                        value_2 -= 20;
                         goto L473_l;
                     default:
                         goto L473_l;
                     }
-                    v11 = ((T *)g_00de1f54)->fn_008c7260(a1);
-                    if (v11 != 0) {
-                        v101 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1);
-                        *(s32 *)g_00ae1080 = v101;
-                        if (v101 != 0) {
-                            v99 = *(s32 *)g_00ae23b4 + *(s32 *)(v101 + 4) * 581;
+                    work_permit = (u16 *)((TransferManager *)(T *)g_00de1f54)->find_work_permit((Person *)person);
+                    if (work_permit != 0) {
+                        contract_3 = ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract((Person *)person);
+                        *(s32 *)(u8 *)&found_contract = (s32)contract_3;
+                        if (contract_3 != 0) {
+                            club_5 = (Club *)(*(s32 *)(u8 *)&clubs + (s32)contract_3->first_name * 581);
                             goto L468_l;
                         }
                     } else {
@@ -1239,52 +1211,52 @@ u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
                     }
                 L467_l:;
                     ;
-                    v99 = 0;
+                    club_5 = 0;
                 L468_l:;
                     ;
-                    if (((T *)g_00de1f54)->fn_008c7560(a1, v99, 1) != 0) {
-                        v10 = *(u16 *)(v11 + 4);
-                        v9 = *(u16 *)(v11 + 6) + v10;
-                        if (v9 != 0) {
-                            v8 = v10 * 100 / v9;
-                            if (v8 >= 70) {
+                    if (((TransferManager *)(T *)g_00de1f54)->is_work_permit_needed((Person *)person, club_5, 1) != 0) {
+                        value_5 = work_permit[2];
+                        value_4 = work_permit[3] + value_5;
+                        if (value_4 != 0) {
+                            value_3 = value_5 * 100 / value_4;
+                            if (value_3 >= 70) {
                                 goto L473_l;
                             }
                         }
-                        v5 = v5 - v8 / 2 + 50;
+                        value_2 = value_2 - value_3 / 2 + 50;
                     }
                 L473_l:;
                     ;
                 } else {
                     goto L497_l;
                 }
-            } else if ((a3 & 0x20000) != 0) {
-                v98 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a1, a4);
-                v13 = 0;
-                if (v98 != 0) {
-                    v97 = (s8)((Bits4_4 *)(v98 + 79))->field - 1;
-                    switch ((s32)v97) {
+            } else if ((flags & 0x20000) != 0) {
+                contract = (Club *)((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract_with_club((Person *)person, (Club *)club);
+                value_7 = 0;
+                if (contract != 0) {
+                    value_47 = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field - 1;
+                    switch ((s32)value_47) {
                     case 0:
                     case 1:
                     case 2:
-                        v12 = -25;
-                        if ((a3 & 0x800000) == 0) {
-                            v16 = ((T *)g_00de1f54)->fn_008c7260(a1);
-                            v12 = -25;
-                            if (v16 != 0) {
-                                v95 = club_of(a1);
-                                v12 = -25;
-                                if (((T *)g_00de1f54)->fn_008c7560(a1, v95, 1) != 0) {
-                                    v15 = *(u16 *)(v16 + 4);
-                                    v14 = *(u16 *)(v16 + 6) + v15;
-                                    if (v14 != 0) {
-                                        v13 = v15 * 100 / v14;
-                                        v12 = -25;
-                                        if (v13 >= 70) {
+                        value_6 = -25;
+                        if ((flags & 0x800000) == 0) {
+                            work_permit_2 = (u16 *)((TransferManager *)(T *)g_00de1f54)->find_work_permit((Person *)person);
+                            value_6 = -25;
+                            if (work_permit_2 != 0) {
+                                club_4 = club_of((Person *)person);
+                                value_6 = -25;
+                                if (((TransferManager *)(T *)g_00de1f54)->is_work_permit_needed((Person *)person, club_4, 1) != 0) {
+                                    value_9 = work_permit_2[2];
+                                    value_8 = work_permit_2[3] + value_9;
+                                    if (value_8 != 0) {
+                                        value_7 = value_9 * 100 / value_8;
+                                        value_6 = -25;
+                                        if (value_7 >= 70) {
                                             break;
                                         }
                                     }
-                                    v12 = v13 / 2 - 75;
+                                    value_6 = value_7 / 2 - 75;
                                 }
                             }
                         }
@@ -1292,21 +1264,21 @@ u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
                     case 3:
                     case 4:
                     case 7:
-                        v12 = 25;
+                        value_6 = 25;
                         break;
                     default:
-                        v12 = 0;
+                        value_6 = 0;
                         break;
                     }
-                    v1 = v1 + v12;
+                    value += value_6;
                 }
-                if (*(s32 *)((*(u8 (*)[36])(whole_frame + 4)) + 24) == 0) {
-                    if (((T *)g_00b63d28)->fn_0062c3d0(*(s32 *)a1) < -1000) {
-                        v1 = v1 - (s32)((double)((T *)g_00b63d28)->fn_0062c3d0(*(s32 *)a1) * 0.0125 + 12.5);
+                if (*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 24) == 0) {
+                    if (((T *)g_00b63d28)->get_jadedness(*(s32 *)person) < -1000) {
+                        value -= (s32)((double)((T *)g_00b63d28)->get_jadedness(*(s32 *)person) * 0.0125 + 12.5);
                         goto L496_l;
                     }
-                    if (((T *)g_00b63d28)->fn_0062c3d0(*(s32 *)a1) > 500) {
-                        v5 = (s32)(25.0 - (double)((T *)g_00b63d28)->fn_0062c3d0(*(s32 *)a1) * 0.05);
+                    if (((T *)g_00b63d28)->get_jadedness(*(s32 *)person) > 500) {
+                        value_2 = (s32)(25.0 - (double)((T *)g_00b63d28)->get_jadedness(*(s32 *)person) * 0.05);
                     } else {
                         goto L497_l;
                     }
@@ -1318,53 +1290,49 @@ u32 fn_006e6340(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6)
             }
         L495_l:;
             ;
-            v1 = v1 + v5;
+            value += value_2;
         L496_l:;
             ;
         L497_l:;
             ;
-            if ((a3 & 0x100000) != 0) {
-                v73 = *(u8 *)(a1 + 34) * 5;
-                if (v73 >= 50) {
-                    v73 = 50;
+            if ((flags & 0x100000) != 0) {
+                value_40 = *(u8 *)(person + 34) * 5;
+                if (value_40 >= 50) {
+                    value_40 = 50;
                 }
-                v1 = v1 - v73;
-            } else if (*(s32 *)((*(u8 (*)[16])(whole_frame + 40)) + 8) != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364) {
-                v4 = *(s32 *)(a1 + 57);
-                if (v4 == 0 && *(s16 *)(v21 + 9) < 0x1388) {
-                    v1 = v1 - 30;
-                    goto L510_l;
-                }
-                if (v4 != 0) {
-                    v3 = *(s32 *)(v4 + 87);
-                    if (v3 != 0) {
-                        v1 = v1 + (s32)((double)(*(s16 *)(v3 + 105) - 16) * 5.0);
+                value -= value_40;
+            } else if (*(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) != 0 && *(s32 *)person < *(s32 *)(u8 *)&person_count) {
+                club_2 = (Club *)*(s32 *)(person + 57);
+                if (club_2 == 0 && player->home_reputation < 0x1388) {
+                    value -= 30;
+                } else if (club_2 != 0) {
+                    division = club_2->division;
+                    if (division != 0) {
+                        value += (s32)((double)(division->reputation - 16) * 5.0);
                     }
                 }
             }
-        L510_l:;
-            ;
-            if (*(s32 *)a1 >= *(s32 *)g_00ae2364) {
-                v1 = v1 - 30;
+            if (*(s32 *)person >= *(s32 *)(u8 *)&person_count) {
+                value -= 30;
             }
-            if (*(s32 *)(a1 + 57) == a4) {
-                v2 = (double)(v1 + 5);
-                *(double *)((*(u8 (*)[16])(whole_frame + 40)) + 8) = (double)v1 * 1.05;
-                if (v2 <= *(double *)((*(u8 (*)[16])(whole_frame + 40)) + 8)) {
-                    v2 = *(double *)((*(u8 (*)[16])(whole_frame + 40)) + 8);
+            if (*(s32 *)(person + 57) == club) {
+                number = (double)(value + 5);
+                *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = (double)value * 1.05;
+                if (number <= *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8)) {
+                    number = *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8);
                 }
-                v1 = (s32)v2;
+                value = (s32)number;
             }
-            if (a3 != 2048) {
-                if (v74 < 0) {
-                    return (-v1 + 500) * v74;
+            if (flags != 2048) {
+                if (result_2 < 0) {
+                    return (-value + 500) * result_2;
                 }
-                if (v1 < 1) {
-                    return v1 + v74;
+                if (value < 1) {
+                    return value + result_2;
                 }
-                return v74 * v1;
+                return result_2 * value;
             }
-            return v74;
+            return result_2;
         }
     }
 L101_l:;

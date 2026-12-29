@@ -1,18 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_005b2650();
-};
-
-u32 T::fn_005b2650()
+u32 Formation2::swap_table_header_words()
 {
-    u32 self = (u32)this;
-    u16 first;
-    u16 second;
-    u16 third;
-    first = *(u16 *)self;
-    *(u16 *)self = (u16)(first >> 8 | first << 8);
-    *(u16 *)(self + 2u) = (u16)(*(u16 *)(self + 2u) >> 8 | *(u16 *)(self + 2u) << 8);
-    *(u16 *)(self + 4u) = (u16)(*(u16 *)(self + 4u) >> 8 | *(u16 *)(self + 4u) << 8);
+    u16 *self = (u16 *)this;
+    u16 first = *self;
+    *self = (u16)(first >> 8 | first << 8);
+    self[1] = (u16)(self[1] >> 8 | self[1] << 8);
+    self[2] = (u16)(self[2] >> 8 | self[2] << 8);
     return 1;
 }

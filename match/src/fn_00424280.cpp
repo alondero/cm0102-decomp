@@ -1,15 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-struct T {
-    void fn_00424280(s32);
-};
-
-void T::fn_00424280(s32 a1)
+void BelThird::save_extra_data(char *file)
 {
-    s32 self = (s32)this;
-    fn_00945ce6(self + 254, 1, 2, a1);
-    fn_00945ce6(self + 256, 1, 2, a1);
-    fn_00945ce6(self + 258, 1, 2, a1);
-    fn_00945ce6(self + 238, 4, 4, a1);
+    write_file((s32)this + 254, 1, 2, file);
+    write_file((s32)this + 256, 1, 2, file);
+    write_file((s32)this + 258, 1, 2, file);
+    write_file((s32)&this->finalist_a, 4, 4, file);
 }

@@ -1,8 +1,9 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
+struct T {
+    s8 would_accept_job(s32, s32, s32, s32);  // fn_0069f810
+    s8 fn_0069fc60(s32);
+};
 struct Held16x1e { u8 gap[0x16]; Date date; Date date_1e; Held16x1e() {} ~Held16x1e() {} };
-
 struct Bits0_3 {
     u8 field : 3;
 };
@@ -12,189 +13,157 @@ struct Bits0_7 {
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00a04d28[];
-extern "C" u8 g_00a04d8c[];
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2c92[];
-extern "C" s32 g_00ae2d0c;
 extern "C" s32 g_00b63c98;
-extern "C" u8 g_00dd6ec8[];
-extern "C" s16 g_00dd6eca;
-extern "C" u8 g_00de1f64[];
-s32 fn_0053b900(s32);
-s32 fn_0053ca90(s32);
-s32 fn_005409b0(s32);
-s8 fn_00544820(s32);
-void fn_00547e70(s32, s32, s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0090cfc0(s32);
-extern "C" s8 fn_00944c9f(s32, s32, ...);
-struct T {
-    s32 fn_004cf5a0(s32);
-    s32 fn_004cf6d0(s32);
-    s32 fn_0054cdb0(s32, s32);
-    s32 fn_005fd210(s32);
-    s8 fn_005fea50(s32, s32);
-    void fn_0068d0d0(s32, s32);
-    s8 fn_0069ba50(s32, s32);
-    void fn_0069ca00(s32, s32);
-    s32 fn_0069d1b0(s32, s32, s32, s32);
-    s8 fn_0069f810(s32, s32, s32, s32);
-    s8 fn_0069fc60(s32);
-    void fn_006a0540(s32, s32);
-};
+void before() {}
 
-s8 T::fn_0069ba50(s32 a1, s32 a2)
+s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
 {
-    s32 self = (s32)this;
-    u8 local_3c[8];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s16 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s16 v21;
-    s16 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s8 v32;
-    s8 v33;
-    s32 v34;
-    s16 v35;
-    s16 v36;
-    s32 v37;
-    u16 v38;
-    u16 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s8 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    Held16x1e o_frame;
-    v16 = 0;
-    v54 = -0xf4240;
-    v8 = fn_0053b900(a1);
-    v1 = v8;
-    if (v8 != 0 || *(s32 *)(a1 + 87) != 0 || *(s16 *)(a1 + 128) >= 0x1388) {
-        if (fn_0053b900(a1) != 0) {
-            if (fn_005409b0(a1) != 0) {
-                v7 = *(s32 *)(a1 + 83);
-                v1 = v7;
-                if (*(s32 *)(v7 + 136) <= 1000) {
-                    return v1;
+    u8 text[8];
+    s8 result;
+    s32 person_count_2;
+    s32 person_count_3;
+    s32 is_human_club_2;
+    Person *acting_manager;
+    s32 is_youth_national_team_2;
+    Nation *nation;
+    s32 is_human_club_3;
+    s32 count;
+    Person *person;
+    s32 unused;
+    Club *club_2;
+    ListNode *list_node;
+    LinkedList *vacancies;
+    s16 value;
+    s32 ignore_absence;
+    Person *person_2;
+    Person *person_3;
+    Person *person_4;
+    Club *club_3;
+    s16 result_2;
+    s16 value_2;
+    Person *person_5;
+    Club *club_4;
+    Competition *division;
+    Nation *nation_2;
+    Person *person_6;
+    Person *person_7;
+    Person *person_8;
+    s32 count_2;
+    Person *person_9;
+    s8 club_job;
+    s8 value_3;
+    Person *coache;
+    s16 result_3;
+    s16 value_4;
+    s32 day;
+    u16 game_year_2;
+    u16 value_5;
+    s32 value_6;
+    s32 person_count_4;
+    s32 value_7;
+    Person *person_10;
+    Person *person_11;
+    s32 result_4;
+    Person *person_12;
+    s32 value_8;
+    s32 result_5;
+    s32 value_9;
+    Person *assistant_manager;
+    s32 value_10;
+    s32 person_count_5;
+    s32 count_3;
+    s32 value_11;
+    s32 result_6;
+    Person *person_13;
+    s8 *contract;
+    s8 club_job_2;
+    Nation *nation_3;
+    Nation *nation_4;
+    s32 value_12;
+    s32 value_13;
+    Held16x1e held16x1e;
+    ignore_absence = 0;
+    value_11 = -0xf4240;
+    is_human_club_3 = is_human_club(club);
+    result = is_human_club_3;
+    if (is_human_club_3 != 0 || club->division != 0 || club->reputation >= 0x1388) {
+        if (is_human_club(club) != 0) {
+            if (is_youth_national_team(club) != 0) {
+                nation = club->nation;
+                result = (s32)nation;
+                if (nation->number_of_staff <= 1000) {
+                    return result;
                 }
             }
-            v6 = fn_005409b0(a1);
-            v1 = v6;
-            if (v6 == 0 && *(s32 *)(*(s32 *)(a1 + 83) + 136) <= 100) {
-                return v1;
+            is_youth_national_team_2 = is_youth_national_team(club);
+            result = is_youth_national_team_2;
+            if (is_youth_national_team_2 == 0 && club->nation->number_of_staff <= 100) {
+                return result;
             }
         }
-        v62 = *(s32 *)a1;
-        v51 = -1;
-        *(s32 *)((u8 *)&o_frame + 14) = v62;
-        *(s32 *)((u8 *)&o_frame + 6) = -1;
-        *(s16 *)(v62 * 73 + *(s32 *)self + 6) = 0x1388;
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 8) = 0x1388;
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 10) = 0x1388;
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 12) = 0x1388;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self) = 0;
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 14) = 16;
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 16) = 0;
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 18) = 0;
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 20) = 0;
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 22) = 0;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) & 254;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) & 253;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) & 251;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) & 247;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) & 239;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 4) = 0;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 3) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 3) & 225;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) & 223;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) & 191;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2) = ((Bits0_7 *)(*(s32 *)a1 * 73 + *(s32 *)self + 2))->field;
-        *(s32 *)(*(s32 *)a1 * 73 + *(s32 *)self + 40) = 0;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 5) = 0;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 3) = *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 3) & 254;
-        *(s8 *)(*(s32 *)a1 * 73 + *(s32 *)self + 64) = ((Bits0_3 *)(*(s32 *)a1 * 73 + *(s32 *)self + 64))->field;
-        if (a2 != 0) {
-            *(s32 *)((u8 *)&o_frame + 10) = *(s32 *)a2;
+        value_13 = *(s32 *)club;
+        value_10 = -1;
+        *(s32 *)((u8 *)&held16x1e + 14) = value_13;
+        *(s32 *)((u8 *)&held16x1e + 6) = -1;
+        *(s16 *)(value_13 * 73 + *(s32 *)this + 6) = 0x1388;
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 8) = 0x1388;
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 10) = 0x1388;
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 12) = 0x1388;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this) = 0;
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 14) = 16;
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 16) = 0;
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 18) = 0;
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) = 0;
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) = 0;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 254;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 253;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 251;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 247;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 239;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 4) = 0;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 3) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 3) & 225;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 223;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 191;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = ((Bits0_7 *)(*(s32 *)club * 73 + *(s32 *)this + 2))->field;
+        *(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 40) = 0;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 5) = 0;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 3) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 3) & 254;
+        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 64) = ((Bits0_3 *)(*(s32 *)club * 73 + *(s32 *)this + 64))->field;
+        if (previous_manager != 0) {
+            *(s32 *)((u8 *)&held16x1e + 10) = *(s32 *)previous_manager;
         } else {
-            *(s32 *)((u8 *)&o_frame + 10) = -1;
+            *(s32 *)((u8 *)&held16x1e + 10) = -1;
         }
-        v52 = *(s32 *)g_00ae2364;
-        v56 = *(s32 *)g_00ae23bc;
-        if (v52 > 0) {
-            *(s32 *)local_3c = 0;
-            v53 = 0;
+        person_count_5 = person_count;
+        person_13 = (Person *)*(s32 *)g_00ae23bc;
+        if (person_count_5 > 0) {
+            *(s32 *)text = 0;
+            count_3 = 0;
             do {
-                if (*(s32 *)(v56 + 105) != 0) {
-                    v61 = v52 - 16;
-                    if ((v53 < v61 || *(s8 *)(v56 + 95) != 0) && a2 != v56 && (v53 < v61 || fn_0053b900(a1) == 0 || *(s32 *)(v56 + 26) == *(s32 *)(a1 + 83) || *(s16 *)(*(s32 *)(v56 + 105) + 12) >= 4000) && (v53 < *(s32 *)g_00ae2364 - 16 || fn_00544820(a1) != 0) && (s8)(*(s8 *)(*(s32 *)local_3c + g_00ae2d0c + 11) & 48) == 0 && ((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(v56) == 0 && ((T *)self)->fn_0069fc60(v56) == 0) {
-                        v60 = *(s32 *)(a1 + 83);
-                        if (v60 != 0) {
-                            v59 = *(s32 *)(v56 + 26);
-                            if (v59 != 0 && (v60 == v59 || *(s16 *)(*(s32 *)(v56 + 105) + 10) >= 3750) && (*(s8 *)(v60 + 117) == *(s8 *)(v59 + 117) || *(s16 *)(*(s32 *)(v56 + 105) + 12) >= 0x109a && *(s16 *)(a1 + 128) >= 0x128e) && ((T *)self)->fn_0069f810(v56, a1, 0, 0x400c0000) != 0) {
-                                if (*(s32 *)(v56 + 97) != 0 && *(s32 *)(v56 + 57) != 0) {
-                                    v58 = *(s8 *)(v56 + 61);
-                                    if (v58 == 11 || v58 == 12 || v58 == 13 || v58 == 15) {
-                                        v57 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v56);
-                                        if (v57 != 0 && (*(s8 *)(v57 + 73) != 0 || *(s8 *)(v57 + 32) == 0)) {
+                if (person_13->non_player != 0) {
+                    value_12 = person_count_5 - 16;
+                    if ((count_3 < value_12 || person_13->classification != 0) && previous_manager != person_13 && (count_3 < value_12 || is_human_club(club) == 0 || person_13->nation == club->nation || person_13->non_player->world_reputation >= 4000) && (count_3 < person_count - 16 || is_in_running_competition(club) != 0) && (s8)(*(s8 *)(*(s32 *)text + (s32)person_contract_index + 11) & 48) == 0 && contract_manager_2->find_second_contract(person_13) == 0 && ((T *)this)->fn_0069fc60((s32)person_13) == 0) {
+                        nation_4 = club->nation;
+                        if (nation_4 != 0) {
+                            nation_3 = person_13->nation;
+                            if (nation_3 != 0 && (nation_4 == nation_3 || person_13->non_player->current_reputation >= 3750) && (nation_4->region == nation_3->region || person_13->non_player->world_reputation >= 0x109a && club->reputation >= 0x128e) && ((T *)this)->would_accept_job((s32)person_13, (s32)club, 0, 0x400c0000) != 0) {
+                                if (person_13->player != 0 && person_13->club != 0) {
+                                    club_job_2 = person_13->club_job;
+                                    if (club_job_2 == 11 || club_job_2 == 12 || club_job_2 == 13 || club_job_2 == 15) {
+                                        contract = (s8 *)contract_manager_2->find_contract(person_13);
+                                        if (contract != 0 && (contract[73] != 0 || contract[32] == 0)) {
                                             goto L47_l;
                                         }
                                     }
                                 }
-                                if (fn_0053b900(a1) == 0 || *(s8 *)(v56 + 61) == 5) {
-                                    v55 = ((T *)self)->fn_0069d1b0(v56, a1, 0, 5);
-                                    if (v55 > v54) {
-                                        *(s32 *)((u8 *)&o_frame + 6) = v53;
-                                        *(s32 *)((u8 *)&o_frame + 18) = v54;
-                                        v54 = v55;
+                                if (is_human_club(club) == 0 || person_13->club_job == 5) {
+                                    result_6 = rate_manager_candidate(person_13, club, 0, 5);
+                                    if (result_6 > value_11) {
+                                        *(s32 *)((u8 *)&held16x1e + 6) = count_3;
+                                        *(s32 *)((u8 *)&held16x1e + 18) = value_11;
+                                        value_11 = result_6;
                                     }
                                 }
                             }
@@ -203,236 +172,236 @@ s8 T::fn_0069ba50(s32 a1, s32 a2)
                 }
             L47_l:;
                 ;
-                v52 = *(s32 *)g_00ae2364;
-                v53 = v53 + 1;
-                v56 = v56 + 110;
-                *(s32 *)local_3c += 79;
-            } while (v53 < v52);
-            v51 = -1;
+                person_count_5 = person_count;
+                count_3++;
+                person_13++;
+                *(s32 *)text += 79;
+            } while (count_3 < person_count_5);
+            value_10 = -1;
         }
-        if (*(s32 *)((u8 *)&o_frame + 6) == v51) {
-            v50 = *(s32 *)(a1 + 211);
-            v33 = 1;
-            if (v50 != 0) {
-                *(s32 *)((u8 *)&o_frame + 6) = *(s32 *)v50;
+        if (*(s32 *)((u8 *)&held16x1e + 6) == value_10) {
+            assistant_manager = club->assistant_manager;
+            value_3 = 1;
+            if (assistant_manager != 0) {
+                *(s32 *)((u8 *)&held16x1e + 6) = *(s32 *)assistant_manager;
             } else {
-                v34 = *(s32 *)(a1 + 415);
-                if (v34 != 0) {
-                    *(s32 *)((u8 *)&o_frame + 6) = *(s32 *)v34;
+                coache = club->coaches[0];
+                if (coache != 0) {
+                    *(s32 *)((u8 *)&held16x1e + 6) = *(s32 *)coache;
                 } else {
-                    v30 = a2;
+                    count_2 = (s32)previous_manager;
                     while (1) {
                         while (1) {
-                            if (v33 != 0) {
-                                v30 = *(s32 *)g_00ae2364 - 17;
-                                v33 = 0;
-                                *(s32 *)local_3c = v30;
-                                *(s32 *)((u8 *)&o_frame + 6) = v30;
+                            if (value_3 != 0) {
+                                count_2 = person_count - 17;
+                                value_3 = 0;
+                                *(s32 *)text = count_2;
+                                *(s32 *)((u8 *)&held16x1e + 6) = count_2;
                             } else {
-                                v30 = v30 - 1;
-                                if (v30 < 0) {
-                                    v30 = *(s32 *)g_00ae2364 - 16;
+                                count_2--;
+                                if (count_2 < 0) {
+                                    count_2 = person_count - 16;
                                 }
-                                if (v30 != *(s32 *)local_3c) {
-                                    *(s32 *)((u8 *)&o_frame + 6) = v30;
+                                if (count_2 != *(s32 *)text) {
+                                    *(s32 *)((u8 *)&held16x1e + 6) = count_2;
                                 } else {
-                                    if (fn_005409b0(a1) != 0) {
-                                        v1 = fn_00944c9f((u32)g_00de1f64, (u32)g_00a04d8c, a1 + 4);
-                                        return v1;
+                                    if (is_youth_national_team(club) != 0) {
+                                        result = print_to_text(text_buffer, g_00a04d8c, club->name);
+                                        return result;
                                     }
-                                    v1 = fn_00944c9f((u32)g_00de1f64, (u32)g_00a04d28, a1 + 4);
-                                    return v1;
+                                    result = print_to_text(text_buffer, g_00a04d28, club->name);
+                                    return result;
                                 }
                             }
-                            if ((s8)(*(s8 *)(v30 * 79 + g_00ae2d0c + 11) & 48) != 0) {
-                                *(s32 *)((u8 *)&o_frame + 6) = -1;
-                            } else if (v30 >= *(s32 *)g_00ae2364 - 16) {
-                                *(s32 *)((u8 *)&o_frame + 6) = -1;
+                            if ((s8)(*(s8 *)(count_2 * 79 + (s32)person_contract_index + 11) & 48) != 0) {
+                                *(s32 *)((u8 *)&held16x1e + 6) = -1;
+                            } else if (count_2 >= person_count - 16) {
+                                *(s32 *)((u8 *)&held16x1e + 6) = -1;
                             } else {
-                                v31 = *(s32 *)g_00ae23bc;
-                                v29 = v30 * 110 + v31;
-                                v28 = v29;
-                                if (*(s32 *)(v29 + 105) != 0) {
-                                    v32 = *(s8 *)(v28 + 61);
-                                    if (v32 == 0 || v32 == 11 || v32 == 12 || v32 == 5 || v32 == 8 || v32 == 15 || v32 == 7 || v32 == 6) {
-                                        if (((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(v28) != 0) {
-                                            *(s32 *)((u8 *)&o_frame + 6) = -1;
+                                person_9 = (Person *)*(s32 *)g_00ae23bc;
+                                person_8 = &person_9[count_2];
+                                person_7 = person_8;
+                                if (person_8->non_player != 0) {
+                                    club_job = person_7->club_job;
+                                    if (club_job == 0 || club_job == 11 || club_job == 12 || club_job == 5 || club_job == 8 || club_job == 15 || club_job == 7 || club_job == 6) {
+                                        if (contract_manager_2->find_second_contract(person_7) != 0) {
+                                            *(s32 *)((u8 *)&held16x1e + 6) = -1;
                                             continue;
                                         }
-                                        if (((T *)self)->fn_0069fc60(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame + 6) * 110) != 0) {
-                                            *(s32 *)((u8 *)&o_frame + 6) = -1;
+                                        if (((T *)this)->fn_0069fc60(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held16x1e + 6) * 110) != 0) {
+                                            *(s32 *)((u8 *)&held16x1e + 6) = -1;
                                             continue;
                                         }
-                                        v27 = *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame + 6) * 110;
-                                        if (*(s32 *)(v27 + 36) == 0 || *(s8 *)(v27 + 40) != 5) {
+                                        person_6 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held16x1e + 6) * 110);
+                                        if (person_6->national_job_nation == 0 || person_6->national_job != 5) {
                                             break;
                                         }
                                     }
                                 }
-                                *(s32 *)((u8 *)&o_frame + 6) = -1;
+                                *(s32 *)((u8 *)&held16x1e + 6) = -1;
                             }
                         }
-                        if (fn_0053b900(a1) == 0) {
-                            v23 = *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame + 6) * 110;
-                            v24 = *(s32 *)(v23 + 57);
-                            if (v24 != 0) {
-                                v26 = *(s32 *)(v24 + 83);
-                                if (v26 != 0 && *(s8 *)(v26 + 284) != 0) {
-                                    v25 = *(s32 *)(v24 + 87);
-                                    if (v25 != 0 && *(s32 *)(g_00adadfc + *(s32 *)v25 * 4) != 0) {
+                        if (is_human_club(club) == 0) {
+                            person_5 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held16x1e + 6) * 110);
+                            club_4 = person_5->club;
+                            if (club_4 != 0) {
+                                nation_2 = club_4->nation;
+                                if (nation_2 != 0 && nation_2->league_selected != 0) {
+                                    division = club_4->division;
+                                    if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
                                         goto L120_l;
                                     }
                                 }
-                                if (*(s16 *)(v24 + 128) <= 0x1964) {
+                                if (club_4->reputation <= 0x1964) {
                                     goto L122_l;
                                 }
                             L120_l:;
                                 ;
-                                if (*(s8 *)(v23 + 61) == 5) {
-                                    *(s32 *)((u8 *)&o_frame + 6) = -1;
+                                if (person_5->club_job == 5) {
+                                    *(s32 *)((u8 *)&held16x1e + 6) = -1;
                                     continue;
                                 }
                             }
                         }
                     L122_l:;
                         ;
-                        *(s32 *)((u8 *)&o_frame + 18) = 100;
-                        if (*(s32 *)((u8 *)&o_frame + 6) != -1) {
+                        *(s32 *)((u8 *)&held16x1e + 18) = 100;
+                        if (*(s32 *)((u8 *)&held16x1e + 6) != -1) {
                             break;
                         }
                     }
-                    v16 = 0;
+                    ignore_absence = 0;
                 }
             }
         }
-        *(s8 *)((u8 *)&o_frame + 1) = 0;
-        *(s8 *)&o_frame = 0;
-        *(s32 *)((u8 *)&o_frame + 2) = -1;
-        if (fn_0053b900(a1) != 0 || *(s16 *)(a1 + 128) > 0x1194 && *(s16 *)(a1 + 128) > fn_0090cfc0(2000) + 0x1194) {
-            v41 = *(s32 *)g_00ae2364;
-            v47 = -0xf4240;
-            *(s32 *)local_3c = 0;
-            if (v41 > 0) {
-                v49 = 0;
+        *(s8 *)((u8 *)&held16x1e + 1) = 0;
+        *(s8 *)&held16x1e = 0;
+        *(s32 *)((u8 *)&held16x1e + 2) = -1;
+        if (is_human_club(club) != 0 || club->reputation > 0x1194 && club->reputation > random_below(2000) + 0x1194) {
+            person_count_4 = person_count;
+            value_8 = -0xf4240;
+            *(s32 *)text = 0;
+            if (person_count_4 > 0) {
+                value_9 = 0;
                 do {
-                    v45 = fn_0090cfc0(v41);
-                    v46 = *(s32 *)g_00ae23bc;
-                    v44 = v45 * 110 + v46;
-                    v43 = v44;
-                    if (*(s32 *)(v44 + 105) != 0 && a2 != v43 && (s8)(*(s8 *)(v49 + g_00ae2d0c + 11) & 48) == 0 && ((T *)self)->fn_0069f810(v43, a1, 0x33333333, 0x40093333) != 0 && (*(s32 *)v43 < *(s32 *)g_00ae2364 - 16 || *(s8 *)(v43 + 95) != 0) && ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v43 + 62), *(s32 *)(v43 + 66)) >= 150 && ((T *)self)->fn_0069fc60(v43) == 0) {
-                        v48 = ((T *)self)->fn_0069d1b0(v43, a1, 0, 5);
-                        if (v48 > v47) {
-                            *(s8 *)&o_frame = 1;
-                            *(s32 *)((u8 *)&o_frame + 2) = *(s32 *)v43;
-                            v47 = v48;
+                    result_4 = random_below(person_count_4);
+                    person_12 = (Person *)*(s32 *)g_00ae23bc;
+                    person_11 = &person_12[result_4];
+                    person_10 = person_11;
+                    if (person_11->non_player != 0 && previous_manager != person_10 && (s8)(*(s8 *)(value_9 + (s32)person_contract_index + 11) & 48) == 0 && ((T *)this)->would_accept_job((s32)person_10, (s32)club, 0x33333333, 0x40093333) != 0 && (*(s32 *)person_10 < person_count - 16 || person_10->classification != 0) && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person_10->joined_club, (Person *)person_10->joined_club.leap) >= 150 && ((T *)this)->fn_0069fc60((s32)person_10) == 0) {
+                        result_5 = rate_manager_candidate(person_10, club, 0, 5);
+                        if (result_5 > value_8) {
+                            *(s8 *)&held16x1e = 1;
+                            *(s32 *)((u8 *)&held16x1e + 2) = *(s32 *)person_10;
+                            value_8 = result_5;
                         }
                     }
-                    v41 = *(s32 *)g_00ae2364;
-                    v42 = *(s32 *)local_3c + 1;
-                    v49 = v49 + 79;
-                    *(s32 *)local_3c = v42;
-                } while (v42 < v41);
+                    person_count_4 = person_count;
+                    value_7 = *(s32 *)text + 1;
+                    value_9 += 79;
+                    *(s32 *)text = value_7;
+                } while (value_7 < person_count_4);
             }
-            v16 = 0;
+            ignore_absence = 0;
         }
-        v40 = *(s32 *)g_00ae2364 - 16;
-        if (*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame + 6) * 110) >= v40 && a2 != v16 && *(s32 *)a2 < v40) {
-            fn_00547e70(a2, a1, 1);
+        value_6 = person_count - 16;
+        if (*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held16x1e + 6) * 110) >= value_6 && (s32)previous_manager != ignore_absence && *(s32 *)previous_manager < value_6) {
+            add_disliked_club(previous_manager, club, 1);
         }
-        *(Words2 *)local_3c = *(Words2 *)g_00dd6ec8;
-        v37 = *(s32 *)local_3c;
-        v39 = *(u16 *)(local_3c + 2);
-        v38 = *(u16 *)g_00ae2c92;
-        if (v39 > v38 || v39 >= v38 && (s16)v37 > *(s16 *)g_00ae2c90 != v16) {
-            if (fn_005409b0(a1) == 0) {
-                *(s16 *)((u8 *)&o_frame + 32) = g_00dd6eca;
-                v36 = fn_0090cfc0(7) + *(s32 *)g_00dd6ec8 + 1;
-                *(s16 *)((u8 *)&o_frame + 30) = v36;
-                if (v36 > 364) {
-                    v35 = fn_0090cfc0(5);
-                    *(s16 *)((u8 *)&o_frame + 32) += 1;
-                    *(s16 *)((u8 *)&o_frame + 30) = v35;
+        *(Words2 *)(s32)text = *(Words2 *)(s32)&g_00dd6ec8;
+        day = *(s32 *)text;
+        value_5 = *(u16 *)&text[2];
+        game_year_2 = *(u16 *)&game_year;
+        if (value_5 > game_year_2 || value_5 >= game_year_2 && (s16)day > game_date.day != ignore_absence) {
+            if (is_youth_national_team(club) == 0) {
+                *(s16 *)((u8 *)&held16x1e + 32) = g_00dd6eca;
+                value_4 = random_below(7) + *(s32 *)&g_00dd6ec8 + 1;
+                *(s16 *)((u8 *)&held16x1e + 30) = value_4;
+                if (value_4 > 364) {
+                    result_3 = random_below(5);
+                    *(s16 *)((u8 *)&held16x1e + 32) += 1;
+                    *(s16 *)((u8 *)&held16x1e + 30) = result_3;
                 }
-                *(s16 *)((u8 *)&o_frame + 24) = *(s16 *)((u8 *)&o_frame + 32);
-                *(s16 *)((u8 *)&o_frame + 22) = fn_0090cfc0(7) + *(s32 *)((u8 *)&o_frame + 30) + 1;
-                if (fn_0090cfc0(200) == 0) {
-                    *(s16 *)((u8 *)&o_frame + 22) += fn_0090cfc0(20);
+                *(s16 *)((u8 *)&held16x1e + 24) = *(s16 *)((u8 *)&held16x1e + 32);
+                *(s16 *)((u8 *)&held16x1e + 22) = random_below(7) + *(s32 *)((u8 *)&held16x1e + 30) + 1;
+                if (random_below(200) == 0) {
+                    *(s16 *)((u8 *)&held16x1e + 22) += random_below(20);
                 }
-                if (*(s16 *)((u8 *)&o_frame + 22) > 364) {
+                if (*(s16 *)((u8 *)&held16x1e + 22) > 364) {
                     goto L141_l;
                 }
                 goto L142_l;
             }
         }
-        *(s16 *)((u8 *)&o_frame + 32) = *(s16 *)g_00ae2c92;
-        v22 = fn_0090cfc0(3) + *(s32 *)g_00ae2c90 + 1;
-        *(s16 *)((u8 *)&o_frame + 30) = v22;
-        if (v22 > 364) {
-            v21 = fn_0090cfc0(5);
-            *(s16 *)((u8 *)&o_frame + 32) += 1;
-            *(s16 *)((u8 *)&o_frame + 30) = v21;
+        *(s16 *)((u8 *)&held16x1e + 32) = game_year;
+        value_2 = random_below(3) + *(s32 *)&game_date + 1;
+        *(s16 *)((u8 *)&held16x1e + 30) = value_2;
+        if (value_2 > 364) {
+            result_2 = random_below(5);
+            *(s16 *)((u8 *)&held16x1e + 32) += 1;
+            *(s16 *)((u8 *)&held16x1e + 30) = result_2;
         }
-        *(s16 *)((u8 *)&o_frame + 24) = *(s16 *)((u8 *)&o_frame + 32);
-        v20 = *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame + 6) * 110 + 57);
-        if (v20 != v16 && fn_00600a50(v20, v16, 1, v16, v16) != 0) {
-            v19 = *(s32 *)g_00ae23bc;
-            v18 = *(s32 *)((u8 *)&o_frame + 6) * 110 + v19;
-            v17 = v18;
-            if (*(s8 *)(v18 + 61) != 5) {
-                ((T *)self)->fn_006a0540(v17, a1);
-                *(s16 *)((u8 *)&o_frame + 22) = fn_0090cfc0(5) + *(s32 *)((u8 *)&o_frame + 30) + 10;
+        *(s16 *)((u8 *)&held16x1e + 24) = *(s16 *)((u8 *)&held16x1e + 32);
+        club_3 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held16x1e + 6) * 110 + 57);
+        if ((s32)club_3 != ignore_absence && is_managed_by_human(club_3, ignore_absence, 1, (Person *)ignore_absence, ignore_absence) != 0) {
+            person_4 = (Person *)*(s32 *)g_00ae23bc;
+            person_3 = &person_4[*(s32 *)((u8 *)&held16x1e + 6)];
+            person_2 = person_3;
+            if (person_3->club_job != 5) {
+                announce_job_change(person_2, club);
+                *(s16 *)((u8 *)&held16x1e + 22) = random_below(5) + *(s32 *)((u8 *)&held16x1e + 30) + 10;
             }
         }
-        if (a2 != v16 && *(s32 *)a2 >= *(s32 *)g_00ae2364 - 16) {
-            *(s16 *)((u8 *)&o_frame + 22) = fn_0090cfc0(5) + *(s32 *)((u8 *)&o_frame + 30) + 7;
+        if ((s32)previous_manager != ignore_absence && *(s32 *)previous_manager >= person_count - 16) {
+            *(s16 *)((u8 *)&held16x1e + 22) = random_below(5) + *(s32 *)((u8 *)&held16x1e + 30) + 7;
         } else {
-            *(s16 *)((u8 *)&o_frame + 22) = fn_0090cfc0(5) + *(s32 *)((u8 *)&o_frame + 30) + 4;
+            *(s16 *)((u8 *)&held16x1e + 22) = random_below(5) + *(s32 *)((u8 *)&held16x1e + 30) + 4;
         }
-        if (fn_0090cfc0(500) == 0) {
-            *(s16 *)((u8 *)&o_frame + 22) += fn_0090cfc0(20);
+        if (random_below(500) == 0) {
+            *(s16 *)((u8 *)&held16x1e + 22) += random_below(20);
         }
-        if (*(s16 *)((u8 *)&o_frame + 22) <= 364) {
+        if (*(s16 *)((u8 *)&held16x1e + 22) <= 364) {
             goto L142_l;
         }
     L141_l:;
         ;
-        v15 = fn_0090cfc0(5) + 4;
-        *(s16 *)((u8 *)&o_frame + 24) += 1;
-        *(s16 *)((u8 *)&o_frame + 22) = v15;
+        value = random_below(5) + 4;
+        *(s16 *)((u8 *)&held16x1e + 24) += 1;
+        *(s16 *)((u8 *)&held16x1e + 22) = value;
     L142_l:;
         ;
-        v14 = *(s32 *)(self + 8);
-        v13 = *(s32 *)(v14 + 10);
-        ((T *)v14)->fn_0068d0d0((u32)(u8 *)&o_frame, 38);
-        *(s32 *)(*(s32 *)(self + 8) + 10) = v13;
-        v5 = fn_0053ca90(a1);
-        v1 = v5;
-        if (v5 == 0) {
-            v1 = fn_00544820(a1);
-            if (v1 != 0) {
-                v4 = fn_0053b900(a1);
-                v1 = v4;
-                if (v4 == 0) {
-                    v3 = *(s32 *)g_00ae2364;
-                    v1 = v3;
-                    v9 = v3 - 16;
-                    if (v9 < v3) {
+        vacancies = this->vacancies;
+        list_node = vacancies->field_a;
+        vacancies->append_item((u32)&held16x1e, 38);
+        this->vacancies->field_a = list_node;
+        acting_manager = get_acting_manager(club);
+        result = (s32)acting_manager;
+        if (acting_manager == 0) {
+            result = is_in_running_competition(club);
+            if (result != 0) {
+                is_human_club_2 = is_human_club(club);
+                result = is_human_club_2;
+                if (is_human_club_2 == 0) {
+                    person_count_3 = person_count;
+                    result = person_count_3;
+                    count = person_count_3 - 16;
+                    if (count < person_count_3) {
                         do {
-                            v10 = v9 * 110 + *(s32 *)g_00ae23bc;
-                            if (*(s8 *)(v10 + 95) != 0 && ((T *)g_00b63c98)->fn_005fd210(v10) != 0 && ((T *)g_00b63c98)->fn_005fea50(1, v10) != 0) {
-                                v12 = *(s32 *)(v10 + 57);
-                                if (v12 == 0 || *(s16 *)(v12 + 128) < *(s16 *)(a1 + 128)) {
-                                    ((T *)self)->fn_0069ca00(a1, v10);
+                            person = (Person *)(count * 110 + *(s32 *)g_00ae23bc);
+                            if (person->classification != 0 && ((HumanManager *)(T *)g_00b63c98)->get_holiday_value(person) != 0 && ((HumanManager *)(T *)g_00b63c98)->get_match_option(1, person) != 0) {
+                                club_2 = person->club;
+                                if (club_2 == 0 || club_2->reputation < club->reputation) {
+                                    apply_for_vacancy(club, person);
                                 }
                             }
-                            v2 = *(s32 *)g_00ae2364;
-                            v1 = v2;
-                            v9 = v9 + 1;
-                        } while (v9 < v2);
+                            person_count_2 = person_count;
+                            result = person_count_2;
+                            count++;
+                        } while (count < person_count_2);
                     }
                 }
             }
         }
     }
-    return v1;
+    return result;
 }

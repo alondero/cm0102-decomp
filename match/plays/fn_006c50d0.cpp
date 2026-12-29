@@ -1,68 +1,52 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_006c50d0();
-    s32 fn_006ceb90(s32, s32, s32);
-    void fn_006f0630();
-    void fn_006f46b0(s32, s32);
-    void fn_007160e0(s32);
-};
-
-void T::fn_006c50d0()
+void MatchEng::set_up_penalty_kick()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s8 v8;
-    s8 v9;
-    v9 = *(s8 *)(self + 0x8eae);
-    v5 = ((T *)self)->fn_006ceb90(v9, 5, 0);
-    ((T *)v5)->fn_006f0630();
-    *(s8 *)(self + 0x8ea7) = 4;
-    v8 = v9 != 0 ? 1 : 10;
-    *(s8 *)(self + 0x8ea8) = v8;
-    ((T *)v5)->fn_006f46b0(4, v8);
-    v2 = self + 0x4899;
-    v1 = 20;
-    do {
-        if (*(s8 *)(v2 - 234) >= 0) {
-            v7 = v2 - 259;
-            if (v7 != v5) {
-                if (v7 == *(s32 *)(self + 0xf59e)) {
-                    ((T *)(v2 - 259))->fn_006f46b0(4, 0);
+    s8 *player_row;
+    MatchPl *match_pl;
+    MatchPl *taker;
+    MatchPl *match_pl_2;
+    s8 team = this->restart_team;
+    taker = pick_set_piece_taker(team, 5, 0);
+    taker->take_ball_possession();
+    this->ball_column = 4;
+    s8 spot_row = team != 0 ? 1 : 10;
+    this->ball_row = spot_row;
+    taker->move_player_to_square(4, spot_row);
+    player_row = (s8 *)((s32)this + 0x4899);
+    for (s32 left = 20; left != 0; left--) {
+        if (player_row[-234] >= 0) {
+            match_pl_2 = (MatchPl *)(player_row - 259);
+            if (match_pl_2 != taker) {
+                if (match_pl_2 == this->field_f59e) {
+                    ((MatchPl *)(player_row - 259))->move_player_to_square(4, 0);
                 } else {
-                    v6 = *(s8 *)v2;
-                    if (v6 < 2) {
-                        ((T *)(v2 - 259))->fn_006f46b0(*(s8 *)(v2 - 1), 2);
-                    } else if (v6 > 9) {
-                        ((T *)(v2 - 259))->fn_006f46b0(*(s8 *)(v2 - 1), 9);
+                    s8 value = *player_row;
+                    if (value < 2) {
+                        ((MatchPl *)(player_row - 259))->move_player_to_square(player_row[-1], 2);
+                    } else if (value > 9) {
+                        ((MatchPl *)(player_row - 259))->move_player_to_square(player_row[-1], 9);
                     }
                 }
             }
         }
-        ((T *)(v2 - 259))->fn_007160e0(0);
-        if (*(s8 *)(v2 + 0x21ee) >= 0) {
-            v3 = v2 + 0x21d5;
-            if (v3 != v5) {
-                if (v3 == *(s32 *)(self + 0xf5a2)) {
-                    ((T *)v3)->fn_006f46b0(4, 11);
+        ((MatchPl *)(player_row - 259))->set_busy_time(0);
+        if (player_row[8686] >= 0) {
+            match_pl = (MatchPl *)(player_row + 8661);
+            if (match_pl != taker) {
+                if (match_pl == this->field_f5a2) {
+                    match_pl->move_player_to_square(4, 11);
                 } else {
-                    v4 = *(s8 *)(v2 + 0x22d8);
-                    if (v4 < 2) {
-                        ((T *)v3)->fn_006f46b0(*(s8 *)(v2 + 0x22d7), 2);
-                    } else if (v4 > 9) {
-                        ((T *)v3)->fn_006f46b0(*(s8 *)(v2 + 0x22d7), 9);
+                    s8 value_2 = player_row[8920];
+                    if (value_2 < 2) {
+                        match_pl->move_player_to_square(player_row[8919], 2);
+                    } else if (value_2 > 9) {
+                        match_pl->move_player_to_square(player_row[8919], 9);
                     }
                 }
             }
         }
-        ((T *)(v2 + 0x21d5))->fn_007160e0(0);
-        v2 = v2 + 446;
-        v1 = v1 - 1;
-    } while (v1 != 0);
+        ((MatchPl *)(player_row + 8661))->set_busy_time(0);
+        player_row += 446;
+    }
 }

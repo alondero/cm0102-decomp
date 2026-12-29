@@ -1,39 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_00a1599c;
-extern "C" u8 g_00b68670[];
-extern "C" u8 g_00b68790[];
-extern "C" s8 g_00b6b723;
-extern "C" u8 g_00b6b72a[];
-extern "C" void fn_009452ca(s32);
-
-void fn_006d5b50()
+void free_commentary_texts()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v1 = (u32)g_00b68790;
+    s32 event_table = (u32)g_00b68790;
     do {
-        v6 = *(s32 *)v1;
-        if (v6 != (u32)g_00b68670 && v6 != 0) {
-            for (v2 = 0; v2 < *(s16 *)(v1 + 4); v2 = v2 + 1) {
-                v5 = *(s32 *)(*(s32 *)v1 + v2 * 272 + 264);
-                if (v5 != 0) {
-                    fn_009452ca(v5);
+        s32 value = *(s32 *)event_table;
+        if (value != (u32)g_00b68670 && value != 0) {
+            for (s32 i = 0; i < *(s16 *)(event_table + 4); i++) {
+                s32 value_2 = *(s32 *)(*(s32 *)event_table + i * 272 + 264);
+                if (value_2 != 0) {
+                    free_memory(value_2);
                 }
-                v3 = *(s32 *)(*(s32 *)v1 + v2 * 272 + 268);
-                if (v3 != 0) {
-                    fn_009452ca(v3);
+                s32 value_3 = *(s32 *)(*(s32 *)event_table + i * 272 + 268);
+                if (value_3 != 0) {
+                    free_memory(value_3);
                 }
             }
-            fn_009452ca(*(s32 *)v1);
-            *(s32 *)v1 = 0;
+            free_memory(*(s32 *)event_table);
+            *(s32 *)event_table = 0;
         }
-        v1 = v1 + 18;
-    } while (v1 < (s32)(u32)g_00b6b72a);
-    g_00b6b723 = 0;
+        event_table += 18;
+    } while (event_table < (s32)(u32)g_00b6b72a);
+    is_commentary_loaded = 0;
     g_00a1599c = -1;
 }

@@ -2,21 +2,21 @@
 #include "classes.h"
 void before() {}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5944[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_00945501(s32, s32);
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 cup_stage_source[];  // g_009b5944
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" s32 allocate(s32);  // fn_00944e46
+extern "C" s32 absolute_value(s32, s32);  // fn_00945501
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 struct T {
-    s32 fn_00518790();
-    s32 fn_005241e0();
+    s32 map_fixture_tree();  // fn_00518790
+    s32 fn_005241e0();  // make_split_fixtures
 };
 
 struct fn_00518640_00518690 { virtual ~fn_00518640_00518690(); fn_00518640_00518690(); };
@@ -53,31 +53,31 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
     *(s8 *)(self + 73) = *(s8 *)(a1 + 73);
     *(s8 *)(self + 74) = *(s8 *)(a1 + 74);
     v6 = a4 * 104;
-    v7 = fn_00944e46(v6);
+    v7 = allocate(v6);
     *(s32 *)(self + 163) = v7;
     if (v7 == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009b5944, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 72);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)cup_stage_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 72);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return;
     }
     memcpy((s32 *)v7, (s32 *)a6, v6);
     *(s16 *)(self + 62) = a2;
-    v5 = fn_00945501(a2, 6);
+    v5 = absolute_value(a2, 6);
     *(s32 *)(self + 167) = v5;
     if (v5 == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            fn_00944cff((u32)g_009b5944, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 83);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)cup_stage_source, 0, 0, (s32)file_name_1, (s32)file_type_2);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 83);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return;
     }
@@ -102,23 +102,23 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
             {
                 u8 file_name_3[256];
                 u8 file_type_4[256];
-                fn_00944cff((u32)g_009b5944, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 98);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+                split_path((u32)cup_stage_source, 0, 0, (s32)file_name_3, (s32)file_type_4);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 98);
+                show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)left_button_down = 0;
             }
             return;
         }
         goto L22_l;
     }
-    if (((T *)self)->fn_00518790() < 0) {
+    if (((T *)self)->map_fixture_tree() < 0) {
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
-            fn_00944cff((u32)g_009b5944, 0, 0, (s32)file_name_5, (s32)file_type_6);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 106);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)cup_stage_source, 0, 0, (s32)file_name_5, (s32)file_type_6);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_5, file_type_6, 106);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return;
     }

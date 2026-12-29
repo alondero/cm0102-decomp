@@ -1,77 +1,49 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098ec59[];
-extern "C" u8 g_0098f928[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090c140(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-extern "C" u32 strlen(s8 *);
-
-u32 fn_005b8600(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 read_formation_header(char *path, char *name, char *description, s32 encoded)
 {
-    s32 local_204;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    u32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    if (a1 == 0 || a2 == 0 || a3 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x101b);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 value;
+    char unused[256];
+    char unused_2[256];
+    char *file;
+    s32 value_2;
+    if (path == 0 || name == 0 || description == 0) {
+        REPORT_ERROR(formation_source, 0x101b);
     } else {
-        *(s8 *)a2 = 0;
-        *(s8 *)a3 = 0;
-        v1 = fn_00945b00(a1, (u32)g_0098f928);
-        if (v1 != 0) {
-            v6 = fn_0090c140(v1) != -0xe00000f;
-            if (fn_00945bfe((u32)&local_204, 4, 1, v1) == 1) {
-                if (v6 == 0) {
-                    *&local_204 = (*(u32 *)&local_204 & 0xff0000 | *(u32 *)&local_204 >> 16) >> 8 | (*(u32 *)&local_204 & 0xff00 | *(u32 *)&local_204 * 0x10000) * 256;
+        *name = 0;
+        *description = 0;
+        file = open_file(path, binary_read_mode);
+        if (file != 0) {
+            s32 same_order = read_file_signature(file) != -0xe00000f;
+            if (read_file((u32)&value, 4, 1, file) == 1) {
+                if (same_order == 0) {
+                    value = (*(u32 *)&value & 0xff0000 | *(u32 *)&value >> 16) >> 8 | (*(u32 *)&value & 0xff00 | *(u32 *)&value * 0x10000) * 256;
                 }
-                v5 = *&local_204;
-                if (a4 != 0) {
-                    *&local_204 = v5 - 0x75bcd15;
+                s32 magic = value;
+                if (encoded != 0) {
+                    value = magic - 0x75bcd15;
                 }
-                if (*&local_204 >= (s32)(u32)g_0098ec59 && fn_00945bfe(a2, 50, 1, v1) == 1) {
-                    v2 = 0;
-                    if (strlen((s8 *)a2) != 0) {
+                if (value >= (s32)(u32)g_0098ec59 && read_file((s32)name, 50, 1, file) == 1) {
+                    u32 count = 0;
+                    if (strlen(name) != 0) {
                         do {
-                            v4 = *(s8 *)(v2 + a2);
-                            if (v4 != -1) {
-                                v3 = (u8)~v4;
+                            s8 value_3 = *(s8 *)(count + (s32)name);
+                            if (value_3 != -1) {
+                                value_2 = (u8)~value_3;
                             } else {
-                                v3 = 255;
+                                value_2 = 255;
                             }
-                            *(s8 *)(v2 + a2) = v3;
-                            v2 = v2 + 1;
-                        } while (v2 < strlen((s8 *)a2));
+                            *(s8 *)(count + (s32)name) = value_2;
+                            count++;
+                        } while (count < strlen(name));
                     }
-                    if (fn_00945bfe(a3, 200, 1, v1) == 1) {
-                        fn_00945a09(v1);
+                    if (read_file((s32)description, 200, 1, file) == 1) {
+                        close_file((s32)file);
                         return 1;
                     }
                 }
             }
-            fn_00945a09(v1);
+            close_file((s32)file);
             return 0;
         }
     }

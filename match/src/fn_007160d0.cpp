@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_007160d0(u8);
-};
-
-void T::fn_007160d0(u8 value)
+void MatchPl::add_busy_time(u8 value)
 {
     u32 self = (u32)this;
     u8 *field;

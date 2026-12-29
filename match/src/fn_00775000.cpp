@@ -1,27 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b67a44[];
-s32 fn_0053b3d0(s32);
-struct T {
-    s32 fn_006a3770(s32, s32);
-    u32 fn_00775000(s32);
-};
-
-u32 T::fn_00775000(s32 a1)
+u32 NationalTeams::activate_next_competition(Nation *nation)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    *(s32 *)(*(s32 *)(self + 4) + *(s32 *)a1 * 110 + 4) = -1;
-    v1 = *(s32 *)a1;
-    v2 = *(s32 *)(*(s32 *)(self + 8) + v1 * 4);
-    if (v2 != -1) {
-        *(s32 *)(*(s32 *)(self + 4) + v1 * 110 + 4) = v2;
-        *(s32 *)(*(s32 *)(self + 8) + *(s32 *)a1 * 4) = -1;
-        v1 = *(s32 *)g_00b67a44;
-        if (v1 != 0) {
-            v1 = ((T *)*(s32 *)g_00b67a44)->fn_006a3770(fn_0053b3d0(a1), 1);
+    *(s32 *)(this->nation_records + *(s32 *)nation * 110 + 4) = -1;
+    s32 nation_id = *(s32 *)nation;
+    s32 next_competition = ((s32 *)this->nation_competitions)[nation_id];
+    if (next_competition != -1) {
+        *(s32 *)(this->nation_records + nation_id * 110 + 4) = next_competition;
+        ((s32 *)this->nation_competitions)[*(s32 *)nation] = -1;
+        nation_id = (s32)manager_manager;
+        if (nation_id != 0) {
+            nation_id = manager_manager->reset_club_board_state(get_national_team(nation), 1);
         }
     }
-    return v1;
+    return nation_id;
 }

@@ -1,26 +1,21 @@
-#include "match.h"
-
-extern "C" u32 fn_00946464(u32, u32, u32, s32, void *);
-void fn_0085e380();
+#include "game.h"
 struct T {
-    void fn_00417c10(u32 *, u16 *);
-    void fn_0054a110();
-    u32 fn_0085ddb0(u32, u32);
+    void copy_date(u32 *, u16 *);  // fn_00417c10
 };
+namespace here {
+    u32 fn_00946464(u32, u32, u32, s32, void *) throw();
+}
 
-u32 T::fn_0085ddb0(u32 arg1, u32 arg2)
+u32 StadiumObject::is_stadium_free(u32 stadium, Date *date)
 {
-    u32 self = (u32)this;
+    u32 *self = (u32 *)this;
     u32 frame[5];
-    u32 field4;
-    u32 field0;
-    u32 status;
-    ((T *)(u16 *)&frame[3])->fn_0054a110();
-    if (*(u32 *)(self + 0x00) == 0) {
+    ((Date *)&frame[3])->init_default_date_2();
+    if (*self == 0) {
         return 1u;
     }
-    frame[2] = *(u32 *)arg1;
-    ((T *)&frame[3])->fn_00417c10(&frame[0], (u16 *)arg2);
-    status = fn_00946464((u32)&frame[2], *(u32 *)(self + 0x00), *(u32 *)(self + 0x04), 12, (void *)(u32)fn_0085e380);
+    frame[2] = *(u32 *)stadium;
+    ((T *)&frame[3])->copy_date(&frame[0], (u16 *)date);
+    u32 status = here::fn_00946464((u32)&frame[2], *self, self[1], 12, (void *)(u32)compare_bookings);
     return (u32)(status == 0);
 }

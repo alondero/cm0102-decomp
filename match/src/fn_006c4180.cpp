@@ -1,14 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_006c4180(s8, s8);
-};
-
-s8 T::fn_006c4180(s8 a1, s8 a2)
+s8 MatchEng::get_offside_margin_of_row(s8 side, s8 row)
 {
-    s32 self = (s32)this;
-    if (a1 == 1) {
-        return *(s8 *)(self + 0x8eb0) - a2;
+    if (side == 1) {
+        return this->field_8eb0 - row;
     }
-    return a2 - *(s8 *)(self + 0x8eaf);
+    return row - this->field_8eaf;
 }

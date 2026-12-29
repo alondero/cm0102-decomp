@@ -1,71 +1,67 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_0053dba0(s32, s32, s32, s8);
+}
 
-extern "C" u8 g_00adab33[];
-void fn_0053dba0(s32, s32, s32, s8);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_00485ed0(s32 a1, s32 a2)
+s32 compare_by_selected_squad(s32 first, s32 second)
 {
-    u8 local_190[200];
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    v2 = *(s32 *)a1;
-    v1 = *(s32 *)a2;
-    if (v2 == 0) {
+    char second_2[200];
+    char first_2[200];
+    Person *person;
+    Person *person_2;
+    person_2 = (Person *)*(s32 *)first;
+    person = (Person *)*(s32 *)second;
+    if (person_2 == 0) {
         return 1;
     }
-    if (v1 == 0) {
+    if (person == 0) {
         return -1;
     }
-    v5 = *(s8 *)(v1 + 109);
-    v3 = 0;
-    if (v5 == 1) {
-        v3 = 4;
+    s8 squad_selected_for = person->squad_selected_for;
+    s8 result = 0;
+    if (squad_selected_for == 1) {
+        result = 4;
     } else {
-        if (v5 == 2) {
-            v3 = 3;
+        if (squad_selected_for == 2) {
+            result = 3;
         } else {
-            if (v5 == 4) {
-                v3 = 2;
+            if (squad_selected_for == 4) {
+                result = 2;
             } else {
-                if (v5 == 0) {
-                    v3 = 1;
+                if (squad_selected_for == 0) {
+                    result = 1;
                 }
             }
         }
     }
-    v4 = *(s8 *)(v2 + 109);
-    if (v4 == 1) {
-        v3 = v3 - 4;
+    s8 squad_selected_for_2 = person_2->squad_selected_for;
+    if (squad_selected_for_2 == 1) {
+        result -= 4;
     } else {
-        if (v4 == 2) {
-            v3 = v3 - 3;
+        if (squad_selected_for_2 == 2) {
+            result -= 3;
         } else {
-            if (v4 == 4) {
-                v3 = v3 - 2;
+            if (squad_selected_for_2 == 4) {
+                result -= 2;
             } else {
-                if (v4 == 0) {
-                    v3 = v3 - 1;
+                if (squad_selected_for_2 == 0) {
+                    result--;
                 }
             }
         }
     }
-    if (v3 != 0) {
-        return v3;
+    if (result != 0) {
+        return result;
     }
-    v2 = *(s32 *)a1;
-    v1 = *(s32 *)a2;
-    if (v2 == 0) {
+    person_2 = (Person *)*(s32 *)first;
+    person = (Person *)*(s32 *)second;
+    if (person_2 == 0) {
         return 1;
     }
-    if (v1 == 0) {
+    if (person == 0) {
         return -1;
     }
-    fn_0053dba0(v2, (u32)local_c8, 200, *(s8 *)g_00adab33);
-    fn_0053dba0(v1, (u32)local_190, 200, *(s8 *)g_00adab33);
-    return fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::fn_0053dba0((s32)person_2, (u32)first_2, 200, name_style);
+    here::fn_0053dba0((s32)person, (u32)second_2, 200, name_style);
+    return compare_text_folded(first_2, second_2, 1, 0);
 }

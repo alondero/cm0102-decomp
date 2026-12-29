@@ -1,12 +1,10 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    u32 fn_006cfd10(u32, u32, u32, u32, u32, u32);
-    u32 fn_006e9630(u32, u32, u32, u32, u32, u32);
+    u32 judge_tackle_foul(u32, u32, u32, u32, u32, u32);  // fn_006e9630
 };
 
-u32 T::fn_006cfd10(u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6)
+u32 MatchEng::judge_handball(MatchPl *player, u32 decision, u32 reason, u32 severity, u32 is_penalised, u32 out_delay)
 {
     u32 self = (u32)this;
-    return ((T *)(self + 0xf5b2u))->fn_006e9630(arg1, arg2, arg3, arg4, arg5, arg6);
+    return ((T *)(self + 0xf5b2u))->judge_tackle_foul((u32)player, decision, reason, severity, is_penalised, out_delay);
 }

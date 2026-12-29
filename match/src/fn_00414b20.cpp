@@ -1,12 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00414b20(s32 a1)
+s32 is_person_recent(s32 person)
 {
-    s32 v1;
-    if (a1 != 0) {
-        v1 = *(s32 *)(a1 + 97);
-        if (v1 != 0 && *(s16 *)(v1 + 11) > 2000) {
+    if (person != 0) {
+        s32 value = *(s32 *)(person + 97);
+        if (value != 0 && *(s16 *)(value + 11) > 2000) {
             return 1;
         }
     }

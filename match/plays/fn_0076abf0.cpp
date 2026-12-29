@@ -1,290 +1,285 @@
-#include "match.h"
-
-extern "C" s32 g_009cf434;
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23bc[];
-s32 fn_0053b620(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00778ed0();
+#include "game.h"
 struct T {
-    void fn_0076abf0();
     s8 fn_0076d810(s32, s32, s32);
 };
+extern "C" u8 g_00ae23bc[];
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-void T::fn_0076abf0()
+void NationalTeams::rank_national_candidates()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    u8 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    u8 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s16 v27;
-    s32 v28;
-    s16 v29;
-    s32 v30;
-    s32 v31;
-    u8 v32;
-    s32 v33;
-    s8 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s8 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    u8 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s16 v52;
-    s32 v53;
-    s16 v54;
-    s32 v55;
-    s32 v56;
-    u8 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    for (v59 = 0; v59 < *(s32 *)g_00ae2350; v59 = v59 + 1) {
-        v60 = 4;
-        v61 = v59 * 110;
+    s32 *self = (s32 *)this;
+    s32 i;
+    s32 pass;
+    u8 value;
+    s32 count;
+    s8 value_2;
+    s32 record;
+    s32 nation_id;
+    Nation *second_nation;
+    Person *candidate;
+    Person *person;
+    Person *records;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 count_2;
+    s32 value_10;
+    u8 value_11;
+    s32 count_3;
+    s32 *count_4;
+    s32 value_12;
+    s32 value_13;
+    s32 *count_5;
+    s16 home_reputation;
+    s32 count_6;
+    s16 home_reputation_2;
+    s32 value_14;
+    u8 *pointer;
+    u8 value_15;
+    s32 count_7;
+    s8 group;
+    s32 value_16;
+    s32 value_17;
+    s32 value_18;
+    s32 group_index;
+    s8 value_19;
+    s32 group_start;
+    s32 value_20;
+    s32 value_21;
+    s32 insert_at;
+    s32 position;
+    s32 last_slot;
+    u8 group_size;
+    s32 moves_left;
+    s32 *source;
+    s32 target;
+    s32 value_22;
+    s32 *scan;
+    s16 new_reputation;
+    s32 count_8;
+    s16 reputation;
+    s32 first_slot;
+    u8 *pointer_2;
+    u8 filled;
+    s32 count_9;
+    s32 n;
+    s32 groups_left;
+    s32 group_offset;
+    s32 unused;
+    for (n = 0; n < nation_count; n++) {
+        groups_left = 4;
+        group_offset = n * 110;
         do {
-            v61 = v61 + 4;
-            v60 = v60 - 1;
-            *(s8 *)(v61 + *(s32 *)(self + 4) + 9) = 0;
-            *(s16 *)(v61 + *(s32 *)(self + 4) + 11) = 0x2710;
-            *(s8 *)(v61 + *(s32 *)(self + 4) + 30) = 0;
-            *(s16 *)(v61 + *(s32 *)(self + 4) + 32) = 0x2710;
-        } while (v60 != 0);
+            group_offset += 4;
+            groups_left--;
+            *(s8 *)(group_offset + self[1] + 9) = 0;
+            *(s16 *)(group_offset + self[1] + 11) = 0x2710;
+            *(s8 *)(group_offset + self[1] + 30) = 0;
+            *(s16 *)(group_offset + self[1] + 32) = 0x2710;
+        } while (groups_left != 0);
     }
-    v10 = *(s32 *)g_00ae23bc;
-    for (v1 = 0; v1 < *(s32 *)g_00ae2364; v1 = v1 + 1, v10 = v10 + 110) {
-        if (*(s32 *)(v10 + 26) != 0 && *(s32 *)(v10 + 97) != 0 && *(s8 *)(v10 + 24) > 16 && (*(s32 *)(v10 + 36) == 0 || *(s8 *)(v10 + 40) == 11) && fn_0053b620(*(s8 *)(v10 + 61)) != 0 && *(s32 *)(v10 + 57) != 0) {
-            v2 = 0;
-            v9 = v10;
-            while (v2 < 2) {
-                if (v2 == 0) {
-                    v7 = *(s32 *)*(s32 *)(v9 + 26);
+    person = (Person *)*(s32 *)g_00ae23bc;
+    for (i = 0; i < person_count; i = i + 1, person = person + 1) {
+        if (person->nation != 0 && person->player != 0 && *(s8 *)&person->year_of_birth > 16 && (person->national_job_nation == 0 || person->national_job == 11) && is_player_job(person->club_job) != 0 && person->club != 0) {
+            pass = 0;
+            candidate = person;
+            while (pass < 2) {
+                if (pass == 0) {
+                    nation_id = *(s32 *)candidate->nation;
                 } else {
-                    v8 = *(s32 *)(v9 + 30);
-                    if (v8 != 0 && *(s8 *)(v9 + 34) == 0 && v8 != *(s32 *)(v9 + 26)) {
-                        v7 = *(s32 *)v8;
-                        if (v7 == g_009cf434) {
+                    second_nation = candidate->second_nation;
+                    if (second_nation != 0 && candidate->international_caps == 0 && second_nation != candidate->nation) {
+                        nation_id = *(s32 *)second_nation;
+                        if (nation_id == g_009cf434) {
                             goto L74_l;
                         }
                     } else {
                         goto L74_l;
                     }
                 }
-                v11 = *(s32 *)(self + 4);
-                v6 = v11 + v7 * 110;
-                v34 = ((T *)self)->fn_0076d810(v9, v6, 0);
-                v38 = v34;
-                v57 = *(u8 *)(v6 + v38 * 4 + 13);
-                v46 = *(u8 *)(v6 + v38 * 4 + 14);
-                if (v57 < v46) {
-                    v55 = *(s32 *)(v6 + 8);
-                    v39 = v34;
-                    if (v34 > 0) {
-                        v56 = v6 + 14;
-                        v58 = v38;
+                records = (Person *)self[1];
+                record = (s32)&records[nation_id];
+                group = ((T *)self)->fn_0076d810((s32)candidate, record, 0);
+                group_index = group;
+                filled = *(u8 *)(record + group_index * 4 + 13);
+                group_size = *(u8 *)(record + group_index * 4 + 14);
+                if (filled < group_size) {
+                    first_slot = *(s32 *)(record + 8);
+                    value_19 = group;
+                    if (group > 0) {
+                        pointer_2 = (u8 *)(record + 14);
+                        count_9 = group_index;
                         do {
-                            v55 = v55 + *(u8 *)v56;
-                            v56 = v56 + 4;
-                            v58 = v58 - 1;
-                        } while (v58 != 0);
-                        v39 = v34;
+                            first_slot += *pointer_2;
+                            pointer_2 += 4;
+                            count_9--;
+                        } while (count_9 != 0);
+                        value_19 = group;
                     }
-                    *(s32 *)(*(s32 *)(self + 12) + v57 * 4 + v55 * 4) = v9;
-                    *(s8 *)(v6 + v38 * 4 + 13) += 1;
-                    v54 = *(s16 *)(*(s32 *)(v9 + 97) + 9);
-                    if (v54 < *(s16 *)(v6 + v38 * 4 + 15)) {
-                        *(s16 *)(v6 + v38 * 4 + 15) = v54;
+                    *(s32 *)(self[3] + filled * 4 + first_slot * 4) = (s32)candidate;
+                    *(s8 *)(record + group_index * 4 + 13) += 1;
+                    reputation = candidate->player->home_reputation;
+                    if (reputation < *(s16 *)(record + group_index * 4 + 15)) {
+                        *(s16 *)(record + group_index * 4 + 15) = reputation;
                     }
                 } else {
-                    v52 = *(s16 *)(*(s32 *)(v9 + 97) + 9);
-                    v39 = v34;
-                    if (v52 > *(s16 *)(v6 + v38 * 4 + 15)) {
-                        v40 = *(s32 *)(v6 + 8);
-                        if (v34 > 0) {
-                            v41 = v6 + 14;
-                            v53 = v38;
+                    new_reputation = candidate->player->home_reputation;
+                    value_19 = group;
+                    if (new_reputation > *(s16 *)(record + group_index * 4 + 15)) {
+                        group_start = *(s32 *)(record + 8);
+                        if (group > 0) {
+                            value_20 = record + 14;
+                            count_8 = group_index;
                             do {
-                                v42 = v41 + 4;
-                                v40 = v40 + *(u8 *)v41;
-                                v53 = v53 - 1;
-                                v41 = v42;
-                            } while (v53 != 0);
+                                value_21 = value_20 + 4;
+                                group_start += *(u8 *)value_20;
+                                count_8--;
+                                value_20 = value_21;
+                            } while (count_8 != 0);
                         }
-                        v45 = v46 + v40 - 2;
-                        v51 = *(s32 *)(self + 12) + v45 * 4;
-                        v44 = v45;
-                        if (v45 >= v40) {
+                        last_slot = group_size + group_start - 2;
+                        scan = (s32 *)(self[3] + last_slot * 4);
+                        position = last_slot;
+                        if (last_slot >= group_start) {
                             do {
-                                if (v52 < *(s16 *)(*(s32 *)(*(s32 *)v51 + 97) + 9)) {
-                                    v43 = v44 + 1;
+                                if (new_reputation < *(s16 *)(*(s32 *)(*scan + 97) + 9)) {
+                                    insert_at = position + 1;
                                     goto L36_l;
                                 }
-                                v44 = v44 - 1;
-                                v51 = v51 - 4;
-                            } while (v44 >= v40);
+                                position--;
+                                scan--;
+                            } while (position >= group_start);
                         }
-                        v43 = v40;
+                        insert_at = group_start;
                     L36_l:;
                         ;
-                        v48 = *(s32 *)(self + 12) + v45 * 4;
-                        v49 = *(s32 *)(self + 12) + v45 * 4 + 4;
-                        if (v45 >= v43) {
-                            v47 = v45 - v43 + 1;
+                        source = (s32 *)(self[3] + last_slot * 4);
+                        target = self[3] + last_slot * 4 + 4;
+                        if (last_slot >= insert_at) {
+                            moves_left = last_slot - insert_at + 1;
                             do {
-                                v50 = v49 - 4;
-                                *(s32 *)v49 = *(s32 *)v48;
-                                v48 = v48 - 4;
-                                v47 = v47 - 1;
-                                v49 = v50;
-                            } while (v47 != 0);
+                                value_22 = target - 4;
+                                *(s32 *)target = *source;
+                                source--;
+                                moves_left--;
+                                target = value_22;
+                            } while (moves_left != 0);
                         }
-                        *(s32 *)(*(s32 *)(self + 12) + v43 * 4) = v10;
-                        *(s16 *)(v6 + v38 * 4 + 15) = *(s16 *)(*(s32 *)(*(s32 *)(*(s32 *)(self + 12) + *(u8 *)(v6 + v38 * 4 + 14) * 4 + v40 * 4 - 4) + 97) + 9);
-                        v9 = v10;
-                        v39 = v34;
+                        ((s32 *)self[3])[insert_at] = (s32)person;
+                        *(s16 *)(record + group_index * 4 + 15) = *(s16 *)(*(s32 *)(*(s32 *)(self[3] + *(u8 *)(record + group_index * 4 + 14) * 4 + group_start * 4 - 4) + 97) + 9);
+                        candidate = person;
+                        value_19 = group;
                     }
                 }
-                if (*(s8 *)(v6 + v38 * 4 + 13) == *(s8 *)(v6 + v38 * 4 + 14)) {
-                    v35 = *(s32 *)(v6 + 8);
-                    if (v39 > 0) {
-                        v36 = v6 + 14;
+                if (*(s8 *)(record + group_index * 4 + 13) == *(s8 *)(record + group_index * 4 + 14)) {
+                    value_16 = *(s32 *)(record + 8);
+                    if (value_19 > 0) {
+                        value_17 = record + 14;
                         do {
-                            v37 = v36 + 4;
-                            v35 = v35 + *(u8 *)v36;
-                            v38 = v38 - 1;
-                            v36 = v37;
-                        } while (v38 != 0);
+                            value_18 = value_17 + 4;
+                            value_16 += *(u8 *)value_17;
+                            group_index--;
+                            value_17 = value_18;
+                        } while (group_index != 0);
                     }
-                    fn_00945333(*(s32 *)(self + 12) + v35 * 4, *(u8 *)(v11 + v7 * 110 + v34 * 4 + 14), 4, (u32)fn_00778ed0);
+                    here::fn_00945333(self[3] + value_16 * 4, *(u8 *)((s32)&records[nation_id] + group * 4 + 14), 4, (u32)compare_player_reputation);
                 }
-                if (*(s8 *)(v9 + 24) <= 21 && *(u8 *)(v9 + 34) < 5) {
-                    v5 = ((T *)self)->fn_0076d810(v9, v6, 1);
-                    v4 = v5;
-                    v32 = *(u8 *)(v6 + v4 * 4 + 34);
-                    v21 = *(u8 *)(v6 + v4 * 4 + 35);
-                    if (v32 < v21) {
-                        v30 = *(s32 *)(v6 + 29);
-                        if (v5 > 0) {
-                            v31 = v6 + 35;
-                            v33 = v4;
+                if (*(s8 *)&candidate->year_of_birth <= 21 && *(u8 *)&candidate->international_caps < 5) {
+                    value_2 = ((T *)self)->fn_0076d810((s32)candidate, record, 1);
+                    count = value_2;
+                    value_15 = *(u8 *)(record + count * 4 + 34);
+                    value_11 = *(u8 *)(record + count * 4 + 35);
+                    if (value_15 < value_11) {
+                        value_14 = *(s32 *)(record + 29);
+                        if (value_2 > 0) {
+                            pointer = (u8 *)(record + 35);
+                            count_7 = count;
                             do {
-                                v30 = v30 + *(u8 *)v31;
-                                v31 = v31 + 4;
-                                v33 = v33 - 1;
-                            } while (v33 != 0);
+                                value_14 += *pointer;
+                                pointer += 4;
+                                count_7--;
+                            } while (count_7 != 0);
                         }
-                        *(s32 *)(*(s32 *)(self + 16) + v32 * 4 + v30 * 4) = v9;
-                        *(s8 *)(v6 + v4 * 4 + 34) += 1;
-                        v29 = *(s16 *)(*(s32 *)(v9 + 97) + 9);
-                        if (v29 < *(s16 *)(v6 + v4 * 4 + 36)) {
-                            *(s16 *)(v6 + v4 * 4 + 36) = v29;
+                        *(s32 *)(self[4] + value_15 * 4 + value_14 * 4) = (s32)candidate;
+                        *(s8 *)(record + count * 4 + 34) += 1;
+                        home_reputation_2 = candidate->player->home_reputation;
+                        if (home_reputation_2 < *(s16 *)(record + count * 4 + 36)) {
+                            *(s16 *)(record + count * 4 + 36) = home_reputation_2;
                         }
                     } else {
-                        v27 = *(s16 *)(*(s32 *)(v9 + 97) + 9);
-                        if (v27 > *(s16 *)(v6 + v4 * 4 + 36)) {
-                            v15 = *(s32 *)(v6 + 29);
-                            if (v5 > 0) {
-                                v16 = v6 + 35;
-                                v28 = v4;
+                        home_reputation = candidate->player->home_reputation;
+                        if (home_reputation > *(s16 *)(record + count * 4 + 36)) {
+                            value_6 = *(s32 *)(record + 29);
+                            if (value_2 > 0) {
+                                value_7 = record + 35;
+                                count_6 = count;
                                 do {
-                                    v17 = v16 + 4;
-                                    v15 = v15 + *(u8 *)v16;
-                                    v28 = v28 - 1;
-                                    v16 = v17;
-                                } while (v28 != 0);
+                                    value_8 = value_7 + 4;
+                                    value_6 += *(u8 *)value_7;
+                                    count_6--;
+                                    value_7 = value_8;
+                                } while (count_6 != 0);
                             }
-                            v20 = v21 + v15 - 2;
-                            v26 = *(s32 *)(self + 16) + v20 * 4;
-                            v18 = v15;
-                            v19 = v20;
-                            if (v20 >= v15) {
+                            value_10 = value_11 + value_6 - 2;
+                            count_5 = (s32 *)(self[4] + value_10 * 4);
+                            value_9 = value_6;
+                            count_2 = value_10;
+                            if (value_10 >= value_6) {
                                 do {
-                                    if (v27 < *(s16 *)(*(s32 *)(*(s32 *)v26 + 97) + 9)) {
-                                        v18 = v19 + 1;
+                                    if (home_reputation < *(s16 *)(*(s32 *)(*count_5 + 97) + 9)) {
+                                        value_9 = count_2 + 1;
                                         goto L65_l;
                                     }
-                                    v19 = v19 - 1;
-                                    v26 = v26 - 4;
-                                } while (v19 >= v15);
-                                v18 = v15;
+                                    count_2--;
+                                    count_5--;
+                                } while (count_2 >= value_6);
+                                value_9 = value_6;
                             }
                         L65_l:;
                             ;
-                            v23 = *(s32 *)(self + 16) + v20 * 4;
-                            v24 = *(s32 *)(self + 16) + v20 * 4 + 4;
-                            if (v20 >= v18) {
-                                v22 = v20 - v18 + 1;
+                            count_4 = (s32 *)(self[4] + value_10 * 4);
+                            value_12 = self[4] + value_10 * 4 + 4;
+                            if (value_10 >= value_9) {
+                                count_3 = value_10 - value_9 + 1;
                                 do {
-                                    v25 = v24 - 4;
-                                    *(s32 *)v24 = *(s32 *)v23;
-                                    v23 = v23 - 4;
-                                    v22 = v22 - 1;
-                                    v24 = v25;
-                                } while (v22 != 0);
+                                    value_13 = value_12 - 4;
+                                    *(s32 *)value_12 = *count_4;
+                                    count_4--;
+                                    count_3--;
+                                    value_12 = value_13;
+                                } while (count_3 != 0);
                             }
-                            *(s32 *)(*(s32 *)(self + 16) + v18 * 4) = v10;
-                            *(s16 *)(v6 + v4 * 4 + 36) = *(s16 *)(*(s32 *)(*(s32 *)(*(s32 *)(self + 16) + *(u8 *)(v6 + v4 * 4 + 35) * 4 + v15 * 4 - 4) + 97) + 9);
-                            v9 = v10;
+                            ((s32 *)self[4])[value_9] = (s32)person;
+                            *(s16 *)(record + count * 4 + 36) = *(s16 *)(*(s32 *)(*(s32 *)(self[4] + *(u8 *)(record + count * 4 + 35) * 4 + value_6 * 4 - 4) + 97) + 9);
+                            candidate = person;
                         }
                     }
-                    v3 = *(u8 *)(v6 + v4 * 4 + 35);
-                    if (*(s8 *)(v6 + v4 * 4 + 34) == (s8)v3) {
-                        v12 = *(s32 *)(v6 + 29);
-                        if (v5 > 0) {
-                            v13 = v6 + 35;
+                    value = *(u8 *)(record + count * 4 + 35);
+                    if (*(s8 *)(record + count * 4 + 34) == (s8)value) {
+                        value_3 = *(s32 *)(record + 29);
+                        if (value_2 > 0) {
+                            value_4 = record + 35;
                             do {
-                                v14 = v13 + 4;
-                                v12 = v12 + *(u8 *)v13;
-                                v4 = v4 - 1;
-                                v13 = v14;
-                            } while (v4 != 0);
+                                value_5 = value_4 + 4;
+                                value_3 += *(u8 *)value_4;
+                                count--;
+                                value_4 = value_5;
+                            } while (count != 0);
                         }
-                        fn_00945333(*(s32 *)(self + 16) + v12 * 4, v3, 4, (u32)fn_00778ed0);
+                        here::fn_00945333(self[4] + value_3 * 4, value, 4, (u32)compare_player_reputation);
                     }
                 }
             L74_l:;
                 ;
-                v2 = v2 + 1;
+                pass++;
             }
-            v10 = v9;
+            person = candidate;
         }
     }
 }

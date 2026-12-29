@@ -1,92 +1,52 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00989d04[];
-extern "C" u8 g_009cf5a4[];
-extern "C" u8 g_009cf5a8[];
-extern "C" u8 g_009cf7c4[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    u32 fn_004224e0();
-    void fn_00687430(u8, s32, u8, s32);
-};
-
-u32 T::fn_004224e0()
+u32 League::pick_league_clubs_bel_third()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    *(s16 *)(self + 62) = 16;
-    if (*(s16 *)(self + 64) == 2001) {
-        v9 = *(s32 *)g_00ae23b4;
-        v8 = v9;
-        for (v7 = 0; v7 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2; v7 = v7 + 1, v8 = v8 + 581) {
-            v11 = *(s32 *)(v8 + 87);
-            if (v11 != 0) {
-                v10 = *(s32 *)v11;
-                if (v10 == *(s32 *)g_009cf5a4 || v10 == *(s32 *)g_009cf5a8) {
-                    *(s32 *)(v8 + 87 + 9) = *(s32 *)(v8 + 87);
-                    *(s32 *)(v8 + 87) = *(s32 *)(self + 4);
+    char unused[256];
+    char unused_2[256];
+    Club *club;
+    Competition *division;
+    Competition *reserve_division;
+    char *allocate_2;
+    Club *club_2;
+    Club *clubs_2;
+    Competition *division_2;
+    this->team_count = 16;
+    if (this->year == 2001) {
+        clubs_2 = clubs;
+        club_2 = clubs_2;
+        for (s32 i = 0; i < club_count - nation_count * 2; i = i + 1, club_2 = club_2 + 1) {
+            division_2 = club_2->division;
+            if (division_2 != 0) {
+                s32 value = *(s32 *)division_2;
+                if (value == g_009cf5a4 || value == g_009cf5a8) {
+                    club_2->reserve_division = club_2->division;
+                    club_2->division = this->competition;
                 }
             }
         }
     }
-    v1 = 0;
-    v6 = fn_00944e46(*(s16 *)(self + 62) * 59);
-    *(s32 *)(self + 177) = v6;
-    if (v6 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00989d04, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 558);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s8 picked = 0;
+    allocate_2 = (char *)allocate(this->team_count * 59);
+    this->table_entries = allocate_2;
+    if (allocate_2 == 0) {
+        REPORT_ERROR(bel_third_source, 558);
         return 0;
     }
-    v2 = *(s32 *)g_00ae23b4;
-    for (v3 = 0; v3 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2; v3 = v3 + 1, v2 = v2 + 581) {
-        v4 = *(s32 *)(v2 + 87);
-        if (v4 != 0) {
-            v5 = *(s32 *)(v2 + 96);
-            if (v5 != 0 && *(s32 *)v5 == *(s32 *)g_009cf5a4 && *(s32 *)v4 == *(s32 *)g_009cf7c4) {
-                if (v1 >= *(s16 *)(self + 62)) {
-                    {
-                        u8 file_name_1[256];
-                        u8 file_type_2[256];
-                        fn_00944cff((u32)g_00989d04, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 575);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
-                    *(s32 *)(v2 + 87) = 0;
+    club = clubs;
+    for (s32 j = 0; j < club_count - nation_count * 2; j = j + 1, club = club + 1) {
+        division = club->division;
+        if (division != 0) {
+            reserve_division = club->reserve_division;
+            if (reserve_division != 0 && *(s32 *)reserve_division == g_009cf5a4 && *(s32 *)division == g_009cf7c4) {
+                if (picked >= this->team_count) {
+                    REPORT_ERROR(bel_third_source, 575);
+                    club->division = 0;
                     break;
                 }
-                ((T *)self)->fn_00687430(v1++, v2, 0, 0);
+                set_table_entry(picked++, club, 0, 0);
             }
         }
     }
-    return v1 == *(s16 *)(self + 62);
+    return picked == this->team_count;
 }

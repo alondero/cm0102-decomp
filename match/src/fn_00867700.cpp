@@ -1,77 +1,65 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00de1f54[];
-void fn_00547af0(s32, s32, s32);
-s32 fn_00549cf0(s32, s32, s32);
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_004d8610(s32);
-    s32 fn_00866f60();
-    s32 fn_00867700(s32, s32);
-    s32 fn_008c1870(s32);
-    s32 fn_008cca10(s32, s32);
-};
+namespace here {
+    s32 fn_00549cf0(s32, s32, s32);
+}
 
-s32 T::fn_00867700(s32 a1, s32 a2)
+Person *StaffContracts::add_complaint(s32 complaint, Person *report)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    v3 = *(s32 *)g_00ae23b4 + *(s32 *)(self + 4) * 581;
-    v10 = *(s8 *)(*(s32 *)g_00ae23bc + *(s32 *)self * 110 + 61);
-    if (v10 != 11 && v10 != 15 && v10 != 13) {
-        return *(s32 *)self;
+    s32 unused;
+    s32 unused_2;
+    Club *club;
+    s32 unused_3;
+    Person *manager;
+    Person *person;
+    Person *person_2;
+    Person *assistant;
+    Person *manager_2;
+    s8 job;
+    club = &clubs[(s32)this->club_index];
+    job = *(s8 *)(*(s32 *)g_00ae23bc + *(s32 *)this * 110 + 61);
+    if (job != 11 && job != 15 && job != 13) {
+        return (Person *)*(s32 *)this;
     }
-    *(s32 *)(self + 69) = *(s32 *)(self + 69) | a1;
-    v9 = *(s32 *)(v3 + 207);
-    if (v9 == 0 || *(s32 *)self != *(s32 *)v9) {
-        v8 = *(s32 *)(v3 + 211);
-        if ((v8 == 0 || *(s32 *)self != *(s32 *)v8) && (*(s8 *)(self + 68) & 0x10000) == 0 && *(s8 *)(self + 73) == 0 && ((T *)self)->fn_00866f60() != 0 && ((T *)*(s32 *)g_00de1f54)->fn_008cca10(*(s32 *)g_00ae23bc + *(s32 *)self * 110, 0) == 0 && (s8)(*(s8 *)(self + 78) & 9) == 0 && ((T *)*(s32 *)g_00de1f54)->fn_008c1870(*(s32 *)g_00ae23bc + *(s32 *)self * 110) == 0) {
-            v7 = *(s32 *)g_00ae23bc;
-            v6 = *(s32 *)self * 110 + v7;
-            if (*(s8 *)(v6 + 24) > 20 || *(s16 *)(*(s32 *)(v6 + 97) + 11) > 0x109a) {
-                ((T *)*(s32 *)g_00ae1050)->fn_004d8610(self);
+    this->field_45 = this->field_45 | complaint;
+    manager_2 = club->manager;
+    if (manager_2 == 0 || *(s32 *)this != *(s32 *)manager_2) {
+        assistant = club->assistant_manager;
+        if ((assistant == 0 || *(s32 *)this != *(s32 *)assistant) && (this->mood & 0x10000) == 0 && this->field_49 == 0 && wants_to_leave() != 0 && ((TransferManager *)*(s32 *)g_00de1f54)->get_agreed_future_move((Person *)(*(s32 *)g_00ae23bc + *(s32 *)this * 110), 0) == 0 && (s8)(this->flags & 9) == 0 && ((TransferManager *)*(s32 *)g_00de1f54)->is_player_listed((Person *)(*(s32 *)g_00ae23bc + *(s32 *)this * 110)) == 0) {
+            person_2 = (Person *)*(s32 *)g_00ae23bc;
+            person = &person_2[*(s32 *)this];
+            if (*(s8 *)&person->year_of_birth > 20 || person->player->current_reputation > 0x109a) {
+                contract_manager_2->check_contract_request(this);
             }
         }
     }
-    if (fn_00600a50(v3, 0, 1, 0, 0) != 0) {
-        if ((a1 & 0x16288) != 0 && *(s8 *)(*(s32 *)(v3 + 207) + 89) > 1 && fn_0090cfc0(5) == 0) {
-            *(s8 *)(*(s32 *)(v3 + 207) + 89) -= 1;
+    if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
+        if ((complaint & 0x16288) != 0 && club->manager->loyalty > 1 && random_below(5) == 0) {
+            club->manager->loyalty--;
         }
-    } else if (fn_00600a50(v3, 1, 1, 0, 0) == 0 && (a1 & 0x16288) != 0) {
-        v5 = *(s32 *)(v3 + 207);
-        if (v5 != 0 && *(s32 *)(v5 + 105) != 0) {
-            if (fn_0090cfc0(*(s8 *)(v5 + 93)) != 0) {
-                if (fn_0090cfc0(*(s8 *)(*(s32 *)(*(s32 *)(v3 + 207) + 105) + 20)) <= fn_0090cfc0(*(s8 *)(self + 68) / 15 + 10)) {
+    } else if (is_managed_by_human(club, 1, 1, 0, 0) == 0 && (complaint & 0x16288) != 0) {
+        manager = club->manager;
+        if (manager != 0 && manager->non_player != 0) {
+            if (random_below(manager->temperament) != 0) {
+                if (random_below(club->manager->non_player->discipline) <= random_below(this->mood / 15 + 10)) {
                     goto L28_l;
                 }
             }
-            fn_00547af0(*(s32 *)(v3 + 207), *(s32 *)g_00ae23bc + *(s32 *)self * 110, 1);
+            add_disliked_person(club->manager, (Person *)(*(s32 *)g_00ae23bc + *(s32 *)this * 110), 1);
         }
     }
 L28_l:;
     ;
-    if ((a1 & 0x20001) != 0) {
-        if (*(s32 *)(v3 + 191) != 0 && *(s32 *)(*(s32 *)(v3 + 191) + 105) != 0 && *(s8 *)(*(s32 *)(*(s32 *)(v3 + 191) + 105) + 22) > fn_0090cfc0(30)) {
-            fn_00547af0(*(s32 *)(v3 + 191), *(s32 *)g_00ae23bc + *(s32 *)self * 110, 1);
+    if ((complaint & 0x20001) != 0) {
+        if (club->chairman != 0 && club->chairman->non_player != 0 && club->chairman->non_player->interference > random_below(30)) {
+            add_disliked_person(club->chairman, (Person *)(*(s32 *)g_00ae23bc + *(s32 *)this * 110), 1);
         }
     }
-    if (a2 != 0) {
-        if ((a1 & 0xe0000000u) != 0) {
-            return fn_00549cf0(*(s32 *)g_00ae23bc + *(s32 *)self * 110, a2, a1);
+    if (report != 0) {
+        if ((complaint & 0xe0000000u) != 0) {
+            return (Person *)here::fn_00549cf0(*(s32 *)g_00ae23bc + *(s32 *)this * 110, (s32)report, complaint);
         }
     }
-    return a2;
+    return report;
 }

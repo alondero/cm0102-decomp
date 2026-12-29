@@ -1,17 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(s32);
-struct T {
-    s32 fn_007e6320(s8);
-    void fn_007e6340();
-};
-
-s32 T::fn_007e6320(s8 a1)
+FraFirst *FraFirst::delete_this_record_utils(s8 flags)
 {
-    s32 self = (s32)this;
-    ((T *)self)->fn_007e6340();
-    if ((s8)(a1 & 1) != 0) {
-        fn_00944c94(self);
+    destroy_french_first_division();
+    if ((s8)(flags & 1) != 0) {
+        delete_object((s32)this);
     }
-    return self;
+    return this;
 }

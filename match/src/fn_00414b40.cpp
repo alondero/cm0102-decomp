@@ -1,69 +1,63 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf244[];
-extern "C" u8 g_009cf2c0[];
-extern "C" u8 g_009cf300[];
-extern "C" u8 g_009cf338[];
-extern "C" u8 g_009cf4a8[];
-
-s32 fn_00414b40(s32 a1, s32 a2)
+s32 is_record_of_current_nation(s32 person, s32 contract)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    if (a1 != 0) {
-        v12 = *(s32 *)(a1 + 26);
-        if (v12 != 0 && *(s32 *)v12 == *(s32 *)g_009cf2c0) {
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 unused;
+    s32 unused_2;
+    s32 value_6;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    if (person != 0) {
+        value_10 = *(s32 *)(person + 26);
+        if (value_10 != 0 && *(s32 *)value_10 == g_009cf2c0) {
             return 1;
         }
     }
-    if (a2 != 0) {
-        v11 = *(s32 *)(a2 + 20);
-        if (v11 != 0) {
-            v10 = *(s32 *)(v11 + 93);
-            if (v10 != 0 && *(s32 *)v10 == *(s32 *)g_009cf244) {
+    if (contract != 0) {
+        value_9 = *(s32 *)(contract + 20);
+        if (value_9 != 0) {
+            value_8 = *(s32 *)(value_9 + 93);
+            if (value_8 != 0 && *(s32 *)value_8 == g_009cf244) {
                 return 1;
             }
         }
     }
-    if (a1 != 0) {
-        v9 = *(s32 *)(a1 + 26);
-        if (v9 != 0 && *(s32 *)v9 == *(s32 *)g_009cf300) {
+    if (person != 0) {
+        value_7 = *(s32 *)(person + 26);
+        if (value_7 != 0 && *(s32 *)value_7 == g_009cf300) {
             goto L16_l;
         }
     }
-    if (a2 != 0) {
-        if (*(s32 *)(a2 + 20) != 0 && (v8 = *(s32 *)(*(s32 *)(a2 + 20) + 93), v8 != 0 && *(s32 *)v8 == *(s32 *)g_009cf300)) {
+    if (contract != 0) {
+        if (*(s32 *)(contract + 20) != 0 && ((((((((((((((value_6 = *(s32 *)(*(s32 *)(contract + 20) + 93)))))))))))))), value_6 != 0 && *(s32 *)value_6 == g_009cf300)) {
             goto L16_l;
         }
-        if (*(s32 *)(a2 + 20) != 0) {
-            v5 = *(s32 *)(*(s32 *)(a2 + 20) + 93);
-            if (v5 != 0 && *(s32 *)v5 == *(s32 *)g_009cf338) {
+        if (*(s32 *)(contract + 20) != 0) {
+            value_5 = *(s32 *)(*(s32 *)(contract + 20) + 93);
+            if (value_5 != 0 && *(s32 *)value_5 == g_009cf338) {
                 return 1;
             }
         }
     }
-    v1 = *(s32 *)g_009cf4a8;
-    if (a1 != 0) {
-        v4 = *(s32 *)(a1 + 26);
-        if (v4 != 0 && *(s32 *)v4 == v1) {
+    value = g_009cf4a8;
+    if (person != 0) {
+        value_4 = *(s32 *)(person + 26);
+        if (value_4 != 0 && *(s32 *)value_4 == value) {
             goto L28_l;
         }
     }
-    if (a2 != 0) {
-        v3 = *(s32 *)(a2 + 20);
-        if (v3 != 0) {
-            v2 = *(s32 *)(v3 + 93);
-            if (v2 != 0 && *(s32 *)v2 == v1) {
+    if (contract != 0) {
+        value_3 = *(s32 *)(contract + 20);
+        if (value_3 != 0) {
+            value_2 = *(s32 *)(value_3 + 93);
+            if (value_2 != 0 && *(s32 *)value_2 == value) {
                 goto L28_l;
             }
         }

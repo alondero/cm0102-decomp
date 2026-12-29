@@ -1,8 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_00938bc0(s32 a1)
+void duplicate_top(s32 context)
 {
-    *(s32 *)*(s32 *)(a1 + 32) = *(s32 *)(*(s32 *)(a1 + 32) - 4);
-    *(s32 *)(a1 + 32) += 4;
+    *(s32 *)*(s32 *)(context + 32) = *(s32 *)(*(s32 *)(context + 32) - 4);
+    *(s32 *)(context + 32) += 4;
 }

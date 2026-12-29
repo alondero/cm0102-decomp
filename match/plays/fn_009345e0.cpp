@@ -1,96 +1,93 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
-
-void fn_009345e0(s32 a1, s32 a2)
+void interpolate_untouched_points(s32 hinter, s32 outline)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    v4 = *(s32 *)(a1 + 28);
-    v19 = *(s32 *)(a1 + 40);
-    for (v1 = 0; v1 < *(s16 *)a2; v1 = v1 + 1) {
-        v20 = *(s16 *)(*(s32 *)(a2 + 8) + v1 * 2);
-        v2 = *(s16 *)(*(s32 *)(a2 + 4) + v1 * 2);
-        if (v20 > v2) {
-            v21 = v19 + v2 * 2;
-            if ((s8)(*(s8 *)(v19 + v2 * 2) & 16) == 0) {
+    s32 contour;
+    s32 first;
+    s32 next;
+    s32 next_points;
+    s32 flag_offset;
+    s32 next_ptr;
+    s32 point;
+    s32 k;
+    s32 start_hinted;
+    s32 hinted;
+    s32 ratio;
+    s32 start_scaled;
+    s32 scaled;
+    s32 scaled_span;
+    s32 hinted_span;
+    s32 j;
+    s32 i;
+    s32 delta;
+    s32 flags;
+    s32 last;
+    s8 *flag_ptr;
+    next_points = *(s32 *)(hinter + 28);
+    flags = *(s32 *)(hinter + 40);
+    for (contour = 0; contour < *(s16 *)outline; contour++) {
+        last = ((s16 *)*(s32 *)(outline + 8))[contour];
+        first = ((s16 *)*(s32 *)(outline + 4))[contour];
+        if (last > first) {
+            flag_ptr = (s8 *)(flags + first * 2);
+            if ((s8)(*(s8 *)(flags + first * 2) & 16) == 0) {
                 do {
-                    if (v2 > v20) {
+                    if (first > last) {
                         goto L25_l;
                     }
-                    v21 = v21 + 2;
-                    v2 = v2 + 1;
-                } while ((s8)(*(s8 *)v21 & 16) == 0);
+                    flag_ptr += 2;
+                    first++;
+                } while ((s8)(*flag_ptr & 16) == 0);
             }
-            if (v2 <= v20) {
-                v7 = v2;
+            if (first <= last) {
+                point = first;
                 do {
-                    v6 = v4 + v7 * 2;
-                    v3 = *(s16 *)v6;
-                    v5 = v3 * 2;
-                    if ((s8)(*(s8 *)(v5 + v19) & 16) == 0) {
+                    next_ptr = next_points + point * 2;
+                    next = *(s16 *)next_ptr;
+                    flag_offset = next * 2;
+                    if ((s8)(*(s8 *)(flag_offset + flags) & 16) == 0) {
                         do {
-                            v3 = *(s16 *)(v5 + v4);
-                            v5 = v3 * 2;
-                        } while ((s8)(*(s8 *)(v5 + v19) & 16) == 0);
+                            next = *(s16 *)(flag_offset + next_points);
+                            flag_offset = next * 2;
+                        } while ((s8)(*(s8 *)(flag_offset + flags) & 16) == 0);
                     }
-                    v13 = *(s32 *)(a1 + 968);
-                    v10 = *(s32 *)(a2 + 24);
-                    v12 = *(s32 *)(v13 + v7 * 4);
-                    v9 = *(s32 *)(v10 + v7 * 4);
-                    v14 = v12 - *(s32 *)(v13 + v3 * 4);
-                    if (v14 == 0) {
-                        v17 = *(s16 *)v6;
-                        v18 = v9 - v12;
-                        if (v17 != v3) {
+                    scaled = *(s32 *)(hinter + 968);
+                    hinted = *(s32 *)(outline + 24);
+                    start_scaled = ((s32 *)scaled)[point];
+                    start_hinted = ((s32 *)hinted)[point];
+                    scaled_span = start_scaled - ((s32 *)scaled)[next];
+                    if (scaled_span == 0) {
+                        i = *(s16 *)next_ptr;
+                        delta = start_hinted - start_scaled;
+                        if (i != next) {
                             do {
-                                *(s32 *)(*(s32 *)(a2 + 24) + v17 * 4) += v18;
-                                v17 = *(s16 *)(v4 + v17 * 2);
-                            } while (v17 != v3);
+                                ((s32 *)*(s32 *)(outline + 24))[i] += delta;
+                                i = ((s16 *)next_points)[i];
+                            } while (i != next);
                         }
                     } else {
-                        v15 = v9 - *(s32 *)(v10 + v3 * 4);
-                        if (v15 <= 0x2000 && v15 >= -0x2000) {
-                            v16 = *(s16 *)v6;
-                            if (v16 != v3) {
+                        hinted_span = start_hinted - ((s32 *)hinted)[next];
+                        if (hinted_span <= 0x2000 && hinted_span >= -0x2000) {
+                            j = *(s16 *)next_ptr;
+                            if (j != next) {
                                 do {
-                                    *(s32 *)(*(s32 *)(a2 + 24) + v16 * 4) = (*(s32 *)(*(s32 *)(a1 + 968) + v16 * 4) - v12) * v15 / v14 + v9;
-                                    v16 = *(s16 *)(v4 + v16 * 2);
-                                } while (v16 != v3);
+                                    ((s32 *)*(s32 *)(outline + 24))[j] = (((s32 *)*(s32 *)(hinter + 968))[j] - start_scaled) * hinted_span / scaled_span + start_hinted;
+                                    j = ((s16 *)next_points)[j];
+                                } while (j != next);
                             }
                         } else {
-                            v11 = fn_00944840(v15, v14);
-                            v8 = *(s16 *)v6;
-                            if (v8 != v3) {
+                            ratio = divide_fixed(hinted_span, scaled_span);
+                            k = *(s16 *)next_ptr;
+                            if (k != next) {
                                 do {
-                                    *(s32 *)(*(s32 *)(a2 + 24) + v8 * 4) = fn_009446e0(*(s32 *)(*(s32 *)(a1 + 968) + v8 * 4) - v12, v11) + v9;
-                                    v8 = *(s16 *)(v4 + v8 * 2);
-                                } while (v8 != v3);
+                                    ((s32 *)*(s32 *)(outline + 24))[k] = multiply_fixed(((s32 *)*(s32 *)(hinter + 968))[k] - start_scaled, ratio) + start_hinted;
+                                    k = ((s16 *)next_points)[k];
+                                } while (k != next);
                             }
                         }
                     }
-                    v7 = v3;
-                } while (v3 != v2);
+                    point = next;
+                } while (next != first);
             }
         }
     L25_l:;

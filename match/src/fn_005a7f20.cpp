@@ -1,7 +1,4 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
@@ -12,60 +9,53 @@ struct A2 {
     A1 seh;
 };
 extern "C" u8 g_00b7431c[];
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_005a7f20(u32, u32, s8);
-    u32 fn_00785790(u32, u32);
-    u32 fn_007861e0(u32, u32);
-};
 
-void T::fn_005a7f20(u32 arg0, u32 arg1, s8 arg2)
+void FinlandAwards::post_award_news(u32 record, Person *person, s8 kind)
 {
     u32 unused_this = (u32)this;
-    u32 v;
-    s32 r;
+    Club *v;
     void *L;
-    if (arg0 == 0) {
+    if (record == 0) {
         return;
     }
-    if (*(u32 *)(arg0 + (u32)0x61) == 0) {
+    if (*(u32 *)(record + (u32)0x61) == 0) {
         return;
     }
-    if (*(u32 *)(arg0 + (u32)0x1a) == 0) {
+    if (*(u32 *)(record + (u32)0x1a) == 0) {
         return;
     }
-    if (*(u32 *)(arg0 + (u32)0x39) == 0) {
+    if (*(u32 *)(record + (u32)0x39) == 0) {
         return;
     }
-    if (arg1 == 0) {
+    if (person == 0) {
         return;
     }
-    if (*(u32 *)(arg1 + (u32)0x61) == 0) {
+    if (*(u32 *)((u32)person + (u32)0x61) == 0) {
         return;
     }
-    if (*(u32 *)(arg1 + (u32)0x1a) == 0) {
+    if (*(u32 *)((u32)person + (u32)0x1a) == 0) {
         return;
     }
     Message o_f_0(0x1394u, 0u);
-    v = *(u32 *)(arg0 + (u32)0);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(0u, v);
-    v = *(u32 *)(*(u32 *)(arg0 + (u32)4) + (u32)0x33);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(1u, v);
-    v = *(u32 *)(*(u32 *)(arg0 + (u32)8) + (u32)0x33);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(2u, v);
-    v = *(u32 *)(*(u32 *)(arg0 + (u32)0xc) + (u32)0x33);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(3u, v);
-    v = *(u32 *)(arg1 + (u32)0);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(4u, v);
-    v = *(u32 *)(*(u32 *)(arg1 + (u32)4) + (u32)0x33);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(5u, v);
-    v = *(u32 *)(*(u32 *)(arg1 + (u32)8) + (u32)0x33);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(6u, v);
-    v = *(u32 *)(*(u32 *)(arg1 + (u32)0xc) + (u32)0x33);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(7u, v);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(8u, (u32)(s32)arg2);
-    r = fn_0090cfc0(5);
-    ((T *)(void *)(u8 *)&o_f_0)->fn_00785790(9u, (u32)r);
-    v = *(u32 *)(arg0 + (u32)0x39);
-    ((T *)(void *)*(u32 *)g_00b7431c)->fn_007861e0((u32)(void *)(u8 *)&o_f_0, v);
+    v = (Club *)*(u32 *)(record + (u32)0);
+    ((NewsObject *)&o_f_0)->set_value(0u, (s32)v);
+    v = (Club *)*(u32 *)(*(u32 *)(record + (u32)4) + (u32)0x33);
+    ((NewsObject *)&o_f_0)->set_value(1u, (s32)v);
+    v = (Club *)*(u32 *)(*(u32 *)(record + (u32)8) + (u32)0x33);
+    ((NewsObject *)&o_f_0)->set_value(2u, (s32)v);
+    v = (Club *)*(u32 *)(*(u32 *)(record + (u32)0xc) + (u32)0x33);
+    ((NewsObject *)&o_f_0)->set_value(3u, (s32)v);
+    v = (Club *)*(u32 *)((u32)person + (u32)0);
+    ((NewsObject *)&o_f_0)->set_value(4u, (s32)v);
+    v = (Club *)*(u32 *)(*(u32 *)((u32)person + (u32)4) + (u32)0x33);
+    ((NewsObject *)&o_f_0)->set_value(5u, (s32)v);
+    v = (Club *)*(u32 *)(*(u32 *)((u32)person + (u32)8) + (u32)0x33);
+    ((NewsObject *)&o_f_0)->set_value(6u, (s32)v);
+    v = (Club *)*(u32 *)(*(u32 *)((u32)person + (u32)0xc) + (u32)0x33);
+    ((NewsObject *)&o_f_0)->set_value(7u, (s32)v);
+    ((NewsObject *)&o_f_0)->set_value(8u, (u32)(s32)kind);
+    s32 r = random_below(5);
+    ((NewsObject *)&o_f_0)->set_value(9u, (u32)r);
+    v = (Club *)*(u32 *)(record + (u32)0x39);
+    ((NewsObject *)(void *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_f_0, v);
 }

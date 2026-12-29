@@ -1,65 +1,50 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0068d1b0();
-    u32 fn_008cc930(s32, s32);
-    s32 fn_008e7a70(s32, s32, s32, s32);
-};
-
-u32 T::fn_008cc930(s32 a1, s32 a2)
+u32 TransferManager::find_best_player_offer(Person *person, Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v11 = *(s32 *)a1;
-    v10 = 0;
-    v6 = -1;
-    if (*(s8 *)(*(s32 *)(self + 2158) + v11 * 8 + 1) != 0) {
-        v9 = *(s32 *)(self + 4);
-        if (v9 > 0) {
-            v2 = *(s32 *)self;
+    s32 *slot;
+    s32 best;
+    LinkedList *linked_offers;
+    s32 person_id = *(s32 *)person;
+    s32 i = 0;
+    s32 best_wage = -1;
+    if (*(s8 *)((s32)this->person_flags + person_id * 8 + 1) != 0) {
+        s32 count = this->offer_total;
+        if (count > 0) {
+            slot = (s32 *)*(s32 *)this;
             do {
-                v1 = *(s32 *)v2;
-                if (v1 != 0 && *(s32 *)(v1 + 12) == v11) {
-                    v8 = *(s32 *)v1;
-                    if (v8 != 0) {
-                        *(s32 *)(v8 + 10) = *(s32 *)(v8 + 2);
-                        v5 = ((T *)*(s32 *)v1)->fn_0068d1b0();
-                        if (v5 != 0) {
-                            v3 = 0;
+                s32 offer = *slot;
+                if (offer != 0 && *(s32 *)(offer + 12) == person_id) {
+                    linked_offers = (LinkedList *)*(s32 *)offer;
+                    if (linked_offers != 0) {
+                        linked_offers->field_a = linked_offers->field_2;
+                        s32 entry = ((LinkedList *)*(s32 *)offer)->next_item();
+                        if (entry != 0) {
+                            best = 0;
                             do {
-                                v4 = *(s32 *)(*(s32 *)self + *(s32 *)v5 * 4);
-                                if ((*(s32 *)(v4 + 8) == *(s32 *)a2 || *(s8 *)(v4 + 45) == 1) && *(s8 *)(v4 + 44) == 2) {
-                                    v7 = ((T *)v4)->fn_008e7a70(0, 0, 0, 1);
-                                    if (v7 > v6) {
-                                        v3 = v4;
-                                        v6 = v7;
+                                s32 other = ((s32 *)*(s32 *)this)[*(s32 *)entry];
+                                if ((*(s32 *)(other + 8) == *(s32 *)club || *(s8 *)(other + 45) == 1) && *(s8 *)(other + 44) == 2) {
+                                    s32 wage = ((TransferOffer2 *)other)->get_total_value(0, 0, 0, 1);
+                                    if (wage > best_wage) {
+                                        best = other;
+                                        best_wage = wage;
                                     }
                                 }
-                                v5 = ((T *)*(s32 *)v1)->fn_0068d1b0();
-                            } while (v5 != 0);
+                                entry = ((LinkedList *)*(s32 *)offer)->next_item();
+                            } while (entry != 0);
                         } else {
-                            v3 = 0;
+                            best = 0;
                         }
-                        return v3;
+                        return best;
                     }
-                    if ((*(s32 *)(v1 + 8) == *(s32 *)a2 || *(s8 *)(v1 + 45) == 1) && *(s8 *)(v1 + 44) == 2) {
-                        return v1;
+                    if ((*(s32 *)(offer + 8) == *(s32 *)club || *(s8 *)(offer + 45) == 1) && *(s8 *)(offer + 44) == 2) {
+                        return offer;
                     }
                     break;
                 }
-                v10 = v10 + 1;
-                v2 = v2 + 4;
-            } while (v10 < v9);
+                i++;
+                slot++;
+            } while (i < count);
         }
     }
     return 0;

@@ -21,10 +21,10 @@ struct Link {
 struct T {
     u8 pad[12];
     Link *link;
-    void fn_00408eb0();
+    void notify_link_target();  // fn_00408eb0
 };
 
-void T::fn_00408eb0()
+void T::notify_link_target()
 {
     link->target->v12();
 }

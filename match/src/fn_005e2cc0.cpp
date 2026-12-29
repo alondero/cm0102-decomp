@@ -1,148 +1,106 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009671bc[];
-extern "C" u8 g_009671cc[];
-extern "C" u8 g_009671d0[];
-extern "C" u8 g_00967204[];
-extern "C" u8 g_00ae3194[];
-extern "C" u8 g_00ae3444[];
-extern "C" u8 g_00ae45b0[];
-extern "C" u8 g_00ae4848[];
-extern "C" u8 g_00ae59b4[];
-extern "C" u8 g_00ae5c4c[];
-extern "C" u8 g_00ae6db8[];
-extern "C" u8 g_00ae7050[];
-extern "C" u8 g_00ae81bc[];
-extern "C" u8 g_00ae8454[];
-extern "C" u8 g_00ae95c0[];
-extern "C" u8 g_00ae9858[];
-extern "C" u8 g_00aea9c4[];
-extern "C" u8 g_00aeac5c[];
-extern "C" u8 g_00aebdc8[];
-extern "C" u8 g_00aebe18[];
-extern "C" u8 g_00aebe1c[];
-extern "C" u8 g_00aebe20[];
-extern "C" u8 g_00aebe24[];
-extern "C" u8 g_00aebe2c[];
-extern "C" u8 g_00b67a2c[];
-extern "C" void fn_009452ca(s32);
-
-void fn_005e2cc0()
+void shut_down_display()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    v22 = *(s32 *)g_00aebe18;
-    if (v22 != 0) {
-        (*(void (__stdcall **)(s32))g_009671bc)(v22);
+    s32 *pointer;
+    s32 *pointer_2;
+    s32 *pointer_3;
+    s32 *pointer_4;
+    s32 *pointer_5;
+    s32 *pointer_6;
+    s32 *pointer_7;
+    s32 original_cursor_2 = original_cursor;
+    if (original_cursor_2 != 0) {
+        (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(original_cursor_2);
     }
-    v21 = *(s32 *)g_00aebe1c;
-    v18 = *(s32 *)g_009671d0;
-    *(s32 *)g_00aebe18 = 0;
-    if (v21 != 0) {
-        ((void (__stdcall *)(s32))v18)(v21);
+    s32 value = g_00aebe1c;
+    s32 value_2 = g_009671d0;
+    original_cursor = 0;
+    if (value != 0) {
+        ((void (__stdcall *)(s32))value_2)(value);
     }
-    v20 = *(s32 *)g_00aebe24;
-    *(s32 *)g_00aebe1c = 0;
-    if (v20 != 0) {
-        ((void (__stdcall *)(s32))v18)(v20);
+    s32 value_3 = g_00aebe24;
+    g_00aebe1c = 0;
+    if (value_3 != 0) {
+        ((void (__stdcall *)(s32))value_2)(value_3);
     }
-    v19 = *(s32 *)g_00aebe20;
-    *(s32 *)g_00aebe24 = 0;
-    if (v19 != 0) {
-        ((void (__stdcall *)(s32))v18)(v19);
+    s32 arrow_cursor_2 = arrow_cursor;
+    g_00aebe24 = 0;
+    if (arrow_cursor_2 != 0) {
+        ((void (__stdcall *)(s32))value_2)(arrow_cursor_2);
     }
-    v17 = *(s32 *)g_00aebe2c;
-    *(s32 *)g_00aebe20 = 0;
-    if (v17 != 0) {
-        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)v17 + 8))(v17);
-        *(s32 *)g_00aebe2c = 0;
+    s32 screen_clipper_2 = screen_clipper;
+    arrow_cursor = 0;
+    if (screen_clipper_2 != 0) {
+        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)screen_clipper_2 + 8))(screen_clipper_2);
+        screen_clipper = 0;
     }
-    v16 = *(s32 *)g_00ae3194;
-    if (v16 != 0) {
-        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)v16 + 76))(v16);
-        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)*(s32 *)g_00ae3194 + 8))(*(s32 *)g_00ae3194);
-        *(s32 *)g_00ae3194 = 0;
+    s32 direct_draw_2 = direct_draw;
+    if (direct_draw_2 != 0) {
+        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)direct_draw_2 + 76))(direct_draw_2);
+        ((void (__stdcall *)(s32))*(s32 *)(*(s32 *)direct_draw + 8))(direct_draw);
+        direct_draw = 0;
     }
-    (*(void (__stdcall **)(s32, s32))g_00967204)(*(s32 *)g_00b67a2c, 0);
-    v15 = *(s32 *)g_00b67a2c;
-    if (v15 != 0) {
-        (*(void (__stdcall **)(s32))g_009671cc)(v15);
-        *(s32 *)g_00b67a2c = 0;
+    (*(void (__stdcall **)(s32, s32))g_00967204)(main_window, 0);
+    s32 main_window_2 = main_window;
+    if (main_window_2 != 0) {
+        (*(void (__stdcall **)(s32))g_009671cc)(main_window_2);
+        main_window = 0;
     }
-    v13 = (u32)g_00ae3444;
+    pointer_7 = (s32 *)g_00ae3444;
     do {
-        v14 = *(s32 *)v13;
-        if (v14 != 0) {
-            fn_009452ca(v14);
+        s32 value_4 = *pointer_7;
+        if (value_4 != 0) {
+            free_memory(value_4);
         }
-        v13 = v13 + 20;
-    } while (v13 <= (s32)(u32)g_00ae45b0);
-    v11 = (u32)g_00ae4848;
+        pointer_7 += 5;
+    } while ((s32)pointer_7 <= (s32)(u32)g_00ae45b0);
+    pointer_6 = (s32 *)g_00ae4848;
     do {
-        v12 = *(s32 *)v11;
-        if (v12 != 0) {
-            fn_009452ca(v12);
+        s32 value_5 = *pointer_6;
+        if (value_5 != 0) {
+            free_memory(value_5);
         }
-        v11 = v11 + 20;
-    } while (v11 <= (s32)(u32)g_00ae59b4);
-    v9 = (u32)g_00ae5c4c;
+        pointer_6 += 5;
+    } while ((s32)pointer_6 <= (s32)(u32)g_00ae59b4);
+    pointer_5 = (s32 *)g_00ae5c4c;
     do {
-        v10 = *(s32 *)v9;
-        if (v10 != 0) {
-            fn_009452ca(v10);
+        s32 value_6 = *pointer_5;
+        if (value_6 != 0) {
+            free_memory(value_6);
         }
-        v9 = v9 + 20;
-    } while (v9 <= (s32)(u32)g_00ae6db8);
-    v7 = (u32)g_00ae7050;
+        pointer_5 += 5;
+    } while ((s32)pointer_5 <= (s32)(u32)g_00ae6db8);
+    pointer_4 = (s32 *)g_00ae7050;
     do {
-        v8 = *(s32 *)v7;
-        if (v8 != 0) {
-            fn_009452ca(v8);
+        s32 value_7 = *pointer_4;
+        if (value_7 != 0) {
+            free_memory(value_7);
         }
-        v7 = v7 + 20;
-    } while (v7 <= (s32)(u32)g_00ae81bc);
-    v5 = (u32)g_00ae8454;
+        pointer_4 += 5;
+    } while ((s32)pointer_4 <= (s32)(u32)g_00ae81bc);
+    pointer_3 = (s32 *)g_00ae8454;
     do {
-        v6 = *(s32 *)v5;
-        if (v6 != 0) {
-            fn_009452ca(v6);
+        s32 value_8 = *pointer_3;
+        if (value_8 != 0) {
+            free_memory(value_8);
         }
-        v5 = v5 + 20;
-    } while (v5 <= (s32)(u32)g_00ae95c0);
-    v3 = (u32)g_00ae9858;
+        pointer_3 += 5;
+    } while ((s32)pointer_3 <= (s32)(u32)g_00ae95c0);
+    pointer_2 = (s32 *)g_00ae9858;
     do {
-        v4 = *(s32 *)v3;
-        if (v4 != 0) {
-            fn_009452ca(v4);
+        s32 value_9 = *pointer_2;
+        if (value_9 != 0) {
+            free_memory(value_9);
         }
-        v3 = v3 + 20;
-    } while (v3 <= (s32)(u32)g_00aea9c4);
-    v1 = (u32)g_00aeac5c;
+        pointer_2 += 5;
+    } while ((s32)pointer_2 <= (s32)(u32)g_00aea9c4);
+    pointer = (s32 *)g_00aeac5c;
     do {
-        v2 = *(s32 *)v1;
-        if (v2 != 0) {
-            fn_009452ca(v2);
+        s32 value_10 = *pointer;
+        if (value_10 != 0) {
+            free_memory(value_10);
         }
-        v1 = v1 + 20;
-    } while (v1 <= (s32)(u32)g_00aebdc8);
+        pointer += 5;
+    } while ((s32)pointer <= (s32)(u32)g_00aebdc8);
 }

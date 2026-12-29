@@ -1,20 +1,16 @@
-#include "match.h"
-
-extern "C" u32 fn_00944c94(u32);
+#include "game.h"
 struct T {
-    void fn_0077a870();
-    u32 fn_008ae2a0();
+    u32 close_all_sockets();  // fn_008ae2a0
 };
 
-void T::fn_0077a870()
+void NewTransferRuleScreens::close_and_free()
 {
     u32 self = (u32)this;
-    u64 result;
-    u32 address;
-    result = ((T *)self)->fn_008ae2a0();
-    address = *(u32 *)self;
-    if (address != 0u) {
-        result = fn_00944c94(address);
+    char *address;
+    u64 result = ((T *)self)->close_all_sockets();
+    address = (char *)*(u32 *)self;
+    if ((u32)address != 0u) {
+        result = (s32)delete_object((s32)address);
     }
     result;
 }

@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0054cda0()
+void destroy_shared_span()
 {
-
 }

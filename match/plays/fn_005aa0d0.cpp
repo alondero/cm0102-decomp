@@ -1,112 +1,75 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc208[];
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00ae2a5c;
-extern "C" s8 g_00b64738;
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_005aa0d0();
-    s32 fn_005ac060(s32);
-    void fn_0068d040();
-};
-
-void T::fn_005aa0d0()
+void FixMan::clear_fixture_days()
 {
     u8 whole_frame[512];
     s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    v12 = *(s32 *)(self + 0x1128);
-    if (v12 != 0) {
-        ((T *)v12)->fn_0068d040();
-        fn_00944c94(v12);
+    FixMan *fix_man;
+    s32 *pointer;
+    CompScreens *comp_screens;
+    CompScreens *comp_screens_2;
+    CompScreens *comp_screens_3;
+    s32 value = *(s32 *)(self + 0x1128);
+    if (value != 0) {
+        ((CompScreens *)value)->delete_all_items();
+        delete_object(value);
     }
-    if (((T *)self)->fn_005ac060(0) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc208, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 227);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (((FixMan *)self)->save_fixture_file(0) == 0) {
+        REPORT_ERROR(fix_man_source, 227);
     }
-    v3 = self + 8;
-    v2 = 366;
-    do {
-        v5 = 0;
-        if (g_00b64738 > 0) {
-            v10 = v3 - 8;
-            v8 = v3 - 4;
-            v4 = v3;
+    pointer = (s32 *)(self + 8);
+    for (s32 left = 366; left != 0; left--) {
+        s16 count = 0;
+        if (active_nation_count > 0) {
+            s32 value_2 = (s32)(pointer - 2);
+            s32 value_3 = (s32)(pointer - 1);
+            s32 value_4 = (s32)pointer;
             do {
-                v6 = v5 * 4;
-                if (*(s32 *)(*(s32 *)v10 + v6) != 0) {
-                    v11 = *(s32 *)(*(s32 *)v10 + v6);
-                    if (v11 != 0) {
-                        ((T *)v11)->fn_0068d040();
-                        fn_00944c94(v11);
+                s32 value_5 = count * 4;
+                if (*(s32 *)(*(s32 *)value_2 + value_5) != 0) {
+                    comp_screens_3 = (CompScreens *)*(s32 *)(*(s32 *)value_2 + value_5);
+                    if (comp_screens_3 != 0) {
+                        comp_screens_3->delete_all_items();
+                        delete_object((s32)comp_screens_3);
                     }
-                    *(s32 *)(*(s32 *)v10 + v6) = 0;
-                    v4 = v3;
+                    *(s32 *)(*(s32 *)value_2 + value_5) = 0;
+                    value_4 = (s32)pointer;
                 }
-                if (*(s32 *)(v6 + *(s32 *)v8) != 0) {
-                    v9 = *(s32 *)(*(s32 *)v8 + v6);
-                    if (v9 != 0) {
-                        ((T *)v9)->fn_0068d040();
-                        fn_00944c94(v9);
+                if (*(s32 *)(value_5 + *(s32 *)value_3) != 0) {
+                    comp_screens_2 = (CompScreens *)*(s32 *)(*(s32 *)value_3 + value_5);
+                    if (comp_screens_2 != 0) {
+                        comp_screens_2->delete_all_items();
+                        delete_object((s32)comp_screens_2);
                     }
-                    *(s32 *)(*(s32 *)v8 + v6) = 0;
-                    v4 = v3;
+                    *(s32 *)(*(s32 *)value_3 + value_5) = 0;
+                    value_4 = (s32)pointer;
                 }
-                v7 = *(s32 *)(v6 + *(s32 *)v4);
-                if (v7 != 0) {
-                    if (v7 != 0) {
-                        ((T *)v7)->fn_0068d040();
-                        fn_00944c94(v7);
+                comp_screens = (CompScreens *)*(s32 *)(value_5 + *(s32 *)value_4);
+                if (comp_screens != 0) {
+                    if (comp_screens != 0) {
+                        comp_screens->delete_all_items();
+                        delete_object((s32)comp_screens);
                     }
-                    *(s32 *)(v6 + *(s32 *)v3) = 0;
-                    v4 = v3;
+                    *(s32 *)(value_5 + *pointer) = 0;
+                    value_4 = (s32)pointer;
                 }
-                v5 = v5 + 1;
-            } while (v5 < g_00b64738);
-            v3 = v4;
+                count++;
+            } while (count < active_nation_count);
+            pointer = (s32 *)value_4;
         }
-        fn_009452ca(*(s32 *)(v3 - 8));
-        fn_009452ca(*(s32 *)(v3 - 4));
-        fn_009452ca(*(s32 *)v3);
-        v3 = v3 + 12;
-        v2 = v2 - 1;
-    } while (v2 != 0);
+        free_memory(pointer[-2]);
+        free_memory(pointer[-1]);
+        free_memory(*pointer);
+        pointer += 3;
+    }
     if (*(s8 *)(self + 0x1183) != 0) {
-        v1 = *(s32 *)(self + 0x112c);
-        if (v1 != 0) {
-            ((T *)v1)->fn_005aa0d0();
-            fn_00944c94(v1);
+        fix_man = (FixMan *)*(s32 *)(self + 0x112c);
+        if (fix_man != 0) {
+            fix_man->clear_fixture_days();
+            delete_object((s32)fix_man);
             *(s32 *)(self + 0x112c) = 0;
         }
-        fn_009452ca(g_00ae2a5c);
-        g_00ae2a5c = 0;
+        free_memory((s32)club_dates);
+        club_dates = 0;
     }
 }

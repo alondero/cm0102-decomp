@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0093a230(s32 a1)
+void pop_value(s32 context)
 {
-    *(s32 *)(a1 + 32) -= 4;
+    *(s32 *)(context + 32) -= 4;
 }

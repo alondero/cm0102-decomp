@@ -1,71 +1,48 @@
-#include "match.h"
-#include "classes.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8ccd0[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005b7d20(s32);
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
-void fn_008b4e00();
 struct Pair { s32 a, b; };
-struct T {
-    s32 fn_008b49b0(s32);
-};
+namespace here {
+    s32 fn_005b7d20(s32);
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-s32 T::fn_008b49b0(s32 a1)
+s32 TrainingManager::add_learning_record(s32 record)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v2 = fn_005b7d20(*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)a1 * 110 + 97));
-    if ((s16)(*(s16 *)(a1 + 4) & v2) == 0) {
-        v9 = *(s32 *)(self + 0x6529);
-        if (v9 == *(s32 *)(self + 0x6525)) {
-            v10 = *(s32 *)(self + 0x6521);
-            v8 = v9 + 10;
-            *(s32 *)(self + 0x6529) = v8;
-            if (v10 == 0) {
-                v7 = fn_00944e46(v8 * 8);
+    char unused[256];
+    char unused_2[256];
+    s32 result;
+    char *allocate_2;
+    char *records;
+    s32 positions = here::fn_005b7d20(*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)record * 110 + 97));
+    if ((s16)(*(s16 *)(record + 4) & positions) == 0) {
+        s32 capacity = this->learning_capacity;
+        if (capacity == this->learning_record_count) {
+            records = this->learning_records;
+            s32 new_capacity = capacity + 10;
+            this->learning_capacity = new_capacity;
+            if (records == 0) {
+                allocate_2 = (char *)allocate(new_capacity * 8);
             } else {
-                v7 = fn_00945667(v10, v8 * 8);
+                allocate_2 = (char *)fn_00945667((s32)records, new_capacity * 8);
             }
-            *(s32 *)(self + 0x6521) = v7;
-            if (v7 == 0) {
+            this->learning_records = allocate_2;
+            if (allocate_2 == 0) {
                 {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_00a8ccd0, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 2419);
-                    v6 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
+                    char file_name[256];
+                    char file_type[256];
+                    split_path(training_manager_source, 0, 0, file_name, file_type);
+                    print_to_text(message_text, error_format, version_text(), file_name, file_type, 2419);
+                    result = show_message(error_title, message_text, 0);
+                    left_button_down = 0;
                 }
-                return v6;
+                return result;
             }
         }
-        *(Pair *)(*(s32 *)(self + 0x6521) + (*(s32 *)(self + 0x6525))++ * 8) = *(Pair *)a1;
-        fn_00945333(*(s32 *)(self + 0x6521), *(s32 *)(self + 0x6525), 8, (u32)fn_008b4e00);
-        v1 = *(s32 *)(self + 0x651d) + *(s32 *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)a1 * 110 + 97) * 6 + 5;
-        *(s8 *)v1 = *(s8 *)v1 | 16;
-        return v1;
+        *(Pair *)((s32)this->learning_records + this->learning_record_count++ * 8) = *(Pair *)record;
+        here::fn_00945333((s32)this->learning_records, this->learning_record_count, 8, (u32)compare_person_ids);
+        s32 result_2 = (s32)this->player_schedules + *(s32 *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)record * 110 + 97) * 6 + 5;
+        *(s8 *)result_2 = *(s8 *)result_2 | 16;
+        return result_2;
     }
-    return v2;
+    return positions;
 }

@@ -1,55 +1,30 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8d514[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_00540a50(s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
 #pragma pack(push, 1)
-struct L { s16 h; s32 head; s32 x; s32 cur; s32 fn_0068d1b0(); };
+struct L { s16 h; s32 head; s32 x; s32 cur; s32 next_item(); };
 #pragma pack(pop)
-struct T {
-    s32 fn_0068d1b0();
-    u8 fn_008c1780(s32);
-};
 
-u8 T::fn_008c1780(s32 a1)
+u8 TransferManager::count_listed_players(Club *club)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    v1 = 0;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a8d514, a1, a1, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 3076);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-            *(s32 *)g_00b67a34 = a1;
-        }
+    char unused[256];
+    char unused_2[256];
+    Club *linked_club;
+    s8 count = 0;
+    if (club == 0) {
+        REPORT_ERROR(transfer_manager_source, 3076);
         return 0;
     }
-    v3 = fn_00540a50(a1, 0, 1);
-    L *l = (L *)(self + 2348);
+    linked_club = get_linked_club(club, 0, 1);
+    L *l = (L *)(s32)&this->listed_players;
     l->cur = l->head;
-    v2 = l->fn_0068d1b0();
-    if (v2 != 0) {
+    s32 entry = ((LinkedList *)l)->next_item();
+    if (entry != 0) {
         do {
-            if (*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)v2 * 110 + 57) == a1 || *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)v2 * 110 + 57) == v3 && v3 != 0) {
-                v1 = v1 + 1;
+            if (*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)entry * 110 + 57) == (s32)club || *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)entry * 110 + 57) == (s32)linked_club && linked_club != 0) {
+                count++;
             }
-            v2 = l->fn_0068d1b0();
-        } while (v2 != 0);
+            entry = ((LinkedList *)l)->next_item();
+        } while (entry != 0);
     }
-    return v1;
+    return count;
 }

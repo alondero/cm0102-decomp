@@ -1,91 +1,89 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_00b67a50;
-
-u32 fn_00728e90(s32 a1, s32 a2, s32 a3)
+u32 count_match_goals(s32 match_day_2, s32 day, s32 fixture)
 {
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    if (a3 != 0) {
-        if (a1 != 0) {
-            *(s8 *)(a3 + 67) = 0;
-            *(s8 *)(a3 + 68) = 0;
-            *(s8 *)(a3 + 75) = 0;
-            *(s8 *)(a3 + 76) = 0;
-            *(s8 *)(a3 + 73) = -1;
-            *(s8 *)(a3 + 74) = -1;
-            *(s8 *)(a3 + 70) = 0;
-            *(s8 *)(a3 + 69) = 0;
-            v3 = *(s32 *)(*(s32 *)(g_00b67a50 + 25) + a2 * 105 + 95);
-            v8 = 0;
-            if (v3 != 0) {
-                v2 = v3 + 89;
+    s8 goal_type;
+    s32 value;
+    s32 events;
+    s8 value_2;
+    s8 value_3;
+    s8 value_4;
+    s32 value_5;
+    s32 i;
+    if (fixture != 0) {
+        if (match_day_2 != 0) {
+            *(s8 *)(fixture + 67) = 0;
+            *(s8 *)(fixture + 68) = 0;
+            *(s8 *)(fixture + 75) = 0;
+            *(s8 *)(fixture + 76) = 0;
+            *(s8 *)(fixture + 73) = -1;
+            *(s8 *)(fixture + 74) = -1;
+            *(s8 *)(fixture + 70) = 0;
+            *(s8 *)(fixture + 69) = 0;
+            events = *(s32 *)(match_day->matches + day * 105 + 95);
+            i = 0;
+            if (events != 0) {
+                value = events + 89;
                 while (1) {
-                    if (v8 < 50) {
-                        v1 = *(s8 *)(v2 - 2);
-                        if (v1 != -1) {
-                            if (*(s8 *)(a1 + 103) != -1) {
-                                v7 = *(s32 *)(a1 + 95);
-                                if (v7 != 0 && (s16)*(u8 *)(v2 + 1) <= *(s16 *)(v7 + 77)) {
-                                    v6 = *(s8 *)v2;
-                                    if (v6 != 1 && v6 != 3) {
-                                        if (v6 == 2) {
-                                            if (v1 != 0) {
-                                                v8 = v8 + 1;
-                                                *(s8 *)(a3 + 67) += 1;
-                                                v2 = v2 + 4;
+                    if (i < 50) {
+                        goal_type = *(s8 *)(value - 2);
+                        if (goal_type != -1) {
+                            if (*(s8 *)(match_day_2 + 103) != -1) {
+                                value_5 = *(s32 *)(match_day_2 + 95);
+                                if (value_5 != 0 && (s16)*(u8 *)(value + 1) <= *(s16 *)(value_5 + 77)) {
+                                    value_4 = *(s8 *)value;
+                                    if (value_4 != 1 && value_4 != 3) {
+                                        if (value_4 == 2) {
+                                            if (goal_type != 0) {
+                                                i++;
+                                                *(s8 *)(fixture + 67) += 1;
+                                                value += 4;
                                                 continue;
                                             }
                                         } else {
-                                            if (v6 != 7 && (v6 != 8 || v6 != 7)) {
+                                            if (value_4 != 7 && (value_4 != 8 || value_4 != 7)) {
                                                 goto L27_l;
                                             }
-                                            if (v1 == 0) {
-                                                v5 = *(s8 *)(a3 + 73);
-                                                if (v5 == -1) {
-                                                    v8 = v8 + 1;
-                                                    *(s8 *)(a3 + 73) = 1;
-                                                    v2 = v2 + 4;
+                                            if (goal_type == 0) {
+                                                value_3 = *(s8 *)(fixture + 73);
+                                                if (value_3 == -1) {
+                                                    i++;
+                                                    *(s8 *)(fixture + 73) = 1;
+                                                    value += 4;
                                                     continue;
                                                 }
-                                                v8 = v8 + 1;
-                                                *(s8 *)(a3 + 73) = v5 + 1;
-                                                v2 = v2 + 4;
+                                                i++;
+                                                *(s8 *)(fixture + 73) = value_3 + 1;
+                                                value += 4;
                                                 continue;
                                             }
-                                            v4 = *(s8 *)(a3 + 74);
-                                            if (v4 == -1) {
-                                                v8 = v8 + 1;
-                                                *(s8 *)(a3 + 74) = 1;
-                                                v2 = v2 + 4;
+                                            value_2 = *(s8 *)(fixture + 74);
+                                            if (value_2 == -1) {
+                                                i++;
+                                                *(s8 *)(fixture + 74) = 1;
+                                                value += 4;
                                                 continue;
                                             }
-                                            v8 = v8 + 1;
-                                            *(s8 *)(a3 + 74) = v4 + 1;
-                                            v2 = v2 + 4;
+                                            i++;
+                                            *(s8 *)(fixture + 74) = value_2 + 1;
+                                            value += 4;
                                             continue;
                                         }
-                                    } else if (v1 == 0) {
-                                        v8 = v8 + 1;
-                                        *(s8 *)(a3 + 67) += 1;
-                                        v2 = v2 + 4;
+                                    } else if (goal_type == 0) {
+                                        i++;
+                                        *(s8 *)(fixture + 67) += 1;
+                                        value += 4;
                                         continue;
                                     }
-                                    *(s8 *)(a3 + 68) += 1;
+                                    *(s8 *)(fixture + 68) += 1;
                                 }
                             }
                         L27_l:;
                             ;
-                            v8 = v8 + 1;
-                            v2 = v2 + 4;
+                            i++;
+                            value += 4;
                         } else {
-                            return a3;
+                            return fixture;
                         }
                     } else {
                         break;
@@ -94,5 +92,5 @@ u32 fn_00728e90(s32 a1, s32 a2, s32 a3)
             }
         }
     }
-    return a3;
+    return fixture;
 }

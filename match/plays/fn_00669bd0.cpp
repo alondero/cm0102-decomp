@@ -1,112 +1,93 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 struct Held0tf { Date date; u8 rest[0x7]; Held0tf() {} ~Held0tf() {} };
+void before() {}
 
-extern "C" s32 g_00ae2c90;
-extern "C" s16 g_00ae2c92;
-extern "C" u8 g_00b63d60[];
-extern "C" u8 g_00b63e38[];
-extern "C" u8 g_00b64738[];
-struct T {
-    Date fn_00417c10(s32);
-};
-
-u32 fn_00669bd0(s32 a1, s32 a2, s32 a3)
+u32 get_club_season_dates(Club *club, s32 start_out, s32 end_out)
 {
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    v2 = (u32)g_00b63e38;
-    Held0tf o_frame_10;
-    v12 = *(s32 *)(a1 + 83);
-    v2 = (u32)g_00b63e38;
-    if (v12 != 0) {
-        v3 = 0;
-        v11 = (u32)g_00b63d60;
-        while (v11 < (s32)(u32)g_00b64738) {
-            if (*(s32 *)v11 == v12) {
-                v2 = (u32)g_00b63d60 + v3 * 72;
-                v7 = v2 + 57;
-                ((T *)(u32)(u8 *)&o_frame_10)->fn_00417c10(v7);
-                v10 = *(s16 *)(v7 + 8);
-                v6 = *(s8 *)(v7 + 10);
-                *(s16 *)((u8 *)&o_frame_10 + 11) = *(s16 *)(v7 + 11);
-                v8 = *(s32 *)(a1 + 475);
-                *(s16 *)((u8 *)&o_frame_10 + 8) = v10;
-                v9 = *(s16 *)(v7 + 13);
-                *(s8 *)((u8 *)&o_frame_10 + 10) = v6;
-                *(s16 *)((u8 *)&o_frame_10 + 13) = v9;
-                if (v8 != -1 && (v6 == 3 || v6 == 4 || v6 == 5)) {
-                    *(s8 *)((u8 *)&o_frame_10 + 10) = 4;
-                    *(s16 *)((u8 *)&o_frame_10 + 8) = 30;
+    Club *game_date_2;
+    Nation **nation_season_table_2;
+    Nation *nation;
+    s32 value = (u32)g_00b63e38;
+    Held0tf held0tf;
+    nation = club->nation;
+    value = (u32)g_00b63e38;
+    if (nation != 0) {
+        s32 count = 0;
+        nation_season_table_2 = (Nation **)nation_season_table;
+        while ((s32)nation_season_table_2 < (s32)(u32)&active_nation_count) {
+            if (*nation_season_table_2 == nation) {
+                value = (u32)nation_season_table + count * 72;
+                s32 value_2 = value + 57;
+                ((ClubRecords2 *)&held0tf)->copy_date((Date *)value_2);
+                s16 value_3 = *(s16 *)(value_2 + 8);
+                s8 value_4 = *(s8 *)(value_2 + 10);
+                *(s16 *)((u8 *)&held0tf + 11) = *(s16 *)(value_2 + 11);
+                s32 euro_flag = club->euro_flag;
+                *(s16 *)((u8 *)&held0tf + 8) = value_3;
+                s16 value_5 = *(s16 *)(value_2 + 13);
+                *(s8 *)((u8 *)&held0tf + 10) = value_4;
+                *(s16 *)((u8 *)&held0tf + 13) = value_5;
+                if (euro_flag != -1 && (value_4 == 3 || value_4 == 4 || value_4 == 5)) {
+                    *(s8 *)((u8 *)&held0tf + 10) = 4;
+                    *(s16 *)((u8 *)&held0tf + 8) = 30;
                     break;
                 }
                 break;
             }
-            v11 = v11 + 72;
-            v3 = v3 + 1;
+            nation_season_table_2 += 18;
+            count++;
         }
     }
-    v1 = *(s16 *)(v2 + 42);
-    v4 = *(s16 *)&o_frame_10;
-    v5 = g_00ae2c90;
-    if (v1 > v4) {
-        if ((s16)v5 > v1) {
-            if (a2 != 0) {
-                ((T *)a2)->fn_00417c10((u32)&(Date(v1, g_00ae2c92)));
+    s16 value_6 = *(s16 *)(value + 42);
+    s16 value_7 = *(s16 *)&held0tf;
+    game_date_2 = (Club *)*(s32 *)&game_date;
+    if (value_6 > value_7) {
+        if ((s16)(s32)game_date_2 > value_6) {
+            if (start_out != 0) {
+                ((ClubRecords2 *)start_out)->copy_date((Date *)(u32)&Date(value_6, game_year));
             }
-            if (a3 != 0) {
-                ((T *)a3)->fn_00417c10((u32)&(Date(*(s32 *)&o_frame_10, (s16)(g_00ae2c92 + 1))));
+            if (end_out != 0) {
+                ((ClubRecords2 *)end_out)->copy_date((Date *)(u32)&Date(*(s32 *)&held0tf, (s16)(game_year + 1)));
             }
-        } else if ((s16)v5 < v4) {
-            if (a2 != 0) {
-                ((T *)a2)->fn_00417c10((u32)&(Date(v1, (s16)(g_00ae2c92 - 1))));
+        } else if ((s16)(s32)game_date_2 < value_7) {
+            if (start_out != 0) {
+                ((ClubRecords2 *)start_out)->copy_date((Date *)(u32)&Date(value_6, (s16)(game_year - 1)));
             }
-            if (a3 != 0) {
-                ((T *)a3)->fn_00417c10((u32)&(Date(*(s32 *)&o_frame_10, g_00ae2c92)));
+            if (end_out != 0) {
+                ((ClubRecords2 *)end_out)->copy_date((Date *)(u32)&Date(*(s32 *)&held0tf, game_year));
             }
         } else {
-            if (a2 != 0) {
-                ((T *)a2)->fn_00417c10((u32)&(Date(v1, g_00ae2c92)));
+            if (start_out != 0) {
+                ((ClubRecords2 *)start_out)->copy_date((Date *)(u32)&Date(value_6, game_year));
             }
-            if (a3 != 0) {
-                ((T *)a3)->fn_00417c10((u32)&(Date(*(s32 *)&o_frame_10, g_00ae2c92)));
+            if (end_out != 0) {
+                ((ClubRecords2 *)end_out)->copy_date((Date *)(u32)&Date(*(s32 *)&held0tf, game_year));
             }
             return 0;
         }
     } else {
-        if ((s16)v5 < v1) {
-            if (a2 != 0) {
-                ((T *)a2)->fn_00417c10((u32)&(Date(v1, g_00ae2c92)));
+        if ((s16)(s32)game_date_2 < value_6) {
+            if (start_out != 0) {
+                ((ClubRecords2 *)start_out)->copy_date((Date *)(u32)&Date(value_6, game_year));
             }
-            if (a3 != 0) {
-                ((T *)a3)->fn_00417c10((u32)&(Date(*(s32 *)&o_frame_10, g_00ae2c92)));
+            if (end_out != 0) {
+                ((ClubRecords2 *)end_out)->copy_date((Date *)(u32)&Date(*(s32 *)&held0tf, game_year));
             }
             return 0;
         }
-        if ((s16)v5 > v4) {
-            if (a2 != 0) {
-                ((T *)a2)->fn_00417c10((u32)&(Date(v1, (s16)(g_00ae2c92 + 1))));
+        if ((s16)(s32)game_date_2 > value_7) {
+            if (start_out != 0) {
+                ((ClubRecords2 *)start_out)->copy_date((Date *)(u32)&Date(value_6, (s16)(game_year + 1)));
             }
-            if (a3 != 0) {
-                ((T *)a3)->fn_00417c10((u32)&(Date(*(s32 *)&o_frame_10, (s16)(g_00ae2c92 + 1))));
+            if (end_out != 0) {
+                ((ClubRecords2 *)end_out)->copy_date((Date *)(u32)&Date(*(s32 *)&held0tf, (s16)(game_year + 1)));
             }
         } else {
-            if (a2 != 0) {
-                ((T *)a2)->fn_00417c10((u32)&(Date(v1, g_00ae2c92)));
+            if (start_out != 0) {
+                ((ClubRecords2 *)start_out)->copy_date((Date *)(u32)&Date(value_6, game_year));
             }
-            if (a3 != 0) {
-                ((T *)a3)->fn_00417c10((u32)&(Date(*(s32 *)&o_frame_10, g_00ae2c92)));
+            if (end_out != 0) {
+                ((ClubRecords2 *)end_out)->copy_date((Date *)(u32)&Date(*(s32 *)&held0tf, game_year));
             }
         }
     }

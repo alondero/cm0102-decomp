@@ -1,94 +1,85 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00ae2c74;
-extern "C" s32 g_00b74340;
-s32 fn_0090cfc0(s32);
-struct T {
-    s32 fn_005c6710(s32);
-    void fn_006d4a20();
-    void fn_0079ce10(s32);
-};
 
-void T::fn_006d4a20()
+void MatchEng::record_referee_rating()
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s16 v4;
-    s8 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v10 = *(s32 *)(self + 0xf5b6);
-    if (v10 != 0 && *(s32 *)v10 != -1) {
-        v9 = *(s32 *)(self + 0x4792);
-        if (v9 != 0) {
-            v8 = *(s32 *)(v9 + 20);
-            if (v8 != 0) {
-                v7 = g_00ae2c74;
-                if (v7 == 0 || ((T *)v7)->fn_005c6710(v8) == 0) {
-                    v6 = *(s8 *)(self + 0xf601) + *(s8 *)(self + 0xf5cb);
-                    v5 = *(s8 *)(self + 0xf602) + *(s8 *)(self + 0xf5cc);
-                    v4 = *(s16 *)(self + 0xf5ba);
-                    *(s8 *)(local_8 + 4) = v6;
-                    v3 = v4 / 1000;
-                    *(s8 *)(local_8 + 5) = v5;
-                    *(s8 *)(local_8 + 6) = v3;
-                    if (v6 > 2) {
-                        v3 = v3 - 2;
-                    } else if (v6 > 1) {
-                        v3 = v3 - 1;
-                    } else if (v6 == 0) {
-                        v3 = v3 + 1;
+    u8 match_report[8];
+    s32 value;
+    s32 value_2;
+    s8 rating;
+    s16 value_3;
+    s8 fouls;
+    s8 yellow_cards;
+    Friendly *friendly;
+    Club *disliked_club;
+    Preferences *fixture;
+    s32 referee;
+    referee = this->field_f5b6;
+    if (referee != 0 && *(s32 *)referee != -1) {
+        fixture = this->fixture;
+        if (fixture != 0) {
+            disliked_club = fixture->disliked_clubs[1];
+            if (disliked_club != 0) {
+                friendly = (Friendly *)(g_00ae2c74);
+                if (friendly == 0 || friendly->is_friendly_club_valid((s32)disliked_club) == 0) {
+                    yellow_cards = this->field_f601 + this->field_f5cb;
+                    fouls = this->field_f602 + this->field_f5cc;
+                    value_3 = this->field_f5ba;
+                    *(s8 *)&match_report[4] = yellow_cards;
+                    rating = value_3 / 1000;
+                    *(s8 *)&match_report[5] = fouls;
+                    *(s8 *)&match_report[6] = rating;
+                    if (yellow_cards > 2) {
+                        rating -= 2;
+                    } else if (yellow_cards > 1) {
+                        rating--;
+                    } else if (yellow_cards == 0) {
+                        rating++;
                     } else {
                         goto L13_l;
                     }
-                    *(s8 *)(local_8 + 6) = v3;
+                    *(s8 *)&match_report[6] = rating;
                 L13_l:;
                     ;
-                    if (v5 > 5) {
-                        v3 = v3 - 1;
-                    } else if (v5 < 3) {
-                        v3 = v3 + 1;
+                    if (fouls > 5) {
+                        rating--;
+                    } else if (fouls < 3) {
+                        rating++;
                     } else {
                         goto L18_l;
                     }
-                    *(s8 *)(local_8 + 6) = v3;
+                    *(s8 *)&match_report[6] = rating;
                 L18_l:;
                     ;
-                    if (v3 < 4) {
-                        if (fn_0090cfc0(500) != 0) {
-                            *(s8 *)(local_8 + 6) = 4;
+                    if (rating < 4) {
+                        if (random_below(500) != 0) {
+                            *(s8 *)&match_report[6] = 4;
                             goto L30_l;
                         }
-                        v3 = *(s8 *)(local_8 + 6);
+                        rating = *(s8 *)&match_report[6];
                     }
-                    if (v3 > 8) {
-                        if (fn_0090cfc0(25) != 0) {
-                            *(s8 *)(local_8 + 6) = 8;
+                    if (rating > 8) {
+                        if (random_below(25) != 0) {
+                            *(s8 *)&match_report[6] = 8;
                             goto L30_l;
                         }
-                        v3 = *(s8 *)(local_8 + 6);
+                        rating = *(s8 *)&match_report[6];
                     }
-                    if (v3 < 1) {
-                        *(s8 *)(local_8 + 6) = 1;
-                    } else if (v3 > 10) {
-                        *(s8 *)(local_8 + 6) = 10;
+                    if (rating < 1) {
+                        *(s8 *)&match_report[6] = 1;
+                    } else if (rating > 10) {
+                        *(s8 *)&match_report[6] = 10;
                     }
                 L30_l:;
                     ;
-                    v2 = *(s32 *)(self + 0xf5b6);
-                    if (v2 != 0) {
-                        v1 = *(s32 *)v2;
+                    value_2 = this->field_f5b6;
+                    if (value_2 != 0) {
+                        value = *(s32 *)value_2;
                     } else {
-                        v1 = -1;
+                        value = -1;
                     }
-                    *(s32 *)local_8 = v1;
-                    ((T *)g_00b74340)->fn_0079ce10((u32)local_8);
+                    *(s32 *)match_report = value;
+                    officials_2->record_official_match((u32)match_report);
                 }
             }
         }

@@ -1,28 +1,21 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2a38[];
-void fn_0042bba0();
+#include "game.h"
 struct T {
-    void fn_00434ed0();
-    void fn_0048e3e0(s32, s32, s32, s32, s32, s32, s32);
-    void fn_005999a0(s32);
-    s32 fn_005a0590(s32);
-    void fn_00684640();
+    void send_big_gate_news(s32, s32, s32, s32, s32, s32, s32);  // fn_0048e3e0
 };
-struct V30_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void call(); };
+extern "C" u8 g_00ae2a38[];
+SLOT(12, V30_0, void, ());
 
-void T::fn_00434ed0()
+void Cup::finish_season()
 {
-    s32 self = (s32)this;
-    if (*(s32 *)(self + 48) == 2) {
-        ((V30_0 *)*(s32 *)(*(s32 *)(self + 12) + 8))->call();
-        fn_0042bba0();
+    if (this->current_stage == 2) {
+        ((V30_0 *)*(s32 *)(this->stages + 8))->call();
+        fill_state_qualifiers();
         return;
     }
-    ((T *)self)->fn_00684640();
-    ((T *)((T *)*(s32 *)g_00ae2a38)->fn_005a0590(*(s32 *)*(s32 *)(self + 177)))->fn_005999a0(0x55730);
-    ((T *)self)->fn_0048e3e0(*(s32 *)*(s32 *)(self + 177), 0x55730, 0, 1, 0, 0, -2);
-    ((T *)((T *)*(s32 *)g_00ae2a38)->fn_005a0590(*(s32 *)(*(s32 *)(self + 177) + 59)))->fn_005999a0(0x186a0);
-    ((T *)self)->fn_0048e3e0(*(s32 *)(*(s32 *)(self + 177) + 59), 0x186a0, 0, 2, 0, 0, -2);
-    fn_0042bba0();
+    finish_season_league();
+    ((Finance2 *)((Finance *)*(s32 *)g_00ae2a38)->get_club_finances((Club *)*(s32 *)this->table_entries))->add_other_income(0x55730);
+    ((T *)this)->send_big_gate_news(*(s32 *)this->table_entries, 0x55730, 0, 1, 0, 0, -2);
+    ((Finance2 *)((Finance *)*(s32 *)g_00ae2a38)->get_club_finances((Club *)*(s32 *)(this->table_entries + 59)))->add_other_income(0x186a0);
+    ((T *)this)->send_big_gate_news(*(s32 *)(this->table_entries + 59), 0x186a0, 0, 2, 0, 0, -2);
+    fill_state_qualifiers();
 }

@@ -1,55 +1,50 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    u8 fn_006c41b0(s8, s8, s8);
-    s16 fn_00717410();
+    s16 get_player_flags();  // fn_00717410
 };
 
-u8 T::fn_006c41b0(s8 a1, s8 a2, s8 a3)
+u8 MatchEng::is_square_free_and_onside(s8 side, s8 value, s8 value_2)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (a1 == 0) {
-        if (a3 > 8) {
+    s32 i;
+    s32 value_3;
+    s8 *opponent;
+    if (side == 0) {
+        if (value_2 > 8) {
             return 0;
         }
         goto L5_l;
     }
-    if (a3 >= 3) {
+    if (value_2 >= 3) {
         goto L5_l;
     }
-L4_l:;
-    ;
     return 0;
 L5_l:;
     ;
-    v3 = self + (a1 == 0) * 0x22d8 + 0x4796;
-    v1 = 0;
-    while (v1 < 20) {
-        if (*(s8 *)(v3 + 25) >= 0) {
-            if (a2 == *(s8 *)(v3 + 258) && a3 == *(s8 *)(v3 + 259)) {
-                goto L4_l;
+    opponent = (s8 *)((s32)this + (side == 0) * 0x22d8 + 0x4796);
+    i = 0;
+    while (i < 20) {
+        if (opponent[25] >= 0) {
+            if (value == opponent[258] && value_2 == opponent[259]) {
+                return 0;
             }
-            if (((T *)v3)->fn_00717410() != 1) {
-                if (a1 == 1) {
-                    if (a3 <= *(s8 *)(v3 + 259)) {
+            if (((T *)opponent)->get_player_flags() != 1) {
+                if (side == 1) {
+                    if (value_2 <= opponent[259]) {
                         goto L17_l;
                     }
-                } else if (a1 != 0 || a3 >= *(s8 *)(v3 + 259)) {
+                } else if (side != 0 || value_2 >= opponent[259]) {
                     goto L17_l;
                 }
-                v2 = *(s8 *)(v3 + 258);
-                if (a2 + 1 > v2 && a2 - 1 < v2) {
-                    goto L4_l;
+                value_3 = opponent[258];
+                if (value + 1 > value_3 && value - 1 < value_3) {
+                    return 0;
                 }
             }
         }
     L17_l:;
         ;
-        v1 = v1 + 1;
-        v3 = v3 + 446;
+        i++;
+        opponent += 446;
     }
     return 1;
 }

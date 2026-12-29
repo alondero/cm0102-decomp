@@ -1,76 +1,68 @@
-#include "match.h"
-
-extern "C" s32 g_009cf858;
+#include "game.h"
 extern "C" s32 g_00adadfc;
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_007cc800(s32, s8, u8, s8, u8);
-};
 
-s32 T::fn_007cc800(s32 a1, s8 a2, u8 a3, s8 a4, u8 a5)
+char *PolSuper::set_club_status(Club *club, s8 round, u8 yellow_limit, s8 second_limit, u8 third_limit)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 == -1) {
-        if (a4 == 3 || a4 == 4) {
-            a4 = 2;
+    char *entry;
+    s32 limit;
+    entry = this->statistics->find_club_record(club);
+    if (round == -1) {
+        if (second_limit == 3 || second_limit == 4) {
+            second_limit = 2;
         }
-        if (a5 == 3 || a4 == 4) {
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = a3;
-            *(s8 *)(v1 + 117) = 5;
-            return v1;
+        if (third_limit == 3 || second_limit == 4) {
+            entry[116] = second_limit;
+            entry[115] = yellow_limit;
+            entry[117] = 5;
+            return entry;
         }
-    } else if (a2 == 0) {
-        v3 = g_009cf858;
-        if (*(s32 *)*(s32 *)(a1 + 87) == v3) {
-            v1 = ((T *)*(s32 *)(*(s32 *)(g_00adadfc + v3 * 4) + 8))->fn_004a4850(a1);
-            switch ((u8)a4) {
+    } else if (round == 0) {
+        s32 nation = g_009cf858;
+        if (*(s32 *)club->division == nation) {
+            entry = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + nation * 4) + 8))->find_club_record(club);
+            switch ((u8)second_limit) {
             case 2:
-                v2 = 16;
+                limit = 16;
                 break;
             case 1:
-                v2 = 12;
+                limit = 12;
                 break;
             default:
-                v2 = a4;
+                limit = second_limit;
                 break;
             }
-            a4 = v2;
-            switch (a5) {
+            second_limit = limit;
+            switch (third_limit) {
             case 2:
-                a5 = 16;
+                third_limit = 16;
                 break;
             case 1:
-                a5 = 12;
+                third_limit = 12;
                 break;
             default:
                 break;
             }
-            switch (a3) {
+            switch (yellow_limit) {
             case 2:
-                *(s8 *)(v1 + 116) = v2;
-                *(s8 *)(v1 + 115) = 16;
-                *(s8 *)(v1 + 117) = a5;
-                return v1;
+                entry[116] = limit;
+                entry[115] = 16;
+                entry[117] = third_limit;
+                return entry;
             case 1:
-                *(s8 *)(v1 + 116) = v2;
-                *(s8 *)(v1 + 115) = 12;
-                *(s8 *)(v1 + 117) = a5;
-                return v1;
+                entry[116] = limit;
+                entry[115] = 12;
+                entry[117] = third_limit;
+                return entry;
             }
         } else {
-            *(s8 *)(v1 + 116) = a4 * 2;
-            *(s8 *)(v1 + 115) = a3 * 2;
-            *(s8 *)(v1 + 117) = a5 * 2;
-            return v1;
+            entry[116] = second_limit * 2;
+            entry[115] = yellow_limit * 2;
+            entry[117] = third_limit * 2;
+            return entry;
         }
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    entry[116] = second_limit;
+    entry[115] = yellow_limit;
+    entry[117] = third_limit;
+    return entry;
 }

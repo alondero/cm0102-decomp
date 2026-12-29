@@ -1,74 +1,44 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf5dc[];
-extern "C" u8 g_00a7af70[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    s32 fn_00682f70(s32);
-    void fn_00683010(s32, s32);
-    void fn_00687430(u8, s32, u8, s32);
-    u32 fn_007f2820();
-};
-
-u32 T::fn_007f2820()
+u32 League::pick_scottish_premier_clubs()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v1 = 0;
-    if (*(s16 *)(self + 64) == 1999) {
-        *(s16 *)(self + 62) = 10;
+    char unused[256];
+    char unused_2[256];
+    Club *club;
+    Competition *division;
+    char *table;
+    s8 count = 0;
+    if (this->year == 1999) {
+        this->team_count = 10;
     } else {
-        *(s16 *)(self + 62) = 12;
+        this->team_count = 12;
     }
-    v5 = fn_00944e46(*(s16 *)(self + 62) * 59);
-    v2 = 0;
-    *(s32 *)(self + 177) = v5;
-    if (v5 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a7af70, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 679);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    table = (char *)allocate(this->team_count * 59);
+    s16 i = 0;
+    this->table_entries = table;
+    if (table == 0) {
+        REPORT_ERROR(sco_prm_source, 679);
         return 0;
     }
-    v3 = *(s32 *)g_00ae23b4;
-    if (*(s32 *)g_00ae235c > 0) {
+    club = clubs;
+    if (club_count > 0) {
         do {
-            v4 = *(s32 *)(v3 + 87);
-            if (v4 != 0 && *(s32 *)v4 == *(s32 *)g_009cf5dc) {
-                ((T *)self)->fn_00687430(v1++, v3, 0, 0);
-                if (v1 == *(s16 *)(self + 62)) {
+            division = club->division;
+            if (division != 0 && *(s32 *)division == g_009cf5dc) {
+                set_table_entry(count++, club, 0, 0);
+                if (count == this->team_count) {
                     break;
                 }
             }
-            v2 = v2 + 1;
-            v3 = v3 + 581;
-        } while (v2 < *(s32 *)g_00ae235c);
+            i++;
+            club++;
+        } while (i < club_count);
     }
-    if (v1 != *(s16 *)(self + 62)) {
+    if (count != this->team_count) {
         return 0;
     }
-    *(s32 *)(self + 40) = ((T *)self)->fn_00682f70(0xc350);
-    *(s8 *)(self + 225) = 1;
-    ((T *)self)->fn_00683010(0x7a120, 0);
+    this->prize_pool = get_prize_pool(0xc350);
+    this->field_e1 = 1;
+    pay_each_club(0x7a120, 0);
     return 1;
 }

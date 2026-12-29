@@ -1,100 +1,98 @@
 #include "match.h"
 
-extern "C" u8 g_00de4521[];
+extern "C" u8 multibyte_type_flags[];  // g_00de4521
 extern "C" s32 fn_00948851(s32, s32, s32);
 extern "C" u32 fn_009488e0(s32);
 
-extern "C" s32 fn_00944cff(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+extern "C" s32 fn_00944cff(s32 path, s32 drive, s32 folder, s32 file_name, s32 file_type)
 {
-    s32 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    u32 v5;
-    u32 v6;
-    u32 v7;
-    u8 v8;
-    v5 = 0;
-    if (fn_009488e0(a1) >= 1 && *(s8 *)(a1 + 1) == 58) {
-        if (a2 != 0) {
-            fn_00948851(a2, a1, 2);
-            *(s8 *)(a2 + 2) = 0;
+    s32 result;
+    u32 value;
+    u32 value_2;
+    u32 value_3;
+    u32 value_4;
+    u32 value_5;
+    u32 value_6;
+    u8 value_7;
+    value_4 = 0;
+    if (fn_009488e0(path) >= 1 && *(s8 *)(path + 1) == 58) {
+        if (drive != 0) {
+            fn_00948851(drive, path, 2);
+            *(s8 *)(drive + 2) = 0;
         }
-        a1 = a1 + 1;
-        a1 = a1 + 1;
-    } else if (a2 != 0) {
-        *(s8 *)a2 = 0;
+        path++;
+        path++;
+    } else if (drive != 0) {
+        *(s8 *)drive = 0;
     }
-    v3 = 0;
-    if (*(s8 *)a1 != 0) {
-        v1 = a1;
+    value_2 = 0;
+    if (*(s8 *)path != 0) {
+        result = path;
         do {
-            v8 = *(u8 *)v1;
-            if ((s8)(*(s8 *)((u32)g_00de4521 + v8) & 4) != 0) {
-                v1 = v1 + 1;
-            } else if (v8 != 47 && v8 != 92) {
-                if (v8 == 46) {
-                    v5 = v1;
+            value_7 = *(u8 *)result;
+            if ((s8)(*(s8 *)((u32)multibyte_type_flags + value_7) & 4) != 0) {
+                result++;
+            } else if (value_7 != 47 && value_7 != 92) {
+                if (value_7 == 46) {
+                    value_4 = result;
                 }
             } else {
-                v3 = v1 + 1;
+                value_2 = result + 1;
             }
-            v1 = v1 + 1;
-        } while (*(s8 *)v1 != 0);
-        if (v3 != 0) {
-            if (a3 != 0) {
-                v7 = v3 - a1;
-                if (v7 >= 255) {
-                    v7 = 255;
+            result++;
+        } while (*(s8 *)result != 0);
+        if (value_2 != 0) {
+            if (folder != 0) {
+                value_6 = value_2 - path;
+                if (value_6 >= 255) {
+                    value_6 = 255;
                 }
-                fn_00948851(a3, a1, v7);
-                *(s8 *)(v7 + a3) = 0;
+                fn_00948851(folder, path, value_6);
+                *(s8 *)(value_6 + folder) = 0;
             }
             goto L24_l;
         }
     } else {
-        v1 = a1;
+        result = path;
     }
-    v3 = a1;
-    if (a3 != 0) {
-        *(s8 *)a3 = 0;
-        v3 = a1;
+    value_2 = path;
+    if (folder != 0) {
+        *(s8 *)folder = 0;
+        value_2 = path;
     }
 L24_l:;
     ;
-    if (v5 != 0 && v5 >= v3) {
-        if (a4 != 0) {
-            v6 = v5 - v3;
-            if (v6 >= 255) {
-                v6 = 255;
+    if (value_4 != 0 && value_4 >= value_2) {
+        if (file_name != 0) {
+            value_5 = value_4 - value_2;
+            if (value_5 >= 255) {
+                value_5 = 255;
             }
-            fn_00948851(a4, v3, v6);
-            *(s8 *)(v6 + a4) = 0;
+            fn_00948851(file_name, value_2, value_5);
+            *(s8 *)(value_5 + file_name) = 0;
         }
-        if (a5 != 0) {
-            v4 = v1 - v5;
-            if (v4 < 255) {
-            } else {
-                v4 = 255;
+        if (file_type != 0) {
+            value_3 = result - value_4;
+            if (value_3 >= 255) {
+                value_3 = 255;
             }
-            v1 = fn_00948851(a5, v5, v4);
-            *(s8 *)(v4 + a5) = 0;
+            result = fn_00948851(file_type, value_4, value_3);
+            *(s8 *)(value_3 + file_type) = 0;
         }
     } else {
-        if (a4 != 0) {
-            v2 = v1 - v3;
-            if (v2 < 255) {
-            } else {
-                v2 = 255;
+        if (file_name != 0) {
+            value = result - value_2;
+            if (value >= 255) {
+                value = 255;
             }
-            fn_00948851(a4, v3, v2);
-            *(s8 *)(v2 + a4) = 0;
+            fn_00948851(file_name, value_2, value);
+            *(s8 *)(value + file_name) = 0;
         }
-        v1 = a5;
-        if (a5 != 0) {
-            *(s8 *)a5 = 0;
-            v1 = a5;
+        result = file_type;
+        if (file_type != 0) {
+            *(s8 *)file_type = 0;
+            result = file_type;
         }
     }
-    return v1;
+    return result;
 }

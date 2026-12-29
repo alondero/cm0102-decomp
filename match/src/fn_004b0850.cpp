@@ -1,10 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-s8 fn_004b0850(s32 a1)
+s8 get_stage_code_digit(s32 code)
 {
-    if (a1 < 1000) {
-        return a1 % 10;
+    if (code < 1000) {
+        return code % 10;
     }
     return 0;
 }

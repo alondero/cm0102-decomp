@@ -1,71 +1,39 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009f15f4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-struct T {
-    s32 fn_00687710();
-};
 
-s32 T::fn_00687710()
+NewsObject2 *League::copy_table()
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    v4 = 0;
-    if (*(s32 *)(((s32)this) + 177) != 0 && *(s16 *)(((s32)this) + 62) != 0) {
-        if (*(s16 *)(((s32)this) + 167) == -1 && *(s16 *)(((s32)this) + 62) > 0) {
-            if (*(s16 *)(((s32)this) + 62) > 50) {
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_009f15f4, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x1059);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+    char unused[256];
+    char unused_2[256];
+    NewsObject2 *copy;
+    s16 i = 0;
+    if (this->table_entries != 0 && this->team_count != 0) {
+        if (this->matches_per_team == -1 && this->team_count > 0) {
+            if (this->team_count > 50) {
+                REPORT_ERROR(league_source, 0x1059);
             }
-            *(s16 *)(((s32)this) + 167) = (*(s16 *)(((s32)this) + 62) - 1) * *(s16 *)(((s32)this) + 60);
+            this->matches_per_team = (this->team_count - 1) * this->times_played;
         }
-        v1 = fn_00944e46(*(s16 *)(((s32)this) + 62) * 59);
-        if (v1 == 0) {
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_009f15f4, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x1061);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+        copy = (NewsObject2 *)allocate(this->team_count * 59);
+        if (copy == 0) {
+            REPORT_ERROR(league_source, 0x1061);
         } else {
-            memcpy((s32 *)v1, (s32 *)*(s32 *)(((s32)this) + 177), *(s16 *)(((s32)this) + 62) * 59);
-            if (*(s32 *)(*(s32 *)(((s32)this) + 177) + 5) != 0) {
-                for (v4 = 0; v4 < *(s16 *)(((s32)this) + 62); v4 = v4 + 1) {
-                    v5 = fn_00944e46(*(s16 *)(((s32)this) + 62) * 14 - 14);
-                    *(s32 *)(v4 * 59 + v1 + 5) = v5;
-                    memcpy((s32 *)v5, (s32 *)*(s32 *)(v4 * 59 + *(s32 *)(((s32)this) + 177) + 5), *(s16 *)(((s32)this) + 62) * 14 - 14);
+            memcpy((s32 *)copy, (s32 *)this->table_entries, this->team_count * 59);
+            if (*(s32 *)(this->table_entries + 5) != 0) {
+                for (i = 0; i < this->team_count; i++) {
+                    s32 allocate_2 = allocate(this->team_count * 14 - 14);
+                    *(s32 *)(i * 59 + (s32)copy + 5) = allocate_2;
+                    memcpy((s32 *)allocate_2, (s32 *)*(s32 *)(i * 59 + (s32)this->table_entries + 5), this->team_count * 14 - 14);
                     }
             }
-            if (*(s32 *)(*(s32 *)(((s32)this) + 177) + 9) != 0) {
-                for (v2 = 0; v2 < *(s16 *)(((s32)this) + 62); v2 = v2 + 1) {
-                    v3 = fn_00944e46(*(s16 *)(((s32)this) + 167));
-                    *(s32 *)(v2 * 59 + v1 + 9) = v3;
-                    memcpy((s32 *)v3, (s32 *)*(s32 *)(v2 * 59 + *(s32 *)(((s32)this) + 177) + 9), *(s16 *)(((s32)this) + 167));
+            if (*(s32 *)(this->table_entries + 9) != 0) {
+                for (s16 j = 0; j < this->team_count; j++) {
+                    s32 allocate_3 = allocate(this->matches_per_team);
+                    *(s32 *)(j * 59 + (s32)copy + 9) = allocate_3;
+                    memcpy((s32 *)allocate_3, (s32 *)*(s32 *)(j * 59 + (s32)this->table_entries + 9), this->matches_per_team);
                 }
             }
-            return v1;
+            return copy;
         }
     }
     return 0;

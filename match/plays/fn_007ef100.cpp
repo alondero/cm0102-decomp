@@ -1,106 +1,100 @@
-#include "match.h"
-
-extern "C" s32 g_009cf5dc;
-extern "C" s32 g_00adadfc;
+#include "game.h"
 struct T {
-    s32 fn_0048e380(s32, s32, s32, s32, s32);
-    s32 fn_004a4850(s32);
-    s32 fn_007ef100(s32, s32, s32, s32, s32);
+    s32 set_club_stat_bytes(s32, s32, s32, s32, s32);  // fn_0048e380
 };
+extern "C" s32 g_00adadfc;
 
-s32 T::fn_007ef100(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+char *Comp::set_club_status(Club *club, s32 stage, s32 first_zone, s32 second_zone, s32 third_zone)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    u8 v2;
-    u8 v3;
-    u8 v4;
-    s32 v5;
-    if (*(s16 *)(self + 64) != 1999) {
-        return ((T *)self)->fn_0048e380(a1, a2, a3, a4, a5);
+    char *row;
+    u8 third;
+    u8 second;
+    u8 first;
+    if (this->season_year != 1999) {
+        return (char *)((T *)this)->set_club_stat_bytes((s32)club, stage, first_zone, second_zone, third_zone);
     }
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if ((s8)a2 == -1) {
-        v3 = a4;
-        if (v3 == 2) {
-            v3 = 1;
+    row = this->statistics->find_club_record(club);
+    if ((s8)stage == -1) {
+        second = second_zone;
+        if (second == 2) {
+            second = 1;
         }
-        v2 = a5;
-        v4 = a3;
-    } else if ((s8)a2 == 0) {
-        v5 = g_009cf5dc;
-        if (*(s32 *)*(s32 *)(a1 + 87) == v5) {
-            v1 = ((T *)*(s32 *)(*(s32 *)(g_00adadfc + v5 * 4) + 8))->fn_004a4850(a1);
-            v3 = a4;
-            if (v3 != 1) {
-                if (v3 > 1 && v3 <= 3) {
-                    v3 = 10;
+        third = third_zone;
+        first = first_zone;
+    } else if ((s8)stage == 0) {
+        s32 premier_id = g_009cf5dc;
+        if (*(s32 *)club->division == premier_id) {
+            row = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + premier_id * 4) + 8))->find_club_record(club);
+            second = second_zone;
+            if (second != 1) {
+                if (second > 1 && second <= 3) {
+                    second = 10;
                 }
             } else {
-                v3 = 8;
+                second = 8;
             }
-            v2 = a5;
-            if (v2 != 1) {
-                if (v2 > 1 && v2 <= 3) {
-                    v2 = 10;
+            third = third_zone;
+            if (third != 1) {
+                if (third > 1 && third <= 3) {
+                    third = 10;
                 }
             } else {
-                v2 = 8;
+                third = 8;
             }
-            v4 = a3;
-            if (v4 != 1) {
-                if (v4 > 1 && v4 <= 3) {
-                    *(s8 *)(v1 + 116) = v3;
-                    *(s8 *)(v1 + 115) = 10;
-                    *(s8 *)(v1 + 117) = v2;
-                    return v1;
+            first = first_zone;
+            if (first != 1) {
+                if (first > 1 && first <= 3) {
+                    row[116] = second;
+                    row[115] = 10;
+                    row[117] = third;
+                    return row;
                 }
             } else {
-                *(s8 *)(v1 + 116) = v3;
-                *(s8 *)(v1 + 115) = 8;
-                *(s8 *)(v1 + 117) = v2;
-                return v1;
+                row[116] = second;
+                row[115] = 8;
+                row[117] = third;
+                return row;
             }
         } else {
-            v3 = a4;
-            if (v3 != 1) {
-                if (v3 > 1 && v3 <= 3) {
-                    v3 = 3;
+            second = second_zone;
+            if (second != 1) {
+                if (second > 1 && second <= 3) {
+                    second = 3;
                 }
             } else {
-                v3 = 1;
+                second = 1;
             }
-            v2 = a5;
-            if (v2 != 1) {
-                if (v2 > 1 && v2 <= 3) {
-                    v2 = 3;
+            third = third_zone;
+            if (third != 1) {
+                if (third > 1 && third <= 3) {
+                    third = 3;
                 }
             } else {
-                v2 = 1;
+                third = 1;
             }
-            v4 = a3;
-            if (v4 != 1) {
-                if (v4 > 1 && v4 <= 3) {
-                    *(s8 *)(v1 + 116) = v3;
-                    *(s8 *)(v1 + 115) = 3;
-                    *(s8 *)(v1 + 117) = v2;
-                    return v1;
+            first = first_zone;
+            if (first != 1) {
+                if (first > 1 && first <= 3) {
+                    row[116] = second;
+                    row[115] = 3;
+                    row[117] = third;
+                    return row;
                 }
             } else {
-                *(s8 *)(v1 + 116) = v3;
-                *(s8 *)(v1 + 115) = 1;
-                *(s8 *)(v1 + 117) = v2;
-                return v1;
+                row[116] = second;
+                row[115] = 1;
+                row[117] = third;
+                return row;
             }
         }
     } else {
-        *(s8 *)(v1 + 116) = a4;
-        *(s8 *)(v1 + 115) = a3;
-        *(s8 *)(v1 + 117) = a5;
-        return v1;
+        row[116] = second_zone;
+        row[115] = first_zone;
+        row[117] = third_zone;
+        return row;
     }
-    *(s8 *)(v1 + 116) = v3;
-    *(s8 *)(v1 + 115) = v4;
-    *(s8 *)(v1 + 117) = v2;
-    return v1;
+    row[116] = second;
+    row[115] = first;
+    row[117] = third;
+    return row;
 }

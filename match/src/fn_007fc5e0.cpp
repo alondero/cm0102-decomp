@@ -1,32 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-void fn_0090ba90(s32, s32, s32);
-struct T {
-    void fn_007fc5e0();
-    void fn_007fef10();
-};
-
-void T::fn_007fc5e0()
+void Scrman::close_all_pages()
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    v1 = 0;
-    do {
-        v2 = 0;
-        if (*(s16 *)(self + v1 * 2 + 0x380a) > 0) {
+    for (s16 seat = 0; seat < 16; seat++) {
+        s16 depth = 0;
+        if (this->page_depths[seat] > 0) {
             do {
-                *(s16 *)(self + 0x382a) = v1;
-                if (v2 != 0) {
-                    fn_0090ba90(v2 * 48 + v1 * 768 + self + 2004, self + v1 * 768 + 2004, 48);
+                this->current_seat = seat;
+                if (depth != 0) {
+                    copy_page_row(depth * 48 + seat * 768 + (s32)this + 2004, (s32)this + seat * 768 + 2004, 48);
                 }
-                if (*(s32 *)(self + v1 * 768 + 2018) != 0 && *(s32 *)(*(s32 *)(self + v1 * 768 + 2018) + 4) != 0) {
-                    ((void (*)())*(s32 *)(*(s32 *)(self + v1 * 768 + 2018) + 4))();
+                if (*(s32 *)((s32)this + seat * 768 + 2018) != 0 && *(s32 *)(*(s32 *)((s32)this + seat * 768 + 2018) + 4) != 0) {
+                    ((void (*)())*(s32 *)(*(s32 *)((s32)this + seat * 768 + 2018) + 4))();
                 }
-                ((T *)self)->fn_007fef10();
-                v2 = v2 + 1;
-            } while (v2 < *(s16 *)(self + v1 * 2 + 0x380a));
+                clear_page_history();
+                depth++;
+            } while (depth < this->page_depths[seat]);
         }
-        v1 = v1 + 1;
-    } while (v1 < 16);
+    }
 }

@@ -1,17 +1,14 @@
-#include "match.h"
-
-extern "C" void fn_00944c94(u32);
+#include "game.h"
 struct T {
-    void fn_005a53c0();
-    u32 fn_008ba920(u32);
+    void do_nothing();  // fn_005a53c0
 };
 
-u32 T::fn_008ba920(u32 flags)
+TrainingScreens *TrainingScreens::delete_training_screen(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_005a53c0();
+    ((T *)self)->do_nothing();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (TrainingScreens *)self;
 }

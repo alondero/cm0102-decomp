@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0081b850()
+void shutdown_setup_start_date()
 {
-
 }

@@ -1,104 +1,93 @@
-#include "match.h"
-
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" s32 g_00ae2a38;
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_00945501(s32, s32);
+#pragma optimize("p", on)
 struct T {
-    void fn_00599800(s64);
-    void fn_00599890(s64);
-    s32 fn_005a0590(s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-    void fn_008caee0();
+
 };
 
-#pragma optimize("p", on)
-void T::fn_008caee0()
+void TransferManager::pay_monthly_instalments()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    double v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    v2 = fn_00945501(*(s32 *)g_00ae235c, 1);
-    v1 = fn_00945501(*(s32 *)g_00ae235c, 1);
-    v11 = self + 2162;
-    *(s32 *)(v11 + 10) = *(s32 *)(self + 2164);
-    v10 = ((T *)v11)->fn_0068d1b0();
-    if (v10 != 0) {
+    char *received_marks;
+    char *paid_marks;
+    s32 i;
+    s32 balance;
+    s8 was_received;
+    char *mark;
+    s8 was_paid;
+    s32 unused;
+    s32 unused_2;
+    s32 entry;
+    LinkedList *list;
+    double amount;
+    s32 receiver;
+    s32 payer;
+    s8 months;
+    paid_marks = (char *)absolute_value(club_count, 1);
+    received_marks = (char *)absolute_value(club_count, 1);
+    list = (LinkedList *)&this->field_872;
+    list->field_a = this->field_874;
+    entry = list->next_item();
+    if (entry != 0) {
         do {
-            v13 = ((T *)g_00ae2a38)->fn_005a0590(*(s32 *)g_00ae23b4 + *(s32 *)(v10 + 8) * 581);
-            v14 = ((T *)g_00ae2a38)->fn_005a0590(*(s32 *)g_00ae23b4 + *(s32 *)(v10 + 4) * 581);
-            ((T *)v14)->fn_00599890(*(s32 *)v10);
-            ((T *)v13)->fn_00599800(*(s32 *)v10);
-            v15 = *(s8 *)(v10 + 12) -= 1;
-            if (v15 < 4) {
-                *(s32 *)(v14 + 28) += (s32)((double)*(s32 *)v10 * 0.2);
-                v12 = (double)*(s32 *)v10 * -0.2;
-            } else if (v15 < 8) {
-                *(s32 *)(v14 + 28) += (s32)((double)*(s32 *)v10 * 0.1);
-                v12 = (double)*(s32 *)v10 * -0.1;
+            receiver = ((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[*(s32 *)(entry + 8)]);
+            payer = ((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[*(s32 *)(entry + 4)]);
+            ((Finance2 *)payer)->add_large_expense(*(s32 *)entry);
+            ((Finance2 *)receiver)->add_large_income(*(s32 *)entry);
+            months = *(s8 *)(entry + 12) -= 1;
+            if (months < 4) {
+                *(s32 *)(payer + 28) += (s32)((double)*(s32 *)entry * 0.2);
+                amount = (double)*(s32 *)entry * -0.2;
+            } else if (months < 8) {
+                *(s32 *)(payer + 28) += (s32)((double)*(s32 *)entry * 0.1);
+                amount = (double)*(s32 *)entry * -0.1;
             } else {
                 goto L6_l;
             }
-            *(s32 *)(v13 + 28) += (s32)v12;
+            *(s32 *)(receiver + 28) += (s32)amount;
         L6_l:;
             ;
-            if (*(s8 *)(v10 + 12) == 0) {
-                ((T *)v11)->fn_0068d1f0(v10);
+            if (*(s8 *)(entry + 12) == 0) {
+                list->remove_matching_item((char *)entry);
             } else {
-                *(s8 *)(*(s32 *)(*(s32 *)g_00ae23b4 + *(s32 *)(v10 + 8) * 581) + v2) = 1;
-                *(s8 *)(*(s32 *)(*(s32 *)g_00ae23b4 + *(s32 *)(v10 + 4) * 581) + v1) = 1;
+                *(s8 *)(*(s32 *)&clubs[*(s32 *)(entry + 8)] + (s32)paid_marks) = 1;
+                *(s8 *)(*(s32 *)&clubs[*(s32 *)(entry + 4)] + (s32)received_marks) = 1;
             }
-            v10 = ((T *)v11)->fn_0068d1b0();
-        } while (v10 != 0);
+            entry = list->next_item();
+        } while (entry != 0);
     }
-    v6 = v1;
-    for (v3 = 0; v3 < *(s32 *)g_00ae235c; v3 = v3 + 1) {
-        v4 = ((T *)g_00ae2a38)->fn_005a0590(v3 * 581 + *(s32 *)g_00ae23b4);
-        if (v4 != 0) {
-            v7 = *(s8 *)(v2 - v1 + v6);
-            if (v7 != 0 || *(s8 *)v6 != 0) {
-                v5 = *(s8 *)v6;
-                if (v5 != 0) {
-                    if (v7 == 0) {
-                        if (*(s32 *)(v4 + 28) > 0) {
+    mark = received_marks;
+    for (i = 0; i < club_count; i++) {
+        balance = ((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[i]);
+        if (balance != 0) {
+            was_paid = *(s8 *)((s32)paid_marks - (s32)received_marks + (s32)mark);
+            if (was_paid != 0 || *mark != 0) {
+                was_received = *mark;
+                if (was_received != 0) {
+                    if (was_paid == 0) {
+                        if (*(s32 *)(balance + 28) > 0) {
                             goto L23_l;
                         }
                         goto L24_l;
                     }
-                } else if (v7 == 0) {
+                } else if (was_paid == 0) {
                     goto L24_l;
                 }
-                if (v5 != 0 || *(s32 *)(v4 + 28) >= 0) {
+                if (was_received != 0 || *(s32 *)(balance + 28) >= 0) {
                     goto L24_l;
                 }
             }
         L23_l:;
             ;
-            *(s32 *)(v4 + 28) = 0;
+            *(s32 *)(balance + 28) = 0;
         }
     L24_l:;
         ;
-        v6 = v6 + 1;
+        mark++;
     }
-    if (v2 != 0) {
-        fn_009452ca(v2);
+    if (paid_marks != 0) {
+        free_memory((s32)paid_marks);
     }
-    if (v1 != 0) {
-        fn_009452ca(v1);
+    if (received_marks != 0) {
+        free_memory((s32)received_marks);
     }
 }

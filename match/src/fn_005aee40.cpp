@@ -1,14 +1,10 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2a5c[];
+#include "game.h"
 
 u32 __stdcall fn_005aee40(u32 argument)
 {
-    u32 table;
-    u32 index;
-    u8 value;
-    table = *(u32 *)g_00ae2a5c;
-    index = *(u32 *)argument;
-    value = *(u8 *)(table + index * 2u);
+    char *table;
+    table = club_dates;
+    u32 index = *(u32 *)argument;
+    u8 value = *(u8 *)((u32)table + index * 2u);
     return (value & 1u) + 0x7d1u;
 }

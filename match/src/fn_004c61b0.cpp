@@ -1,44 +1,39 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009a7ed8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae2c92[];
-extern "C" u8 g_00b67a34[];
-s32 __stdcall fn_004c6280(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
+#include "game.h"
+namespace here {
+    void fn_005e8290(s32, s32, s32);
+    s32 fn_0090d130();
+    void fn_00944c9f(s32, s32, s32, s32, s32, s32) throw();
+    void fn_00944cff(s32, s32, s32, s32, s32) throw();
+    void fn_009452ca(s32) throw();
+}
 struct T {
-    void fn_004c61b0(s32);
-    void fn_004c6430(s32, s32);
+    void assign_libertadores_places(s32, s32);  // fn_004c6430
+    void refresh_conmebol_seeding(s32);  // fn_004c61b0
 };
+s32 __stdcall fn_004c6280(s32);
 
-void T::fn_004c61b0(s32 a1)
+void T::refresh_conmebol_seeding(s32 skip_update)
 {
     s32 self = (s32)this;
-    s32 local_204;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s16 v2;
-    if (a1 == 0) {
-        v2 = *(s16 *)g_00ae2c92;
-        if (v2 != *(s16 *)(self + 111)) {
-            *(s16 *)(self + 111) = v2;
-            v1 = fn_004c6280((u32)&local_204);
-            if ((s16)v1 == 0) {
-                fn_00944cff((u32)g_009a7ed8, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 155);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+    s32 value;
+    u8 text[256];
+    u8 text_2[256];
+    s32 club_count_listed;
+    s16 year;
+    if (skip_update == 0) {
+        year = *(s16 *)(u8 *)&game_year;
+        if (year != *(s16 *)(self + 111)) {
+            *(s16 *)(self + 111) = year;
+            club_count_listed = fn_004c6280((u32)&value);
+            if ((s16)club_count_listed == 0) {
+                here::fn_00944cff((u32)(u8 *)&conmebol_seeding_source, 0, 0, (u32)text_2, (u32)text);
+                here::fn_00944c9f((u32)(u8 *)&message_text, (u32)(u8 *)&error_format, here::fn_0090d130(), (u32)text_2, (u32)text, 155);
+                here::fn_005e8290((u32)(u8 *)&error_title, (u32)(u8 *)&message_text, 0);
+                *(s32 *)(u8 *)&left_button_down = 0;
                 return;
             }
-            ((T *)self)->fn_004c6430(*&local_204, v1);
-            fn_009452ca(*&local_204);
+            ((T *)self)->assign_libertadores_places(value, club_count_listed);
+            here::fn_009452ca(value);
         }
     }
 }

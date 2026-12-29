@@ -1,50 +1,35 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a701b0[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_007ae570(s32);
-};
-
-s32 T::fn_007ae570(s32 a1)
+s32 PlayerSearch::set_owner(s32 person)
 {
     s32 self = (s32)this;
-    s32 v1;
-    if (a1 == 0) {
+    if (person == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00a701b0, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 181);
+                char file_name[256];
+                split_path(player_search_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 181);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v1 = *(s32 *)a1;
-    if (v1 < *(s32 *)g_00ae2364 - 16) {
+    s32 person_id = *(s32 *)person;
+    if (person_id < person_count - 16) {
         {
-            u8 local_200_2[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_00a701b0, 0, 0, (u32)local_200_2, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_2, (u32)local_100_2, 188);
+                char file_type_2[256];
+                split_path(player_search_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 188);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    *(s32 *)self = v1;
+    *(s32 *)self = person_id;
     return 1;
 }

@@ -1,36 +1,18 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8ccd0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-struct T {
-    u32 fn_008b23b0(s32, s32);
-    s32 fn_008b2880(s32, s32);
-    s32 fn_008b4cd0(s32);
-};
 
-u32 T::fn_008b23b0(s32 a1, s32 a2)
+u32 TrainingManager::set_manager_coaches(Person *manager, s32 assignments)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    v1 = ((T *)self)->fn_008b4cd0(a1);
-    if (v1 == 0) {
-        fn_00944cff((u32)g_00a8ccd0, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 794);
-        v2 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        return v2;
+    char file_type[256];
+    char file_name[256];
+    s32 coaches = get_manager_coach_block(manager);
+    if (coaches == 0) {
+        split_path(training_manager_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 794);
+        s32 result = show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return result;
     }
-    memcpy((s32 *)v1, (s32 *)a2, 54);
-    return ((T *)self)->fn_008b2880(*(s32 *)(a1 + 57), a1);
+    memcpy((s32 *)coaches, (s32 *)assignments, 54);
+    return update_coach_assignments(manager->club, manager);
 }

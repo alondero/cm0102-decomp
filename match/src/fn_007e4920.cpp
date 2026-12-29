@@ -1,75 +1,65 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7a088[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
 
-u32 fn_007e4920(s32 a1, s32 a2)
+u32 fill_person_record(Person *person, s32 record)
 {
-    u8 local_208[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    if (a1 == 0) {
+    char text[8];
+    s32 common_id;
+    PersonName *common;
+    s32 second_id;
+    PersonName *second;
+    s32 first_id;
+    PersonName *first;
+    if (person == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00a7a088, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 128);
+                char file_name[256];
+                split_path(record_utils_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 128);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    if (a2 == 0) {
+    if (record == 0) {
         {
-            u8 local_200_1[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_00a7a088, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 136);
+                char file_type_2[256];
+                split_path(record_utils_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 136);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v6 = *(s32 *)(a1 + 4);
-    if (v6 != 0) {
-        v5 = *(s32 *)(v6 + 51);
+    first = person->first_name;
+    if (first != 0) {
+        first_id = first->id;
     } else {
-        v5 = -1;
+        first_id = -1;
     }
-    *(s32 *)a2 = v5;
-    v4 = *(s32 *)(a1 + 8);
-    if (v4 != 0) {
-        v3 = *(s32 *)(v4 + 51);
+    *(s32 *)record = first_id;
+    second = person->second_name;
+    if (second != 0) {
+        second_id = second->id;
     } else {
-        v3 = -1;
+        second_id = -1;
     }
-    *(s32 *)(a2 + 4) = v3;
-    v2 = *(s32 *)(a1 + 12);
-    if (v2 != 0) {
-        v1 = *(s32 *)(v2 + 51);
+    *(s32 *)(record + 4) = second_id;
+    common = person->common_name;
+    if (common != 0) {
+        common_id = common->id;
     } else {
-        v1 = -1;
+        common_id = -1;
     }
-    *(s32 *)(a2 + 8) = v1;
-    *(s32 *)(a2 + 12) = *(s32 *)a1;
-    ((T *)(a2 + 16))->fn_00417c10((u32)local_208, a1 + 16);
+    *(s32 *)(record + 8) = common_id;
+    *(s32 *)(record + 12) = *(s32 *)person;
+    ((T *)(record + 16))->copy_date((u32)text, (s32)&person->date_of_birth);
     return 1;
 }

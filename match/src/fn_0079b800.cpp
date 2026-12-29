@@ -1,31 +1,28 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_0079b800();
-};
-
-void T::fn_0079b800()
+void OfficialsManager::free_data()
 {
-    u32 self = (u32)this;
-    u32 value;
-    u32 result;
-    value = *(u32 *)(self + 8u);
+    u32 *self = (u32 *)this;
+    char *value;
+    value = (char *)self[2];
     if (value != 0) {
-        fn_009452ca(value);
-        *(u32 *)(self + 8u) = 0;
+        here::fn_009452ca((u32)value);
+        self[2] = 0;
     }
-    value = *(u32 *)(self + 12u);
+    value = (char *)self[3];
     if (value != 0) {
-        fn_009452ca(value);
-        *(u32 *)(self + 12u) = 0;
+        here::fn_009452ca((u32)value);
+        self[3] = 0;
     }
-    value = *(u32 *)self;
+    value = (char *)*self;
     if (value == 0) {
         0;
         return;
     }
-    result = fn_009452ca(value);
-    *(u32 *)self = 0;
+    u32 result = here::fn_009452ca((u32)value);
+    *self = 0;
     result;
 }

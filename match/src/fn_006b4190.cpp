@@ -1,73 +1,58 @@
-#include "match.h"
-
-extern "C" u8 g_00b67dc8[];
-extern "C" u8 g_00de2f70[];
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_009452ca(s32);
+#include "game.h"
 struct T {
-    void fn_00453bc0();
-    void fn_0068d040();
-    void fn_006b4190();
     void fn_006b97a0();
-    void fn_0090d6b0(s32);
 };
 
-void T::fn_006b4190()
+void MatchDay::free_match_day()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v9 = *(s32 *)g_00b67dc8;
-    if (v9 != 0) {
-        ((T *)v9)->fn_0068d040();
-        fn_00944c94(v9);
-        *(s32 *)g_00b67dc8 = 0;
+    ClubScreens *result_data;
+    char *crowd_data;
+    char *engine;
+    s32 value = (s32)g_00b67dc8;
+    if (value != 0) {
+        ((CompScreens *)value)->delete_all_items();
+        delete_object(value);
+        g_00b67dc8 = 0;
     }
-    v8 = *(s32 *)(((s32)this) + 1);
-    if (v8 != 0) {
-        fn_009452ca(v8);
-        *(s32 *)(((s32)this) + 1) = 0;
-        *(s32 *)(((s32)this) + 5) = 0;
-        *(s32 *)(((s32)this) + 9) = 0;
+    s32 value_2 = this->field_1;
+    if (value_2 != 0) {
+        free_memory(value_2);
+        this->field_1 = 0;
+        this->field_5 = 0;
+        this->field_9 = 0;
     }
-    v7 = *(s32 *)(((s32)this) + 13);
-    if (v7 != 0) {
-        fn_009452ca(v7);
-        *(s32 *)(((s32)this) + 13) = 0;
-        *(s32 *)(((s32)this) + 17) = 0;
-        *(s32 *)(((s32)this) + 21) = 0;
+    s32 value_3 = this->field_d;
+    if (value_3 != 0) {
+        free_memory(value_3);
+        this->field_d = 0;
+        this->field_11 = 0;
+        this->field_15 = 0;
     }
-    if (*(s32 *)(((s32)this) + 25) != 0) {
-        for (v1 = 0; v1 < *(s32 *)(((s32)this) + 33); v1++) {
-                v2 = *(s32 *)(((s32)this) + 25) + v1 * 105;
-                v6 = *(s32 *)(v2 + 87);
-                if (v6 != 0) {
-                    ((T *)v6)->fn_006b97a0();
-                    fn_00944c94(v6);
-                    *(s32 *)(v2 + 87) = 0;
-                    ((T *)*(s32 *)g_00de2f70)->fn_0090d6b0(v2 + 4);
+    if (this->matches != 0) {
+        for (s32 i = 0; i < (s32)this->match_count; i++) {
+                s32 match = this->matches + i * 105;
+                engine = (char *)*(s32 *)(match + 87);
+                if (engine != 0) {
+                    ((T *)engine)->fn_006b97a0();
+                    delete_object((s32)engine);
+                    *(s32 *)(match + 87) = 0;
+                    ((VirtualStaff *)virtual_staff)->remove_fixture_squads((Preferences *)(match + 4));
                 }
-                v5 = *(s32 *)(v2 + 91);
-                if (v5 != 0) {
-                    fn_00944c94(v5);
-                    *(s32 *)(v2 + 91) = 0;
+                crowd_data = (char *)*(s32 *)(match + 91);
+                if (crowd_data != 0) {
+                    delete_object((s32)crowd_data);
+                    *(s32 *)(match + 91) = 0;
                 }
-                v4 = *(s32 *)(v2 + 95);
-                if (v4 != 0) {
-                    ((T *)v4)->fn_00453bc0();
-                    fn_00944c94(v4);
-                    *(s32 *)(v2 + 95) = 0;
+                result_data = (ClubScreens *)*(s32 *)(match + 95);
+                if (result_data != 0) {
+                    result_data->destroy_pages();
+                    delete_object((s32)result_data);
+                    *(s32 *)(match + 95) = 0;
                 }
         }
-        fn_009452ca(*(s32 *)(((s32)this) + 25));
-        *(s32 *)(((s32)this) + 25) = 0;
-        *(s32 *)(((s32)this) + 29) = 0;
-        *(s32 *)(((s32)this) + 33) = 0;
+        free_memory(this->matches);
+        this->matches = 0;
+        this->field_1d = 0;
+        this->match_count = 0;
     }
 }

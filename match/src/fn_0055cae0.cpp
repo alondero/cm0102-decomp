@@ -1,14 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0055cae0(s32, s8, s8);
-};
-
-u32 T::fn_0055cae0(s32 a1, s8 a2, s8 a3)
+u32 Discipline::get_slot_ban_date(char *person_index, s8 slot, s8 body_index)
 {
-    s32 self = (s32)this;
-    if (*(s8 *)(a2 * 5 + a1 * 29 + *(s32 *)(self + 20)) == a3) {
-        return *(s32 *)(a2 * 5 + a1 * 29 + *(s32 *)(self + 20) + 1);
+    if (*(s8 *)(slot * 5 + (s32)person_index * 29 + (s32)this->person_records) == body_index) {
+        return *(s32 *)(slot * 5 + (s32)person_index * 29 + (s32)this->person_records + 1);
     }
     return -1;
 }

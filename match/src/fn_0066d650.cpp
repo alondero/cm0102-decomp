@@ -1,62 +1,56 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0066d650(s32, s8, u8, u8, u8);
-    s32 fn_004a4850(s32);
-};
-
-void T::fn_0066d650(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+void KorSuperCup::set_club_status(Club *club, s8 mode, u8 code_a, u8 code_b, u8 code_c)
 {
-    s32 self = (s32)this;
-    s32 v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 1) {
-        switch (a4) {
+    u8 *record = (u8 *)this->statistics->find_club_record(club);
+    if (mode < 1) {
+        switch (code_b) {
         case 1:
         case 2:
-            a4 = 1;
+            code_b = 1;
             break;
         case 3:
-            a4 = 5;
+            code_b = 5;
             break;
         case 4:
-            a4 = 7;
+            code_b = 7;
             break;
         case 5:
-            a4 = 9;
+            code_b = 9;
             break;
         }
-        switch (a5) {
+        switch (code_c) {
         case 1:
         case 2:
-            a5 = 3;
+            code_c = 3;
             break;
         case 3:
-            a5 = 5;
+            code_c = 5;
             break;
         case 4:
-            a5 = 7;
+            code_c = 7;
             break;
         case 5:
-            a5 = 9;
+            code_c = 9;
             break;
         }
-        switch (a3) {
+        switch (code_a) {
         case 1:
         case 2:
-            a3 = 1;
+            code_a = 1;
             break;
         case 3:
-            a3 = 5;
+            code_a = 5;
             break;
         case 4:
-            a3 = 7;
+            code_a = 7;
             break;
         case 5:
-            a3 = 9;
+            code_a = 9;
             break;
         }
     }
-    *(u8 *)(v1 + 116) = a4;
-    *(u8 *)(v1 + 115) = a3;
-    *(u8 *)(v1 + 117) = a5;
+    record[116] = code_b;
+    record[115] = code_a;
+    record[117] = code_c;
 }

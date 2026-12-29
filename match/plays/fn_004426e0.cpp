@@ -1,105 +1,103 @@
-#include "match.h"
-
-extern "C" double g_00ad9cc0;
-
+#include "game.h"
 #pragma optimize("p", on)
-s64 fn_004426e0(s64 a1, s8 a3)
+
+s64 get_money_rounding_step(s64 amount, s32 flags)
 {
-    double v1;
-    double v2;
-    double v3;
-    double v4;
-    double v5;
-    double v6;
-    double v7;
-    double v8;
-    double v9;
-    double v10;
-    double v11;
-    double v12;
-    if ((s8)(a3 & 4) != 0) {
-        v9 = (double)a1;
-        v12 = g_00ad9cc0 * 10000.0;
-        if (v9 <= v12) {
-            return (s64)(g_00ad9cc0 * 1000.0);
+    double number;
+    double result;
+    double result_2;
+    double result_3;
+    double result_4;
+    double result_5;
+    double result_6;
+    double result_7;
+    double number_2;
+    double result_8;
+    double result_9;
+    double result_10;
+    if ((s8)(flags & 4) != 0) {
+        number_2 = (double)amount;
+        result_10 = currency_unit_scale * 10000.0;
+        if (number_2 <= result_10) {
+            return (s64)(currency_unit_scale * 1000.0);
         }
-        if (v9 <= g_00ad9cc0 * 30000.0) {
-            return (s64)(g_00ad9cc0 * 2000.0);
+        if (number_2 <= currency_unit_scale * 30000.0) {
+            return (s64)(currency_unit_scale * 2000.0);
         }
-        v11 = g_00ad9cc0 * 100000.0;
-        if (v9 <= v11) {
-            return (s64)(g_00ad9cc0 * 5000.0);
+        result_9 = currency_unit_scale * 100000.0;
+        if (number_2 <= result_9) {
+            return (s64)(currency_unit_scale * 5000.0);
         }
-        v10 = g_00ad9cc0 * 250000.0;
-        if (v9 <= v10) {
-            return (s64)v12;
+        result_8 = currency_unit_scale * 250000.0;
+        if (number_2 <= result_8) {
+            return (s64)result_10;
         }
-        v4 = g_00ad9cc0 * 1000000.0;
-        if (v9 <= v4) {
-            return (s64)(g_00ad9cc0 * 25000.0);
+        result_3 = currency_unit_scale * 1000000.0;
+        if (number_2 <= result_3) {
+            return (s64)(currency_unit_scale * 25000.0);
         }
-        if (v9 <= g_00ad9cc0 * 5000000.0) {
-            return (s64)v11;
+        if (number_2 <= currency_unit_scale * 5000000.0) {
+            return (s64)result_9;
         }
-        if (v9 <= g_00ad9cc0 * 20000000.0) {
-            return (s64)v10;
+        if (number_2 <= currency_unit_scale * 20000000.0) {
+            return (s64)result_8;
         }
-        if (v9 <= g_00ad9cc0 * 50000000.0) {
+        if (number_2 <= currency_unit_scale * 50000000.0) {
             goto L43_l;
         }
-    } else if ((s8)(a3 & 8) != 0) {
-        v1 = (double)a1;
-        v8 = g_00ad9cc0 * 10.0;
-        if (v1 <= v8) {
-            return (s64)g_00ad9cc0;
+    } else if ((s8)(flags & 8) != 0) {
+        number = (double)amount;
+        result_7 = currency_unit_scale * 10.0;
+        if (number <= result_7) {
+            return (s64)currency_unit_scale;
         }
-        v7 = g_00ad9cc0 * 100.0;
-        if (v1 <= v7) {
-            return (s64)(g_00ad9cc0 * 5.0);
+        result_6 = currency_unit_scale * 100.0;
+        if (number <= result_6) {
+            return (s64)(currency_unit_scale * 5.0);
         }
-        v6 = g_00ad9cc0 * 250.0;
-        if (v1 <= v6) {
-            return (s64)v8;
+        result_5 = currency_unit_scale * 250.0;
+        if (number <= result_5) {
+            return (s64)result_7;
         }
-        if (v1 <= g_00ad9cc0 * 1000.0) {
-            return (s64)(g_00ad9cc0 * 25.0);
+        if (number <= currency_unit_scale * 1000.0) {
+            return (s64)(currency_unit_scale * 25.0);
         }
-        v5 = g_00ad9cc0 * 5000.0;
-        if (v1 <= v5) {
-            return (s64)v7;
+        result_4 = currency_unit_scale * 5000.0;
+        if (number <= result_4) {
+            return (s64)result_6;
         }
-        if (v1 <= g_00ad9cc0 * 20000.0) {
-            return (s64)v6;
+        if (number <= currency_unit_scale * 20000.0) {
+            return (s64)result_5;
         }
-        if (v1 <= g_00ad9cc0 * 50000.0) {
-            return (s64)(g_00ad9cc0 * 500.0);
+        if (number <= currency_unit_scale * 50000.0) {
+            return (s64)(currency_unit_scale * 500.0);
         }
-        v3 = g_00ad9cc0 * 100000.0;
-        if (v1 <= v3) {
-            return (s64)v5;
+        result_2 = currency_unit_scale * 100000.0;
+        if (number <= result_2) {
+            return (s64)result_4;
         }
-        v2 = g_00ad9cc0 * 250000.0;
-        if (v1 <= v2) {
-            return (s64)(g_00ad9cc0 * 10000.0);
+        result = currency_unit_scale * 250000.0;
+        if (number <= result) {
+            return (s64)(currency_unit_scale * 10000.0);
         }
-        v4 = g_00ad9cc0 * 1000000.0;
-        if (v1 <= v4) {
-            return (s64)(g_00ad9cc0 * 25000.0);
+        result_3 = currency_unit_scale * 1000000.0;
+        if (number <= result_3) {
+            return (s64)(currency_unit_scale * 25000.0);
         }
-        if (v1 <= g_00ad9cc0 * 5000000.0) {
-            return (s64)v3;
+        if (number <= currency_unit_scale * 5000000.0) {
+            return (s64)result_2;
         }
-        if (v1 <= g_00ad9cc0 * 20000000.0) {
-            return (s64)v2;
+        if (number <= currency_unit_scale * 20000000.0) {
+            return (s64)result;
         }
-        if (v1 <= g_00ad9cc0 * 50000000.0) {
+        if (number <= currency_unit_scale * 50000000.0) {
             goto L43_l;
         }
     } else {
         return 1000;
     }
-    return (s64)v4;
+    return (s64)result_3;
 L43_l:;
     ;
-    return (s64)(g_00ad9cc0 * 500000.0);
+    return (s64)(currency_unit_scale * 500000.0);
 }

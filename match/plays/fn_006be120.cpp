@@ -1,85 +1,80 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00adadfc;
-s32 fn_004b0700(s32);
-struct T {
-    s32 fn_006854a0(s32, s32);
-    s32 fn_006be120(s32);
-    s32 fn_006ce310(s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_006d6f70(s32, s32, s32, s32, s32, s32, s32);
-};
-
 #pragma optimize("p", on)
-s32 T::fn_006be120(s32 a1)
+#pragma pack(1)
+
+s32 MatchEng::add_full_time_commentary(s32 team)
 {
-    u8 whole_frame[16];
-    s32 self = (s32)this;
-
-
-
-
-
-
-
-
-
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    double v12;
-    s16 v13;
-    s32 v14;
-    double v15;
-    double v16;
-    s16 v17;
-    s32 v18;
-    double v19;
-    s8 v20;
-    s8 v21;
-    s32 v22;
-    s8 v23;
-    s8 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
+    struct Frame {
+        u8 unused[3];
+        s8 value;
+        s8 value_2;
+        s8 value_3;
+        s8 value_4;
+        s8 value_5;
+        s8 value_6;
+        s8 value_7;
+        s8 part_a;
+        s8 part_b;
+        u8 unused_2[4];
+    } frame;
+    s8 result;
+    s32 has_won_title_2;
+    s8 result_2;
+    s8 result_3;
+    s32 result_4;
+    s8 value_8;
+    s32 has_club_league_table_2;
+    s8 value_9;
+    s32 has_club_league_table_3;
+    s32 fixture;
+    s32 team_index;
+    double number;
+    s16 value_10;
+    Preferences *fixture_2;
+    double number_2;
+    double number_3;
+    s16 value_11;
+    Preferences *fixture_3;
+    double rating_sum;
+    s8 rated_count;
+    s8 count;
+    s8 *pointer;
+    s8 second_score;
+    s8 first_score;
+    Preferences *fixture_4;
+    Person *favourite_staff;
+    s32 has_club_league_table_4;
+    s32 fixture_5;
     s32 unset32;
-    v11 = *&a1;
-    v20 = 0;
-    v19 = 0.0;
-    v28 = *(s32 *)(self + 0x4792);
-    if (*(s16 *)(v28 + 50) == 0) {
-        v27 = fn_004b0700(*(s32 *)v28);
-        if (v27 == 0 && *(s16 *)(*(s32 *)(self + 0x4792) + 48) == 130 && (s8)((T *)self)->fn_006ce310(v11, (u32)&(*(s8 *)(whole_frame + 9)), (u32)&(*(s8 *)(whole_frame + 8)), (u32)&(*(s8 *)(whole_frame + 7)), (u32)&(*(s8 *)(whole_frame + 6)), (u32)&a1, v27) > 0 && *(s8 *)&a1 == 0) {
-            return ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2171, self, -1, v11, -1, -1, 0);
+    team_index = team;
+    rated_count = 0;
+    rating_sum = 0.0;
+    fixture_5 = (s32)this->fixture;
+    if (*(s16 *)(fixture_5 + 50) == 0) {
+        has_club_league_table_4 = has_club_league_table(*(s32 *)fixture_5);
+        if (has_club_league_table_4 == 0 && *(s16 *)&this->fixture->disliked_staff[2] == 130 && (s8)get_match_score(team_index, (u32)&frame.value_7, (u32)&frame.value_6, (u32)&frame.value_5, (u32)&frame.value_4, (u32)&team, has_club_league_table_4) > 0 && *(s8 *)&team == 0) {
+            return this->commentary->add_match_event(0x2171, this, -1, team_index, -1, -1, 0);
         }
     }
-    v7 = fn_004b0700(*(s32 *)*(s32 *)(self + 0x4792));
-    if (v7 != 0) {
-        v25 = *(s32 *)(self + 0x4792);
-        if ((s8)v11 != 0) {
-            v26 = *(s32 *)(v25 + 32);
+    has_club_league_table_2 = has_club_league_table(*(s32 *)this->fixture);
+    if (has_club_league_table_2 != 0) {
+        fixture_4 = this->fixture;
+        if ((s8)team_index != 0) {
+            favourite_staff = fixture_4->favourite_staff[1];
         } else {
-            v26 = *(s32 *)(v25 + 28);
+            favourite_staff = fixture_4->favourite_staff[0];
         }
-        v7 = ((T *)*(s32 *)(g_00adadfc + *(s32 *)v25 * 4))->fn_006854a0(v26, v25);
-        if (v7 == 0) {
+        has_club_league_table_2 = ((League *)*(s32 *)(g_00adadfc + *(s32 *)fixture_4 * 4))->has_won_title(favourite_staff, fixture_4);
+        if (has_club_league_table_2 == 0) {
             goto L15_l;
         }
-    } else if (*(s16 *)(*(s32 *)(self + 0x4792) + 48) == 150) {
-        v7 = ((T *)self)->fn_006ce310(v11, (u32)&(*(s8 *)(whole_frame + 6)), (u32)&(*(s8 *)(whole_frame + 7)), (u32)&(*(s8 *)(whole_frame + 8)), (u32)&(*(s8 *)(whole_frame + 9)), (u32)&a1, 0);
-        if ((s8)v7 > 0) {
-            v8 = *(s8 *)&a1;
-            v7 = (u8)v8;
-            if (v8 != 0) {
+    } else if (*(s16 *)&this->fixture->disliked_staff[2] == 150) {
+        has_club_league_table_2 = get_match_score(team_index, (u32)&frame.value_4, (u32)&frame.value_5, (u32)&frame.value_6, (u32)&frame.value_7, (u32)&team, 0);
+        if ((s8)has_club_league_table_2 > 0) {
+            value_9 = *(s8 *)&team;
+            has_club_league_table_2 = (u8)value_9;
+            if (value_9 != 0) {
                 goto L15_l;
             }
         } else {
@@ -88,84 +83,84 @@ s32 T::fn_006be120(s32 a1)
     } else {
         goto L15_l;
     }
-    return ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2170, self, -1, v11, -1, -1, 0);
+    return this->commentary->add_match_event(0x2170, this, -1, team_index, -1, -1, 0);
 L15_l:;
     ;
-    v6 = *(s8 *)(self + 0x8ebb);
-    v5 = (u8)v6;
-    if (v6 != 0) {
-        ((T *)self)->fn_006ce310(v11, (u32)&(*(s8 *)(whole_frame + 3)), (u32)&(*(s8 *)(whole_frame + 4)), (u32)&(*(s8 *)(whole_frame + 5)), (u32)&(*(s8 *)(whole_frame + 11)), (u32)&(*(s8 *)(whole_frame + 10)), 0);
-        v24 = *&(*(s8 *)(whole_frame + 3));
-        v23 = *&(*(s8 *)(whole_frame + 4));
-        if (v24 <= v23 && (v24 != v23 || *&(*(s8 *)(whole_frame + 5)) == 0)) {
-            v22 = self + (s8)v11 * 0x22d8 + 0x47b1;
-            v21 = 0;
+    value_8 = this->field_8ebb;
+    result_4 = (u8)value_8;
+    if (value_8 != 0) {
+        get_match_score(team_index, (u32)&frame.value, (u32)&frame.value_2, (u32)&frame.value_3, (u32)&frame.part_b, (u32)&frame.part_a, 0);
+        first_score = frame.value;
+        second_score = frame.value_2;
+        if (first_score <= second_score && (first_score != second_score || frame.value_3 == 0)) {
+            pointer = (s8 *)((s32)this + (s8)team_index * 0x22d8 + 0x47b1);
+            count = 0;
             do {
-                if (v21 <= 10 || *(s8 *)(v22 + 4) != -1) {
-                    *&a1 = *(s8 *)v22;
-                    v19 = v19 + (double)*&a1;
-                    v20 = v20 + 1;
+                if (count <= 10 || pointer[4] != -1) {
+                    team = *pointer;
+                    rating_sum += (double)team;
+                    rated_count++;
                 }
-                v21 = v21 + 1;
-                v22 = v22 + 446;
-            } while (v21 < 20);
-            if (v20 != 0) {
-                *&a1 = v20;
-                *(float *)&a1 = v19 / (double)*&a1;
+                count++;
+                pointer += 446;
+            } while (count < 20);
+            if (rated_count != 0) {
+                team = rated_count;
+                *(float *)&team = rating_sum / (double)team;
             }
-            v15 = *(float *)&a1;
-            if ((s8)v11 == 0) {
-                if (v15 < 7.0) {
-                    v18 = *(s32 *)(self + 0x4792);
-                    v17 = *(s16 *)(*(s32 *)(v18 + 28) + 128);
-                    v16 = *(float *)&a1;
-                    *&a1 = *(s16 *)(*(s32 *)(v18 + 32) + 128);
-                    if ((double)v17 > (v16 * 0.5 - 2.0) * (double)*&a1) {
-                        return ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2121, self, -1, 0, -1, -1, 0);
+            number_2 = *(float *)&team;
+            if ((s8)team_index == 0) {
+                if (number_2 < 7.0) {
+                    fixture_3 = this->fixture;
+                    value_11 = *(s16 *)((s32)fixture_3->favourite_staff[0] + 128);
+                    number_3 = *(float *)&team;
+                    team = *(s16 *)((s32)fixture_3->favourite_staff[1] + 128);
+                    if ((double)value_11 > (number_3 * 0.5 - 2.0) * (double)team) {
+                        return this->commentary->add_match_event(0x2121, this, -1, 0, -1, -1, 0);
                     }
                 }
                 return unset32;
             }
-            if (v15 < 6.67) {
-                v14 = *(s32 *)(self + 0x4792);
-                v13 = *(s16 *)(*(s32 *)(v14 + 32) + 128);
-                v12 = *(float *)&a1;
-                *&a1 = *(s16 *)(*(s32 *)(v14 + 28) + 128);
-                if ((double)v13 * 0.8 > (v12 * 0.5 - 2.0) * (double)*&a1) {
-                    v5 = ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2121, self, -1, v11, -1, -1, 0);
+            if (number_2 < 6.67) {
+                fixture_2 = this->fixture;
+                value_10 = *(s16 *)((s32)fixture_2->favourite_staff[1] + 128);
+                number = *(float *)&team;
+                team = *(s16 *)((s32)fixture_2->favourite_staff[0] + 128);
+                if ((double)value_10 * 0.8 > (number * 0.5 - 2.0) * (double)team) {
+                    result_4 = this->commentary->add_match_event(0x2121, this, -1, team_index, -1, -1, 0);
                 }
             }
         } else {
-            v5 = ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2120, self, -1, v11, -1, -1, 0);
+            result_4 = this->commentary->add_match_event(0x2120, this, -1, team_index, -1, -1, 0);
         }
     }
-    if ((s8)v11 == 1) {
-        v4 = *(s8 *)(self + 424);
-        if (v4 == 0) {
-            v10 = *(s32 *)(self + 0x4792);
-            if (*(s16 *)(v10 + 50) == 0) {
-                v9 = fn_004b0700(*(s32 *)v10);
-                if (v9 == 0 && *(s16 *)(*(s32 *)(self + 0x4792) + 48) == 130 && (s8)((T *)self)->fn_006ce310(0, (u32)&(*(s8 *)(whole_frame + 6)), (u32)&(*(s8 *)(whole_frame + 7)), (u32)&(*(s8 *)(whole_frame + 8)), (u32)&(*(s8 *)(whole_frame + 9)), (u32)&a1, v9) > 0) {
-                    v3 = *(s8 *)&a1;
-                    if (v3 == 0) {
-                        return (u8)v3;
+    if ((s8)team_index == 1) {
+        result_3 = this->field_1a8;
+        if (result_3 == 0) {
+            fixture = (s32)this->fixture;
+            if (*(s16 *)(fixture + 50) == 0) {
+                has_club_league_table_3 = has_club_league_table(*(s32 *)fixture);
+                if (has_club_league_table_3 == 0 && *(s16 *)&this->fixture->disliked_staff[2] == 130 && (s8)get_match_score(0, (u32)&frame.value_4, (u32)&frame.value_5, (u32)&frame.value_6, (u32)&frame.value_7, (u32)&team, has_club_league_table_3) > 0) {
+                    result_2 = *(s8 *)&team;
+                    if (result_2 == 0) {
+                        return (u8)result_2;
                     }
                 }
             }
-            if (fn_004b0700(*(s32 *)*(s32 *)(self + 0x4792)) != 0) {
-                v2 = ((T *)*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(self + 0x4792) * 4))->fn_006854a0(*(s32 *)(*(s32 *)(self + 0x4792) + 28), *(s32 *)(self + 0x4792));
-                if (v2 != 0) {
-                    return v2;
+            if (has_club_league_table(*(s32 *)this->fixture) != 0) {
+                has_won_title_2 = ((League *)*(s32 *)(g_00adadfc + *(s32 *)this->fixture * 4))->has_won_title(this->fixture->favourite_staff[0], this->fixture);
+                if (has_won_title_2 != 0) {
+                    return has_won_title_2;
                 }
-            } else if (*(s16 *)(*(s32 *)(self + 0x4792) + 48) == 150 && (s8)((T *)self)->fn_006ce310(0, (u32)&(*(s8 *)(whole_frame + 6)), (u32)&(*(s8 *)(whole_frame + 7)), (u32)&(*(s8 *)(whole_frame + 8)), (u32)&(*(s8 *)(whole_frame + 9)), (u32)&a1, 0) > 0) {
-                v1 = *(s8 *)&a1;
-                if (v1 == 0) {
-                    return (u8)v1;
+            } else if (*(s16 *)&this->fixture->disliked_staff[2] == 150 && (s8)get_match_score(0, (u32)&frame.value_4, (u32)&frame.value_5, (u32)&frame.value_6, (u32)&frame.value_7, (u32)&team, 0) > 0) {
+                result = *(s8 *)&team;
+                if (result == 0) {
+                    return (u8)result;
                 }
             }
-            return ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2001, self, -1, 0, -1, -1, 0);
+            return this->commentary->add_match_event(0x2001, this, -1, 0, -1, -1, 0);
         }
-        return (u8)v4;
+        return (u8)result_3;
     }
-    return v5;
+    return result_4;
 }

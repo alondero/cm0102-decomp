@@ -1,34 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_004cca30(u32);
-    u32 fn_0068d1b0();
-};
-
-u32 T::fn_004cca30(u32 key)
+ListNode *ContractManager::find_agreed_offer(char *key)
 {
     u32 self = (u32)this;
-    u32 list;
-    u32 current;
-    u32 wanted;
-    list = *(u32 *)(self + 0x34u);
+    LinkedList *list;
+    ListNode *current;
+    char *wanted;
+    list = (LinkedList *)*(u32 *)(self + 0x34u);
     if (list == 0) {
         return 0;
     }
-    current = *(u32 *)(list + 2u);
-    *(u32 *)(list + 10u) = current;
-    list = *(u32 *)(self + 0x34u);
-    current = ((T *)list)->fn_0068d1b0();
+    current = list->field_2;
+    list->field_a = current;
+    list = (LinkedList *)*(u32 *)(self + 0x34u);
+    current = (ListNode *)list->next_item();
     if (current == 0) {
         return 0;
     }
     wanted = key;
     do {
-        if (*(u32 *)current == wanted && *(u8 *)(current + 0x50u) == 2) {
+        if (*(u32 *)current == (u32)wanted && current->field_50 == 2) {
             return current;
         }
-        list = *(u32 *)(self + 0x34u);
-        current = ((T *)list)->fn_0068d1b0();
+        list = (LinkedList *)*(u32 *)(self + 0x34u);
+        current = (ListNode *)list->next_item();
     } while (current != 0);
     return 0;
 }

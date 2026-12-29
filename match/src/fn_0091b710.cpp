@@ -1,22 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    double fn_004a2e10(s32, s32);
-    s8 fn_0091b710(s32);
-};
-
-s8 T::fn_0091b710(s32 a1)
+s8 WcEuropeLeague::get_change_for_history(Club *club)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    v2 = (s32)((T *)*(s32 *)(self + 8))->fn_004a2e10(a1, 19);
-    if ((s8)(s32)((T *)*(s32 *)(self + 8))->fn_004a2e10(a1, 18) < 12) {
-        if (v2 >= 12) {
+    s8 recent_place = (s32)this->statistics->get_club_stat(club, 19);
+    if ((s8)(s32)this->statistics->get_club_stat(club, 18) < 12) {
+        if (recent_place >= 12) {
             return -1;
         }
         return 0;
     }
-    v1 = v2 < 12;
-    return v1;
+    s8 result = recent_place < 12;
+    return result;
 }

@@ -1,38 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae237c[];
-extern "C" u8 g_00ae2384[];
-extern "C" u8 g_00ae23d4[];
-extern "C" u8 g_00ae23dc[];
-extern "C" s32 fn_00945667(s32, s32);
-
-u32 fn_00527f60(s32 a1)
+u32 grow_record_table(s32 extra_count)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = fn_00945667(*(s32 *)g_00ae23d4, *(s32 *)g_00ae237c * 26 + a1 * 26);
-    if (v5 == 0) {
+    char *new_table;
+    new_table = (char *)fn_00945667((s32)competition_history, competition_history_count * 26 + extra_count * 26);
+    if (new_table == 0) {
         return 0;
     }
-    v3 = *(s32 *)g_00ae2384;
-    v4 = *(s32 *)g_00ae237c += a1;
-    *(s32 *)g_00ae23d4 = v5;
-    *(s32 *)g_00ae23dc = v5 + v4 * 26 - v3 * 26;
-    v2 = 1;
-    if (a1 >= 1) {
+    s32 value = g_00ae2384;
+    s32 value_2 = competition_history_count += extra_count;
+    competition_history = new_table;
+    g_00ae23dc = (char *)((s32)new_table + value_2 * 26 - value * 26);
+    s32 count = 1;
+    if (extra_count >= 1) {
         do {
-            *(s32 *)(*(s32 *)g_00ae23d4 + *(s32 *)g_00ae237c * 26 - v2 * 26) = *(s32 *)g_00ae237c - v2;
-            *(s32 *)(*(s32 *)g_00ae23d4 + *(s32 *)g_00ae237c * 26 - v2 * 26 + 4) = 0;
-            *(s16 *)(*(s32 *)g_00ae23d4 + *(s32 *)g_00ae237c * 26 - v2 * 26 + 8) = 0;
-            *(s32 *)(*(s32 *)g_00ae23d4 + *(s32 *)g_00ae237c * 26 - v2 * 26 + 10) = 0;
-            *(s32 *)(*(s32 *)g_00ae23d4 + *(s32 *)g_00ae237c * 26 - v2 * 26 + 14) = 0;
-            *(s32 *)(*(s32 *)g_00ae23d4 + *(s32 *)g_00ae237c * 26 - v2 * 26 + 18) = 0;
-            *(s32 *)(*(s32 *)g_00ae23d4 + *(s32 *)g_00ae237c * 26 - v2 * 26 + 22) = 0;
-            v2++;
-        } while (v2 <= a1);
+            *(s32 *)((s32)competition_history + competition_history_count * 26 - count * 26) = competition_history_count - count;
+            *(s32 *)((s32)competition_history + competition_history_count * 26 - count * 26 + 4) = 0;
+            *(s16 *)((s32)competition_history + competition_history_count * 26 - count * 26 + 8) = 0;
+            *(s32 *)((s32)competition_history + competition_history_count * 26 - count * 26 + 10) = 0;
+            *(s32 *)((s32)competition_history + competition_history_count * 26 - count * 26 + 14) = 0;
+            *(s32 *)((s32)competition_history + competition_history_count * 26 - count * 26 + 18) = 0;
+            *(s32 *)((s32)competition_history + competition_history_count * 26 - count * 26 + 22) = 0;
+            count++;
+        } while (count <= extra_count);
     }
     return 1;
 }

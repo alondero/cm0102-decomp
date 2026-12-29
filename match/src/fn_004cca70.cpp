@@ -1,52 +1,34 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2d0c[];
-extern "C" u8 g_00b7434c[];
+#include "game.h"
 extern "C" u8 g_00de1f54[];
-struct T {
-    void fn_004cca70(s32, s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-    void fn_007a81a0(s32, s32, s32);
-    void fn_008c5430(s32);
-};
 
-void T::fn_004cca70(s32 a1, s32 a2)
+void ContractManager::remove_offer(Person *person, Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v3 = *(s32 *)a2;
-    v5 = *(s32 *)(self + 52);
-    v4 = *(s32 *)a1;
-    if (v5 != 0) {
-        *(s32 *)(v5 + 10) = *(s32 *)(v5 + 2);
-        v1 = ((T *)*(s32 *)(self + 52))->fn_0068d1b0();
-        if (v1 != 0) {
-            while (v1 != 0) {
-                if (*(s32 *)v1 == v4 && *(s32 *)(v1 + 4) == v3) {
-                    if (v1 != 0) {
-                        v2 = *(s32 *)(v1 + 99);
-                        if (v2 != -1) {
-                            ((T *)*(s32 *)g_00b7434c)->fn_007a81a0(v2, *(s32 *)(v1 + 103), *(s32 *)(v1 + 107));
+    LinkedList *offer_list;
+    s32 value = *(s32 *)club;
+    offer_list = this->offer_list;
+    s32 value_2 = *(s32 *)person;
+    if (offer_list != 0) {
+        offer_list->field_a = offer_list->field_2;
+        s32 offer = this->offer_list->next_item();
+        if (offer != 0) {
+            while (offer != 0) {
+                if (*(s32 *)offer == value_2 && *(s32 *)(offer + 4) == value) {
+                    if (offer != 0) {
+                        s32 staff_index = *(s32 *)(offer + 99);
+                        if (staff_index != -1) {
+                            player_regen->add_pooled_staff(staff_index, *(s32 *)(offer + 103), *(s32 *)(offer + 107));
                         }
-                        if (*(s8 *)(v1 + 80) == 2) {
-                            ((T *)*(s32 *)g_00de1f54)->fn_008c5430(a1);
+                        if (*(s8 *)(offer + 80) == 2) {
+                            ((TransferManager *)*(s32 *)g_00de1f54)->clear_person_bit_six(person);
                         }
-                        ((T *)*(s32 *)(self + 52))->fn_0068d1f0(v1);
-                        *(s8 *)(*(s32 *)a1 * 79 + *(s32 *)g_00ae2d0c + 8) -= 1;
-                        goto L12_l;
+                        this->offer_list->remove_matching_item((char *)offer);
+                        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 8) -= 1;
                     }
-                    goto L12_l;
+                    return;
                 }
-                v1 = ((T *)*(s32 *)(self + 52))->fn_0068d1b0();
+                offer = this->offer_list->next_item();
             }
             return;
         }
     }
-L12_l:;
-    ;
 }

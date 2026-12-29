@@ -1,216 +1,213 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_1 {
     u8 field : 1;
 };
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
 
-s8 fn_00938e20(s32 a1)
+s8 interpolate_untouched(s32 context)
 {
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s8 v34;
-    s8 v35;
-    s32 v36;
-    s8 v37;
-    v8 = *(s32 *)(a1 + 16);
-    v9 = *(s32 *)(v8 + 40);
-    if (((Bits0_1 *)(a1 + 4))->field != 0) {
-        v19 = *(s32 *)v8;
-        v17 = *(s32 *)(v8 + 8);
-        v10 = *(s32 *)(v8 + 16);
-        v36 = 1;
-        v28 = v10;
+    s8 result;
+    s8 first_touched;
+    s32 point;
+    s32 first_point;
+    s16 first;
+    s32 value;
+    s16 contour;
+    s32 zone;
+    s32 flags;
+    s32 scaled_x;
+    s32 current;
+    s32 next;
+    s32 next_touched;
+    s32 last;
+    s32 low_shift;
+    s32 low_original;
+    s32 originals;
+    s32 low_position;
+    s32 positions;
+    s32 new_position;
+    s32 high_shift;
+    s32 high_original;
+    s32 high_point;
+    s32 high_position;
+    s32 point_original;
+    s32 ratio;
+    s32 low_unscaled;
+    s32 unscaled;
+    s32 span;
+    s32 position_span;
+    s32 need_ratio;
+    s32 shift;
+    s32 original;
+    s8 value_2;
+    s8 value_3;
+    s32 touch_bit;
+    s8 value_4;
+    zone = *(s32 *)(context + 16);
+    flags = *(s32 *)(zone + 40);
+    if (((Bits0_1 *)(context + 4))->field != 0) {
+        positions = *(s32 *)zone;
+        originals = *(s32 *)(zone + 8);
+        scaled_x = *(s32 *)(zone + 16);
+        touch_bit = 1;
+        unscaled = scaled_x;
     } else {
-        v19 = *(s32 *)(v8 + 4);
-        v10 = *(s32 *)(v8 + 12);
-        v28 = *(s32 *)(v8 + 20);
-        v36 = 2;
-        v17 = v10;
+        positions = *(s32 *)(zone + 4);
+        scaled_x = *(s32 *)(zone + 12);
+        unscaled = *(s32 *)(zone + 20);
+        touch_bit = 2;
+        originals = scaled_x;
     }
-    v35 = v36;
-    v37 = v36;
-    v34 = v36;
-    v7 = 0;
-    if (*(s16 *)(v8 + 28) > 0) {
+    value_3 = touch_bit;
+    value_4 = touch_bit;
+    value_2 = touch_bit;
+    contour = 0;
+    if (*(s16 *)(zone + 28) > 0) {
         do {
-            v6 = v7 * 2;
-            v5 = *(s16 *)(*(s32 *)(v8 + 32) + v6);
-            v4 = v5;
-            v14 = *(s16 *)(v6 + *(s32 *)(v8 + 36));
-            v1 = v5 + v9;
-            if ((s8)(*(s8 *)(v4 + v9) & v34) == 0) {
-                v3 = v4;
+            value = contour * 2;
+            first = *(s16 *)(*(s32 *)(zone + 32) + value);
+            first_point = first;
+            last = *(s16 *)(value + *(s32 *)(zone + 36));
+            result = first + flags;
+            if ((s8)(*(s8 *)(first_point + flags) & value_2) == 0) {
+                point = first_point;
                 do {
-                    if (v3 > v14) {
+                    if (point > last) {
                         goto L63_l;
                     }
-                    v1 = *(s8 *)(v3 + v9 + 1);
-                    v3 = v3 + 1;
-                } while ((s8)(v34 & v1) == 0);
+                    result = *(s8 *)(point + flags + 1);
+                    point++;
+                } while ((s8)(value_2 & result) == 0);
             } else {
-                v3 = v4;
+                point = first_point;
             }
-            v2 = v3;
-            if (v3 <= v14) {
-                v11 = v3;
+            first_touched = point;
+            if (point <= last) {
+                current = point;
                 while (1) {
-                    if (v11 == v14) {
-                        v12 = v4;
+                    if (current == last) {
+                        next = first_point;
                     } else {
-                        v12 = v11 + 1;
+                        next = current + 1;
                     }
-                    if (v3 != v12) {
-                        if ((s8)(*(s8 *)(v12 + v9) & v34) == 0) {
-                            if (v3 != v12) {
-                                v13 = v12;
+                    if (point != next) {
+                        if ((s8)(*(s8 *)(next + flags) & value_2) == 0) {
+                            if (point != next) {
+                                next_touched = next;
                                 do {
-                                    if (v13 == v14) {
-                                        v13 = v4;
+                                    if (next_touched == last) {
+                                        next_touched = first_point;
                                     } else {
-                                        v13 = v13 + 1;
+                                        next_touched++;
                                     }
-                                } while ((s8)(*(s8 *)(v13 + v9) & v34) == 0);
-                                if (*(s16 *)(v28 + v11 * 2) < *(s16 *)(v28 + v13 * 2)) {
-                                    v23 = v13;
+                                } while ((s8)(*(s8 *)(next_touched + flags) & value_2) == 0);
+                                if (((s16 *)unscaled)[current] < ((s16 *)unscaled)[next_touched]) {
+                                    high_point = next_touched;
                                 } else {
-                                    v23 = v11;
-                                    v11 = v13;
+                                    high_point = current;
+                                    current = next_touched;
                                 }
-                                v18 = *(s32 *)(v19 + v11 * 4);
-                                v16 = *(s32 *)(v17 + v11 * 4);
-                                v27 = *(s16 *)(v28 + v11 * 2);
-                                v15 = v18 - v16;
-                                v29 = *(s16 *)(v28 + v23 * 2) - v27;
-                                if (v29 != 0) {
-                                    v22 = *(s32 *)(v17 + v23 * 4);
-                                    v24 = *(s32 *)(v19 + v23 * 4);
-                                    v30 = v24 - v18;
-                                    v21 = v24 - v22;
-                                    if (v29 < 0x8000 && v30 < 0x8000) {
-                                        v11 = v12;
-                                        if (v12 != v13) {
+                                low_position = ((s32 *)positions)[current];
+                                low_original = ((s32 *)originals)[current];
+                                low_unscaled = ((s16 *)unscaled)[current];
+                                low_shift = low_position - low_original;
+                                span = ((s16 *)unscaled)[high_point] - low_unscaled;
+                                if (span != 0) {
+                                    high_original = ((s32 *)originals)[high_point];
+                                    high_position = ((s32 *)positions)[high_point];
+                                    position_span = high_position - low_position;
+                                    high_shift = high_position - high_original;
+                                    if (span < 0x8000 && position_span < 0x8000) {
+                                        current = next;
+                                        if (next != next_touched) {
                                             do {
-                                                v33 = *(s32 *)(v17 + v12 * 4);
-                                                if (v33 > v16) {
-                                                    if (v33 < v22) {
-                                                        *(s32 *)(v19 + v12 * 4) = ((*(s16 *)(v28 + v12 * 2) - v27) * v30 + (v29 >> 1)) / v29 + v18;
+                                                original = ((s32 *)originals)[next];
+                                                if (original > low_original) {
+                                                    if (original < high_original) {
+                                                        ((s32 *)positions)[next] = ((((s16 *)unscaled)[next] - low_unscaled) * position_span + (span >> 1)) / span + low_position;
                                                         goto L38_l;
                                                     }
-                                                } else if (v33 < v22) {
-                                                    v32 = v15;
+                                                } else if (original < high_original) {
+                                                    shift = low_shift;
                                                     goto L37_l;
                                                 }
-                                                v32 = v21;
+                                                shift = high_shift;
                                             L37_l:;
                                                 ;
-                                                *(s32 *)(v19 + v12 * 4) = v33 + v32;
+                                                ((s32 *)positions)[next] = original + shift;
                                             L38_l:;
                                                 ;
-                                                if (v12 == v14) {
-                                                    v12 = v4;
+                                                if (next == last) {
+                                                    next = first_point;
                                                 } else {
-                                                    v12 = v12 + 1;
+                                                    next++;
                                                 }
-                                            } while (v12 != v13);
-                                            v11 = v12;
+                                            } while (next != next_touched);
+                                            current = next;
                                         }
                                     } else {
-                                        v26 = 0;
-                                        v31 = 1;
-                                        v11 = v12;
-                                        if (v12 != v13) {
+                                        ratio = 0;
+                                        need_ratio = 1;
+                                        current = next;
+                                        if (next != next_touched) {
                                             do {
-                                                v25 = *(s32 *)(v17 + v12 * 4);
-                                                if (v25 <= v16) {
-                                                    v20 = v25 + v15;
-                                                } else if (v25 >= v22) {
-                                                    v20 = v25 + v21;
+                                                point_original = ((s32 *)originals)[next];
+                                                if (point_original <= low_original) {
+                                                    new_position = point_original + low_shift;
+                                                } else if (point_original >= high_original) {
+                                                    new_position = point_original + high_shift;
                                                 } else {
-                                                    if (v31 != 0) {
-                                                        v26 = fn_00944840(v30, v29);
-                                                        v31 = 0;
+                                                    if (need_ratio != 0) {
+                                                        ratio = divide_fixed(position_span, span);
+                                                        need_ratio = 0;
                                                     }
-                                                    v20 = fn_009446e0(*(s16 *)(v28 + v12 * 2) - v27, v26) + v18;
+                                                    new_position = multiply_fixed(((s16 *)unscaled)[next] - low_unscaled, ratio) + low_position;
                                                 }
-                                                *(s32 *)(v19 + v12 * 4) = v20;
-                                                if (v12 == v14) {
-                                                    v12 = v4;
+                                                ((s32 *)positions)[next] = new_position;
+                                                if (next == last) {
+                                                    next = first_point;
                                                 } else {
-                                                    v12 = v12 + 1;
+                                                    next++;
                                                 }
-                                            } while (v12 != v13);
-                                            v11 = v12;
+                                            } while (next != next_touched);
+                                            current = next;
                                         }
                                     }
                                 } else {
-                                    v11 = v12;
-                                    if (v12 != v13) {
+                                    current = next;
+                                    if (next != next_touched) {
                                         do {
-                                            *(s32 *)(v19 + v12 * 4) += v15;
-                                            if (v12 == v14) {
-                                                v12 = v4;
+                                            ((s32 *)positions)[next] += low_shift;
+                                            if (next == last) {
+                                                next = first_point;
                                             } else {
-                                                v12 = v12 + 1;
+                                                next++;
                                             }
-                                            v11 = v12;
-                                        } while (v12 != v13);
+                                            current = next;
+                                        } while (next != next_touched);
                                     }
                                 }
-                                v34 = v37;
-                                if (v11 == v3) {
+                                value_2 = value_4;
+                                if (current == point) {
                                     break;
                                 }
-                                v34 = v35;
+                                value_2 = value_3;
                             } else {
                                 break;
                             }
                         } else {
-                            v11 = v12;
+                            current = next;
                         }
                     } else {
                         break;
                     }
                 }
-                v1 = v2;
+                result = first_touched;
             }
         L63_l:;
             ;
-            v7 = v7 + 1;
-        } while (v7 < *(s16 *)(v8 + 28));
-        return v1;
+            contour++;
+        } while (contour < *(s16 *)(zone + 28));
+        return result;
     }
-    return v10;
+    return scaled_x;
 }

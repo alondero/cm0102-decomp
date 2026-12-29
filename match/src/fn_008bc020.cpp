@@ -1,723 +1,626 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009a7ff8[];
-extern "C" u8 g_009a8108[];
-extern "C" u8 g_009a8120[];
-extern "C" u8 g_009af334[];
-extern "C" u8 g_009af3e0[];
-extern "C" u8 g_00a8d514[];
-extern "C" u8 g_00a8d548[];
-extern "C" u8 g_00a8d588[];
-extern "C" u8 g_00a8d5dc[];
-extern "C" u8 g_00a8d620[];
-extern "C" u8 g_00a8d664[];
-extern "C" u8 g_00a8d6b8[];
-extern "C" u8 g_00a8d704[];
-extern "C" u8 g_00a8d750[];
-extern "C" u8 g_00a8d794[];
-extern "C" u8 g_00a8d7e0[];
-extern "C" u8 g_00a8d830[];
-extern "C" u8 g_00a8d884[];
-extern "C" u8 g_00a8d8c8[];
-extern "C" u8 g_00a8d910[];
-extern "C" u8 g_00a8d960[];
-extern "C" u8 g_00a8d9ac[];
-extern "C" u8 g_00a8d9f8[];
-extern "C" u8 g_00a8da40[];
-extern "C" u8 g_00a8da94[];
-extern "C" u8 g_00a8dae4[];
-extern "C" u8 g_00a8db24[];
-extern "C" u8 g_00a8db6c[];
-extern "C" u8 g_00a8dbb4[];
-extern "C" u8 g_00a8dc04[];
-extern "C" u8 g_00a8dc48[];
-extern "C" u8 g_00a8dc90[];
-extern "C" u8 g_00a8dce0[];
-extern "C" u8 g_00a8dd28[];
-extern "C" u8 g_00a8dd68[];
-extern "C" u8 g_00a8dda8[];
-extern "C" u8 g_00a8dde8[];
-extern "C" u8 g_00a8de34[];
-extern "C" u8 g_00a8de88[];
-extern "C" u8 g_00a8ded4[];
-extern "C" u8 g_00a8df24[];
-extern "C" u8 g_00a8df70[];
-extern "C" u8 g_00a8dfc4[];
-extern "C" u8 g_00a8e008[];
-extern "C" u8 g_00a8e050[];
-extern "C" u8 g_00a8e094[];
-extern "C" u8 g_00a8e0d4[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae26c4[];
-extern "C" u8 g_00ae28bc[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00dd7110[];
+#include "game.h"
 extern "C" s32 abs(s32);
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932c30(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_00945501(s32, s32);
 struct fn_008e5680 { u8 body[0x41]; fn_008e5680(); };
 struct fn_00839a80 { u8 body[0xe0]; fn_00839a80(s32); };
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
 struct T {
-    void fn_0068d0d0(s32, s16);
-    u32 fn_008bc020(s32);
-    void fn_008e5790(s32, s32);
+
 };
 
-u32 T::fn_008bc020(s32 a1)
+u32 TransferManager::load_transfers(char *path)
 {
     s32 self = (s32)this;
-    s32 local_288__0;
-    u8 frame__276[8];
-    u8 frame__216[16];
+    char *result;
+    char frame__276[8];
+    char frame__216[16];
     u8 rec[12];
     s16 frame__0;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s16 v36;
-    s16 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    Search o_frame_226;
-    if (a1 == 0) {
+    s32 result_2;
+    s32 i;
+    s32 unused;
+    s32 unused_2;
+    s32 unused_3;
+    char *allocate_2;
+    s32 value;
+    s32 out;
+    s32 j;
+    s32 unused_4;
+    s32 unused_5;
+    char *allocate_3;
+    s32 value_2;
+    s32 out_2;
+    s32 unused_6;
+    char *allocate_4;
+    s32 value_3;
+    s32 out_3;
+    s32 unused_7;
+    char *allocate_5;
+    s32 value_4;
+    s32 out_4;
+    s32 m;
+    s32 unused_8;
+    s32 unused_9;
+    char *allocate_6;
+    s32 value_5;
+    s32 out_5;
+    s32 unused_10;
+    char *allocate_7;
+    s32 value_6;
+    s32 out_6;
+    ShortlistManager *shortlist_manager;
+    s32 unused_11;
+    s32 value_7;
+    s16 count;
+    s16 n;
+    s32 out_7;
+    s32 index;
+    TransferOffer *transfer_offer;
+    s32 unused_12;
+    char *result_3;
+    s32 value_8;
+    s32 out_8;
+    s32 total_ptr;
+    s32 i_2;
+    TransferOffer *offer;
+    s32 unused_13;
+    char *offers;
+    s32 count_2;
+    s32 count_ptr;
+    Search search;
+    if (path == 0) {
         return 0;
     }
-    local_288__0 = fn_009326e0(a1, (u32)g_00a8e0d4, 0, 22, 4);
-    if (local_288__0 == 0) {
+    result = open_zip_entry(path, g_00a8e0d4, 0, 22, 4);
+    if (result == 0) {
         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 355, (u32)g_00a8e094);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 355, g_00a8e094);
  }
-        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+        format_text(message_title, load_error_title);
+        format_text(message_body, load_error_format, message_text);
+        show_message(message_title, message_body, 0);
         return 0;
     } else {
-        v51 = self + 4;
-        if (fn_00932c30(v51, 4, 1, local_288__0) != 1) {
+        count_ptr = self + 4;
+        if (read_buffered((char *)count_ptr, 4, 1, result) != 1) {
             {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 362, (u32)g_00a8e050);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 362, g_00a8e050);
  }
-                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0;
+                format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
         } else {
-            v45 = self + 8;
-            if (fn_00932c30(v45, 4, 1, local_288__0) != 1) {
+            total_ptr = self + 8;
+            if (read_buffered((char *)total_ptr, 4, 1, result) != 1) {
                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 370, (u32)g_00a8e008);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 370, g_00a8e008);
  }
-                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0;
+                format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
             } else {
-                v50 = *(s32 *)v51;
-                if (v50 != 0) {
-                    v49 = fn_00945501(v50, 4);
-                    *(s32 *)self = v49;
-                    if (v49 == 0) {
+                count_2 = *(s32 *)count_ptr;
+                if (count_2 != 0) {
+                    offers = (char *)absolute_value(count_2, 4);
+                    *(s32 *)self = (s32)offers;
+                    if (offers == 0) {
                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 382, (u32)g_00a8dfc4);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 382, g_00a8dfc4);
  }
-                    L25_l:;
-                        ;
-                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108);
-                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0);
-                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                        fn_00932b00((u32)(u8 *)&local_288__0);
+                        format_text(message_title, error_title_2);
+                        format_text(message_body, error_message_format, message_text);
+                        show_message(message_title, message_body, 0);
+                        flush_buffered((u32)&result);
                         return 0;
                     L26_l:;
                         ;
-                        for (v46 = 0; v46 < *(s32 *)v45; v46 = v46 + 1) {
-                            v47 = (u32)new fn_008e5680();
-                            if (v47 == 0) {
+                        for (i_2 = 0; i_2 < *(s32 *)total_ptr; i_2++) {
+                            offer = (TransferOffer *)(u32)(new fn_008e5680());
+                            if (offer == 0) {
                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 395, (u32)g_00a8df70);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 395, g_00a8df70);
  }
-                                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108);
-                                fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0);
-                                fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+                                format_text(message_title, error_title_2);
+                                format_text(message_body, error_message_format, message_text);
+                                show_message(message_title, message_body, 0);
                                 break;
                             }
-                            ((T *)v47)->fn_008e5790(local_288__0, *(s32 *)self);
-                            *(s32 *)(*(s32 *)self + *(s32 *)(v47 + 32) * 4) = v47;
+                            offer->load(result, (char *)*(s32 *)self);
+                            ((s32 *)*(s32 *)self)[(s32)offer->offer_id] = (s32)offer;
                         }
-                        v44 = self + 16;
-                        if (fn_00932c30(v44, 4, 1, local_288__0) != 1) {
+                        out_8 = self + 16;
+                        if (read_buffered((char *)out_8, 4, 1, result) != 1) {
                             {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 408, (u32)g_00a8df24);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 408, g_00a8df24);
  }
-                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0;
+                format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                         } else {
-                            v38 = self + 20;
-                            if (fn_00932c30(v38, 4, 1, local_288__0) != 1) {
+                            out_7 = self + 20;
+                            if (read_buffered((char *)out_7, 4, 1, result) != 1) {
                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 416, (u32)g_00a8ded4);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 416, g_00a8ded4);
  }
-                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0;
+                format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                             } else {
-                                v43 = *(s32 *)v44;
-                                if (v43 != 0) {
-                                    v42 = fn_00945501(v43, 4);
-                                    *(s32 *)(self + 12) = v42;
-                                    if (v42 == 0) {
+                                value_8 = *(s32 *)out_8;
+                                if (value_8 != 0) {
+                                    result_3 = (char *)absolute_value(value_8, 4);
+                                    *(s32 *)(self + 12) = (s32)result_3;
+                                    if (result_3 == 0) {
                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, v42, v42, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 428, (u32)g_00a8de88);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, result_3, result_3, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 428, g_00a8de88);
  }
-                                        { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                        { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                     }
                                 }
-                                for (v39 = 0; v39 < *(s32 *)v38; v39 = v39 + 1) {
-                                    v40 = (u32)new fn_008e5680();
-                                    if (v40 == 0) {
+                                for (index = 0; index < *(s32 *)out_7; index++) {
+                                    transfer_offer = (TransferOffer *)(u32)(new fn_008e5680());
+                                    if (transfer_offer == 0) {
                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 441, (u32)g_00a8de34);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 441, g_00a8de34);
  }
-                                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108);
-                                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0);
-                                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+                                        format_text(message_title, error_title_2);
+                                        format_text(message_body, error_message_format, message_text);
+                                        show_message(message_title, message_body, 0);
                                         break;
                                     }
-                                    ((T *)v40)->fn_008e5790(local_288__0, 0);
-                                    { s32 k = *(s32 *)(*(s32 *)(*(s32 *)self + *(s32 *)(v40 + 32) * 4) + 40); *(s32 *)(*(s32 *)(self + 12) + k * 4) = v40; }
+                                    transfer_offer->load(result, 0);
+                                    { s32 k = *(s32 *)(((s32 *)*(s32 *)self)[(s32)transfer_offer->offer_id] + 40); ((s32 *)*(s32 *)(self + 12))[k] = (s32)transfer_offer; }
                                 }
-                                v35 = 0;
-                                while (v35 < 150) {
-                                    v36 = 0;
-                                    while (v36 < 3) {
-                                        T *x = (T *)(self + (v35 + v36) * 14 + 24);
-                                        if (fn_00932c30((u32)(u8 *)&frame__0, 2, 1, local_288__0) != 1) {
+                                value_7 = 0;
+                                while (value_7 < 150) {
+                                    count = 0;
+                                    while (count < 3) {
+                                        T *x = (T *)(self + (value_7 + count) * 14 + 24);
+                                        if (read_buffered((char *)&frame__0, 2, 1, result) != 1) {
                                             {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 469, (u32)g_00a8dda8);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 469, g_00a8dda8);
  }
-                                            { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                            { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                         }
-                                        for (v37 = 0; v37 < frame__0; v37 = v37 + 1) {
+                                        for (n = 0; n < frame__0; n++) {
  s32 frame__2;
-                                            fn_00932c30((u32)(u8 *)&frame__2, 4, 1, local_288__0);
-                                            x->fn_0068d0d0((u32)(u8 *)&frame__2, 4);
+                                            read_buffered((char *)&frame__2, 4, 1, result);
+                                            ((LinkedList *)x)->append_item((u32)&frame__2, 4);
                                         }
-                                        v36 = v36 + 1;
+                                        count++;
                                     }
-                                    v35 = v35 + 3;
+                                    value_7 += 3;
                                 }
-                                if (fn_00932c30(self + 2124, 1, 1, local_288__0) != 1) {
+                                if (read_buffered((char *)(self + 2124), 1, 1, result) != 1) {
                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 489, (u32)g_00a8dde8);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 489, g_00a8dde8);
  }
-                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                    fn_00932b00((u32)(u8 *)&local_288__0);
-                                    v1 = 0;
-                                    return v1;
+                                    format_text(message_title, load_error_title);
+                                    format_text(message_body, load_error_format, message_text);
+                                    show_message(message_title, message_body, 0);
+                                    flush_buffered((u32)&result);
+                                    result_2 = 0;
+                                    return result_2;
                                 }
-                                if (fn_00932c30(self + 2125, 8, 1, local_288__0) != 1) {
+                                if (read_buffered((char *)(self + 2125), 8, 1, result) != 1) {
                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 497, (u32)g_00a8dd68);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 497, g_00a8dd68);
  }
-                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0;
+                format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                                 } else {
-                                    if (fn_00932c30(self + 2133, 1, 1, local_288__0) != 1) {
+                                    if (read_buffered((char *)(self + 2133), 1, 1, result) != 1) {
                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 505, (u32)g_00a8dd28);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 505, g_00a8dd28);
  }
-                                        { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                        { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                     }
-                                    v33 = (u32)new fn_00839a80(local_288__0);
-                                    *(s32 *)(self + 2134) = v33;
-                                    if (v33 == 0) {
+                                    shortlist_manager = (ShortlistManager *)(u32)(new fn_00839a80((s32)result));
+                                    *(s32 *)(self + 2134) = (s32)shortlist_manager;
+                                    if (shortlist_manager == 0) {
                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 514, (u32)g_00a8dce0);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 514, g_00a8dce0);
  }
-                                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                        fn_00932b00((u32)(u8 *)&local_288__0);
-                                        v1 = 0;
-                                        return v1;
+                                        format_text(message_title, load_error_title);
+                                        format_text(message_body, load_error_format, message_text);
+                                        show_message(message_title, message_body, 0);
+                                        flush_buffered((u32)&result);
+                                        result_2 = 0;
+                                        return result_2;
                                     }
-                                    if (fn_00932c30(self + 2138, 4, 1, local_288__0) != 1) {
+                                    if (read_buffered((char *)(self + 2138), 4, 1, result) != 1) {
                                         {
-                                            u8 local_26c_13[256];
+                                            char unused_14[256];
                                             {
-                                                u8 local_16c_13[256];
-                                                {
-                                                    u8 file_name[256];
-                                                    u8 file_type[256];
-                                                    fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_name, (s32)file_type);
-                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 522);
-                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                    *(s32 *)g_00b67a34 = 0;
-                                                }
-                                                fn_00932b00((u32)(u8 *)&local_288__0);
-                                                v1 = 0;
-                                                return v1;
+                                                char unused_15[256];
+                                                REPORT_ERROR(transfer_manager_source, 522);
+                                                flush_buffered((u32)&result);
+                                                result_2 = 0;
+                                                return result_2;
                                             }
                                         }
                                     }
-                                    v32 = self + 2150;
-                                    if (fn_00932c30(v32, 4, 1, local_288__0) != 1) {
+                                    out_6 = self + 2150;
+                                    if (read_buffered((char *)out_6, 4, 1, result) != 1) {
                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 530, (u32)g_00a8dc90);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 530, g_00a8dc90);
  }
-                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0;
+                format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                                     } else {
-                                        v31 = *(s32 *)v32;
-                                        *(s32 *)(self + 2154) = v31;
-                                        if (v31 != 0) {
-                                            v30 = fn_00944e46(v31 * 37);
-                                            *(s32 *)(self + 2146) = v30;
-                                            if (v30 == 0) {
+                                        value_6 = *(s32 *)out_6;
+                                        *(s32 *)(self + 2154) = value_6;
+                                        if (value_6 != 0) {
+                                            allocate_7 = (char *)allocate(value_6 * 37);
+                                            *(s32 *)(self + 2146) = (s32)allocate_7;
+                                            if (allocate_7 == 0) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, v30, v30, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 542, (u32)g_00a8dc48);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, allocate_7, allocate_7, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 542, g_00a8dc48);
  }
-                                                { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
-                                            if (fn_00932c30(v30, 37, *(s32 *)(self + 2154), local_288__0) != *(s32 *)(self + 2154)) {
+                                            if (read_buffered(allocate_7, 37, *(s32 *)(self + 2154), result) != *(s32 *)(self + 2154)) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 551, (u32)g_00a8dc04);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 551, g_00a8dc04);
  }
-                                                { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
                                         }
-                                        v28 = self + 2340;
-                                        if (fn_00932c30(v28, 4, 1, local_288__0) != 1) {
+                                        out_5 = self + 2340;
+                                        if (read_buffered((char *)out_5, 4, 1, result) != 1) {
                                             {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 560, (u32)g_00a8dbb4);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 560, g_00a8dbb4);
  }
-                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0;
+                format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                                         } else {
-                                            v27 = *(s32 *)v28;
-                                            *(s32 *)(self + 2344) = v27;
-                                            if (v27 != 0) {
-                                                v26 = fn_00944e46(v27 * 12);
-                                                *(s32 *)(self + 2336) = v26;
-                                                if (v26 == 0) {
+                                            value_5 = *(s32 *)out_5;
+                                            *(s32 *)(self + 2344) = value_5;
+                                            if (value_5 != 0) {
+                                                allocate_6 = (char *)allocate(value_5 * 12);
+                                                *(s32 *)(self + 2336) = (s32)allocate_6;
+                                                if (allocate_6 == 0) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 572, (u32)g_00a8db6c);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 572, g_00a8db6c);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
-                                                if (fn_00932c30(v26, 12, *(s32 *)(self + 2344), local_288__0) != *(s32 *)(self + 2344)) {
+                                                if (read_buffered(allocate_6, 12, *(s32 *)(self + 2344), result) != *(s32 *)(self + 2344)) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 581, (u32)g_00a8db24);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 581, g_00a8db24);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
                                             }
-                                            if (fn_00932c30(*(s32 *)(self + 2158), 8, *(s32 *)g_00ae2364, local_288__0) != *(s32 *)g_00ae2364) {
+                                            if (read_buffered((char *)*(s32 *)(self + 2158), 8, person_count, result) != person_count) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 590, (u32)g_00a8dae4);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 590, g_00a8dae4);
  }
-                                                { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
-                                            if (fn_00932c30((u32)(u8 *)&frame__0, 2, 1, local_288__0) != 1) {
+                                            if (read_buffered((char *)&frame__0, 2, 1, result) != 1) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 598, (u32)g_00a8da94);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 598, g_00a8da94);
  }
-                                                { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
-                                            for (v23 = 0; v23 < frame__0; v23 = v23 + 1) {
-                                                if (fn_00932c30((u32)(u8 *)&frame__216, 13, 1, local_288__0) != 1) {
+                                            for (m = 0; m < frame__0; m++) {
+                                                if (read_buffered((char *)(u8 *)&frame__216, 13, 1, result) != 1) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 609, (u32)g_00a8d9f8);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 609, g_00a8d9f8);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
-                                                ((T *)(self + 2162))->fn_0068d0d0((u32)(u8 *)&frame__216, 13);
+                                                ((LinkedList *)(self + 2162))->append_item((u32)(u8 *)&frame__216, 13);
                                             }
-                                            v22 = self + 2180;
-                                            if (fn_00932c30(v22, 4, 1, local_288__0) != 1) {
+                                            out_4 = self + 2180;
+                                            if (read_buffered((char *)out_4, 4, 1, result) != 1) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 621, (u32)g_00a8da40);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 621, g_00a8da40);
  }
-                                                { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
-                                            v21 = *(s32 *)v22;
-                                            *(s32 *)(self + 2184) = v21;
-                                            if (v21 != 0) {
-                                                v20 = fn_00944e46(v21 * 13);
-                                                *(s32 *)(self + 2176) = v20;
-                                                if (v20 == 0) {
+                                            value_4 = *(s32 *)out_4;
+                                            *(s32 *)(self + 2184) = value_4;
+                                            if (value_4 != 0) {
+                                                allocate_5 = (char *)allocate(value_4 * 13);
+                                                *(s32 *)(self + 2176) = (s32)allocate_5;
+                                                if (allocate_5 == 0) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 634, (u32)g_00a8d9ac);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 634, g_00a8d9ac);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
-                                                if (fn_00932c30(v20, 13, *(s32 *)(self + 2184), local_288__0) != *(s32 *)(self + 2184)) {
+                                                if (read_buffered(allocate_5, 13, *(s32 *)(self + 2184), result) != *(s32 *)(self + 2184)) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 643, (u32)g_00a8d960);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 643, g_00a8d960);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
                                             }
-                                            v18 = self + 2192;
-                                            if (fn_00932c30(v18, 4, 1, local_288__0) != 1) {
+                                            out_3 = self + 2192;
+                                            if (read_buffered((char *)out_3, 4, 1, result) != 1) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 652, (u32)g_00a8d910);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 652, g_00a8d910);
  }
-                                                { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
-                                            v17 = *(s32 *)v18;
-                                            *(s32 *)(self + 2196) = v17;
-                                            if (v17 != 0) {
-                                                v16 = fn_00944e46(v17 * 13);
-                                                *(s32 *)(self + 2188) = v16;
-                                                if (v16 == 0) {
+                                            value_3 = *(s32 *)out_3;
+                                            *(s32 *)(self + 2196) = value_3;
+                                            if (value_3 != 0) {
+                                                allocate_4 = (char *)allocate(value_3 * 13);
+                                                *(s32 *)(self + 2188) = (s32)allocate_4;
+                                                if (allocate_4 == 0) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 665, (u32)g_00a8d8c8);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 665, g_00a8d8c8);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
-                                                if (fn_00932c30(v16, 13, *(s32 *)(self + 2196), local_288__0) != *(s32 *)(self + 2196)) {
+                                                if (read_buffered(allocate_4, 13, *(s32 *)(self + 2196), result) != *(s32 *)(self + 2196)) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 674, (u32)g_00a8d884);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 674, g_00a8d884);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
                                             }
-                                            v14 = self + 2204;
-                                            if (fn_00932c30(v14, 4, 1, local_288__0) != 1) {
+                                            out_2 = self + 2204;
+                                            if (read_buffered((char *)out_2, 4, 1, result) != 1) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 683, (u32)g_00a8d830);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 683, g_00a8d830);
  }
-                                                { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
-                                            v13 = *(s32 *)v14;
-                                            *(s32 *)(self + 2208) = v13;
-                                            if (v13 != 0) {
-                                                v12 = fn_00944e46(v13 * 13);
-                                                *(s32 *)(self + 2200) = v12;
-                                                if (v12 == 0) {
+                                            value_2 = *(s32 *)out_2;
+                                            *(s32 *)(self + 2208) = value_2;
+                                            if (value_2 != 0) {
+                                                allocate_3 = (char *)allocate(value_2 * 13);
+                                                *(s32 *)(self + 2200) = (s32)allocate_3;
+                                                if (allocate_3 == 0) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 696, (u32)g_00a8d7e0);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 696, g_00a8d7e0);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
-                                                if (fn_00932c30(v12, 13, *(s32 *)(self + 2208), local_288__0) != *(s32 *)(self + 2208)) {
+                                                if (read_buffered(allocate_3, 13, *(s32 *)(self + 2208), result) != *(s32 *)(self + 2208)) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 705, (u32)g_00a8d794);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 705, g_00a8d794);
  }
-                                                    { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                    { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
                                             }
-                                            if (fn_00932c30(*(s32 *)(self + 2332), 16, *(s32 *)g_00ae235c, local_288__0) != *(s32 *)g_00ae235c) {
+                                            if (read_buffered((char *)*(s32 *)(self + 2332), 16, club_count, result) != club_count) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 714, (u32)g_00a8d750);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 714, g_00a8d750);
  }
-                                                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                fn_00932b00((u32)(u8 *)&local_288__0);
-                                            } else if (fn_00932c30((u32)(u8 *)&frame__0, 2, 1, local_288__0) != 1) {
+                                                format_text(message_title, load_error_title);
+                                                format_text(message_body, load_error_format, message_text);
+                                                show_message(message_title, message_body, 0);
+                                                flush_buffered((u32)&result);
+                                            } else if (read_buffered((char *)&frame__0, 2, 1, result) != 1) {
                                                 {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 722, (u32)g_00a8d704);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 722, g_00a8d704);
  }
-                                                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                fn_00932b00((u32)(u8 *)&local_288__0);
+                                                format_text(message_title, load_error_title);
+                                                format_text(message_body, load_error_format, message_text);
+                                                show_message(message_title, message_body, 0);
+                                                flush_buffered((u32)&result);
                                             } else {
-                                                for (v9 = 0; v9 < frame__0; v9 = v9 + 1) {
-                                                    if (abs(*(s32 *)g_00dd7110) < 0x3e003) {
-                                                        fn_00932c30((u32)rec, 4, 1, local_288__0);
-                                                        fn_00932c30((u32)(rec + 4), 1, 1, local_288__0);
-                                                        *(s32 *)(rec + 5) = -1;
-                                                    } else if (fn_00932c30((u32)rec, 9, 1, local_288__0) != 1) {
+                                                for (j = 0; j < frame__0; j++) {
+                                                    if (abs(save_version) < 0x3e003) {
+                                                        read_buffered((char *)rec, 4, 1, result);
+                                                        read_buffered((char *)&rec[4], 1, 1, result);
+                                                        *(s32 *)&rec[5] = -1;
+                                                    } else if (read_buffered((char *)rec, 9, 1, result) != 1) {
                                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 742, (u32)g_00a8d664);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 742, g_00a8d664);
  }
-                                                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                        fn_00932b00((u32)(u8 *)&local_288__0);
+                                                        format_text(message_title, load_error_title);
+                                                        format_text(message_body, load_error_format, message_text);
+                                                        show_message(message_title, message_body, 0);
+                                                        flush_buffered((u32)&result);
                                                         goto L160_l;
                                                     }
-                                                    ((T *)(self + 2348))->fn_0068d0d0((u32)rec, 9);
+                                                    ((LinkedList *)(self + 2348))->append_item((u32)rec, 9);
                                                 }
-                                                v8 = self + 2370;
-                                                if (fn_00932c30(v8, 4, 1, local_288__0) != 1) {
+                                                out = self + 2370;
+                                                if (read_buffered((char *)out, 4, 1, result) != 1) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 754, (u32)g_00a8d6b8);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 754, g_00a8d6b8);
  }
-                                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                    fn_00932b00((u32)(u8 *)&local_288__0);
+                                                    format_text(message_title, load_error_title);
+                                                    format_text(message_body, load_error_format, message_text);
+                                                    show_message(message_title, message_body, 0);
+                                                    flush_buffered((u32)&result);
                                                     return 0;
                                                 }
-                                                v7 = *(s32 *)v8;
-                                                *(s32 *)(self + 2366) = v7;
-                                                if (v7 != 0) {
-                                                    v6 = fn_00944e46(v7 * 14);
-                                                    *(s32 *)(self + 2362) = v6;
-                                                    if (v6 == 0) {
+                                                value = *(s32 *)out;
+                                                *(s32 *)(self + 2366) = value;
+                                                if (value != 0) {
+                                                    allocate_2 = (char *)allocate(value * 14);
+                                                    *(s32 *)(self + 2362) = (s32)allocate_2;
+                                                    if (allocate_2 == 0) {
                                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 767, (u32)g_00a8d620);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 767, g_00a8d620);
  }
-                                                        { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                        { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                     }
-                                                    if (fn_00932c30(v6, 14, *(s32 *)(self + 2366), local_288__0) != *(s32 *)(self + 2366)) {
+                                                    if (read_buffered(allocate_2, 14, *(s32 *)(self + 2366), result) != *(s32 *)(self + 2366)) {
                                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 776, (u32)g_00a8d5dc);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 776, g_00a8d5dc);
  }
-                                                        { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                        { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                     }
                                                 }
-                                                if (fn_00932c30((u32)(u8 *)&frame__0, 2, 1, local_288__0) != 1) {
+                                                if (read_buffered((char *)&frame__0, 2, 1, result) != 1) {
                                                     {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 785, (u32)g_00a8d588);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 785, g_00a8d588);
  }
-                                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                    fn_00932b00((u32)(u8 *)&local_288__0);
+                                                    format_text(message_title, load_error_title);
+                                                    format_text(message_body, load_error_format, message_text);
+                                                    show_message(message_title, message_body, 0);
+                                                    flush_buffered((u32)&result);
                                                     return 0;
                                                 }
                                                 if (frame__0 != 0) {
-                                                    *(s32 *)(self + 2374) = (s32)(u32)new fn_0068d020();
+                                                    *(s32 *)(self + 2374) = (s32)(u32)(new fn_0068d020());
                                                 }
-                                                for (v2 = 0; v2 < frame__0; v2 = v2 + 1) {
-                                                    if (fn_00932c30((u32)(u8 *)&o_frame_226, 80, 1, local_288__0) != 1) {
+                                                for (i = 0; i < frame__0; i++) {
+                                                    if (read_buffered((char *)&search, 80, 1, result) != 1) {
                                                         {
- u8 file_name[256];
- u8 file_type[256];
- fn_00944cff((u32)g_00a8d514, 0, 0, (s32)file_type, (s32)file_name);
- fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (s32)file_type, (s32)file_name, 800, (u32)g_00a8d548);
+ char file_name[256];
+ char file_type[256];
+ split_path(transfer_manager_source, 0, 0, file_type, file_name);
+ print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 800, g_00a8d548);
  }
-                                                        { fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0); fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0); fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0); fn_00932b00((u32)(u8 *)&local_288__0); return 0; }
+                                                        { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                     }
-                                                    ((T *)*(s32 *)(self + 2374))->fn_0068d0d0((u32)(u8 *)&o_frame_226, 80);
+                                                    ((LinkedList *)*(s32 *)(self + 2374))->append_item((u32)&search, 80);
                                                 }
-                                                fn_00932b00((u32)(u8 *)&local_288__0);
+                                                flush_buffered((u32)&result);
                                             }
                                         L160_l:;
                                             ;
-                                            v1 = 1;
-                                            return v1;
+                                            result_2 = 1;
+                                            return result_2;
                                         }
                                     }
                                 }
-                            L170_l:;
-                                ;
-                                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                                fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                                fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                fn_00932b00((u32)(u8 *)&local_288__0);
+                                format_text(message_title, load_error_title);
+                                format_text(message_body, load_error_format, message_text);
+                                show_message(message_title, message_body, 0);
+                                flush_buffered((u32)&result);
                                 return 0;
-                            L92_l:;
-                                ;
-                                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108);
-                                fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0);
-                                fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                fn_00932b00((u32)(u8 *)&local_288__0);
+                                format_text(message_title, error_title_2);
+                                format_text(message_body, error_message_format, message_text);
+                                show_message(message_title, message_body, 0);
+                                flush_buffered((u32)&result);
                                 return 0;
                             }
                         }
-                    L50_l:;
-                        ;
-                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                        fn_00932b00((u32)(u8 *)&local_288__0);
-                        v1 = 0;
-                        return v1;
-                    L173_l:;
-                        ;
+                        format_text(message_title, load_error_title);
+                        format_text(message_body, load_error_format, message_text);
+                        show_message(message_title, message_body, 0);
+                        flush_buffered((u32)&result);
+                        result_2 = 0;
+                        return result_2;
                         return 0;
                     }
-                    goto L26_l;
                 }
                 goto L26_l;
             }
         }
-    L10_l:;
-        ;
-        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
-        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af334, (u32)g_00ae24d0);
-        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-        fn_00932b00((u32)(u8 *)&local_288__0);
-    L13_l:;
-        ;
-        v1 = 0;
+        format_text(message_title, load_error_title);
+        format_text(message_body, load_error_format, message_text);
+        show_message(message_title, message_body, 0);
+        flush_buffered((u32)&result);
+        result_2 = 0;
     }
-L161_l:;
-    ;
-    return v1;
-L174_l:;
-    ;
-    v1 = 0;
-    return v1;
+    return result_2;
+    result_2 = 0;
+    return result_2;
 }

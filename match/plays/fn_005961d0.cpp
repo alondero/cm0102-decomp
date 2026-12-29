@@ -1,172 +1,172 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 g_009c8290[];
 extern "C" u8 g_009c877c[];
-extern "C" u8 g_009c8784[];
+extern "C" u8 finance_source[];  // g_009c8784
 extern "C" s32 g_009cf2e4;
 extern "C" s32 g_009cf360;
 extern "C" s32 g_009cf484;
 extern "C" s32 g_009cf488;
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_0053b900(s32);
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" u8 clubs[];  // g_00ae23b4
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+s32 is_human_club(s32);  // fn_0053b900
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 random_below(s32);  // fn_0090cfc0
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 fn_00946fa0(s32, s32, s32);
 struct T {
-    void fn_005961d0(s32);
-    s8 fn_005986b0();
+    void init_club_finance(s32);  // fn_005961d0
+    s8 get_wealth_rating();  // fn_005986b0
 };
 
 #pragma optimize("p", on)
-void T::fn_005961d0(s32 a1)
+void T::init_club_finance(s32 club)
 {
     u8 whole_frame[520];
     s32 self = (s32)this;
 
 
-    s16 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    double v5;
-    double v6;
-    double v7;
-    double v8;
-    s32 v9;
-    s8 v10;
-    double v11;
-    s32 v12;
-    s32 v13;
-    double v14;
-    s32 v15;
-    s32 v16;
-    double v17;
-    double v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    if (a1 == 0) {
+    s16 value;
+    s8 wealth_rating;
+    s32 value_2;
+    s32 value_3;
+    double balance;
+    double number;
+    double number_2;
+    double number_3;
+    s32 value_4;
+    s8 value_5;
+    double number_4;
+    s32 result;
+    s32 result_2;
+    double number_5;
+    s32 value_6;
+    s32 result_3;
+    double number_6;
+    double number_7;
+    s32 value_7;
+    s32 result_4;
+    s32 value_8;
+    s32 limit;
+    s32 value_9;
+    s32 value_10;
+    s32 value_11;
+    s32 value_12;
+    if (club == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009c8784, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 142);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)finance_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 142);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
-        fn_005cc7d0();
-        fn_005a8f60();
-        fn_00945934(-1);
+        shut_down_game();
+        do_nothing_finland_awards();
+        exit_program(-1);
     }
-    *(s32 *)(self + 8) = *(s32 *)a1;
-    if (fn_0053b900(a1) != 0) {
+    *(s32 *)(self + 8) = *(s32 *)club;
+    if (is_human_club(club) != 0) {
         *(s64 *)self = 0;
         *(s32 *)(self + 16) = 0;
         *(s32 *)(self + 12) = 0;
         *(s32 *)(self + 28) = 0;
         return;
     }
-    if (*(s8 *)(a1 + 100) == 3) {
-        v26 = *(s32 *)(a1 + 87);
-        v25 = g_00adadfc;
-        if (v26 == 0 || v25 == 0 || *(s32 *)(v25 + *(s32 *)v26 * 4) == 0) {
-            v24 = *(s32 *)(a1 + 96);
-            if (v24 == 0 || v25 == 0 || *(s32 *)(v25 + *(s32 *)v24 * 4) == 0) {
+    if (*(s8 *)(club + 100) == 3) {
+        value_12 = *(s32 *)(club + 87);
+        value_11 = g_00adadfc;
+        if (value_12 == 0 || value_11 == 0 || *(s32 *)(value_11 + *(s32 *)value_12 * 4) == 0) {
+            value_10 = *(s32 *)(club + 96);
+            if (value_10 == 0 || value_11 == 0 || *(s32 *)(value_11 + *(s32 *)value_10 * 4) == 0) {
                 goto L12_l;
             }
         }
-        *(s8 *)(a1 + 100) = 2;
+        *(s8 *)(club + 100) = 2;
     }
 L12_l:;
     ;
     *(s32 *)(self + 352) = 0x3dcccccd;
-    v19 = *(s32 *)(a1 + 101);
-    if (v19 != 0) {
-        v18 = (double)v19;
-        if (v18 < ((double)*(s16 *)(a1 + 128) * (double)*(s16 *)(a1 + 128)) * 1.5) {
-            v17 = v18;
-            v20 = fn_0090cfc0(*(s32 *)(a1 + 101) / 10);
-            v5 = (double)(fn_0090cfc0(v19 / 10) - v20) + v17;
+    value_7 = *(s32 *)(club + 101);
+    if (value_7 != 0) {
+        number_7 = (double)value_7;
+        if (number_7 < ((double)*(s16 *)(club + 128) * (double)*(s16 *)(club + 128)) * 1.5) {
+            number_6 = number_7;
+            result_4 = random_below(*(s32 *)(club + 101) / 10);
+            balance = (double)(random_below(value_7 / 10) - result_4) + number_6;
             goto L40_l;
         }
     }
-    if (fn_00946fa0(a1 + 4, (u32)g_009c877c, 6) == 0) {
-        v15 = *(s32 *)(a1 + 101);
-        v14 = (double)v15;
-        v16 = fn_0090cfc0(v15 / 10);
-        v5 = (double)(fn_0090cfc0(v15 / 10) - v16) + v14;
+    if (fn_00946fa0(club + 4, (u32)g_009c877c, 6) == 0) {
+        value_6 = *(s32 *)(club + 101);
+        number_5 = (double)value_6;
+        result_3 = random_below(value_6 / 10);
+        balance = (double)(random_below(value_6 / 10) - result_3) + number_5;
     } else {
-        v10 = *(s16 *)(a1 + 128) / 500 - 1;
-        if (v10 < 0) {
-            v10 = 0;
+        value_5 = *(s16 *)(club + 128) / 500 - 1;
+        if (value_5 < 0) {
+            value_5 = 0;
         }
-        v9 = *(s32 *)(a1 + 83);
-        v6 = *(double *)((u32)g_009c8290 + v10 * 8);
-        if (v9 != 0) {
-            if (v6 > 0.0) {
-                v8 = (double)*(s8 *)(v9 + 126);
-                if (v8 < 1.0) {
-                    v8 = 1.0;
-                } else if (v8 > 3.0) {
-                    v8 = 3.0;
+        value_4 = *(s32 *)(club + 83);
+        number = *(double *)((u32)g_009c8290 + value_5 * 8);
+        if (value_4 != 0) {
+            if (number > 0.0) {
+                number_3 = (double)*(s8 *)(value_4 + 126);
+                if (number_3 < 1.0) {
+                    number_3 = 1.0;
+                } else if (number_3 > 3.0) {
+                    number_3 = 3.0;
                 }
-                v6 = ((v6 * 0.05) * ((double)(*(s8 *)(v9 + 133) * *(s8 *)(v9 + 133)) * 0.05263157894736842)) / v8;
-                v11 = (double)(s32)((double)(*(s16 *)(*(s32 *)g_00ae23b4 + *(s32 *)(self + 8) * 581 + 128) * *(s16 *)(*(s32 *)g_00ae23b4 + *(s32 *)(self + 8) * 581 + 128)) * 0.5);
-                if (v6 > v11) {
-                    v6 = v11;
+                number = ((number * 0.05) * ((double)(*(s8 *)(value_4 + 133) * *(s8 *)(value_4 + 133)) * 0.05263157894736842)) / number_3;
+                number_4 = (double)(s32)((double)(*(s16 *)(*(s32 *)clubs + *(s32 *)(self + 8) * 581 + 128) * *(s16 *)(*(s32 *)clubs + *(s32 *)(self + 8) * 581 + 128)) * 0.5);
+                if (number > number_4) {
+                    number = number_4;
                 }
-                v23 = *(s8 *)(a1 + 100);
-                switch (v23) {
+                value_9 = *(s8 *)(club + 100);
+                switch (value_9) {
                 case 3:
-                    v7 = v6 * 0.2;
+                    number_2 = number * 0.2;
                     break;
                 default:
                     goto L33_l;
                 case 2:
-                    v7 = v6 * 0.3333333333333333;
+                    number_2 = number * 0.3333333333333333;
                     break;
                 }
-                v6 = v7;
+                number = number_2;
             }
         L33_l:;
             ;
-            if (v6 < 0.0 && fn_0090cfc0(2) != 0) {
-                v6 = 50000.0;
+            if (number < 0.0 && random_below(2) != 0) {
+                number = 50000.0;
             }
         } else {
-            v6 = 0.0;
+            number = 0.0;
         }
-        v22 = (s32)(v6 * 0.2);
-        v13 = fn_0090cfc0(v22);
-        v12 = fn_0090cfc0(v22);
-        v21 = *(s32 *)(a1 + 83);
-        v5 = (double)(v13 - v12) + v6;
-        if (v21 != 0 && *(s32 *)v21 == g_009cf484 && v5 > 250000.0) {
-            v5 = (double)(s32)((v5 - 250000.0) * 0.5 + 250000.0);
+        limit = (s32)(number * 0.2);
+        result_2 = random_below(limit);
+        result = random_below(limit);
+        value_8 = *(s32 *)(club + 83);
+        balance = (double)(result_2 - result) + number;
+        if (value_8 != 0 && *(s32 *)value_8 == g_009cf484 && balance > 250000.0) {
+            balance = (double)(s32)((balance - 250000.0) * 0.5 + 250000.0);
         }
     }
 L40_l:;
     ;
-    *(s64 *)self = (s64)v5;
-    v2 = ((T *)self)->fn_005986b0();
-    if (*(s8 *)(a1 + 109) != 0 && v2 != 0) {
-        if (v2 > 0 && v2 <= 2) {
+    *(s64 *)self = (s64)balance;
+    wealth_rating = ((T *)self)->get_wealth_rating();
+    if (*(s8 *)(club + 109) != 0 && wealth_rating != 0) {
+        if (wealth_rating > 0 && wealth_rating <= 2) {
             *(s8 *)(self + 358) = 5;
         } else {
             *(s8 *)(self + 358) = 15;
@@ -258,50 +258,50 @@ L40_l:;
     *(s32 *)(self + 24) = 0;
     *(s8 *)(self + 356) = 3;
     *(s32 *)(self + 28) = 0;
-    v4 = *(s32 *)(a1 + 83);
-    if (v4 != 0) {
-        v3 = *(s32 *)v4;
-        if (v3 == g_009cf2e4 || v3 == g_009cf360 || v3 == g_009cf488) {
-            v1 = *(s16 *)(a1 + 128);
-            if (v1 > 0x128e && (v2 == 2 || v2 == 1)) {
-                switch (v2) {
+    value_3 = *(s32 *)(club + 83);
+    if (value_3 != 0) {
+        value_2 = *(s32 *)value_3;
+        if (value_2 == g_009cf2e4 || value_2 == g_009cf360 || value_2 == g_009cf488) {
+            value = *(s16 *)(club + 128);
+            if (value > 0x128e && (wealth_rating == 2 || wealth_rating == 1)) {
+                switch (wealth_rating) {
                 case 2:
-                    v1 = v1 * 2 - 0x128e;
+                    value = value * 2 - 0x128e;
                     break;
                 case 1:
-                    if (v1 > 0x1482) {
-                        v1 = v1 * 2 - 0x1482;
+                    if (value > 0x1482) {
+                        value = value * 2 - 0x1482;
                     } else {
-                        v1 = v1 + 250;
+                        value += 250;
                     }
                     break;
                 case 0:
-                    if (v1 > 0x1676) {
-                        v1 = v1 * 2 - 0x1676;
+                    if (value > 0x1676) {
+                        value = value * 2 - 0x1676;
                     }
                     break;
                 }
-                if (*(s8 *)(a1 + 130) != 0) {
-                    if (v1 < 0x1676) {
-                        *(s32 *)(self + 20) = v1 * 6 - 0x1d4c;
+                if (*(s8 *)(club + 130) != 0) {
+                    if (value < 0x1676) {
+                        *(s32 *)(self + 20) = value * 6 - 0x1d4c;
                         return;
                     }
-                    if (v2 == 1) {
-                        *(s32 *)(self + 20) = v1 * 8 - 0x2710;
+                    if (wealth_rating == 1) {
+                        *(s32 *)(self + 20) = value * 8 - 0x2710;
                         return;
                     }
-                    *(s32 *)(self + 20) = v1 * 10 - 0x30d4;
+                    *(s32 *)(self + 20) = value * 10 - 0x30d4;
                     return;
                 }
-                if (v1 < 0x1676) {
-                    *(s32 *)(self + 20) = v1 * 6 - 0x1194;
+                if (value < 0x1676) {
+                    *(s32 *)(self + 20) = value * 6 - 0x1194;
                     return;
                 }
-                if (v2 == 1) {
-                    *(s32 *)(self + 20) = v1 * 8 - 0x1770;
+                if (wealth_rating == 1) {
+                    *(s32 *)(self + 20) = value * 8 - 0x1770;
                     return;
                 }
-                *(s32 *)(self + 20) = v1 * 10 - 0x1d4c;
+                *(s32 *)(self + 20) = value * 10 - 0x1d4c;
                 return;
             }
         }

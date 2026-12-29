@@ -1,18 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_008e5590(s32 a1, s32 a2)
+s32 compare_rule_dates(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    v2 = *(s32 *)a1;
-    v1 = *(s32 *)a2;
-    v4 = *(s8 *)(v2 + 4);
-    v3 = *(s8 *)(v1 + 4);
-    if (v4 != v3) {
-        return v4 - v3;
+    s8 *second_date;
+    s8 *first_date;
+    first_date = (s8 *)*(s32 *)first;
+    second_date = (s8 *)*(s32 *)second;
+    s8 first_month = first_date[4];
+    s8 second_month = second_date[4];
+    if (first_month != second_month) {
+        return first_month - second_month;
     }
-    return *(s8 *)(v2 + 3) - *(s8 *)(v1 + 3);
+    return first_date[3] - second_date[3];
 }

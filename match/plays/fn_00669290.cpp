@@ -1,29 +1,23 @@
-#include "match.h"
-
-extern "C" u8 g_00b63d6c[];
-extern "C" u8 g_00b64744[];
-extern "C" void fn_009452ca(s32);
+#include "game.h"
 struct V0_0 {  virtual void call(s32); };
 
-void fn_00669290()
+void delete_nation_competitions()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v1 = (u32)g_00b63d6c;
+    s32 *list;
+    list = (s32 *)nation_competition_counts;
     do {
-        if (*(s32 *)(v1 + 4) != 0) {
-            for (v2 = 0; v2 < *(s32 *)v1; v2 = v2 + 1) {
-                v3 = *(s32 *)(*(s32 *)(v1 + 4) + v2 * 4);
-                if (v3 != 0) {
-                    ((V0_0 *)v3)->call(1);
-                    *(s32 *)(*(s32 *)(v1 + 4) + v2 * 4) = 0;
+        if (list[1] != 0) {
+            for (s32 index = 0; index < *list; index++) {
+                s32 value = ((s32 *)list[1])[index];
+                if (value != 0) {
+                    ((V0_0 *)value)->call(1);
+                    ((s32 *)list[1])[index] = 0;
                 }
             }
-            fn_009452ca(*(s32 *)(v1 + 4));
-            *(s32 *)(v1 + 4) = 0;
-            *(s32 *)v1 = 0;
+            free_memory(list[1]);
+            list[1] = 0;
+            *list = 0;
         }
-        v1 = v1 + 72;
-    } while (v1 < (s32)(u32)g_00b64744);
+        list += 18;
+    } while ((s32)list < (s32)(u32)g_00b64744);
 }

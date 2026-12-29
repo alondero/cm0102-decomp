@@ -1,36 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c8784[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_00540a50(s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_005a0590(s32);
-};
-
-u32 T::fn_005a0590(s32 a1)
+u32 Finance::get_club_finances(Club *club)
 {
-    s32 self = (s32)this;
-    s32 local_204;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    if (a1 == 0) {
-        fn_00944cff((u32)g_009c8784, a1, a1, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x20b5);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-        *(s32 *)g_00b67a34 = a1;
+    s32 flag;
+    char file_type[256];
+    char file_name[256];
+    Club *linked_club;
+    if (club == 0) {
+        split_path(finance_source, (char *)club, (char *)club, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x20b5);
+        show_message(error_title, message_text, (s32)club);
+        left_button_down = (s32)club;
         return 0;
     }
-    v1 = fn_00540a50(a1, (u32)&local_204, 1);
-    if (v1 != 0 && *&local_204 == 0) {
-        a1 = v1;
+    linked_club = get_linked_club(club, (Person *)&flag, 1);
+    if (linked_club != 0 && flag == 0) {
+        club = linked_club;
     }
-    return *(s32 *)a1 * 359 + *(s32 *)self;
+    return *(s32 *)club * 359 + *(s32 *)this;
 }

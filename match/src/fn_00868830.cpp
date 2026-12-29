@@ -2,7 +2,7 @@
 
 extern "C" u8 g_00adadfc[];
 struct Team;
-s32 fn_0053b900(Team *);
+s32 is_human_club(Team *);  // fn_0053b900
 
 #pragma pack(push, 1)
 struct Entry;
@@ -67,9 +67,9 @@ struct Ratings {
 };
 #pragma pack(pop)
 struct T {
-    s8 fn_0048e190(Result *, s32, s8 *);
+    s8 forward_to_match_stage(Result *, s32, s8 *);  // fn_0048e190
     void fn_00868830(Result *result, Ratings *ratings);
-    Record *fn_0086f5b0(Entry *, s32);
+    Record *get_staff_record(Entry *, s32);  // fn_0086f5b0
 };
 
 void T::fn_00868830(Result *result, Ratings *ratings)
@@ -81,9 +81,9 @@ void T::fn_00868830(Result *result, Ratings *ratings)
     if (result->state == 1)
         return;
     if (result->home->entry != 0)
-        home = fn_0086f5b0(result->home->entry, 1);
+        home = get_staff_record(result->home->entry, 1);
     if (result->away->entry != 0)
-        away = fn_0086f5b0(result->away->entry, 1);
+        away = get_staff_record(result->away->entry, 1);
     if (home != 0)
         home->played++;
     if (away != 0)
@@ -148,12 +148,12 @@ void T::fn_00868830(Result *result, Ratings *ratings)
     if (home != 0) {
         s32 weight = ratings->weight(0);
         s8 unused;
-        home_points = ((T **)*(s32 *)g_00adadfc)[result->id]->fn_0048e190(result, 0, &unused) * (result->away->standing / 500) * result->comp->weight * (weight + home_points) * 50 / 100000;
+        home_points = ((T **)*(s32 *)g_00adadfc)[result->id]->forward_to_match_stage(result, 0, &unused) * (result->away->standing / 500) * result->comp->weight * (weight + home_points) * 50 / 100000;
         home->total += home_points;
         home->season += home_points;
         if (result->comp == result->home->first || result->comp == result->home->second)
             home->own += home_points;
-        if (fn_0053b900(result->home) != 0)
+        if (is_human_club(result->home) != 0)
             home->special += home_points;
         else
             home->other += home_points;
@@ -161,12 +161,12 @@ void T::fn_00868830(Result *result, Ratings *ratings)
     if (away != 0) {
         s32 weight = ratings->weight(1);
         s8 unused;
-        away_points = ((T **)*(s32 *)g_00adadfc)[result->id]->fn_0048e190(result, 1, &unused) * (result->home->standing / 500) * result->comp->weight * (weight + away_points) * 50 / 100000;
+        away_points = ((T **)*(s32 *)g_00adadfc)[result->id]->forward_to_match_stage(result, 1, &unused) * (result->home->standing / 500) * result->comp->weight * (weight + away_points) * 50 / 100000;
         away->total += away_points;
         away->season += away_points;
         if (result->comp == result->away->first || result->comp == result->away->second)
             away->own += away_points;
-        if (fn_0053b900(result->away) != 0)
+        if (is_human_club(result->away) != 0)
             away->special += home_points;
         else
             away->other += home_points;

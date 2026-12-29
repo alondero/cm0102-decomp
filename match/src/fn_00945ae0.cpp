@@ -1,15 +1,16 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
+namespace here {
+    s32 fn_0094b070(s32, s32, s32, s32) throw();
+    s32 fn_0094b1e0() throw();
+}
 
-extern "C" s32 fn_0094b070(s32, s32, s32, s32);
-extern "C" s32 fn_0094b1e0();
-
-extern "C" s32 fn_00945ae0(s32 a1, s32 a2, s32 a3)
+extern "C" char *fn_00945ae0(char *text, char *text_2, s32 value)
 {
-    s32 v1;
-    v1 = fn_0094b1e0();
-    if (v1 == 0) {
-        return v1;
+    char *result;
+    result = (char *)here::fn_0094b1e0();
+    if (result == 0) {
+        return result;
     }
-    return fn_0094b070(a1, a2, a3, v1);
+    return (char *)here::fn_0094b070((s32)text, (s32)text_2, value, (s32)result);
 }

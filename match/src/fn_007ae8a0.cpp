@@ -1,32 +1,24 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-void fn_007e4920(s32, s32);
-struct T {
-    u32 fn_007ae8a0(s32);
-};
 
-u32 T::fn_007ae8a0(s32 a1)
+u32 PlayerSearch::assign_scout(Person *scout)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(self + 384);
-    if (v2 > -1 && fn_0053e990(*(s32 *)g_00ae23bc + v2 * 110, *(s32 *)(self + 372), *(s32 *)(self + 376), *(s32 *)(self + 380), self + 388) != 0) {
-        v1 = *(s32 *)g_00ae23bc + *(s32 *)(self + 384) * 110;
+    Person *current_scout;
+    s32 scout_index = this->scout_index;
+    if (scout_index > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + scout_index * 110), this->field_174, this->field_178, this->field_17c, (CompStats *)((s32)this + 388)) != 0) {
+        current_scout = (Person *)(*(s32 *)g_00ae23bc + this->scout_index * 110);
     } else {
-        v1 = 0;
+        current_scout = 0;
     }
-    if (a1 != v1) {
-        if (a1 != 0) {
-            fn_007e4920(a1, self + 372);
+    if (scout != current_scout) {
+        if (scout != 0) {
+            fill_person_record(scout, (s32)&this->field_174);
         } else {
-            *(s32 *)(self + 384) = -1;
+            this->scout_index = -1;
         }
-        *(s32 *)(self + 396) = -1;
-        *(s8 *)(self + 404) = -1;
-        *(s32 *)(self + 405) = -1;
+        this->nation_index = -1;
+        this->region = -1;
+        this->competition_index = -1;
     }
     return 1;
 }

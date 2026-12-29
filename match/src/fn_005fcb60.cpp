@@ -1,20 +1,20 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf11c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 human_manager_source[];  // g_009cf11c
+extern "C" u8 person_count[];  // g_00ae2364
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 page_managers[];  // g_00b74c26
+extern "C" u8 current_page[];  // g_00b77c7a
 #define R_ (((Tab *)self)->r[n])
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
 extern "C" void fn_009466d0(char *, const char *, s32);
-extern "C" s32 fn_00951c50(const char *, const char *);
+extern "C" s32 string_length_checked(const char *, const char *);  // fn_00951c50
 #pragma pack(push, 1)
 struct Sub { s8 a[0x18f1]; char names[5][260]; s8 b[0x1ecd - 0x1e05]; };
 struct R {
@@ -32,69 +32,66 @@ struct T {
     s32 fn_005fcb60(const char *, s32, s8);
 };
 
-s32 T::fn_005fcb60(const char *a1, s32 a2, s8 a3)
+s32 T::fn_005fcb60(const char *path, s32 person, s8 kind)
 {
     s32 self = (s32)this;
-    s32 i;
-    s32 j;
-    s8 found;
-    if (a1 == 0) {
+    if (path == 0) {
         char file_name[256];
         char file_type[256];
-        fn_00944cff((u32)g_009cf11c, 0, 0, (s32)file_name, (s32)file_type);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 808);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path((u32)human_manager_source, 0, 0, (s32)file_name, (s32)file_type);
+        print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 808);
+        show_message((u32)error_title, (u32)message_text, 0);
+        *(s32 *)left_button_down = 0;
         return 0;
     }
-    if (a2 == 0 && (a2 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768)) == 0) {
+    if (person == 0 && (person = *(s32 *)((u32)page_managers + *(s16 *)current_page * 768)) == 0) {
         char file_name[256];
         char file_type[256];
-        fn_00944cff((u32)g_009cf11c, 0, 0, (s32)file_name, (s32)file_type);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 819);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path((u32)human_manager_source, 0, 0, (s32)file_name, (s32)file_type);
+        print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 819);
+        show_message((u32)error_title, (u32)message_text, 0);
+        *(s32 *)left_button_down = 0;
         return 0;
     }
-    if (a3 == 4) {
+    if (kind == 4) {
         char file_name[256];
         char file_type[256];
-        fn_00944cff((u32)g_009cf11c, 0, 0, (s32)file_name, (s32)file_type);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 828);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path((u32)human_manager_source, 0, 0, (s32)file_name, (s32)file_type);
+        print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 828);
+        show_message((u32)error_title, (u32)message_text, 0);
+        *(s32 *)left_button_down = 0;
         return 0;
     }
-    s32 n = *(s32 *)a2 - *(s32 *)g_00ae2364 + 16;
+    s32 n = *(s32 *)person - *(s32 *)person_count + 16;
     if (n < 0 || n > *(s32 *)(self + 4) - 1) {
         char file_name[256];
         char file_type[256];
-        fn_00944cff((u32)g_009cf11c, 0, 0, (s32)file_name, (s32)file_type);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 839);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path((u32)human_manager_source, 0, 0, (s32)file_name, (s32)file_type);
+        print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 839);
+        show_message((u32)error_title, (u32)message_text, 0);
+        *(s32 *)left_button_down = 0;
         return 0;
     }
-    found = 3;
-    for (i = 0; i < 4; i++) {
+    s8 found = 3;
+    for (s32 i = 0; i < 4; i++) {
         s32 x;
-        if (a3 == 1) {
-            x = fn_00951c50(R_.sub[R_.cur].names[i + 1], a1);
-        } else if (a3 == 3) {
-            x = fn_00951c50(R_.names3[i + 1], a1);
+        if (kind == 1) {
+            x = string_length_checked(R_.sub[R_.cur].names[i + 1], path);
+        } else if (kind == 3) {
+            x = string_length_checked(R_.names3[i + 1], path);
         } else {
-            x = fn_00951c50(R_.names2[i + 1], a1);
+            x = string_length_checked(R_.names2[i + 1], path);
         }
         if (x == 0) {
             found = i;
             break;
         }
     }
-    for (j = found; j > 0; j--) {
-        if (a3 == 1) {
+    for (s32 j = found; j > 0; j--) {
+        if (kind == 1) {
             fn_009466d0(R_.sub[R_.cur].names[j + 1], R_.sub[R_.cur].names[j], 260);
             R_.sub[R_.cur].names[j + 1][259] = 0;
-        } else if (a3 == 3) {
+        } else if (kind == 3) {
             fn_009466d0(R_.names3[j + 1], R_.names3[j], 260);
             R_.names3[j + 1][259] = 0;
         } else {
@@ -102,14 +99,14 @@ s32 T::fn_005fcb60(const char *a1, s32 a2, s8 a3)
             R_.names2[j + 1][259] = 0;
         }
     }
-    if (a3 == 1) {
-        fn_009466d0(R_.sub[R_.cur].names[1], a1, 260);
+    if (kind == 1) {
+        fn_009466d0(R_.sub[R_.cur].names[1], path, 260);
         R_.sub[R_.cur].names[1][259] = 0;
-    } else if (a3 == 3) {
-        fn_009466d0(R_.names3[1], a1, 260);
+    } else if (kind == 3) {
+        fn_009466d0(R_.names3[1], path, 260);
         R_.names3[1][259] = 0;
     } else {
-        fn_009466d0(R_.names2[1], a1, 260);
+        fn_009466d0(R_.names2[1], path, 260);
         R_.names2[1][259] = 0;
     }
     return 1;

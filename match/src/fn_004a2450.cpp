@@ -1,34 +1,24 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-void fn_004ad9c0(s32, s32, s32, s32);
-struct T {
-    u32 fn_004a2450();
-    void fn_00786860(s32, s32);
-};
 
-u32 T::fn_004a2450()
+u32 CompStats::send_new_record_news()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (*(s32 *)(self + 1378) == 0) {
+    s32 *changed_flag;
+    if (this->has_new_record == 0) {
         return 0;
     }
-    v1 = 1;
-    v2 = self + 1290;
+    s32 record_type = 1;
+    changed_flag = &this->field_50a;
     do {
-        if (*(s32 *)v2 != 0) {
-            Message o_frame(1001, 0);
-            fn_004ad9c0(*(s32 *)*(s32 *)(*(s32 *)(self + 1282) + 4), self + 38, v1, (u32)(u8 *)&o_frame);
-            ((T *)*(s32 *)g_00b7431c)->fn_00786860((u32)(u8 *)&o_frame, *(s32 *)(*(s32 *)(self + 1282) + 4));
-            *(s32 *)v2 = 0;
+        if (*changed_flag != 0) {
+            Message news(1001, 0);
+            fill_record_news(*(s32 *)*(s32 *)(this->comp + 4), (s32)&this->most_titles, record_type, (NewsObject *)&news);
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_competition((char *)&news, (Competition *)*(s32 *)(this->comp + 4));
+            *changed_flag = 0;
         }
-        v1 = v1 + 1;
-        v2 = v2 + 4;
-    } while (v1 <= 22);
-    *(s32 *)(self + 1378) = 0;
+        record_type++;
+        changed_flag++;
+    } while (record_type <= 22);
+    this->has_new_record = 0;
     return 1;
 }

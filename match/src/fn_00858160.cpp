@@ -1,17 +1,14 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s32 fn_006847c0(s32, s32);
-    u32 fn_00858160(s32, s32);
+    s32 update_for_date_2(s32, s32);  // fn_006847c0
 };
-struct V10_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual s8 call(s32, s32); };
-struct V28_1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void call(); };
+SLOT(4, V10_0, s8, (s32, s32));
+SLOT(10, V28_1, void, ());
 
-u32 T::fn_00858160(s32 a1, s32 a2)
+u32 League::update_for_date_spa_second_b(Date *date, NewsObject2 *news)
 {
-    s32 self = (s32)this;
-    if (*(s32 *)(self + 48) == 7 && ((V10_0 *)*(s32 *)(*(s32 *)(self + 12) + 28))->call(0, 0) != 0) {
-        ((V28_1 *)self)->call();
+    if ((s32)this->current_stage == 7 && ((V10_0 *)*(s32 *)(this->child_stages + 28))->call(0, 0) != 0) {
+        ((V28_1 *)(s32)this)->call();
     }
-    return ((T *)self)->fn_006847c0(a1, a2);
+    return ((T *)this)->update_for_date_2((s32)date, (s32)news);
 }

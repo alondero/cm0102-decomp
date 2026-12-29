@@ -1,55 +1,34 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009eaff4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b63d68[];
-extern "C" u8 g_00b64740[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_00549f70(s32, s32, s32, s32);
+    void copy_date(s32, s32);  // fn_00417c10
+    s32 set_date(s32, s32, s32, s32);  // fn_00549f70
 };
+#pragma pack(1)
 
-u32 fn_00669180()
+u32 run_nation_set_up()
 {
-    u8 whole_frame[544];
-
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v1 = (u32)g_00b63d68;
-    while (v1 < (s32)(u32)g_00b64740) {
-        v3 = *(s32 *)(v1 - 8);
-        if (v3 == 0 || *(s8 *)(v3 + 284) != 0) {
-            v2 = *(s32 *)v1;
-            if (v2 != 0) {
-                if (((s32 (*)(s32))v2)(v1 - 8) == 0) {
-                    {
-                        u8 file_name[256];
-                        u8 file_type[256];
-                        fn_00944cff((u32)g_009eaff4, 0, 0, (s32)file_name, (s32)file_type);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 476);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
+    struct Frame {
+        char text[8];
+        char text_2[8];
+        char text_3[8];
+        char text_4[8];
+        u8 unused[512];
+    } frame;
+    s32 entry = (u32)nation_slot_handlers;
+    while (entry < (s32)(u32)nation_handlers_end) {
+        s32 value = *(s32 *)(entry - 8);
+        if (value == 0 || *(s8 *)(value + 284) != 0) {
+            s32 value_2 = *(s32 *)entry;
+            if (value_2 != 0) {
+                if (((s32 (*)(s32))value_2)(entry - 8) == 0) {
+                    REPORT_ERROR(key_nation_source, 476);
                     return 0;
                 }
-                ((T *)(v1 + 34))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 16)), ((T *)(u32)(*(u8 (*)[8])(whole_frame + 24)))->fn_00549f70(*(s16 *)(v1 + 42), *(s8 *)(v1 + 44), *(s16 *)(v1 + 45), *(s16 *)(v1 + 47)));
-                ((T *)(v1 + 49))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 8)), ((T *)(u32)(*(u8 (*)[8])(whole_frame + 0)))->fn_00549f70(*(s16 *)(v1 + 57), *(s8 *)(v1 + 59), *(s16 *)(v1 + 60), *(s16 *)(v1 + 62)));
+                ((T *)(entry + 34))->copy_date((u32)frame.text_3, ((T *)frame.text_4)->set_date(*(s16 *)(entry + 42), *(s8 *)(entry + 44), *(s16 *)(entry + 45), *(s16 *)(entry + 47)));
+                ((T *)(entry + 49))->copy_date((u32)frame.text_2, ((T *)frame.text)->set_date(*(s16 *)(entry + 57), *(s8 *)(entry + 59), *(s16 *)(entry + 60), *(s16 *)(entry + 62)));
             }
         }
-        v1 = v1 + 72;
+        entry += 72;
     }
     return 1;
 }

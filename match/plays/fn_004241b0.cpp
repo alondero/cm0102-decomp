@@ -1,25 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_004241b0(s32, s8, s8, s8, s8);
-    s32 fn_004a4850(s32);
-};
-
-s8 T::fn_004241b0(s32 a1, s8 a2, s8 a3, s8 a4, s8 a5)
+s8 BelThird::set_club_status(Club *club, s8 stage, s8 group_place, s8 cup_place, s8 final_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 2) {
-        v2 = a3 * 3 - 2;
-        *(s8 *)(v1 + 115) = v2;
-        *(s8 *)(v1 + 116) = a4 * 3 - 2;
-        *(s8 *)(v1 + 117) = a5 * 3 - 2;
-        return v2;
+    char *stats_entry;
+    stats_entry = this->statistics->find_club_record(club);
+    if (stage < 2) {
+        s8 result = group_place * 3 - 2;
+        stats_entry[115] = result;
+        stats_entry[116] = cup_place * 3 - 2;
+        stats_entry[117] = final_place * 3 - 2;
+        return result;
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return a3;
+    stats_entry[116] = cup_place;
+    stats_entry[115] = group_place;
+    stats_entry[117] = final_place;
+    return group_place;
 }

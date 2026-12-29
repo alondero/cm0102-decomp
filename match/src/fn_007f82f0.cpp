@@ -1,54 +1,36 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7b094[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_007b3d50(s32);
-    void fn_007f82f0(s32);
-};
-
-void T::fn_007f82f0(s32 a1)
+void ScoutManager::set_search_person(s32 person)
 {
-    s32 self = (s32)this;
-    if (a1 == 0) {
+    if (person == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00a7b094, a1, a1, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1045);
+                char file_name[256];
+                split_path(scout_manager_source, (char *)person, (char *)person, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 1045);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     } else {
-        if (*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) != 0) {
-            if ((s8)(*(s8 *)*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) - *(s8 *)g_00ae2364 + 16) >= 0 && (s8)(*(s8 *)*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) - *(s8 *)g_00ae2364 + 16) <= 15) {
-                if (*(s32 *)(self + (s8)(*(s8 *)*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) - *(s8 *)g_00ae2364 + 16) * 4 + 12) != 0 && *(s32 *)(*(s8 *)*(s32 *)(self + (s8)(*(s8 *)*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) - *(s8 *)g_00ae2364 + 16) * 4 + 12) * 688 + *(s32 *)(self + (s8)(*(s8 *)*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) - *(s8 *)g_00ae2364 + 16) * 4 + 12) + 401) == -2) {
-                    ((T *)(*(s8 *)*(s32 *)(self + (s8)(*(s8 *)*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) - *(s8 *)g_00ae2364 + 16) * 4 + 12) * 688 + *(s32 *)(self + (s8)(*(s8 *)*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) - *(s8 *)g_00ae2364 + 16) * 4 + 12) + 1))->fn_007b3d50(*(s32 *)a1);
+        if (*(s32 *)((u32)page_managers + current_page * 768) != 0) {
+            if ((s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16) >= 0 && (s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16) <= 15) {
+                if (this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] != 0 && *(s32 *)(*(s8 *)this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] * 688 + this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] + 401) == -2) {
+                    ((PlayerSearch *)(*(s8 *)this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] * 688 + this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] + 1))->set_report_club(*(s32 *)person);
                     return;
                 }
             } else {
                 {
-                    u8 local_200_1[256];
+                    char file_name_2[256];
                     {
-                        u8 local_100_2[256];
-                        fn_00944cff((u32)g_00a7b094, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 1063);
+                        char file_type_2[256];
+                        split_path(scout_manager_source, 0, 0, file_name_2, file_type_2);
+                        print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 1063);
                     }
                 }
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+                show_message(error_title, message_text, 0);
+                left_button_down = 0;
             }
         }
     }

@@ -1,24 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_00549f70(u32, u32, u32, u32);
-};
-
-u32 fn_0068a160(u32 p1, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6, u32 p7, u32 p8, u32 p9)
+u32 set_round_date(s32 rounds, s32 round, s32 day, s32 month, s32 year_offset, s32 weekday_2, s32 kickoff, s16 year, s32 flags)
 {
     u8 scratch[8];
-    s16 index;
-    u32 dst;
-    u16 cx;
-    u32 dx;
-    ((T *)(u32)scratch)->fn_00549f70(p3, p4, p5 + p8, p6);
-    index = (s16)(u16)p2;
-    dst = p1 + (u32)(s32)index * 65u;
-    cx = *(u16 *)(scratch + 0);
-    dx = *(u32 *)(scratch + 2) - p8;
+    ((Date *)scratch)->set_date(day, month, year_offset + year, weekday_2);
+    s16 index = (s16)(u16)round;
+    u32 dst = rounds + (u32)(s32)index * 65u;
+    u16 cx = *(u16 *)scratch;
+    u32 dx = *(u32 *)&scratch[2] - year;
     *(u16 *)(dst + 0u) = cx;
     *(u16 *)(dst + 2u) = (u16)dx;
-    *(u8 *)(dst + 4u) = (u8)p7;
-    *(u32 *)(dst + 0x3du) = p9;
+    *(u8 *)(dst + 4u) = (u8)kickoff;
+    *(u32 *)(dst + 0x3du) = flags;
     return dst;
 }

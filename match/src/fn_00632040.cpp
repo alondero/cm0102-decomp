@@ -1,16 +1,15 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
     s32 fn_00456740(s32, s32);
     s32 fn_00456770(s32, s32);
 };
 
-s32 fn_00632040(s32 a1, s32 a2)
+s32 compare_friendly_date_inter_amer_cup(s32 left, s32 right)
 {
-    s32 v1;
-    v1 = a1 + 8;
-    if (((T *)v1)->fn_00456770(*(s32 *)(a2 + 8), *(s32 *)(a2 + 12)) != 0) {
+    ClubScreens *date;
+    date = (ClubScreens *)(left + 8);
+    if (((T *)date)->fn_00456770(*(s32 *)(right + 8), *(s32 *)(right + 12)) != 0) {
         return -1;
     }
-    return ((T *)v1)->fn_00456740(*(s32 *)(a2 + 8), *(s32 *)(a2 + 12)) != 0;
+    return ((T *)date)->fn_00456740(*(s32 *)(right + 8), *(s32 *)(right + 12)) != 0;
 }

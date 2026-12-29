@@ -1,46 +1,35 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009b642c[];
-extern "C" u8 g_009b6440[];
-extern "C" u8 g_009b6448[];
-extern "C" u8 g_00ae1980[];
-s32 fn_0066f4d0();
-void fn_0066f4e0(s32, s32);
-
-s32 fn_0053ac40(s8 a1, s32 a2)
+char *get_staff_job_name(s8 job, s32 out_flag)
 {
-    s32 v1;
-    u32 v2;
-    v2 = a1 - 5;
-    switch ((s32)v2) {
+    u32 value = job - 5;
+    switch ((s32)value) {
     case 3:
     case 10:
-        fn_0066f4e0((u32)g_00ae1980, (u32)g_009b6448);
-        if (a2 != 0 && fn_0066f4d0() == 4) {
-            *(s8 *)a2 = 1;
-            return (u32)g_00ae1980;
+        format_text(staff_job_name, g_009b6448);
+        if (out_flag != 0 && get_current_language() == 4) {
+            *(s8 *)out_flag = 1;
+            return staff_job_name;
         }
-        goto L13_l;
+        return staff_job_name;
     case 0:
     case 7:
-        fn_0066f4e0((u32)g_00ae1980, (u32)g_009b6440);
+        format_text(staff_job_name, g_009b6440);
         break;
     case 1:
     case 8:
-        fn_0066f4e0((u32)g_00ae1980, (u32)g_009b642c);
+        format_text(staff_job_name, g_009b642c);
         break;
     default:
-        *(s8 *)g_00ae1980 = 0;
-        goto L13_l;
+        staff_job_name[0] = 0;
+        return staff_job_name;
     }
-    if (a2 != 0) {
-        v1 = fn_0066f4d0();
-        if (v1 == 4) {
-            *(s8 *)a2 = v1;
-            return (u32)g_00ae1980;
+    if (out_flag != 0) {
+        s32 current_language_3 = get_current_language();
+        if (current_language_3 == 4) {
+            *(s8 *)out_flag = current_language_3;
+            return staff_job_name;
         }
     }
-L13_l:;
-    ;
-    return (u32)g_00ae1980;
+    return staff_job_name;
 }

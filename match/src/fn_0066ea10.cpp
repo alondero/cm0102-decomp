@@ -1,26 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(s32);
-struct T {
-    void fn_0066ea10();
-};
-
-void T::fn_0066ea10()
+void Langlib::free_language_strings()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)self;
-    if (v3 != 0) {
-        fn_00944c94(v3);
+    char *text;
+    char *text_2;
+    char *text_3;
+    text_3 = (char *)*(s32 *)this;
+    if (text_3 != 0) {
+        delete_object((s32)text_3);
     }
-    v2 = *(s32 *)(self + 4);
-    if (v2 != 0) {
-        fn_00944c94(v2);
+    text_2 = this->field_4;
+    if (text_2 != 0) {
+        delete_object((s32)text_2);
     }
-    v1 = *(s32 *)(self + 8);
-    if (v1 != 0) {
-        fn_00944c94(v1);
+    text = this->field_8;
+    if (text != 0) {
+        delete_object((s32)text);
     }
 }

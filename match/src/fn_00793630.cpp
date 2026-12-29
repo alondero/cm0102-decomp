@@ -1,25 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf8b0[];
-extern "C" u8 g_009cf8b4[];
-extern "C" u8 g_00dd7f00[];
-struct T {
-    void fn_007671c0(s32, s32, s8, s16);
-    void fn_00793630();
-    s32 fn_0086f950(s32);
-};
-
-void T::fn_00793630()
+void NorthernIrelandRules::give_nir_monthly_awards()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v2 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf8b0);
-    if (v2 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 24))->fn_007671c0(*(s32 *)v2, *(s32 *)*(s32 *)(v2 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 first_record = staff_records->find_manager_of_month(g_009cf8b0);
+    if (first_record != 0) {
+        ((MonthAward *)*(s32 *)(this->field_4 + 24))->record_winner(*(s32 *)first_record, *(s32 *)*(s32 *)(first_record + 57), staff_records->field_14, staff_records->field_16);
     }
-    v1 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf8b4);
-    if (v1 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 48))->fn_007671c0(*(s32 *)v1, *(s32 *)*(s32 *)(v1 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 second_record = staff_records->find_manager_of_month(g_009cf8b4);
+    if (second_record != 0) {
+        ((MonthAward *)*(s32 *)(this->field_4 + 48))->record_winner(*(s32 *)second_record, *(s32 *)*(s32 *)(second_record + 57), staff_records->field_14, staff_records->field_16);
     }
 }

@@ -1,25 +1,19 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63c98[];
-u32 fn_0053ca90(u8 *);
-u32 fn_00600a50(u32, u32, u8, u32, u32);
-struct T {
-    u32 fn_005fd210(u32);
-};
 
 u32 __stdcall fn_007875e0(u32 club)
 {
-    u32 value;
-    u32 service;
+    Person *value;
+    HumanManager *service;
     if (!club) {
         return 0;
     }
-    value = fn_00600a50(club, 1, 1, 0, 0);
+    value = (Person *)is_managed_by_human((Club *)club, 1, 1, 0, 0);
     if (!value) {
         return 0;
     }
-    value = fn_0053ca90((u8 *)club);
-    service = *(u32 *)g_00b63c98;
-    ((T *)(void *)service)->fn_005fd210(value);
+    value = get_acting_manager((Club *)(u8 *)club);
+    service = (HumanManager *)*(u32 *)g_00b63c98;
+    service->get_holiday_value(value);
     return 1;
 }

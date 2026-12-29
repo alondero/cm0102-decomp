@@ -1,20 +1,17 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-extern "C" u8 g_00ad8fda[];
-extern "C" u8 g_00de4521[];
-
-extern "C" u32 fn_00951d5b(u8 a1, s32 a2, s8 a3)
+extern "C" u32 fn_00951d5b(u8 value, s32 value_2, s8 value_3)
 {
-    s32 v1;
-    if ((s8)(*(s8 *)((u32)g_00de4521 + a1) & a3) == 0) {
-        if (a2 != 0) {
-            v1 = *(u16 *)((u32)g_00ad8fda + a1 * 2) & a2;
+    s32 result;
+    if ((s8)(*(s8 *)((u32)multibyte_type_flags + value) & value_3) == 0) {
+        if (value_2 != 0) {
+            result = ((u16 *)g_00ad8fda)[value] & value_2;
         } else {
-            v1 = 0;
+            result = 0;
         }
-        if (v1 == 0) {
-            return v1;
+        if (result == 0) {
+            return result;
         }
     }
     return 1;

@@ -1,18 +1,18 @@
 #include "match.h"
 extern "C" s32 _setjmp(s32 *);
-s32 fn_009443a0(s32, s32);
-void fn_00944350(s32);
+s32 allocate_guarded_memory(s32, s32);  // fn_009443a0
+void free_pool_memory(s32);  // fn_00944350
 
-extern "C" s32 fn_0093dd90(s32 a1, s32 a2, s32 *a3)
+extern "C" s32 fn_0093dd90(s32 memory, s32 font, s32 *out_error)
 {
-    if (a1 == 0) {
-        *a3 = 10000;
+    if (memory == 0) {
+        *out_error = 10000;
         return 0;
     }
-    if ((*a3 = _setjmp((s32 *)(a1 + 0x10))) == 0) {
-        s32 self = fn_009443a0(a1, 0x5ed);
-        *(s32 *)(self + 4) = a1;
-        *(s32 *)(self + 0x139) = a2;
+    if ((*out_error = _setjmp((s32 *)(memory + 0x10))) == 0) {
+        s32 self = allocate_guarded_memory(memory, 0x5ed);
+        *(s32 *)(self + 4) = memory;
+        *(s32 *)(self + 0x139) = font;
         *(s32 *)self = 0x5a1234a5;
         *(s32 *)(self + 0x5e9) = 0xa5fedc5a;
         *(s32 *)(self + 0xc8) = 0;
@@ -32,6 +32,6 @@ extern "C" s32 fn_0093dd90(s32 a1, s32 a2, s32 *a3)
         *(s32 *)(self + 0x18) = 0;
         return self;
     }
-    fn_00944350(a1);
+    free_pool_memory(memory);
     return 0;
 }

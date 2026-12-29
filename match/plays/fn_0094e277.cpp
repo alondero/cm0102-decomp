@@ -1,54 +1,51 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_00951d10(s32, s32) throw();
+}
 
-extern "C" s32 g_00de441c;
-extern "C" u8 g_00de4521[];
-extern "C" s32 fn_00951d10(s32, s32);
-
-extern "C" u32 fn_0094e277(s32 a1, s32 a2)
+extern "C" char *fn_0094e277(char *count, char *text)
 {
-    s32 v1;
-    s32 v2;
-    u8 v3;
-    if (g_00de441c == 0) {
-        return fn_00951d10(a1, a2);
+    char *text_2;
+    char *text_3;
+    if (is_multibyte_codepage == 0) {
+        return (char *)here::fn_00951d10((s32)count, (s32)text);
     }
-    if (*(s8 *)a1 != 0) {
+    if (*count != 0) {
         do {
-            if (*(s8 *)a2 != 0) {
-                v1 = a2;
+            if (*text != 0) {
+                text_2 = text;
                 do {
-                    v3 = *(u8 *)v1;
-                    if ((s8)(*(s8 *)((u32)g_00de4521 + v3) & 4) != 0) {
-                        if (v3 == (u8)*(s8 *)a1 && *(s8 *)(v1 + 1) == *(s8 *)(a1 + 1)) {
+                    u8 value = *(u8 *)text_2;
+                    if ((s8)(*(s8 *)((u32)multibyte_type_flags + value) & 4) != 0) {
+                        if (value == (u8)*count && text_2[1] == count[1]) {
                             break;
                         }
-                        v2 = v1 + 1;
-                        if (*(s8 *)(v1 + 1) != 0) {
-                        } else {
+                        text_3 = text_2 + 1;
+                        if (text_2[1] == 0) {
                             break;
                         }
                     } else {
-                        v2 = v1;
-                        if (v3 == (u8)*(s8 *)a1) {
+                        text_3 = text_2;
+                        if (value == (u8)*count) {
                             break;
                         }
                     }
-                    v1 = v2 + 1;
-                } while (*(s8 *)v1 != 0);
+                    text_2 = text_3 + 1;
+                } while (*text_2 != 0);
             } else {
-                v1 = a2;
+                text_2 = text;
             }
-            if (*(s8 *)v1 != 0) {
+            if (*text_2 != 0) {
                 break;
             }
-            if ((s8)(*(s8 *)((u32)g_00de4521 + *(u8 *)a1) & 4) != 0) {
-                a1 = a1 + 1;
-                if (*(s8 *)a1 == 0) {
+            if ((s8)(*(s8 *)((u32)multibyte_type_flags + *(u8 *)count) & 4) != 0) {
+                count++;
+                if (*count == 0) {
                     break;
                 }
             }
-            a1 = a1 + 1;
-        } while (*(s8 *)a1 != 0);
+            count++;
+        } while (*count != 0);
     }
-    return *(s8 *)a1 != 0 ? a1 : 0;
+    return *count != 0 ? count : 0;
 }

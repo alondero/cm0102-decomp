@@ -1,25 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_005698d0();
-    void fn_0068d040();
-};
-
-void T::fn_005698d0()
+void Dispute::free_dispute_data()
 {
     u32 *self = (u32 *)this;
-    u32 pointer;
-    pointer = self[1];
+    CompScreens *pointer;
+    pointer = (CompScreens *)self[1];
     if (pointer) {
-        fn_009452ca(pointer);
+        free_memory((s32)pointer);
         self[1] = 0;
     }
-    pointer = self[0];
+    pointer = (CompScreens *)self[0];
     if (pointer) {
-        ((T *)pointer)->fn_0068d040();
-        fn_00944c94((void *)pointer);
+        pointer->delete_all_items();
+        delete_object((s32)(void *)pointer);
         self[0] = 0;
     }
 }

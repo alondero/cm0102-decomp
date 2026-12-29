@@ -1,56 +1,55 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-void fn_0053dba0(s32, s32, s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
+#pragma pack(1)
 
-s32 fn_0081a000(s32 a1, s32 a2)
+s32 compare_by_adjusted_reputation(s32 left, s32 right)
 {
-    u8 whole_frame[400];
-
-
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s16 v5;
-    s16 v6;
-    s16 v7;
-    v2 = *(s32 *)g_00ae23bc;
-    v4 = *(s16 *)(a1 + 33);
-    v1 = v2 + *(s32 *)(a2 + 12) * 110;
-    v7 = 3750;
-    if (v4 < 3750) {
-        if (*(s8 *)(v2 + *(s32 *)(a1 + 12) * 110 + 24) < 35) {
-            v4 = 3750;
+    struct Frame {
+        char out[200];
+        char out_2[200];
+    } frame;
+    Person *right_person;
+    Person *people;
+    s16 difference;
+    s16 left_value;
+    s16 right_value;
+    s16 floor_2;
+    s16 threshold;
+    people = (Person *)*(s32 *)g_00ae23bc;
+    left_value = *(s16 *)(left + 33);
+    right_person = &people[*(s32 *)(right + 12)];
+    threshold = 3750;
+    if (left_value < 3750) {
+        if (*(s8 *)&people[*(s32 *)(left + 12)].year_of_birth < 35) {
+            left_value = 3750;
             goto L6_l;
         }
-        v7 = 3750;
+        threshold = 3750;
     }
-    if (*(s16 *)(a1 + 33) == v7) {
-        v4 = v4 + 1;
+    if (*(s16 *)(left + 33) == threshold) {
+        left_value++;
     }
 L6_l:;
     ;
-    v5 = *(s16 *)(a2 + 33);
-    v6 = 3750;
-    if (v5 < 3750) {
-        if (*(s8 *)(v1 + 24) < 35) {
-            v5 = 3750;
+    right_value = *(s16 *)(right + 33);
+    floor_2 = 3750;
+    if (right_value < 3750) {
+        if (*(s8 *)&right_person->year_of_birth < 35) {
+            right_value = 3750;
             goto L12_l;
         }
-        v6 = 3750;
+        floor_2 = 3750;
     }
-    if (*(s16 *)(a2 + 33) == v6) {
-        v5 = v5 + 1;
+    if (*(s16 *)(right + 33) == floor_2) {
+        right_value++;
     }
 L12_l:;
     ;
-    v3 = v5 - v4;
-    if (v3 != 0) {
-        return v3;
+    difference = right_value - left_value;
+    if (difference != 0) {
+        return difference;
     }
-    fn_0053dba0(v2 + *(s32 *)(a1 + 12) * 110, (u32)(*(u8 (*)[200])(whole_frame + 200)), 200, 3);
-    fn_0053dba0(v1, (u32)(*(u8 (*)[200])(whole_frame + 0)), 200, 3);
-    return fn_0090c1d0((u32)(*(u8 (*)[200])(whole_frame + 200)), (u32)(*(u8 (*)[200])(whole_frame + 0)), 1, 0);
+    format_person_name(&people[*(s32 *)(left + 12)], frame.out_2, 200, 3);
+    format_person_name(right_person, frame.out, 200, 3);
+    return compare_text_folded(frame.out_2, frame.out, 1, 0);
 }

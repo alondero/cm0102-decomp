@@ -1,13 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_006b3be0(s32 a1, s32 a2)
+s32 compare_word_field(s32 row_a, s32 row_b)
 {
-    if (a1 == 0) {
+    if (row_a == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (row_b == 0) {
         return -1;
     }
-    return (s16)(*(s16 *)(a1 + 8) - *(s16 *)(a2 + 8));
+    return (s16)(*(s16 *)(row_a + 8) - *(s16 *)(row_b + 8));
 }

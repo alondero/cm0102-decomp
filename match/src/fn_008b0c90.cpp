@@ -1,14 +1,9 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-struct T {
-    void fn_008b0c90(s32);
-};
 
-void T::fn_008b0c90(s32 a1)
+void TrainingEditSession::set_current_schedule(Club *schedule)
 {
-    s32 self = (s32)this;
-    memcpy((s32 *)(*(s8 *)(self + 2009) * 155 + self + 250), (s32 *)a1, 155);
-    *(s32 *)(self + *(s8 *)(self + 2009) * 4 + 2010) = 1;
-    *(s32 *)(self + 2050) = 1;
+    memcpy((s32 *)(this->current_schedule * 155 + (s32)this + 250), (s32 *)schedule, 155);
+    this->field_7da[this->current_schedule] = 1;
+    this->field_802 = 1;
 }

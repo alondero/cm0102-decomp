@@ -1,38 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_006c2a40(s32, s32, s32);
-};
-
-void T::fn_006c2a40(s32 a1, s32 a2, s32 a3)
+void MatchEng::get_set_piece_position(MatchPl *player, s32 out_x, s32 out_y)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    v2 = *(s8 *)(self + 0x8eae);
-    if (v2 == 0) {
-        v3 = *(s8 *)(a1 + 39);
-        if (v3 == 0) {
-            *(s8 *)a2 = *(s8 *)(*(s32 *)(self + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 159) & 15;
-            *(s8 *)a3 = *(u8 *)(*(s32 *)(self + *(s8 *)(a1 + 39) * 4 + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 159) >> 4;
+    s8 restart_team = this->restart_team;
+    if (restart_team == 0) {
+        s8 team_side = player->team_side;
+        if (team_side == 0) {
+            *(s8 *)out_x = *(s8 *)(this->field_f56e + player->position_slot * 216 + 159) & 15;
+            *(s8 *)out_y = *(u8 *)(*(s32 *)((s32)this + player->team_side * 4 + 0xf56e) + player->position_slot * 216 + 159) >> 4;
             return;
         }
-        *(s8 *)a2 = *(s8 *)(*(s32 *)(self + v3 * 4 + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 48) & 15;
-        *(s8 *)a3 = *(u8 *)(*(s32 *)(self + *(s8 *)(a1 + 39) * 4 + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 48) >> 4;
+        *(s8 *)out_x = *(s8 *)(*(s32 *)((s32)this + team_side * 4 + 0xf56e) + player->position_slot * 216 + 48) & 15;
+        *(s8 *)out_y = *(u8 *)(*(s32 *)((s32)this + player->team_side * 4 + 0xf56e) + player->position_slot * 216 + 48) >> 4;
         return;
     }
-    if (v2 == 1) {
-        v1 = *(s8 *)(a1 + 39);
-        if (v1 == 1) {
-            *(s8 *)a2 = *(s8 *)(*(s32 *)(self + 0xf572) + *(s8 *)(a1 + 25) * 216 + 164) & 15;
-            *(s8 *)a3 = *(u8 *)(*(s32 *)(self + *(s8 *)(a1 + 39) * 4 + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 164) >> 4;
+    if (restart_team == 1) {
+        s8 team_side_2 = player->team_side;
+        if (team_side_2 == 1) {
+            *(s8 *)out_x = *(s8 *)(this->field_f572 + player->position_slot * 216 + 164) & 15;
+            *(s8 *)out_y = *(u8 *)(*(s32 *)((s32)this + player->team_side * 4 + 0xf56e) + player->position_slot * 216 + 164) >> 4;
             return;
         }
-        *(s8 *)a2 = *(s8 *)(*(s32 *)(self + v1 * 4 + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 59) & 15;
-        *(s8 *)a3 = *(u8 *)(*(s32 *)(self + *(s8 *)(a1 + 39) * 4 + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 59) >> 4;
+        *(s8 *)out_x = *(s8 *)(*(s32 *)((s32)this + team_side_2 * 4 + 0xf56e) + player->position_slot * 216 + 59) & 15;
+        *(s8 *)out_y = *(u8 *)(*(s32 *)((s32)this + player->team_side * 4 + 0xf56e) + player->position_slot * 216 + 59) >> 4;
         return;
     }
-    *(s8 *)a2 = *(s8 *)(*(s32 *)(self + *(s8 *)(a1 + 39) * 4 + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 53) & 15;
-    *(s8 *)a3 = *(u8 *)(*(s32 *)(self + *(s8 *)(a1 + 39) * 4 + 0xf56e) + *(s8 *)(a1 + 25) * 216 + 53) >> 4;
+    *(s8 *)out_x = *(s8 *)(*(s32 *)((s32)this + player->team_side * 4 + 0xf56e) + player->position_slot * 216 + 53) & 15;
+    *(s8 *)out_y = *(u8 *)(*(s32 *)((s32)this + player->team_side * 4 + 0xf56e) + player->position_slot * 216 + 53) >> 4;
 }

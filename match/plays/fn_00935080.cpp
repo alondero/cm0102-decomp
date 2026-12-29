@@ -1,56 +1,45 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00935080(s32 a1, s32 a2)
+u32 normalize_vector(s32 x_ptr, s32 y_ptr)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v10 = *(s32 *)a1;
-    if (v10 == 0) {
-        *(s32 *)a2 = *(s32 *)a2 >= 0 ? 0x4000 : -0x4000;
-        return a2;
+    s32 length;
+    s32 value = *(s32 *)x_ptr;
+    if (value == 0) {
+        *(s32 *)y_ptr = *(s32 *)y_ptr >= 0 ? 0x4000 : -0x4000;
+        return y_ptr;
     }
-    v8 = *(s32 *)a2;
-    if (v8 == 0) {
-        *(s32 *)a1 = v10 >= 0 ? 0x4000 : -0x4000;
-        return v10;
+    s32 value_2 = *(s32 *)y_ptr;
+    if (value_2 == 0) {
+        *(s32 *)x_ptr = value >= 0 ? 0x4000 : -0x4000;
+        return value;
     }
-    v9 = v10;
-    if (v10 < 0) {
-        v9 = -v10;
+    s32 abs_x = value;
+    if (value < 0) {
+        abs_x = -value;
     }
-    v7 = v8;
-    if (v8 < 0) {
-        v7 = -v8;
+    s32 abs_y = value_2;
+    if (value_2 < 0) {
+        abs_y = -value_2;
     }
-    if (v9 > v7) {
-        v7 = v7 >> 1;
+    if (abs_x > abs_y) {
+        abs_y = abs_y >> 1;
     } else {
-        v9 = v9 >> 1;
+        abs_x = abs_x >> 1;
     }
-    v6 = v9 + v7;
-    v5 = v10 * 0x4000 / v6;
-    v11 = v8 * 0x4000 / v6;
-    v3 = 0x4000;
-    v4 = v11 * v11 + v5 * v5;
+    s32 estimate = abs_x + abs_y;
+    s32 scaled_x = value * 0x4000 / estimate;
+    s32 scaled_y = value_2 * 0x4000 / estimate;
+    s32 guess = 0x4000;
+    s32 square = scaled_y * scaled_y + scaled_x * scaled_x;
     while (1) {
-        v2 = v4 / v3 + v3 + 1 >> 1;
-        if (v3 == v2) {
+        length = square / guess + guess + 1 >> 1;
+        if (guess == length) {
             break;
         }
-        v3 = v2;
+        guess = length;
     }
-    *(s32 *)a1 = v5 * 0x4000 / v2;
-    v1 = v11 * 0x4000 / v2;
-    *(s32 *)a2 = v1;
-    return v1;
+    *(s32 *)x_ptr = scaled_x * 0x4000 / length;
+    s32 result_y = scaled_y * 0x4000 / length;
+    *(s32 *)y_ptr = result_y;
+    return result_y;
 }

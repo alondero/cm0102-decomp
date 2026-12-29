@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_0053b610(u32 arg)
+u32 is_not_player_job(s32 arg)
 {
     return (u8)arg != 0x0bu;
 }

@@ -4,46 +4,37 @@ extern "C" float g_00968f18[];
 
 extern "C" u8 g_00ae23bc[];
 
-s32 fn_00932590(s32 a1, s32 a2)
+s32 fn_00932590(s32 first, s32 second)
 {
-    float v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    float v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    v9 = *(s8 *)(a1 + 14);
-    if (v9 < 3) {
-        return *(s8 *)(a2 + 14) >= 3;
+    s8 first_games = *(s8 *)(first + 14);
+    if (first_games < 3) {
+        return *(s8 *)(second + 14) >= 3;
     }
-    v5 = *(s8 *)(a2 + 14);
-    if (v5 < 3) {
+    s8 second_games = *(s8 *)(second + 14);
+    if (second_games < 3) {
         return -1;
     }
-    v8 = *(s32 *)g_00ae23bc + *(s32 *)a1 * 110;
-    v3 = *(s32 *)g_00ae23bc + *(s32 *)a2 * 110;
-    v6 = (float)(*(s16 *)(a1 + 15) * 5 + *(s16 *)(a1 + 17) * 3 + *(s16 *)(a1 + 12)) / (float)v9;
-    v1 = (float)(*(s16 *)(a2 + 15) * 5 + *(s16 *)(a2 + 17) * 3 + *(s16 *)(a2 + 12)) / (float)v5;
-    if (*(s32 *)(v8 + 97) != 0) {
-        v6 *= (float)((float)*(s16 *)(*(s32 *)(v8 + 97) + 11) * g_009713cc[0] + 4.0);
+    s32 first_person = *(s32 *)g_00ae23bc + *(s32 *)first * 110;
+    s32 second_person = *(s32 *)g_00ae23bc + *(s32 *)second * 110;
+    float first_score = (float)(*(s16 *)(first + 15) * 5 + *(s16 *)(first + 17) * 3 + *(s16 *)(first + 12)) / (float)first_games;
+    float second_score = (float)(*(s16 *)(second + 15) * 5 + *(s16 *)(second + 17) * 3 + *(s16 *)(second + 12)) / (float)second_games;
+    if (*(s32 *)(first_person + 97) != 0) {
+        first_score *= (float)((float)*(s16 *)(*(s32 *)(first_person + 97) + 11) * g_009713cc[0] + 4.0);
     }
-    v2 = *(s32 *)(v3 + 97);
-    if (v2 != 0) {
-        v1 *= (float)((float)*(s16 *)(v2 + 11) * g_009713cc[0] + 4.0);
+    s32 second_player = *(s32 *)(second_person + 97);
+    if (second_player != 0) {
+        second_score *= (float)((float)*(s16 *)(second_player + 11) * g_009713cc[0] + 4.0);
     }
-    if (*(s8 *)(v8 + 88) < 10 || *(s8 *)(v8 + 89) < 10 || *(s8 *)(v8 + 92) < 10) {
-        v6 *= 0.5f;
+    if (*(s8 *)(first_person + 88) < 10 || *(s8 *)(first_person + 89) < 10 || *(s8 *)(first_person + 92) < 10) {
+        first_score *= 0.5f;
     }
-    if (*(s8 *)(v3 + 88) < 10 || *(s8 *)(v3 + 89) < 10 || *(s8 *)(v3 + 92) < 10) {
-        v1 *= 0.5f;
+    if (*(s8 *)(second_person + 88) < 10 || *(s8 *)(second_person + 89) < 10 || *(s8 *)(second_person + 92) < 10) {
+        second_score *= 0.5f;
     }
-    if (v6 > v1) {
+    if (first_score > second_score) {
         return -1;
     }
-    if (v6 < v1) {
+    if (first_score < second_score) {
         return 1;
     }
     return 0;

@@ -1,123 +1,94 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void fn_006a9e20(s32, s32, s32);
+};
+#pragma pack(1)
+namespace here {
+    s32 fn_005e5cd0(s32);
+}
 void before() {}
 
-extern "C" u8 g_0098a198[];
-extern "C" u8 g_0098a1a0[];
-extern "C" u8 g_009c740c[];
-extern "C" u8 g_009c7450[];
-extern "C" u8 g_00ae23b4[];
-extern "C" s16 g_00ae317e;
-extern "C" s16 g_00ae3184;
-extern "C" s16 g_00aebdec;
-extern "C" s32 g_00b67a44;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c4c[];
-extern "C" s16 g_00b77c7a;
-extern "C" u8 g_00de1f64[];
-void fn_0041c250(s32, s32, s32);
-void fn_0053b640(s32, s32, s32, s32);
-void fn_0053dba0(s32, s32, s32, s32);
-s32 fn_005e5cd0(s32);
-void fn_0066f4e0(s32, s32, ...);
-void fn_0075db00(s32, s32);
-struct T {
-    void fn_004ae660(s32);
-    void fn_004aeaf0(s32, s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_006a9e20(s32, s32, s32);
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-    void fn_00803f30(s32, s32, s32);
-    void fn_00803f80(s32, s32);
-    s16 fn_008040a0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-};
-
-void fn_0058ad30()
+void draw_association_meeting_screen()
 {
-    u8 whole_frame[552];
-
-
-
-
-
-
-
-    s16 v1;
-    s8 v2;
-    s16 v3;
-    s16 v4;
-    s16 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    *(s8 *)(*(u8 (*)[7])(whole_frame + 16)) = 2;
-    *(s8 *)((*(u8 (*)[7])(whole_frame + 16)) + 1) = 20;
-    *(s8 *)((*(u8 (*)[7])(whole_frame + 16)) + 2) = 2;
-    *(s8 *)((*(u8 (*)[7])(whole_frame + 16)) + 3) = 10;
-    *(s8 *)((*(u8 (*)[7])(whole_frame + 16)) + 4) = 2;
-    *(s8 *)((*(u8 (*)[7])(whole_frame + 16)) + 5) = 4;
-    *(s8 *)((*(u8 (*)[7])(whole_frame + 16)) + 6) = 3;
-    *(s8 *)(*(u8 (*)[6])(whole_frame + 10)) = 3;
-    *(s8 *)((*(u8 (*)[6])(whole_frame + 10)) + 1) = 1;
-    *(s8 *)&(*(s16 *)(whole_frame + 8)) = 2;
-    *(s8 *)((u8 *)&(*(s16 *)(whole_frame + 8)) + 1) = 17;
-    Text o_frame(0);
-    *(s32 *)(*(u8 (*)[7])(whole_frame + 0)) = 0;
-    v13 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v14 = *(s32 *)g_00ae23b4 + v13;
-    v12 = v13 * 580 + v14;
-    v11 = *(s32 *)(v12 + 207);
-    v15 = v12;
-    if (v11 == 0) {
+    struct Frame {
+        u8 row[7];
+        u8 unused[1];
+        s16 value;
+        u8 part_a[6];
+        u8 row_data[7];
+        u8 unused_2[1];
+        s32 colour;
+        u8 unused_3[8];
+        s32 value_2;
+        char out[500];
+        u8 unused_4[12];
+    } frame;
+    Display *display;
+    Person *manager;
+    Club *club;
+    Club *club_2;
+    *(s8 *)frame.row_data = 2;
+    *(s8 *)&frame.row_data[1] = 20;
+    *(s8 *)&frame.row_data[2] = 2;
+    *(s8 *)&frame.row_data[3] = 10;
+    *(s8 *)&frame.row_data[4] = 2;
+    *(s8 *)&frame.row_data[5] = 4;
+    *(s8 *)&frame.row_data[6] = 3;
+    *(s8 *)frame.part_a = 3;
+    *(s8 *)&frame.part_a[1] = 1;
+    *(s8 *)&frame.value = 2;
+    *(s8 *)((u8 *)&frame.value + 1) = 17;
+    Text text(0);
+    *(s32 *)frame.row = 0;
+    s32 page_value = screens.get_page_value(0);
+    s32 value_3 = (s32)clubs + page_value;
+    club = (Club *)(page_value * 580 + value_3);
+    manager = club->manager;
+    club_2 = club;
+    if (manager == 0) {
         return;
     }
-    v6 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    ((T *)(u32)g_00b74450)->fn_007ff010(2);
-    fn_0041c250(v15, 0, 0);
-    fn_0053b640(v15, 1, (u32)&(*(s32 *)(whole_frame + 36)), (u32)&(*(s32 *)(whole_frame + 24)));
-    fn_0053dba0(v11, (u32)(*(u8 (*)[500])(whole_frame + 40)), 500, 1);
-    ((T *)(u32)g_00b74450)->fn_00803f30(*&(*(s32 *)(whole_frame + 24)), *&(*(s32 *)(whole_frame + 36)), (u32)(*(u8 (*)[500])(whole_frame + 40)));
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009c7450);
-    ((T *)(u32)g_00b74450)->fn_00803f80((u32)g_00de1f64, 1);
-    *(s8 *)((*(u8 (*)[6])(whole_frame + 10)) + 2) = 405 / fn_005e5cd0(3);
-    v8 = *(s32 *)((*(u8 (*)[6])(whole_frame + 10)) + 2);
-    v10 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(110, 140, 780, 545, 7, (u32)(*(u8 (*)[7])(whole_frame + 16)), v8, 0, 2, 0, -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009c740c);
-    ((T *)(u32)(u8 *)&o_frame)->fn_004ae660((u32)g_00de1f64);
-    v9 = g_00ae3184;
-    *(s32 *)(*(u8 (*)[7])(whole_frame + 0)) = 0;
-    ((T *)(u32)(u8 *)&o_frame)->fn_004aeaf0(v10, 110, 780, (u32)(*(u8 (*)[7])(whole_frame + 0)), 3, v9, 0, 0);
-    v7 = *(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768);
-    *(s32 *)(*(u8 (*)[7])(whole_frame + 0)) += 2;
-    v5 = ((T *)v7)->fn_0055fba0(110, 140, 780, 545, 2, (u32)&(*(s16 *)(whole_frame + 8)), v8, 0, 1, 0, -1);
-    v2 = 1;
-    *(s8 *)((*(u8 (*)[6])(whole_frame + 10)) + 2) = 1;
+    s8 choice = screens.get_page_value(1);
+    screens.get_page_value(2);
+    set_club_background(club_2, 0, 0);
+    get_club_colours(club_2, 1, (u32)&frame.value_2, (u32)&frame.colour);
+    format_person_name(manager, frame.out, 500, 1);
+    screens.draw_title_bar(frame.colour, frame.value_2, frame.out);
+    format_text(text_buffer, g_009c7450);
+    screens.draw_heading(text_buffer, 1);
+    *(s8 *)&frame.part_a[2] = 405 / here::fn_005e5cd0(3);
+    s32 columns = *(s32 *)&frame.part_a[2];
+    s32 result = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, 140, 780, 545, 7, (u32)frame.row_data, columns, 0, 2, 0, -1);
+    format_text(text_buffer, g_009c740c);
+    ((CompText *)&text)->set_text(text_buffer);
+    s16 light_grey_colour_2 = light_grey_colour;
+    *(s32 *)frame.row = 0;
+    ((T *)&text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
+    display = (Display *)*(s32 *)((u32)page_displays + current_page * 768);
+    *(s32 *)frame.row += 2;
+    s16 result_2 = ((T *)display)->draw_text(110, 140, 780, 545, 2, (u32)&frame.value, columns, 0, 1, 0, -1);
+    s8 option = 1;
+    *(s8 *)&frame.part_a[2] = 1;
     do {
-        ((T *)g_00b67a44)->fn_006a9e20(*(s8 *)(s32 *)((*(u8 (*)[6])(whole_frame + 10)) + 2), (u32)g_00de1f64, 2000);
-        v4 = g_00ae317e;
-        if (v6 == v2) {
-            v4 = g_00aebdec;
+        ((T *)manager_manager)->fn_006a9e20(*(s8 *)&frame.part_a[2], (u32)text_buffer, 2000);
+        s16 grey_colour_2 = grey_colour;
+        if (choice == option) {
+            grey_colour_2 = yellow_colour;
         }
-        v3 = ((T *)(u32)g_00b74450)->fn_008040a0(v5, 1, *(s32 *)(*(u8 (*)[7])(whole_frame + 0)), 1, 0, 1, 3, v4, (u32)g_00de1f64, 100, v2);
-        if (v2 == 1) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(2, v3, 0);
+        s16 result_3 = ((SearchEditSession *)&screens)->add_button(result_2, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour_2, text_buffer, 100, option);
+        if (option == 1) {
+            screens.set_page_value(2, result_3, 0);
         }
-        v2 = v2 + 1;
-        *(s32 *)(*(u8 (*)[7])(whole_frame + 0)) += 1;
-        *(s8 *)((*(u8 (*)[6])(whole_frame + 10)) + 2) = v2;
-    } while (v2 <= 2);
-    fn_0075db00(4, 0);
-    v1 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(100, 555, 790, 590, 2, (u32)(*(u8 (*)[6])(whole_frame + 10)), 1, 0, 1, *&(*(s32 *)(whole_frame + 24)), -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098a1a0);
-    ((T *)(u32)g_00b74450)->fn_008040a0(v1, 0, 0, 48, g_00ae317e, 12, 3, g_00ae3184, (u32)g_00de1f64, 4, 0);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098a198);
-    ((T *)(u32)g_00b74450)->fn_008040a0(v1, 1, 0, 48, g_00ae317e, 12, 3, g_00ae3184, (u32)g_00de1f64, 5, 0);
+        option++;
+        *(s32 *)frame.row += 1;
+        *(s8 *)&frame.part_a[2] = option;
+    } while (option <= 2);
+    draw_menubar(4, 0);
+    s16 result_4 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(100, 555, 790, 590, 2, (u32)frame.part_a, 1, 0, 1, frame.colour, -1);
+    format_text(text_buffer, g_0098a1a0);
+    ((SearchEditSession *)&screens)->add_button(result_4, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
+    format_text(text_buffer, g_0098a198);
+    ((SearchEditSession *)&screens)->add_button(result_4, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
 }

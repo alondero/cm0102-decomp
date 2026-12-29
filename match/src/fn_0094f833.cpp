@@ -1,17 +1,15 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-
-extern "C" u32 fn_0094f833(s32 a1)
+extern "C" u32 fn_0094f833(s32 value)
 {
-    s32 v1;
-    v1 = 0;
-    while (v1 < 3) {
-        if (*(s32 *)a1 != 0) {
+    s32 count = 0;
+    while (count < 3) {
+        if (*(s32 *)value != 0) {
             return 0;
         }
-        v1 = v1 + 1;
-        a1 = a1 + 4;
+        count++;
+        value += 4;
     }
     return 1;
 }

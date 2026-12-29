@@ -1,345 +1,261 @@
-#include "match.h"
+#include "game.h"
+SLOT(9, V24_0, void, (s32));
+#pragma pack(1)
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00987da0[];
-extern "C" u8 g_00991944[];
-extern "C" u8 g_0099b838[];
-extern "C" u8 g_009a7f28[];
-extern "C" u8 g_009f15f4[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-struct T {
-    void fn_004ac4e0(s32);
-    void fn_00523eb0(s32);
-    void fn_006891c0(s8);
-    void fn_0068ca40(s32);
-};
-struct V24_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void call(s32); };
-
-void T::fn_006891c0(s8 a1)
+void League::save_stored_league(s8 force)
 {
-    u8 whole_frame[584];
+    struct Frame {
+        s32 value;
+        s32 value_2;
+        s32 value_3;
+        u8 unused[4];
+        s32 value_4;
+        char arguments[52];
+        u8 unused_2[512];
+    } frame;
     s32 self = (s32)this;
-
-
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s16 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s8 v54;
-    s32 v55;
-    s32 v56;
-    v56 = *(s32 *)(self + 8);
-    v55 = *(s32 *)(self + 4) + 4;
-    *&(*(s32 *)(whole_frame + 16)) = -1;
-    *&(*(s32 *)(whole_frame + 8)) = v56 != 0;
-    *&(*(s32 *)(whole_frame + 0)) = 0;
-    *&(*(s32 *)(whole_frame + 4)) = 0;
-    fn_00944c9f((u32)(*(u8 (*)[52])(whole_frame + 20)), (u32)g_00991944, v55);
-    if (*(s8 *)(*(u8 (*)[52])(whole_frame + 20)) != 0) {
-        v52 = (u32)(*(u8 (*)[52])(whole_frame + 20));
+    char *result;
+    char *text;
+    char *text_2;
+    char *text_3;
+    char *text_4;
+    Competition *competition;
+    char *file_name;
+    s8 *pointer;
+    CompStats *comp_stats;
+    comp_stats = (CompStats *)*(s32 *)(self + 8);
+    s32 arguments_2 = *(s32 *)(self + 4) + 4;
+    frame.value_4 = -1;
+    frame.value_3 = comp_stats != 0;
+    frame.value = 0;
+    frame.value_2 = 0;
+    print_to_text(frame.arguments, string_format, arguments_2);
+    if (frame.arguments[0] != 0) {
+        pointer = (s8 *)frame.arguments;
         while (1) {
-            v54 = *(s8 *)v52;
-            if (v54 == 47 || v54 == 46) {
-                *(s8 *)v52 = 95;
+            s8 value_5 = *pointer;
+            if (value_5 == 47 || value_5 == 46) {
+                *pointer = 95;
             }
-            v53 = v52 + 1;
-            if (*(s8 *)(v52 + 1) == 0) {
+            s32 value_6 = (s32)(pointer + 1);
+            if (pointer[1] == 0) {
                 break;
             }
-            v52 = v53;
+            pointer = (s8 *)value_6;
         }
     }
-    v51 = self + 83;
-    fn_00944c9f(v51, (u32)g_0099b838, (u32)(*(u8 (*)[52])(whole_frame + 20)), *(s32 *)*(s32 *)(self + 4));
-    if (a1 == 0) {
+    file_name = (char *)(self + 83);
+    print_to_text(file_name, file_name_format, frame.arguments, *(s32 *)*(s32 *)(self + 4));
+    if (force == 0) {
         if (*(s32 *)(self + 69) != 0) {
-            fn_00944c9f(v51, (u32)g_0099b838, (u32)(*(u8 (*)[52])(whole_frame + 20)), *(s16 *)(self + 64));
+            print_to_text(file_name, file_name_format, frame.arguments, *(s16 *)(self + 64));
         } else {
             return;
         }
     }
-    v1 = fn_00945b00(fn_0090bde0((u32)g_00987da0, v51), (u32)g_009a7f28);
-    if (v1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009f15f4, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x13e7);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    result = open_file(build_file_path(data_folder, file_name), g_009a7f28);
+    if (result == 0) {
+        REPORT_ERROR(league_source, 0x13e7);
         return;
     }
-    fn_00945ce6(v51, 80, 1, v1);
-    fn_00945ce6((u32)&(*(s32 *)(whole_frame + 8)), 4, 1, v1);
-    if (*&(*(s32 *)(whole_frame + 8)) != 0) {
-        ((T *)*(s32 *)(self + 8))->fn_004ac4e0(v1);
+    write_file((s32)file_name, 80, 1, result);
+    write_file((u32)&frame.value_3, 4, 1, result);
+    if (frame.value_3 != 0) {
+        ((CompStats *)*(s32 *)(self + 8))->save_competition_stats(result);
     }
-    ((V24_0 *)self)->call(v1);
-    fn_00945ce6(self + 226, 2, 1, v1);
-    fn_00945ce6(self + 228, 2, 1, v1);
-    fn_00945ce6(self + 225, 1, 1, v1);
-    fn_00945ce6(self + 40, 4, 1, v1);
-    fn_00945ce6(self + 221, 4, 1, v1);
-    fn_00945ce6(self + 209, 8, 1, v1);
-    fn_00945ce6(self + 167, 2, 1, v1);
-    fn_00945ce6(self + 82, 1, 1, v1);
-    fn_00945ce6(self + 81, 1, 1, v1);
-    fn_00945ce6(self + 75, 1, 1, v1);
-    fn_00945ce6(self + 76, 4, 1, v1);
-    fn_00945ce6(self + 36, 4, 1, v1);
-    fn_00945ce6(self + 73, 1, 1, v1);
-    fn_00945ce6(self + 74, 1, 1, v1);
-    fn_00945ce6(self + 182, 2, 1, v1);
-    fn_00945ce6(self + 184, 2, 1, v1);
-    fn_00945ce6(self + 69, 4, 1, v1);
-    fn_00945ce6(self + 181, 1, 1, v1);
-    fn_00945ce6(self + 60, 2, 1, v1);
-    v20 = self + 62;
-    fn_00945ce6(v20, 2, 1, v1);
-    fn_00945ce6(self + 64, 2, 1, v1);
-    fn_00945ce6(self + 67, 1, 1, v1);
-    fn_00945ce6(self + 66, 1, 1, v1);
-    fn_00945ce6(self + 58, 2, 1, v1);
-    v50 = *(s32 *)(self + 4);
-    if (v50 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009f15f4, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x141e);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        fn_00945ce6((u32)&(*(s32 *)(whole_frame + 16)), 4, 1, v1);
+    ((V24_0 *)self)->call((s32)result);
+    write_file(self + 226, 2, 1, result);
+    write_file(self + 228, 2, 1, result);
+    write_file(self + 225, 1, 1, result);
+    write_file(self + 40, 4, 1, result);
+    write_file(self + 221, 4, 1, result);
+    write_file(self + 209, 8, 1, result);
+    write_file(self + 167, 2, 1, result);
+    write_file(self + 82, 1, 1, result);
+    write_file(self + 81, 1, 1, result);
+    write_file(self + 75, 1, 1, result);
+    write_file(self + 76, 4, 1, result);
+    write_file(self + 36, 4, 1, result);
+    write_file(self + 73, 1, 1, result);
+    write_file(self + 74, 1, 1, result);
+    write_file(self + 182, 2, 1, result);
+    write_file(self + 184, 2, 1, result);
+    write_file(self + 69, 4, 1, result);
+    write_file(self + 181, 1, 1, result);
+    write_file(self + 60, 2, 1, result);
+    s32 value_7 = self + 62;
+    write_file(value_7, 2, 1, result);
+    write_file(self + 64, 2, 1, result);
+    write_file(self + 67, 1, 1, result);
+    write_file(self + 66, 1, 1, result);
+    write_file(self + 58, 2, 1, result);
+    competition = (Competition *)*(s32 *)(self + 4);
+    if (competition == 0) {
+        REPORT_ERROR(league_source, 0x141e);
+        write_file((u32)&frame.value_4, 4, 1, result);
     } else {
-        fn_00945ce6(v50, 4, 1, v1);
+        write_file((s32)competition, 4, 1, result);
     }
-    v49 = self + 169;
-    fn_00945ce6(v49, 2, 1, v1);
-    fn_00945ce6(self + 194, 1, 1, v1);
-    fn_00945ce6(self + 195, 1, 1, v1);
-    fn_00945ce6(self + 196, 1, 1, v1);
-    fn_00945ce6(self + 197, 4, 1, v1);
-    fn_00945ce6(self + 190, 4, 1, v1);
-    fn_00945ce6(self + 217, 2, 1, v1);
-    fn_00945ce6(self + 219, 2, 1, v1);
-    fn_00945ce6(self + 171, 2, 1, v1);
-    fn_00945ce6(self + 28, 4, 1, v1);
-    fn_00945ce6(self + 32, 4, 1, v1);
-    fn_00945ce6(self + 230, 4, 1, v1);
-    fn_00945ce6(*(s32 *)(self + 186), 65, *(s16 *)v49, v1);
-    v48 = self + 24;
-    fn_00945ce6(v48, 4, 1, v1);
-    fn_00945ce6(self + 52, 2, 1, v1);
-    v47 = *(s32 *)v48;
-    if (v47 != 0) {
-        fn_00945ce6(v47, 19, *(s16 *)(self + 52), v1);
+    s32 value_8 = self + 169;
+    write_file(value_8, 2, 1, result);
+    write_file(self + 194, 1, 1, result);
+    write_file(self + 195, 1, 1, result);
+    write_file(self + 196, 1, 1, result);
+    write_file(self + 197, 4, 1, result);
+    write_file(self + 190, 4, 1, result);
+    write_file(self + 217, 2, 1, result);
+    write_file(self + 219, 2, 1, result);
+    write_file(self + 171, 2, 1, result);
+    write_file(self + 28, 4, 1, result);
+    write_file(self + 32, 4, 1, result);
+    write_file(self + 230, 4, 1, result);
+    write_file(*(s32 *)(self + 186), 65, *(s16 *)value_8, result);
+    s32 value_9 = self + 24;
+    write_file(value_9, 4, 1, result);
+    write_file(self + 52, 2, 1, result);
+    text_4 = (char *)*(s32 *)value_9;
+    if (text_4 != 0) {
+        write_file((s32)text_4, 19, *(s16 *)(self + 52), result);
     }
-    if (*(s16 *)v20 > 0) {
-        v36 = 0;
+    if (*(s16 *)value_7 > 0) {
+        s32 count = 0;
         do {
-            v45 = *(s32 *)(self + 177);
-            v44 = v45 + v36 * 59;
-            v46 = *(s32 *)(v45 + v36 * 59);
-            if (v46 != 0) {
-                *(s32 *)v44 = *(s32 *)v46;
+            text_3 = (char *)*(s32 *)(self + 177);
+            s32 value_10 = (s32)text_3 + count * 59;
+            s32 value_11 = *(s32 *)((s32)text_3 + count * 59);
+            if (value_11 != 0) {
+                *(s32 *)value_10 = *(s32 *)value_11;
             } else {
-                *(s32 *)v44 = -1;
+                *(s32 *)value_10 = -1;
             }
             if (*(s32 *)(*(s32 *)(self + 177) + 5) != 0) {
-                v43 = *(s16 *)v20 - 1;
-                v37 = 0;
-                *&(*(s32 *)(whole_frame + 0)) = 1;
-                if (v43 > 0) {
+                s32 value_12 = *(s16 *)value_7 - 1;
+                s32 count_2 = 0;
+                frame.value = 1;
+                if (value_12 > 0) {
                     do {
-                        v40 = *(s32 *)(*(s32 *)(self + 177) + v36 * 59 + 5);
-                        v38 = v40 + v37 * 14;
-                        v42 = *(s32 *)(v40 + v37 * 14);
-                        if (v42 != 0) {
-                            *(s32 *)v38 = *(s32 *)v42;
+                        s32 value_13 = *(s32 *)(*(s32 *)(self + 177) + count * 59 + 5);
+                        s32 value_14 = value_13 + count_2 * 14;
+                        s32 value_15 = *(s32 *)(value_13 + count_2 * 14);
+                        if (value_15 != 0) {
+                            *(s32 *)value_14 = *(s32 *)value_15;
                         } else {
-                            *(s32 *)v38 = -1;
+                            *(s32 *)value_14 = -1;
                         }
-                        v37 = v37 + 1;
-                    } while (v37 < *(s16 *)v20 - 1);
+                        count_2++;
+                    } while (count_2 < *(s16 *)value_7 - 1);
                 }
             }
-            v36 = v36 + 1;
-        } while (v36 < *(s16 *)v20);
-        fn_00945ce6(*(s32 *)(self + 177), 59, *(s16 *)v20, v1);
-        fn_00945ce6((u32)&(*(s32 *)(whole_frame + 0)), 4, 1, v1);
-        if (*&(*(s32 *)(whole_frame + 0)) != 0) {
-            v33 = *(s16 *)v20;
-            v34 = 0;
-            if (v33 > 0) {
+            count++;
+        } while (count < *(s16 *)value_7);
+        write_file(*(s32 *)(self + 177), 59, *(s16 *)value_7, result);
+        write_file((u32)&frame.value, 4, 1, result);
+        if (frame.value != 0) {
+            s32 value_16 = *(s16 *)value_7;
+            s32 count_3 = 0;
+            if (value_16 > 0) {
                 do {
-                    fn_00945ce6(*(s32 *)(*(s32 *)(self + 177) + v34 * 59 + 5), 14, v33 - 1, v1);
-                    v33 = *(s16 *)v20;
-                    v34 = v34 + 1;
-                } while (v34 < v33);
+                    write_file(*(s32 *)(*(s32 *)(self + 177) + count_3 * 59 + 5), 14, value_16 - 1, result);
+                    value_16 = *(s16 *)value_7;
+                    count_3++;
+                } while (count_3 < value_16);
             }
         }
         if (*(s32 *)(*(s32 *)(self + 177) + 9) != 0) {
-            *&(*(s32 *)(whole_frame + 4)) = 1;
-            fn_00945ce6((u32)&(*(s32 *)(whole_frame + 4)), 4, 1, v1);
+            frame.value_2 = 1;
+            write_file((u32)&frame.value_2, 4, 1, result);
             if (*(s16 *)(self + 167) == -1) {
-                v32 = *(s16 *)v20;
-                if (v32 > 0) {
-                    *(s16 *)(self + 167) = (v32 - 1) * *(s16 *)(self + 60);
+                s16 value_17 = *(s16 *)value_7;
+                if (value_17 > 0) {
+                    *(s16 *)(self + 167) = (value_17 - 1) * *(s16 *)(self + 60);
                 }
             }
-            for (v30 = 0; v30 < *(s16 *)v20; v30 = v30 + 1) {
-                fn_00945ce6(*(s32 *)(*(s32 *)(self + 177) + v30 * 59 + 9), *(s16 *)(self + 167), 1, v1);
+            for (s32 i = 0; i < *(s16 *)value_7; i++) {
+                write_file(*(s32 *)(*(s32 *)(self + 177) + i * 59 + 9), *(s16 *)(self + 167), 1, result);
             }
         } else {
-            fn_00945ce6((u32)&(*(s32 *)(whole_frame + 4)), 4, 1, v1);
+            write_file((u32)&frame.value_2, 4, 1, result);
         }
-        for (v21 = 0; v21 < *(s16 *)v20; v21 = v21 + 1) {
-            v28 = *(s32 *)(self + 177) + v21 * 59;
-            v29 = *(s32 *)v28;
-            if (v29 != -1) {
-                *(s32 *)v28 = *(s32 *)g_00ae23b4 + v29 * 581;
+        for (s32 j = 0; j < *(s16 *)value_7; j++) {
+            s32 value_18 = *(s32 *)(self + 177) + j * 59;
+            s32 value_19 = *(s32 *)value_18;
+            if (value_19 != -1) {
+                *(s32 *)value_18 = (s32)&clubs[value_19];
             } else {
-                *(s32 *)v28 = 0;
+                *(s32 *)value_18 = 0;
             }
-            if (*(s32 *)(*(s32 *)(self + 177) + 5) != 0 && *(s16 *)v20 - 1 > 0) {
-                v22 = 0;
+            if (*(s32 *)(*(s32 *)(self + 177) + 5) != 0 && *(s16 *)value_7 - 1 > 0) {
+                s32 count_4 = 0;
                 do {
-                    v25 = *(s32 *)(*(s32 *)(self + 177) + v21 * 59 + 5);
-                    v23 = v25 + v22 * 14;
-                    v27 = *(s32 *)(v25 + v22 * 14);
-                    if (v27 != -1) {
-                        *(s32 *)v23 = *(s32 *)g_00ae23b4 + v27 * 581;
+                    s32 value_20 = *(s32 *)(*(s32 *)(self + 177) + j * 59 + 5);
+                    s32 value_21 = value_20 + count_4 * 14;
+                    s32 value_22 = *(s32 *)(value_20 + count_4 * 14);
+                    if (value_22 != -1) {
+                        *(s32 *)value_21 = (s32)&clubs[value_22];
                     } else {
-                        *(s32 *)v23 = 0;
+                        *(s32 *)value_21 = 0;
                     }
-                    v22 = v22 + 1;
-                } while (v22 < *(s16 *)v20 - 1);
+                    count_4++;
+                } while (count_4 < *(s16 *)value_7 - 1);
             }
         }
     }
-    fn_00945ce6(self + 44, 4, 1, v1);
-    v19 = self + 48;
-    fn_00945ce6(v19, 4, 1, v1);
-    fn_00945ce6(self + 68, 1, 1, v1);
-    v13 = 0;
-    if (*(s32 *)v19 >= 0) {
+    write_file(self + 44, 4, 1, result);
+    s32 value_23 = self + 48;
+    write_file(value_23, 4, 1, result);
+    write_file(self + 68, 1, 1, result);
+    s32 count_5 = 0;
+    if (*(s32 *)value_23 >= 0) {
         do {
-            fn_00945ce6(*(s32 *)(*(s32 *)(self + 12) + v13 * 4) + 67, 1, 1, v1);
-            v14 = *(s32 *)(*(s32 *)(self + 12) + v13 * 4);
-            v15 = *(s8 *)(v14 + 67);
-            if (v15 == 1) {
-                fn_00945ce6(v14 + 62, 2, 1, v1);
-                fn_00945ce6(*(s32 *)(*(s32 *)(self + 12) + v13 * 4) + 60, 2, 1, v1);
-                v17 = 0;
-                v16 = *(s32 *)(*(s32 *)(self + 12) + v13 * 4);
-                if (*(s16 *)(v16 + 60) > 0) {
+            write_file(((s32 *)*(s32 *)(self + 12))[count_5] + 67, 1, 1, result);
+            s32 value_24 = ((s32 *)*(s32 *)(self + 12))[count_5];
+            s8 value_25 = *(s8 *)(value_24 + 67);
+            if (value_25 == 1) {
+                write_file(value_24 + 62, 2, 1, result);
+                write_file(((s32 *)*(s32 *)(self + 12))[count_5] + 60, 2, 1, result);
+                s32 count_6 = 0;
+                s32 value_26 = ((s32 *)*(s32 *)(self + 12))[count_5];
+                if (*(s16 *)(value_26 + 60) > 0) {
                     do {
-                        fn_00945ce6(*(s32 *)(v16 + 163) + v17 * 104 + 26, 2, 1, v1);
-                        v16 = *(s32 *)(*(s32 *)(self + 12) + v13 * 4);
-                        v17 = v17 + 1;
-                    } while (v17 < *(s16 *)(v16 + 60));
+                        write_file(*(s32 *)(value_26 + 163) + count_6 * 104 + 26, 2, 1, result);
+                        value_26 = ((s32 *)*(s32 *)(self + 12))[count_5];
+                        count_6++;
+                    } while (count_6 < *(s16 *)(value_26 + 60));
                 }
-                ((T *)*(s32 *)(*(s32 *)(self + 12) + v13 * 4))->fn_00523eb0(v1);
-            } else if (v15 == 2) {
-                fn_00945ce6(v14 + 62, 2, 1, v1);
-                fn_00945ce6(*(s32 *)(*(s32 *)(self + 12) + v13 * 4) + 169, 2, 1, v1);
-                ((T *)*(s32 *)(*(s32 *)(self + 12) + v13 * 4))->fn_0068ca40(v1);
+                ((CupStage *)((s32 *)*(s32 *)(self + 12))[count_5])->save_stage(result);
+            } else if (value_25 == 2) {
+                write_file(value_24 + 62, 2, 1, result);
+                write_file(((s32 *)*(s32 *)(self + 12))[count_5] + 169, 2, 1, result);
+                ((LeagueStage *)((s32 *)*(s32 *)(self + 12))[count_5])->save_stored_league(result);
             }
-            v13 = v13 + 1;
-        } while (v13 <= *(s32 *)(self + 48));
+            count_5++;
+        } while (count_5 <= *(s32 *)(self + 48));
     }
-    fn_00945ce6(self + 56, 2, 1, v1);
-    v2 = self + 54;
-    fn_00945ce6(v2, 2, 1, v1);
-    for (v9 = 0; v9 < *(s16 *)v2; v9 = v9 + 1) {
-        v10 = *(s32 *)(self + 20) + v9 * 6;
-        v12 = *(s32 *)v10;
-        if (v12 != 0) {
-            *(s32 *)v10 = *(s32 *)v12;
+    write_file(self + 56, 2, 1, result);
+    s32 value_27 = self + 54;
+    write_file(value_27, 2, 1, result);
+    for (s32 k = 0; k < *(s16 *)value_27; k++) {
+        s32 value_28 = *(s32 *)(self + 20) + k * 6;
+        s32 value_29 = *(s32 *)value_28;
+        if (value_29 != 0) {
+            *(s32 *)value_28 = *(s32 *)value_29;
         } else {
-            *(s32 *)v10 = -1;
+            *(s32 *)value_28 = -1;
         }
     }
-    v8 = *(s32 *)(self + 20);
-    if (v8 != 0) {
-        fn_00945ce6(v8, 6, *(s16 *)(self + 56), v1);
+    text_2 = (char *)*(s32 *)(self + 20);
+    if (text_2 != 0) {
+        write_file((s32)text_2, 6, *(s16 *)(self + 56), result);
     }
-    for (v3 = 0; v3 < *(s16 *)v2; v3 = v3 + 1) {
-        v6 = *(s32 *)(self + 20);
-        v4 = v6 + v3 * 6;
-        v7 = *(s32 *)(v6 + v3 * 6);
-        if (v7 != -1) {
-            *(s32 *)v4 = *(s32 *)g_00ae23b4 + v7 * 581;
+    for (s32 m = 0; m < *(s16 *)value_27; m++) {
+        text = (char *)*(s32 *)(self + 20);
+        s32 value_30 = (s32)text + m * 6;
+        s32 value_31 = *(s32 *)((s32)text + m * 6);
+        if (value_31 != -1) {
+            *(s32 *)value_30 = (s32)&clubs[value_31];
         } else {
-            *(s32 *)v4 = 0;
+            *(s32 *)value_30 = 0;
         }
     }
-    fn_00945a09(v1);
+    close_file((s32)result);
 }

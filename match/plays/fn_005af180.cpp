@@ -1,82 +1,52 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc208[];
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00ae2a5c;
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-void fn_005af180(s32 a1)
+void record_club_date(NationalTeams *team)
 {
     u8 whole_frame[512];
-
-
-    u16 v1;
-    s32 v2;
-    u16 v3;
-    s16 v4;
-    s16 v5;
-    u16 v6;
-    s32 v7;
-    s32 v8;
-    u16 v9;
-    s16 v10;
-    s16 v11;
-    v8 = g_00ae2a5c;
-    if (v8 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc208, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x1032);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char *club_dates_2;
+    club_dates_2 = club_dates;
+    if (club_dates_2 == 0) {
+        REPORT_ERROR(fix_man_source, 0x1032);
         return;
     }
-    v7 = v8 + *(s32 *)(a1 + 12) * 2;
-    v11 = *(s16 *)v7;
-    v10 = v11 & 0xfffe;
-    if (v10 == 0) {
-        if (*(s16 *)(a1 + 40) == 2001) {
-            *(s16 *)v7 = v10;
+    s32 value = (s32)club_dates_2 + (s32)team->senior_candidates * 2;
+    s16 value_2 = *(s16 *)value;
+    s16 value_3 = value_2 & 0xfffe;
+    if (value_3 == 0) {
+        if (team->year == 2001) {
+            *(s16 *)value = value_3;
         } else {
-            *(s16 *)v7 = v11 | 1;
+            *(s16 *)value = value_2 | 1;
         }
-        *(s16 *)v7 = (u8)(*(s8 *)v7 & 1) | *(s16 *)(a1 + 40) * 2;
+        *(s16 *)value = (u8)(*(s8 *)value & 1) | team->year * 2;
     } else {
-        if ((s8)(v11 & 1) != 0 && *(s16 *)(a1 + 40) == 2001) {
-            *(s16 *)v7 = v10;
+        if ((s8)(value_2 & 1) != 0 && team->year == 2001) {
+            *(s16 *)value = value_3;
         }
-        v6 = *(u16 *)v7;
-        v9 = *(u16 *)(a1 + 40);
-        if (v9 > (u16)(v6 >> 1)) {
-            *(s16 *)v7 = v9 * 2 | (u8)(v6 & 1);
+        u16 value_4 = *(u16 *)value;
+        u16 year = *(u16 *)&team->year;
+        if (year > (u16)(value_4 >> 1)) {
+            *(s16 *)value = year * 2 | (u8)(value_4 & 1);
         }
     }
-    v2 = g_00ae2a5c + *(s32 *)(a1 + 16) * 2;
-    v5 = *(s16 *)v2;
-    v4 = v5 & 0xfffe;
-    if (v4 == 0) {
-        if (*(s16 *)(a1 + 40) == 2001) {
-            *(s16 *)v2 = v4;
+    s32 value_5 = (s32)club_dates + (s32)team->youth_candidates * 2;
+    s16 value_6 = *(s16 *)value_5;
+    s16 value_7 = value_6 & 0xfffe;
+    if (value_7 == 0) {
+        if (team->year == 2001) {
+            *(s16 *)value_5 = value_7;
         } else {
-            *(s16 *)v2 = v5 | 1;
+            *(s16 *)value_5 = value_6 | 1;
         }
-        *(s16 *)v2 = (u8)(*(s8 *)v2 & 1) | *(s16 *)(a1 + 40) * 2;
+        *(s16 *)value_5 = (u8)(*(s8 *)value_5 & 1) | team->year * 2;
         return;
     }
-    if ((s8)(v5 & 1) != 0 && *(s16 *)(a1 + 40) == 2001) {
-        *(s16 *)v2 = v4;
+    if ((s8)(value_6 & 1) != 0 && team->year == 2001) {
+        *(s16 *)value_5 = value_7;
     }
-    v1 = *(u16 *)v2;
-    v3 = *(u16 *)(a1 + 40);
-    if (v3 > (u16)(v1 >> 1)) {
-        *(s16 *)v2 = v3 * 2 | (u8)(v1 & 1);
+    u16 value_8 = *(u16 *)value_5;
+    u16 year_2 = *(u16 *)&team->year;
+    if (year_2 > (u16)(value_8 >> 1)) {
+        *(s16 *)value_5 = year_2 * 2 | (u8)(value_8 & 1);
     }
 }

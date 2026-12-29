@@ -1,474 +1,457 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_1 {
     u8 field : 1;
 };
-void fn_005a8f60(s32);
-s16 fn_00933b20(s32, s32);
-void fn_00933da0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_00933e50(s32, s32, s32, s32, s32, s32, s32);
-void fn_00933fa0(s32, s32, s32, s32, s32, s32);
-void fn_009340a0(s32);
-void fn_009340d0(s32, s32, s32, s32, s32);
-void fn_009341e0(s32, s32, s32, s32, s32);
-void fn_00934220(s32, s32, s32, s32, s32);
-void fn_00934260(s32, s32, s32, s32, s32, s32);
-void fn_009342c0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_00934440(s32, s32, s32, s32);
-void fn_009345e0(s32, s32);
-void fn_009347a0(s32, s32);
-void fn_00934ab0(s32);
-void fn_00934ae0(s32);
-void fn_0093d780(s32, s32, s32, s32);
-s32 fn_009443a0(s32, s32);
-void fn_009445d0(s32, s32);
 extern "C" s32 *memset(s32 *, s32, u32);
-void fn_00934460();
-void fn_00934480();
-void fn_009344e0();
-void fn_00934540();
-void fn_00934590();
+namespace here {
+    void fn_005a8f60(s32);
+    void fn_00933e50(s32, s32, s32, s32, s32, s32, s32);
+    void fn_009340d0(s32, s32, s32, s32, s32);
+    void fn_009341e0(s32, s32, s32, s32, s32);
+    void fn_00934220(s32, s32, s32, s32, s32);
+    void fn_00934260(s32, s32, s32, s32, s32, s32);
+    void fn_00934460();
+}
 
-s32 fn_0093c680(s32 a1, s32 a2)
+s32 apply_glyph_hints(s32 outline, s32 hinter)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s16 v13;
-    s32 v14;
-    s16 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s16 v19;
-    s32 v20;
-    s32 v21;
-    s16 v22;
-    s16 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s16 v41;
-    s16 v42;
-    s16 v43;
-    s16 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s16 v60;
-    s16 v61;
-    s32 v62;
-    s32 v63;
-    s16 v64;
-    s16 v65;
-    s16 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s32 v70;
-    s32 v71;
-    s32 v72;
-    s32 v73;
-    s32 v74;
-    s32 v75;
-    s32 v76;
-    s32 v77;
-    s16 v78;
-    s32 v79;
-    s32 v80;
-    s32 v81;
-    s16 v82;
-    s32 v83;
-    s32 v84;
-    s16 v85;
-    s32 v86;
-    s32 v87;
-    s32 v88;
-    s32 v89;
-    s32 v90;
-    s32 v91;
-    s32 v92;
-    s16 v93;
-    s32 v94;
-    s32 v95;
-    s32 v96;
-    s32 v97;
-    s32 v98;
-    s32 v99;
-    s16 v100;
-    s32 v101;
-    s16 v102;
-    s32 v103;
-    s32 v104;
-    s16 v105;
-    s32 v106;
-    s32 v107;
-    s32 v108;
-    s32 v109;
-    s32 v110;
-    s32 v111;
-    s32 v112;
-    s32 v113;
-    s32 v114;
-    s32 v115;
-    s8 v116;
-    s32 v117;
-    s16 v118;
-    s32 v119;
-    s32 v120;
-    s32 v121;
-    s16 v122;
-    s32 v123;
-    s32 v124;
-    s32 v125;
-    s32 v126;
-    s32 v127;
-    s32 v128;
-    s32 v129;
-    s32 v130;
-    s32 v131;
-    s16 v132;
-    s32 v133;
-    s16 v134;
-    s16 v135;
-    s32 v136;
-    s32 v137;
-    s32 v138;
-    s32 v139;
-    s32 v140;
-    s16 v141;
-    s32 v142;
-    s32 v143;
-    s32 v144;
-    s32 v145;
-    s32 v146;
-    s32 v147;
-    s32 v148;
-    s32 v149;
-    s32 v150;
-    s32 v151;
-    s32 v152;
-    s16 v153;
-    s32 v154;
-    s32 v155;
-    s32 v156;
-    s32 v157;
-    s32 v158;
-    s32 v159;
-    s32 v160;
-    s32 v161;
-    s32 v162;
-    v11 = *(s32 *)(a2 + 40);
-    v111 = 0;
-    v75 = *(s16 *)(a2 + 668) / 100;
-    v125 = v75 / 10 + 1;
-    v74 = v75 * 3 + 1;
-    v120 = *(s32 *)(a2 + 60);
-    v7 = *(s16 *)(*(s32 *)(a2 + 10) + *(s16 *)(a2 + 4) * 2 - 2);
-    v6 = v7;
-    v160 = v6 * 2 + 18;
-    *(s16 *)(a2 + 1020) = 0;
-    *(s16 *)(a2 + 1018) = 0;
-    *(s16 *)(a2 + 1016) = 0;
-    v162 = v160 * 8;
-    *(s16 *)(a2 + 1086) = 1;
-    v161 = v162 - v160;
-    *(s16 *)(a2 + 1088) = 0;
-    v2 = fn_009443a0(*(s32 *)(a2 + 1092), v161 * 2);
-    v1 = fn_009443a0(*(s32 *)(a2 + 1092), v160 * 4);
-    v3 = 0;
-    while (v3 < 2) {
-        if (v3 == 0) {
-            fn_005a8f60(a2);
-            if (*(s16 *)(a2 + 26) == 0) {
-                v16 = 1;
-                if (*(s32 *)(a2 + 678) == 1) {
+    Club *link_slots;
+    Club *links;
+    s32 pass;
+    s32 remaining;
+    s32 count;
+    s32 last;
+    s16 last_point;
+    s32 j;
+    s32 done_bit;
+    s16 *flag_walk;
+    s32 flag_array;
+    s32 interpolator;
+    s16 segment_last;
+    s32 *end_ptr;
+    s16 segment_first;
+    s32 has_stems;
+    s16 *coords;
+    s32 start_offset;
+    s16 start_index;
+    s32 unused;
+    s32 end_offset;
+    s16 position;
+    s16 state;
+    s32 touch_bit;
+    s32 high_point;
+    s32 point;
+    s32 low_point;
+    s32 count_2;
+    s32 count_3;
+    s32 value;
+    s32 count_4;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s32 *count_5;
+    s32 round_point_if_set_2;
+    s32 interpolate_point_2;
+    s16 value_8;
+    s16 value_9;
+    s16 second_point;
+    s16 second_point_2;
+    s32 value_10;
+    s32 value_11;
+    s32 count_6;
+    s32 value_12;
+    s32 count_7;
+    s32 value_13;
+    s32 value_14;
+    s32 *count_8;
+    s32 is_vertical;
+    s32 count_9;
+    s32 value_15;
+    s32 round_point_if_set_3;
+    s32 value_16;
+    s32 *count_10;
+    s32 interpolate_point_3;
+    s16 value_17;
+    s16 value_18;
+    s32 value_19;
+    s32 value_20;
+    s16 value_21;
+    s16 value_22;
+    s16 value_23;
+    s32 value_24;
+    s32 cross_coords;
+    s32 value_25;
+    s32 value_26;
+    s32 value_27;
+    s32 value_28;
+    s32 value_29;
+    s32 limit;
+    s32 size_class;
+    s32 value_30;
+    s32 value_31;
+    s16 value_32;
+    s16 *pointer;
+    s32 round_point_if_set_4;
+    s32 snap_point_toward_width_2;
+    s16 value_33;
+    s32 count_11;
+    s16 *pointer_2;
+    s16 value_34;
+    Club *name;
+    s32 count_12;
+    s32 value_35;
+    s32 link_total;
+    s16 *pointer_3;
+    Club *name_2;
+    s32 unused_2;
+    s16 value_36;
+    s32 value_37;
+    s32 value_38;
+    s32 i;
+    s32 value_39;
+    s16 *pointer_4;
+    s16 *pointer_5;
+    s16 value_40;
+    s32 value_41;
+    s16 value_42;
+    s32 value_43;
+    Club *name_3;
+    s16 value_44;
+    s32 value_45;
+    s32 value_46;
+    s32 count_13;
+    s32 value_47;
+    Club *name_4;
+    s32 zero;
+    s32 value_48;
+    s32 capped_last;
+    s32 contour_total;
+    s32 low_bits;
+    s8 extreme_total;
+    s32 value_49;
+    s16 value_50;
+    s16 *pointer_6;
+    s32 unused_count;
+    s32 count_14;
+    s16 count_15;
+    s32 *name_5;
+    s32 value_51;
+    s32 passes;
+    s32 value_52;
+    s32 value_53;
+    s32 count_16;
+    s32 value_54;
+    s32 count_17;
+    s16 *pointer_7;
+    s16 value_55;
+    s16 *pointer_8;
+    s16 value_56;
+    s16 value_57;
+    s16 *pointer_9;
+    s16 *pointer_10;
+    s16 *new_link;
+    s32 *new_slot;
+    s32 stem_bits;
+    s16 point_flags;
+    s32 flag_ptr;
+    s32 low;
+    s32 value_58;
+    s32 coord_delta;
+    s32 high;
+    s32 extreme_bit;
+    s32 i_2;
+    s16 *link_ptr;
+    s32 second_point_3;
+    s32 cross_delta;
+    s32 first_offset;
+    s16 first_point;
+    s32 main_delta;
+    Club *slot_ptr;
+    s32 direction;
+    s32 hint;
+    s32 hint_table;
+    s32 side_point;
+    s32 record_count;
+    s32 link_words;
+    s32 scaled_count;
+    flag_array = *(s32 *)(hinter + 40);
+    zero = 0;
+    size_class = *(s16 *)(hinter + 668) / 100;
+    passes = size_class / 10 + 1;
+    limit = size_class * 3 + 1;
+    unused_count = *(s32 *)(hinter + 60);
+    last_point = ((s16 *)*(s32 *)(hinter + 10))[*(s16 *)(hinter + 4) - 1];
+    last = last_point;
+    record_count = last * 2 + 18;
+    *(s16 *)(hinter + 1020) = 0;
+    *(s16 *)(hinter + 1018) = 0;
+    *(s16 *)(hinter + 1016) = 0;
+    scaled_count = record_count * 8;
+    *(s16 *)(hinter + 1086) = 1;
+    link_words = scaled_count - record_count;
+    *(s16 *)(hinter + 1088) = 0;
+    links = (Club *)allocate_guarded_memory((Finance *)*(s32 *)(hinter + 1092), link_words * 2);
+    link_slots = (Club *)allocate_guarded_memory((Finance *)*(s32 *)(hinter + 1092), record_count * 4);
+    pass = 0;
+    while (pass < 2) {
+        if (pass == 0) {
+            here::fn_005a8f60(hinter);
+            if (*(s16 *)(hinter + 26) == 0) {
+                has_stems = 1;
+                if (*(s32 *)(hinter + 678) == 1) {
                     goto L6_l;
                 }
             }
-            v159 = (s16)(v7 + 1);
-            fn_00934440(a2, a1, 1, v159);
-            fn_009342c0(a2, a1, -1, 0, 0, 1, 71, 114, v159, (s16)(v7 + 2));
-            v16 = 1;
+            side_point = (s16)(last_point + 1);
+            round_point_if_set(hinter, outline, 1, side_point);
+            set_stem_width_x(hinter, outline, -1, 0, 0, 1, 71, 114, side_point, (s16)(last_point + 2));
+            has_stems = 1;
         L6_l:;
             ;
-            fn_00934ab0(a2);
-            v17 = *(s32 *)(a2 + 18);
-            v68 = *(s32 *)(a2 + 22);
-            v9 = 16;
-            v147 = 4;
-            v140 = 0x5000;
-            v156 = 1;
-            v53 = 0;
-            v24 = v16;
+            get_largest_width(hinter);
+            coords = (s16 *)*(s32 *)(hinter + 18);
+            cross_coords = *(s32 *)(hinter + 22);
+            done_bit = 16;
+            extreme_bit = 4;
+            stem_bits = 0x5000;
+            direction = 1;
+            is_vertical = 0;
+            touch_bit = has_stems;
         } else {
-            fn_005a8f60(a2);
-            v53 = 1;
-            fn_00934ae0(a2);
-            fn_00934ab0(a2);
-            v17 = *(s32 *)(a2 + 22);
-            v68 = *(s32 *)(a2 + 18);
-            v9 = 32;
-            v24 = 2;
-            v147 = 8;
-            v140 = 0x2800;
-            v156 = 2;
-            v16 = 0;
+            here::fn_005a8f60(hinter);
+            is_vertical = 1;
+            get_largest_width_zipdir(hinter);
+            get_largest_width(hinter);
+            coords = (s16 *)*(s32 *)(hinter + 22);
+            cross_coords = *(s32 *)(hinter + 18);
+            done_bit = 32;
+            touch_bit = 2;
+            extreme_bit = 8;
+            stem_bits = 0x2800;
+            direction = 2;
+            has_stems = 0;
         }
-        v89 = 0;
-        v148 = 0;
-        v89 = 0;
-        if (*(s32 *)(a2 + 80) > 0) {
-            v149 = v2;
-            v155 = v1;
+        link_total = 0;
+        i_2 = 0;
+        link_total = 0;
+        if (*(s32 *)(hinter + 80) > 0) {
+            link_ptr = (s16 *)links;
+            slot_ptr = link_slots;
             do {
-                v158 = *(s32 *)(a2 + 88);
-                v157 = v158 + v148 * 8;
-                if (*(s8 *)(v158 + v148 * 8) == 3 && *(s8 *)(v157 + 1) == (s8)v156) {
-                    *(s32 *)v155 = v149;
-                    v153 = *(s16 *)(*(s32 *)(a2 + 88) + v148 * 8 + 4);
-                    *(s16 *)v149 = v153;
-                    v150 = *(s16 *)(*(s32 *)(a2 + 88) + v148 * 8 + 6);
-                    v152 = v153 * 2;
-                    v154 = *(s16 *)(v152 + v17) - *(s16 *)(v17 + v150 * 2);
-                    if (v154 < 0) {
-                        v154 = -v154;
+                hint_table = *(s32 *)(hinter + 88);
+                hint = hint_table + i_2 * 8;
+                if (*(s8 *)(hint_table + i_2 * 8) == 3 && *(s8 *)(hint + 1) == (s8)direction) {
+                    *(s32 *)slot_ptr = (s32)link_ptr;
+                    first_point = *(s16 *)(*(s32 *)(hinter + 88) + i_2 * 8 + 4);
+                    *link_ptr = first_point;
+                    second_point_3 = *(s16 *)(*(s32 *)(hinter + 88) + i_2 * 8 + 6);
+                    first_offset = first_point * 2;
+                    main_delta = *(s16 *)(first_offset + (s32)coords) - coords[second_point_3];
+                    if (main_delta < 0) {
+                        main_delta = -main_delta;
                     }
-                    v151 = *(s16 *)(v152 + v68) - *(s16 *)(v68 + v150 * 2);
-                    if (v151 < 0) {
-                        v151 = -v151;
+                    cross_delta = *(s16 *)(first_offset + cross_coords) - ((s16 *)cross_coords)[second_point_3];
+                    if (cross_delta < 0) {
+                        cross_delta = -cross_delta;
                     }
-                    if (v154 > v151 >> 3) {
-                    } else {
-                        v150 = -1;
+                    if (main_delta <= cross_delta >> 3) {
+                        second_point_3 = -1;
                     }
-                    *(s16 *)(v149 + 2) = v150;
-                    v155 = v155 + 4;
-                    *(s16 *)(v149 + 12) = 0;
-                    v89 = v89 + 1;
-                    v149 = v149 + 14;
+                    link_ptr[1] = second_point_3;
+                    slot_ptr = (Club *)slot_ptr->name;
+                    link_ptr[6] = 0;
+                    link_total++;
+                    link_ptr += 7;
                 }
-                v148 = v148 + 1;
-            } while (v148 < *(s32 *)(a2 + 80));
+                i_2++;
+            } while (i_2 < *(s32 *)(hinter + 80));
         }
-        v26 = 0;
-        v116 = 0;
-        v143 = *(s16 *)v17;
-        if (v6 >= 0) {
-            v138 = v2 + v89 * 14;
-            v139 = v1 + v89 * 4;
-            v145 = v17 - v11;
-            v25 = 0;
-            v27 = 0;
-            v116 = 0;
-            v142 = v11;
-            v146 = v143;
+        point = 0;
+        extreme_total = 0;
+        low = *coords;
+        if (last >= 0) {
+            new_link = (s16 *)((s32)links + link_total * 14);
+            new_slot = (s32 *)((s32)link_slots + link_total * 4);
+            coord_delta = (s32)coords - flag_array;
+            high_point = 0;
+            low_point = 0;
+            extreme_total = 0;
+            flag_ptr = flag_array;
+            high = low;
             do {
-                if ((s16)v53 != 0 && (s8)(*(s8 *)v142 & 64) != 0) {
-                    v89 = v89 + 1;
-                    *(s32 *)v139 = v138;
-                    *(s16 *)v138 = v26;
-                    *(s16 *)(v138 + 2) = -1;
-                    v139 = v139 + 4;
-                    *(s16 *)(v138 + 12) = 4;
-                    v138 = v138 + 14;
+                if ((s16)is_vertical != 0 && (s8)(*(s8 *)flag_ptr & 64) != 0) {
+                    link_total++;
+                    *new_slot = (s32)new_link;
+                    *new_link = point;
+                    new_link[1] = -1;
+                    new_slot++;
+                    new_link[6] = 4;
+                    new_link += 7;
                 }
-                v141 = *(s16 *)v142;
-                if ((s16)(v141 & v147) != 0) {
-                    v116 = v116 + 1;
-                    v144 = *(s16 *)(v145 + v142);
-                    if (v144 > v146) {
-                        v25 = v26;
-                    } else if (v144 < v143) {
-                        v143 = v144;
-                        v27 = v26;
-                        v144 = v146;
+                point_flags = *(s16 *)flag_ptr;
+                if ((s16)(point_flags & extreme_bit) != 0) {
+                    extreme_total++;
+                    value_58 = *(s16 *)(coord_delta + flag_ptr);
+                    if (value_58 > high) {
+                        high_point = point;
+                    } else if (value_58 < low) {
+                        low = value_58;
+                        low_point = point;
+                        value_58 = high;
                     } else {
-                        v144 = v146;
+                        value_58 = high;
                     }
-                    if ((s16)(v141 & v140) != 0) {
-                        v89 = v89 + 1;
-                        *(s32 *)v139 = v138;
-                        *(s16 *)v138 = v26;
-                        *(s16 *)(v138 + 2) = -1;
-                        v139 = v139 + 4;
-                        *(s16 *)(v138 + 12) = 0;
-                        v138 = v138 + 14;
+                    if ((s16)(point_flags & stem_bits) != 0) {
+                        link_total++;
+                        *new_slot = (s32)new_link;
+                        *new_link = point;
+                        new_link[1] = -1;
+                        new_slot++;
+                        new_link[6] = 0;
+                        new_link += 7;
                     }
-                    v146 = v144;
+                    high = value_58;
                 }
-                v26 = v26 + 1;
-                v142 = v142 + 2;
-            } while (v26 <= v6);
+                point++;
+                flag_ptr += 2;
+            } while (point <= last);
         } else {
-            v25 = 0;
-            v27 = 0;
+            high_point = 0;
+            low_point = 0;
         }
-        if ((s16)v16 != 0 && *(s32 *)(a2 + 678) == 2) {
-            v114 = *(s16 *)a1;
-            if (v114 > 16) {
-                v114 = 16;
+        if ((s16)has_stems != 0 && *(s32 *)(hinter + 678) == 2) {
+            contour_total = *(s16 *)outline;
+            if (contour_total > 16) {
+                contour_total = 16;
             }
-            v113 = v6;
-            if (v6 > 303) {
-                v113 = 303;
+            capped_last = last;
+            if (last > 303) {
+                capped_last = 303;
             }
-            v115 = (u8)(v116 & 63);
-            v112 = ((v113 * 18 - 1372) * (v114 * 354 - 1257) >> 10 >> 4) + (((v115 * 81 - 1270) * (v113 * 18 - 1372) >> 10) * 370 >> 10) + ((((v115 * 81 - 1270) * (v115 * 81 - 1270) >> 10) * (v115 * 81 - 1270) >> 10) * 87 >> 10) + (((v115 * 81 - 1270) * (v114 * 354 - 1257) >> 10) * 100 >> 10) + ((((v114 * 354 - 1257) * (v114 * 354 - 1257) >> 10) * (v114 * 354 - 1257) >> 10) * 57 >> 10) + (((v113 * 18 - 1372) * (v113 * 18 - 1372) >> 10) * (v113 * 18 - 1372) >> 18) + (v115 * 0x1296c - 0x123748 >> 10) + (v114 * 0x1f758 - 0x6fb4c >> 10) - ((((v113 * 18 - 1372) * (v114 * 354 - 1257) >> 10) * (v115 * 81 - 1270) >> 10) * 78 >> 10) - (((v115 * 81 - 1270) * (v115 * 81 - 1270) >> 10) * 685 >> 10) - (((v114 * 354 - 1257) * (v114 * 354 - 1257) >> 10) * 307 >> 10) - (((v113 * 18 - 1372) * (v113 * 18 - 1372) >> 10) * 140 >> 10) - (v113 * 18 - 1372 >> 3) + 567;
-            if (v112 > 0 && v112 < 333 && v114 <= 3 && v115 <= 14 && v113 <= 86 && v114 * 5 > v115) {
-                v112 = 0;
+            low_bits = (u8)(extreme_total & 63);
+            value_48 = ((capped_last * 18 - 1372) * (contour_total * 354 - 1257) >> 10 >> 4) + (((low_bits * 81 - 1270) * (capped_last * 18 - 1372) >> 10) * 370 >> 10) + ((((low_bits * 81 - 1270) * (low_bits * 81 - 1270) >> 10) * (low_bits * 81 - 1270) >> 10) * 87 >> 10) + (((low_bits * 81 - 1270) * (contour_total * 354 - 1257) >> 10) * 100 >> 10) + ((((contour_total * 354 - 1257) * (contour_total * 354 - 1257) >> 10) * (contour_total * 354 - 1257) >> 10) * 57 >> 10) + (((capped_last * 18 - 1372) * (capped_last * 18 - 1372) >> 10) * (capped_last * 18 - 1372) >> 18) + (low_bits * 0x1296c - 0x123748 >> 10) + (contour_total * 0x1f758 - 0x6fb4c >> 10) - ((((capped_last * 18 - 1372) * (contour_total * 354 - 1257) >> 10) * (low_bits * 81 - 1270) >> 10) * 78 >> 10) - (((low_bits * 81 - 1270) * (low_bits * 81 - 1270) >> 10) * 685 >> 10) - (((contour_total * 354 - 1257) * (contour_total * 354 - 1257) >> 10) * 307 >> 10) - (((capped_last * 18 - 1372) * (capped_last * 18 - 1372) >> 10) * 140 >> 10) - (capped_last * 18 - 1372 >> 3) + 567;
+            if (value_48 > 0 && value_48 < 333 && contour_total <= 3 && low_bits <= 14 && capped_last <= 86 && contour_total * 5 > low_bits) {
+                value_48 = 0;
             }
-            v111 = v112 > 0;
+            zero = value_48 > 0;
         }
-        v137 = v2 + v89 * 14;
-        *(s32 *)(v1 + v89 * 4) = v137;
-        v135 = v111 != 0 ? 4 : 0;
-        *(s16 *)v137 = v27;
-        v89 = v89 + 1;
-        *(s16 *)(v137 + 2) = -1;
-        *(s16 *)(v137 + 12) = v135;
-        v87 = v89 + 1;
-        v136 = v2 + v89 * 14;
-        *(s32 *)(v1 + v87 * 4 - 4) = v136;
-        *(s16 *)v136 = v25;
-        *(s16 *)(v136 + 2) = -1;
-        *(s16 *)(v136 + 12) = v135;
-        if ((s16)v16 != 0 && *(s16 *)(a2 + 26) == 0 && *(s32 *)(a2 + 678) == 1) {
-            v134 = v7 + 1;
-            v132 = v7 + 2;
-            v133 = v2 + v87 * 14;
-            *(s32 *)(v1 + v87 * 4) = v133;
-            *(s16 *)v133 = v134;
-            v88 = v87 + 1;
-            *(s16 *)(v133 + 2) = -1;
-            *(s16 *)(v133 + 12) = 0;
-            v87 = v88 + 1;
-            v131 = v2 + v88 * 14;
-            *(s32 *)(v1 + v87 * 4 - 4) = v131;
-            *(s16 *)v131 = v132;
-            *(s16 *)(v131 + 2) = -1;
-            *(s16 *)(v131 + 12) = 0;
+        pointer_10 = (s16 *)((s32)links + link_total * 14);
+        ((s32 *)link_slots)[link_total] = (s32)pointer_10;
+        value_57 = zero != 0 ? 4 : 0;
+        *pointer_10 = low_point;
+        link_total++;
+        pointer_10[1] = -1;
+        pointer_10[6] = value_57;
+        count_12 = link_total + 1;
+        pointer_9 = (s16 *)((s32)links + link_total * 14);
+        ((s32 *)link_slots)[count_12 - 1] = (s32)pointer_9;
+        *pointer_9 = high_point;
+        pointer_9[1] = -1;
+        pointer_9[6] = value_57;
+        if ((s16)has_stems != 0 && *(s16 *)(hinter + 26) == 0 && *(s32 *)(hinter + 678) == 1) {
+            value_56 = last_point + 1;
+            value_55 = last_point + 2;
+            pointer_8 = (s16 *)((s32)links + count_12 * 14);
+            ((s32 *)link_slots)[count_12] = (s32)pointer_8;
+            *pointer_8 = value_56;
+            value_35 = count_12 + 1;
+            pointer_8[1] = -1;
+            pointer_8[6] = 0;
+            count_12 = value_35 + 1;
+            pointer_7 = (s16 *)((s32)links + value_35 * 14);
+            ((s32 *)link_slots)[count_12 - 1] = (s32)pointer_7;
+            *pointer_7 = value_55;
+            pointer_7[1] = -1;
+            pointer_7[6] = 0;
         }
-        v130 = (v87 - 2) / 2;
-        if (v130 >= 0) {
+        count_17 = (count_12 - 2) / 2;
+        if (count_17 >= 0) {
             do {
-                fn_0093d780(v1, v130, v87 - 1, v17);
-                v130 = v130 - 1;
-            } while (v130 >= 0);
+                sift_heap((u32 *)link_slots, count_17, count_12 - 1, coords);
+                count_17--;
+            } while (count_17 >= 0);
         }
-        v128 = v87 - 1;
-        if (v128 > 0) {
+        count_16 = count_12 - 1;
+        if (count_16 > 0) {
             do {
-                v129 = *(s32 *)(v1 + v128 * 4);
-                *(s32 *)(v1 + v128 * 4) = *(s32 *)v1;
-                *(s32 *)v1 = v129;
-                v128 = v128 - 1;
-                fn_0093d780(v1, 0, v128, v17);
-            } while (v128 > 0);
+                value_54 = ((s32 *)link_slots)[count_16];
+                ((s32 *)link_slots)[count_16] = *(s32 *)link_slots;
+                *(s32 *)link_slots = value_54;
+                count_16--;
+                sift_heap((u32 *)link_slots, 0, count_16, coords);
+            } while (count_16 > 0);
         }
-        v127 = v6 + 2;
-        if (v127 >= 0) {
-            memset((s32 *)v120, -1, v127 * 2 + 2);
+        value_53 = last + 2;
+        if (value_53 >= 0) {
+            memset((s32 *)unused_count, -1, value_53 * 2 + 2);
         }
-        v122 = 0;
-        *(s16 *)(*(s32 *)v1 + 6) = 0;
-        *(s16 *)(v120 + *(s16 *)*(s32 *)v1 * 2) = 0;
-        if (v87 > 1) {
-            v121 = v87 - 1;
-            v123 = v1 + 4;
+        count_15 = 0;
+        *(s16 *)(*(s32 *)link_slots + 6) = 0;
+        ((s16 *)unused_count)[*(s16 *)*(s32 *)link_slots] = 0;
+        if (count_12 > 1) {
+            count_14 = count_12 - 1;
+            name_5 = (s32 *)link_slots->name;
             do {
-                v126 = *(s16 *)(v17 + *(s16 *)*(s32 *)v123 * 2) - *(s16 *)(v17 + *(s16 *)*(s32 *)(v123 - 4) * 2);
-                if (v126 < 0) {
-                    v126 = -v126;
+                value_52 = coords[*(s16 *)*name_5] - coords[*(s16 *)name_5[-1]];
+                if (value_52 < 0) {
+                    value_52 = -value_52;
                 }
-                if (v126 > v125) {
-                    v122 = v122 + 1;
+                if (value_52 > passes) {
+                    count_15++;
                 }
-                v124 = v123 + 4;
-                *(s16 *)(*(s32 *)v123 + 6) = v122;
-                *(s16 *)(v120 + *(s16 *)*(s32 *)v123 * 2) = v122;
-                v121 = v121 - 1;
-                v123 = v124;
-            } while (v121 != 0);
+                value_51 = (s32)(name_5 + 1);
+                *(s16 *)(*name_5 + 6) = count_15;
+                ((s16 *)unused_count)[*(s16 *)*name_5] = count_15;
+                count_14--;
+                name_5 = (s32 *)value_51;
+            } while (count_14 != 0);
         }
-        if (v87 > 0) {
-            v110 = v1;
-            v108 = v87;
+        if (count_12 > 0) {
+            name_4 = link_slots;
+            count_13 = count_12;
             do {
-                v119 = *(s32 *)v110;
-                v118 = *(s16 *)(v119 + 2);
-                if (v118 >= 0) {
-                    v117 = *(s16 *)(v120 + v118 * 2);
+                pointer_6 = (s16 *)*(s32 *)name_4;
+                value_50 = pointer_6[1];
+                if (value_50 >= 0) {
+                    value_49 = ((s16 *)unused_count)[value_50];
                 } else {
-                    v117 = -1;
+                    value_49 = -1;
                 }
-                *(s16 *)(v119 + 8) = v117;
-                v109 = *(s32 *)v110;
-                if ((s8)(*(s8 *)(v109 + 12) & 4) != 0) {
-                    if (v111 != 0) {
-                        *(s16 *)(*(s32 *)v110 + 4) = 0x270f;
+                pointer_6[4] = value_49;
+                value_47 = *(s32 *)name_4;
+                if ((s8)(*(s8 *)(value_47 + 12) & 4) != 0) {
+                    if (zero != 0) {
+                        *(s16 *)(*(s32 *)name_4 + 4) = 0x270f;
                     } else {
-                        *(s16 *)(*(s32 *)v110 + 4) = fn_00933b20(a2, *(s16 *)v109);
+                        *(s16 *)(*(s32 *)name_4 + 4) = find_blue_zone(hinter, *(s16 *)value_47);
                     }
                 } else {
-                    *(s16 *)(v109 + 4) = -1;
+                    *(s16 *)(value_47 + 4) = -1;
                 }
-                v110 = v110 + 4;
-                v108 = v108 - 1;
-            } while (v108 != 0);
+                name_4 = (Club *)name_4->name;
+                count_13--;
+            } while (count_13 != 0);
         }
-        v95 = 0;
-        for (v96 = 1; v96 < v87; v96 = v96 + 1) {
-            v99 = *(s32 *)(v1 + v95 * 4);
-            v98 = *(s32 *)(v96 * 4 + v1);
-            if (*(s16 *)(v99 + 6) == *(s16 *)(v98 + 6)) {
-                v103 = *(s16 *)v98 * 2;
-                v101 = *(s16 *)(v99 + 2) * 2;
-                v102 = *(s16 *)(v103 + v68);
-                v100 = *(s16 *)(v101 + v68);
-                if (*(s16 *)(v103 + v17) != *(s16 *)(v101 + v17)) {
-                    if (v102 > v100) {
-                        if (v96 * 4 != 0 && v96 != v87 - 1) {
+        value_38 = 0;
+        for (i = 1; i < count_12; i++) {
+            pointer_5 = (s16 *)((s32 *)link_slots)[value_38];
+            pointer_4 = (s16 *)((s32 *)link_slots)[i];
+            if (pointer_5[3] == pointer_4[3]) {
+                value_43 = *pointer_4 * 2;
+                value_41 = pointer_5[1] * 2;
+                value_42 = *(s16 *)(value_43 + cross_coords);
+                value_40 = *(s16 *)(value_41 + cross_coords);
+                if (*(s16 *)(value_43 + (s32)coords) != *(s16 *)(value_41 + (s32)coords)) {
+                    if (value_42 > value_40) {
+                        if (i * 4 != 0 && i != count_12 - 1) {
                             goto L105_l;
                         }
                     } else {
-                        if (v95 != 0) {
-                            if (v95 == v87 - 1) {
+                        if (value_38 != 0) {
+                            if (value_38 == count_12 - 1) {
                                 goto L107_l;
                             }
                             goto L89_l;
@@ -482,331 +465,329 @@ s32 fn_0093c680(s32 a1, s32 a2)
                 ;
             L89_l:;
                 ;
-                *(s16 *)(v98 + 12) = *(s16 *)(v98 + 12) | *(s16 *)(v99 + 12);
-                v107 = *(s32 *)(v96 * 4 + v1);
-                if (*(s16 *)(v107 + 4) < 0) {
-                    *(s16 *)(v107 + 4) = *(s16 *)(*(s32 *)(v1 + v95 * 4) + 4);
+                pointer_4[6] = pointer_4[6] | pointer_5[6];
+                value_46 = ((s32 *)link_slots)[i];
+                if (*(s16 *)(value_46 + 4) < 0) {
+                    *(s16 *)(value_46 + 4) = *(s16 *)(((s32 *)link_slots)[value_38] + 4);
                 }
-                v105 = *(s16 *)(*(s32 *)(v1 + v95 * 4) + 8);
-                if (v105 >= 0) {
-                    v106 = *(s32 *)(v96 * 4 + v1);
-                    if (*(s16 *)(v106 + 8) < 0) {
-                        *(s16 *)(v106 + 8) = v105;
+                value_44 = *(s16 *)(((s32 *)link_slots)[value_38] + 8);
+                if (value_44 >= 0) {
+                    value_45 = ((s32 *)link_slots)[i];
+                    if (*(s16 *)(value_45 + 8) < 0) {
+                        *(s16 *)(value_45 + 8) = value_44;
                     }
                 }
-                *(s8 *)(*(s32 *)(v1 + v95 * 4) + 12) = *(s8 *)(*(s32 *)(v1 + v95 * 4) + 12) | 1;
+                *(s8 *)(((s32 *)link_slots)[value_38] + 12) = *(s8 *)(((s32 *)link_slots)[value_38] + 12) | 1;
                 goto L95_l;
             L105_l:;
                 ;
-                if (v102 <= v100) {
+                if (value_42 <= value_40) {
                     goto L88_l;
                 }
             L107_l:;
                 ;
-                *(s16 *)(v99 + 12) = *(s16 *)(v99 + 12) | *(s16 *)(v98 + 12);
-                v97 = *(s32 *)(v1 + v95 * 4);
-                if (*(s16 *)(v97 + 4) < 0) {
-                    *(s16 *)(v97 + 4) = *(s16 *)(*(s32 *)(v96 * 4 + v1) + 4);
+                pointer_5[6] = pointer_5[6] | pointer_4[6];
+                value_39 = ((s32 *)link_slots)[value_38];
+                if (*(s16 *)(value_39 + 4) < 0) {
+                    *(s16 *)(value_39 + 4) = *(s16 *)(((s32 *)link_slots)[i] + 4);
                 }
-                v93 = *(s16 *)(*(s32 *)(v96 * 4 + v1) + 8);
-                if (v93 >= 0) {
-                    v94 = *(s32 *)(v1 + v95 * 4);
-                    if (*(s16 *)(v94 + 8) < 0) {
-                        *(s16 *)(v94 + 8) = v93;
+                value_36 = *(s16 *)(((s32 *)link_slots)[i] + 8);
+                if (value_36 >= 0) {
+                    value_37 = ((s32 *)link_slots)[value_38];
+                    if (*(s16 *)(value_37 + 8) < 0) {
+                        *(s16 *)(value_37 + 8) = value_36;
                     }
                 }
-                *(s8 *)(*(s32 *)(v96 * 4 + v1) + 12) = *(s8 *)(*(s32 *)(v96 * 4 + v1) + 12) | 1;
-                goto L96_l;
+                *(s8 *)(((s32 *)link_slots)[i] + 12) = *(s8 *)(((s32 *)link_slots)[i] + 12) | 1;
+                continue;
             }
         L95_l:;
             ;
-            v95 = v96;
-        L96_l:;
-            ;
+            value_38 = i;
         }
-        v5 = 0;
-        v5 = 0;
-        if (v87 > 0) {
-            v91 = v1;
-            v104 = v1;
+        count = 0;
+        count = 0;
+        if (count_12 > 0) {
+            name_2 = link_slots;
+            name_3 = link_slots;
             do {
-                v90 = *(s32 *)v91;
-                if (((Bits0_1 *)(v90 + 12))->field == 0) {
-                    *(s16 *)(v90 + 10) = -1;
-                    *(s32 *)v104 = *(s32 *)v91;
-                    v5 = v5 + 1;
-                    v104 = v104 + 4;
+                pointer_3 = (s16 *)*(s32 *)name_2;
+                if (((Bits0_1 *)(s32)(pointer_3 + 6))->field == 0) {
+                    pointer_3[5] = -1;
+                    *(s32 *)name_3 = *(s32 *)name_2;
+                    count++;
+                    name_3 = (Club *)name_3->name;
                 } else {
-                    *(s16 *)(v11 + *(s16 *)v90 * 2) = *(s16 *)(v11 + *(s16 *)v90 * 2) | v24;
+                    ((s16 *)flag_array)[*pointer_3] = ((s16 *)flag_array)[*pointer_3] | touch_bit;
                 }
-                v91 = v91 + 4;
-                v87 = v87 - 1;
-            } while (v87 != 0);
+                name_2 = (Club *)name_2->name;
+                count_12--;
+            } while (count_12 != 0);
         }
-        v83 = 0;
-        if (v5 > 0) {
-            v86 = v1;
+        count_11 = 0;
+        if (count > 0) {
+            name = link_slots;
             do {
-                v85 = *(s16 *)(*(s32 *)v86 + 8);
-                if (v85 >= 0) {
-                    v84 = *(s32 *)(v1 + v85 * 4);
-                    if (*(s16 *)(v84 + 8) != v83) {
-                        *(s16 *)(v84 + 10) = v83;
+                value_34 = *(s16 *)(*(s32 *)name + 8);
+                if (value_34 >= 0) {
+                    pointer_2 = (s16 *)((s32 *)link_slots)[value_34];
+                    if (pointer_2[4] != count_11) {
+                        pointer_2[5] = count_11;
                     }
                 }
-                v83 = v83 + 1;
-                v86 = v86 + 4;
-            } while (v83 < v5);
-            if (v5 > 0) {
-                v79 = *(s32 *)v1;
-                v78 = *(s16 *)v79;
-                v82 = *(s16 *)(v79 + 4);
-                if (v82 >= 0) {
-                    v81 = (u32)fn_00934480;
-                    if ((s16)v16 == 0) {
-                        v81 = (u32)fn_009344e0;
+                count_11++;
+                name = (Club *)name->name;
+            } while (count_11 < count);
+            if (count > 0) {
+                pointer = (s16 *)*(s32 *)link_slots;
+                value_32 = *pointer;
+                value_33 = pointer[2];
+                if (value_33 >= 0) {
+                    snap_point_toward_width_2 = (u32)snap_point_toward_width;
+                    if ((s16)has_stems == 0) {
+                        snap_point_toward_width_2 = (u32)snap_point_toward_width_zipdir;
                     }
-                    v77 = v78;
-                    ((void (*)(s32, s32, s32, s32, s16))v81)(a2, a1, 1, v77, v82);
+                    value_31 = value_32;
+                    ((void (*)(s32, s32, s32, s32, s16))snap_point_toward_width_2)(hinter, outline, 1, value_31, value_33);
                 } else {
-                    v80 = (u32)fn_00934440;
-                    if ((s16)v16 == 0) {
-                        v80 = (u32)fn_00934460;
+                    round_point_if_set_4 = (u32)round_point_if_set;
+                    if ((s16)has_stems == 0) {
+                        round_point_if_set_4 = (u32)here::fn_00934460;
                     }
-                    v77 = v78;
-                    ((void (*)(s32, s32, s32, s32))v80)(a2, a1, 1, v77);
+                    value_31 = value_32;
+                    ((void (*)(s32, s32, s32, s32))round_point_if_set_4)(hinter, outline, 1, value_31);
                 }
-                *(s16 *)(v11 + v77 * 2) = *(s16 *)(v11 + v77 * 2) | v9;
-                *(s8 *)(*(s32 *)v1 + 12) = *(s8 *)(*(s32 *)v1 + 12) | 2;
-                fn_009340a0(a2);
-                v28 = 0;
-                if (v5 > 0) {
-                    v30 = 0;
-                    v46 = 0;
+                ((s16 *)flag_array)[value_31] = ((s16 *)flag_array)[value_31] | done_bit;
+                *(s8 *)(*(s32 *)link_slots + 12) = *(s8 *)(*(s32 *)link_slots + 12) | 2;
+                reset_step_sizes(hinter);
+                count_2 = 0;
+                if (count > 0) {
+                    value = 0;
+                    value_11 = 0;
                     while (1) {
-                        v35 = *(s32 *)(v1 + v28 * 4);
-                        v76 = -1;
-                        v43 = *(s16 *)v35;
-                        v33 = *(s16 *)(v35 + 8);
-                        v76 = -1;
-                        if (v33 >= 0) {
-                            if ((s8)(*(s8 *)(*(s32 *)(v1 + v33 * 4) + 12) & 2) != 0) {
-                                v76 = v33;
-                                v33 = -1;
+                        value_5 = ((s32 *)link_slots)[count_2];
+                        value_30 = -1;
+                        second_point = *(s16 *)value_5;
+                        value_3 = *(s16 *)(value_5 + 8);
+                        value_30 = -1;
+                        if (value_3 >= 0) {
+                            if ((s8)(*(s8 *)(((s32 *)link_slots)[value_3] + 12) & 2) != 0) {
+                                value_30 = value_3;
+                                value_3 = -1;
                             }
                         } else {
-                            v33 = -1;
+                            value_3 = -1;
                         }
-                        v34 = *(s16 *)(v35 + 10);
-                        if (v34 >= 0) {
-                            if ((s8)(*(s8 *)(*(s32 *)(v1 + v34 * 4) + 12) & 2) != 0) {
-                                if (v76 < 0 || v76 <= v34) {
-                                    v76 = v34;
+                        value_4 = *(s16 *)(value_5 + 10);
+                        if (value_4 >= 0) {
+                            if ((s8)(*(s8 *)(((s32 *)link_slots)[value_4] + 12) & 2) != 0) {
+                                if (value_30 < 0 || value_30 <= value_4) {
+                                    value_30 = value_4;
                                 }
-                            } else if (v33 < 0 || v33 >= v34) {
-                                v33 = v34;
+                            } else if (value_3 < 0 || value_3 >= value_4) {
+                                value_3 = value_4;
                             }
                         }
-                        if ((s8)(*(s8 *)(v35 + 12) & 2) == 0) {
-                            if (v76 >= 0) {
-                                fn_00933da0(a2, a1, v17, v16, v53, 64, 1, 66, 108, *(s16 *)*(s32 *)(v1 + v76 * 4), v43);
+                        if ((s8)(*(s8 *)(value_5 + 12) & 2) == 0) {
+                            if (value_30 >= 0) {
+                                link_stem(hinter, outline, (s32)coords, has_stems, is_vertical, 64, 1, 66, 108, *(s16 *)((s32 *)link_slots)[value_30], second_point);
                             } else {
-                                v65 = *(s16 *)*(s32 *)(v1 + v28 * 4 - 4);
-                                if (v28 > 1) {
-                                    v66 = *(s16 *)*(s32 *)(v1 + v28 * 4 - 8);
-                                    v71 = v43 * 2;
-                                    v69 = v65 * 2;
-                                    v73 = *(s16 *)(v71 + v17) - *(s16 *)(v69 + v17);
-                                    if (v73 < 0) {
-                                        v73 = -v73;
+                                value_22 = *(s16 *)((s32 *)link_slots)[count_2 - 1];
+                                if (count_2 > 1) {
+                                    value_23 = *(s16 *)((s32 *)link_slots)[count_2 - 2];
+                                    value_27 = second_point * 2;
+                                    value_25 = value_22 * 2;
+                                    value_29 = *(s16 *)(value_27 + (s32)coords) - *(s16 *)(value_25 + (s32)coords);
+                                    if (value_29 < 0) {
+                                        value_29 = -value_29;
                                     }
-                                    v70 = *(s16 *)(v71 + v68);
-                                    v67 = v70 - *(s16 *)(v69 + v68);
-                                    if (v67 < 0) {
-                                        v67 = -v67;
+                                    value_26 = *(s16 *)(value_27 + cross_coords);
+                                    value_24 = value_26 - *(s16 *)(value_25 + cross_coords);
+                                    if (value_24 < 0) {
+                                        value_24 = -value_24;
                                     }
-                                    v72 = v70 - *(s16 *)(v68 + v66 * 2);
-                                    if (v72 < 0) {
-                                        v72 = -v72;
+                                    value_28 = value_26 - ((s16 *)cross_coords)[value_23];
+                                    if (value_28 < 0) {
+                                        value_28 = -value_28;
                                     }
-                                    if (v73 > v74 && v67 > v73 * 2 && v72 < v67 / 8) {
-                                        v65 = v66;
+                                    if (value_29 > limit && value_24 > value_29 * 2 && value_28 < value_24 / 8) {
+                                        value_22 = value_23;
                                     }
                                 }
-                                fn_00933e50(a2, a1, v16, v53, *(s16 *)*(s32 *)(v1 + v30 * 4), v65, v43);
+                                here::fn_00933e50(hinter, outline, has_stems, is_vertical, *(s16 *)((s32 *)link_slots)[value], value_22, second_point);
                             }
-                            fn_009341e0(a2, a1, v16, *(s16 *)*(s32 *)(v1 + v28 * 4 - 4), v43);
-                            if (v46 > v28) {
-                                fn_00934220(a2, a1, v16, *(s16 *)*(s32 *)(v1 + v46 * 4), v43);
+                            here::fn_009341e0(hinter, outline, has_stems, *(s16 *)((s32 *)link_slots)[count_2 - 1], second_point);
+                            if (value_11 > count_2) {
+                                here::fn_00934220(hinter, outline, has_stems, *(s16 *)((s32 *)link_slots)[value_11], second_point);
                             }
-                            *(s16 *)(v11 + v43 * 2) = *(s16 *)(v11 + v43 * 2) | v9;
-                            *(s8 *)(*(s32 *)(v1 + v28 * 4) + 12) = *(s8 *)(*(s32 *)(v1 + v28 * 4) + 12) | 2;
+                            ((s16 *)flag_array)[second_point] = ((s16 *)flag_array)[second_point] | done_bit;
+                            *(s8 *)(((s32 *)link_slots)[count_2] + 12) = *(s8 *)(((s32 *)link_slots)[count_2] + 12) | 2;
                         }
-                        v64 = *(s16 *)(*(s32 *)(v1 + v28 * 4) + 4);
-                        if (v64 >= 0 && v28 != v30) {
-                            fn_009340d0(a2, a1, v16, v64, v43);
-                            if (*(s32 *)(a2 + 1074) != 0) {
-                                v28 = v5 - 1;
-                                v46 = v30;
-                                if (v28 > v30) {
-                                    v62 = v1 + v28 * 4;
-                                    v29 = v28 - v30;
-                                    v28 = v28 - v29;
+                        value_21 = *(s16 *)(((s32 *)link_slots)[count_2] + 4);
+                        if (value_21 >= 0 && count_2 != value) {
+                            here::fn_009340d0(hinter, outline, has_stems, value_21, second_point);
+                            if (*(s32 *)(hinter + 1074) != 0) {
+                                count_2 = count - 1;
+                                value_11 = value;
+                                if (count_2 > value) {
+                                    value_19 = (s32)link_slots + count_2 * 4;
+                                    count_3 = count_2 - value;
+                                    count_2 -= count_3;
                                     do {
-                                        v63 = v62 - 4;
-                                        *(s16 *)(*(s32 *)v62 + 12) = *(s16 *)(*(s32 *)v62 + 12) & 0xfffd;
-                                        v29 = v29 - 1;
-                                        v62 = v63;
-                                    } while (v29 != 0);
-                                    v46 = v30;
+                                        value_20 = value_19 - 4;
+                                        *(s16 *)(*(s32 *)value_19 + 12) = *(s16 *)(*(s32 *)value_19 + 12) & 0xfffd;
+                                        count_3--;
+                                        value_19 = value_20;
+                                    } while (count_3 != 0);
+                                    value_11 = value;
                                     continue;
                                 }
                                 continue;
                             }
-                            if (*(s32 *)(a2 + 1070) != 0) {
-                                v55 = v30 + 1;
-                                v61 = *(s16 *)*(s32 *)(v1 + v30 * 4);
-                                v60 = *(s16 *)*(s32 *)(v1 + v28 * 4);
-                                if (v55 < v28) {
-                                    v58 = v1 + v55 * 4;
-                                    v54 = v28 - v55;
+                            if (*(s32 *)(hinter + 1070) != 0) {
+                                value_15 = value + 1;
+                                value_18 = *(s16 *)((s32 *)link_slots)[value];
+                                value_17 = *(s16 *)((s32 *)link_slots)[count_2];
+                                if (value_15 < count_2) {
+                                    count_10 = (s32 *)((s32)link_slots + value_15 * 4);
+                                    count_9 = count_2 - value_15;
                                     do {
-                                        v59 = (u32)fn_00934540;
-                                        v57 = *(s16 *)*(s32 *)v58;
-                                        if ((s16)v16 == 0) {
-                                            v59 = (u32)fn_00934590;
+                                        interpolate_point_3 = (u32)interpolate_point;
+                                        value_16 = *(s16 *)*count_10;
+                                        if ((s16)has_stems == 0) {
+                                            interpolate_point_3 = (u32)interpolate_point_alt;
                                         }
-                                        ((void (*)(s32, s32, s32, s32, s32))v59)(a2, a1, v61, v57, v60);
-                                        if (*(s32 *)(a2 + 1096) == 0) {
-                                            v56 = (u32)fn_00934440;
-                                            if ((s16)v16 == 0) {
-                                                v56 = (u32)fn_00934460;
+                                        ((void (*)(s32, s32, s32, s32, s32))interpolate_point_3)(hinter, outline, value_18, value_16, value_17);
+                                        if (*(s32 *)(hinter + 1096) == 0) {
+                                            round_point_if_set_3 = (u32)round_point_if_set;
+                                            if ((s16)has_stems == 0) {
+                                                round_point_if_set_3 = (u32)here::fn_00934460;
                                             }
-                                            ((void (*)(s32, s32, s32, s32))v56)(a2, a1, 1, v57);
+                                            ((void (*)(s32, s32, s32, s32))round_point_if_set_3)(hinter, outline, 1, value_16);
                                         }
-                                        v58 = v58 + 4;
-                                        v54 = v54 - 1;
-                                    } while (v54 != 0);
+                                        count_10++;
+                                        count_9--;
+                                    } while (count_9 != 0);
                                 }
                             }
-                            v30 = v28;
+                            value = count_2;
                         }
-                        if (v33 >= 0) {
-                            v45 = *(s32 *)(v1 + v33 * 4);
-                            if ((s8)(*(s8 *)(v45 + 12) & 2) == 0) {
-                                v44 = *(s16 *)v45;
-                                fn_00933da0(a2, a1, v17, v16, v53, 64, 1, 66, 108, v43, v44);
-                                *(s8 *)(*(s32 *)(v1 + v33 * 4) + 12) = *(s8 *)(*(s32 *)(v1 + v33 * 4) + 12) | 2;
-                                *(s16 *)(v11 + v44 * 2) = *(s16 *)(v11 + v44 * 2) | v9;
-                                if (v33 > v46) {
-                                    v49 = v33;
-                                    if (v33 > v30) {
-                                        v52 = v1 + v33 * 4;
-                                        v49 = v33;
+                        if (value_3 >= 0) {
+                            value_10 = ((s32 *)link_slots)[value_3];
+                            if ((s8)(*(s8 *)(value_10 + 12) & 2) == 0) {
+                                second_point_2 = *(s16 *)value_10;
+                                link_stem(hinter, outline, (s32)coords, has_stems, is_vertical, 64, 1, 66, 108, second_point, second_point_2);
+                                *(s8 *)(((s32 *)link_slots)[value_3] + 12) = *(s8 *)(((s32 *)link_slots)[value_3] + 12) | 2;
+                                ((s16 *)flag_array)[second_point_2] = ((s16 *)flag_array)[second_point_2] | done_bit;
+                                if (value_3 > value_11) {
+                                    count_7 = value_3;
+                                    if (value_3 > value) {
+                                        count_8 = (s32 *)((s32)link_slots + value_3 * 4);
+                                        count_7 = value_3;
                                         do {
-                                            if (*(s16 *)(*(s32 *)v52 + 4) >= 0) {
+                                            if (*(s16 *)(*count_8 + 4) >= 0) {
                                                 break;
                                             }
-                                            v49 = v49 - 1;
-                                            v52 = v52 - 4;
-                                        } while (v49 > v30);
+                                            count_7--;
+                                            count_8--;
+                                        } while (count_7 > value);
                                     }
-                                    v48 = v49 - 1;
-                                    v46 = v33;
-                                    if (v48 > v30) {
-                                        v50 = v1 + v48 * 4;
-                                        v47 = v48 - v30;
+                                    value_12 = count_7 - 1;
+                                    value_11 = value_3;
+                                    if (value_12 > value) {
+                                        value_13 = (s32)link_slots + value_12 * 4;
+                                        count_6 = value_12 - value;
                                         do {
-                                            v51 = v50 - 4;
-                                            v47 = v47 - 1;
-                                            *(s16 *)(*(s32 *)v50 + 4) = -1;
-                                            v50 = v51;
-                                        } while (v47 != 0);
-                                        v46 = v33;
+                                            value_14 = value_13 - 4;
+                                            count_6--;
+                                            *(s16 *)(*(s32 *)value_13 + 4) = -1;
+                                            value_13 = value_14;
+                                        } while (count_6 != 0);
+                                        value_11 = value_3;
                                     }
                                 } else {
-                                    fn_00934260(a2, a1, v16, *(s16 *)*(s32 *)(v1 + v46 * 4), v44, v43);
+                                    here::fn_00934260(hinter, outline, has_stems, *(s16 *)((s32 *)link_slots)[value_11], second_point_2, second_point);
                                 }
-                                v32 = v28 + 1;
-                                v42 = *(s16 *)*(s32 *)(v1 + v28 * 4);
-                                v41 = *(s16 *)*(s32 *)(v1 + v33 * 4);
-                                if (v32 < v33) {
-                                    v31 = v33 - v32;
-                                    v38 = v1 + v32 * 4;
+                                value_2 = count_2 + 1;
+                                value_9 = *(s16 *)((s32 *)link_slots)[count_2];
+                                value_8 = *(s16 *)((s32 *)link_slots)[value_3];
+                                if (value_2 < value_3) {
+                                    count_4 = value_3 - value_2;
+                                    count_5 = (s32 *)((s32)link_slots + value_2 * 4);
                                     do {
-                                        v37 = *(s32 *)v38;
-                                        v36 = *(s16 *)v37;
-                                        if ((s8)(*(s8 *)(v37 + 12) & 2) == 0 && *(s16 *)(v37 + 8) < 0 && *(s16 *)(v37 + 10) < 0) {
-                                            v40 = (u32)fn_00934540;
-                                            if ((s16)v16 == 0) {
-                                                v40 = (u32)fn_00934590;
+                                        value_7 = *count_5;
+                                        value_6 = *(s16 *)value_7;
+                                        if ((s8)(*(s8 *)(value_7 + 12) & 2) == 0 && *(s16 *)(value_7 + 8) < 0 && *(s16 *)(value_7 + 10) < 0) {
+                                            interpolate_point_2 = (u32)interpolate_point;
+                                            if ((s16)has_stems == 0) {
+                                                interpolate_point_2 = (u32)interpolate_point_alt;
                                             }
-                                            ((void (*)(s32, s32, s32, s32, s32))v40)(a2, a1, v42, v36, v41);
-                                            v39 = (u32)fn_00934440;
-                                            if ((s16)v16 == 0) {
-                                                v39 = (u32)fn_00934460;
+                                            ((void (*)(s32, s32, s32, s32, s32))interpolate_point_2)(hinter, outline, value_9, value_6, value_8);
+                                            round_point_if_set_2 = (u32)round_point_if_set;
+                                            if ((s16)has_stems == 0) {
+                                                round_point_if_set_2 = (u32)here::fn_00934460;
                                             }
-                                            ((void (*)(s32, s32, s32, s32))v39)(a2, a1, 1, v36);
-                                            *(s8 *)(*(s32 *)v38 + 12) = *(s8 *)(*(s32 *)v38 + 12) | 2;
-                                            *(s16 *)(v11 + v36 * 2) = *(s16 *)(v11 + v36 * 2) | v9;
+                                            ((void (*)(s32, s32, s32, s32))round_point_if_set_2)(hinter, outline, 1, value_6);
+                                            *(s8 *)(*count_5 + 12) = *(s8 *)(*count_5 + 12) | 2;
+                                            ((s16 *)flag_array)[value_6] = ((s16 *)flag_array)[value_6] | done_bit;
                                         }
-                                        v38 = v38 + 4;
-                                        v31 = v31 - 1;
-                                    } while (v31 != 0);
+                                        count_5++;
+                                        count_4--;
+                                    } while (count_4 != 0);
                                 }
                             }
                         }
-                        v28 = v28 + 1;
-                        if (v28 >= v5) {
+                        count_2++;
+                        if (count_2 >= count) {
                             break;
                         }
                     }
                 }
-                if ((s16)v16 != 0 && *(s16 *)(a2 + 26) == 0 && *(s32 *)(a2 + 678) == 1) {
-                    fn_00933fa0(a2, a1, v6 + 1, v27, v25, v6 + 2);
+                if ((s16)has_stems != 0 && *(s16 *)(hinter + 26) == 0 && *(s32 *)(hinter + 678) == 1) {
+                    balance_stem_spacing(hinter, outline, last + 1, low_point, high_point, last + 2);
                 }
-                v15 = *(s16 *)*(s32 *)v1;
-                if (v5 > 1) {
-                    v14 = v1 + 4;
-                    v4 = v5 - 1;
+                segment_first = *(s16 *)*(s32 *)link_slots;
+                if (count > 1) {
+                    end_ptr = (s32 *)link_slots->name;
+                    remaining = count - 1;
                     while (1) {
-                        v13 = *(s16 *)*(s32 *)v14;
-                        v10 = v11;
-                        for (v8 = 0; v8 <= v6; v8 = v8 + 1) {
-                            v22 = *(s16 *)(v17 - v11 + v10);
-                            v23 = *(s16 *)v10;
-                            if ((s16)(v23 & v24) != 0 && (s16)(v23 & v9) == 0 && v22 >= *(s16 *)(v17 + v15 * 2) && v22 <= *(s16 *)(v17 + v13 * 2)) {
-                                v19 = *(s16 *)(*(s32 *)(a2 + 28) + v8 * 2);
-                                v21 = *(s16 *)(*(s32 *)(a2 + 32) + v8 * 2) * 2;
-                                if ((s16)(*(s16 *)(v21 + v11) & v9) == 0 || *(s16 *)(v17 - v11 + v10) != *(s16 *)(v21 + v17)) {
-                                    v18 = v19 * 2;
-                                    if ((s16)(*(s16 *)(v18 + v11) & v9) == 0 || *(s16 *)(v17 - v11 + v10) != *(s16 *)(v18 + v17)) {
-                                        v12 = (u32)fn_00934540;
-                                        if ((s16)v16 == 0) {
-                                            v12 = (u32)fn_00934590;
+                        segment_last = *(s16 *)*end_ptr;
+                        flag_walk = (s16 *)flag_array;
+                        for (j = 0; j <= last; j++) {
+                            position = *(s16 *)((s32)coords - flag_array + (s32)flag_walk);
+                            state = *flag_walk;
+                            if ((s16)(state & touch_bit) != 0 && (s16)(state & done_bit) == 0 && position >= coords[segment_first] && position <= coords[segment_last]) {
+                                start_index = ((s16 *)*(s32 *)(hinter + 28))[j];
+                                end_offset = ((s16 *)*(s32 *)(hinter + 32))[j] * 2;
+                                if ((s16)(*(s16 *)(end_offset + flag_array) & done_bit) == 0 || *(s16 *)((s32)coords - flag_array + (s32)flag_walk) != *(s16 *)(end_offset + (s32)coords)) {
+                                    start_offset = start_index * 2;
+                                    if ((s16)(*(s16 *)(start_offset + flag_array) & done_bit) == 0 || *(s16 *)((s32)coords - flag_array + (s32)flag_walk) != *(s16 *)(start_offset + (s32)coords)) {
+                                        interpolator = (u32)interpolate_point;
+                                        if ((s16)has_stems == 0) {
+                                            interpolator = (u32)interpolate_point_alt;
                                         }
-                                        ((void (*)(s32, s32, s32, s32, s32))v12)(a2, a1, v15, (s16)v8, v13);
-                                        *(s16 *)v10 = *(s16 *)v10 | v9;
+                                        ((void (*)(s32, s32, s32, s32, s32))interpolator)(hinter, outline, segment_first, (s16)j, segment_last);
+                                        *flag_walk = *flag_walk | done_bit;
                                     }
                                 }
                             }
-                            v10 = v10 + 2;
+                            flag_walk++;
                         }
-                        v14 = v14 + 4;
-                        v4 = v4 - 1;
-                        if (v4 == 0) {
+                        end_ptr++;
+                        remaining--;
+                        if (remaining == 0) {
                             break;
                         }
-                        v15 = v13;
+                        segment_first = segment_last;
                     }
                 }
             }
         }
-        v3 = v3 + 1;
+        pass++;
     }
-    fn_009345e0(a2, a1);
-    fn_009347a0(a2, a1);
-    fn_009445d0(*(s32 *)(a2 + 1092), v2);
-    fn_009445d0(*(s32 *)(a2 + 1092), v1);
+    interpolate_untouched_points(hinter, outline);
+    interpolate_untouched_points_zipdir(hinter, outline);
+    check_guarded_memory((Finance *)*(s32 *)(hinter + 1092), links);
+    check_guarded_memory((Finance *)*(s32 *)(hinter + 1092), link_slots);
     return 0;
 }

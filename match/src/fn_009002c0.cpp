@@ -1,26 +1,26 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 g_009cf8e0[];
 extern "C" u8 g_009cf8e4[];
-extern "C" u8 g_00aa18b8[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(u32, u32, u32);
-u32 fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, void *, void *);
-extern "C" u32 fn_00944e46(u32);
+extern "C" u8 tur_second_b_source[];  // g_00aa18b8
+extern "C" u8 nation_count[];  // g_00ae2350
+extern "C" u8 club_count[];  // g_00ae235c
+extern "C" u8 g_00ae23b4[];  // clubs
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void show_message(u32, u32, u32);  // fn_005e8290
+u32 version_text();  // fn_0090d130
+extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+extern "C" u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
+extern "C" u32 allocate(u32);  // fn_00944e46
 struct T {
-    u32 fn_00687430(u8, u32, u8, u32);
-    u32 fn_009002c0();
+    u32 set_table_entry(u8, u32, u8, u32);  // fn_00687430
+    u32 set_up_teams_tur_second_b();  // fn_009002c0
 };
 
-u32 T::fn_009002c0()
+u32 T::set_up_teams_tur_second_b()
 {
     u32 self = (u32)this;
     u8 scratch[516];
@@ -42,17 +42,17 @@ u32 T::fn_009002c0()
     found = 0;
     *(u16 *)(self + 0x3e) = 10;
     *(u8 *)(u32)scratch = 0;
-    allocation = fn_00944e46(0x24e);
+    allocation = allocate(0x24e);
     *(u32 *)(self + 0xb1) = allocation;
     if (!allocation) {
-        fn_00944cff((u32)g_00aa18b8, 0, 0, (void *)(scratch + 0x104), (void *)(scratch + 4));
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), scratch + 0x104, scratch + 4, 0x1c4);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(u32 *)g_00b67a34 = 0;
+        split_path((u32)tur_second_b_source, 0, 0, (void *)(scratch + 0x104), (void *)(scratch + 4));
+        print_to_text((u32)message_text, (u32)error_format, version_text(), scratch + 0x104, scratch + 4, 0x1c4);
+        show_message((u32)error_title, (u32)message_text, 0);
+        *(u32 *)left_button_down = 0;
         return 0;
     }
-    nations = *(u32 *)g_00ae2350;
-    clubs = *(u32 *)g_00ae235c;
+    nations = *(u32 *)nation_count;
+    clubs = *(u32 *)club_count;
     club = *(u32 *)g_00ae23b4;
     scanned = 0;
     while ((s32)scanned < (s32)(clubs - nations * 2)) {
@@ -70,24 +70,24 @@ u32 T::fn_009002c0()
                             goto overflow_l;
                         }
                         index = (u8)*(u32 *)(u32)scratch;
-                        ((T *)self)->fn_00687430(index, club, 0, 0);
+                        ((T *)self)->set_table_entry(index, club, 0, 0);
                         found = (u8)(found + 1);
                         *(u8 *)(u32)scratch = found;
                     }
                 }
             }
         }
-        nations = *(u32 *)g_00ae2350;
-        clubs = *(u32 *)g_00ae235c;
+        nations = *(u32 *)nation_count;
+        clubs = *(u32 *)club_count;
         ++scanned;
         club += 0x245;
     }
     goto done_l;
 overflow_l:;
-    fn_00944cff((u32)g_00aa18b8, 0, 0, (void *)(scratch + 4), (void *)(scratch + 0x104));
-    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), scratch + 4, scratch + 0x104, 0x1d5);
-    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-    *(u32 *)g_00b67a34 = 0;
+    split_path((u32)tur_second_b_source, 0, 0, (void *)(scratch + 4), (void *)(scratch + 0x104));
+    print_to_text((u32)message_text, (u32)error_format, version_text(), scratch + 4, scratch + 0x104, 0x1d5);
+    show_message((u32)error_title, (u32)message_text, 0);
+    *(u32 *)left_button_down = 0;
     *(u32 *)(club + 0x57) = 0;
 done_l:;
     return (u16)(s16)(s8)found == *(u16 *)(self + 0x3e);

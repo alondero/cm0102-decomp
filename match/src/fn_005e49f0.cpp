@@ -1,25 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae3158[];
-extern "C" u8 g_00aebe0c[];
-
-void fn_005e49f0(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)
+void split_pixel_colour(u32 colour, u32 red, u32 green, u32 blue, Preferences *format)
 {
-    u32 table;
-    u32 mask;
-    u32 value;
-    if (*(s32 *)g_00aebe0c != 0) {
+    Preferences *table;
+    if (is_display_disabled != 0) {
         return;
     }
-    table = a4;
-    if (table == 0u) {
-        table = (u32)g_00ae3158;
+    table = format;
+    if ((u32)table == 0u) {
+        table = (Preferences *)pixel_format;
     }
-    mask = a0 & 0xffffu;
-    value = *(u32 *)(table + 0x10u);
-    *(u8 *)a1 = (u8)(((value & mask) << 8) / (value + 1u));
-    value = *(u32 *)(table + 0x14u);
-    *(u8 *)a2 = (u8)(((value & mask) << 8) / (value + 1u));
-    value = *(u32 *)(table + 0x18u);
-    *(u8 *)a3 = (u8)(((value & mask) << 8) / (value + 1u));
+    u32 mask = colour & 0xffffu;
+    u32 value = (u32)table->disliked_clubs[0];
+    *(u8 *)red = (u8)(((value & mask) << 8) / (value + 1u));
+    value = (u32)table->disliked_clubs[1];
+    *(u8 *)green = (u8)(((value & mask) << 8) / (value + 1u));
+    value = (u32)table->disliked_clubs[2];
+    *(u8 *)blue = (u8)(((value & mask) << 8) / (value + 1u));
 }

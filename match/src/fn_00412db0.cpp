@@ -1,13 +1,8 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_00412db0(s32, s32);
-};
 
-void T::fn_00412db0(s32 a1, s32 a2)
+void AwardManager2::clear_info_block(s32 value, s32 info)
 {
-    s32 self = (s32)this;
-    memset((s32 *)a2, -1, 42);
-    *(s8 *)(a2 + 2) = 6;
+    memset((s32 *)info, -1, 42);
+    *(s8 *)(info + 2) = 6;
 }

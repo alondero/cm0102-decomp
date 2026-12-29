@@ -1,39 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf488[];
-extern "C" u8 g_009d0120[];
-extern "C" u8 g_009d0134[];
-extern "C" u8 g_009d02e4[];
-extern "C" u8 g_009d02e8[];
-extern "C" u8 g_009d02ec[];
-extern "C" u8 g_009d02f0[];
-extern "C" u8 g_009d02f4[];
-extern "C" u8 g_009d02f8[];
-extern "C" u8 g_009d02fc[];
-extern "C" u8 g_009d0304[];
-extern "C" u8 g_009d0308[];
-extern "C" u8 g_009d030c[];
-extern "C" u8 g_009d0310[];
-extern "C" u8 g_009d0314[];
-extern "C" u8 g_009d0318[];
-extern "C" u8 g_009d031c[];
-extern "C" u8 g_009d0320[];
-extern "C" u8 g_009d0324[];
-extern "C" u8 g_009d0328[];
-extern "C" u8 g_009d032c[];
-extern "C" u8 g_009d0330[];
-extern "C" u8 g_009d0334[];
-extern "C" u8 g_009d0338[];
-
-u32 fn_0053d7f0(s32 a1)
+u32 is_special_english_club(Club *club)
 {
-    s32 v1;
-    s32 v2;
-    if (a1 != 0) {
-        v2 = *(s32 *)(a1 + 83);
-        if (v2 != 0 && *(s32 *)v2 == *(s32 *)g_009cf488) {
-            v1 = *(s32 *)a1;
-            if (v1 == *(s32 *)g_009d0120 || v1 == *(s32 *)g_009d0134 || v1 == *(s32 *)g_009d02e4 || v1 == *(s32 *)g_009d02e8 || v1 == *(s32 *)g_009d02ec || v1 == *(s32 *)g_009d02f0 || v1 == *(s32 *)g_009d02f4 || v1 == *(s32 *)g_009d02f8 || v1 == *(s32 *)g_009d02fc || v1 == *(s32 *)g_009d0304 || v1 == *(s32 *)g_009d0308 || v1 == *(s32 *)g_009d030c || v1 == *(s32 *)g_009d0310 || v1 == *(s32 *)g_009d0314 || v1 == *(s32 *)g_009d0318 || v1 == *(s32 *)g_009d031c || v1 == *(s32 *)g_009d0320 || v1 == *(s32 *)g_009d0324 || v1 == *(s32 *)g_009d0328 || v1 == *(s32 *)g_009d032c || v1 == *(s32 *)g_009d0330 || v1 == *(s32 *)g_009d0334 || v1 == *(s32 *)g_009d0338) {
+    Nation *nation;
+    if (club != 0) {
+        nation = club->nation;
+        if (nation != 0 && *(s32 *)nation == g_009cf488) {
+            s32 value = *(s32 *)club;
+            if (value == g_009d0120 || value == g_009d0134 || value == g_009d02e4 || value == g_009d02e8 || value == g_009d02ec || value == g_009d02f0 || value == g_009d02f4 || value == g_009d02f8 || value == g_009d02fc || value == g_009d0304 || value == g_009d0308 || value == g_009d030c || value == g_009d0310 || value == g_009d0314 || value == g_009d0318 || value == g_009d031c || value == g_009d0320 || value == g_009d0324 || value == g_009d0328 || value == g_009d032c || value == g_009d0330 || value == g_009d0334 || value == g_009d0338) {
                 return 1;
             }
         }

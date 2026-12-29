@@ -1,70 +1,34 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098af14[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004c08f0(s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_00436280();
-    void fn_004a2540(s32, s32);
-};
-
-void T::fn_00436280()
+void BraRegNorth::rank_entrants()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    if (*(s32 *)(self + 8) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_0098af14, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 775);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    Club **clubs_by_place;
+    s16 value;
+    if (this->statistics == 0) {
+        REPORT_ERROR(bra_reg_north_source, 775);
         return;
     }
-    v1 = fn_00944e46(*(s16 *)(self + 62) * 4);
-    if (v1 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_0098af14, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 783);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    clubs_by_place = (Club **)allocate(this->team_count * 4);
+    if (clubs_by_place == 0) {
+        REPORT_ERROR(bra_reg_north_source, 783);
         return;
     }
-    v4 = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    s16 index = 0;
+    if (this->team_count > 0) {
         do {
-            v3 = v4 + 1;
-            *(s32 *)(v1 + v4 * 4) = *(s32 *)(v4 * 59 + *(s32 *)(self + 177));
-            v4 = v3;
-        } while (v3 < *(s16 *)(self + 62));
+            value = index + 1;
+            clubs_by_place[index] = (Club *)*(s32 *)(index * 59 + *(s32 *)&this->table);
+            index = value;
+        } while (value < this->team_count);
     }
-    fn_004c08f0(v1, *(s16 *)(self + 62));
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)v1, 1);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 4), 2);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 8), 3);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 12), 3);
-    for (v2 = 5; v2 <= *(s16 *)(self + 62); v2 = v2 + 1) {
-        ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + (s16)(v2 - 1) * 4), v2);
+    sort_clubs_by_strength((s32)clubs_by_place, this->team_count);
+    this->statistics->add_club_result(*clubs_by_place, 1);
+    this->statistics->add_club_result(clubs_by_place[1], 2);
+    this->statistics->add_club_result(clubs_by_place[2], 3);
+    this->statistics->add_club_result(clubs_by_place[3], 3);
+    for (s32 place = 5; place <= this->team_count; place++) {
+        this->statistics->add_club_result(clubs_by_place[(s16)(place - 1)], place);
     }
-    fn_009452ca(v1);
+    free_memory((s32)clubs_by_place);
 }

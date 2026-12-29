@@ -1,15 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_008b4f50(u32);
-};
-
-u8 T::fn_008b4f50(u32 selector)
+u8 TrainingManager::get_intensity(u32 selector)
 {
     u32 self = (u32)this;
-    u32 index;
-    u8 value;
-    index = (u32)(s32)(s8)selector;
-    value = *(u8 *)(self + index + 4);
+    u32 index = (u32)(s32)(s8)selector;
+    u8 value = *(u8 *)(self + index + 4);
     return value;
 }

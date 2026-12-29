@@ -1,63 +1,48 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
     s32 state;
 };
 extern "C" u8 g_00b7431c[];
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_006ac700(u32, u32, u32);
-    u32 fn_00785790(u32, u32);
-    u32 fn_007861e0(u32, u32);
-    u32 fn_007862d0(u32, u32);
-    u32 fn_007863f0(u32, u32);
-};
 
-void T::fn_006ac700(u32 arg1, u32 arg2, u32 arg3)
+void ManagerManager::post_fixture_concern_news(Club *club, Club *opponent, u32 competition)
 {
     u32 unused_this = (u32)this;
-    u32 sc;
-    u32 esi_obj;
-    u32 p;
-    u32 v;
-    s32 r90;
-    if (arg1 != 0u && *(u32 *)(arg1 + 0x57u) != 0u && *(u32 *)(arg1 + 0xcfu) != 0u && arg3 != 0u) {
+    Person *esi_obj;
+    if ((u32)club != 0u && (u32)club->division != 0u && (u32)club->manager != 0u && competition != 0u) {
         Message o_scratch(0x178du, 0u);
-        esi_obj = *(u32 *)(arg1 + 0xcfu);
-        v = *(u32 *)esi_obj;
-        ((T *)(void *)(u32)(u8 *)&o_scratch)->fn_00785790(0u, v);
-        p = *(u32 *)(esi_obj + 0x04u);
+        esi_obj = club->manager;
+        u32 v = *(u32 *)esi_obj;
+        ((NewsObject *)&o_scratch)->set_value(0u, v);
+        u32 p = (u32)esi_obj->first_name;
         v = *(u32 *)(p + 0x33u);
-        ((T *)(void *)(u32)(u8 *)&o_scratch)->fn_00785790(1u, v);
-        p = *(u32 *)(esi_obj + 0x08u);
+        ((NewsObject *)&o_scratch)->set_value(1u, v);
+        p = (u32)esi_obj->second_name;
         v = *(u32 *)(p + 0x33u);
-        ((T *)(void *)(u32)(u8 *)&o_scratch)->fn_00785790(2u, v);
-        p = *(u32 *)(esi_obj + 0x0cu);
+        ((NewsObject *)&o_scratch)->set_value(2u, v);
+        p = (u32)esi_obj->common_name;
         v = *(u32 *)(p + 0x33u);
-        ((T *)(void *)(u32)(u8 *)&o_scratch)->fn_00785790(3u, v);
-        v = *(u32 *)arg1;
-        ((T *)(void *)(u32)(u8 *)&o_scratch)->fn_00785790(4u, v);
-        p = arg2;
+        ((NewsObject *)&o_scratch)->set_value(3u, v);
+        v = *(u32 *)club;
+        ((NewsObject *)&o_scratch)->set_value(4u, v);
+        p = (u32)opponent;
         v = *(u32 *)p;
-        ((T *)(void *)(u32)(u8 *)&o_scratch)->fn_00785790(5u, v);
-        v = *(u32 *)arg3;
-        ((T *)(void *)(u32)(u8 *)&o_scratch)->fn_00785790(6u, v);
-        r90 = fn_0090cfc0(5);
-        ((T *)(void *)(u32)(u8 *)&o_scratch)->fn_00785790(7u, (u32)r90);
-        if ((s16)*(u16 *)(arg1 + 0x80u) < 0x1676) {
-            ((T *)(void *)*(u32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_scratch, arg1);
+        ((NewsObject *)&o_scratch)->set_value(5u, v);
+        v = *(u32 *)competition;
+        ((NewsObject *)&o_scratch)->set_value(6u, v);
+        s32 result = random_below(5);
+        ((NewsObject *)&o_scratch)->set_value(7u, (u32)result);
+        if ((s16)*(u16 *)&club->reputation < 0x1676) {
+            ((NewsObject *)(void *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_scratch, club);
         } else {
-            r90 = fn_0090cfc0(3);
-            if (r90 != 0) {
-                v = *(u32 *)(arg1 + 0x57u);
-                ((T *)(void *)*(u32 *)g_00b7431c)->fn_007862d0((u32)(u8 *)&o_scratch, v);
+            result = random_below(3);
+            if (result != 0) {
+                v = (u32)club->division;
+                ((NewsObject *)(void *)*(u32 *)g_00b7431c)->send_to_division((char *)&o_scratch, (Competition *)v);
             } else {
-                v = *(u32 *)(arg1 + 0x53u);
-                ((T *)(void *)*(u32 *)g_00b7431c)->fn_007863f0((u32)(u8 *)&o_scratch, v);
+                v = (u32)club->nation;
+                ((NewsObject *)(void *)*(u32 *)g_00b7431c)->send_to_nation((char *)&o_scratch, (Nation *)v);
             }
         }
     }

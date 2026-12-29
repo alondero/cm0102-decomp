@@ -1,166 +1,160 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_0094ab50(s32, s32, s32) throw();
+    void fn_0094c3a0(s32, s32) throw();
+}
 
-extern "C" s32 g_00de2f8c;
-extern "C" s32 g_00de2f90;
-extern "C" s32 g_00de2ff8;
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_009488e0(s32);
-extern "C" void fn_0094ab50(s32, s32, s32);
-extern "C" void fn_0094c3a0(s32, s32);
-extern "C" s32 fn_0094e979();
-
-extern "C" u32 fn_00951552(s32 a1, s32 a2, s32 a3, s32 a4)
+extern "C" u32 fn_00951552(s32 value, s32 value_2, s32 value_3, s32 value_4)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    v20 = 2;
-    v22 = a1;
+    char *count;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    char *text;
+    char *text_2;
+    char *text_3;
+    s32 value_8;
+    char *text_4;
+    char *text_5;
+    char *allocate_2;
+    s32 value_9;
+    s8 *pointer;
+    char *text_6;
+    s8 value_10;
+    char *text_7;
+    char *text_8;
+    char **count_2;
+    char *allocate_3;
+    s32 value_11;
+    char *text_9;
+    char **count_3;
+    value_11 = 2;
+    count_3 = (char **)value;
     while (1) {
-        v21 = *(s32 *)v22;
-        if (v21 != 0) {
-            v22 = v22 + 4;
-            v20 = v20 + fn_009488e0(v21) + 1;
+        text_9 = *count_3;
+        if (text_9 != 0) {
+            count_3++;
+            value_11 = value_11 + fn_009488e0(text_9) + 1;
         } else {
             break;
         }
     }
-    v19 = fn_00944e46(v20);
-    *(s32 *)a3 = v19;
-    if (v19 == 0) {
-        *(s32 *)a4 = 0;
+    allocate_3 = (char *)allocate(value_11);
+    *(s32 *)value_3 = (s32)allocate_3;
+    if (allocate_3 == 0) {
+        *(s32 *)value_4 = 0;
     } else {
-        v12 = 2;
-        v18 = a2;
-        if (a2 != 0) {
+        value_9 = 2;
+        count_2 = (char **)value_2;
+        if (value_2 != 0) {
             while (1) {
-                v17 = *(s32 *)v18;
-                if (v17 != 0) {
-                    v18 = v18 + 4;
-                    v12 = v12 + fn_009488e0(v17) + 1;
+                text_8 = *count_2;
+                if (text_8 != 0) {
+                    count_2++;
+                    value_9 = value_9 + fn_009488e0(text_8) + 1;
                 } else {
                     break;
                 }
             }
-            v14 = g_00de2ff8;
-            if (v14 == 0) {
-                v14 = fn_0094e979();
-                g_00de2ff8 = v14;
-                if (v14 == 0) {
+            text_6 = g_00de2ff8;
+            if (text_6 == 0) {
+                text_6 = (char *)fn_0094e979();
+                g_00de2ff8 = text_6;
+                if (text_6 == 0) {
                     goto L26_l;
                 }
             }
-            v2 = 0;
-            v2 = 0;
-            if (*(s8 *)v14 != 0) {
-                v15 = *(s8 *)v14;
-                v16 = v14;
+            value_5 = 0;
+            value_5 = 0;
+            if (*text_6 != 0) {
+                value_10 = *text_6;
+                text_7 = text_6;
                 do {
-                    if (v15 == 61) {
+                    if (value_10 == 61) {
                         break;
                     }
-                    v2 = v2 + fn_009488e0(v16) + 1;
-                    v14 = g_00de2ff8;
-                    v15 = *(s8 *)(v14 + v2);
-                    v16 = v14 + v2;
-                } while (v15 != 0);
+                    value_5 = value_5 + fn_009488e0(text_7) + 1;
+                    text_6 = g_00de2ff8;
+                    value_10 = *(s8 *)((s32)text_6 + value_5);
+                    text_7 = (char *)((s32)text_6 + value_5);
+                } while (value_10 != 0);
             }
-            v13 = v14 + v2;
-            v3 = v2;
+            pointer = (s8 *)((s32)text_6 + value_5);
+            value_6 = value_5;
             while (1) {
-                if (*(s8 *)v13 == 61 && *(s8 *)(v13 + 1) != 0 && *(s8 *)(v13 + 2) == 58 && *(s8 *)(v13 + 3) == 61) {
-                    v3 = v3 + fn_009488e0(v13 + 4) + 5;
-                    v13 = g_00de2ff8 + v3;
+                if (*pointer == 61 && pointer[1] != 0 && pointer[2] == 58 && pointer[3] == 61) {
+                    value_6 = value_6 + fn_009488e0((char *)(pointer + 4)) + 5;
+                    pointer = (s8 *)((s32)g_00de2ff8 + value_6);
                 } else {
                     break;
                 }
             }
-            v11 = fn_00944e46(v3 + v12 - v2);
-            *(s32 *)a4 = v11;
-            if (v11 == 0) {
-                fn_009452ca(*(s32 *)a3);
-                *(s32 *)a3 = 0;
+            allocate_2 = (char *)allocate(value_6 + value_9 - value_5);
+            *(s32 *)value_4 = (s32)allocate_2;
+            if (allocate_2 == 0) {
+                free_memory(*(s32 *)value_3);
+                *(s32 *)value_3 = 0;
                 goto L25_l;
             }
         } else {
-            *(s32 *)a4 = 0;
-            v2 = a4;
-            v3 = a4;
+            *(s32 *)value_4 = 0;
+            value_5 = value_4;
+            value_6 = value_4;
         }
-        v10 = *(s32 *)a1;
-        v7 = *(s32 *)a3;
-        if (v10 != 0) {
-            fn_0094c3a0(v7, v10);
-            v8 = a1 + 4;
-            v6 = v7 + fn_009488e0(*(s32 *)a1) + 1;
+        text_5 = (char *)*(s32 *)value;
+        text_3 = (char *)*(s32 *)value_3;
+        if (text_5 != 0) {
+            here::fn_0094c3a0((s32)text_3, (s32)text_5);
+            value_8 = value + 4;
+            text_2 = (char *)((s32)text_3 + fn_009488e0((char *)*(s32 *)value) + 1);
             goto L28_l;
         }
     L10_l:;
         ;
-        v6 = v7 + 1;
-        v8 = a1;
+        text_2 = text_3 + 1;
+        value_8 = value;
     L28_l:;
         ;
-        v9 = *(s32 *)v8;
-        if (v9 != 0) {
-            fn_0094c3a0(v6, v9);
-            a1 = v8 + 4;
-            v7 = v6 + fn_009488e0(*(s32 *)v8);
-            *(s8 *)v7 = 32;
+        text_4 = (char *)*(s32 *)value_8;
+        if (text_4 != 0) {
+            here::fn_0094c3a0((s32)text_2, (s32)text_4);
+            value = value_8 + 4;
+            text_3 = (char *)((s32)text_2 + fn_009488e0((char *)*(s32 *)value_8));
+            *text_3 = 32;
             goto L10_l;
         }
-        *(s8 *)(v6 - 1) = 0;
-        *(s8 *)v6 = 0;
-        v1 = *(s32 *)a4;
-        if (a2 != 0) {
-            fn_0094ab50(v1, g_00de2ff8 + v2, v3 - v2);
-            v1 = v1 + v3 - v2;
+        text_2[-1] = 0;
+        *text_2 = 0;
+        count = (char *)*(s32 *)value_4;
+        if (value_2 != 0) {
+            here::fn_0094ab50((s32)count, (s32)g_00de2ff8 + value_5, value_6 - value_5);
+            count = (char *)((s32)count + value_6 - value_5);
             while (1) {
-                v5 = *(s32 *)a2;
-                if (v5 != 0) {
-                    fn_0094c3a0(v1, v5);
-                    v4 = a2 + 4;
-                    v1 = v1 + fn_009488e0(*(s32 *)a2) + 1;
-                    a2 = v4;
+                text = (char *)*(s32 *)value_2;
+                if (text != 0) {
+                    here::fn_0094c3a0((s32)count, (s32)text);
+                    value_7 = value_2 + 4;
+                    count = (char *)((s32)count + fn_009488e0((char *)*(s32 *)value_2) + 1);
+                    value_2 = value_7;
                 } else {
                     break;
                 }
             }
         }
-        if (v1 != 0) {
-            if (v1 == *(s32 *)a4) {
-                *(s8 *)v1 = 0;
-                v1 = v1 + 1;
+        if (count != 0) {
+            if ((s32)count == *(s32 *)value_4) {
+                *count = 0;
+                count++;
             }
-            *(s8 *)v1 = 0;
+            *count = 0;
         }
-        fn_009452ca(g_00de2ff8);
+        free_memory((s32)g_00de2ff8);
         g_00de2ff8 = 0;
         return 0;
     }
 L25_l:;
     ;
-    g_00de2f8c = 12;
+    error_number = 12;
     g_00de2f90 = 8;
 L26_l:;
     ;

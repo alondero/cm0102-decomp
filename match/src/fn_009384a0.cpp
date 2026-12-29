@@ -1,11 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_009384a0(s32 a1)
+void push_projection_vector_zipdir(s32 context)
 {
-    s32 v1;
-    *(s32 *)*(s32 *)(a1 + 32) = *(s16 *)(a1 + 24);
-    v1 = *(s32 *)(a1 + 32) += 4;
-    *(s32 *)v1 = *(s16 *)(a1 + 26);
-    *(s32 *)(a1 + 32) += 4;
+    *(s32 *)*(s32 *)(context + 32) = *(s16 *)(context + 24);
+    s32 stack_top = *(s32 *)(context + 32) += 4;
+    *(s32 *)stack_top = *(s16 *)(context + 26);
+    *(s32 *)(context + 32) += 4;
 }

@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0054c8d0()
+void destroy_shared_week_date()
 {
-
 }

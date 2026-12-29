@@ -1,58 +1,45 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00b63c98;
 struct T {
     void fn_005fcb60(s32, s32, s32);
-    s32 fn_007b2bf0(s32, s32);
-    void fn_007b7690(s32);
-    s32 fn_00804cd0(s32);
 };
 
-s32 T::fn_00804cd0(s32 a1)
+s32 SearchEng::load_search_file(char *file)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v8 = 10;
-    v1 = self + 0x1b0d;
-    *(s8 *)v1 = *(s8 *)self;
-    v10 = self - v1;
-    v9 = v1 + 0x1ae1;
-    v11 = v1 + 1;
+    s32 *target;
+    PlayerSearch *restored;
+    s32 *source;
+    PlayerSearch *search;
+    s32 left = 10;
+    s32 backup = self + 0x1b0d;
+    *(s8 *)backup = *(s8 *)self;
+    s32 distance = self - backup;
+    source = (s32 *)(backup + 0x1ae1);
+    search = (PlayerSearch *)(backup + 1);
     do {
-        ((T *)v11)->fn_007b7690(v10 + v11);
-        v11 = v11 + 688;
-        *(s32 *)v9 = *(s32 *)(v10 + v9);
-        v9 = v9 + 4;
-        v8 = v8 - 1;
-    } while (v8 != 0);
-    *(s32 *)(v1 + 0x1b09) = *(s32 *)(self + 0x1b09);
-    v6 = *(s8 *)self;
-    v7 = v6 * 8;
+        search->copy_search((PlayerSearch *)(distance + (s32)search));
+        search = (PlayerSearch *)((s32)search + 688);
+        *source = *(s32 *)(distance + (s32)source);
+        source++;
+        left--;
+    } while (left != 0);
+    *(s32 *)(backup + 0x1b09) = *(s32 *)(self + 0x1b09);
+    s32 slot = *(s8 *)self;
+    s32 scaled = slot * 8;
     *(s32 *)(self + 0x361a) = 1;
-    if (((T *)(v7 * 96 + self - v6 * 80 + 1))->fn_007b2bf0(a1, 1) == 0) {
-        v4 = v1 - self;
-        *(s8 *)self = *(s8 *)v1;
-        v3 = self + 0x1ae1;
-        v5 = self + 1;
-        v2 = 10;
-        do {
-            ((T *)v5)->fn_007b7690(v4 + v5);
-            v5 = v5 + 688;
-            *(s32 *)v3 = *(s32 *)(v4 + v3);
-            v3 = v3 + 4;
-            v2 = v2 - 1;
-        } while (v2 != 0);
-        *(s32 *)(self + 0x1b09) = *(s32 *)(v1 + 0x1b09);
+    if (((PlayerSearch *)(scaled * 96 + self - slot * 80 + 1))->load_search_file(file, 1) == 0) {
+        s32 offset = backup - self;
+        *(s8 *)self = *(s8 *)backup;
+        target = (s32 *)(self + 0x1ae1);
+        restored = (PlayerSearch *)(self + 1);
+        for (s32 i = 10; i != 0; i--) {
+            restored->copy_search((PlayerSearch *)(offset + (s32)restored));
+            restored = (PlayerSearch *)((s32)restored + 688);
+            *target = *(s32 *)(offset + (s32)target);
+            target++;
+        }
+        *(s32 *)(self + 0x1b09) = *(s32 *)(backup + 0x1b09);
         *(s32 *)(self + 0x361a) = 0;
         *(s32 *)(self + 0x3634) = 0;
         return 0;
@@ -60,6 +47,6 @@ s32 T::fn_00804cd0(s32 a1)
     *(s32 *)(self + *(s8 *)self * 4 + 0x1ae1) = 1;
     *(s32 *)(self + 0x1b09) = 1;
     *(s32 *)(self + 0x3634) = 0;
-    ((T *)g_00b63c98)->fn_005fcb60(a1, 0, 2);
+    ((T *)g_00b63c98)->fn_005fcb60((s32)file, 0, 2);
     return 1;
 }

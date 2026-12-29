@@ -1,125 +1,96 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_009452ca(s32) throw();
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a5b26c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_009452ca(s32);
-struct T {
-    s16 fn_00417c50(s32, s16);
-    void fn_00418320();
-    s32 fn_00768b20(s32, s32);
-    void fn_009302f0(s32, s32);
-};
-
-s32 T::fn_00768b20(s32 a1, s32 a2)
+s32 NationAwards::award_from_shortlist(Date *date, YearAward *award)
 {
-    s32 self = (s32)this;
-    u8 local_24c[76];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    v13 = *(s32 *)(a2 + 31);
-    if (v13 == 0) {
+    u8 winners_record[76];
+    s32 nickname_id;
+    s32 surname_id;
+    s32 forename_id;
+    AwardShortlist2 *shortlist;
+    shortlist = (AwardShortlist2 *)award->shortlist;
+    if (shortlist == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00a5b26c, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 588);
+                char file_name[256];
+                split_path(nation_awards_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 588);
             }
         }
-        v15 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        return v15;
+        s32 result = show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return result;
     }
-    v1 = fn_00944e46(12);
-    if (v1 == 0) {
+    s32 found = allocate(12);
+    if (found == 0) {
         {
-            u8 local_200_2[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_00a5b26c, 0, 0, (u32)local_200_2, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_2, (u32)local_100_2, 596);
+                char file_type_2[256];
+                split_path(nation_awards_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 596);
             }
         }
-        v14 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        return v14;
+        s32 result_2 = show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return result_2;
     }
-    v12 = ((T *)v13)->fn_00417c50(v1, 3);
-    ((T *)v13)->fn_00418320();
-    if (v12 < 3) {
-        return fn_009452ca(v1);
+    s32 found_count = shortlist->count_votes_and_rank(found, 3);
+    shortlist->clear_nominees();
+    if (found_count < 3) {
+        return here::fn_009452ca(found);
     }
-    v2 = 0;
-    *(s16 *)local_24c = *(s16 *)(a1 + 2);
-    do {
-        v4 = -1;
-        v3 = *(s32 *)(v1 + v2 * 4);
-        v11 = *(s32 *)(v3 + 4);
-        if (v11 != 0) {
-            v10 = *(s32 *)(v11 + 51);
+    *(s16 *)winners_record = date->year;
+    for (s8 i = 0; i < 3; i++) {
+        s32 club_id = -1;
+        s32 person = ((s32 *)found)[i];
+        s32 forename = *(s32 *)(person + 4);
+        if (forename != 0) {
+            forename_id = *(s32 *)(forename + 51);
         } else {
-            v10 = -1;
+            forename_id = -1;
         }
-        v9 = *(s32 *)(v3 + 8);
-        if (v9 != 0) {
-            v8 = *(s32 *)(v9 + 51);
+        s32 surname = *(s32 *)(person + 8);
+        if (surname != 0) {
+            surname_id = *(s32 *)(surname + 51);
         } else {
-            v8 = -1;
+            surname_id = -1;
         }
-        v7 = *(s32 *)(v3 + 12);
-        if (v7 != 0) {
-            v6 = *(s32 *)(v7 + 51);
+        s32 nickname = *(s32 *)(person + 12);
+        if (nickname != 0) {
+            nickname_id = *(s32 *)(nickname + 51);
         } else {
-            v6 = -1;
+            nickname_id = -1;
         }
-        v5 = *(s32 *)(v3 + 57);
-        if (v5 != 0) {
-            v4 = *(s32 *)v5;
+        s32 club = *(s32 *)(person + 57);
+        if (club != 0) {
+            club_id = *(s32 *)club;
         }
-        if (v2 == 0) {
-            *(s32 *)(local_24c + 2) = v10;
-            *(s32 *)(local_24c + 6) = v8;
-            *(s32 *)(local_24c + 10) = v6;
-            *(s32 *)(local_24c + 22) = v4;
-            *(s32 *)(local_24c + 14) = *(s32 *)v3;
+        if (i == 0) {
+            *(s32 *)&winners_record[2] = forename_id;
+            *(s32 *)&winners_record[6] = surname_id;
+            *(s32 *)&winners_record[10] = nickname_id;
+            *(s32 *)&winners_record[22] = club_id;
+            *(s32 *)&winners_record[14] = *(s32 *)person;
         } else {
-            if (v2 == 1) {
-                *(s32 *)(local_24c + 26) = v10;
-                *(s32 *)(local_24c + 30) = v8;
-                *(s32 *)(local_24c + 34) = v6;
-                *(s32 *)(local_24c + 46) = v4;
-                *(s32 *)(local_24c + 38) = *(s32 *)v3;
+            if (i == 1) {
+                *(s32 *)&winners_record[26] = forename_id;
+                *(s32 *)&winners_record[30] = surname_id;
+                *(s32 *)&winners_record[34] = nickname_id;
+                *(s32 *)&winners_record[46] = club_id;
+                *(s32 *)&winners_record[38] = *(s32 *)person;
             } else {
-                *(s32 *)(local_24c + 50) = v10;
-                *(s32 *)(local_24c + 54) = v8;
-                *(s32 *)(local_24c + 58) = v6;
-                *(s32 *)(local_24c + 70) = v4;
-                *(s32 *)(local_24c + 62) = *(s32 *)v3;
+                *(s32 *)&winners_record[50] = forename_id;
+                *(s32 *)&winners_record[54] = surname_id;
+                *(s32 *)&winners_record[58] = nickname_id;
+                *(s32 *)&winners_record[70] = club_id;
+                *(s32 *)&winners_record[62] = *(s32 *)person;
             }
         }
-        v2 = v2 + 1;
-    } while (v2 < 3);
-    ((T *)a2)->fn_009302f0((u32)local_24c, 1);
-    return fn_009452ca(v1);
+    }
+    award->give_award((u32)winners_record, 1);
+    return here::fn_009452ca(found);
 }

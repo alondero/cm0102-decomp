@@ -1,209 +1,174 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" s8 g_009cc270;
-extern "C" s32 g_009cf684;
-extern "C" u8 g_00a701b0[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00ae2a60;
-extern "C" u8 g_00b67a34[];
-s8 fn_004afa80(s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_005afde0(s32);
-    void fn_005b09d0(s32, s32);
-    void fn_007bd310(s32, s32);
-    s32 fn_007bd700(s32, s32);
-};
 
-void T::fn_007bd310(s32 a1, s32 a2)
+void PlayerSearch::record_match_appearances(s32 fixture, char *match_sheet)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s8 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    v19 = *(s32 *)g_00ae23b4 + *(s32 *)self * 581;
-    v20 = 50;
-    v21 = self + 4;
-    do {
-        v24 = *(s32 *)v21;
-        if (v24 != -1) {
-            v23 = *(s32 *)g_00ae23bc + v24 * 110;
-            if (v23 == 0 || *(s32 *)v23 < *(s32 *)g_00ae2364) {
-                v22 = *(s32 *)(v23 + 57);
-                if (v22 == 0 || *(s32 *)v22 != *(s32 *)self) {
-                    *(s32 *)v21 = -1;
-                    *(s16 *)(v21 + 4) = 0;
-                    *(s8 *)(v21 + 416) = 0;
-                    *(s8 *)(v21 + 417) = 0;
+    s8 i;
+    s8 minutes;
+    s8 off_minute;
+    MatchScreens *entry;
+    s32 offset;
+    s32 side;
+    s8 on_minute;
+    s32 match_address;
+    s8 start;
+    s8 count;
+    PlayerSearch2 *record;
+    s32 opponent_index;
+    s8 value;
+    s8 value_2;
+    s8 form_index;
+    Person *person;
+    s32 person_id;
+    Person *fog;
+    Club *club;
+    s32 remaining;
+    s32 slot_address;
+    Club *club_2;
+    Person *person_2;
+    s32 person_index;
+    club = &clubs[*(s32 *)this];
+    slot_address = (s32)&this->field_4;
+    for (remaining = 50; remaining != 0; remaining--) {
+        person_index = *(s32 *)slot_address;
+        if (person_index != -1) {
+            person_2 = (Person *)(*(s32 *)g_00ae23bc + person_index * 110);
+            if (person_2 == 0 || *(s32 *)person_2 < person_count) {
+                club_2 = person_2->club;
+                if (club_2 == 0 || *(s32 *)club_2 != *(s32 *)this) {
+                    *(s32 *)slot_address = -1;
+                    *(s16 *)(slot_address + 4) = 0;
+                    *(s8 *)(slot_address + 416) = 0;
+                    *(s8 *)(slot_address + 417) = 0;
                 }
             }
         }
-        v21 = v21 + 418;
-        v20 = v20 - 1;
-    } while (v20 != 0);
-    v12 = *(s32 *)(a1 + 12);
-    if (v12 == *(s32 *)self) {
-        v12 = *(s32 *)(a1 + 16);
-        v6 = 0;
-    } else {
-        v6 = 1;
+        slot_address += 418;
     }
-    v1 = 0;
-    while (v1 < 20) {
-        v5 = (s8)v6 * 1573 + v1 * 73;
-        v4 = v5 + a2 + 400;
-        v17 = *(s32 *)(v5 + a2 + 400);
-        if (v17 != -1 && *(s32 *)(v4 + 4) != -1 && (v1 <= 10 || *(s8 *)(v4 + 50) != -1)) {
-            v16 = *(s32 *)g_00ae23bc + v17 * 110;
-            if (v16 == 0 || *(s32 *)v16 < *(s32 *)g_00ae2364) {
-                if (*(s32 *)(v19 + 207) != 0 && fn_00600a50(v19, 0, 1, 0, 0) != 0 && g_009cc270 != 0) {
-                    v18 = ((T *)g_00ae2a60)->fn_005afde0(*(s32 *)(v19 + 207));
-                    if (v18 != 0) {
-                        ((T *)v18)->fn_005b09d0(v16, 0);
+    opponent_index = *(s32 *)(fixture + 12);
+    if (opponent_index == *(s32 *)this) {
+        opponent_index = *(s32 *)(fixture + 16);
+        side = 0;
+    } else {
+        side = 1;
+    }
+    i = 0;
+    while (i < 20) {
+        offset = (s8)side * 1573 + i * 73;
+        entry = (MatchScreens *)(offset + (s32)match_sheet + 400);
+        person_id = *(s32 *)(offset + (s32)match_sheet + 400);
+        if (person_id != -1 && entry->club_id != -1 && (i <= 10 || entry->minute_came_on != -1)) {
+            person = (Person *)(*(s32 *)g_00ae23bc + person_id * 110);
+            if (person == 0 || *(s32 *)person < person_count) {
+                if (club->manager != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0 && g_009cc270 != 0) {
+                    fog = ((FogOfWar *)*(s32 *)&fog_of_war)->get_fog_entry(club->manager);
+                    if (fog != 0) {
+                        fog->update_fog_by_scout(person, 0);
                     }
                 }
-                v11 = ((T *)self)->fn_007bd700(v16, 1);
-                if (v11 == 0) {
-                    {
-                        u8 file_name[256];
-                        u8 file_type[256];
-                        fn_00944cff((u32)g_00a701b0, 0, 0, (s32)file_name, (s32)file_type);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x2065);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
+                record = get_player_form(person, 1);
+                if (record == 0) {
+                    REPORT_ERROR(player_search_source, 0x2065);
                     return;
                 }
-                v10 = *(s8 *)(v11 + 417);
-                *(s16 *)(v11 + 4) += 1;
-                v9 = *(s8 *)(v11 + 416);
-                if (v10 == 10) {
-                    v15 = v9 + 1;
-                    *(s8 *)(v11 + 416) = v15;
-                    if (v15 == 10) {
-                        *(s8 *)(v11 + 416) = 0;
+                count = record->form_count;
+                record->field_4++;
+                start = record->form_index;
+                if (count == 10) {
+                    form_index = start + 1;
+                    record->form_index = form_index;
+                    if (form_index == 10) {
+                        record->form_index = 0;
                     }
                 } else {
-                    v9 = v9 + v10;
-                    if (v9 >= 10) {
-                        v9 = v9 - 10;
+                    start += count;
+                    if (start >= 10) {
+                        start -= 10;
                     }
-                    *(s8 *)(v11 + 417) = v10 + 1;
+                    record->form_count = count + 1;
                 }
-                v8 = v11 + v9 * 41;
-                *(s8 *)(v8 + 23) = *(s8 *)(v4 + 39);
-                *(s8 *)(v8 + 24) = *(s8 *)(v4 + 34);
-                *(s16 *)(v8 + 6) = *(s16 *)(a1 + 42);
-                *(s16 *)(v8 + 8) = *(s16 *)(a1 + 40);
-                *(s8 *)(v8 + 22) = *(s8 *)(v4 + 33);
-                *(s8 *)(v8 + 27) = *(s8 *)(v4 + 53);
-                *(s8 *)(v8 + 26) = *(s8 *)(v4 + 45);
-                *(s8 *)(v8 + 25) = *(s8 *)(v4 + 44);
-                if ((s8)v6 == 0) {
-                    v14 = *(s8 *)(a1 + 67);
+                match_address = (s32)record + start * 41;
+                *(s8 *)(match_address + 23) = entry->field_27;
+                *(s8 *)(match_address + 24) = entry->field_22;
+                *(s16 *)(match_address + 6) = *(s16 *)(fixture + 42);
+                *(s16 *)(match_address + 8) = *(s16 *)(fixture + 40);
+                *(s8 *)(match_address + 22) = entry->field_21;
+                *(s8 *)(match_address + 27) = *(s8 *)&entry->match_rating;
+                *(s8 *)(match_address + 26) = entry->field_2d;
+                *(s8 *)(match_address + 25) = entry->field_2c;
+                if ((s8)side == 0) {
+                    value_2 = *(s8 *)(fixture + 67);
                 } else {
-                    v14 = *(s8 *)(a1 + 68);
+                    value_2 = *(s8 *)(fixture + 68);
                 }
-                *(s8 *)(v8 + 14) = v14;
-                if ((s8)v6 == 0) {
-                    v13 = *(s8 *)(a1 + 68);
+                *(s8 *)(match_address + 14) = value_2;
+                if ((s8)side == 0) {
+                    value = *(s8 *)(fixture + 68);
                 } else {
-                    v13 = *(s8 *)(a1 + 67);
+                    value = *(s8 *)(fixture + 67);
                 }
-                *(s8 *)(v8 + 15) = v13;
-                *(s32 *)(v8 + 16) = *(s32 *)(a1 + 8);
-                *(s8 *)(v8 + 20) = fn_004afa80(*(s32 *)g_00ae23b4 + *(s32 *)self * 581, a1);
-                *(s8 *)(v8 + 28) = *(s8 *)(v4 + 62);
-                *(s8 *)(v8 + 29) = *(s8 *)(v4 + 63);
-                *(s8 *)(v8 + 30) = *(s8 *)(v4 + 64);
-                *(s8 *)(v8 + 31) = *(s8 *)(v4 + 65);
-                *(s8 *)(v8 + 32) = *(s8 *)(v4 + 66);
-                *(s8 *)(v8 + 33) = *(s8 *)(v4 + 67);
-                *(s8 *)(v8 + 34) = *(s8 *)(v4 + 68);
-                *(s8 *)(v8 + 35) = *(s8 *)(v4 + 69);
-                *(s8 *)(v8 + 36) = *(s8 *)(v4 + 70);
-                *(s8 *)(v8 + 37) = *(s8 *)(v4 + 71);
-                *(s8 *)(v8 + 38) = *(s8 *)(v4 + 40);
-                *(s8 *)(v8 + 39) = *(s8 *)(v4 + 37);
-                *(s8 *)(v8 + 40) = *(s8 *)(v4 + 38);
-                *(s8 *)(v8 + 41) = *(s8 *)(v4 + 41);
-                *(s8 *)(v8 + 42) = *(s8 *)(v4 + 42);
-                *(s8 *)(v8 + 43) = *(s8 *)(v4 + 43);
-                *(s8 *)(v8 + 44) = *(s8 *)(v4 + 35);
-                *(s8 *)(v8 + 45) = *(s8 *)(v4 + 36);
-                *(s8 *)(v8 + 46) = 0;
-                if (*(s32 *)a1 == g_009cf684) {
-                    *(s32 *)(v8 + 10) = -v12;
+                *(s8 *)(match_address + 15) = value;
+                *(s32 *)(match_address + 16) = *(s32 *)(fixture + 8);
+                *(s8 *)(match_address + 20) = get_home_side_choice(&clubs[*(s32 *)this], (Preferences *)fixture);
+                *(s8 *)(match_address + 28) = entry->field_3e;
+                *(s8 *)(match_address + 29) = entry->field_3f;
+                *(s8 *)(match_address + 30) = entry->field_40;
+                *(s8 *)(match_address + 31) = entry->field_41;
+                *(s8 *)(match_address + 32) = entry->field_42;
+                *(s8 *)(match_address + 33) = entry->field_43;
+                *(s8 *)(match_address + 34) = entry->field_44;
+                *(s8 *)(match_address + 35) = entry->field_45;
+                *(s8 *)(match_address + 36) = entry->field_46;
+                *(s8 *)(match_address + 37) = entry->field_47;
+                *(s8 *)(match_address + 38) = entry->field_28;
+                *(s8 *)(match_address + 39) = entry->field_25;
+                *(s8 *)(match_address + 40) = entry->field_26;
+                *(s8 *)(match_address + 41) = entry->field_29;
+                *(s8 *)(match_address + 42) = entry->field_2a;
+                *(s8 *)(match_address + 43) = entry->field_2b;
+                *(s8 *)(match_address + 44) = entry->field_23;
+                *(s8 *)(match_address + 45) = entry->field_24;
+                *(s8 *)(match_address + 46) = 0;
+                if (*(s32 *)fixture == g_009cf684) {
+                    *(s32 *)(match_address + 10) = -opponent_index;
                 } else {
-                    *(s32 *)(v8 + 10) = v12;
+                    *(s32 *)(match_address + 10) = opponent_index;
                 }
-                if (v1 < 11) {
-                    *(s8 *)(v8 + 46) = 1;
-                    v2 = *(s8 *)(v4 + 52);
-                    if (v2 <= -1) {
-                        if (*(s8 *)(v4 + 48) > -1) {
-                            *(s8 *)(v8 + 46) = 5;
-                            *(s8 *)(v8 + 21) = *(s8 *)(v4 + 48);
+                if (i < 11) {
+                    *(s8 *)(match_address + 46) = 1;
+                    minutes = entry->field_34;
+                    if (minutes <= -1) {
+                        if (entry->minute_went_off > -1) {
+                            *(s8 *)(match_address + 46) = 5;
+                            *(s8 *)(match_address + 21) = entry->minute_went_off;
                             goto L52_l;
                         }
-                        v2 = *(s8 *)(a2 + 77);
+                        minutes = match_sheet[77];
                     }
                 } else {
-                    *(s8 *)(v8 + 46) = 2;
-                    v3 = *(s8 *)(v4 + 50);
-                    if (v3 == -1) {
-                        *(s8 *)(v8 + 21) = 0;
+                    *(s8 *)(match_address + 46) = 2;
+                    off_minute = entry->minute_came_on;
+                    if (off_minute == -1) {
+                        *(s8 *)(match_address + 21) = 0;
                         goto L52_l;
                     }
-                    v7 = *(s8 *)(v4 + 52);
-                    if (v7 <= -1) {
-                        if (*(s8 *)(v4 + 48) > -1) {
-                            *(s8 *)(v8 + 46) = 6;
-                            *(s8 *)(v8 + 21) = *(s8 *)(v4 + 48) - *(s8 *)(v4 + 50);
+                    on_minute = entry->field_34;
+                    if (on_minute <= -1) {
+                        if (entry->minute_went_off > -1) {
+                            *(s8 *)(match_address + 46) = 6;
+                            *(s8 *)(match_address + 21) = entry->minute_went_off - entry->minute_came_on;
                             goto L52_l;
                         }
-                        v7 = *(s8 *)(a2 + 77);
+                        on_minute = match_sheet[77];
                     }
-                    v2 = v7 - v3;
+                    minutes = on_minute - off_minute;
                 }
-                *(s8 *)(v8 + 21) = v2;
+                *(s8 *)(match_address + 21) = minutes;
             }
         }
     L52_l:;
         ;
-        v1 = v1 + 1;
+        i++;
     }
 }

@@ -1,31 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009ce408[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_005ef130(s8, s8, s32);
-    void fn_005ef200(s32);
-};
-
-u32 T::fn_005ef130(s8 a1, s8 a2, s32 a3)
+u32 HallOfFame::get_entry(s8 category, s8 rank, HallOfFame *out)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a1 >= 0 && a1 <= 27 && a2 >= 0 && a2 <= 99) {
-        ((T *)a3)->fn_005ef200(self + a2 * 120 + a1 * 0x2ee0);
+    char file_type[256];
+    char file_name[256];
+    if (category >= 0 && category <= 27 && rank >= 0 && rank <= 99) {
+        out->copy_entry((s32)this + rank * 120 + category * 0x2ee0);
         return 1;
     }
-    fn_00944cff((u32)g_009ce408, 0, 0, (u32)local_100, (u32)local_200);
-    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 231);
-    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-    *(s32 *)g_00b67a34 = 0;
+    split_path(hall_of_fame_source, 0, 0, file_name, file_type);
+    print_to_text(message_text, error_format, version_text(), file_name, file_type, 231);
+    show_message(error_title, message_text, 0);
+    left_button_down = 0;
     return 0;
 }

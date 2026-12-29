@@ -1,23 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_008fb6a0();
-void fn_008fb9e0();
-struct T {
-    u32 fn_007fe600(u32, u32, u32, u32, u32);
-    void fn_007ff270(s32, s8 *, s32);
-};
-
-void fn_008fb530(u32 param_1, s8 param_2)
+void open_trial_confirm_screen(u32 person, s8 weeks)
 {
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_008fb6a0, (u32)fn_008fb9e0, 1u, 0u, 0u) != 0u) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, (s8 *)param_1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, (s8 *)(s32)param_2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, (s8 *)0xffffffffu, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, (s8 *)0xffffffffu, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, (s8 *)0xffffffffu, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, (s8 *)0xffffffffu, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, (s8 *)0xffffffffu, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, (s8 *)0, 0);
+    if (screens.open_page((u32)draw_loan_confirm_screen, (char *)(u32)click_loan_confirm_screen, 1u, (char *)0u, (char *)0u) != 0u) {
+        screens.set_page_value(0, (s32)(s8 *)person, 0);
+        screens.set_page_value(1, (s32)(s8 *)(s32)weeks, 0);
+        screens.set_page_value(2, (s32)(s8 *)0xffffffffu, 0);
+        screens.set_page_value(3, (s32)(s8 *)0xffffffffu, 0);
+        screens.set_page_value(4, (s32)(s8 *)0xffffffffu, 0);
+        screens.set_page_value(5, (s32)(s8 *)0xffffffffu, 0);
+        screens.set_page_value(6, (s32)(s8 *)0xffffffffu, 0);
+        screens.set_page_value(7, (s32)(s8 *)0, 0);
     }
 }

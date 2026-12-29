@@ -5,10 +5,10 @@ struct Eachd0_fn_006dbb10 { u8 body[0xd0]; ~Eachd0_fn_006dbb10(); };
 struct Each1be_fn_006ebd60 { u8 body[0x1be]; ~Each1be_fn_006ebd60(); };
 struct Each18e3_fn_005a53c0 { u8 body[0x18e3]; ~Each18e3_fn_005a53c0() {} };
 
-extern "C" void fn_00944c94(s32);
+extern "C" void delete_object(s32);  // fn_00944c94
 struct T {
-    void fn_005a8f60();
-    void fn_0068d040();
+    void fn_005a8f60();  // do_nothing_finland_awards
+    void delete_all_items();  // fn_0068d040
 };
 
 struct fn_005a8f60 { u8 body[1]; fn_005a8f60() {} ~fn_005a8f60(); };
@@ -20,21 +20,19 @@ fn_006b97a0::~fn_006b97a0()
 {
     s32 self = (s32)this;
     u8 frame[4];
-    s32 v1;
-    s32 v2;
     if (*(s8 *)(self + 0x8e9d) != 0) {
-        v2 = *(s32 *)(self + 0x8f7a);
-        if (v2 != 0) {
-            ((T *)v2)->fn_005a8f60();
-            fn_00944c94(v2);
+        s32 event_log = *(s32 *)(self + 0x8f7a);
+        if (event_log != 0) {
+            ((T *)event_log)->fn_005a8f60();
+            delete_object(event_log);
             *(s32 *)(self + 0x8f7a) = 0;
             *(s8 *)(self + 0x8e9d) = 0;
         }
     }
-    v1 = *(s32 *)(self + 0x478e);
-    if (v1 != 0) {
-        ((T *)v1)->fn_0068d040();
-        fn_00944c94(v1);
+    s32 list = *(s32 *)(self + 0x478e);
+    if (list != 0) {
+        ((T *)list)->delete_all_items();
+        delete_object(list);
         *(s32 *)(self + 0x478e) = 0;
     }
 }

@@ -1,128 +1,127 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_009447e0(s32, s32);
+}
 
-s32 fn_009447e0(s32, s32);
-void fn_00937290();
-void fn_009375c0();
-
-s32 fn_0093a960(s32 a1)
+s32 move_relative_to_control_value(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s8 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    v4 = *(s32 *)(a1 + 8);
-    v15 = *(s32 *)(a1 + 4);
-    v7 = *(s32 *)(a1 + 12);
-    v23 = *(s32 *)(a1 + 32) - 4;
-    v10 = *(s32 *)(a1 + 40) + 88;
-    *(s32 *)(a1 + 32) = v23;
-    v8 = ((s32 (*)(s32, s32))*(s32 *)(a1 + 82))(a1, *(s32 *)v23);
-    if (*(s32 *)(v10 + 4) != 0) {
-        v20 = *(s32 *)(a1 + 40) + 88;
-        v12 = ((s32 (*)(s32))*(s32 *)(a1 + 86))(a1);
-        if (v8 >= 0) {
-            v22 = v8 - v12;
-            if (v22 < 0) {
-                v22 = -v22;
+    s32 current;
+    s32 point_offset;
+    s32 reference_point;
+    s32 *reference_zone;
+    s32 point;
+    s32 value_top;
+    s32 *zone;
+    s32 distance;
+    s32 minimum;
+    s32 graphics;
+    s32 magnitude;
+    s32 single_width;
+    s32 original;
+    s32 reference_offset;
+    s32 opcode;
+    s32 difference;
+    s32 projector;
+    s32 dual_projector;
+    s8 set_reference;
+    s32 single_graphics;
+    s32 negative_gap;
+    s32 gap;
+    s32 stack_top;
+    reference_zone = (s32 *)*(s32 *)(context + 8);
+    opcode = *(s32 *)(context + 4);
+    zone = (s32 *)*(s32 *)(context + 12);
+    stack_top = *(s32 *)(context + 32) - 4;
+    graphics = *(s32 *)(context + 40) + 88;
+    *(s32 *)(context + 32) = stack_top;
+    distance = ((s32 (*)(s32, s32))*(s32 *)(context + 82))(context, *(s32 *)stack_top);
+    if (*(s32 *)(graphics + 4) != 0) {
+        single_graphics = *(s32 *)(context + 40) + 88;
+        single_width = ((s32 (*)(s32))*(s32 *)(context + 86))(context);
+        if (distance >= 0) {
+            gap = distance - single_width;
+            if (gap < 0) {
+                gap = -gap;
             }
-            if (v22 < *(s32 *)(v20 + 4)) {
-                v8 = v12;
+            if (gap < *(s32 *)(single_graphics + 4)) {
+                distance = single_width;
             }
         } else {
-            v11 = -v8;
-            v21 = v11 - v12;
-            if (v21 < 0) {
-                v21 = -v21;
+            magnitude = -distance;
+            negative_gap = magnitude - single_width;
+            if (negative_gap < 0) {
+                negative_gap = -negative_gap;
             }
-            if (v21 < *(s32 *)(v20 + 4)) {
-                v11 = v12;
+            if (negative_gap < *(s32 *)(single_graphics + 4)) {
+                magnitude = single_width;
             }
-            v8 = -v11;
+            distance = -magnitude;
         }
     }
-    v6 = *(s32 *)(a1 + 32) -= 4;
-    v19 = v15 & 16;
-    v5 = *(s32 *)v6;
-    v3 = *(s32 *)(a1 + 48);
-    *(s32 *)(a1 + 52) = v3;
-    *(s32 *)(a1 + 56) = v5;
-    if (v19 != 0) {
-        *(s32 *)(a1 + 48) = v5;
+    value_top = *(s32 *)(context + 32) -= 4;
+    set_reference = opcode & 16;
+    point = *(s32 *)value_top;
+    reference_point = *(s32 *)(context + 48);
+    *(s32 *)(context + 52) = reference_point;
+    *(s32 *)(context + 56) = point;
+    if (set_reference != 0) {
+        *(s32 *)(context + 48) = point;
     }
-    if (v7 == *(s32 *)(a1 + 36)) {
-        *(s32 *)(*(s32 *)(v7 + 8) + v5 * 4) = fn_009447e0(v8, *(s16 *)(a1 + 20)) + *(s32 *)(*(s32 *)(v4 + 8) + v3 * 4);
-        *(s32 *)(*(s32 *)v7 + v5 * 4) = *(s32 *)(*(s32 *)(v7 + 8) + v5 * 4);
-        *(s32 *)(*(s32 *)(v7 + 12) + v5 * 4) = fn_009447e0(v8, *(s16 *)(a1 + 22)) + *(s32 *)(*(s32 *)(v4 + 12) + v3 * 4);
-        *(s32 *)(*(s32 *)(v7 + 4) + v5 * 4) = *(s32 *)(*(s32 *)(v7 + 12) + v5 * 4);
+    if ((s32)zone == *(s32 *)(context + 36)) {
+        ((s32 *)zone[2])[point] = here::fn_009447e0(distance, *(s16 *)(context + 20)) + ((s32 *)reference_zone[2])[reference_point];
+        ((s32 *)*zone)[point] = ((s32 *)zone[2])[point];
+        ((s32 *)zone[3])[point] = here::fn_009447e0(distance, *(s16 *)(context + 22)) + ((s32 *)reference_zone[3])[reference_point];
+        ((s32 *)zone[1])[point] = ((s32 *)zone[3])[point];
     }
-    v18 = *(s32 *)(a1 + 74);
-    if (v18 == (u32)fn_00937290) {
-        v13 = *(s32 *)(*(s32 *)(v7 + 8) + v5 * 4) - *(s32 *)(*(s32 *)(v4 + 8) + v3 * 4);
+    dual_projector = *(s32 *)(context + 74);
+    if (dual_projector == (u32)project_x) {
+        original = ((s32 *)zone[2])[point] - ((s32 *)reference_zone[2])[reference_point];
     } else {
-        v14 = v3 * 4;
-        if (v18 == (u32)fn_009375c0) {
-            v13 = *(s32 *)(*(s32 *)(v7 + 12) + v5 * 4) - *(s32 *)(*(s32 *)(v4 + 12) + v14);
+        reference_offset = reference_point * 4;
+        if (dual_projector == (u32)project_y) {
+            original = ((s32 *)zone[3])[point] - *(s32 *)(reference_zone[3] + reference_offset);
         } else {
-            v13 = ((s32 (*)(s32, s32, s32))*(s32 *)(a1 + 74))(a1, *(s32 *)(*(s32 *)(v7 + 8) + v5 * 4) - *(s32 *)(*(s32 *)(v4 + 8) + v14), *(s32 *)(*(s32 *)(v7 + 12) + v5 * 4) - *(s32 *)(*(s32 *)(v4 + 12) + v14));
+            original = ((s32 (*)(s32, s32, s32))*(s32 *)(context + 74))(context, ((s32 *)zone[2])[point] - *(s32 *)(reference_zone[2] + reference_offset), ((s32 *)zone[3])[point] - *(s32 *)(reference_zone[3] + reference_offset));
         }
     }
-    v2 = v3 * 4;
-    v17 = *(s32 *)(a1 + 70);
-    if (v17 == (u32)fn_00937290) {
-        v1 = *(s32 *)(*(s32 *)v7 + v5 * 4) - *(s32 *)(v2 + *(s32 *)v4);
-    } else if (v17 == (u32)fn_009375c0) {
-        v1 = *(s32 *)(*(s32 *)(v7 + 4) + v5 * 4) - *(s32 *)(*(s32 *)(v4 + 4) + v2);
+    point_offset = reference_point * 4;
+    projector = *(s32 *)(context + 70);
+    if (projector == (u32)project_x) {
+        current = ((s32 *)*zone)[point] - *(s32 *)(point_offset + *reference_zone);
+    } else if (projector == (u32)project_y) {
+        current = ((s32 *)zone[1])[point] - *(s32 *)(reference_zone[1] + point_offset);
     } else {
-        v1 = ((s32 (*)(s32, s32, s32))*(s32 *)(a1 + 70))(a1, *(s32 *)(*(s32 *)v7 + v5 * 4) - *(s32 *)(v2 + *(s32 *)v4), *(s32 *)(*(s32 *)(v7 + 4) + v5 * 4) - *(s32 *)(*(s32 *)(v4 + 4) + v2));
+        current = ((s32 (*)(s32, s32, s32))*(s32 *)(context + 70))(context, ((s32 *)*zone)[point] - *(s32 *)(point_offset + *reference_zone), ((s32 *)zone[1])[point] - *(s32 *)(reference_zone[1] + point_offset));
     }
-    if (*(s8 *)(v10 + 50) != 0 && (v13 ^ v8) < 0) {
-        v8 = -v8;
+    if (*(s8 *)(graphics + 50) != 0 && (original ^ distance) < 0) {
+        distance = -distance;
     }
-    if ((s8)(v15 & 4) != 0) {
-        v16 = v8 - v13;
-        if (v16 < 0) {
-            v16 = -v16;
+    if ((s8)(opcode & 4) != 0) {
+        difference = distance - original;
+        if (difference < 0) {
+            difference = -difference;
         }
-        if (v16 > *(s32 *)v10) {
-            v8 = v13;
+        if (difference > *(s32 *)graphics) {
+            distance = original;
         }
-        v8 = ((s32 (*)(s32, s32, s32))*(s32 *)(v10 + 24))(a1, v8, 0);
+        distance = ((s32 (*)(s32, s32, s32))*(s32 *)(graphics + 24))(context, distance, 0);
     }
-    if ((s8)(v15 & 8) != 0) {
-        v9 = *(s32 *)(v10 + 20);
-        if (v13 >= 0) {
-            if (v8 < v9) {
+    if ((s8)(opcode & 8) != 0) {
+        minimum = *(s32 *)(graphics + 20);
+        if (original >= 0) {
+            if (distance < minimum) {
             } else {
                 goto L41_l;
             }
         } else {
-            v9 = -v9;
-            if (v8 <= v9) {
+            minimum = -minimum;
+            if (distance <= minimum) {
                 goto L41_l;
             }
         }
-        v8 = v9;
+        distance = minimum;
     }
 L41_l:;
     ;
-    return ((s32 (*)(s32, s32, s32, s32))*(s32 *)(a1 + 66))(a1, v7, v5, v8 - v1);
+    return ((s32 (*)(s32, s32, s32, s32))*(s32 *)(context + 66))(context, (s32)zone, point, distance - current);
 }

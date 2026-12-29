@@ -1,63 +1,48 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-extern "C" u8 g_00b74450[];
-void fn_00779a50();
-void fn_00779df0();
-struct T {
-    s32 fn_00785830(s32);
-    void fn_00786b70(s32, s32, s32);
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
 
-void fn_007798c0(s32 a1, s32 a2)
+void open_squad_confirm_screen(Person *person, s32 news_id)
 {
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v1 = 0;
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_00779a50, (u32)fn_00779df0, 1, 0, 0) != 0) {
-        Message o_frame(0, 0);
-        ((T *)*(s32 *)g_00b7431c)->fn_00786b70(a1, a2, (u32)(u8 *)&o_frame);
-        v4 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(0);
-        v3 = *(s32 *)g_00ae23b4 + v4 * 581;
-        v2 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(1);
-        v7 = v3 + 215;
-        v5 = 50;
-        do {
-            v6 = *(s32 *)v7;
-            if (v6 != 0) {
-                if (v2 != 0) {
-                    if ((s8)(*(s8 *)(v6 + 94) & 4) != 0) {
+    s8 squad_total;
+    s32 is_youth;
+    Club *team;
+    s32 team_id;
+    s32 slots_left;
+    s32 member;
+    s32 *slot;
+    squad_total = 0;
+    if (screens.open_page((u32)draw_squad_confirm_screen, (char *)(u32)run_squad_confirm_click, 1, 0, 0) != 0) {
+        Message news(0, 0);
+        ((NewsObject *)*(s32 *)g_00b7431c)->find_news(person, news_id, (NewsObject2 *)&news);
+        team_id = ((NewsObject *)&news)->get_value(0);
+        team = &clubs[team_id];
+        is_youth = ((NewsObject *)&news)->get_value(1);
+        slot = (s32 *)team->squad;
+        for (slots_left = 50; slots_left != 0; slots_left--) {
+            member = *slot;
+            if (member != 0) {
+                if (is_youth != 0) {
+                    if ((s8)(*(s8 *)(member + 94) & 4) != 0) {
                         goto L8_l;
                     }
                 } else {
-                    if ((s8)(*(s8 *)(v6 + 94) & 8) != 0) {
+                    if ((s8)(*(s8 *)(member + 94) & 8) != 0) {
                         goto L8_l;
                     }
                 }
-                v1 = v1 + 1;
+                squad_total++;
             }
         L8_l:;
             ;
-            v7 = v7 + 4;
-            v5 = v5 - 1;
-        } while (v5 != 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, v3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, v2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, a1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, v1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, ((T *)(u32)(u8 *)&o_frame)->fn_00785830(5), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, ((T *)(u32)(u8 *)&o_frame)->fn_00785830(6), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, ((T *)(u32)(u8 *)&o_frame)->fn_00785830(7), 0);
+            slot++;
+        }
+        screens.set_page_value(0, (s32)team, 0);
+        screens.set_page_value(1, is_youth, 0);
+        screens.set_page_value(2, (s32)person, 0);
+        screens.set_page_value(3, news_id, 0);
+        screens.set_page_value(4, squad_total, 0);
+        screens.set_page_value(5, ((NewsObject *)&news)->get_value(5), 0);
+        screens.set_page_value(6, ((NewsObject *)&news)->get_value(6), 0);
+        screens.set_page_value(7, ((NewsObject *)&news)->get_value(7), 0);
     }
 }

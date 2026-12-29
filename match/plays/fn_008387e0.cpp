@@ -1,66 +1,50 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00b63c98;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" s16 g_00b77c7a;
-extern "C" s32 g_00dd6bf0;
-extern "C" s32 g_00dd6bf4;
-extern "C" s32 g_00dd712c;
-extern "C" u32 strlen(s8 *);
-void fn_00838a80();
-void fn_00838c00();
 struct T {
-    s32 fn_005fd210(s32);
-    s32 fn_005fde40(s32);
-    void fn_005fe140(s32, s32);
-    void fn_007ff8f0(s32, s32, s32);
+
 };
 
-u32 fn_008387e0()
+u32 resume_all_human_managers()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    v2 = 0;
-    v1 = 0;
-    do {
-        v5 = *(s32 *)g_00ae23bc;
-        v4 = (*(s32 *)g_00ae2364 - v2 - 1) * 110 + v5;
-        v3 = v4;
-        if (*(s8 *)(v4 + 95) == 1) {
-            switch (strlen((s8 *)((T *)g_00b63c98)->fn_005fde40(v3)) + 1) {
+    s32 on_holiday;
+    s32 i;
+    Person *manager;
+    Person *person;
+    Person *people;
+    s16 page;
+    on_holiday = 0;
+    for (i = 0; i < 16; i++) {
+        people = (Person *)*(s32 *)g_00ae23bc;
+        person = &people[person_count - i - 1];
+        manager = person;
+        if (person->classification == 1) {
+            switch (strlen(((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer(manager)) + 1) {
             case 1:
                 if (g_00dd712c == 0) {
-                    v6 = g_00b77c7a;
-                    if (*(s32 *)((u32)g_00b74c26 + v6 * 768) == 0) {
-                        *(s32 *)((u32)g_00b74c26 + v6 * 768) = v3;
-                        g_00dd6bf0 = (u32)fn_00838a80;
-                        g_00dd6bf4 = (u32)fn_00838c00;
+                    page = current_page;
+                    if (*(s32 *)((u32)page_managers + page * 768) == 0) {
+                        *(s32 *)((u32)page_managers + page * 768) = (s32)manager;
+                        password_callback = (u32)return_to_manager_screen;
+                        resume_control_callback = (u32)end_manager_turn;
                         goto L10_l;
                     }
-                    ((T *)(u32)g_00b74450)->fn_007ff8f0((u32)fn_00838a80, (u32)fn_00838c00, v3);
+                    screens.add_player_seat((char *)(u32)return_to_manager_screen, (char *)(u32)end_manager_turn, manager);
                     goto L10_l;
                 }
                 break;
             }
-            if (((T *)g_00b63c98)->fn_005fd210(v3) == 0) {
-                ((T *)g_00b63c98)->fn_005fe140(1, v3);
+            if (((HumanManager *)(T *)g_00b63c98)->get_holiday_value(manager) == 0) {
+                ((HumanManager *)(T *)g_00b63c98)->set_absence_value(1, manager);
             } else {
-                v1 = 1;
+                on_holiday = 1;
             }
         }
     L10_l:;
         ;
-        v2 = v2 + 1;
-    } while (v2 < 16);
+    }
     if (*(s32 *)(g_00b63c98 + 8) == 0) {
-        return v1;
+        return on_holiday;
     }
     return 1;
 }

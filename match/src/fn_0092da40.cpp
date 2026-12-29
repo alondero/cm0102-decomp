@@ -1,376 +1,313 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf218[];
-extern "C" u8 g_009cf228[];
-extern "C" u8 g_009cf244[];
-extern "C" u8 g_009cf268[];
-extern "C" u8 g_009cf27c[];
-extern "C" u8 g_009cf294[];
-extern "C" u8 g_009cf298[];
-extern "C" u8 g_009cf29c[];
-extern "C" u8 g_009cf2a8[];
-extern "C" u8 g_009cf2ac[];
-extern "C" u8 g_009cf2c0[];
-extern "C" u8 g_009cf2e4[];
-extern "C" u8 g_009cf338[];
-extern "C" u8 g_009cf33c[];
-extern "C" u8 g_009cf344[];
-extern "C" u8 g_009cf348[];
-extern "C" u8 g_009cf354[];
-extern "C" u8 g_009cf360[];
-extern "C" u8 g_009cf368[];
-extern "C" u8 g_009cf36c[];
-extern "C" u8 g_009cf3d0[];
-extern "C" u8 g_009cf3d8[];
-extern "C" u8 g_009cf400[];
-extern "C" u8 g_009cf408[];
-extern "C" u8 g_009cf420[];
-extern "C" u8 g_009cf444[];
-extern "C" u8 g_009cf458[];
-extern "C" u8 g_009cf45c[];
-extern "C" u8 g_009cf460[];
-extern "C" u8 g_009cf480[];
-extern "C" u8 g_009cf484[];
-extern "C" u8 g_009cf488[];
-extern "C" u8 g_009cf4d8[];
-extern "C" u8 g_009cf4f8[];
-extern "C" u8 g_009cf51c[];
-extern "C" u8 g_009cf79c[];
-extern "C" u8 g_00ad5888[];
+#include "game.h"
 extern "C" u8 g_00ae23a8[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b5e134[];
-extern "C" u8 g_00b67a34[];
-s32 fn_004afd80(s32, s32);
-s32 fn_0053b3d0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s8 fn_005fa730(s32, s16, s32, s32, s32);
-    u32 fn_0092da40();
-};
 
-u32 T::fn_0092da40()
+u32 League::collect_entrants_world_cup()
 {
-    s32 self = (s32)this;
-    s32 local_208;
-    s32 local_204;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s16 v14;
-    s32 v15;
-    s16 v16;
-    s32 v17;
-    s16 v18;
-    s32 v19;
-    s16 v20;
-    s16 v21;
-    s32 v22;
-    s8 v23;
-    s16 v24;
-    *(s16 *)(self + 54) = 0;
-    *(s8 *)(*(s32 *)(self + 20) + 4) = 2;
-    *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = fn_004afd80(*(s32 *)g_009cf79c * 107 + *(s32 *)g_00ae23d0, 0);
-    *(s16 *)(self + 54) += 1;
-    v23 = ((T *)*(s32 *)g_00b5e134)->fn_005fa730(*(s32 *)g_009cf79c, *(s16 *)(self + 64), (u32)&local_204, (u32)&local_208, 1);
-    if (v23 > 0) {
-        *(s8 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6 + 4) = 1;
-        *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *&local_204 * 290);
-        v22 = *(s32 *)(self + 20);
-        *(s16 *)(self + 54) += 1;
-        v24 = *(s16 *)(self + 54);
-        if (*(s32 *)v22 == *(s32 *)(v22 + 6)) {
-            *(s16 *)(self + 54) = v24 - 1;
+    s32 value;
+    s32 value_2;
+    Club *last_team;
+    s16 last_count;
+    Club *team;
+    s16 next;
+    Club *team_value;
+    s16 entry_index;
+    Club *national_team;
+    s16 qualified_count;
+    Club *national_team_2;
+    s16 qualified_count_2;
+    Club *national_team_3;
+    s16 qualified_count_3;
+    Club *national_team_4;
+    s16 qualified_count_4;
+    Club *national_team_5;
+    s16 qualified_count_5;
+    Club *national_team_6;
+    s16 qualified_count_6;
+    Club *national_team_7;
+    s16 qualified_count_7;
+    s16 count_two;
+    s32 list;
+    s8 host_total;
+    s16 count;
+    this->qualified_count = 0;
+    *(this->qualified + 4) = 2;
+    *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)get_latest_placed_club(&competitions[g_009cf79c], 0);
+    this->qualified_count++;
+    host_total = host_countries->get_host_nations(g_009cf79c, this->year, (u32)&value_2, (u32)&value, 1);
+    if (host_total > 0) {
+        *(s8 *)((s32)this->qualified + this->qualified_count * 6 + 4) = 1;
+        *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + value_2 * 290));
+        list = (s32)this->qualified;
+        this->qualified_count++;
+        count = this->qualified_count;
+        if (*(s32 *)list == *(s32 *)(list + 6)) {
+            this->qualified_count = count - 1;
         }
-        if (v23 > 1) {
-            *(s8 *)(v22 + *(s16 *)(self + 54) * 6 + 4) = 1;
-            *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *&local_208 * 290);
-            *(s16 *)(self + 54) += 1;
-            v21 = *(s16 *)(self + 54);
-            if (*(s32 *)*(s32 *)(self + 20) == *(s32 *)(*(s32 *)(self + 20) + 12)) {
-                *(s16 *)(self + 54) = v21 - 1;
+        if (host_total > 1) {
+            *(s8 *)(list + this->qualified_count * 6 + 4) = 1;
+            *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + value * 290));
+            this->qualified_count++;
+            count_two = this->qualified_count;
+            if (*(s32 *)this->qualified == *(s32 *)(this->qualified + 12)) {
+                this->qualified_count = count_two - 1;
             }
         } else {
-            *(s32 *)(*(s32 *)(self + 20) + 12) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf298 * 290);
+            *(s32 *)(this->qualified + 12) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf298 * 290));
         }
     } else {
-        *(s32 *)(*(s32 *)(self + 20) + 6) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf348 * 290);
-        *(s32 *)(*(s32 *)(self + 20) + 12) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf344 * 290);
-        *(s16 *)(self + 54) = 3;
+        *(s32 *)(this->qualified + 6) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf348 * 290));
+        *(s32 *)(this->qualified + 12) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf344 * 290));
+        this->qualified_count = 3;
     }
-    *(s32 *)(*(s32 *)(self + 20) + 18) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf360 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 24) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf488 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 30) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf218 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 36) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf444 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 42) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf338 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 48) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf400 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 54) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf480 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 60) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf27c * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 66) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf4d8 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 72) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf3d8 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 78) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf3d0 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 84) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf368 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 90) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf4f8 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 96) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf2e4 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 102) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf45c * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 108) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf2c0 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 114) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf268 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 120) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf51c * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 126) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf408 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 132) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf244 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 138) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf2ac * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 144) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf228 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 150) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf29c * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 156) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf420 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 162) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf294 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 168) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf484 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 174) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf36c * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 180) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf458 * 290);
-    *(s32 *)(*(s32 *)(self + 20) + 186) = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf354 * 290);
-    if (*(s16 *)(self + 64) == 2002) {
-        v19 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf2a8 * 290);
-        v20 = *(s16 *)(self + 54);
-        if (v20 >= *(s16 *)(self + 56)) {
+    *(s32 *)(this->qualified + 18) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf360 * 290));
+    *(s32 *)(this->qualified + 24) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf488 * 290));
+    *(s32 *)(this->qualified + 30) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf218 * 290));
+    *(s32 *)(this->qualified + 36) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf444 * 290));
+    *(s32 *)(this->qualified + 42) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf338 * 290));
+    *(s32 *)(this->qualified + 48) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf400 * 290));
+    *(s32 *)(this->qualified + 54) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf480 * 290));
+    *(s32 *)(this->qualified + 60) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf27c * 290));
+    *(s32 *)(this->qualified + 66) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf4d8 * 290));
+    *(s32 *)(this->qualified + 72) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf3d8 * 290));
+    *(s32 *)(this->qualified + 78) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf3d0 * 290));
+    *(s32 *)(this->qualified + 84) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf368 * 290));
+    *(s32 *)(this->qualified + 90) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf4f8 * 290));
+    *(s32 *)(this->qualified + 96) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf2e4 * 290));
+    *(s32 *)(this->qualified + 102) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf45c * 290));
+    *(s32 *)(this->qualified + 108) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf2c0 * 290));
+    *(s32 *)(this->qualified + 114) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf268 * 290));
+    *(s32 *)(this->qualified + 120) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf51c * 290));
+    *(s32 *)(this->qualified + 126) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf408 * 290));
+    *(s32 *)(this->qualified + 132) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf244 * 290));
+    *(s32 *)(this->qualified + 138) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf2ac * 290));
+    *(s32 *)(this->qualified + 144) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf228 * 290));
+    *(s32 *)(this->qualified + 150) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf29c * 290));
+    *(s32 *)(this->qualified + 156) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf420 * 290));
+    *(s32 *)(this->qualified + 162) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf294 * 290));
+    *(s32 *)(this->qualified + 168) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf484 * 290));
+    *(s32 *)(this->qualified + 174) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf36c * 290));
+    *(s32 *)(this->qualified + 180) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf458 * 290));
+    *(s32 *)(this->qualified + 186) = (s32)get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf354 * 290));
+    if (this->year == 2002) {
+        national_team_7 = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf2a8 * 290));
+        qualified_count_7 = this->qualified_count;
+        if (qualified_count_7 >= this->qualifier_limit) {
             {
-                u8 local_200[256];
+                char file_type[256];
                 {
-                    u8 local_100[256];
-                    fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_100, (u32)local_200);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1110);
+                    char file_name[256];
+                    split_path(world_cup_source, 0, 0, file_name, file_type);
+                    print_to_text(message_text, error_format, version_text(), file_name, file_type, 1110);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
         } else {
-            *(s8 *)(*(s32 *)(self + 20) + v20 * 6 + 4) = 6;
-            *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v19;
-            *(s16 *)(self + 54) += 1;
+            *(s8 *)((s32)this->qualified + qualified_count_7 * 6 + 4) = 6;
+            *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)national_team_7;
+            this->qualified_count++;
         }
-        if (fn_0090cfc0(3) == 0) {
-            v17 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf4f8 * 290);
-            v18 = *(s16 *)(self + 54);
-            if (v18 >= *(s16 *)(self + 56)) {
+        if (random_below(3) == 0) {
+            national_team_6 = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf4f8 * 290));
+            qualified_count_6 = this->qualified_count;
+            if (qualified_count_6 >= this->qualifier_limit) {
                 {
-                    u8 local_200_1[256];
+                    char file_name_2[256];
                     {
-                        u8 local_100_2[256];
-                        fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 1110);
+                        char file_type_2[256];
+                        split_path(world_cup_source, 0, 0, file_name_2, file_type_2);
+                        print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 1110);
                     }
                 }
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+                show_message(error_title, message_text, 0);
+                left_button_down = 0;
             } else {
-                *(s8 *)(*(s32 *)(self + 20) + v18 * 6 + 4) = 6;
-                *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v17;
-                *(s16 *)(self + 54) += 1;
+                *(s8 *)((s32)this->qualified + qualified_count_6 * 6 + 4) = 6;
+                *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)national_team_6;
+                this->qualified_count++;
             }
-            v11 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf33c * 290);
-            v12 = *(s16 *)(self + 54);
-            if (v12 >= *(s16 *)(self + 56)) {
+            national_team_3 = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf33c * 290));
+            qualified_count_3 = this->qualified_count;
+            if (qualified_count_3 >= this->qualifier_limit) {
                 {
-                    u8 local_200_3[256];
+                    char file_name_3[256];
                     {
-                        u8 local_100_4[256];
-                        fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_3, (u32)local_100_4);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_3, (u32)local_100_4, 1110);
+                        char file_type_3[256];
+                        split_path(world_cup_source, 0, 0, file_name_3, file_type_3);
+                        print_to_text(message_text, error_format, version_text(), file_name_3, file_type_3, 1110);
                     }
                 }
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+                show_message(error_title, message_text, 0);
             } else {
                 goto L33_l;
             }
         } else {
-            if (fn_0090cfc0(2) == 0) {
-                v15 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf4f8 * 290);
-                v16 = *(s16 *)(self + 54);
-                if (v16 >= *(s16 *)(self + 56)) {
+            if (random_below(2) == 0) {
+                national_team_5 = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf4f8 * 290));
+                qualified_count_5 = this->qualified_count;
+                if (qualified_count_5 >= this->qualifier_limit) {
                     {
-                        u8 local_200_5[256];
+                        char file_name_4[256];
                         {
-                            u8 local_100_6[256];
-                            fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_5, (u32)local_100_6);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_5, (u32)local_100_6, 1110);
+                            char file_type_4[256];
+                            split_path(world_cup_source, 0, 0, file_name_4, file_type_4);
+                            print_to_text(message_text, error_format, version_text(), file_name_4, file_type_4, 1110);
                         }
                     }
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
+                    show_message(error_title, message_text, 0);
+                    left_button_down = 0;
                 } else {
-                    *(s8 *)(*(s32 *)(self + 20) + v16 * 6 + 4) = 6;
-                    *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v15;
-                    *(s16 *)(self + 54) += 1;
+                    *(s8 *)((s32)this->qualified + qualified_count_5 * 6 + 4) = 6;
+                    *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)national_team_5;
+                    this->qualified_count++;
                 }
-                v11 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf3d0 * 290);
-                v12 = *(s16 *)(self + 54);
-                if (v12 >= *(s16 *)(self + 56)) {
+                national_team_3 = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf3d0 * 290));
+                qualified_count_3 = this->qualified_count;
+                if (qualified_count_3 >= this->qualifier_limit) {
                     {
-                        u8 local_200_7[256];
+                        char file_name_5[256];
                         {
-                            u8 local_100_8[256];
-                            fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_7, (u32)local_100_8);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_7, (u32)local_100_8, 1110);
+                            char file_type_5[256];
+                            split_path(world_cup_source, 0, 0, file_name_5, file_type_5);
+                            print_to_text(message_text, error_format, version_text(), file_name_5, file_type_5, 1110);
                         }
                     }
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+                    show_message(error_title, message_text, 0);
                 } else {
                     goto L33_l;
                 }
             } else {
-                v13 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf33c * 290);
-                v14 = *(s16 *)(self + 54);
-                if (v14 >= *(s16 *)(self + 56)) {
+                national_team_4 = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf33c * 290));
+                qualified_count_4 = this->qualified_count;
+                if (qualified_count_4 >= this->qualifier_limit) {
                     {
-                        u8 local_200_9[256];
+                        char file_name_6[256];
                         {
-                            u8 local_100_10[256];
-                            fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_9, (u32)local_100_10);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_9, (u32)local_100_10, 1110);
+                            char file_type_6[256];
+                            split_path(world_cup_source, 0, 0, file_name_6, file_type_6);
+                            print_to_text(message_text, error_format, version_text(), file_name_6, file_type_6, 1110);
                         }
                     }
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
+                    show_message(error_title, message_text, 0);
+                    left_button_down = 0;
                 } else {
-                    *(s8 *)(*(s32 *)(self + 20) + v14 * 6 + 4) = 6;
-                    *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v13;
-                    *(s16 *)(self + 54) += 1;
+                    *(s8 *)((s32)this->qualified + qualified_count_4 * 6 + 4) = 6;
+                    *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)national_team_4;
+                    this->qualified_count++;
                 }
-                v11 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf3d0 * 290);
-                v12 = *(s16 *)(self + 54);
-                if (v12 >= *(s16 *)(self + 56)) {
+                national_team_3 = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf3d0 * 290));
+                qualified_count_3 = this->qualified_count;
+                if (qualified_count_3 >= this->qualifier_limit) {
                     {
-                        u8 local_200_11[256];
+                        char file_name_7[256];
                         {
-                            u8 local_100_12[256];
-                            fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_11, (u32)local_100_12);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_11, (u32)local_100_12, 1110);
+                            char file_type_7[256];
+                            split_path(world_cup_source, 0, 0, file_name_7, file_type_7);
+                            print_to_text(message_text, error_format, version_text(), file_name_7, file_type_7, 1110);
                         }
                     }
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+                    show_message(error_title, message_text, 0);
                 } else {
                     goto L33_l;
                 }
             }
         }
-        *(s32 *)g_00b67a34 = 0;
+        left_button_down = 0;
         goto L34_l;
     L33_l:;
         ;
-        *(s8 *)(*(s32 *)(self + 20) + v12 * 6 + 4) = 6;
-        *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v11;
-        *(s16 *)(self + 54) += 1;
+        *(s8 *)((s32)this->qualified + qualified_count_3 * 6 + 4) = 6;
+        *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)national_team_3;
+        this->qualified_count++;
     L34_l:;
         ;
-        v9 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf27c * 290);
-        v10 = *(s16 *)(self + 54);
-        if (v10 >= *(s16 *)(self + 56)) {
+        national_team_2 = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf27c * 290));
+        qualified_count_2 = this->qualified_count;
+        if (qualified_count_2 >= this->qualifier_limit) {
             {
-                u8 local_200_13[256];
+                char file_name_8[256];
                 {
-                    u8 local_100_14[256];
-                    fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_13, (u32)local_100_14);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_13, (u32)local_100_14, 1110);
+                    char file_type_8[256];
+                    split_path(world_cup_source, 0, 0, file_name_8, file_type_8);
+                    print_to_text(message_text, error_format, version_text(), file_name_8, file_type_8, 1110);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
         } else {
-            *(s8 *)(*(s32 *)(self + 20) + v10 * 6 + 4) = 6;
-            *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v9;
-            *(s16 *)(self + 54) += 1;
+            *(s8 *)((s32)this->qualified + qualified_count_2 * 6 + 4) = 6;
+            *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)national_team_2;
+            this->qualified_count++;
         }
-        v7 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf400 * 290);
-        v8 = *(s16 *)(self + 54);
-        if (v8 >= *(s16 *)(self + 56)) {
+        national_team = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf400 * 290));
+        qualified_count = this->qualified_count;
+        if (qualified_count >= this->qualifier_limit) {
             {
-                u8 local_200_15[256];
+                char file_name_9[256];
                 {
-                    u8 local_100_16[256];
-                    fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_15, (u32)local_100_16);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_15, (u32)local_100_16, 1110);
+                    char file_type_9[256];
+                    split_path(world_cup_source, 0, 0, file_name_9, file_type_9);
+                    print_to_text(message_text, error_format, version_text(), file_name_9, file_type_9, 1110);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
         } else {
-            *(s8 *)(*(s32 *)(self + 20) + v8 * 6 + 4) = 6;
-            *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v7;
-            *(s16 *)(self + 54) += 1;
+            *(s8 *)((s32)this->qualified + qualified_count * 6 + 4) = 6;
+            *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)national_team;
+            this->qualified_count++;
         }
-        v5 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf460 * 290);
-        v6 = *(s16 *)(self + 54);
-        if (v6 >= *(s16 *)(self + 56)) {
+        team_value = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf460 * 290));
+        entry_index = this->qualified_count;
+        if (entry_index >= this->qualifier_limit) {
             {
-                u8 local_200_17[256];
+                char file_name_10[256];
                 {
-                    u8 local_100_18[256];
-                    fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_17, (u32)local_100_18);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_17, (u32)local_100_18, 1110);
+                    char file_type_10[256];
+                    split_path(world_cup_source, 0, 0, file_name_10, file_type_10);
+                    print_to_text(message_text, error_format, version_text(), file_name_10, file_type_10, 1110);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
         } else {
-            *(s8 *)(*(s32 *)(self + 20) + v6 * 6 + 4) = 6;
-            *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v5;
-            *(s16 *)(self + 54) += 1;
+            *(s8 *)((s32)this->qualified + entry_index * 6 + 4) = 6;
+            *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)team_value;
+            this->qualified_count++;
         }
-        v3 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf4d8 * 290);
-        v4 = *(s16 *)(self + 54);
-        if (v4 >= *(s16 *)(self + 56)) {
+        team = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf4d8 * 290));
+        next = this->qualified_count;
+        if (next >= this->qualifier_limit) {
             {
-                u8 local_200_19[256];
+                char file_name_11[256];
                 {
-                    u8 local_100_20[256];
-                    fn_00944cff((u32)g_00ad5888, 0, 0, (u32)local_200_19, (u32)local_100_20);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_19, (u32)local_100_20, 1110);
+                    char file_type_11[256];
+                    split_path(world_cup_source, 0, 0, file_name_11, file_type_11);
+                    print_to_text(message_text, error_format, version_text(), file_name_11, file_type_11, 1110);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
         } else {
-            *(s8 *)(*(s32 *)(self + 20) + v4 * 6 + 4) = 6;
-            *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v3;
-            *(s16 *)(self + 54) += 1;
+            *(s8 *)((s32)this->qualified + next * 6 + 4) = 6;
+            *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)team;
+            this->qualified_count++;
         }
-        v1 = fn_0053b3d0(*(s32 *)g_00ae23a8 + *(s32 *)g_009cf480 * 290);
-        v2 = *(s16 *)(self + 54);
-        if (v2 >= *(s16 *)(self + 56)) {
+        last_team = get_national_team((Nation *)(*(s32 *)g_00ae23a8 + g_009cf480 * 290));
+        last_count = this->qualified_count;
+        if (last_count >= this->qualifier_limit) {
             {
-                u8 local_200_21[256];
+                char unused[256];
                 {
-                    u8 local_100_22[256];
-                    {
-                        u8 file_name[256];
-                        u8 file_type[256];
-                        fn_00944cff((u32)g_00ad5888, 0, 0, (s32)file_name, (s32)file_type);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1110);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
+                    char unused_2[256];
+                    REPORT_ERROR(world_cup_source, 1110);
                     return 1;
                 }
             }
         }
-        *(s8 *)(*(s32 *)(self + 20) + v2 * 6 + 4) = 6;
-        *(s32 *)(*(s32 *)(self + 20) + *(s16 *)(self + 54) * 6) = v1;
-        *(s16 *)(self + 54) += 1;
+        *(s8 *)((s32)this->qualified + last_count * 6 + 4) = 6;
+        *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)last_team;
+        this->qualified_count++;
     }
     return 1;
 }

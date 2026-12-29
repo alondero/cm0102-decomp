@@ -1,43 +1,37 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u32 fn_00944c94(void *);
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    u32 fn_0058e330();
-    u32 fn_0062a8a0();
-    void fn_0068d040();
-};
-
-u32 T::fn_0062a8a0()
+char *Injury::free_injuries()
 {
-    u32 self = (u32)this;
-    u32 value;
-    u32 object;
-    value = *(u32 *)self;
+    u32 *self = (u32 *)this;
+    char *value;
+    value = (char *)*self;
     if (value != 0) {
-        fn_009452ca(value);
+        here::fn_009452ca((u32)value);
     }
-    value = *(u32 *)(self + 4);
+    value = (char *)self[1];
     if (value != 0) {
-        fn_009452ca(value);
+        here::fn_009452ca((u32)value);
     }
-    object = *(u32 *)(self + 0xc);
+    u32 object = self[3];
     if (object != 0) {
-        ((T *)object)->fn_0058e330();
-        fn_00944c94((void *)object);
+        ((FileLlist *)object)->destroy_file_list();
+        delete_object((s32)(void *)object);
     }
-    value = *(u32 *)(self + 0x10);
+    value = (char *)self[4];
     if (value != 0) {
-        value = fn_009452ca(value);
+        value = (char *)here::fn_009452ca((u32)value);
     }
-    object = *(u32 *)(self + 0x28);
+    object = self[10];
     if (object != 0) {
-        ((T *)object)->fn_0068d040();
-        value = fn_00944c94((void *)object);
+        ((CompScreens *)object)->delete_all_items();
+        value = delete_object((s32)(void *)object);
     }
-    object = *(u32 *)(self + 0x1c);
+    object = self[7];
     if (object != 0) {
-        value = fn_009452ca(object);
+        value = (char *)here::fn_009452ca(object);
     }
     return value;
 }

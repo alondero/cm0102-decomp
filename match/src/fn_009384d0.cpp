@@ -1,10 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00937e50();
-
-void fn_009384d0(s32 a1)
+void set_freedom_to_projection(s32 context)
 {
-    *(s16 *)(a1 + 64) = 0x4000;
-    *(s32 *)(a1 + 24) = *(s32 *)(a1 + 20);
-    *(s32 *)(a1 + 66) = (u32)fn_00937e50;
+    *(s16 *)(context + 64) = 0x4000;
+    *(s32 *)(context + 24) = *(s32 *)(context + 20);
+    *(s32 *)(context + 66) = (u32)move_point_along_freedom;
 }

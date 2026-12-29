@@ -1,63 +1,42 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae1050[];
 extern "C" s32 g_00b63d28;
 extern "C" s32 g_00b6b7c8;
-s32 fn_00544520(s32, s32);
-s8 fn_00548150(s32, s32);
-s32 fn_005481a0(s32);
-s32 fn_0090cfc0(s32);
 struct T {
-    s32 fn_004cf5f0(s32, s32);
-    s8 fn_0062c400(s32);
-    void fn_0072c1f0(s32, s32, s32, s32, s32);
-    void fn_00758010(s32, s32, u32, u32);
-    void fn_00867560(s32);
-    s32 fn_008676f0();
+
 };
 
-void T::fn_00758010(s32 a1, s32 a2, u32 a3, u32 a4)
+void Media::unsettle_teammates(Person *person, Club *club, Club *other_club, u32 response)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s8 v10;
-    s32 v11;
-    v5 = 0;
-    if (a1 != 0 && *(s32 *)(a1 + 97) != 0 && a2 != 0) {
-        v9 = fn_00548150(a2, fn_005481a0(a1));
-        if (v9 > 2) {
-            v11 = *(s32 *)(a2 + 87);
-            if (v11 != 0 && *(s32 *)(g_00adadfc + *(s32 *)v11 * 4) != 0 && *(s16 *)(*(s32 *)(a1 + 97) + 11) > 0x128e) {
-                v4 = a2 + 215;
-                v1 = 50;
-                do {
-                    v3 = *(s32 *)v4;
-                    if (v3 != 0 && *(s32 *)(v3 + 97) != 0 && v3 != a1) {
-                        v2 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v3, a2);
-                        if (v2 != 0 && *(s32 *)(v3 + 97) != 0 && *(s8 *)(v2 + 61) > 0 && ((T *)g_00b63d28)->fn_0062c400(a1) != 2 && (*(s32 *)(v2 + 69) & 257) == 0 && fn_00544520(v3, a2) == 0 && *(s8 *)(v3 + 24) > 20) {
-                            v10 = *(s8 *)(v2 + 79) & 240;
-                            if (v10 == 16 || v10 == 32 || v10 == 48) {
-                                v8 = *(s8 *)(v3 + 90);
-                                if (v8 < v9 + 5 && *(s8 *)(v3 + 91) < v9 + 10) {
-                                    v7 = fn_0090cfc0(v9);
-                                    if (fn_0090cfc0(v8) < v7) {
-                                        v6 = fn_005481a0(a1);
-                                        if (v6 == fn_005481a0(v3) && *(s16 *)(*(s32 *)(v3 + 97) + 11) > 3750) {
-                                            if ((s8)v5 == 0) {
-                                                ((T *)g_00b6b7c8)->fn_0072c1f0(v3, a2, 37, 0, a1);
-                                                v5 = 1;
+    Person *teammate;
+    Person **squad;
+    Competition *division;
+    s32 value = 0;
+    if (person != 0 && person->player != 0 && club != 0) {
+        s8 group_size = count_players_with_position(club, get_position_flags(person));
+        if (group_size > 2) {
+            division = club->division;
+            if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0 && person->player->current_reputation > 0x128e) {
+                squad = club->squad;
+                for (s32 left = 50; left != 0; left--) {
+                    teammate = *squad;
+                    if (teammate != 0 && teammate->player != 0 && teammate != person) {
+                        s32 contract = contract_manager_2->find_contract_with_club(teammate, club);
+                        if (contract != 0 && teammate->player != 0 && *(s8 *)(contract + 61) > 0 && ((Injury *)(T *)g_00b63d28)->get_injury_state(person) != 2 && (*(s32 *)(contract + 69) & 257) == 0 && has_contract_status_flags(teammate, club) == 0 && *(s8 *)&teammate->year_of_birth > 20) {
+                            s8 value_2 = *(s8 *)(contract + 79) & 240;
+                            if (value_2 == 16 || value_2 == 32 || value_2 == 48) {
+                                s32 pressure = teammate->pressure;
+                                if (pressure < group_size + 5 && teammate->professionalism < group_size + 10) {
+                                    s32 result = random_below(group_size);
+                                    if (random_below(pressure) < result) {
+                                        s32 position_flags = get_position_flags(person);
+                                        if (position_flags == get_position_flags(teammate) && teammate->player->current_reputation > 3750) {
+                                            if ((s8)value == 0) {
+                                                ((Media *)(T *)g_00b6b7c8)->report_player_grievance(teammate, club, 37, 0, person);
+                                                value = 1;
                                             }
-                                            if ((((T *)v2)->fn_008676f0() & 2048) == 0) {
-                                                ((T *)v2)->fn_00867560(2048);
+                                            if ((((StaffContracts *)contract)->get_concerns() & 2048) == 0) {
+                                                ((StaffContracts *)contract)->add_concern(2048);
                                             }
                                         }
                                     }
@@ -65,9 +44,8 @@ void T::fn_00758010(s32 a1, s32 a2, u32 a3, u32 a4)
                             }
                         }
                     }
-                    v4 = v4 + 4;
-                    v1 = v1 - 1;
-                } while (v1 != 0);
+                    squad++;
+                }
             }
         }
     }

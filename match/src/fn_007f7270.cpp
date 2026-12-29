@@ -1,120 +1,89 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7b094[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_0053cd60(s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_007ae8a0(s32);
-    s32 fn_007ae950();
-    s32 fn_007f6cd0(s8, s32);
-    u32 fn_007f7270(s32);
-    void fn_008043c0();
-};
-
-u32 T::fn_007f7270(s32 a1)
+u32 ScoutManager::refresh_job_searches(Person *manager)
 {
-    s32 self = (s32)this;
-    u8 local_21c[28];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    if (a1 == 0) {
-        a1 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-        if (a1 == 0) {
+    char out_list[28];
+    SearchEditSession *session;
+    Person *member;
+    Person **staff;
+    PlayerSearch *other;
+    Club *club;
+    PlayerSearch *search;
+    Person *target;
+    if (manager == 0) {
+        manager = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+        if (manager == 0) {
             {
-                u8 local_200[256];
+                char file_type[256];
                 {
-                    u8 local_100[256];
-                    fn_00944cff((u32)g_00a7b094, a1, a1, (u32)local_100, (u32)local_200);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 442);
+                    char file_name[256];
+                    split_path(scout_manager_source, (char *)manager, (char *)manager, file_name, file_type);
+                    print_to_text(message_text, error_format, version_text(), file_name, file_type, 442);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
             return 0;
         }
     }
-    v10 = 0;
-    v9 = *(s32 *)(a1 + 57);
-    do {
-        v11 = ((T *)self)->fn_007f6cd0(v10, a1);
-        if (v11 != 0 && *(s8 *)(v11 + 10) == 4) {
-            v12 = ((T *)v11)->fn_007ae950();
-            if (v9 == 0 || v12 != 0 && (*(s32 *)(v12 + 57) != v9 || *(s8 *)(v12 + 61) != 9)) {
-                ((T *)v11)->fn_007ae8a0(0);
+    club = manager->club;
+    for (s8 i = 0; i < 10; i++) {
+        search = get_scout_search(i, manager);
+        if (search != 0 && search->search_type == 4) {
+            target = search->get_scout();
+            if (club == 0 || target != 0 && (target->club != club || target->club_job != 9)) {
+                search->assign_scout(0);
             }
         }
-        v10 = v10 + 1;
-    } while (v10 < 10);
-    if (v9 != 0) {
-        fn_0053cd60(v9, (u32)local_21c);
-        v3 = 7;
-        v5 = (u32)local_21c;
-        do {
-            v4 = *(s32 *)v5;
-            if (v4 != 0) {
-                v7 = 0;
-                v6 = -1;
+    }
+    if (club != 0) {
+        get_club_scouts(club, (u32)out_list);
+        staff = (Person **)out_list;
+        for (s32 left = 7; left != 0; left--) {
+            member = *staff;
+            if (member != 0) {
+                s8 j = 0;
+                s8 free_slot = -1;
                 while (1) {
-                    v8 = ((T *)self)->fn_007f6cd0(v7, a1);
-                    if (v8 != 0 && *(s8 *)(v8 + 10) == 4) {
-                        if (((T *)v8)->fn_007ae950() == v4) {
+                    other = get_scout_search(j, manager);
+                    if (other != 0 && other->search_type == 4) {
+                        if (other->get_scout() == member) {
                             break;
                         }
-                        if (((T *)v8)->fn_007ae950() == 0 && v6 == -1) {
-                            v6 = v7;
+                        if (other->get_scout() == 0 && free_slot == -1) {
+                            free_slot = j;
                         }
                     }
-                    v7 = v7 + 1;
-                    if (v7 >= 10) {
-                        if (v6 > -1) {
-                            ((T *)((T *)self)->fn_007f6cd0(v6, a1))->fn_007ae8a0(v4);
+                    j++;
+                    if (j >= 10) {
+                        if (free_slot > -1) {
+                            get_scout_search(free_slot, manager)->assign_scout(member);
                             break;
                         }
                         break;
                     }
                 }
             }
-            v5 = v5 + 4;
-            v3 = v3 - 1;
-        } while (v3 != 0);
+            staff++;
+        }
     }
-    v2 = *(s8 *)a1 - *(s8 *)g_00ae2364 + 16;
-    if (v2 >= 0 && v2 <= 15) {
-        v1 = *(s32 *)(self + v2 * 4 + 12);
-        if (v1 != 0) {
-            ((T *)v1)->fn_008043c0();
+    s8 index = *(s8 *)manager - *(s8 *)&person_count + 16;
+    if (index >= 0 && index <= 15) {
+        session = (SearchEditSession *)this->search_sessions[index];
+        if (session != 0) {
+            session->refresh_search_people();
         }
         return 1;
     }
     {
-        u8 local_200_1[256];
+        char file_name_2[256];
         {
-            u8 local_100_2[256];
-            fn_00944cff((u32)g_00a7b094, 0, 0, (u32)local_200_1, (u32)local_100_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 530);
+            char file_type_2[256];
+            split_path(scout_manager_source, 0, 0, file_name_2, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 530);
         }
     }
-    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-    *(s32 *)g_00b67a34 = 0;
+    show_message(error_title, message_text, 0);
+    left_button_down = 0;
     return 0;
 }

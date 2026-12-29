@@ -1,60 +1,45 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b55ac[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_005219b0(s32, s32, s32, s32);
-};
-
-u32 T::fn_005219b0(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 Cup2::collect_possible_teams(s32 round, s32 tie, s32 out_teams, s32 out_count)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (a3 != 0 && a4 != 0) {
-        if (a1 >= 0 && a2 != -1) {
-            if (*(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + a2 * 53) == -1) {
-                ((T *)self)->fn_005219b0(*(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + a2 * 53 + 14), *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + a2 * 53 + 10), a3, a4);
+    if (out_teams != 0 && out_count != 0) {
+        if (round >= 0 && tie != -1) {
+            if (*(s16 *)(((s32 *)this->round_ties)[round] + tie * 53) == -1) {
+                collect_possible_teams(*(s16 *)(((s32 *)this->round_ties)[round] + tie * 53 + 14), *(s16 *)(((s32 *)this->round_ties)[round] + tie * 53 + 10), out_teams, out_count);
             } else {
-                *(s16 *)(a3 + *(s32 *)a4 * 2) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + a2 * 53);
-                *(s32 *)a4 += 1;
+                ((s16 *)out_teams)[*(s32 *)out_count] = *(s16 *)(((s32 *)this->round_ties)[round] + tie * 53);
+                *(s32 *)out_count += 1;
             }
-            if (*(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + a2 * 53 + 2) == -1) {
-                ((T *)self)->fn_005219b0(*(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + a2 * 53 + 16), *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + a2 * 53 + 12), a3, a4);
-                return *(s32 *)a4;
+            if (*(s16 *)(((s32 *)this->round_ties)[round] + tie * 53 + 2) == -1) {
+                collect_possible_teams(*(s16 *)(((s32 *)this->round_ties)[round] + tie * 53 + 16), *(s16 *)(((s32 *)this->round_ties)[round] + tie * 53 + 12), out_teams, out_count);
+                return *(s32 *)out_count;
             }
-            *(s16 *)(a3 + *(s32 *)a4 * 2) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + a2 * 53 + 2);
-            v1 = *(s32 *)a4;
-            *(s32 *)a4 = v1 + 1;
-            return v1 + 1;
+            ((s16 *)out_teams)[*(s32 *)out_count] = *(s16 *)(((s32 *)this->round_ties)[round] + tie * 53 + 2);
+            s32 value = *(s32 *)out_count;
+            *(s32 *)out_count = value + 1;
+            return value + 1;
         }
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_009b55ac, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x1592);
+                char file_name[256];
+                split_path(cup_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x1592);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        return *(s32 *)a4;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return *(s32 *)out_count;
     }
     {
-        u8 local_200_1[256];
+        char file_name_2[256];
         {
-            u8 local_100_2[256];
-            fn_00944cff((u32)g_009b55ac, 0, 0, (u32)local_200_1, (u32)local_100_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 0x158c);
+            char file_type_2[256];
+            split_path(cup_source, 0, 0, file_name_2, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 0x158c);
         }
     }
-    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-    *(s32 *)g_00b67a34 = 0;
-    return *(s32 *)a4;
+    show_message(error_title, message_text, 0);
+    left_button_down = 0;
+    return *(s32 *)out_count;
 }

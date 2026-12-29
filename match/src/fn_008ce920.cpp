@@ -1,24 +1,17 @@
-#include "match.h"
-
+#include "game.h"
 struct F8 { s16 f : 1; s16 rest : 7; };
-struct T {
-    void fn_008ce920(s32, s16);
-};
 
-void T::fn_008ce920(s32 a1, s16 a2)
+void TransferManager::record_nation_game(Person *person, s16 team_games)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    v2 = a2 - *(s16 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8 + 5);
-    if (v2 > 0) {
-        v1 = v2;
+    s16 new_games = team_games - *(s16 *)((s32)this->person_flags + *(s32 *)person * 8 + 5);
+    if (new_games > 0) {
+        s32 shifts = new_games;
         do {
-            *(s16 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8 + 3) <<= 1;
-            ((F8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8 + 3))->f = 0;
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            *(s16 *)((s32)this->person_flags + *(s32 *)person * 8 + 3) <<= 1;
+            ((F8 *)((s32)this->person_flags + *(s32 *)person * 8 + 3))->f = 0;
+            shifts--;
+        } while (shifts != 0);
     }
-    ((F8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8 + 3))->f = 1;
-    *(s16 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8 + 5) = a2;
+    ((F8 *)((s32)this->person_flags + *(s32 *)person * 8 + 3))->f = 1;
+    *(s16 *)((s32)this->person_flags + *(s32 *)person * 8 + 5) = team_games;
 }

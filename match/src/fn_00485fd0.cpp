@@ -1,54 +1,48 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_0053dba0(s32, s32, s32, s8);
+}
 
-extern "C" u8 g_00adab33[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00b74350[];
-void fn_0053dba0(s32, s32, s32, s8);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-struct T {
-    s8 fn_007c1950(s32);
-};
-
-s32 fn_00485fd0(s32 a1, s32 a2)
+s32 compare_by_player_stats(s32 first, s32 second)
 {
-    u8 local_190[200];
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v6 = *(s32 *)a1;
-    v8 = *(s32 *)a2;
-    if (v6 != 0) {
-        if (v8 == 0) {
+    char second_2[200];
+    char first_2[200];
+    Person *person;
+    Person *person_2;
+    s32 result;
+    s8 unused;
+    Player *player;
+    Person *person_3;
+    Player *player_2;
+    Person *person_4;
+    s32 person_count_2;
+    person_3 = (Person *)*(s32 *)first;
+    person_4 = (Person *)*(s32 *)second;
+    if (person_3 != 0) {
+        if (person_4 == 0) {
             return -1;
         }
-        v5 = *(s32 *)(v6 + 97);
-        v7 = *(s32 *)(v8 + 97);
-        if (v5 != 0) {
-            v9 = *(s32 *)g_00ae2364;
-            if (*(s32 *)v6 < v9) {
-                if (v7 != 0 && *(s32 *)v8 < v9) {
-                    v3 = ((T *)*(s32 *)g_00b74350)->fn_007c1950(v7) - ((T *)*(s32 *)g_00b74350)->fn_007c1950(v5);
-                    if (v3 != 0) {
-                        return v3;
+        player = person_3->player;
+        player_2 = person_4->player;
+        if (player != 0) {
+            person_count_2 = person_count;
+            if (*(s32 *)person_3 < person_count_2) {
+                if (player_2 != 0 && *(s32 *)person_4 < person_count_2) {
+                    result = ((PlayerStats *)player_stats)->get_recent_form_rating(player_2) - ((PlayerStats *)player_stats)->get_recent_form_rating(player);
+                    if (result != 0) {
+                        return result;
                     }
-                    v2 = *(s32 *)a1;
-                    v1 = *(s32 *)a2;
-                    if (v2 == 0) {
+                    person_2 = (Person *)*(s32 *)first;
+                    person = (Person *)*(s32 *)second;
+                    if (person_2 == 0) {
                         return 1;
                     }
-                    if (v1 == 0) {
+                    if (person == 0) {
                         return -1;
                     }
-                    fn_0053dba0(v2, (u32)local_c8, 200, *(s8 *)g_00adab33);
-                    fn_0053dba0(v1, (u32)local_190, 200, *(s8 *)g_00adab33);
-                    return fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+                    here::fn_0053dba0((s32)person_2, (u32)first_2, 200, name_style);
+                    here::fn_0053dba0((s32)person, (u32)second_2, 200, name_style);
+                    return compare_text_folded(first_2, second_2, 1, 0);
                 }
                 return -1;
             }

@@ -1,58 +1,26 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7a088[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_00549ef0(s16, s16);
-    s32 fn_00785830(s8);
+    void copy_date(s32, s32);  // fn_00417c10
+    s32 get_value(s8);  // fn_00785830
 };
 
-s32 fn_007e5570(s32 a1, s32 a2, s32 a3)
+s32 read_spell_record(NewsObject *news, s32 index, s32 record)
 {
-    u8 local_210[16];
-    u8 local_200[256];
-    u8 local_100[256];
-    s16 v1;
-    s8 v2;
-    s8 v3;
-    s16 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a7a088, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 564);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char text[16];
+    char unused[256];
+    char unused_2[256];
+    if (news == 0) {
+        REPORT_ERROR(record_utils_source, 564);
         return 0;
     }
-    if (a3 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a7a088, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 572);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (record == 0) {
+        REPORT_ERROR(record_utils_source, 572);
         return 0;
     }
-    *(s32 *)a3 = ((T *)a1)->fn_00785830((*(s8 *)a2)++);
-    v4 = ((T *)a1)->fn_00785830((*(s8 *)a2)++);
-    ((T *)(a3 + 4))->fn_00417c10((u32)local_210, ((T *)(u32)(local_210 + 8))->fn_00549ef0(v4, (s16)((T *)a1)->fn_00785830((*(s8 *)a2)++)));
-    v1 = ((T *)a1)->fn_00785830((*(s8 *)a2)++);
-    ((T *)(a3 + 12))->fn_00417c10((u32)(local_210 + 8), ((T *)(u32)local_210)->fn_00549ef0(v1, (s16)((T *)a1)->fn_00785830((*(s8 *)a2)++)));
+    *(s32 *)record = ((T *)news)->get_value((*(s8 *)index)++);
+    s16 start_day = ((T *)news)->get_value((*(s8 *)index)++);
+    ((T *)(record + 4))->copy_date((u32)text, ((Date *)&text[8])->init_year_day(start_day, (s16)((T *)news)->get_value((*(s8 *)index)++)));
+    s16 end_day = ((T *)news)->get_value((*(s8 *)index)++);
+    ((T *)(record + 12))->copy_date((u32)&text[8], ((Date *)text)->init_year_day(end_day, (s16)((T *)news)->get_value((*(s8 *)index)++)));
     return 1;
 }

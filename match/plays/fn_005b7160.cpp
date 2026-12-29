@@ -1,5 +1,4 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_4 {
     u8 field : 4;
 };
@@ -7,87 +6,59 @@ struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-struct T {
-    u32 fn_005b7160();
-};
 
-u32 T::fn_005b7160()
+u32 Formation::rebuild_position_grid()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s16 v13;
-    s16 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s8 v20;
-    s32 v21;
-    s32 v22;
-    v1 = 0;
-    do {
-        v2 = 0;
+    for (s32 i = 0; i < 22; i += 2) {
+        s32 count = 0;
         do {
-            v6 = 9;
-            v18 = 0;
-            v3 = 3;
+            s32 value = 9;
+            s32 count_2 = 0;
+            s32 count_3 = 3;
             do {
-                v9 = (v6 - 9) / 3;
-                v19 = 0;
-                v11 = 12;
-                v5 = v6 / 3;
-                v4 = 4;
+                s16 value_2 = (value - 9) / 3;
+                s32 count_4 = 0;
+                s32 value_3 = 12;
+                s32 value_4 = value / 3;
+                s32 count_5 = 4;
                 do {
-                    v7 = v9;
-                    if (v7 < v5) {
-                        v14 = (v11 - 12) / 4;
-                        v10 = v11 / 4;
-                        v8 = v9;
+                    s32 value_5 = value_2;
+                    if (value_5 < value_4) {
+                        s16 value_6 = (value_3 - 12) / 4;
+                        s32 value_7 = value_3 / 4;
+                        s16 count_6 = value_2;
                         do {
-                            v12 = v14;
-                            if (v12 < v10) {
-                                v17 = v2 + v1;
-                                v21 = v17 * 9;
-                                v16 = v19 + v17 * 12 + v18 * 4;
-                                v13 = v14;
+                            s32 value_8 = value_6;
+                            if (value_8 < value_7) {
+                                s32 value_9 = count + i;
+                                s32 value_10 = value_9 * 9;
+                                s32 value_11 = count_4 + value_9 * 12 + count_2 * 4;
+                                s16 count_7 = value_6;
                                 do {
-                                    v22 = v21 * 12 + v7 * 12 + v12 + self;
-                                    v15 = *(s16 *)(self + v16 * 4 + 356) * 9 / 27;
-                                    ((Bits0_4 *)(v22 + 1515))->field = v15;
-                                    v20 = *(s16 *)(self + v16 * 4 + 358) * 12 / 36;
-                                    ((Bits4_4 *)(v22 + 1515))->field = v20;
-                                    *(s8 *)(v21 * 12 + self - v7 * 12 - v12 + 3998) = -80 - v20 * 16 ^ -8 - v15 & 15;
-                                    v13 = v13 + 1;
-                                    v12 = v13;
-                                } while (v12 < v10);
+                                    s32 value_12 = value_10 * 12 + value_5 * 12 + value_8 + (s32)this;
+                                    s8 value_13 = *(s16 *)((s32)this + value_11 * 4 + 356) * 9 / 27;
+                                    ((Bits0_4 *)(value_12 + 1515))->field = value_13;
+                                    s8 value_14 = *(s16 *)((s32)this + value_11 * 4 + 358) * 12 / 36;
+                                    ((Bits4_4 *)(value_12 + 1515))->field = value_14;
+                                    *(s8 *)(value_10 * 12 + (s32)this - value_5 * 12 - value_8 + 3998) = -80 - value_14 * 16 ^ -8 - value_13 & 15;
+                                    count_7++;
+                                    value_8 = count_7;
+                                } while (value_8 < value_7);
                             }
-                            v8 = v8 + 1;
-                            v7 = v8;
-                        } while (v7 < v5);
+                            count_6++;
+                            value_5 = count_6;
+                        } while (value_5 < value_4);
                     }
-                    v19 = v19 + 1;
-                    v11 = v11 + 12;
-                    v4 = v4 - 1;
-                } while (v4 != 0);
-                v18 = v18 + 1;
-                v6 = v6 + 9;
-                v3 = v3 - 1;
-            } while (v3 != 0);
-            v2 = v2 + 1;
-        } while (v2 < 2);
-        v1 = v1 + 2;
-    } while (v1 < 22);
+                    count_4++;
+                    value_3 += 12;
+                    count_5--;
+                } while (count_5 != 0);
+                count_2++;
+                value += 9;
+                count_3--;
+            } while (count_3 != 0);
+            count++;
+        } while (count < 2);
+    }
     return 1;
 }

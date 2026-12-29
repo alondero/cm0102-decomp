@@ -1,10 +1,8 @@
-#include "match.h"
-
-extern "C" u8 g_00b0be38[];
+#include "game.h"
 extern "C" void __stdcall fn_009462bb(s32, s32, s32, s32);
-void fn_005a53c0();
+void do_nothing();  // fn_005a53c0
 
-void fn_005efd30()
+void destroy_static_entries()
 {
-    fn_009462bb((u32)g_00b0be38, 120, 2800, (u32)fn_005a53c0);
+    fn_009462bb((u32)hall_of_fame_entries, 120, 2800, (u32)do_nothing);
 }

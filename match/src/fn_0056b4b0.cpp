@@ -1,131 +1,79 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c4180[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
+#include "game.h"
 struct T {
-    void fn_004a1c50(s32);
     s32 fn_0056b3c0();
-    void fn_0056b4b0();
-    s32 fn_0056b730();
-    void fn_0056bab0();
 };
 struct V0_0 {  virtual void call(s32); };
-struct V8c_1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual s32 call(); };
-struct V94_2 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual s32 call(); };
-struct V5c_3 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void call(); };
+SLOT(35, V8c_1, s32, ());
+SLOT(37, V94_2, s32, ());
+SLOT(23, V5c_3, void, ());
 
-void T::fn_0056b4b0()
+void EngAutoCup::start_new_season_2()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v9 = *(s32 *)(self + 167);
-    *(s32 *)(self + 76) = 0;
-    if (v9 != 0) {
-        fn_009452ca(v9);
-        *(s32 *)(self + 167) = 0;
+    char unused[256];
+    char unused_2[256];
+    CompStats *statistics;
+    s32 team_slots = this->team_slots;
+    this->field_4c = 0;
+    if (team_slots != 0) {
+        free_memory(team_slots);
+        this->team_slots = 0;
     }
-    v8 = *(s32 *)(self + 163);
-    if (v8 != 0) {
-        fn_009452ca(v8);
-        *(s32 *)(self + 163) = 0;
+    s32 value = this->field_a3;
+    if (value != 0) {
+        free_memory(value);
+        this->field_a3 = 0;
     }
-    v7 = *(s32 *)(self + 178);
-    if (v7 != 0) {
-        fn_009452ca(v7);
-        *(s32 *)(self + 178) = 0;
+    s32 entrants = this->entrants;
+    if (entrants != 0) {
+        free_memory(entrants);
+        this->entrants = 0;
     }
-    if (*(s32 *)(self + 173) != 0) {
-        for (v5 = 0; v5 < *(s16 *)(self + 60); v5 = v5 + 1) {
-            v6 = *(s32 *)(*(s32 *)(self + 173) + v5 * 4);
-            if (v6 != 0) {
-                fn_009452ca(v6);
-                *(s32 *)(*(s32 *)(self + 173) + v5 * 4) = 0;
+    if (this->rounds != 0) {
+        for (s32 group = 0; group < this->field_3c; group++) {
+            s32 round = ((s32 *)this->rounds)[group];
+            if (round != 0) {
+                free_memory(round);
+                ((s32 *)this->rounds)[group] = 0;
             }
         }
-        fn_009452ca(*(s32 *)(self + 173));
-        *(s32 *)(self + 173) = 0;
+        free_memory(this->rounds);
+        this->rounds = 0;
     }
-    for (v3 = 0; v3 <= *(s32 *)(self + 48); v3 = v3 + 1) {
-        v4 = *(s32 *)(*(s32 *)(self + 12) + v3 * 4);
-        if (v4 != 0) {
-            ((V0_0 *)v4)->call(1);
+    for (s32 index = 0; index <= this->current_stage; index++) {
+        s32 stage = ((s32 *)this->stages)[index];
+        if (stage != 0) {
+            ((V0_0 *)stage)->call(1);
         }
     }
-    v2 = *(s32 *)(self + 8);
-    *(s32 *)(self + 48) = -1;
-    if (v2 != 0) {
-        ((T *)v2)->fn_004a1c50(1);
+    statistics = this->statistics;
+    this->current_stage = -1;
+    if (statistics != 0) {
+        statistics->close_stats_season(1);
     }
-    *(s16 *)(self + 64) += 1;
-    *(s8 *)(self + 171) = 0;
-    if (((T *)self)->fn_0056b730() == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c4180, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 494);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    this->year++;
+    this->field_ab = 0;
+    if (select_cup_entrants() == 0) {
+        REPORT_ERROR(eng_auto_cup_source, 494);
         return;
     }
-    *(s8 *)(self + 177) = 0;
-    if (((T *)self)->fn_0056b3c0() < 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009c4180, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 504);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    this->field_b1 = 0;
+    if (((T *)this)->fn_0056b3c0() < 0) {
+        REPORT_ERROR(eng_auto_cup_source, 504);
         return;
     }
-    if (((V8c_1 *)self)->call() < 0) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_009c4180, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 511);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (((V8c_1 *)(s32)this)->call() < 0) {
+        REPORT_ERROR(eng_auto_cup_source, 511);
         return;
     }
-    if (((V94_2 *)self)->call() < 0) {
-        {
-            u8 file_name_5[256];
-            u8 file_type_6[256];
-            fn_00944cff((u32)g_009c4180, 0, 0, (s32)file_name_5, (s32)file_type_6);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 518);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (((V94_2 *)(s32)this)->call() < 0) {
+        REPORT_ERROR(eng_auto_cup_source, 518);
         return;
     }
-    ((T *)self)->fn_0056bab0();
-    v1 = *(s32 *)(self + 178);
-    if (v1 != 0) {
-        fn_009452ca(v1);
-        *(s32 *)(self + 178) = 0;
+    create_first_round();
+    s32 entrants_2 = this->entrants;
+    if (entrants_2 != 0) {
+        free_memory(entrants_2);
+        this->entrants = 0;
     }
-    ((V5c_3 *)self)->call();
+    ((V5c_3 *)(s32)this)->call();
 }

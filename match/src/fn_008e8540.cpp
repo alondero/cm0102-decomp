@@ -1,18 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00970458[];
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_008e8540();
-};
-
-void T::fn_008e8540()
+void TransferOffer::destroy_transfer_rules()
 {
-    u32 self = (u32)this;
-    u32 pointer;
-    *(u32 *)self = (u32)g_00970458;
-    pointer = *(u32 *)(self + 4u);
+    u32 *self = (u32 *)this;
+    LinkedList *pointer;
+    *self = (u32)g_00970458;
+    pointer = (LinkedList *)self[1];
     if (pointer != 0) {
-        fn_009452ca(pointer);
+        free_memory((s32)pointer);
     }
 }

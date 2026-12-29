@@ -6,36 +6,36 @@
 struct Note {
     s32 kind;
     u8 rest[0xdc];
-    void fn_00785790(s32 index, s32 value);
+    void fn_00785790(s32 index, s32 value);  // set_value
 };
 struct T {
-    s8 fn_0048af30(s32);
-    void fn_0048aff0(s32, s32, s16 *, s16 *);
-    void fn_00487c70(s32, s32);
+    s8 get_player_age_stage(s32);  // fn_0048af30
+    void assess_player_for_report(s32, s32, s16 *, s16 *);  // fn_0048aff0
+    void send_player_tenure_news(s32, s32);  // fn_00487c70
 };
 struct Days { s32 fn_0054cdb0(s32, s32); };
 struct Lists { s32 fn_008cca10(s32, s32); };
 struct Marks { u8 fn_00418f60(s32, s32); };
 struct Post { void fn_007861e0(s32, s32); };
 #pragma pack(pop)
-extern "C" u8 g_00ae2c90[];
+extern "C" u8 game_date[];  // g_00ae2c90
 extern "C" Lists *g_00de1f54;
 extern "C" Marks *g_00ad9c6c;
 extern "C" Post *g_00b7431c;
-void fn_007bd9d0(s32, s32, s16 *, s16 *);
-s32 fn_00546ab0(s32, s32);
-s32 fn_005470d0(s32, s32);
-s16 fn_005b7d20(s32);
+void get_personality_flags(s32, s32, s16 *, s16 *);  // fn_007bd9d0
+s32 get_player_strength_flags(s32, s32);  // fn_00546ab0
+s32 get_player_weakness_flags(s32, s32);  // fn_005470d0
+s16 get_player_position_mask(s32);  // fn_005b7d20
 #define AT(p, n) (*(s32 *)((p) + (n)))
 #define SET(n, v) ((Note *)&message)->fn_00785790(n, v)
 
-void T::fn_00487c70(s32 staff, s32 person)
+void T::send_player_tenure_news(s32 staff, s32 person)
 {
     s16 value_a, value_b, value_c, value_d;
     if (staff == 0 || AT(staff, 0x39) == 0 || person == 0 || AT(person, 0x39) == 0) {
         return;
     }
-    s32 days = ((Days *)g_00ae2c90)->fn_0054cdb0(AT(person, 0x3e), AT(person, 0x42));
+    s32 days = ((Days *)game_date)->fn_0054cdb0(AT(person, 0x3e), AT(person, 0x42));
     s32 grade = 21 - *(s8 *)(person + 0x56);
     s8 length;
     if (days > 1000 && *(s8 *)(person + 0x59) > 10) {
@@ -43,9 +43,9 @@ void T::fn_00487c70(s32 staff, s32 person)
     } else {
         length = days >= grade * 5 + 90 ? 4 : 2;
     }
-    s8 view = fn_0048af30(person);
-    fn_0048aff0(staff, person, &value_a, &value_b);
-    fn_007bd9d0(person, staff, &value_c, &value_d);
+    s8 view = get_player_age_stage(person);
+    assess_player_for_report(staff, person, &value_a, &value_b);
+    get_personality_flags(person, staff, &value_c, &value_d);
     Message message(0x1391, 0);
     SET(0, AT(staff, 0));
     SET(1, AT(AT(staff, 4), 0x33));
@@ -61,9 +61,9 @@ void T::fn_00487c70(s32 staff, s32 person)
     SET(11, value_b);
     SET(12, value_c);
     SET(13, value_d);
-    SET(14, fn_00546ab0(person, AT(staff, 0x39)));
-    SET(15, fn_005470d0(person, AT(staff, 0x39)));
-    SET(16, fn_005b7d20(AT(person, 0x61)));
+    SET(14, get_player_strength_flags(person, AT(staff, 0x39)));
+    SET(15, get_player_weakness_flags(person, AT(staff, 0x39)));
+    SET(16, get_player_position_mask(AT(person, 0x61)));
     SET(17, *(s8 *)(person + 0x18));
     SET(18, *(s16 *)(AT(person, 0x39) + 0x80));
     SET(19, AT(AT(staff, 0x39), 0));

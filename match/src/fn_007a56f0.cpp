@@ -1,47 +1,38 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2350[];
-extern "C" u32 fn_00944c94(void *);
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_0068d040();
-    void fn_007a56f0();
-};
-
-void T::fn_007a56f0()
+void PlayerRegen::free_lists()
 {
-    s32 *param_1 = (s32 *)this;
-    s32 iVar1;
-    s32 iVar2;
-    if (param_1[1] != 0) {
-        fn_009452ca((u32)param_1[1]);
-        param_1[1] = 0;
+    s32 *pointer = (s32 *)this;
+    CompScreens *iVar1;
+    if (pointer[1] != 0) {
+        free_memory((u32)pointer[1]);
+        pointer[1] = 0;
     }
-    if (param_1[4] != 0) {
-        fn_009452ca((u32)param_1[4]);
-        param_1[4] = 0;
+    if (pointer[4] != 0) {
+        free_memory((u32)pointer[4]);
+        pointer[4] = 0;
     }
-    if (param_1[7] != 0) {
-        fn_009452ca((u32)param_1[7]);
-        param_1[7] = 0;
+    if (pointer[7] != 0) {
+        free_memory((u32)pointer[7]);
+        pointer[7] = 0;
     }
-    if (param_1[0xf] != 0) {
-        fn_009452ca((u32)param_1[0xf]);
-        param_1[0xf] = 0;
+    if (pointer[0xf] != 0) {
+        free_memory((u32)pointer[0xf]);
+        pointer[0xf] = 0;
     }
-    if (param_1[0] != 0) {
-        iVar2 = 0;
-        if (0 < *(s32 *)g_00ae2350) {
+    if (pointer[0] != 0) {
+        s32 iVar2 = 0;
+        if (0 < nation_count) {
             do {
-                iVar1 = *(s32 *)((u32)param_1[0] + (u32)iVar2 * 4u);
+                iVar1 = (CompScreens *)((s32 *)pointer[0])[(u32)iVar2];
                 if (iVar1 != 0) {
-                    ((T *)iVar1)->fn_0068d040();
-                    fn_00944c94((void *)(u32)iVar1);
+                    iVar1->delete_all_items();
+                    delete_object((s32)(void *)iVar1);
                 }
-                iVar2 = iVar2 + 1;
-            } while (iVar2 < *(s32 *)g_00ae2350);
+                iVar2++;
+            } while (iVar2 < nation_count);
         }
-        fn_009452ca((u32)param_1[0]);
-        param_1[0] = 0;
+        free_memory((u32)pointer[0]);
+        pointer[0] = 0;
     }
 }

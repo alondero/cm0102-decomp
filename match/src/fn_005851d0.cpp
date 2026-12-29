@@ -1,53 +1,38 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c4900[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    s32 fn_005851d0();
-    s32 fn_00585290();
-    s32 fn_00585ab0(s8);
-    s32 fn_00586330();
+    s32 draw_first_group_stage();  // fn_00585290
+    s32 draw_second_group_stage(s8);  // fn_00585ab0
+    s32 draw_quarter_finals();  // fn_00586330
 };
 
-s32 T::fn_005851d0()
+s32 Cup::advance_stage()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v3 = *(s32 *)(self + 48);
-    if (v3 >= *(s32 *)(self + 44) - 1) {
+    char unused[256];
+    char unused_2[256];
+    s32 result;
+    s32 current_stage = this->current_stage;
+    if (current_stage >= this->field_2c - 1) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c4900, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1173);
-            v4 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(european_cup_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 1173);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v4;
+        return result;
     }
-    v2 = v3 + 1;
-    *(s32 *)(self + 48) = v2;
-    if (v2 != 0) {
-        if (v2 != 8) {
-            if (v2 == 12) {
-                return ((T *)self)->fn_00586330();
+    s32 stage = current_stage + 1;
+    this->current_stage = stage;
+    if (stage != 0) {
+        if (stage != 8) {
+            if (stage == 12) {
+                return ((T *)this)->draw_quarter_finals();
             }
-            return v2;
+            return stage;
         }
-        return ((T *)self)->fn_00585ab0(0);
+        return ((T *)this)->draw_second_group_stage(0);
     }
-    v1 = ((T *)self)->fn_00585290();
-    return v1;
+    s32 result_2 = ((T *)this)->draw_first_group_stage();
+    return result_2;
 }

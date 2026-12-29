@@ -1,35 +1,34 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0072b160(s32 a1, s32 a2)
+s32 compare_media_responses(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    v3 = *(s8 *)(a1 + 2);
-    if (v3 == 1 || v3 == 2 || v3 == 3) {
-        v5 = *(s8 *)(a2 + 2);
-        if (v5 == 1 || v5 == 2 || v5 == 3) {
+    s32 result;
+    s32 result_2;
+    s8 first_type;
+    s8 value;
+    s8 second_type;
+    first_type = *(s8 *)(first + 2);
+    if (first_type == 1 || first_type == 2 || first_type == 3) {
+        second_type = *(s8 *)(second + 2);
+        if (second_type == 1 || second_type == 2 || second_type == 3) {
             goto L11_l;
         }
     }
-    if (v3 == 7 || v3 == 8) {
-        v4 = *(s8 *)(a2 + 2);
-        if (v4 == 7 || v4 == 8) {
+    if (first_type == 7 || first_type == 8) {
+        value = *(s8 *)(second + 2);
+        if (value == 7 || value == 8) {
             goto L11_l;
         }
     }
-    v2 = v3 - *(s8 *)(a2 + 2);
-    if (v2 != 0) {
-        return v2;
+    result_2 = first_type - *(s8 *)(second + 2);
+    if (result_2 != 0) {
+        return result_2;
     }
 L11_l:;
     ;
-    v1 = *(u8 *)(a1 + 3) - *(u8 *)(a2 + 3);
-    if (v1 == 0) {
-        return (*(s8 *)a1 >> 1) - (*(s8 *)a2 >> 1);
+    result = *(u8 *)(first + 3) - *(u8 *)(second + 3);
+    if (result == 0) {
+        return (*(s8 *)first >> 1) - (*(s8 *)second >> 1);
     }
-    return v1;
+    return result;
 }

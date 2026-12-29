@@ -1,29 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2c90[];
-struct T {
-    s32 fn_0054c5b0(s32, s32);
-    s32 fn_0068d1b0();
-    void fn_00774f30(s32);
-};
-
-void T::fn_00774f30(s32 a1)
+void NationalTeams::expire_team_entries(Club *team)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)self;
-    if (v2 != 0) {
-        *(s32 *)(v2 + 10) = *(s32 *)(v2 + 2);
-        v1 = ((T *)*(s32 *)self)->fn_0068d1b0();
-        if (v1 != 0) {
+    char text[8];
+    LinkedList *list;
+    list = (LinkedList *)*(s32 *)this;
+    if (list != 0) {
+        list->field_a = list->field_2;
+        s32 entry = ((LinkedList *)*(s32 *)this)->next_item();
+        if (entry != 0) {
             do {
-                if (*(s32 *)(v1 + 4) == *(s32 *)a1) {
-                    *(s16 *)(v1 + 16) = *(s16 *)((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)local_8, 1);
+                if (*(s32 *)(entry + 4) == *(s32 *)team) {
+                    *(s16 *)(entry + 16) = (*game_date.add_days_to_date((u32)text, 1)).day;
                 }
-                v1 = ((T *)*(s32 *)self)->fn_0068d1b0();
-            } while (v1 != 0);
+                entry = ((LinkedList *)*(s32 *)this)->next_item();
+            } while (entry != 0);
         }
     }
 }

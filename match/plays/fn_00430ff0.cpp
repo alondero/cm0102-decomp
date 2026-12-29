@@ -1,32 +1,27 @@
-#include "match.h"
+#include "game.h"
+SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
-struct T {
-    u32 fn_00430ff0();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual s32 call(s32, s32, s32, s32); };
-
-u32 T::fn_00430ff0()
+u32 BraRegCentral::set_up_rules_2()
 {
-    s32 self = (s32)this;
-    *(s16 *)(self + 171) = 0;
-    *(s16 *)(self + 219) = 0;
-    *(s8 *)(self + 199) = 0;
-    *(s8 *)(self + 191) = 0;
-    *(s8 *)(self + 192) = 0;
-    *(s8 *)(self + 194) = 3;
-    *(s8 *)(self + 197) = 3;
-    *(s8 *)(self + 193) = 3;
-    *(s8 *)(self + 74) = 3;
-    *(s8 *)(self + 190) = 8;
-    *(s16 *)(self + 217) = 8;
-    *(s16 *)(self + 60) = 1;
-    *(s8 *)(self + 195) = 1;
-    *(s8 *)(self + 196) = 2;
-    *(s8 *)(self + 66) = 1;
-    *(s8 *)(self + 198) = 1;
-    *(s32 *)(self + 28) = -1;
-    *(s32 *)(self + 32) = -1;
-    *(s8 *)(self + 73) = 7;
-    *(s32 *)(self + 186) = ((V3c_0 *)self)->call(-1, self + 169, self + 58, 0);
+    this->field_ab = 0;
+    this->field_db = 0;
+    this->field_c7 = 0;
+    this->field_bf = 0;
+    this->field_c0 = 0;
+    this->points_for_win = 3;
+    this->sort_rules = 3;
+    this->field_c1 = 3;
+    this->field_4a = 3;
+    this->field_be = 8;
+    this->field_d9 = 8;
+    this->field_3c = 1;
+    this->points_for_draw = 1;
+    this->field_c4 = 2;
+    this->field_42 = 1;
+    this->field_c6 = 1;
+    this->field_1c = -1;
+    this->field_20 = -1;
+    this->field_49 = 7;
+    this->rounds = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
     return 1;
 }

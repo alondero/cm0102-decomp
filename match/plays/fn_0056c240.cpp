@@ -1,23 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_0056c240(s32, s8, s8, s8, s8);
-};
-
-s32 T::fn_0056c240(s32 a1, s8 a2, s8 a3, s8 a4, s8 a5)
+char *EngCcCup::set_club_status(Club *club, s8 stage, s8 named_subs, s8 used_subs, s8 extra_subs)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 1) {
-        *(s8 *)(v1 + 116) = a4 * 2 - 1;
-        *(s8 *)(v1 + 115) = a3 * 2 - 1;
-        *(s8 *)(v1 + 117) = a5 * 2 - 1;
-        return v1;
+    char *rules;
+    rules = this->statistics->find_club_record(club);
+    if (stage < 1) {
+        rules[116] = used_subs * 2 - 1;
+        rules[115] = named_subs * 2 - 1;
+        rules[117] = extra_subs * 2 - 1;
+        return rules;
     }
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    rules[115] = named_subs;
+    rules[116] = used_subs;
+    rules[117] = extra_subs;
+    return rules;
 }

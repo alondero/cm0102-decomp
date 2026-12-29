@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_005c5270(s32 a1, s32 a2)
+s32 compare_friendly_by_strength(s32 left, s32 right)
 {
-    return *(s8 *)(a2 + 5) - *(s8 *)(a1 + 5);
+    return *(s8 *)(right + 5) - *(s8 *)(left + 5);
 }

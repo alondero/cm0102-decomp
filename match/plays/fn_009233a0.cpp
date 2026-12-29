@@ -1,110 +1,84 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" u8 g_0098f6ac[];
-extern "C" u8 g_00ad4e88[];
-extern "C" u8 g_00ad4e94[];
-extern "C" u8 g_00ad4eb0[];
-extern "C" u8 g_00ad4ed8[];
-extern "C" u8 g_00ad4ee0[];
-extern "C" u8 g_00ad4ee8[];
-extern "C" u8 g_00ad4ef4[];
-extern "C" u8 g_00ad4f00[];
-extern "C" u8 g_00ad4f08[];
-extern "C" u8 g_00ad4f14[];
-extern "C" u8 g_00ad4f1c[];
-extern "C" u8 g_00ad4f20[];
-extern "C" u8 g_00ad4f24[];
-extern "C" u8 g_00ad4f38[];
-extern "C" u8 g_00ad4f40[];
-extern "C" u8 g_00ad4f4c[];
-extern "C" u8 g_00ad4f54[];
-extern "C" u8 g_00ad9c64[];
-void fn_0066f4e0(s32, s32, ...);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" s8 *strcpy(s8 *, s8 *);
-struct T {
-    void fn_009233a0(s32, s32);
-};
-
-void T::fn_009233a0(s32 a1, s32 a2)
+void Weather::format_weather(char *out_text, s32 weather)
 {
-    u8 whole_frame[1504];
-    s32 self = (s32)this;
-
-
-    u32 v1;
-    u32 v2;
-    v2 = *(s8 *)a2;
-    switch ((s32)v2) {
+    struct Frame {
+        u8 unused[4];
+        char out[500];
+        char out_2[500];
+        char out_3[500];
+    } frame;
+    u32 wind_kind = *(s8 *)weather;
+    switch ((s32)wind_kind) {
     case 0:
-        strcpy((s8 *)(*(u8 (*)[500])(whole_frame + 504)), (s8 *)g_00ad9c64);
+        strcpy(frame.out_2, empty_text);
         break;
     case 1:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 504)), (u32)g_00ad4f54);
+        format_text(frame.out_2, g_00ad4f54);
         break;
     case 2:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 504)), (u32)g_00ad4f4c);
+        format_text(frame.out_2, g_00ad4f4c);
         break;
     case 3:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 504)), (u32)g_00ad4f40);
+        format_text(frame.out_2, g_00ad4f40);
         break;
     case 4:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 504)), (u32)g_00ad4f38);
+        format_text(frame.out_2, g_00ad4f38);
         break;
     default:
         {
-
-            fn_00944c9f((u32)(*(u8 (*)[500])(whole_frame + 1004)), (u32)g_00ad4f24, v2);
+            print_to_text(frame.out_3, g_00ad4f24, wind_kind);
         }
     }
-    v1 = *(s8 *)(a2 + 1);
-    switch ((s32)v1) {
+    u32 rain_kind = *(s8 *)(weather + 1);
+    switch ((s32)rain_kind) {
     case 0:
-        if (*(s8 *)(*(u8 (*)[500])(whole_frame + 504)) == 0) {
-            fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4f20);
+        if (frame.out_2[0] == 0) {
+            format_text(frame.out, g_00ad4f20);
         } else {
-            strcpy((s8 *)(*(u8 (*)[500])(whole_frame + 4)), (s8 *)g_00ad9c64);
+            strcpy(frame.out, empty_text);
             break;
         }
         break;
     case 1:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4f1c);
+        format_text(frame.out, g_00ad4f1c);
         break;
     case 2:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4f14);
+        format_text(frame.out, g_00ad4f14);
         break;
     case 5:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4f08);
+        format_text(frame.out, g_00ad4f08);
         break;
     case 3:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4f00);
+        format_text(frame.out, g_00ad4f00);
         break;
     case 8:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4ef4);
+        format_text(frame.out, g_00ad4ef4);
         break;
     case 9:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4ee8);
+        format_text(frame.out, g_00ad4ee8);
         break;
     case 6:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4ee0);
+        format_text(frame.out, g_00ad4ee0);
         break;
     case 7:
-        fn_0066f4e0((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4ed8);
+        format_text(frame.out, g_00ad4ed8);
         break;
     default:
-        fn_00944c9f((u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)g_00ad4eb0, v1);
+        print_to_text(frame.out, g_00ad4eb0, rain_kind);
     }
     {
-        u8 local_1f4_1[500];
-        fn_0066f4e0((u32)local_1f4_1, (u32)g_00ad4e94, *(s8 *)(a2 + 2));
-        if (*(s8 *)(*(u8 (*)[500])(whole_frame + 504)) != 0) {
-            if (*(s8 *)(*(u8 (*)[500])(whole_frame + 4)) != 0) {
-                fn_00944c9f(a1, (u32)g_00ad4e88, (u32)(*(u8 (*)[500])(whole_frame + 504)), (u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)local_1f4_1);
+        char out_4[500];
+        format_text(out_4, g_00ad4e94, *(s8 *)(weather + 2));
+        if (frame.out_2[0] != 0) {
+            if (frame.out[0] != 0) {
+                print_to_text(out_text, g_00ad4e88, frame.out_2, frame.out, out_4);
                 return;
             }
-            fn_00944c9f(a1, (u32)g_0098f6ac, (u32)(*(u8 (*)[500])(whole_frame + 504)), (u32)local_1f4_1);
+            print_to_text(out_text, paired_text_format, frame.out_2, out_4);
             return;
         }
-        fn_00944c9f(a1, (u32)g_0098f6ac, (u32)(*(u8 (*)[500])(whole_frame + 4)), (u32)local_1f4_1);
+        print_to_text(out_text, paired_text_format, frame.out, out_4);
     }
 }

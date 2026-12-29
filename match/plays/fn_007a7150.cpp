@@ -1,68 +1,57 @@
-#include "match.h"
-
-extern "C" s32 g_00ae2d0c;
-s32 fn_0090cfc0(s32);
+#include "game.h"
 extern "C" double pow(double, double);
-struct T {
-    u32 fn_007a7150(s32);
-};
-
 #pragma optimize("p", on)
-u32 T::fn_007a7150(s32 a1)
+
+u32 PlayerRegen::rate_as_future_staff(Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    if (*(s32 *)(a1 + 105) != 0) {
+    Club *club;
+    Player *player;
+    Club *club_2;
+    Player *player_2;
+    Player *player_3;
+    if (person->non_player != 0) {
         return -0x2710;
     }
-    if ((s8)(*(s8 *)(*(s32 *)a1 * 79 + g_00ae2d0c + 11) & 48) != 0) {
+    if ((s8)(*(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 48) != 0) {
         return -0x2710;
     }
-    v9 = *(s8 *)(a1 + 24);
-    if (v9 < 31) {
+    s8 age = *(s8 *)&person->year_of_birth;
+    if (age < 31) {
         return -0x2710;
     }
-    v2 = fn_0090cfc0(v9 * 150 - 0x122a);
-    v4 = *(s32 *)(a1 + 57);
-    if (v4 != 0) {
-        v3 = *(s16 *)(v4 + 128);
-        if (v3 != 0) {
-            v5 = *(s32 *)(a1 + 97);
-            if (v5 != 0) {
-                v2 = v2 + *(s16 *)(v5 + 11) / v3 * 250;
+    s32 score = random_below(age * 150 - 0x122a);
+    club = person->club;
+    if (club != 0) {
+        s16 reputation = club->reputation;
+        if (reputation != 0) {
+            player = person->player;
+            if (player != 0) {
+                score += player->current_reputation / reputation * 250;
             }
         }
     }
-    v8 = *(s32 *)(a1 + 97);
-    if (v8 != 0) {
-        v2 = v2 + fn_0090cfc0((s32)pow((double)(*(s8 *)(v8 + 47) / 2), 3.0));
-        v7 = *(s32 *)(a1 + 97);
-        if (*(s16 *)(v7 + 13) > 0x1d4c) {
-            v2 = v2 + 100;
+    player_3 = person->player;
+    if (player_3 != 0) {
+        score += random_below((s32)pow((double)(player_3->leadership / 2), 3.0));
+        player_2 = person->player;
+        if (player_2->world_reputation > 0x1d4c) {
+            score += 100;
         }
-        if (*(s16 *)(v7 + 11) > 0x1d4c) {
-            v2 = v2 + 50;
+        if (player_2->current_reputation > 0x1d4c) {
+            score += 50;
         }
     }
-    v1 = *(s8 *)(a1 + 93) * 15 + *(s8 *)(a1 + 90) * 15 + *(s8 *)(a1 + 89) * 10 + *(s8 *)(a1 + 88) * 10 + *(s8 *)(a1 + 86) * 5 + v2 + (s32)pow((double)*(s8 *)(a1 + 91), 2.0) + (s32)pow((double)*(s8 *)(a1 + 87), 2.0);
-    v6 = *(s32 *)(a1 + 57);
-    if (v6 != 0) {
-        if (*(s32 *)(v6 + 207) == 0) {
-            return fn_0090cfc0(v1 + 75);
+    s32 total = person->temperament * 15 + person->pressure * 15 + person->loyalty * 10 + person->determination * 10 + person->adaptability * 5 + score + (s32)pow((double)person->professionalism, 2.0) + (s32)pow((double)person->ambition, 2.0);
+    club_2 = person->club;
+    if (club_2 != 0) {
+        if (club_2->manager == 0) {
+            return random_below(total + 75);
         }
     } else {
-        v1 = v1 + *(u8 *)(a1 + 34) * *(u8 *)(a1 + 34);
-        if (*(s16 *)(*(s32 *)(a1 + 97) + 13) > fn_0090cfc0(0x2710)) {
-            v1 = v1 * 2;
+        total += *(u8 *)&person->international_caps * *(u8 *)&person->international_caps;
+        if (person->player->world_reputation > random_below(0x2710)) {
+            total = total * 2;
         }
     }
-    return fn_0090cfc0(v1);
+    return random_below(total);
 }

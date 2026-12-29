@@ -1,41 +1,33 @@
-#include "match.h"
-
-extern "C" u8 g_00adadf8[];
-extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae2a58[];
-extern "C" u8 g_00ae2c90[];
+#include "game.h"
 struct T {
-    u32 fn_005aaf00();
+    u32 run_fixture_day();  // fn_005aaf00
 };
-struct V14_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual u32 call(u32, s32); };
+extern "C" u8 g_00adadfc[];
+SLOT(5, V14_0, u32, (u32, s32));
 
-u32 fn_005ce060(s8 flag)
+u32 update_all_competitions(s8 flag)
 {
-    u32 count;
-    u32 index;
-    u32 table;
-    u32 receiver;
-    u32 vtable;
+    char *table;
     u32 (__fastcall *method)(u32, u32, s32);
-    u32 receiver_1;
-    count = *(u32 *)g_00adadf8;
-    index = 0;
+    FixMan *receiver_1;
+    u32 count = *(u32 *)&competition_count;
+    u32 index = 0;
     if ((s32)count > 0) {
         do {
-            table = *(u32 *)g_00adadfc;
-            receiver = *(u32 *)(table + index * 4u);
+            table = (char *)*(u32 *)g_00adadfc;
+            u32 receiver = ((u32 *)table)[index];
             if (receiver != 0) {
-                vtable = *(u32 *)receiver;
+                u32 vtable = *(u32 *)receiver;
                 method = (u32 (__fastcall *)(u32, u32, s32))*(u32 *)(vtable + 0x14u);
-                ((V14_0 *)receiver)->call((u32)g_00ae2c90, (s32)flag);
+                ((V14_0 *)receiver)->call((u32)&game_date, (s32)flag);
             }
-            count = *(u32 *)g_00adadf8;
+            count = *(u32 *)&competition_count;
             index += 1u;
         } while ((s32)index < (s32)count);
     }
     if (flag != 0) {
-        receiver_1 = *(u32 *)g_00ae2a58;
-        return ((T *)receiver_1)->fn_005aaf00();
+        receiver_1 = fixture_manager;
+        return ((T *)receiver_1)->run_fixture_day();
     }
     return count;
 }

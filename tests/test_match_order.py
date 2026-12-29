@@ -1,5 +1,6 @@
 """match/order.py: whole branches, loops and ends of a draft put into another order."""
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -158,11 +159,16 @@ def test_good_moves_are_taken_together(monkeypatch):
     assert [row[0] for row in out] == [flat("{ if (a != 0) { g(2); } else { g(1); } if (a != 1) { g(4); } else { g(3); } return 0; }")]
 
 
+def draft(va: int) -> str:
+    """A function as it was drafted, with addresses and declarations of its own: what the tool works on. The stored source has names now."""
+    return subprocess.run(["git", "show", f"c4952cf8:match/src/fn_{va:08x}.cpp"], cwd=match.HERE.parent, capture_output=True, text=True, check=True).stdout
+
+
 @pytest.mark.skipif(not match.GAME.exists() or not (match.COMPILER / "Bin/CL.EXE").exists(), reason="needs the game and the compiler")
 def test_a_jump_to_another_equal_end_is_not_perfect():
     """fn_0079f7d0 leaves its switch for one return; with a return in each case the jump of `default` goes to another copy."""
     va = 0x79F7D0
-    source = (match.SRC / f"fn_{va:08x}.cpp").read_text(encoding="utf-8")
+    source = draft(va)
     head = re.search(r"\n( *)switch [^\n]*\{\n", source)
     end = source.index(f"\n{head[1]}}}\n", head.end())
     result = re.match(r" *(return \w+;)\n", source[end + len(head[1]) + 3:])

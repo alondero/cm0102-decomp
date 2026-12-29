@@ -1,132 +1,109 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae1080[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" void fn_00944c94(s32);
 struct T {
-    s32 fn_004cc9e0(s32, s32);
-    s32 fn_004cf5a0(s32);
-    void fn_0068d040();
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-    void fn_0084aeb0(s32, s32);
-    void fn_008c2f50(s32);
-    void fn_008c6220(s32, s8, u8);
     void fn_008c6db0(s32);
-    s32 fn_008c7560(s32, s32, s32);
-    u32 fn_008c7690(s32, s32);
-    s32 fn_008c7950(s32, s32, s32, s32, s32);
-    void fn_008de790(s32, s32, s32);
-    void fn_008e3130(s32, s32, s32);
-    void fn_008e35a0(s32, s32, s32);
 };
 
-u32 T::fn_008c7690(s32 a1, s32 a2)
+u32 TransferManager::check_offer_work_permits(TransferOffer *offer, s32 quiet)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    v11 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110;
-    v10 = *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 8) * 581;
-    v4 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v11);
-    *(s32 *)g_00ae1080 = v4;
-    if (v4 != 0) {
-        v3 = *(s32 *)g_00ae23b4 + *(s32 *)(v4 + 4) * 581;
+    Club *selling_club;
+    Person *contract;
+    Person *member;
+    Club *new_fee;
+    char *item_ptr;
+    Club *member_contract;
+    LinkedList *players_2;
+    Club *buying_club;
+    Person *person;
+    Club *seller;
+    Person *old_contract;
+    Club *all_clubs;
+    LinkedList *exchange_players;
+    Person *player;
+    Club *own_contract;
+    person = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
+    buying_club = &clubs[(s32)offer->buying_club_id];
+    contract = contract_manager_2->find_contract(person);
+    found_contract = contract;
+    if (contract != 0) {
+        selling_club = &clubs[(s32)contract->first_name];
     } else {
-        v3 = 0;
+        selling_club = 0;
     }
-    if (((T *)self)->fn_008c7560(v11, v10, 0) != 0) {
-        v18 = ((T *)*(s32 *)g_00ae1050)->fn_004cc9e0(*(s32 *)v11, *(s32 *)v10);
-        if (v18 != 0 && ((T *)self)->fn_008c7950(v11, *(s32 *)(v10 + 83), v18, 0, 0) == 0) {
-            ((T *)self)->fn_008de790(a1, v10, 19);
-            *(s8 *)(a1 + 44) = 16;
-            ((T *)self)->fn_008c6db0(a1);
-            v17 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110;
-            v14 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v17);
-            v15 = *(s32 *)g_00ae23b4;
-            *(s32 *)g_00ae1080 = v14;
-            if (v14 != 0) {
-                v13 = *(s32 *)(v14 + 4) * 581 + v15;
+    if (is_work_permit_needed(person, buying_club, 0) != 0) {
+        own_contract = contract_manager_2->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)buying_club);
+        if (own_contract != 0 && is_work_permit_refused(person, buying_club->nation, own_contract, 0, 0) == 0) {
+            post_transfer_collapsed_news(offer, buying_club, 19);
+            offer->status = 16;
+            ((T *)this)->fn_008c6db0((s32)offer);
+            player = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
+            old_contract = contract_manager_2->find_contract(player);
+            all_clubs = clubs;
+            found_contract = old_contract;
+            if (old_contract != 0) {
+                seller = &all_clubs[(s32)old_contract->first_name];
             } else {
-                v13 = 0;
+                seller = 0;
             }
-            ((T *)*(s32 *)(self + 2134))->fn_0084aeb0(v15 + *(s32 *)(a1 + 8) * 581, v17);
-            v16 = *(s32 *)(a1 + 4);
-            if (v16 != 0) {
-                *(s32 *)(v16 + 10) = *(s32 *)(v16 + 2);
-                v12 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-                if (v12 != 0) {
+            this->player_search->reset_target_slots(&all_clubs[(s32)offer->buying_club_id], player);
+            exchange_players = offer->exchange_list;
+            if (exchange_players != 0) {
+                exchange_players->field_a = exchange_players->field_2;
+                s32 entry = offer->exchange_list->next_item();
+                if (entry != 0) {
                     do {
-                        ((T *)*(s32 *)(self + 2134))->fn_0084aeb0(v13, *(s32 *)g_00ae23bc + *(s32 *)v12 * 110);
-                        v12 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-                    } while (v12 != 0);
+                        this->player_search->reset_target_slots(seller, (Person *)(*(s32 *)g_00ae23bc + *(s32 *)entry * 110));
+                        entry = offer->exchange_list->next_item();
+                    } while (entry != 0);
                 }
             }
-            ((T *)self)->fn_008c6220(a1, 10, 0);
+            schedule_offer(offer, 10, 0);
             return 0;
         }
-        if (a2 == 0) {
-            ((T *)self)->fn_008e3130(v11, v10, a1);
+        if (quiet == 0) {
+            post_permit_granted_news(person, buying_club, offer);
         }
     }
-    v9 = *(s32 *)(a1 + 4);
-    if (v9 != 0) {
-        *(s32 *)(v9 + 10) = *(s32 *)(v9 + 2);
-        v2 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-        if (v2 != 0) {
-            v7 = v2;
+    players_2 = offer->exchange_list;
+    if (players_2 != 0) {
+        players_2->field_a = players_2->field_2;
+        s32 item = offer->exchange_list->next_item();
+        if (item != 0) {
+            item_ptr = (char *)item;
             while (1) {
-                v5 = *(s32 *)g_00ae23bc + *(s32 *)v2 * 110;
-                if (((T *)self)->fn_008c7560(v5, v3, 0) != 0) {
-                    v8 = ((T *)*(s32 *)g_00ae1050)->fn_004cc9e0(*(s32 *)v5, *(s32 *)v3);
-                    if (v8 != 0 && ((T *)self)->fn_008c7950(v5, *(s32 *)(v3 + 83), v8, 0, 0) == 0) {
-                        v6 = *(s32 *)(v5 + 82) + *(s32 *)(a1 + 27);
-                        ((T *)self)->fn_008e35a0(a1, v5, v6);
-                        ((T *)*(s32 *)(a1 + 4))->fn_0068d1f0(v7);
-                        *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)v5 * 8 + 2) = *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)v5 * 8 + 2) - 1;
-                        *(s32 *)(a1 + 27) = v6;
+                member = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110);
+                if (is_work_permit_needed(member, selling_club, 0) != 0) {
+                    member_contract = contract_manager_2->find_offer((Club *)*(s32 *)member, (Club *)*(s32 *)selling_club);
+                    if (member_contract != 0 && is_work_permit_refused(member, selling_club->nation, member_contract, 0, 0) == 0) {
+                        new_fee = (Club *)(member->value + (s32)offer->fee);
+                        post_player_permit_refused_news(offer, member, new_fee);
+                        offer->exchange_list->remove_matching_item(item_ptr);
+                        *(s8 *)((s32)this->person_flags + *(s32 *)member * 8 + 2) = *(s8 *)((s32)this->person_flags + *(s32 *)member * 8 + 2) - 1;
+                        offer->fee = new_fee;
                     } else {
-                        if (a2 == 0) {
-                            ((T *)self)->fn_008e3130(v5, v3, a1);
+                        if (quiet == 0) {
+                            post_permit_granted_news(member, selling_club, offer);
                         }
                     }
                 }
-                v2 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-                if (v2 == 0) {
+                item = offer->exchange_list->next_item();
+                if (item == 0) {
                     break;
                 }
-                v7 = v2;
+                item_ptr = (char *)item;
             }
         }
-        v1 = *(s32 *)(a1 + 4);
-        if (*(s16 *)v1 == 0) {
-            if (v1 != 0) {
-                ((T *)v1)->fn_0068d040();
-                fn_00944c94(v1);
+        s32 list_left = (s32)offer->exchange_list;
+        if (*(s16 *)list_left == 0) {
+            if (list_left != 0) {
+                ((CompScreens *)list_left)->delete_all_items();
+                delete_object(list_left);
             }
-            *(s32 *)(a1 + 4) = 0;
+            offer->exchange_list = 0;
         }
     }
-    if (a2 == 0) {
-        ((T *)self)->fn_008c2f50(a1);
+    if (quiet == 0) {
+        advance_offer(offer);
     }
     return 1;
 }

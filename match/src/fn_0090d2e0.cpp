@@ -1,12 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0068d040();
-    void fn_0090d2e0();
-};
-
-void T::fn_0090d2e0()
+void VirtualStaff::clear_virtual_squads()
 {
     u32 self = (u32)this;
-    ((T *)(self + 0x5cu))->fn_0068d040();
+    ((CompScreens *)(self + 0x5cu))->delete_all_items();
 }

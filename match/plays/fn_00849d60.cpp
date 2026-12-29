@@ -1,58 +1,45 @@
-#include "match.h"
-
-extern "C" s32 g_00b74448;
-s32 fn_0053ca90(s32);
-s32 fn_005407e0(s32, s32, s32);
-struct T {
-    s32 fn_007f7490(s32, s32);
-    u8 fn_00849d60(s32, s32);
-};
-
+#include "game.h"
 #pragma optimize("p", on)
-u8 T::fn_00849d60(s32 a1, s32 a2)
+namespace here {
+    s32 fn_005407e0(s32, s32, s32);
+}
+
+u8 ShortlistManager::rate_new_squad_status(Person *person, Club *club)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    float v2;
-    double v3;
-    s16 v4;
-    s16 v5;
-    double v6;
-    double v7;
-    s32 v8;
-    if ((s16)fn_005407e0(a1, fn_0053ca90(a2), 0) > 1) {
-        v8 = fn_005407e0(a1, fn_0053ca90(a2), 0);
+    s32 ability;
+    if ((s16)here::fn_005407e0((s32)person, (s32)get_acting_manager(club), 0) > 1) {
+        ability = here::fn_005407e0((s32)person, (s32)get_acting_manager(club), 0);
     } else {
-        v8 = 1;
+        ability = 1;
     }
-    v5 = v8;
-    v4 = *(s16 *)(a2 + 128);
-    if (v4 <= 1) {
-        v4 = 1;
+    s16 judged = ability;
+    s16 reputation = club->reputation;
+    if (reputation <= 1) {
+        reputation = 1;
     }
-    if (((T *)g_00b74448)->fn_007f7490(a1, fn_0053ca90(a2)) != 0) {
-        v6 = (double)(s16)v8 * 1.5;
-        v7 = (double)v4 * 0.75;
-        if (v6 <= v7) {
-            v6 = v7;
+    if (((ScoutManager *)*(s32 *)&scout_manager)->is_person_searched(person, get_acting_manager(club)) != 0) {
+        double number = (double)(s16)ability * 1.5;
+        double number_2 = (double)reputation * 0.75;
+        if (number <= number_2) {
+            number = number_2;
         }
-        v5 = (s32)v6;
+        judged = (s32)number;
     }
-    v1 = *(s8 *)(a1 + 24);
-    v3 = (double)v5 / (double)v4;
-    v3 = 0.1 > v3 ? 0.1 : 2.0 < v3 ? 2.0 : v3;
-    v2 = v3;
-    if (v3 > 1.5) {
+    s8 age = *(s8 *)&person->year_of_birth;
+    double ratio = (double)judged / (double)reputation;
+    ratio = 0.1 > ratio ? 0.1 : 2.0 < ratio ? 2.0 : ratio;
+    float ratio_float = ratio;
+    if (ratio > 1.5) {
         return 1;
     }
-    if (v2 > 1.2 && v4 < 0x2134) {
+    if (ratio_float > 1.2 && reputation < 0x2134) {
         return 2;
     }
-    if (v2 <= 1.2 && v5 <= 0x1964) {
-        if (v2 > 0.6 && v1 < 23) {
+    if (ratio_float <= 1.2 && judged <= 0x1964) {
+        if (ratio_float > 0.6 && age < 23) {
             return 5;
         }
-        if (v1 < 24) {
+        if (age < 24) {
             return 6;
         }
         return 4;

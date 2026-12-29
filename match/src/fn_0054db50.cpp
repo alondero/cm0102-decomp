@@ -1,65 +1,62 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 g_009b8dc0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_0054dc90(s32, s32, s32, s32);
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_00932c30(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+s32 read_old_club_records(s32, s32, s32, s32);  // fn_0054dc90
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
+extern "C" s32 read_file(s32, s32, s32, s32);  // fn_00945bfe
 
-u32 fn_0054db50(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 fn_0054db50(s32 stream, s32 is_buffered, s32 records, s32 file_info)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    u32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v1 = *(s32 *)(a4 + 55);
-    v4 = *(s32 *)(a4 + 63);
-    switch (v4) {
+    u8 unused[256];
+    u8 unused_2[256];
+    s32 read_count;
+    u32 count = *(s32 *)(file_info + 55);
+    s32 version = *(s32 *)(file_info + 63);
+    switch (version) {
     default:
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009b8dc0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 645);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)g_009b8dc0, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 645);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
-        fn_005cc7d0();
-        fn_005a8f60();
-        fn_00945934(-1);
+        shut_down_game();
+        do_nothing_finland_awards();
+        exit_program(-1);
     case 2:
-        if (a2 != 0) {
-            v3 = fn_00932c30(a3, 581, v1, a1);
+        if (is_buffered != 0) {
+            read_count = read_buffered(records, 581, count, stream);
         } else {
-            v3 = fn_00945bfe(a3, 581, v1, a1);
+            read_count = read_file(records, 581, count, stream);
         }
-        if (v3 != v1) {
+        if (read_count != count) {
             return 0;
         }
-        if (v1 > 0) {
-            v2 = a3 + 128;
+        if (count > 0) {
+            s32 reputation_at = records + 128;
             do {
-                if (*(s16 *)v2 == 0) {
-                    *(s16 *)v2 = 1;
+                if (*(s16 *)reputation_at == 0) {
+                    *(s16 *)reputation_at = 1;
                 }
-                v2 = v2 + 581;
-                v1 = v1 - 1;
-            } while (v1 != 0);
+                reputation_at += 581;
+                count--;
+            } while (count != 0);
         }
         return 1;
     case 1:
-        return fn_0054dc90(a1, a2, a3, v1);
+        return read_old_club_records(stream, is_buffered, records, count);
     }
 }

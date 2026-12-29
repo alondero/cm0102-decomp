@@ -1,72 +1,65 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009446e0(s32, s32);
-
-u32 fn_0093f9a0(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 scale_values(s32 source, s32 dest, s32 count, s32 scaling)
 {
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v11 = *(s16 *)(a4 + 16);
-    v3 = *(s32 *)(a4 + 8);
-    v4 = *(s16 *)a4;
-    switch (v11) {
+    s32 next_source;
+    s16 shift;
+    s32 quotient;
+    s32 divisor;
+    s32 scaled;
+    s32 factor;
+    s32 mode = *(s16 *)(scaling + 16);
+    s32 bias = *(s32 *)(scaling + 8);
+    s16 multiplier = *(s16 *)scaling;
+    switch (mode) {
     case 2:
-        v10 = *(s32 *)(a4 + 12);
-        if (a3 > 0) {
+        factor = *(s32 *)(scaling + 12);
+        if (count > 0) {
             do {
-                v9 = fn_009446e0(v10, *(s16 *)a1);
-                *(s32 *)a2 = v9;
-                a1 = a1 + 2;
-                a2 = a2 + 4;
-                a3 = a3 - 1;
-            } while (a3 != 0);
-            return v9;
+                scaled = multiply_fixed(factor, *(s16 *)source);
+                *(s32 *)dest = scaled;
+                source += 2;
+                dest += 4;
+                count--;
+            } while (count != 0);
+            return scaled;
         }
-        return a4;
+        return scaling;
     case 1:
-        v7 = *(s32 *)(a4 + 4);
-        if (a3 > 0) {
+        divisor = *(s32 *)(scaling + 4);
+        if (count > 0) {
             do {
-                v8 = *(s16 *)a1 * v4;
-                if (v8 >= 0) {
-                    v6 = (v8 + v3) / v7;
+                s32 product = *(s16 *)source * multiplier;
+                if (product >= 0) {
+                    quotient = (product + bias) / divisor;
                 } else {
-                    v6 = -((v3 - v8) / v7);
+                    quotient = -((bias - product) / divisor);
                 }
-                *(s32 *)a2 = v6;
-                a1 = a1 + 2;
-                a2 = a2 + 4;
-                a3 = a3 - 1;
-            } while (a3 != 0);
+                *(s32 *)dest = quotient;
+                source += 2;
+                dest += 4;
+                count--;
+            } while (count != 0);
         }
-        return a3;
+        return count;
     case 0:
-        v2 = *(s16 *)(a4 + 2);
-        if (a3 > 0) {
+        shift = *(s16 *)(scaling + 2);
+        if (count > 0) {
             while (1) {
-                v1 = a1 + 2;
-                v5 = a2 + 4;
-                a3 = a3 - 1;
-                *(s32 *)a2 = *(s16 *)a1 * v4 + v3 >> v2;
-                if (a3 == 0) {
+                next_source = source + 2;
+                s32 next_dest = dest + 4;
+                count--;
+                *(s32 *)dest = *(s16 *)source * multiplier + bias >> shift;
+                if (count == 0) {
                     break;
                 }
-                a1 = v1;
-                a2 = v5;
+                source = next_source;
+                dest = next_dest;
             }
-            return v1;
+            return next_source;
         }
-        return (u16)v2;
+        return (u16)shift;
     default:
-        return a4;
+        return scaling;
     }
 }

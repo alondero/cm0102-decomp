@@ -1,39 +1,38 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00944840(u32 a1, s32 a2)
+u32 divide_fixed(s32 dividend, s32 divisor)
 {
-    s32 v1;
-    s32 v2;
-    u32 v3;
-    if ((s32)a1 < 0) {
-        v1 = -1;
-        a1 = -a1;
-        if (a2 < 0) {
-            v1 = 1;
+    s32 sign;
+    s32 scaled_divisor;
+    u32 leftover;
+    if (dividend < 0) {
+        sign = -1;
+        dividend = -dividend;
+        if (divisor < 0) {
+            sign = 1;
         } else {
             goto L6_l;
         }
     } else {
-        v1 = 1;
-        if (a2 < 0) {
-            v1 = -1;
+        sign = 1;
+        if (divisor < 0) {
+            sign = -1;
         } else {
             goto L6_l;
         }
     }
-    a2 = -a2;
+    divisor = -divisor;
 L6_l:;
     ;
-    v3 = a1 % (u32)a2;
-    if (v3 > 0xffff) {
-        v2 = a2;
+    leftover = dividend % (u32)divisor;
+    if (leftover > 0xffff) {
+        scaled_divisor = divisor;
         do {
-            v3 = v3 >> 1;
-            v2 = v2 >> 1;
-        } while (v3 > 0xffff);
+            leftover = leftover >> 1;
+            scaled_divisor = scaled_divisor >> 1;
+        } while (leftover > 0xffff);
     } else {
-        v2 = a2;
+        scaled_divisor = divisor;
     }
-    return (v3 * 0x10000 / (u32)v2 + a1 / (u32)a2 * 0x10000) * v1;
+    return (leftover * 0x10000 / (u32)scaled_divisor + dividend / (u32)divisor * 0x10000) * sign;
 }

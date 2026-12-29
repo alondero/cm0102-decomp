@@ -1,388 +1,338 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    void fn_006c3aa0();
-    s16 fn_00717410();
+    s16 get_player_flags();  // fn_00717410
 };
 
-void T::fn_006c3aa0()
+void MatchEng::update_offside_lines()
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s8 v23;
-    s8 v24;
-    s8 v25;
-    s8 v26;
-    s8 v27;
-    s8 v28;
-    s8 v29;
-    s8 v30;
-    s8 v31;
-    s8 v32;
-    s8 v33;
-    s8 v34;
-    s8 v35;
-    s8 v36;
-    s8 v37;
-    s8 v38;
-    s8 v39;
-    s8 v40;
-    s8 v41;
-    s8 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s8 v63;
-    s8 v64;
-    s8 v65;
-    s8 v66;
-    s8 v67;
-    s8 v68;
-    s8 v69;
-    s8 v70;
-    s8 v71;
-    s8 v72;
-    s8 v73;
-    s8 v74;
-    s8 v75;
-    s8 v76;
-    s8 v77;
-    s8 v78;
-    s8 v79;
-    s8 v80;
-    s32 v81;
-    s8 v82;
-    s8 v83;
-    v81 = 6;
-    v62 = self + 0x6a6e;
-    v81 = 6;
-    if (*(s8 *)(self + 0x6a87) >= 0 && ((T *)v62)->fn_00717410() != 1) {
-        v82 = *(s8 *)(v62 + 259);
-        if (v82 > 6) {
-            v81 = (u8)v82;
+    s8 *pointer;
+    s8 *pointer_2;
+    s8 *pointer_3;
+    s8 *pointer_4;
+    s8 *pointer_5;
+    s8 *pointer_6;
+    s8 *pointer_7;
+    s8 *pointer_8;
+    s8 *pointer_9;
+    s8 *pointer_10;
+    s8 *pointer_11;
+    s8 *pointer_12;
+    s8 *pointer_13;
+    s8 *pointer_14;
+    s8 *pointer_15;
+    s8 *pointer_16;
+    s8 *pointer_17;
+    s8 *pointer_18;
+    s8 *pointer_19;
+    s8 *pointer_20;
+    s8 *pointer_21;
+    s8 *pointer_22;
+    s8 *pointer_23;
+    s8 *pointer_24;
+    s8 *pointer_25;
+    s8 *pointer_26;
+    s8 *pointer_27;
+    s8 *pointer_28;
+    s8 *pointer_29;
+    s8 *pointer_30;
+    s8 *pointer_31;
+    s8 *pointer_32;
+    s8 *pointer_33;
+    s8 *pointer_34;
+    s8 *pointer_35;
+    s8 *pointer_36;
+    s8 *pointer_37;
+    s8 *pointer_38;
+    s32 value = 6;
+    pointer_38 = (s8 *)((s32)this + 0x6a6e);
+    value = 6;
+    if (this->field_6a87 >= 0 && ((T *)pointer_38)->get_player_flags() != 1) {
+        s8 value_2 = pointer_38[259];
+        if (value_2 > 6) {
+            value = (u8)value_2;
         }
     }
-    v80 = v81;
-    v83 = v81;
-    v41 = v81;
-    v61 = v62 + 446;
-    if (*(s8 *)(v62 + 471) >= 0) {
-        v41 = v83;
-        if (((T *)v61)->fn_00717410() != 1) {
-            v41 = *(s8 *)(v61 + 259);
-            if (v41 > (s8)v81) {
-            } else {
-                v41 = v80;
+    s8 value_3 = value;
+    s8 value_4 = value;
+    s8 highest_row = value;
+    pointer_37 = pointer_38 + 446;
+    if (pointer_38[471] >= 0) {
+        highest_row = value_4;
+        if (((T *)pointer_37)->get_player_flags() != 1) {
+            highest_row = pointer_37[259];
+            if (highest_row <= (s8)value) {
+                highest_row = value_3;
             }
         }
     }
-    v60 = v61 + 446;
-    if (*(s8 *)(v61 + 471) >= 0 && ((T *)v60)->fn_00717410() != 1) {
-        v79 = *(s8 *)(v60 + 259);
-        if (v79 > v41) {
-            v41 = v79;
+    pointer_36 = pointer_37 + 446;
+    if (pointer_37[471] >= 0 && ((T *)pointer_36)->get_player_flags() != 1) {
+        s8 value_5 = pointer_36[259];
+        if (value_5 > highest_row) {
+            highest_row = value_5;
         }
     }
-    v59 = v60 + 446;
-    if (*(s8 *)(v60 + 471) >= 0 && ((T *)v59)->fn_00717410() != 1) {
-        v78 = *(s8 *)(v59 + 259);
-        if (v78 > v41) {
-            v41 = v78;
+    pointer_35 = pointer_36 + 446;
+    if (pointer_36[471] >= 0 && ((T *)pointer_35)->get_player_flags() != 1) {
+        s8 value_6 = pointer_35[259];
+        if (value_6 > highest_row) {
+            highest_row = value_6;
         }
     }
-    v58 = v59 + 446;
-    if (*(s8 *)(v59 + 471) >= 0 && ((T *)v58)->fn_00717410() != 1) {
-        v77 = *(s8 *)(v58 + 259);
-        if (v77 > v41) {
-            v41 = v77;
+    pointer_34 = pointer_35 + 446;
+    if (pointer_35[471] >= 0 && ((T *)pointer_34)->get_player_flags() != 1) {
+        s8 value_7 = pointer_34[259];
+        if (value_7 > highest_row) {
+            highest_row = value_7;
         }
     }
-    v57 = v58 + 446;
-    if (*(s8 *)(v58 + 471) >= 0 && ((T *)v57)->fn_00717410() != 1) {
-        v76 = *(s8 *)(v57 + 259);
-        if (v76 > v41) {
-            v41 = v76;
+    pointer_33 = pointer_34 + 446;
+    if (pointer_34[471] >= 0 && ((T *)pointer_33)->get_player_flags() != 1) {
+        s8 value_8 = pointer_33[259];
+        if (value_8 > highest_row) {
+            highest_row = value_8;
         }
     }
-    v56 = v57 + 446;
-    if (*(s8 *)(v57 + 471) >= 0 && ((T *)v56)->fn_00717410() != 1) {
-        v75 = *(s8 *)(v56 + 259);
-        if (v75 > v41) {
-            v41 = v75;
+    pointer_32 = pointer_33 + 446;
+    if (pointer_33[471] >= 0 && ((T *)pointer_32)->get_player_flags() != 1) {
+        s8 value_9 = pointer_32[259];
+        if (value_9 > highest_row) {
+            highest_row = value_9;
         }
     }
-    v55 = v56 + 446;
-    if (*(s8 *)(v56 + 471) >= 0 && ((T *)v55)->fn_00717410() != 1) {
-        v74 = *(s8 *)(v55 + 259);
-        if (v74 > v41) {
-            v41 = v74;
+    pointer_31 = pointer_32 + 446;
+    if (pointer_32[471] >= 0 && ((T *)pointer_31)->get_player_flags() != 1) {
+        s8 value_10 = pointer_31[259];
+        if (value_10 > highest_row) {
+            highest_row = value_10;
         }
     }
-    v54 = v55 + 446;
-    if (*(s8 *)(v55 + 471) >= 0 && ((T *)v54)->fn_00717410() != 1) {
-        v73 = *(s8 *)(v54 + 259);
-        if (v73 > v41) {
-            v41 = v73;
+    pointer_30 = pointer_31 + 446;
+    if (pointer_31[471] >= 0 && ((T *)pointer_30)->get_player_flags() != 1) {
+        s8 value_11 = pointer_30[259];
+        if (value_11 > highest_row) {
+            highest_row = value_11;
         }
     }
-    v53 = v54 + 446;
-    if (*(s8 *)(v54 + 471) >= 0 && ((T *)v53)->fn_00717410() != 1) {
-        v72 = *(s8 *)(v53 + 259);
-        if (v72 > v41) {
-            v41 = v72;
+    pointer_29 = pointer_30 + 446;
+    if (pointer_30[471] >= 0 && ((T *)pointer_29)->get_player_flags() != 1) {
+        s8 value_12 = pointer_29[259];
+        if (value_12 > highest_row) {
+            highest_row = value_12;
         }
     }
-    v52 = v53 + 446;
-    if (*(s8 *)(v53 + 471) >= 0 && ((T *)v52)->fn_00717410() != 1) {
-        v71 = *(s8 *)(v52 + 259);
-        if (v71 > v41) {
-            v41 = v71;
+    pointer_28 = pointer_29 + 446;
+    if (pointer_29[471] >= 0 && ((T *)pointer_28)->get_player_flags() != 1) {
+        s8 value_13 = pointer_28[259];
+        if (value_13 > highest_row) {
+            highest_row = value_13;
         }
     }
-    v51 = v52 + 446;
-    if (*(s8 *)(v52 + 471) >= 0 && ((T *)v51)->fn_00717410() != 1) {
-        v70 = *(s8 *)(v51 + 259);
-        if (v70 > v41) {
-            v41 = v70;
+    pointer_27 = pointer_28 + 446;
+    if (pointer_28[471] >= 0 && ((T *)pointer_27)->get_player_flags() != 1) {
+        s8 value_14 = pointer_27[259];
+        if (value_14 > highest_row) {
+            highest_row = value_14;
         }
     }
-    v50 = v51 + 446;
-    if (*(s8 *)(v51 + 471) >= 0 && ((T *)v50)->fn_00717410() != 1) {
-        v69 = *(s8 *)(v50 + 259);
-        if (v69 > v41) {
-            v41 = v69;
+    pointer_26 = pointer_27 + 446;
+    if (pointer_27[471] >= 0 && ((T *)pointer_26)->get_player_flags() != 1) {
+        s8 value_15 = pointer_26[259];
+        if (value_15 > highest_row) {
+            highest_row = value_15;
         }
     }
-    v49 = v50 + 446;
-    if (*(s8 *)(v50 + 471) >= 0 && ((T *)v49)->fn_00717410() != 1) {
-        v68 = *(s8 *)(v49 + 259);
-        if (v68 > v41) {
-            v41 = v68;
+    pointer_25 = pointer_26 + 446;
+    if (pointer_26[471] >= 0 && ((T *)pointer_25)->get_player_flags() != 1) {
+        s8 value_16 = pointer_25[259];
+        if (value_16 > highest_row) {
+            highest_row = value_16;
         }
     }
-    v48 = v49 + 446;
-    if (*(s8 *)(v49 + 471) >= 0 && ((T *)v48)->fn_00717410() != 1) {
-        v67 = *(s8 *)(v48 + 259);
-        if (v67 > v41) {
-            v41 = v67;
+    pointer_24 = pointer_25 + 446;
+    if (pointer_25[471] >= 0 && ((T *)pointer_24)->get_player_flags() != 1) {
+        s8 value_17 = pointer_24[259];
+        if (value_17 > highest_row) {
+            highest_row = value_17;
         }
     }
-    v47 = v48 + 446;
-    if (*(s8 *)(v48 + 471) >= 0 && ((T *)v47)->fn_00717410() != 1) {
-        v66 = *(s8 *)(v47 + 259);
-        if (v66 > v41) {
-            v41 = v66;
+    pointer_23 = pointer_24 + 446;
+    if (pointer_24[471] >= 0 && ((T *)pointer_23)->get_player_flags() != 1) {
+        s8 value_18 = pointer_23[259];
+        if (value_18 > highest_row) {
+            highest_row = value_18;
         }
     }
-    v46 = v47 + 446;
-    if (*(s8 *)(v47 + 471) >= 0 && ((T *)v46)->fn_00717410() != 1) {
-        v65 = *(s8 *)(v46 + 259);
-        if (v65 > v41) {
-            v41 = v65;
+    pointer_22 = pointer_23 + 446;
+    if (pointer_23[471] >= 0 && ((T *)pointer_22)->get_player_flags() != 1) {
+        s8 value_19 = pointer_22[259];
+        if (value_19 > highest_row) {
+            highest_row = value_19;
         }
     }
-    v45 = v46 + 446;
-    if (*(s8 *)(v46 + 471) >= 0 && ((T *)v45)->fn_00717410() != 1) {
-        v64 = *(s8 *)(v45 + 259);
-        if (v64 > v41) {
-            v41 = v64;
+    pointer_21 = pointer_22 + 446;
+    if (pointer_22[471] >= 0 && ((T *)pointer_21)->get_player_flags() != 1) {
+        s8 value_20 = pointer_21[259];
+        if (value_20 > highest_row) {
+            highest_row = value_20;
         }
     }
-    v44 = v45 + 446;
-    if (*(s8 *)(v45 + 471) >= 0 && ((T *)v44)->fn_00717410() != 1) {
-        v63 = *(s8 *)(v44 + 259);
-        if (v63 > v41) {
-            v41 = v63;
+    pointer_20 = pointer_21 + 446;
+    if (pointer_21[471] >= 0 && ((T *)pointer_20)->get_player_flags() != 1) {
+        s8 value_21 = pointer_20[259];
+        if (value_21 > highest_row) {
+            highest_row = value_21;
         }
     }
-    v43 = v44 + 446;
-    if (*(s8 *)(v44 + 471) >= 0 && ((T *)v43)->fn_00717410() != 1) {
-        v42 = *(s8 *)(v43 + 259);
-        if (v42 > v41) {
-            v41 = v42;
+    s32 value_22 = (s32)(pointer_20 + 446);
+    if (pointer_20[471] >= 0 && ((T *)value_22)->get_player_flags() != 1) {
+        s8 value_23 = *(s8 *)(value_22 + 259);
+        if (value_23 > highest_row) {
+            highest_row = value_23;
         }
     }
-    v22 = self + 0x4796;
-    *(s8 *)(self + 0x8eaf) = v41 + 1;
-    v1 = 5;
-    v1 = 5;
-    if (*(s8 *)(v22 + 25) >= 0 && ((T *)v22)->fn_00717410() != 1) {
-        v1 = *(s8 *)(v22 + 259);
-        if (v1 < 5) {
-        } else {
-            v1 = 5;
+    pointer_19 = (s8 *)((s32)this + 0x4796);
+    this->field_8eaf = highest_row + 1;
+    s8 lowest_row = 5;
+    lowest_row = 5;
+    if (pointer_19[25] >= 0 && ((T *)pointer_19)->get_player_flags() != 1) {
+        lowest_row = pointer_19[259];
+        if (lowest_row >= 5) {
+            lowest_row = 5;
         }
     }
-    v21 = v22 + 446;
-    if (*(s8 *)(v22 + 471) >= 0 && ((T *)v21)->fn_00717410() != 1) {
-        v40 = *(s8 *)(v21 + 259);
-        if (v40 < v1) {
-            v1 = v40;
+    pointer_18 = pointer_19 + 446;
+    if (pointer_19[471] >= 0 && ((T *)pointer_18)->get_player_flags() != 1) {
+        s8 value_24 = pointer_18[259];
+        if (value_24 < lowest_row) {
+            lowest_row = value_24;
         }
     }
-    v20 = v21 + 446;
-    if (*(s8 *)(v21 + 471) >= 0 && ((T *)v20)->fn_00717410() != 1) {
-        v39 = *(s8 *)(v20 + 259);
-        if (v39 < v1) {
-            v1 = v39;
+    pointer_17 = pointer_18 + 446;
+    if (pointer_18[471] >= 0 && ((T *)pointer_17)->get_player_flags() != 1) {
+        s8 value_25 = pointer_17[259];
+        if (value_25 < lowest_row) {
+            lowest_row = value_25;
         }
     }
-    v19 = v20 + 446;
-    if (*(s8 *)(v20 + 471) >= 0 && ((T *)v19)->fn_00717410() != 1) {
-        v38 = *(s8 *)(v19 + 259);
-        if (v38 < v1) {
-            v1 = v38;
+    pointer_16 = pointer_17 + 446;
+    if (pointer_17[471] >= 0 && ((T *)pointer_16)->get_player_flags() != 1) {
+        s8 value_26 = pointer_16[259];
+        if (value_26 < lowest_row) {
+            lowest_row = value_26;
         }
     }
-    v18 = v19 + 446;
-    if (*(s8 *)(v19 + 471) >= 0 && ((T *)v18)->fn_00717410() != 1) {
-        v37 = *(s8 *)(v18 + 259);
-        if (v37 < v1) {
-            v1 = v37;
+    pointer_15 = pointer_16 + 446;
+    if (pointer_16[471] >= 0 && ((T *)pointer_15)->get_player_flags() != 1) {
+        s8 value_27 = pointer_15[259];
+        if (value_27 < lowest_row) {
+            lowest_row = value_27;
         }
     }
-    v17 = v18 + 446;
-    if (*(s8 *)(v18 + 471) >= 0 && ((T *)v17)->fn_00717410() != 1) {
-        v36 = *(s8 *)(v17 + 259);
-        if (v36 < v1) {
-            v1 = v36;
+    pointer_14 = pointer_15 + 446;
+    if (pointer_15[471] >= 0 && ((T *)pointer_14)->get_player_flags() != 1) {
+        s8 value_28 = pointer_14[259];
+        if (value_28 < lowest_row) {
+            lowest_row = value_28;
         }
     }
-    v16 = v17 + 446;
-    if (*(s8 *)(v17 + 471) >= 0 && ((T *)v16)->fn_00717410() != 1) {
-        v35 = *(s8 *)(v16 + 259);
-        if (v35 < v1) {
-            v1 = v35;
+    pointer_13 = pointer_14 + 446;
+    if (pointer_14[471] >= 0 && ((T *)pointer_13)->get_player_flags() != 1) {
+        s8 value_29 = pointer_13[259];
+        if (value_29 < lowest_row) {
+            lowest_row = value_29;
         }
     }
-    v15 = v16 + 446;
-    if (*(s8 *)(v16 + 471) >= 0 && ((T *)v15)->fn_00717410() != 1) {
-        v34 = *(s8 *)(v15 + 259);
-        if (v34 < v1) {
-            v1 = v34;
+    pointer_12 = pointer_13 + 446;
+    if (pointer_13[471] >= 0 && ((T *)pointer_12)->get_player_flags() != 1) {
+        s8 value_30 = pointer_12[259];
+        if (value_30 < lowest_row) {
+            lowest_row = value_30;
         }
     }
-    v14 = v15 + 446;
-    if (*(s8 *)(v15 + 471) >= 0 && ((T *)v14)->fn_00717410() != 1) {
-        v33 = *(s8 *)(v14 + 259);
-        if (v33 < v1) {
-            v1 = v33;
+    pointer_11 = pointer_12 + 446;
+    if (pointer_12[471] >= 0 && ((T *)pointer_11)->get_player_flags() != 1) {
+        s8 value_31 = pointer_11[259];
+        if (value_31 < lowest_row) {
+            lowest_row = value_31;
         }
     }
-    v13 = v14 + 446;
-    if (*(s8 *)(v14 + 471) >= 0 && ((T *)v13)->fn_00717410() != 1) {
-        v32 = *(s8 *)(v13 + 259);
-        if (v32 < v1) {
-            v1 = v32;
+    pointer_10 = pointer_11 + 446;
+    if (pointer_11[471] >= 0 && ((T *)pointer_10)->get_player_flags() != 1) {
+        s8 value_32 = pointer_10[259];
+        if (value_32 < lowest_row) {
+            lowest_row = value_32;
         }
     }
-    v12 = v13 + 446;
-    if (*(s8 *)(v13 + 471) >= 0 && ((T *)v12)->fn_00717410() != 1) {
-        v31 = *(s8 *)(v12 + 259);
-        if (v31 < v1) {
-            v1 = v31;
+    pointer_9 = pointer_10 + 446;
+    if (pointer_10[471] >= 0 && ((T *)pointer_9)->get_player_flags() != 1) {
+        s8 value_33 = pointer_9[259];
+        if (value_33 < lowest_row) {
+            lowest_row = value_33;
         }
     }
-    v11 = v12 + 446;
-    if (*(s8 *)(v12 + 471) >= 0 && ((T *)v11)->fn_00717410() != 1) {
-        v30 = *(s8 *)(v11 + 259);
-        if (v30 < v1) {
-            v1 = v30;
+    pointer_8 = pointer_9 + 446;
+    if (pointer_9[471] >= 0 && ((T *)pointer_8)->get_player_flags() != 1) {
+        s8 value_34 = pointer_8[259];
+        if (value_34 < lowest_row) {
+            lowest_row = value_34;
         }
     }
-    v10 = v11 + 446;
-    if (*(s8 *)(v11 + 471) >= 0 && ((T *)v10)->fn_00717410() != 1) {
-        v29 = *(s8 *)(v10 + 259);
-        if (v29 < v1) {
-            v1 = v29;
+    pointer_7 = pointer_8 + 446;
+    if (pointer_8[471] >= 0 && ((T *)pointer_7)->get_player_flags() != 1) {
+        s8 value_35 = pointer_7[259];
+        if (value_35 < lowest_row) {
+            lowest_row = value_35;
         }
     }
-    v9 = v10 + 446;
-    if (*(s8 *)(v10 + 471) >= 0 && ((T *)v9)->fn_00717410() != 1) {
-        v28 = *(s8 *)(v9 + 259);
-        if (v28 < v1) {
-            v1 = v28;
+    pointer_6 = pointer_7 + 446;
+    if (pointer_7[471] >= 0 && ((T *)pointer_6)->get_player_flags() != 1) {
+        s8 value_36 = pointer_6[259];
+        if (value_36 < lowest_row) {
+            lowest_row = value_36;
         }
     }
-    v8 = v9 + 446;
-    if (*(s8 *)(v9 + 471) >= 0 && ((T *)v8)->fn_00717410() != 1) {
-        v27 = *(s8 *)(v8 + 259);
-        if (v27 < v1) {
-            v1 = v27;
+    pointer_5 = pointer_6 + 446;
+    if (pointer_6[471] >= 0 && ((T *)pointer_5)->get_player_flags() != 1) {
+        s8 value_37 = pointer_5[259];
+        if (value_37 < lowest_row) {
+            lowest_row = value_37;
         }
     }
-    v7 = v8 + 446;
-    if (*(s8 *)(v8 + 471) >= 0 && ((T *)v7)->fn_00717410() != 1) {
-        v26 = *(s8 *)(v7 + 259);
-        if (v26 < v1) {
-            v1 = v26;
+    pointer_4 = pointer_5 + 446;
+    if (pointer_5[471] >= 0 && ((T *)pointer_4)->get_player_flags() != 1) {
+        s8 value_38 = pointer_4[259];
+        if (value_38 < lowest_row) {
+            lowest_row = value_38;
         }
     }
-    v6 = v7 + 446;
-    if (*(s8 *)(v7 + 471) >= 0 && ((T *)v6)->fn_00717410() != 1) {
-        v25 = *(s8 *)(v6 + 259);
-        if (v25 < v1) {
-            v1 = v25;
+    pointer_3 = pointer_4 + 446;
+    if (pointer_4[471] >= 0 && ((T *)pointer_3)->get_player_flags() != 1) {
+        s8 value_39 = pointer_3[259];
+        if (value_39 < lowest_row) {
+            lowest_row = value_39;
         }
     }
-    v5 = v6 + 446;
-    if (*(s8 *)(v6 + 471) >= 0 && ((T *)v5)->fn_00717410() != 1) {
-        v24 = *(s8 *)(v5 + 259);
-        if (v24 < v1) {
-            v1 = v24;
+    pointer_2 = pointer_3 + 446;
+    if (pointer_3[471] >= 0 && ((T *)pointer_2)->get_player_flags() != 1) {
+        s8 value_40 = pointer_2[259];
+        if (value_40 < lowest_row) {
+            lowest_row = value_40;
         }
     }
-    v4 = v5 + 446;
-    if (*(s8 *)(v5 + 471) >= 0 && ((T *)v4)->fn_00717410() != 1) {
-        v23 = *(s8 *)(v4 + 259);
-        if (v23 < v1) {
-            v1 = v23;
+    pointer = pointer_2 + 446;
+    if (pointer_2[471] >= 0 && ((T *)pointer)->get_player_flags() != 1) {
+        s8 value_41 = pointer[259];
+        if (value_41 < lowest_row) {
+            lowest_row = value_41;
         }
     }
-    v3 = v4 + 446;
-    if (*(s8 *)(v4 + 471) >= 0 && ((T *)v3)->fn_00717410() != 1) {
-        v2 = *(s8 *)(v3 + 259);
-        if (v2 < v1) {
-            v1 = v2;
+    s32 value_42 = (s32)(pointer + 446);
+    if (pointer[471] >= 0 && ((T *)value_42)->get_player_flags() != 1) {
+        s8 value_43 = *(s8 *)(value_42 + 259);
+        if (value_43 < lowest_row) {
+            lowest_row = value_43;
         }
     }
-    *(s8 *)(self + 0x8eb0) = v1 - 1;
+    this->field_8eb0 = lowest_row - 1;
 }

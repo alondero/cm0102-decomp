@@ -1,254 +1,243 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
+#include "game.h"
 extern "C" s32 abs(s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    s32 fn_006c38c0(s32);
-    u32 fn_00700420(s32, s32, s8, s8, s32, s32);
-    s8 fn_00713d90(s32, s32);
-};
-
 #pragma optimize("p", on)
-u32 T::fn_00700420(s32 a1, s32 a2, s8 a3, s8 a4, s32 a5, s32 a6)
+
+u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot_kind, s32 out_miss_reason, s32 out_touched)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    double v4;
-    s16 v5;
-    double v6;
-    s16 v7;
-    s16 v8;
-    double v9;
-    s16 v10;
-    s16 v11;
-    s16 v12;
-    double v13;
-    double v14;
-    s16 v15;
-    double v16;
-    double v17;
-    double v18;
-    double v19;
-    s16 v20;
-    double v21;
-    double v22;
-    double v23;
-    s32 v24;
-    s32 v25;
-    s8 v26;
-    double v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    u32 v37;
-    s8 v38;
-    s32 v39;
-    s8 v40;
-    s32 v41;
-    s8 v42;
-    s8 v43;
-    s32 v44;
-    *(s8 *)a5 = 0;
-    *(s8 *)a6 = 0;
-    if (a3 != 0) {
-        v11 = *(s16 *)(self + 362);
+    s32 outfield_slot_value;
+    s8 value;
+    MatchEng *match_eng;
+    double number;
+    s16 result;
+    double number_2;
+    s16 result_2;
+    s16 result_3;
+    double number_3;
+    s16 limit;
+    s16 ability;
+    s16 result_4;
+    double number_4;
+    double number_5;
+    s16 limit_2;
+    double number_6;
+    double number_7;
+    double number_8;
+    double number_9;
+    s16 limit_3;
+    double number_10;
+    double number_11;
+    double number_12;
+    s32 result_5;
+    s32 result_6;
+    s8 value_2;
+    double distance;
+    s32 result_7;
+    s32 result_8;
+    s32 limit_4;
+    s32 result_9;
+    s32 result_10;
+    s32 result_11;
+    s32 result_12;
+    s32 result_13;
+    s32 result_14;
+    u32 value_3;
+    s8 value_4;
+    s32 result_15;
+    s8 value_5;
+    s32 value_6;
+    s8 value_7;
+    s8 value_8;
+    s32 limit_5;
+    *(s8 *)out_miss_reason = 0;
+    *(s8 *)out_touched = 0;
+    if (is_header != 0) {
+        ability = *(s16 *)(self + 362);
     } else {
-        v11 = *(s16 *)(self + 360);
+        ability = *(s16 *)(self + 360);
     }
-    v3 = *(s32 *)(self + 414);
-    v10 = v11 + 220;
-    v2 = *(s8 *)(self + 43);
-    v1 = (u8)v2;
-    v27 = *(float *)((u32)g_00a15e44 + ((s8)abs(*(s8 *)(self + 259) - *(s8 *)(v3 + 0x8ea8)) * 36 + (s8)abs(*(s8 *)(self + 258) - *(s8 *)(v3 + 0x8ea7)) * 4));
-    if (v2 <= 1 && v3 != 0) {
-        v1 = ((T *)v3)->fn_006c38c0(self);
-        if ((s16)v1 == 1) {
-            if (a4 == 51) {
-                v44 = v10;
-                v7 = fn_0090cfc0(v44 - fn_0090cfc0(v44));
+    match_eng = (MatchEng *)*(s32 *)(self + 414);
+    limit = ability + 220;
+    value = *(s8 *)(self + 43);
+    outfield_slot_value = (u8)value;
+    distance = *(float *)((u32)distance_table + ((s8)abs(*(s8 *)(self + 259) - match_eng->ball_row) * 36 + (s8)abs(*(s8 *)(self + 258) - match_eng->ball_column) * 4));
+    if (value <= 1 && match_eng != 0) {
+        outfield_slot_value = match_eng->get_outfield_slot_value((MatchPl *)self);
+        if ((s16)outfield_slot_value == 1) {
+            if (shot_kind == 51) {
+                limit_5 = limit;
+                result_2 = random_below(limit_5 - random_below(limit_5));
             } else {
-                v43 = *(s8 *)(self + 39);
-                if (v43 == 1 && *(s8 *)(self + 259) < (s8)a2) {
-                    *(s8 *)a5 = 1;
-                    v7 = 0;
-                } else if (v43 == 0 && *(s8 *)(self + 259) > (s8)a2) {
-                    *(s8 *)a5 = 1;
-                    v7 = 0;
+                value_8 = *(s8 *)(self + 39);
+                if (value_8 == 1 && *(s8 *)(self + 259) < (s8)shot_row) {
+                    *(s8 *)out_miss_reason = 1;
+                    result_2 = 0;
+                } else if (value_8 == 0 && *(s8 *)(self + 259) > (s8)shot_row) {
+                    *(s8 *)out_miss_reason = 1;
+                    result_2 = 0;
                 } else {
-                    v41 = self + 258;
-                    if (v43 == 1) {
-                        if (*(s8 *)v41 >= 2 && *(s8 *)v41 <= 6) {
-                            v42 = *(s8 *)(self + 259);
-                            if (v42 >= 10) {
-                                if (v42 > 11) {
-                                    *(s8 *)a5 = 3;
-                                    v7 = 0;
+                    value_6 = self + 258;
+                    if (value_8 == 1) {
+                        if (*(s8 *)value_6 >= 2 && *(s8 *)value_6 <= 6) {
+                            value_7 = *(s8 *)(self + 259);
+                            if (value_7 >= 10) {
+                                if (value_7 > 11) {
+                                    *(s8 *)out_miss_reason = 3;
+                                    result_2 = 0;
                                     goto L68_l;
                                 }
                                 goto L25_l;
                             }
                         }
-                    } else if (*(s8 *)v41 >= 2 && *(s8 *)v41 <= 6) {
-                        v40 = *(s8 *)(self + 259);
-                        if (v40 >= 0 && v40 <= 1) {
+                    } else if (*(s8 *)value_6 >= 2 && *(s8 *)value_6 <= 6) {
+                        value_5 = *(s8 *)(self + 259);
+                        if (value_5 >= 0 && value_5 <= 1) {
                             goto L25_l;
                         }
                     }
-                    *(s8 *)a5 = 3;
-                    v7 = 0;
+                    *(s8 *)out_miss_reason = 3;
+                    result_2 = 0;
                     goto L68_l;
                 L25_l:;
                     ;
-                    if (((T *)self)->fn_00713d90(a1, a2) == 0) {
-                        *(s8 *)a5 = 2;
-                        v39 = fn_0090cfc0(*(s16 *)(self + 59));
-                        if (v39 > fn_0090cfc0(285)) {
-                            v22 = (double)v10;
-                            v7 = (s32)((double)fn_0090cfc0((s32)(v22 * 0.7)) + v22 * 0.3) - 200;
+                    if (((MatchPl *)self)->is_square_in_shot_path(shot_column, shot_row) == 0) {
+                        *(s8 *)out_miss_reason = 2;
+                        result_15 = random_below(*(s16 *)(self + 59));
+                        if (result_15 > random_below(285)) {
+                            number_11 = (double)limit;
+                            result_2 = (s32)((double)random_below((s32)(number_11 * 0.7)) + number_11 * 0.3) - 200;
                         } else {
-                            v7 = fn_0090cfc0(v10) - 200;
+                            result_2 = random_below(limit) - 200;
                         }
                     } else {
-                        v38 = *(s8 *)(self + 259);
-                        if (v38 != 11 && v38 != 0) {
-                            v37 = a4 - 3;
-                            switch ((s32)v37) {
+                        value_4 = *(s8 *)(self + 259);
+                        if (value_4 != 11 && value_4 != 0) {
+                            value_3 = shot_kind - 3;
+                            switch ((s32)value_3) {
                             case 0:
-                                v20 = v11 + 70;
-                                v36 = fn_0090cfc0(*(s16 *)(self + 59));
-                                if (v36 > fn_0090cfc0(285)) {
-                                    v21 = (double)v20;
-                                    v7 = (s32)((double)fn_0090cfc0((s32)(v21 * 0.7)) + v21 * 0.3);
+                                limit_3 = ability + 70;
+                                result_14 = random_below(*(s16 *)(self + 59));
+                                if (result_14 > random_below(285)) {
+                                    number_10 = (double)limit_3;
+                                    result_2 = (s32)((double)random_below((s32)(number_10 * 0.7)) + number_10 * 0.3);
                                     goto L68_l;
                                 }
                                 break;
                             case 2:
-                                v20 = v11 + 70;
-                                v35 = fn_0090cfc0(*(s16 *)(self + 59));
-                                if (v35 > fn_0090cfc0(285)) {
-                                    v19 = (double)v20;
-                                    v7 = (s32)((double)fn_0090cfc0((s32)(v19 * 0.7)) + v19 * 0.3);
+                                limit_3 = ability + 70;
+                                result_13 = random_below(*(s16 *)(self + 59));
+                                if (result_13 > random_below(285)) {
+                                    number_9 = (double)limit_3;
+                                    result_2 = (s32)((double)random_below((s32)(number_9 * 0.7)) + number_9 * 0.3);
                                     goto L68_l;
                                 }
                                 break;
                             case 23:
-                                *(s8 *)a5 = 4;
-                                v15 = v11 + 70;
-                                v34 = fn_0090cfc0(*(s16 *)(self + 59));
-                                if (v34 > fn_0090cfc0(285)) {
-                                    v16 = (double)v15;
-                                    v7 = (s32)((double)fn_0090cfc0((s32)(v16 * 0.7)) + v16 * 0.3);
+                                *(s8 *)out_miss_reason = 4;
+                                limit_2 = ability + 70;
+                                result_12 = random_below(*(s16 *)(self + 59));
+                                if (result_12 > random_below(285)) {
+                                    number_6 = (double)limit_2;
+                                    result_2 = (s32)((double)random_below((s32)(number_6 * 0.7)) + number_6 * 0.3);
                                     goto L61_l;
                                 }
                                 goto L40_l;
                             case 24:
-                                *(s8 *)a5 = 4;
-                                v15 = v11 + 20;
-                                v33 = fn_0090cfc0(*(s16 *)(self + 59));
-                                if (v33 > fn_0090cfc0(285)) {
-                                    v14 = (double)v15;
-                                    v7 = (s32)((double)fn_0090cfc0((s32)(v14 * 0.7)) + v14 * 0.3);
+                                *(s8 *)out_miss_reason = 4;
+                                limit_2 = ability + 20;
+                                result_11 = random_below(*(s16 *)(self + 59));
+                                if (result_11 > random_below(285)) {
+                                    number_5 = (double)limit_2;
+                                    result_2 = (s32)((double)random_below((s32)(number_5 * 0.7)) + number_5 * 0.3);
                                     goto L61_l;
                                 }
                                 goto L40_l;
                             default:
-                                v32 = fn_0090cfc0(*(s16 *)(self + 59));
-                                if (v32 > fn_0090cfc0(285)) {
-                                    v18 = (double)v10;
-                                    v7 = (s32)((double)fn_0090cfc0((s32)(v18 * 0.7)) + v18 * 0.3);
+                                result_10 = random_below(*(s16 *)(self + 59));
+                                if (result_10 > random_below(285)) {
+                                    number_8 = (double)limit;
+                                    result_2 = (s32)((double)random_below((s32)(number_8 * 0.7)) + number_8 * 0.3);
                                 } else {
-                                    v7 = fn_0090cfc0(v10);
+                                    result_2 = random_below(limit);
                                 }
-                                if (v27 > 2.1) {
-                                    v7 = v7 + (10 - (s32)((double)*(s16 *)(self + 59) * -0.35));
-                                    goto L68_l;
+                                if (distance > 2.1) {
+                                    result_2 += (10 - (s32)((double)*(s16 *)(self + 59) * -0.35));
                                 }
                                 goto L68_l;
                             }
-                            v7 = fn_0090cfc0(v20);
+                            result_2 = random_below(limit_3);
                             goto L68_l;
                         L40_l:;
                             ;
-                            v7 = fn_0090cfc0(v15);
-                        } else if (a4 != 26) {
-                            v30 = *(s16 *)(self + 59);
-                            if (a4 != 27) {
-                                v31 = fn_0090cfc0(v30);
-                                if (v31 > fn_0090cfc0(285)) {
-                                    v17 = (double)v10;
-                                    v7 = (s32)((double)fn_0090cfc0((s32)(v17 * 0.7)) + v17 * 0.3);
+                            result_2 = random_below(limit_2);
+                        } else if (shot_kind != 26) {
+                            limit_4 = *(s16 *)(self + 59);
+                            if (shot_kind != 27) {
+                                result_9 = random_below(limit_4);
+                                if (result_9 > random_below(285)) {
+                                    number_7 = (double)limit;
+                                    result_2 = (s32)((double)random_below((s32)(number_7 * 0.7)) + number_7 * 0.3);
                                 } else {
-                                    v7 = fn_0090cfc0(v10);
+                                    result_2 = random_below(limit);
                                 }
-                                if (v27 > 2.1) {
-                                    v7 = v7 + (10 - (s32)((double)*(s16 *)(self + 59) * -0.35));
-                                    goto L68_l;
+                                if (distance > 2.1) {
+                                    result_2 += (10 - (s32)((double)*(s16 *)(self + 59) * -0.35));
                                 }
                                 goto L68_l;
                             }
-                            v29 = fn_0090cfc0(v30);
-                            if (v29 > fn_0090cfc0(285)) {
-                                v13 = (double)v10;
-                                v12 = (s32)((double)fn_0090cfc0((s32)(v13 * 0.7)) + v13 * 0.3);
+                            result_8 = random_below(limit_4);
+                            if (result_8 > random_below(285)) {
+                                number_4 = (double)limit;
+                                result_4 = (s32)((double)random_below((s32)(number_4 * 0.7)) + number_4 * 0.3);
                             } else {
-                                v12 = fn_0090cfc0(v10);
+                                result_4 = random_below(limit);
                             }
-                            v7 = v12 + 125;
+                            result_2 = result_4 + 125;
                         } else {
-                            v28 = fn_0090cfc0(*(s16 *)(self + 59));
-                            if (v28 > fn_0090cfc0(285)) {
-                                v9 = (double)v10;
-                                v8 = (s32)((double)fn_0090cfc0((s32)(v9 * 0.7)) + v9 * 0.3);
+                            result_7 = random_below(*(s16 *)(self + 59));
+                            if (result_7 > random_below(285)) {
+                                number_3 = (double)limit;
+                                result_3 = (s32)((double)random_below((s32)(number_3 * 0.7)) + number_3 * 0.3);
                             } else {
-                                v8 = fn_0090cfc0(v10);
+                                result_3 = random_below(limit);
                             }
-                            v7 = v8 + 75;
-                            if (v27 < 1.0) {
+                            result_2 = result_3 + 75;
+                            if (distance < 1.0) {
                                 goto L67_l;
                             }
                             goto L68_l;
                         }
                     L61_l:;
                         ;
-                        if (v27 < 1.0) {
-                        } else {
+                        if (distance >= 1.0) {
                             goto L68_l;
                         }
                     L67_l:;
                         ;
-                        v7 = v7 + 100;
+                        result_2 += 100;
                     }
                 }
             }
         L68_l:;
             ;
-            v26 = *(s8 *)(*(s32 *)(self + 414) + 0x8eaa);
-            v25 = fn_0090cfc0((s32)((((double)*(float *)(self + 209) + *(float *)(self + 209)) + (double)*(u8 *)(self + 15)) + 10.0));
-            if (v25 > fn_0090cfc0((s32)(((2.0 - v27) * (double)v26) * 10.0))) {
-                v23 = (double)(v11 / 6);
-                v4 = (double)v7;
+            value_2 = *(s8 *)(*(s32 *)(self + 414) + 0x8eaa);
+            result_6 = random_below((s32)((((double)*(float *)(self + 209) + *(float *)(self + 209)) + (double)*(u8 *)(self + 15)) + 10.0));
+            if (result_6 > random_below((s32)(((2.0 - distance) * (double)value_2) * 10.0))) {
+                number_12 = (double)(ability / 6);
+                number = (double)result_2;
             } else {
-                *(s8 *)a6 = 1;
-                v24 = fn_0090cfc0(*(s16 *)(self + 59));
-                if (v24 > fn_0090cfc0(285)) {
-                    v6 = (double)v7;
-                    v5 = (s32)((double)fn_0090cfc0((s32)(v6 * 0.7)) + v6 * 0.3);
+                *(s8 *)out_touched = 1;
+                result_5 = random_below(*(s16 *)(self + 59));
+                if (result_5 > random_below(285)) {
+                    number_2 = (double)result_2;
+                    result = (s32)((double)random_below((s32)(number_2 * 0.7)) + number_2 * 0.3);
                 } else {
-                    v5 = fn_0090cfc0(v7);
+                    result = random_below(result_2);
                 }
-                v23 = (double)(v11 / 6);
-                v4 = (double)v5;
+                number_12 = (double)(ability / 6);
+                number = (double)result;
             }
-            return (s32)((v23 + v4 * 0.5714285714285714) + 20.0);
+            return (s32)((number_12 + number * 0.5714285714285714) + 20.0);
         }
     }
     return 0;

@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0066f4d0();
-struct T {
-    u32 fn_006306e0(s8);
-};
-
-u32 T::fn_006306e0(s8 a1)
+u32 Injury::get_injury_gender(s8 type)
 {
-    s32 self = (s32)this;
-    u32 v1;
-    if (fn_0066f4d0() == 9) {
-        v1 = a1;
-        switch ((s32)v1) {
+    u32 current_language_3;
+    if (get_current_language() == 9) {
+        current_language_3 = type;
+        switch ((s32)current_language_3) {
         case 42:
             break;
         case 43:
@@ -115,64 +109,64 @@ u32 T::fn_006306e0(s8 a1)
         default:
             goto L12_l;
         case 4:
-            goto L13_l;
+            return 0;
         case 7:
-            goto L13_l;
+            return 0;
         case 9:
-            goto L13_l;
+            return 0;
         case 10:
-            goto L13_l;
+            return 0;
         case 14:
-            goto L13_l;
+            return 0;
         case 15:
-            goto L13_l;
+            return 0;
         case 23:
-            goto L13_l;
+            return 0;
         case 30:
-            goto L13_l;
+            return 0;
         case 31:
-            goto L13_l;
+            return 0;
         case 46:
-            goto L13_l;
+            return 0;
         case 48:
-            goto L13_l;
+            return 0;
         case 53:
-            goto L13_l;
+            return 0;
         case 54:
-            goto L13_l;
+            return 0;
         case 55:
-            goto L13_l;
+            return 0;
         case 56:
-            goto L13_l;
+            return 0;
         case 57:
-            goto L13_l;
+            return 0;
         case 59:
-            goto L13_l;
+            return 0;
         case 61:
-            goto L13_l;
+            return 0;
         case 62:
-            goto L13_l;
+            return 0;
         case 66:
-            goto L13_l;
+            return 0;
         case 67:
-            goto L13_l;
+            return 0;
         case 69:
-            goto L13_l;
+            return 0;
         case 70:
-            goto L13_l;
+            return 0;
         case 71:
-            goto L13_l;
+            return 0;
         case 72:
-            goto L13_l;
+            return 0;
         case 73:
-            goto L13_l;
+            return 0;
         case 74:
-            goto L13_l;
+            return 0;
         }
     } else {
-        if (fn_0066f4d0() == 3) {
-            v1 = a1;
-            switch ((s32)v1) {
+        if (get_current_language() == 3) {
+            current_language_3 = type;
+            switch ((s32)current_language_3) {
             case 0:
                 goto L7_l;
             case 1:
@@ -306,35 +300,35 @@ u32 T::fn_006306e0(s8 a1)
             default:
                 goto L12_l;
             case 6:
-                goto L13_l;
+                return 0;
             case 7:
-                goto L13_l;
+                return 0;
             case 21:
-                goto L13_l;
+                return 0;
             case 22:
-                goto L13_l;
+                return 0;
             case 32:
-                goto L13_l;
+                return 0;
             case 34:
-                goto L13_l;
+                return 0;
             case 51:
-                goto L13_l;
+                return 0;
             case 53:
-                goto L13_l;
+                return 0;
             case 55:
-                goto L13_l;
+                return 0;
             case 56:
-                goto L13_l;
+                return 0;
             case 70:
-                goto L13_l;
+                return 0;
             case 72:
-                goto L13_l;
+                return 0;
             }
         } else {
-            v1 = fn_0066f4d0();
-            if (v1 == 5) {
-                v1 = a1;
-                switch ((s32)v1) {
+            current_language_3 = get_current_language();
+            if (current_language_3 == 5) {
+                current_language_3 = type;
+                switch ((s32)current_language_3) {
                 case 27:
                     goto L3_l;
                 case 1:
@@ -493,7 +487,7 @@ u32 T::fn_006306e0(s8 a1)
                     goto L12_l;
                 }
             } else {
-                goto L13_l;
+                return 0;
             }
         }
         return 4;
@@ -507,7 +501,5 @@ L7_l:;
 L12_l:;
     ;
     return 1;
-L13_l:;
-    ;
     return 0;
 }

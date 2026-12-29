@@ -1,126 +1,100 @@
-#include "match.h"
-
-void fn_00937090(s32, s32, s32, s32, s32);
-s16 fn_009446e0(s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
-void fn_00941f10(s32 a1, s32 a2)
+void run_glyph_instructions(s32 context, s32 glyph)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s16 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    if (a1 != 0 && *(s32 *)(a2 + 96) != 0 && *(s32 *)(a2 + 100) > 0) {
-        v27 = *(s32 *)(a1 + 20);
-        v13 = *(s16 *)(a2 + 54);
-        *(s32 *)(a1 + 288) = *(s32 *)(a2 + 76);
-        v12 = v13 + 4;
-        *(s32 *)(a1 + 292) = *(s32 *)(a2 + 80);
-        *(s32 *)(a1 + 296) = v27;
-        v26 = v12 * 4;
-        v25 = v27 + v26;
-        *(s32 *)(a1 + 300) = v25;
-        *(s32 *)(a1 + 304) = *(s32 *)(a2 + 64);
-        *(s32 *)(a1 + 308) = *(s32 *)(a2 + 68);
-        *(s32 *)(a1 + 312) = *(s32 *)(a2 + 72);
-        *(s16 *)(a1 + 316) = *(s16 *)(a2 + 52);
-        *(s16 *)(a1 + 318) = 0;
-        v24 = v26 + v25;
-        *(s32 *)(a1 + 320) = *(s32 *)(a2 + 56);
-        *(s32 *)(a1 + 324) = *(s32 *)(a2 + 60);
-        v28 = *(s32 *)(a1 + 296);
-        v23 = 0;
-        *(s32 *)(a1 + 328) = v24;
-        v30 = *(s32 *)(a2 + 76);
-        if (v12 > 0) {
-            v29 = v30 - v28;
+    s8 *graphics;
+    s32 *y_points;
+    s32 *x_points;
+    s16 *x_units;
+    s16 *y_units;
+    s32 *y_out;
+    s32 *x_out;
+    if (context != 0 && *(s32 *)(glyph + 96) != 0 && *(s32 *)(glyph + 100) > 0) {
+        s32 value = *(s32 *)(context + 20);
+        s16 point_count = *(s16 *)(glyph + 54);
+        *(s32 *)(context + 288) = *(s32 *)(glyph + 76);
+        s32 total_count = point_count + 4;
+        *(s32 *)(context + 292) = *(s32 *)(glyph + 80);
+        *(s32 *)(context + 296) = value;
+        s32 long_bytes = total_count * 4;
+        s32 buffer_y = value + long_bytes;
+        *(s32 *)(context + 300) = buffer_y;
+        *(s32 *)(context + 304) = *(s32 *)(glyph + 64);
+        *(s32 *)(context + 308) = *(s32 *)(glyph + 68);
+        *(s32 *)(context + 312) = *(s32 *)(glyph + 72);
+        *(s16 *)(context + 316) = *(s16 *)(glyph + 52);
+        *(s16 *)(context + 318) = 0;
+        s32 flag_offset = long_bytes + buffer_y;
+        *(s32 *)(context + 320) = *(s32 *)(glyph + 56);
+        *(s32 *)(context + 324) = *(s32 *)(glyph + 60);
+        x_out = (s32 *)*(s32 *)(context + 296);
+        s32 i = 0;
+        *(s32 *)(context + 328) = flag_offset;
+        s32 x_source = *(s32 *)(glyph + 76);
+        if (total_count > 0) {
+            s32 x_delta = x_source - (s32)x_out;
             do {
-                v23 = v23 + 1;
-                *(s32 *)v28 = *(s32 *)(v29 + v28);
-                *(s8 *)(v23 + v24 - 1) = 0;
-                v28 = v28 + 4;
-            } while (v23 < v12);
+                i++;
+                *x_out = *(s32 *)(x_delta + (s32)x_out);
+                *(s8 *)(i + flag_offset - 1) = 0;
+                x_out++;
+            } while (i < total_count);
         }
-        v21 = *(s32 *)(a1 + 300);
-        v22 = *(s32 *)(a2 + 80);
-        if (v12 > 0) {
-            v20 = v22 - v21;
-            v19 = v12;
+        y_out = (s32 *)*(s32 *)(context + 300);
+        s32 y_source = *(s32 *)(glyph + 80);
+        if (total_count > 0) {
+            s32 y_delta = y_source - (s32)y_out;
+            s32 remaining = total_count;
             do {
-                *(s32 *)v21 = *(s32 *)(v21 + v20);
-                v21 = v21 + 4;
-                v19 = v19 - 1;
-            } while (v19 != 0);
+                *y_out = *(s32 *)((s32)y_out + y_delta);
+                y_out++;
+                remaining--;
+            } while (remaining != 0);
         }
-        v18 = *(s32 *)(a1 + 212);
-        if (v18 != 0x10000) {
-            v17 = *(s32 *)(a1 + 308);
-            if (v12 > 0) {
-                v16 = v12;
+        s32 y_stretch = *(s32 *)(context + 212);
+        if (y_stretch != 0x10000) {
+            y_units = (s16 *)*(s32 *)(context + 308);
+            if (total_count > 0) {
+                s32 y_left = total_count;
                 do {
-                    *(s16 *)v17 = fn_009446e0(*(s16 *)v17, v18);
-                    v17 = v17 + 2;
-                    v16 = v16 - 1;
-                } while (v16 != 0);
+                    *y_units = multiply_fixed(*y_units, y_stretch);
+                    y_units++;
+                    y_left--;
+                } while (y_left != 0);
             }
         }
-        v15 = *(s32 *)(a1 + 208);
-        if (v15 != 0x10000) {
-            v14 = *(s32 *)(a1 + 304);
-            if (v12 > 0) {
+        s32 x_stretch = *(s32 *)(context + 208);
+        if (x_stretch != 0x10000) {
+            x_units = (s16 *)*(s32 *)(context + 304);
+            if (total_count > 0) {
                 do {
-                    *(s16 *)v14 = fn_009446e0(*(s16 *)v14, v15);
-                    v14 = v14 + 2;
-                    v12 = v12 - 1;
-                } while (v12 != 0);
+                    *x_units = multiply_fixed(*x_units, x_stretch);
+                    x_units++;
+                    total_count--;
+                } while (total_count != 0);
             }
         }
-        v10 = *(s16 *)(a2 + 54);
-        v11 = *(s32 *)(a2 + 76);
-        v9 = *(s32 *)(v11 + v10 * 4);
-        v8 = *(s32 *)(v11 + v10 * 4 + 4) - v9;
-        *(s32 *)(v11 + v10 * 4) = v9 + 32;
-        v7 = v8 + 32 & 0xffffffc0u;
-        *(s32 *)(v11 + *(s16 *)(a2 + 54) * 4) = *(s32 *)(v11 + *(s16 *)(a2 + 54) * 4) & 0xffffffc0u;
-        *(s32 *)(v11 + *(s16 *)(a2 + 54) * 4 + 4) = *(s32 *)(v11 + *(s16 *)(a2 + 54) * 4) + v7;
-        v6 = *(s32 *)(a2 + 80);
-        v5 = *(s16 *)(a2 + 54);
-        v4 = *(s32 *)(v6 + v5 * 4 + 8);
-        v3 = *(s32 *)(v6 + v5 * 4 + 12) - v4;
-        *(s32 *)(v6 + v5 * 4 + 8) = v4 + 32;
-        v2 = v3 + 32 & 0xffffffc0u;
-        *(s32 *)(v6 + *(s16 *)(a2 + 54) * 4 + 8) = *(s32 *)(v6 + *(s16 *)(a2 + 54) * 4 + 8) & 0xffffffc0u;
-        *(s32 *)(v6 + *(s16 *)(a2 + 54) * 4 + 12) = *(s32 *)(v6 + *(s16 *)(a2 + 54) * 4 + 8) + v2;
-        v1 = a1 + 24;
-        memcpy((s32 *)(v1 + 88), (s32 *)(v1 + 36), 52);
-        *(s8 *)(v1 + 201) = 0;
-        *(s8 *)(v1 + 200) = 0;
-        fn_00937090(a1 + 244, *(s32 *)(a2 + 96), *(s32 *)(a2 + 96) + *(s32 *)(a2 + 100), v1, 0);
+        s32 point_total = *(s16 *)(glyph + 54);
+        x_points = (s32 *)*(s32 *)(glyph + 76);
+        s32 origin_x = x_points[point_total];
+        s32 advance = x_points[point_total + 1] - origin_x;
+        x_points[point_total] = origin_x + 32;
+        s32 rounded_advance = advance + 32 & 0xffffffc0u;
+        x_points[*(s16 *)(glyph + 54)] = x_points[*(s16 *)(glyph + 54)] & 0xffffffc0u;
+        x_points[*(s16 *)(glyph + 54) + 1] = x_points[*(s16 *)(glyph + 54)] + rounded_advance;
+        y_points = (s32 *)*(s32 *)(glyph + 80);
+        s32 side_index = *(s16 *)(glyph + 54);
+        s32 origin_y = y_points[side_index + 2];
+        s32 height = y_points[side_index + 3] - origin_y;
+        y_points[side_index + 2] = origin_y + 32;
+        s32 rounded_height = height + 32 & 0xffffffc0u;
+        y_points[*(s16 *)(glyph + 54) + 2] = y_points[*(s16 *)(glyph + 54) + 2] & 0xffffffc0u;
+        y_points[*(s16 *)(glyph + 54) + 3] = y_points[*(s16 *)(glyph + 54) + 2] + rounded_height;
+        graphics = (s8 *)(context + 24);
+        memcpy((s32 *)(graphics + 88), (s32 *)(graphics + 36), 52);
+        graphics[201] = 0;
+        graphics[200] = 0;
+        run_bytecode((Preferences *)(context + 244), *(s32 *)(glyph + 96), *(s32 *)(glyph + 96) + *(s32 *)(glyph + 100), (Finance *)graphics, 0);
     }
 }

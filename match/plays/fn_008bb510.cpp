@@ -1,45 +1,40 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" s32 g_00de1f50;
-void fn_0053dba0(s32, s32, s32, s32);
-s8 fn_005431e0(s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_008bb510(s32 a1, s32 a2)
+s32 compare_by_intensity_rating(s32 first, s32 second)
 {
-    u8 whole_frame[400];
-
-
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    if (a1 == 0) {
+    struct Frame {
+        char out[200];
+        char out_2[200];
+    } frame;
+    Person *person;
+    Person *other;
+    if (first == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return -1;
     }
-    if (*(s32 *)a1 == 0) {
+    if (*(s32 *)first == 0) {
         return 1;
     }
-    v4 = *(s32 *)a2;
-    if (v4 == 0) {
+    other = (Person *)*(s32 *)second;
+    if (other == 0) {
         return -1;
     }
-    v3 = fn_005431e0(*(s32 *)a1, *(s8 *)(g_00de1f50 + 4));
-    v2 = fn_005431e0(v4, *(s8 *)(g_00de1f50 + 4)) - v3;
-    if (v2 != 0) {
-        return v2;
+    s8 first_rating = get_player_attribute((Person *)*(s32 *)first, *(s8 *)(training_schedule + 4));
+    s8 difference = get_player_attribute(other, *(s8 *)(training_schedule + 4)) - first_rating;
+    if (difference != 0) {
+        return difference;
     }
-    v1 = *(s32 *)a1;
-    if (v1 == 0) {
+    person = (Person *)*(s32 *)first;
+    if (person == 0) {
         return 1;
     }
-    if (*(s32 *)a2 == 0) {
+    if (*(s32 *)second == 0) {
         return -1;
     }
-    fn_0053dba0(v1, (u32)(*(u8 (*)[200])(whole_frame + 200)), 200, 3);
-    fn_0053dba0(*(s32 *)a2, (u32)(*(u8 (*)[200])(whole_frame + 0)), 200, 3);
-    return fn_0090c1d0((u32)(*(u8 (*)[200])(whole_frame + 200)), (u32)(*(u8 (*)[200])(whole_frame + 0)), 1, 0);
+    format_person_name(person, frame.out_2, 200, 3);
+    format_person_name((Person *)*(s32 *)second, frame.out, 200, 3);
+    return compare_text_folded(frame.out_2, frame.out, 1, 0);
 }

@@ -1,20 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_007af160(s32, s32, s32);
-    u32 fn_00804a40(s32, s32, s32);
-};
-
-u32 T::fn_00804a40(s32 a1, s32 a2, s32 a3)
+u32 SearchEng::get_search_results(s32 out_list, s32 out_total, s32 mode)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = self + 0x361e;
-    *(s32 *)a1 = v1;
-    if (*(s32 *)(self + 0x3634) == 0) {
-        *(s32 *)(self + 0x362c) = ((T *)(*(s8 *)self * 688 + self + 1))->fn_007af160(v1, self + 0x3630, a3);
-        *(s32 *)(self + 0x3634) = 1;
+    LinkedList *list;
+    list = (LinkedList *)((s32)this + 0x361e);
+    *(s32 *)out_list = (s32)list;
+    if (this->field_3634 == 0) {
+        this->field_362c = ((PlayerSearch *)(*(s8 *)this * 688 + (s32)this + 1))->build_result_list(list, (s32)&this->field_3630, mode);
+        this->field_3634 = 1;
     }
-    *(s32 *)a2 = *(s32 *)(self + 0x3630);
-    return *(s32 *)(self + 0x362c);
+    *(s32 *)out_total = this->field_3630;
+    return this->field_362c;
 }

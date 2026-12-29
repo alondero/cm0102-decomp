@@ -1,34 +1,26 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
+#include "game.h"
 extern "C" double pow(double, double);
-struct T {
-    void fn_006f44a0();
-    void fn_006f55c0();
-};
 
-void T::fn_006f55c0()
+void MatchPl::recover_after_passage_of_play()
 {
-    s32 self = (s32)this;
-    float v1;
-    ((T *)self)->fn_006f44a0();
-    if (fn_0090cfc0(11) == 0) {
-        if (*(s8 *)(self + 255) > (*(s8 *)(self + 256) / 2 + *(s8 *)(*(s32 *)(self + 109) + 37) + 10) / 4) {
-            *(s8 *)(self + 255) = *(s8 *)(self + 255) - 1;
+    roll_match_attributes();
+    if (random_below(11) == 0) {
+        if (this->field_ff > (this->field_100 / 2 + this->player->dirtiness + 10) / 4) {
+            this->field_ff--;
         }
-        *(float *)(self + 77) = *(float *)(self + 77) + *(float *)(self + 89);
-        if (*(s32 *)(self + 89) == 0x3f800000) {
-            *(s32 *)(self + 89) = 0;
+        this->condition += this->field_59;
+        if (*(s32 *)&this->field_59 == 0x3f800000) {
+            *(s32 *)&this->field_59 = 0;
         } else {
-            *(float *)(self + 89) = *(float *)(self + 89) * 0.5;
+            this->field_59 = this->field_59 * 0.5;
         }
-        if (*(u8 *)(self + 1) > 50) {
-            v1 = (float)pow((float)(*(u8 *)(self + 1) - 50), 1.25) * 0.25f;
-            if (v1 > 25.0) {
-                v1 = 25.0f;
+        if (this->field_1 > 50) {
+            float age_loss = (float)pow((float)(this->field_1 - 50), 1.25) * 0.25f;
+            if (age_loss > 25.0) {
+                age_loss = 25.0f;
             }
-            *(float *)(self + 77) = *(float *)(self + 77) - v1;
+            this->condition -= age_loss;
         }
-        *(float *)(self + 77) = *(float *)(self + 77) < 1.0 ? 1.0 : *(float *)(self + 77) > 10000.0 ? 10000.0 : *(float *)(self + 77);
+        this->condition = this->condition < 1.0 ? 1.0 : this->condition > 10000.0 ? 10000.0 : this->condition;
     }
 }

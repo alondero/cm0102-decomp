@@ -1,30 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_007aee80();
-    void fn_007b7690(s32);
-    s32 fn_008049a0();
-};
-
-s32 T::fn_008049a0()
+s32 SearchEditSession::reset_current_search()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = self + 0x1b0d;
-    v2 = self - v3;
-    v1 = 0;
-    *(s8 *)v3 = *(s8 *)self;
-    do {
-        ((T *)(v3 + v1 * 688 + 1))->fn_007b7690(v3 + v1 * 688 + v2 + 1);
-        *(s32 *)(v3 + v1 * 4 + 0x1ae1) = *(s32 *)(v3 + v1 * 4 + v2 + 0x1ae1);
-        v1 = v1 + 1;
-    } while (v1 < 10);
-    *(s32 *)(self + 0x3616) = *(s32 *)(self + 0x1b09);
-    *(s32 *)(self + 0x361a) = 1;
-    ((T *)(*(s8 *)self * 688 + self + 1))->fn_007aee80();
-    *(s32 *)(self + *(s8 *)self * 4 + 0x1ae1) = 1;
-    *(s32 *)(self + 0x1b09) = 1;
+    s32 backup = (s32)this + 0x1b0d;
+    s32 distance = (s32)this - backup;
+    *(s8 *)backup = *(s8 *)this;
+    for (s32 i = 0; i < 10; i++) {
+        ((PlayerSearch *)(backup + i * 688 + 1))->copy_search((PlayerSearch *)(backup + i * 688 + distance + 1));
+        *(s32 *)(backup + i * 4 + 0x1ae1) = *(s32 *)(backup + i * 4 + distance + 0x1ae1);
+    }
+    this->field_3616 = this->field_1b09;
+    this->field_361a = 1;
+    ((PlayerSearch *)(*(s8 *)this * 688 + (s32)this + 1))->cancel_assignment();
+    this->field_1ae1[*(s8 *)this] = 1;
+    this->field_1b09 = 1;
     return 1;
 }

@@ -1,26 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009b549c[];
-extern "C" u8 g_009b54d0[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00de1f64[];
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_0048c6d0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_007ca320(s32, s32, s8, s32, s32, s32, s32, s32, s32, s32);
-};
-
-void T::fn_007ca320(s32 a1, s32 a2, s8 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10)
+void ArgSecond::write_outcome_news_pol_first(s32 club_index, s32 position, s8 stage, s32 value_a, s32 value_b, s32 value_c, s32 unused_value, s32 value_d, s32 is_long, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    if (a3 < 1 && (s8)a2 == 1) {
-        if (a9 != 0) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_009b54d0, *(s8 *)(*(s32 *)g_00ae23b4 + a1 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + a1 * 581 + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s32 *)g_00ae23b4 + a1 * 581 + 56, *(s32 *)(self + 4) + 56);
+    if (stage < 1 && (s8)position == 1) {
+        if (is_long != 0) {
+            format_text(text_buffer, g_009b54d0, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
         } else {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_009b549c, *(s8 *)(*(s32 *)g_00ae23b4 + a1 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + a1 * 581 + 82), *(s32 *)g_00ae23b4 + a1 * 581 + 56);
+            format_text(text_buffer, g_009b549c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
         }
     }
-    if (a3 == 1) {
-        ((T *)self)->fn_0048c6d0(a1, a2, 1, a4, a5, a6, 0, a8, a9, a10);
+    if (stage == 1) {
+        format_league_fate_news(club_index, position, 1, value_a, value_b, value_c, 0, value_d, is_long, comp_text);
     }
 }

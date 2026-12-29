@@ -1,7 +1,4 @@
-#include "match.h"
-/* Reports an exception of floating point to Windows with all that a handler may ask or change, and takes over what it changed. */
-// Emulator: differs, but only where the report and a number overlap: the original copies a number at once, this in two halves. The one
-// caller (fn_00950ecb) has them apart.
+#include "game.h"
 struct Report {
     u32 mode;                                   /* 2 bits how to round, 3 bits how exact, then the operation */
     u32 cause;
@@ -15,9 +12,13 @@ struct Report {
     u32 unused_3[2];
     u32 result_kind;
 };
-extern "C" void (__stdcall *g_00967130)(u32, u32, u32, Report **);      /* RaiseException */
-extern "C" s32 fn_00952ec5();                   /* the status word, */
-extern "C" s32 fn_00952ed3();                   /* and clears it */
+extern "C" void (__stdcall *g_00967130)(u32, u32, u32, Report **);
+/* Reports an exception of floating point to Windows with all that a handler may ask or change, and takes over what it changed. */
+// Emulator: differs, but only where the report and a number overlap: the original copies a number at once, this in two halves. The one
+// caller (fn_00950ecb) has them apart.
+/* RaiseException */
+/* the status word, */
+/* and clears it */
 
 extern "C" void fn_009529d2(Report *report, u32 *control, u32 which, u32 operation, double *operand, double *result)
 {

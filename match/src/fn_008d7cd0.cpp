@@ -1,89 +1,76 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae1080[];
-extern "C" u8 g_00ae23b4[];
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00b7431c[];
 struct T {
-    s32 fn_004cf5a0(s32);
-    s32 fn_0068d1b0();
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
     s32 fn_007875e0(s32);
-    void fn_008d7cd0(s32);
 };
 
-void T::fn_008d7cd0(s32 a1)
+void TransferManager::post_contract_talks_news(TransferOffer *offer)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v9 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110;
-    v3 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v9);
-    v4 = *(s32 *)g_00ae23b4;
-    *(s32 *)g_00ae1080 = v3;
-    if (v3 != 0 && ((Bits0_6 *)(v3 + 53))->field != 5) {
-        v2 = *(s32 *)(v3 + 4) * 581 + v4;
+    Club *own_club;
+    Person *contract;
+    Club *clubs_2;
+    Person *exchange_person;
+    LinkedList *exchange;
+    Club *buying_club;
+    s32 value;
+    Person *person;
+    person = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
+    contract = contract_manager_2->find_contract(person);
+    clubs_2 = clubs;
+    found_contract = contract;
+    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+        own_club = &clubs_2[(s32)contract->first_name];
     } else {
-        v2 = 0;
+        own_club = 0;
     }
-    v7 = v4 + *(s32 *)(a1 + 8) * 581;
-    if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(v7) != 0) {
-        Message o_frame_0(4012, 0);
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(0, *(s32 *)v9);
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(1, *(s32 *)(*(s32 *)(v9 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(2, *(s32 *)(*(s32 *)(v9 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(3, *(s32 *)(*(s32 *)(v9 + 12) + 51));
-        if (v2 != 0) {
-            v8 = *(s32 *)v2;
+    buying_club = &clubs_2[(s32)offer->buying_club_id];
+    if (((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)buying_club) != 0) {
+        Message news(4012, 0);
+        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(1, person->first_name->id);
+        ((NewsObject *)&news)->set_value(2, person->second_name->id);
+        ((NewsObject *)&news)->set_value(3, person->common_name->id);
+        if (own_club != 0) {
+            value = *(s32 *)own_club;
         } else {
-            v8 = -1;
+            value = -1;
         }
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(4, v8);
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(5, *(s32 *)(a1 + 8));
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(7, *(s32 *)(a1 + 32));
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(8, *(s32 *)(a1 + 36));
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(9, 0);
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00785790(10, 0);
-        ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame_0, v7);
+        ((NewsObject *)&news)->set_value(4, value);
+        ((NewsObject *)&news)->set_value(5, (s32)offer->buying_club_id);
+        ((NewsObject *)&news)->set_value(7, (s32)offer->offer_id);
+        ((NewsObject *)&news)->set_value(8, (s32)offer->field_24);
+        ((NewsObject *)&news)->set_value(9, 0);
+        ((NewsObject *)&news)->set_value(10, 0);
+        ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, buying_club);
     }
-    if (v2 != 0 && ((T *)*(s32 *)g_00b7431c)->fn_007875e0(v2) != 0) {
-        v6 = *(s32 *)(a1 + 4);
-        if (v6 != 0) {
-            *(s32 *)(v6 + 10) = *(s32 *)(v6 + 2);
-            v1 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-            if (v1 != 0) {
+    if (own_club != 0 && ((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)own_club) != 0) {
+        exchange = offer->exchange_list;
+        if (exchange != 0) {
+            exchange->field_a = exchange->field_2;
+            s32 item = offer->exchange_list->next_item();
+            if (item != 0) {
                 do {
-                    v5 = *(s32 *)g_00ae23bc + *(s32 *)v1 * 110;
+                    exchange_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110);
                     {
                     Message o_frame_e0(4012, 0);
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(0, *(s32 *)v5);
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(1, *(s32 *)(*(s32 *)(v5 + 4) + 51));
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(2, *(s32 *)(*(s32 *)(v5 + 8) + 51));
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(3, *(s32 *)(*(s32 *)(v5 + 12) + 51));
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(4, *(s32 *)(a1 + 8));
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(5, *(s32 *)v2);
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(7, *(s32 *)(a1 + 32));
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(8, *(s32 *)(a1 + 36));
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(9, 0);
-                    ((T *)(u32)(u8 *)&o_frame_e0)->fn_00785790(10, 1);
-                    ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame_e0, v2);
+                    ((NewsObject *)&o_frame_e0)->set_value(0, *(s32 *)exchange_person);
+                    ((NewsObject *)&o_frame_e0)->set_value(1, exchange_person->first_name->id);
+                    ((NewsObject *)&o_frame_e0)->set_value(2, exchange_person->second_name->id);
+                    ((NewsObject *)&o_frame_e0)->set_value(3, exchange_person->common_name->id);
+                    ((NewsObject *)&o_frame_e0)->set_value(4, (s32)offer->buying_club_id);
+                    ((NewsObject *)&o_frame_e0)->set_value(5, *(s32 *)own_club);
+                    ((NewsObject *)&o_frame_e0)->set_value(7, (s32)offer->offer_id);
+                    ((NewsObject *)&o_frame_e0)->set_value(8, (s32)offer->field_24);
+                    ((NewsObject *)&o_frame_e0)->set_value(9, 0);
+                    ((NewsObject *)&o_frame_e0)->set_value(10, 1);
+                    ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&o_frame_e0, own_club);
                     }
-                    v1 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-                } while (v1 != 0);
+                    item = offer->exchange_list->next_item();
+                } while (item != 0);
             }
         }
     }

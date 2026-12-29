@@ -13,13 +13,13 @@ struct T {
     u8 between[0x36];
     s16 rows[16];
     s16 present;
-    void fn_007ff130(s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
+    void set_value_on_pages(s32, s32, s32, s32);  // fn_007ff130
+    void set_page_value(s32, s32, s32);  // fn_007ff270
 };
 #pragma pack(pop)
-void fn_0090ba90(void *, void *, s32);
+void copy_page_row(void *, void *, s32);  // fn_0090ba90
 
-void T::fn_007ff130(s32 id, s32 a2, s32 a3, s32 a4)
+void T::set_value_on_pages(s32 id, s32 slot, s32 value, s32 copy_data)
 {
     s16 before_it = present;
     for (present = 0; present < 16; present++) {
@@ -27,16 +27,16 @@ void T::fn_007ff130(s32 id, s32 a2, s32 a3, s32 a4)
             continue;
         }
         if (id == 0 || id == page[present][0].id) {
-            fn_007ff270(a2, a3, a4);
+            set_page_value(slot, value, copy_data);
         }
         for (s16 i = 1; i < rows[present]; i++) {
-            fn_0090ba90(&page[present][0], &page[present][i], sizeof(Row));
+            copy_page_row(&page[present][0], &page[present][i], sizeof(Row));
             if (id == 0 || id == page[present][0].id) {
-                fn_007ff270(a2, a3, a4);
+                set_page_value(slot, value, copy_data);
             }
         }
         if (rows[present] > 1) {
-            fn_0090ba90(&page[present][0], &page[present][1], sizeof(Row));
+            copy_page_row(&page[present][0], &page[present][1], sizeof(Row));
         }
     }
     present = before_it;

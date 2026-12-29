@@ -1,94 +1,90 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
+#include "game.h"
+struct T {
 
+};
+struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
 extern "C" s32 g_00b7431c;
 extern "C" s32 g_00de1f54;
-void fn_007e4750(s32, s32, s32);
-void fn_007e4de0(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_007570b0(s32, s32, s32);
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
-    s8 fn_008d1da0(s32, s32, s32, s32);
-};
+#pragma pack(1)
+void before() {}
 
-void T::fn_007570b0(s32 a1, s32 a2, s32 a3)
+void Media::add_match_incident_news(Person *person, Club *club, Preferences *fixture)
 {
-    u8 whole_frame[392];
-    s32 self = (s32)this;
-
-
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    Held0t20 o_frame_0;
-    if (a1 != 0) {
-        v9 = *(s32 *)(a1 + 97);
-        if (v9 != 0 && a2 != 0 && *(s16 *)(v9 + 11) >= 3500) {
-            Message o_frame_20(3019, 0);
-            ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(0, *(s32 *)a1);
-            ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(1, *(s32 *)(*(s32 *)(a1 + 4) + 51));
-            ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(2, *(s32 *)(*(s32 *)(a1 + 8) + 51));
-            v8 = *(s32 *)(a1 + 12);
-            if (v8 != 0) {
-                ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(3, *(s32 *)(v8 + 51));
+    struct Frame {
+        u8 unused[3];
+        s8 count;
+        u8 unused_2[256];
+        s32 out_clubs[30];
+        u8 unused_3[12];
+    } frame;
+    s8 result;
+    s8 value;
+    TransferManager *transfer_manager;
+    s8 value_2;
+    s8 unused_4;
+    s8 value_3;
+    s8 value_4;
+    PersonName *common_name;
+    Player *player;
+    Held0t20 held0t20;
+    if (person != 0) {
+        player = person->player;
+        if (player != 0 && club != 0 && player->current_reputation >= 3500) {
+            Message news(3019, 0);
+            ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&news)->set_value(1, person->first_name->id);
+            ((NewsObject *)&news)->set_value(2, person->second_name->id);
+            common_name = person->common_name;
+            if (common_name != 0) {
+                ((NewsObject *)&news)->set_value(3, common_name->id);
             } else {
-                ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(3, -1);
+                ((NewsObject *)&news)->set_value(3, -1);
             }
-            ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(4, *(s32 *)a2);
-            ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(5, fn_0090cfc0(2));
-            fn_007e4750(a3, a2, (u32)(u8 *)&o_frame_0);
-            *&(*(s8 *)(whole_frame + 3)) = 6;
-            fn_007e4de0((u32)(u8 *)&o_frame_0, (u32)(u8 *)&o_frame_20, (u32)&(*(s8 *)(whole_frame + 3)));
-            v7 = *(s8 *)(a3 + 73);
-            if (v7 == -1) {
-                ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790((*&(*(s8 *)(whole_frame + 3)))++, 0);
+            ((NewsObject *)&news)->set_value(4, *(s32 *)club);
+            ((NewsObject *)&news)->set_value(5, random_below(2));
+            fill_match_record(fixture, club, (u32)&held0t20);
+            frame.count = 6;
+            write_match_record((u32)&held0t20, (NewsObject *)&news, (u32)&frame.count);
+            value_4 = *(s8 *)((s32)fixture + 73);
+            if (value_4 == -1) {
+                ((NewsObject *)&news)->set_value(frame.count++, 0);
             } else {
-                v6 = *(s8 *)(a3 + 74);
-                if (v7 > v6) {
-                    v4 = *&(*(s8 *)(whole_frame + 3));
-                    if (*(s32 *)(a3 + 28) == a2) {
-                        *&(*(s8 *)(whole_frame + 3)) = v4 + 1;
-                        ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(v4, 1);
+                value_3 = *(s8 *)((s32)fixture + 74);
+                if (value_4 > value_3) {
+                    value_2 = frame.count;
+                    if ((s32)fixture->favourite_staff[0] == (s32)club) {
+                        frame.count = value_2 + 1;
+                        ((NewsObject *)&news)->set_value(value_2, 1);
                         goto L22_l;
                     }
-                } else if (v7 < v6) {
-                    v4 = *&(*(s8 *)(whole_frame + 3));
-                    if (*(s32 *)(a3 + 32) == a2) {
-                        *&(*(s8 *)(whole_frame + 3)) = v4 + 1;
-                        ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(v4, 1);
+                } else if (value_4 < value_3) {
+                    value_2 = frame.count;
+                    if ((s32)fixture->favourite_staff[1] == (s32)club) {
+                        frame.count = value_2 + 1;
+                        ((NewsObject *)&news)->set_value(value_2, 1);
                         goto L22_l;
                     }
                 } else {
                     goto L22_l;
                 }
-                *&(*(s8 *)(whole_frame + 3)) = v4 + 1;
-                ((T *)(u32)(u8 *)&o_frame_20)->fn_00785790(v4, 2);
+                frame.count = value_2 + 1;
+                ((NewsObject *)&news)->set_value(value_2, 2);
             }
         L22_l:;
             ;
-            v3 = g_00de1f54;
-            if (v3 != 0) {
-                v1 = ((T *)v3)->fn_008d1da0(a1, 218, (u32)(*(u8 (*)[120])(whole_frame + 260)), 30);
+            transfer_manager = (TransferManager *)(g_00de1f54);
+            if (transfer_manager != 0) {
+                result = transfer_manager->collect_clubs_for_person(person, 218, (u32)frame.out_clubs, 30);
             } else {
-                v1 = 0;
+                result = 0;
             }
-            v2 = 0;
-            *&(*(s8 *)(whole_frame + 3)) = 0;
-            if (v1 > 0) {
+            value = 0;
+            frame.count = 0;
+            if (result > 0) {
                 do {
-                    ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame_20, *(s32 *)((u32)(*(u8 (*)[120])(whole_frame + 260)) + v2 * 4));
-                    v2 = *&(*(s8 *)(whole_frame + 3)) += 1;
-                } while (v2 < v1);
+                    ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, (Club *)frame.out_clubs[value]);
+                    value = frame.count += 1;
+                } while (value < result);
             }
         }
     }

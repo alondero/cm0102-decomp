@@ -5,13 +5,13 @@ struct fn_007ae390_007ae4f0 {
     u8 body[0x2b0];
     fn_007ae390_007ae4f0();
     ~fn_007ae390_007ae4f0();
-    void fn_007b7690(s32 a);
+    void fn_007b7690(s32 a);  // copy_search
 };
 struct fn_007f6e30_owner {
-    s8 fn_007f6e30(s32 a);
-    s32 fn_007f6cd0(s8 a, s32 b);
+    s8 get_manager_flag(s32 a);  // fn_007f6e30
+    s32 fn_007f6cd0(s8 a, s32 b);  // get_scout_search
 };
-extern "C" u8 g_00b74448[];
+extern "C" u8 scout_manager[];  // g_00b74448
 #pragma pack(push, 1)
 struct fn_008042c0 {
     s8 first;
@@ -31,15 +31,14 @@ struct fn_008041c0 {
 };
 #pragma pack(pop)
 
-fn_008041c0::fn_008041c0(s8 a1)
+fn_008041c0::fn_008041c0(s8 slot)
 {
-    s8 i;
-    if (a1 < 0 || a1 >= 10) {
-        a1 = (*(fn_007f6e30_owner **)g_00b74448)->fn_007f6e30(0);
+    if (slot < 0 || slot >= 10) {
+        slot = (*(fn_007f6e30_owner **)scout_manager)->get_manager_flag(0);
     }
-    m_0.first = a1;
-    for (i = 0; i < 10; i++) {
-        m_0.items[i].fn_007b7690((*(fn_007f6e30_owner **)g_00b74448)->fn_007f6cd0(i, 0));
+    m_0.first = slot;
+    for (s8 i = 0; i < 10; i++) {
+        m_0.items[i].fn_007b7690((*(fn_007f6e30_owner **)scout_manager)->fn_007f6cd0(i, 0));
         m_0.values[i] = 0;
     }
     m_0.last = 0;

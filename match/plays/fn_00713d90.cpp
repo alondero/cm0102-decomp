@@ -1,33 +1,28 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
-extern "C" s32 abs(s32);
+#include "game.h"
 struct T {
-    s16 fn_006cb6c0(s32, s32, s32, s32);
-    double fn_006cc4e0(s32, s32, s32, s32);
-    u8 fn_00713d90(s32, s32);
+    s16 get_direction_to_square(s32, s32, s32, s32);  // fn_006cb6c0
+    double get_square_distance(s32, s32, s32, s32);  // fn_006cc4e0
 };
-
+extern "C" s32 abs(s32);
 #pragma optimize("p", on)
-u8 T::fn_00713d90(s32 a1, s32 a2)
+
+u8 MatchPl::is_square_in_shot_path(s32 column, s32 row)
 {
-    s32 self = (s32)this;
-    double v1;
-    s8 v2;
-    s16 v3;
-    if ((s8)a1 == *(s8 *)(self + 258) && (s8)a2 == *(s8 *)(self + 259)) {
+    s8 goal_row;
+    s16 goal_direction;
+    if ((s8)column == this->pitch_column && (s8)row == this->pitch_row) {
         return 1;
     }
-    if (*(s8 *)(self + 39) == 0) {
-        v2 = 0;
-        v3 = ((T *)*(s32 *)(self + 414))->fn_006cb6c0(a1, a2, 4, 0);
+    if (this->team_side == 0) {
+        goal_row = 0;
+        goal_direction = ((T *)this->match_engine)->get_direction_to_square(column, row, 4, 0);
     } else {
-        v2 = 11;
-        v3 = ((T *)*(s32 *)(self + 414))->fn_006cb6c0(a1, a2, 4, 11);
+        goal_row = 11;
+        goal_direction = ((T *)this->match_engine)->get_direction_to_square(column, row, 4, 11);
     }
-    if (abs(v3 - ((T *)*(s32 *)(self + 414))->fn_006cb6c0(a1, a2, *(s8 *)(self + 258), *(s8 *)(self + 259))) < *(s8 *)(self + 268) + 10) {
-        v1 = *(float *)((u32)g_00a15e44 + ((s8)abs(*(s8 *)(self + 259) - (s8)a2) * 36 + (s8)abs(*(s8 *)(self + 258) - (s8)a1) * 4));
-        if (((T *)*(s32 *)(self + 414))->fn_006cc4e0(a1, a2, 4, v2) >= v1) {
+    if (abs(goal_direction - ((T *)this->match_engine)->get_direction_to_square(column, row, this->pitch_column, this->pitch_row)) < this->field_10c + 10) {
+        double square_distance = *(float *)((u32)distance_table + ((s8)abs(this->pitch_row - (s8)row) * 36 + (s8)abs(this->pitch_column - (s8)column) * 4));
+        if (((T *)this->match_engine)->get_square_distance(column, row, 4, goal_row) >= square_distance) {
             return 1;
         }
     }

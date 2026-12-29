@@ -1,47 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009f15f4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_00682f70(s32);
-};
-
-s32 T::fn_00682f70(s32 a1)
+char *League::get_prize_pool(s32 step)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    v1 = 0;
-    if (*(s16 *)(self + 62) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009f15f4, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 532);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    char *total;
+    total = 0;
+    if (this->team_count == 0) {
+        REPORT_ERROR(league_source, 532);
     }
-    v4 = *(s16 *)(self + 62);
-    if (v4 > 0) {
-        v2 = a1;
-        v3 = v4;
+    s16 team_count = this->team_count;
+    if (team_count > 0) {
+        s32 value = step;
+        s32 count = team_count;
         do {
-            v1 = v1 + v2;
-            v2 = v2 + a1;
-            v3 = v3 - 1;
-        } while (v3 != 0);
+            total = (char *)((s32)total + value);
+            value += step;
+            count--;
+        } while (count != 0);
     }
-    return v1;
+    return total;
 }

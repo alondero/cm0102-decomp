@@ -1,19 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_0042d520(u8);
-    void fn_0042d540();
-};
-
-u32 T::fn_0042d520(u8 param_2)
+BraNatThird *BraNatThird::delete_self(u8 flags)
 {
-    u32 param_1 = (u32)this;
-    u32 self;
-    self = param_1;
-    ((T *)(void *)self)->fn_0042d540();
-    if ((param_2 & 1) != 0) {
-        fn_00944c94((void *)self);
+    BraNatThird *bra_nat_third = this;
+    u32 self = (u32)bra_nat_third;
+    ((BraNatThird *)(void *)self)->destroy_2();
+    if ((flags & 1) != 0) {
+        delete_object((s32)(void *)self);
     }
-    return self;
+    return (BraNatThird *)self;
 }

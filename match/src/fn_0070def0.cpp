@@ -1,14 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_0070def0();
-};
-
-u8 T::fn_0070def0()
+u8 MatchPl::is_in_own_defensive_end()
 {
     u32 self = (u32)this;
-    u8 kind;
-    kind = *(u8 *)(self + 0x27u);
+    u8 kind = *(u8 *)(self + 0x27u);
     if (kind == 0 && *(s8 *)(self + 0x103u) < 3) {
         return 1;
     }

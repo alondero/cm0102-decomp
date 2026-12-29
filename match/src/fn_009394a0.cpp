@@ -1,49 +1,38 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009447e0(s32, s16);
-
-void fn_009394a0(s32 a1)
+void shift_points_by_pixels(s32 context)
 {
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    s16 v11;
-    v6 = 0;
-    v7 = 0;
-    v10 = *(s32 *)(a1 + 32) -= 4;
-    v9 = *(s32 *)v10;
-    v11 = *(s16 *)(a1 + 24);
-    if (v11 != 0) {
-        v7 = fn_009447e0(v9, v11);
+    s32 *zone;
+    TeamAward *distance;
+    s32 shift_y = 0;
+    s32 shift_x = 0;
+    s32 value = *(s32 *)(context + 32) -= 4;
+    distance = (TeamAward *)*(s32 *)value;
+    s16 fraction = *(s16 *)(context + 24);
+    if (fraction != 0) {
+        shift_x = multiply_by_fraction(distance, fraction);
     }
-    v8 = *(s16 *)(a1 + 26);
-    if (v8 != 0) {
-        v6 = fn_009447e0(v9, v8);
+    s16 fraction_2 = *(s16 *)(context + 26);
+    if (fraction_2 != 0) {
+        shift_y = multiply_by_fraction(distance, fraction_2);
     }
-    v2 = *(s16 *)(a1 + 62);
-    v3 = *(s32 *)(a1 + 16);
-    if (v2 >= 0) {
-        v1 = v2 + 1;
+    s16 loops = *(s16 *)(context + 62);
+    zone = (s32 *)*(s32 *)(context + 16);
+    if (loops >= 0) {
+        s32 count = loops + 1;
         do {
-            v5 = *(s32 *)(a1 + 32) -= 4;
-            v4 = *(s32 *)v5;
-            if (*(s16 *)(a1 + 24) != 0) {
-                *(s32 *)(*(s32 *)v3 + v4 * 4) += v7;
-                *(s8 *)(*(s32 *)(v3 + 40) + v4) = *(s8 *)(*(s32 *)(v3 + 40) + v4) | 1;
+            s32 value_2 = *(s32 *)(context + 32) -= 4;
+            s32 point = *(s32 *)value_2;
+            if (*(s16 *)(context + 24) != 0) {
+                ((s32 *)*zone)[point] += shift_x;
+                *(s8 *)(zone[10] + point) = *(s8 *)(zone[10] + point) | 1;
             }
-            if (*(s16 *)(a1 + 26) != 0) {
-                *(s32 *)(*(s32 *)(v3 + 4) + v4 * 4) += v6;
-                *(s8 *)(v4 + *(s32 *)(v3 + 40)) = *(s8 *)(v4 + *(s32 *)(v3 + 40)) | 2;
+            if (*(s16 *)(context + 26) != 0) {
+                ((s32 *)zone[1])[point] += shift_y;
+                *(s8 *)(point + zone[10]) = *(s8 *)(point + zone[10]) | 2;
             }
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            count--;
+        } while (count != 0);
     }
-    *(s16 *)(a1 + 62) = 0;
+    *(s16 *)(context + 62) = 0;
 }

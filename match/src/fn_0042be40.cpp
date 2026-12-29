@@ -1,100 +1,42 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098ab64[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
+#include "game.h"
 struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct T {
-    s32 fn_0042ca70();
-    s32 fn_0042cb70();
-    s32 fn_006827d0(s32);
-    s32 fn_006835c0();
-    s32 fn_00687b10(s32);
-    void fn_0068a850();
-};
-
 struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
 #pragma pack(push, 1)
 struct fn_0042be40_0042c080 : fn_00682200_00682300 { fn_0042be40_0042c080(s16, s32); virtual ~fn_0042be40_0042c080(); virtual void fn_00685d30(); virtual void fn_0042cc10(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_0042cdd0(); virtual void fn_0048ce70(); virtual void fn_00408eb0(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_0042c140(); virtual void fn_00686670(); virtual void fn_0042d040(); virtual void fn_0042d0d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0042d260(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0042cb70(); virtual void fn_0043c4a0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
 #pragma pack(pop)
 
-fn_0042be40_0042c080::fn_0042be40_0042c080(s16 a1, s32 a2)
+fn_0042be40_0042c080::fn_0042be40_0042c080(s16 year, s32 competition)
     : fn_00682200_00682300()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    *(s16 *)(self + 64) = a1;
-    *(s32 *)(self + 4) = a2;
-    *(s8 *)(self + 80) = 6;
-    if (((T *)self)->fn_00687b10(1) == 0) {
-        *(s8 *)(self + 81) = 10;
-        *(s8 *)(self + 68) = -1;
-        *(s32 *)(self + 48) = -1;
-        *(s32 *)(self + 44) = 1;
-        *(s32 *)(self + 12) = fn_00944e46(4);
-        if (((T *)self)->fn_0042cb70() == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_0098ab64, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 80);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+    League *self = (League *)this;
+    CompStats *new_stats;
+    self->year = year;
+    self->competition = (Competition *)competition;
+    self->field_50 = 6;
+    if (self->load_stored_league(1) == 0) {
+        self->field_51 = 10;
+        self->group_index = -1;
+        self->current_stage = (Club *)-1;
+        self->stage = (char *)1;
+        self->child_stages = (char *)allocate(4);
+        if (((BraNatSecond *)self)->set_league_rules() == 0) {
+            REPORT_ERROR(bra_nat_second_source, 80);
         } else {
-            if (((T *)self)->fn_0042ca70() == 0) {
-                {
-                    u8 file_name_2[256];
-                    u8 file_type_2[256];
-                    fn_00944cff((u32)g_0098ab64, 0, 0, (s32)file_name_2, (s32)file_type_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_2, (s32)file_type_2, 87);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+            if (self->fill_entrant_clubs_bra_nat_second() == 0) {
+                REPORT_ERROR(bra_nat_second_source, 87);
             } else {
-                if (((T *)self)->fn_006835c0() == 0) {
-                    {
-                        u8 file_name_3[256];
-                        u8 file_type_3[256];
-                        fn_00944cff((u32)g_0098ab64, 0, 0, (s32)file_name_3, (s32)file_type_3);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_3, (s32)file_type_3, 94);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
+                if (self->make_fixture_list() == 0) {
+                    REPORT_ERROR(bra_nat_second_source, 94);
                 } else {
-                    if (((T *)self)->fn_006827d0(0) == 0) {
-                        {
-                            u8 file_name_4[256];
-                            u8 file_type_4[256];
-                            fn_00944cff((u32)g_0098ab64, 0, 0, (s32)file_name_4, (s32)file_type_4);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_4, (s32)file_type_4, 103);
-                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                            *(s32 *)g_00b67a34 = 0;
-                        }
+                    if (self->clear_table(0) == 0) {
+                        REPORT_ERROR(bra_nat_second_source, 103);
                     } else {
-                        v1 = (u32)new fn_0049ee70(self);
-                        *(s32 *)(self + 8) = v1;
-                        if (v1 == 0) {
-                            {
-                                u8 file_name_5[256];
-                                u8 file_type_5[256];
-                                fn_00944cff((u32)g_0098ab64, 0, 0, (s32)file_name_5, (s32)file_type_5);
-                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_5, (s32)file_type_5, 110);
-                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                *(s32 *)g_00b67a34 = 0;
-                            }
+                        new_stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        self->stats = new_stats;
+                        if (new_stats == 0) {
+                            REPORT_ERROR(bra_nat_second_source, 110);
                         } else {
-                            ((T *)self)->fn_0068a850();
+                            self->rank_entrants();
                         }
                     }
                 }

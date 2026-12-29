@@ -1,198 +1,155 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b8f18[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
-void fn_0055e5f0();
-struct T {
-    void fn_00556940(s32, s32);
-    void fn_00556c70(s32);
-    s32 fn_007e82e0(s32, s32);
-    void fn_007e8510(s32, s32);
-};
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-void T::fn_00556940(s32 a1, s32 a2)
+void Discipline::add_ban(char *person_index, s32 new_ban)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    s16 v13;
-    s32 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s16 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s8 v25;
-    s8 v26;
-    s16 v27;
-    s16 v28;
-    s8 v29;
-    v28 = 0;
-    while (v28 < 4) {
-        v29 = *(s8 *)(v28 + a2 + 12);
-        if (v29 != -1) {
-            v23 = ((T *)*(s32 *)(*(s32 *)self + v29 * 4))->fn_007e82e0(a1, 0);
-            if (v23 != 0 && *(s16 *)(v23 + 6) > -1) {
-                v24 = *(s32 *)(self + 4);
-                v22 = *(s16 *)(v23 + 6) * 20 + v24;
-                v21 = v22;
-                v25 = *(s8 *)v22;
-                if (v25 != -1) {
-                    v26 = *(s8 *)a2;
-                    if (v26 != -1) {
-                        *(s8 *)v21 = v26 + v25;
+    s16 ban_count;
+    s32 value;
+    s32 value_2;
+    s16 ban_count_2;
+    char *allocate_2;
+    s32 value_3;
+    s16 ban_capacity;
+    s16 ban_capacity_2;
+    char *ban_records;
+    char *ban_keys;
+    s32 value_4;
+    s16 value_5;
+    s16 ban_key_count;
+    s32 left;
+    s8 value_6;
+    s8 *count;
+    s32 ban_index;
+    s32 value_7;
+    s16 ban_count_3;
+    s32 ban_records_2;
+    s32 value_8;
+    s32 value_9;
+    s32 player_record;
+    char *ban_records_3;
+    s8 value_10;
+    s8 value_11;
+    s16 ban_count_4;
+    s16 count_2;
+    s8 value_12;
+    count_2 = 0;
+    while (count_2 < 4) {
+        value_12 = *(s8 *)(count_2 + new_ban + 12);
+        if (value_12 != -1) {
+            player_record = ((RuleBook *)((s32 *)*(s32 *)this)[value_12])->get_player_record(person_index, 0);
+            if (player_record != 0 && *(s16 *)(player_record + 6) > -1) {
+                ban_records_3 = this->ban_records;
+                value_9 = *(s16 *)(player_record + 6) * 20 + (s32)ban_records_3;
+                value_8 = value_9;
+                value_10 = *(s8 *)value_9;
+                if (value_10 != -1) {
+                    value_11 = *(s8 *)new_ban;
+                    if (value_11 != -1) {
+                        *(s8 *)value_8 = value_11 + value_10;
                         goto L15_l;
                     }
                 }
-                *(s16 *)(v21 + 2) += *(s16 *)(a2 + 2);
+                *(s16 *)(value_8 + 2) += *(s16 *)(new_ban + 2);
             L15_l:;
                 ;
-                *(s8 *)(a2 + 19) = *(s8 *)(a2 + 19) | 1;
-                *(s8 *)(v21 + 19) = *(s8 *)(v21 + 19) | 1;
+                *(s8 *)(new_ban + 19) = *(s8 *)(new_ban + 19) | 1;
+                *(s8 *)(value_8 + 19) = *(s8 *)(value_8 + 19) | 1;
                 return;
             }
-            *(s8 *)(a2 + 19) = *(s8 *)(a2 + 19) & 254;
+            *(s8 *)(new_ban + 19) = *(s8 *)(new_ban + 19) & 254;
         }
-        v28 = v28 + 1;
+        count_2++;
     }
-    v27 = *(s16 *)(self + 10);
-    v20 = *(s32 *)(self + 4);
-    if (v27 > 0) {
-        v17 = 0;
+    ban_count_4 = this->ban_count;
+    ban_records_2 = (s32)this->ban_records;
+    if (ban_count_4 > 0) {
+        ban_index = 0;
         do {
-            if (*(s8 *)v20 == -1 && *(s16 *)(v20 + 2) == -1) {
-                ((T *)v20)->fn_00556c70(a2);
-                if ((s16)v17 == -1) {
+            if (*(s8 *)ban_records_2 == -1 && *(s16 *)(ban_records_2 + 2) == -1) {
+                ((Discipline *)ban_records_2)->copy_ban((u8 *)new_ban);
+                if ((s16)ban_index == -1) {
                     break;
                 }
                 goto L19_l;
             }
-            v17 = v17 + 1;
-            v20 = v20 + 20;
-        } while ((s16)v17 < v27);
+            ban_index++;
+            ban_records_2 += 20;
+        } while ((s16)ban_index < ban_count_4);
     } else {
-        v17 = 0;
+        ban_index = 0;
     }
-    v19 = *(s16 *)(self + 10);
-    v8 = *(s16 *)(self + 8);
-    if (v19 < v8) {
-        v18 = v19 * 5;
-        *(s16 *)(self + 10) = v19 + 1;
-        ((T *)(*(s32 *)(self + 4) + v18 * 4))->fn_00556c70(a2);
-        v17 = (u16)(*(s16 *)(self + 10) - 1);
+    ban_count_3 = this->ban_count;
+    ban_capacity_2 = this->ban_capacity;
+    if (ban_count_3 < ban_capacity_2) {
+        value_7 = ban_count_3 * 5;
+        this->ban_count = ban_count_3 + 1;
+        ((Discipline *)((s32)this->ban_records + value_7 * 4))->copy_ban((u8 *)new_ban);
+        ban_index = (u16)(this->ban_count - 1);
     } else {
-        if (v8 >= 0x7d00) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_009b8f18, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1025);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+        if (ban_capacity_2 >= 0x7d00) {
+            REPORT_ERROR(discipline_source, 1025);
             return;
         }
-        v9 = *(s32 *)(self + 4);
-        v7 = v8 + 100;
-        *(s16 *)(self + 8) = v7;
-        v6 = v7;
-        if (v9 == 0) {
-            v5 = fn_00944e46(v6 * 20);
+        ban_records = this->ban_records;
+        ban_capacity = ban_capacity_2 + 100;
+        this->ban_capacity = ban_capacity;
+        value_3 = ban_capacity;
+        if (ban_records == 0) {
+            allocate_2 = (char *)allocate(value_3 * 20);
         } else {
-            v5 = fn_00945667(v9, v6 * 20);
+            allocate_2 = (char *)fn_00945667((s32)ban_records, value_3 * 20);
         }
-        *(s32 *)(self + 4) = v5;
-        if (v5 == 0) {
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_009b8f18, v5, v5, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1040);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+        this->ban_records = allocate_2;
+        if (allocate_2 == 0) {
+            REPORT_ERROR(discipline_source, 1040);
             return;
         }
-        v4 = *(s16 *)(self + 10);
-        v17 = (u16)v4;
-        v3 = v4 * 5;
-        *(s16 *)(self + 10) = v4 + 1;
-        ((T *)(v5 + v3 * 4))->fn_00556c70(a2);
-        v1 = *(s16 *)(self + 10);
-        v2 = *(s32 *)(self + 4) + v1 * 20;
-        if (v1 < *(s16 *)(self + 8)) {
+        ban_count_2 = this->ban_count;
+        ban_index = (u16)ban_count_2;
+        value_2 = ban_count_2 * 5;
+        this->ban_count = ban_count_2 + 1;
+        ((Discipline *)((s32)allocate_2 + value_2 * 4))->copy_ban((u8 *)new_ban);
+        ban_count = this->ban_count;
+        value = (s32)this->ban_records + ban_count * 20;
+        if (ban_count < this->ban_capacity) {
             do {
-                *(s8 *)v2 = -1;
-                *(s16 *)(v2 + 2) = -1;
-                v1 = v1 + 1;
-                v2 = v2 + 20;
-            } while (v1 < *(s16 *)(self + 8));
+                *(s8 *)value = -1;
+                *(s16 *)(value + 2) = -1;
+                ban_count++;
+                value += 20;
+            } while (ban_count < this->ban_capacity);
         }
     }
 L19_l:;
     ;
-    v16 = a2 + 12;
-    v14 = 4;
-    do {
-        v15 = *(s8 *)v16;
-        if (v15 != -1) {
-            ((T *)*(s32 *)(*(s32 *)self + v15 * 4))->fn_007e8510(a1, v17);
+    count = (s8 *)(new_ban + 12);
+    for (left = 4; left != 0; left--) {
+        value_6 = *count;
+        if (value_6 != -1) {
+            ((RuleBook *)((s32 *)*(s32 *)this)[value_6])->move_player_ban(person_index, ban_index);
         }
-        v16 = v16 + 1;
-        v14 = v14 - 1;
-    } while (v14 != 0);
-    if (*(s8 *)(a2 + 15) != -1) {
-        v13 = *(s16 *)(self + 16);
-        if (v13 == *(s16 *)(self + 18)) {
-            v12 = v13 + 20;
-            v11 = v12 * 8;
-            *(s16 *)(self + 16) = v12;
-            v10 = fn_00945667(*(s32 *)(self + 12), v11);
-            *(s32 *)(self + 12) = v10;
-            if (v10 == 0) {
-                {
-                    u8 file_name_3[256];
-                    u8 file_type_4[256];
-                    fn_00944cff((u32)g_009b8f18, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 1086);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+        count++;
+    }
+    if (*(s8 *)(new_ban + 15) != -1) {
+        ban_key_count = this->field_10;
+        if (ban_key_count == this->ban_key_count) {
+            value_5 = ban_key_count + 20;
+            value_4 = value_5 * 8;
+            this->field_10 = value_5;
+            ban_keys = (char *)fn_00945667((s32)this->ban_keys, value_4);
+            this->ban_keys = ban_keys;
+            if (ban_keys == 0) {
+                REPORT_ERROR(discipline_source, 1086);
                 return;
             }
         }
-        *(s32 *)(*(s32 *)(self + 12) + *(s16 *)(self + 18) * 8) = a1;
-        *(s32 *)(*(s32 *)(self + 12) + *(s16 *)(self + 18) * 8 + 4) = *(s32 *)*(s32 *)(*(s32 *)g_00ae23bc + a1 * 110 + 26);
-        *(s16 *)(self + 18) += 1;
-        fn_00945333(*(s32 *)(self + 12), *(s16 *)(self + 18), 8, (u32)fn_0055e5f0);
+        *(s32 *)((s32)this->ban_keys + this->ban_key_count * 8) = (s32)person_index;
+        *(s32 *)((s32)this->ban_keys + this->ban_key_count * 8 + 4) = *(s32 *)*(s32 *)(*(s32 *)g_00ae23bc + (s32)person_index * 110 + 26);
+        this->ban_key_count++;
+        here::fn_00945333((s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
     }
 }

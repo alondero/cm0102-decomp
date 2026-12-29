@@ -1,19 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0093aff0(s32 a1)
+void untouch_point(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v2 = *(s32 *)(a1 + 32);
-    *(s32 *)(a1 + 32) = v2 - 4;
-    v1 = *(s32 *)(v2 - 4);
-    v3 = *(s32 *)(*(s32 *)(a1 + 8) + 40);
-    if (*(s16 *)(a1 + 24) != 0) {
-        *(s8 *)(v1 + v3) = *(s8 *)(v1 + v3) & 254;
+    s32 stack_top = *(s32 *)(context + 32);
+    *(s32 *)(context + 32) = stack_top - 4;
+    s32 point = *(s32 *)(stack_top - 4);
+    s32 flags = *(s32 *)(*(s32 *)(context + 8) + 40);
+    if (*(s16 *)(context + 24) != 0) {
+        *(s8 *)(point + flags) = *(s8 *)(point + flags) & 254;
     }
-    if (*(s16 *)(a1 + 26) != 0) {
-        *(s8 *)(v1 + v3) = *(s8 *)(v1 + v3) & 253;
+    if (*(s16 *)(context + 26) != 0) {
+        *(s8 *)(point + flags) = *(s8 *)(point + flags) & 253;
     }
 }

@@ -1,7 +1,7 @@
 #include "match.h"
 #include "classes.h"
 
-extern "C" Date g_00ae2c90;
+extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
 extern "C" Row *g_00ae23bc;
 struct Extra_ { u8 bytes[79]; };
@@ -21,22 +21,22 @@ struct Own_ { u8 pad[7]; struct Box_ *box; };
 #pragma pack(pop)
 struct Box_ { void fn_0068d0d0(Msg_ *, s16); };
 struct T {
-    void fn_00556940(s32, News *);
-    void fn_00557280(Row *, News *, s32);
-    u8 *fn_007e82e0(s32, s32);
-    s32 fn_007e8e10(Msg_ *, u8 *, s32);
+    void add_ban(s32, News *);  // fn_00556940
+    void send_ban_news(Row *, News *, s32);  // fn_00557280
+    u8 *get_player_record(s32, s32);  // fn_007e82e0
+    s32 build_ban_from_card(Msg_ *, u8 *, s32);  // fn_007e8e10
     void fn_007de670(u8 *, Extra_ *);
 };
 extern "C" T *g_00ae28f0;
 
-void T::fn_007de670(u8 *a1, Extra_ *a2)
+void T::fn_007de670(u8 *card, Extra_ *match)
 {
     u8 count = 0;
     s8 reason = -1;
     s8 amount;
-    if (a1[0x2c] || a1[0x2d]) {
-        u8 *p = fn_007e82e0(*(s32 *)a1, 1);
-        if (a1[0x2c] > 0) {
+    if (card[0x2c] || card[0x2d]) {
+        u8 *p = get_player_record(*(s32 *)card, 1);
+        if (card[0x2c] > 0) {
             p[4]++;
             if (p[4] % 5 == 0) {
                 count = 1;
@@ -44,15 +44,15 @@ void T::fn_007de670(u8 *a1, Extra_ *a2)
                 amount = 5;
             }
         }
-        if (a1[0x2d] == 1) {
+        if (card[0x2d] == 1) {
             Msg_ msg;
-            if (fn_007e8e10(&msg, a1, 1)) {
-                msg.when.fn_00417c10(((Today_ *)&g_00ae2c90)->fn_0054c770(1));
+            if (build_ban_from_card(&msg, card, 1)) {
+                msg.when.fn_00417c10(((Today_ *)&game_date)->fn_0054c770(1));
                 msg.kind = 13;
                 msg.fd = -1;
                 msg.fe = -1;
                 msg.ff = -1;
-                msg.extra = *a2;
+                msg.extra = *match;
                 ((Own_ *)this)->box->fn_0068d0d0(&msg, 112);
             }
             count++;
@@ -64,21 +64,21 @@ void T::fn_007de670(u8 *a1, Extra_ *a2)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(g_00ae2c90);
+            news.date.fn_00417c10(game_date);
             news.reason = reason;
             news.amount = amount;
             news.b1 = 0;
             news.kind = 13;
-            if (a1[0x2d] > 0 && a1[0x2c] == 0) {
+            if (card[0x2d] > 0 && card[0x2c] == 0) {
                 news.fd = 14;
             } else {
                 news.fd = -1;
             }
-            news.b2 = !a1[0x48];
+            news.b2 = !card[0x48];
             news.fe = -1;
             news.ff = -1;
-            g_00ae28f0->fn_00556940(*(s32 *)a1, &news);
-            g_00ae28f0->fn_00557280(&g_00ae23bc[*(s32 *)a1], &news, (s32)a2);
+            g_00ae28f0->add_ban(*(s32 *)card, &news);
+            g_00ae28f0->send_ban_news(&g_00ae23bc[*(s32 *)card], &news, (s32)match);
         }
     }
 }

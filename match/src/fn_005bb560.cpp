@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_005bb560(u32);
-    void fn_005bb580();
-};
-
-u32 T::fn_005bb560(u32 flags)
+FraFirst *FraFirst::delete_this(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_005bb580();
+    ((FraFirst *)self)->reset_fra_first_base();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (FraFirst *)self;
 }

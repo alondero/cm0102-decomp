@@ -1,54 +1,41 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0053b3d0(s32);
-s32 fn_0053b4f0(s32);
-struct T {
-    u32 fn_0076c060(s32);
-};
-
-u32 T::fn_0076c060(s32 a1)
+u32 NationalTeams::remove_duplicate_picks(Nation *nation)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v1 = 0;
-    do {
-        if (v1 == 0) {
-            v2 = fn_0053b3d0(a1);
+    s8 pass;
+    s32 team;
+    s32 *later_slot;
+    s32 *slot;
+    for (pass = 0; pass < 2; pass++) {
+        if (pass == 0) {
+            team = (s32)get_national_team(nation);
         } else {
-            v2 = fn_0053b4f0(a1);
+            team = (s32)get_national_team_database(nation);
         }
-        v4 = 0;
-        v8 = v2 + 215;
-        v6 = v2 + 219;
+        s8 i = 0;
+        slot = (s32 *)(team + 215);
+        s32 next_offset = team + 219;
         do {
-            v7 = *(s32 *)v8;
-            if (v7 != 0 && v4 != 50) {
-                v3 = v4 + 1;
-                v2 = (u8)v3;
-                if (v3 < 50) {
-                    v2 = -v3 + 50;
-                    v5 = v6;
+            s32 person = *slot;
+            if (person != 0 && i != 50) {
+                s8 value = i + 1;
+                team = (u8)value;
+                if (value < 50) {
+                    team = -value + 50;
+                    later_slot = (s32 *)next_offset;
                     do {
-                        if (*(s32 *)v5 == v7) {
-                            *(s32 *)v5 = 0;
+                        if (*later_slot == person) {
+                            *later_slot = 0;
                         }
-                        v5 = v5 + 4;
-                        v2 = v2 - 1;
-                    } while (v2 != 0);
+                        later_slot++;
+                        team--;
+                    } while (team != 0);
                 }
             }
-            v4 = v4 + 1;
-            v6 = v6 + 4;
-            v8 = v8 + 4;
-        } while (v4 < 50);
-        v1 = v1 + 1;
-    } while (v1 < 2);
-    return (u8)v1;
+            i++;
+            next_offset += 4;
+            slot++;
+        } while (i < 50);
+    }
+    return (u8)pass;
 }

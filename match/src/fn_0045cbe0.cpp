@@ -1,48 +1,36 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
+#include "game.h"
 extern "C" u8 g_00ae28f0[];
 extern "C" u8 g_00b63d28[];
-extern "C" u8 g_00b74318[];
 extern "C" u8 g_00de1f54[];
-struct T {
-    s32 fn_004cf5a0(s32);
-    s32 fn_004cf6d0(s32);
-    s32 fn_0055d270(s32, s32, s32, s32);
-    s8 fn_0062c400(s32);
-    s32 fn_007757d0(s32, s32, s32, s32, s32);
-    s32 fn_008c7560(s32, s32, s32);
-    s8 fn_008cf5e0(s32, s32);
-};
 
-u32 fn_0045cbe0(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 is_player_available(Person *person, Preferences *match, Club *club, Date *date)
 {
-    if (a1 == 0) {
+    if (person == 0) {
         return 0;
     }
-    if (a2 == 0) {
+    if (match == 0) {
         return 1;
     }
-    if (a3 == 0) {
+    if (club == 0) {
         return 0;
     }
-    if (a4 == 0) {
+    if (date == 0) {
         return 0;
     }
-    if (((T *)*(s32 *)g_00b63d28)->fn_0062c400(a1) == 2) {
+    if (((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) == 2) {
         return 0;
     }
-    if (((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(a1) != 0 && ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1) != 0 && *(s32 *)(((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1) + 4) == *(s32 *)a3) {
+    if (contract_manager_2->find_second_contract(person) != 0 && contract_manager_2->find_contract(person) != 0 && (s32)contract_manager_2->find_contract(person)->first_name == *(s32 *)club) {
         return 0;
     }
-    if (((T *)*(s32 *)g_00de1f54)->fn_008cf5e0(a1, a2) != 0) {
+    if (((TransferManager *)*(s32 *)g_00de1f54)->check_signing_rules(person, match) != 0) {
         return 0;
     }
-    if (((T *)*(s32 *)g_00b74318)->fn_007757d0(a1, a4, a3, 0, 0) != 0) {
+    if (competition_manager->get_international_duty_team(person, date, club, 0, 0) != 0) {
         return 0;
     }
-    if (((T *)*(s32 *)g_00ae28f0)->fn_0055d270(a1, *(s32 *)(a2 + 20), 1, 0) != 0) {
+    if (((Discipline *)*(s32 *)g_00ae28f0)->check_player_suspended(person, (s32)match->disliked_clubs[1], 1, 0) != 0) {
         return 0;
     }
-    return ((T *)*(s32 *)g_00de1f54)->fn_008c7560(a1, a3, 0) == 0;
+    return ((TransferManager *)*(s32 *)g_00de1f54)->is_work_permit_needed(person, club, 0) == 0;
 }

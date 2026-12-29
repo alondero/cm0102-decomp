@@ -1,9 +1,9 @@
 #include "match.h"
 
-extern "C" u8 g_00b74448[];
+extern "C" u8 scout_manager[];  // g_00b74448
 #pragma pack(push, 1)
 struct Item {
-    void fn_007b7690(Item *);
+    void fn_007b7690(Item *);  // copy_search
     Item &operator=(const Item &o) { fn_007b7690((Item *)&o); return *this; }
     u8 pad[10];
     s8 state;
@@ -24,13 +24,13 @@ struct T {
     u8 pad2[22];
     s32 dirty;
     void save() { backup.copy(cur); saved = 1; }
-    s32 fn_008042e0();
+    s32 revert_current_search();  // fn_008042e0
 };
 
-s32 T::fn_008042e0()
+s32 T::revert_current_search()
 {
     save();
-    cur.items[cur.sel].fn_007b7690((Item *)((T2 *)*(s32 *)g_00b74448)->fn_007f6cd0(cur.sel, 0));
+    cur.items[cur.sel].fn_007b7690((Item *)((T2 *)*(s32 *)scout_manager)->fn_007f6cd0(cur.sel, 0));
     cur.flags[cur.sel] = 0;
     cur.any = 0;
     for (s8 i = 0; i < 10; i++) {

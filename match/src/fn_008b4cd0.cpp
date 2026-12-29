@@ -1,49 +1,33 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8ccd0[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_008b4cd0(s32);
-};
-
-s32 T::fn_008b4cd0(s32 a1)
+s32 TrainingManager::get_manager_coach_block(Person *manager)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (a1 == 0) {
+    if (manager == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00a8ccd0, a1, a1, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 2592);
+                char file_name[256];
+                split_path(training_manager_source, (char *)manager, (char *)manager, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 2592);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v1 = *(s32 *)g_00ae2364 - *(s32 *)a1 - 1;
-    if (v1 >= 0 && v1 < 16) {
-        return self + v1 * 54 + 0x652d;
+    s32 idx = person_count - *(s32 *)manager - 1;
+    if (idx >= 0 && idx < 16) {
+        return (s32)this + idx * 54 + 0x652d;
     }
     {
-        u8 local_200_2[256];
+        char file_name_2[256];
         {
-            u8 local_100_2[256];
-            fn_00944cff((u32)g_00a8ccd0, 0, 0, (u32)local_200_2, (u32)local_100_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_2, (u32)local_100_2, 2602);
+            char file_type_2[256];
+            split_path(training_manager_source, 0, 0, file_name_2, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 2602);
         }
     }
-    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-    *(s32 *)g_00b67a34 = 0;
+    show_message(error_title, message_text, 0);
+    left_button_down = 0;
     return 0;
 }

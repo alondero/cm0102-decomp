@@ -1,14 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-struct T {
-    void fn_0092f150(s32);
-};
-
-void T::fn_0092f150(s32 a1)
+void WorldCup::save_extra_data(char *file)
 {
-    s32 self = (s32)this;
-    fn_00945ce6(self + 238, 5, 32, a1);
-    fn_00945ce6(self + 398, 2, 1, a1);
-    fn_00945ce6(self + 400, 2, 1, a1);
+    write_file((s32)this + 238, 5, 32, file);
+    write_file((s32)&this->seeding_day, 2, 1, file);
+    write_file((s32)&this->seeding_year_offset, 2, 1, file);
 }

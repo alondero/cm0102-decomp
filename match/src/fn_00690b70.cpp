@@ -1,30 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_00690b70(s32);
-};
-
-u8 T::fn_00690b70(s32 a1)
+u8 ManagerManager::get_confidence_band(Club *club)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    v1 = *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 6);
-    v2 = (u16)v1;
-    if (v1 < 3000) {
+    s16 value = *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6);
+    s32 unused = (u16)value;
+    if (value < 3000) {
         return 0;
     }
-    if (v1 < 3500) {
+    if (value < 3500) {
         return 1;
     }
-    if (v1 < 0x10b3) {
+    if (value < 0x10b3) {
         return 2;
     }
-    if (v1 < 0x1964) {
+    if (value < 0x1964) {
         return 3;
     }
-    if (v1 < 0x2134) {
+    if (value < 0x2134) {
         return 4;
     }
-    return (u8)(v1 >= 0x251c) + 5;
+    return (u8)(value >= 0x251c) + 5;
 }

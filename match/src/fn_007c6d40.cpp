@@ -1,33 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_007c6d40(s32 a1, s32 a2)
+s32 compare_language_records(s32 first, s32 second)
 {
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    if (a1 == 0) {
+    if (first == 0) {
         return -1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return 1;
     }
-    v3 = *(s32 *)a1;
-    v1 = *(s32 *)a2;
-    if (v3 == v1) {
-        v4 = *(s8 *)(a1 + 4);
-        if (v4 != -1) {
-            v2 = *(s8 *)(a2 + 4);
-            if (v2 != -1) {
-                v1 = v2;
-                v3 = v4;
-                goto L8_l;
+    s32 first_id = *(s32 *)first;
+    s32 second_id = *(s32 *)second;
+    if (first_id == second_id) {
+        s8 first_language = *(s8 *)(first + 4);
+        if (first_language != -1) {
+            s8 second_language = *(s8 *)(second + 4);
+            if (second_language != -1) {
+                second_id = second_language;
+                first_id = first_language;
+                return first_id - second_id;
             }
         }
         return 0;
     }
-L8_l:;
-    ;
-    return v3 - v1;
+    return first_id - second_id;
 }

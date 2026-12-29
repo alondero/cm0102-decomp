@@ -1,120 +1,73 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00a2740c[];
-extern "C" u8 g_00a2741c[];
-extern "C" u8 g_00a27430[];
-extern "C" u8 g_00a2743c[];
-extern "C" u8 g_00a2744c[];
-extern "C" u8 g_00a27460[];
-extern "C" u8 g_00a2747c[];
-extern "C" u8 g_00a27494[];
-extern "C" u8 g_00a274b4[];
-extern "C" u8 g_00a274c4[];
-extern "C" u8 g_00a274e0[];
-extern "C" u8 g_00a274f8[];
-extern "C" u8 g_00a27510[];
-extern "C" u8 g_00a27534[];
-extern "C" u8 g_00a27554[];
-extern "C" u8 g_00a27574[];
-extern "C" u8 g_00a27588[];
-extern "C" u8 g_00a275a0[];
-extern "C" u8 g_00a275b4[];
-extern "C" u8 g_00a275c0[];
-extern "C" u8 g_00a275d0[];
-extern "C" u8 g_00a275e8[];
-extern "C" u8 g_00a275f8[];
-extern "C" u8 g_00a27610[];
-extern "C" u8 g_00a2762c[];
-extern "C" u8 g_00a2763c[];
-extern "C" u8 g_00a2764c[];
-extern "C" u8 g_00a2765c[];
-extern "C" u8 g_00a27670[];
-extern "C" u8 g_00a2767c[];
-extern "C" u8 g_00a27688[];
-extern "C" u8 g_00a276a4[];
-extern "C" u8 g_00a276e4[];
-extern "C" u8 g_00a276f0[];
-extern "C" u8 g_00a27700[];
-extern "C" u8 g_00a2771c[];
-extern "C" u8 g_00a2773c[];
-extern "C" u8 g_00a27770[];
-extern "C" u8 g_00a27798[];
-extern "C" u8 g_00a277c8[];
-extern "C" u8 g_00a27808[];
-s32 fn_0066f4e0(s32, s32, ...);
-struct T {
-    u32 fn_00735160(s16, s8, s32, s16);
-};
-
-u32 T::fn_00735160(s16 a1, s8 a2, s32 a3, s16 a4)
+char *Media::get_response_choice_text(s16 topic, s8 choice, char *out, s16 size)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    u32 v2;
-    if (a3 != 0) {
-        if (a4 >= 15) {
-            v2 = a1 - 3;
-            switch ((s32)v2) {
+    s32 value;
+    u32 value_2;
+    if (out != 0) {
+        if (size >= 15) {
+            value_2 = topic - 3;
+            switch ((s32)value_2) {
             case 127:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a277c8);
+                    return format_text(out, g_00a277c8);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a27798);
+                    return format_text(out, g_00a27798);
                 }
                 break;
             case 34:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a27770);
+                    return format_text(out, g_00a27770);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a2773c);
+                    return format_text(out, g_00a2773c);
                 }
                 break;
             case 0:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a2771c);
+                    return format_text(out, g_00a2771c);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a27700);
+                    return format_text(out, g_00a27700);
                 }
                 break;
             case 28:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a276f0);
+                    return format_text(out, g_00a276f0);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a276e4);
+                    return format_text(out, g_00a276e4);
                 }
                 break;
             case 16:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a276a4);
+                    return format_text(out, g_00a276a4);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a27688);
+                    return format_text(out, g_00a27688);
                 }
                 break;
             case 7:
             case 30:
             case 31:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a2767c);
+                    return format_text(out, g_00a2767c);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a27670);
+                    return format_text(out, g_00a27670);
                 }
                 break;
             case 37:
@@ -130,172 +83,172 @@ u32 T::fn_00735160(s16 a1, s8 a2, s32 a3, s16 a4)
             case 47:
             case 48:
             case 49:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a2765c);
+                    return format_text(out, g_00a2765c);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a2764c);
+                    return format_text(out, g_00a2764c);
                 }
                 break;
             case 60:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a2763c);
+                    return format_text(out, g_00a2763c);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a2762c);
+                    return format_text(out, g_00a2762c);
                 }
                 break;
             case 92:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a27610);
+                    return format_text(out, g_00a27610);
                 case 1:
                     goto L97_l;
                 }
                 break;
             case 93:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a275f8);
+                    return format_text(out, g_00a275f8);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a275e8);
+                    return format_text(out, g_00a275e8);
                 }
                 break;
             case 63:
-                v1 = a2 - 1;
-                if (v1 == 0) {
-                    return fn_0066f4e0(a3, (u32)g_00a275d0);
+                value = choice - 1;
+                if (value == 0) {
+                    return format_text(out, g_00a275d0);
                 }
                 break;
             case 79:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a275c0);
+                    return format_text(out, g_00a275c0);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a275b4);
+                    return format_text(out, g_00a275b4);
                 }
                 break;
             case 88:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a275a0);
+                    return format_text(out, g_00a275a0);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a27588);
+                    return format_text(out, g_00a27588);
                 }
                 break;
             case 64:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a27574);
+                    return format_text(out, g_00a27574);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a27554);
+                    return format_text(out, g_00a27554);
                 }
                 break;
             case 65:
-                v1 = a2 - 1;
-                if (v1 != 0) {
+                value = choice - 1;
+                if (value != 0) {
                     break;
                 }
-                return fn_0066f4e0(a3, (u32)g_00a27510);
+                return format_text(out, g_00a27510);
             case 87:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a274f8);
+                    return format_text(out, g_00a274f8);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a274e0);
+                    return format_text(out, g_00a274e0);
                 }
                 break;
             case 89:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a274c4);
+                    return format_text(out, g_00a274c4);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a274b4);
+                    return format_text(out, g_00a274b4);
                 }
                 break;
             case 90:
             case 95:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a27494);
+                    return format_text(out, g_00a27494);
                 case 1:
                     goto L97_l;
                 }
                 break;
             case 94:
             case 96:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a2747c);
+                    return format_text(out, g_00a2747c);
                 case 1:
                     goto L97_l;
                 }
                 break;
             case 61:
             case 62:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a27460);
+                    return format_text(out, g_00a27460);
                 case 1:
                     goto L97_l;
                 }
                 break;
             case 57:
             case 58:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a2743c);
+                    return format_text(out, g_00a2743c);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a27430);
+                    return format_text(out, g_00a27430);
                 }
                 break;
             default:
-                switch (a2) {
+                switch (choice) {
                 default:
-                    return fn_0066f4e0(a3, (u32)g_00a27808);
+                    return format_text(out, g_00a27808);
                 case 2:
-                    return fn_0066f4e0(a3, (u32)g_00a2741c);
+                    return format_text(out, g_00a2741c);
                 case 1:
-                    return fn_0066f4e0(a3, (u32)g_00a2740c);
+                    return format_text(out, g_00a2740c);
                 }
                 break;
             }
-            switch (v1) {
+            switch (value) {
             default:
-                return fn_0066f4e0(a3, (u32)g_00a27808);
+                return format_text(out, g_00a27808);
             case 1:
-                return fn_0066f4e0(a3, (u32)g_00a27534);
+                return format_text(out, g_00a27534);
             }
         L97_l:;
             ;
-            return fn_0066f4e0(a3, (u32)g_00a2744c);
+            return format_text(out, g_00a2744c);
         }
     }
-    return a3;
+    return out;
 }

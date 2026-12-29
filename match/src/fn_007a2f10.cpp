@@ -1,66 +1,40 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00b74344[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b77c84[];
-extern "C" u8 g_00dd6be4[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    void fn_007a1a90(s32, s32);
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-};
 
-s32 fn_007a2f10(s32 a1)
+s32 on_physio_request_click(s32 widget)
 {
-    s32 early_2;
-    s32 early_1;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    u8 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    v7 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v8 = *(s32 *)g_00ae23bc;
-    early_1 = v8 + v7 * 110;
-    early_2 = *(s32 *)g_00ae23bc + ((T *)(u32)g_00b74450)->fn_007ff010(1) * 110;
-    if (*(s32 *)g_00b77c84 != 0) {
-        *(s32 *)g_00dd6be4 = 0;
+    Person *early_2;
+    Person *early_1;
+    Person *person;
+    s32 player_index = screens.get_page_value(0);
+    person = (Person *)*(s32 *)g_00ae23bc;
+    early_1 = &person[player_index];
+    early_2 = (Person *)(*(s32 *)g_00ae23bc + screens.get_page_value(1) * 110);
+    if (g_00b77c84 != 0) {
+        command_argument = 0;
         return -9;
     }
-    v14 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v14 == 1) {
-        v13 = row_second((u32)g_00b74450, (s16)a1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, v13, 0);
+    s32 value = row_first_or_usual((u32)&screens, (s16)widget);
+    if (value == 1) {
+        s32 value_2 = row_second((u32)&screens, (s16)widget);
+        screens.set_page_value(1, value_2, 0);
         return -11;
     }
-    if ((s16)a1 != -1) {
+    if ((s16)widget != -1) {
     }
-    v11 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v11 == 3) {
-        ((T *)(u32)g_00b74344)->fn_007a1a90(early_2, early_1);
+    s32 value_3 = row_first_or_usual((u32)&screens, (s16)widget);
+    if (value_3 == 3) {
+        g_00b74344.send_physio_report(early_2, early_1);
         return -9;
     }
-    v3 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v3 == 2) {
+    s32 value_4 = row_first_or_usual((u32)&screens, (s16)widget);
+    if (value_4 == 2) {
         return -9;
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 result = run_menubar_action(widget);
+    if (result == 0) {
+        s32 result_2 = follow_screen_link(widget);
+        return result_2;
     }
-    return v2;
+    return result;
 }

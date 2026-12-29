@@ -1,70 +1,55 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009cf6f0[];
-extern "C" u8 g_009cf6f8[];
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-void fn_00541f90(s32, s32, s32);
-struct T {
-    void fn_00785790(s8, s32);
-    void fn_007861e0(s32, s32);
-    void fn_0085b020(s32, s32, s8);
-};
 
-void T::fn_0085b020(s32 a1, s32 a2, s8 a3)
+void SquadManager::post_registration_news(Club *club, s32 competition_id, s8 phase)
 {
-    s32 self = (s32)this;
-    u8 local_d4__0[200];
-    s8 v1;
-    u8 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v1 = 0;
-    v2 = 25;
-    fn_00541f90(a1, (u32)local_d4__0, 0);
-    v4 = 50;
-    v7 = (u32)local_d4__0;
-    do {
-        v6 = *(s32 *)v7;
-        if (v6 != 0 && *(s32 *)v6 < *(s32 *)g_00ae2364) {
-            v5 = *(s8 *)(v6 + 109);
-            if (v5 != 0 && (s8)(v5 & 24) == 0) {
-                v1 = v1 + 1;
+    char out_players[200];
+    s8 registered;
+    u8 squad_limit;
+    s32 value;
+    s32 left;
+    s8 value_2;
+    s32 value_3;
+    s32 *entry;
+    s32 unused;
+    registered = 0;
+    squad_limit = 25;
+    get_combined_squad(club, (u32)out_players, 0);
+    entry = (s32 *)out_players;
+    for (left = 50; left != 0; left--) {
+        value_3 = *entry;
+        if (value_3 != 0 && *(s32 *)value_3 < person_count) {
+            value_2 = *(s8 *)(value_3 + 109);
+            if (value_2 != 0 && (s8)(value_2 & 24) == 0) {
+                registered++;
             }
         }
-        v7 = v7 + 4;
-        v4 = v4 - 1;
-    } while (v4 != 0);
-    if (v1 == 25) {
-        if (a3 != 3) {
+        entry++;
+    }
+    if (registered == 25) {
+        if (phase != 3) {
             return;
         }
-    } else if (a3 != 3) {
+    } else if (phase != 3) {
         goto L13_l;
     }
-    v3 = v1 + 2;
-    v2 = 25;
-    if (v3 <= 25) {
-        v2 = (u8)v3;
+    value = registered + 2;
+    squad_limit = 25;
+    if (value <= 25) {
+        squad_limit = (u8)value;
     }
 L13_l:;
     ;
-    if (a2 == *(s32 *)g_009cf6f8) {
-        a2 = *(s32 *)g_009cf6f0;
+    if (competition_id == g_009cf6f8) {
+        competition_id = g_009cf6f0;
     }
-    Message o_frame(25, 0);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, a2);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, a3);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, 0);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, (s8)v2);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, v1);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, 0);
-    ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, a1);
+    Message message(25, 0);
+    ((NewsObject *)&message)->set_value(0, *(s32 *)club);
+    ((NewsObject *)&message)->set_value(1, competition_id);
+    ((NewsObject *)&message)->set_value(2, phase);
+    ((NewsObject *)&message)->set_value(3, 0);
+    ((NewsObject *)&message)->set_value(4, (s8)squad_limit);
+    ((NewsObject *)&message)->set_value(5, registered);
+    ((NewsObject *)&message)->set_value(6, 0);
+    ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, club);
 }

@@ -1,46 +1,38 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00de1f54[];
-struct T {
-    s32 fn_005c1830(s32, s32, s32, s32, s32);
-    s32 fn_008e8560(s32, s32, s32, s32, s32);
-    s32 fn_008e8e50(s32, s32);
-};
 
-s32 T::fn_005c1830(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s32 ItalyRules::check_italy_transfer(Club *club, Person *person, Club *from_club, Date *date, s32 reason)
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    s32 v1;
-    *&local_4 = 0;
-    if (((T *)self)->fn_008e8e50(a4, (u32)&local_4) != 0) {
-        if (*(s8 *)(*&local_4 + 1) == 1) {
-            v1 = *(s32 *)a1 * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332);
-            if (a3 == 0) {
-                if (*(s8 *)(v1 + 1) >= 1) {
-                    if (a5 != 0) {
-                        *(s16 *)a5 = 15;
+    s8 *counts;
+    s32 deadline_flag = 0;
+    if (is_window_open(date, (u32)&deadline_flag) != 0) {
+        if (*(s8 *)(deadline_flag + 1) == 1) {
+            counts = (s8 *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332));
+            if (from_club == 0) {
+                if (counts[1] >= 1) {
+                    if (reason != 0) {
+                        *(s16 *)reason = 15;
                         return 0;
                     }
                 } else {
-                    return ((T *)self)->fn_008e8560(a1, a2, 0, a4, a5);
+                    return can_register_signing(club, person, 0, date, reason);
                 }
             } else {
-                if (*(s8 *)v1 >= 1) {
-                    if (a5 != 0) {
-                        *(s16 *)a5 = 16;
+                if (*counts >= 1) {
+                    if (reason != 0) {
+                        *(s16 *)reason = 16;
                         return 0;
                     }
                 } else {
-                    return ((T *)self)->fn_008e8560(a1, a2, a3, a4, a5);
+                    return can_register_signing(club, person, from_club, date, reason);
                 }
             }
         } else {
-            return ((T *)self)->fn_008e8560(a1, a2, a3, a4, a5);
+            return can_register_signing(club, person, from_club, date, reason);
         }
     } else {
-        if (a5 != 0) {
-            *(s16 *)a5 = 9;
+        if (reason != 0) {
+            *(s16 *)reason = 9;
         }
     }
     return 0;

@@ -1,24 +1,20 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_007ff630(s16);
+}
 
-s32 fn_007ff630(s16);
-struct T {
-    s32 fn_007ff8f0(s32, s32, s32);
-};
-
-s32 T::fn_007ff8f0(s32 a1, s32 a2, s32 a3)
+s32 Scrman::add_player_seat(char *address, char *player_name, Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (a3 != 0) {
-        *(s32 *)(self + 0x2627a0) = 0;
-        *(s32 *)(self + 0x2627a4) = a2;
-        fn_007ff630(*(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2004));
-        v1 = *(s16 *)(self + 0x382a) * 768;
-        *(s32 *)(v1 + self + 2054) = a3;
-        *(s32 *)(self + 0x2627a0) = a1;
-        return v1;
+    if (person != 0) {
+        this->field_2627a0 = 0;
+        this->field_2627a4 = player_name;
+        here::fn_007ff630(*(s16 *)(this->current_seat * 768 + (s32)this + 2004));
+        s32 offset = this->current_seat * 768;
+        *(s32 *)(offset + (s32)this + 2054) = (s32)person;
+        this->field_2627a0 = address;
+        return offset;
     }
-    *(s32 *)(self + 0x2627a0) = a1;
-    *(s32 *)(self + 0x2627a4) = a2;
-    return fn_007ff630(*(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2004));
+    this->field_2627a0 = address;
+    this->field_2627a4 = player_name;
+    return here::fn_007ff630(*(s16 *)(this->current_seat * 768 + (s32)this + 2004));
 }

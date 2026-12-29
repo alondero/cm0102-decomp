@@ -1,25 +1,16 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00b67a44[];
-s32 fn_00600a50(s32, s32, s8, s32, s32);
-struct T {
-    void fn_004cd030(s32, s32);
-    void fn_006831a0(s32, s32, u32);
-    void fn_0069b790(s32, s8, s8, s32);
-};
 
-void T::fn_006831a0(s32 a1, s32 a2, u32 a3)
+void League::relegate_club(Club *club, Competition *competition, s32 value)
 {
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(a1 + 87);
-    *(s32 *)(a1 + 91) = v2;
-    *(s32 *)(a1 + 87) = a2;
-    ((T *)*(s32 *)g_00ae1050)->fn_004cd030(a1, *(s32 *)(a1 + 91));
-    v1 = *(s32 *)g_00adadfc;
-    if ((v1 == 0 || a2 == 0 || *(s32 *)(v1 + *(s32 *)a2 * 4) == 0) && fn_00600a50(a1, 1, 1, 0, 0) != 0) {
-        ((T *)*(s32 *)g_00b67a44)->fn_0069b790(a1, 1, 7, 0);
+    char *text;
+    Competition *division;
+    division = club->division;
+    club->last_division = division;
+    club->division = competition;
+    contract_manager_2->review_loan_listings(club, club->last_division);
+    text = (char *)*(s32 *)g_00adadfc;
+    if ((text == 0 || competition == 0 || ((s32 *)text)[*(s32 *)competition] == 0) && is_managed_by_human(club, 1, 1, 0, 0) != 0) {
+        manager_manager->remove_manager(club, 1, 7, 0);
     }
 }

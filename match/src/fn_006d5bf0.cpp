@@ -1,29 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009c382c[];
-extern "C" u8 g_00a159a0[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00b68670[];
-extern "C" u8 g_00b68672[];
-extern "C" u8 g_00b68674[];
-extern "C" u8 g_00b68778[];
-extern "C" u8 g_00b6877c[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b77c7a[];
-void fn_006d9e50();
-s32 fn_0090bde0(s32, s32);
-struct T {
-    u32 fn_006d5bf0(s8);
-    void fn_008025e0(s32, s32, s32, s32);
-};
-
-u32 T::fn_006d5bf0(s8 a1)
+MatchEng2 *MatchEng2::init_match_events(s8 play_sound)
 {
     s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
+    s32 *sound_time;
+    s8 *sound_slot;
     *(s16 *)(self + 10) = -1;
     *(s32 *)(self + 0x2d68) = -1;
     *(s16 *)(self + 6) = 0;
@@ -39,25 +20,23 @@ u32 T::fn_006d5bf0(s8 a1)
     *(s32 *)(self + 0x2dac) = 0;
     *(s8 *)(self + 4) = 0;
     *(s16 *)g_00b68670 = 1;
-    *(s16 *)g_00b68672 = 700;
-    *(s8 *)g_00b68674 = 0;
-    *(s32 *)g_00b68778 = (u32)g_00ad9c64;
-    *(s32 *)g_00b6877c = (u32)g_00ad9c64;
-    fn_006d9e50();
-    v4 = self + 32;
-    v3 = self + 0x2d6c;
-    v2 = 16;
-    do {
-        *(s8 *)(v4 - 16) = -1;
-        *(s8 *)v4 = -1;
-        *(s32 *)v3 = 0;
-        v3 = v3 + 4;
-        v4 = v4 + 1;
-        v2 = v2 - 1;
-    } while (v2 != 0);
-    if (a1 != 0) {
-        v1 = *(s16 *)g_00b77c7a;
-        ((T *)(u32)g_00b74450)->fn_008025e0(v1 + self + 32, 2, fn_0090bde0((u32)g_009c382c, (u32)g_00a159a0), 1);
+    g_00b68672 = 700;
+    g_00b68674 = 0;
+    g_00b68778 = empty_text;
+    g_00b6877c = empty_text;
+    load_commentary_config();
+    sound_slot = (s8 *)(self + 32);
+    sound_time = (s32 *)(self + 0x2d6c);
+    for (s32 left = 16; left != 0; left--) {
+        sound_slot[-16] = -1;
+        *sound_slot = -1;
+        *sound_time = 0;
+        sound_time++;
+        sound_slot++;
     }
-    return self;
+    if (play_sound != 0) {
+        s16 current_page_2 = current_page;
+        screens.create_progress_bar(current_page_2 + self + 32, 2, build_file_path(media_folder, g_00a159a0), 1);
+    }
+    return (MatchEng2 *)self;
 }

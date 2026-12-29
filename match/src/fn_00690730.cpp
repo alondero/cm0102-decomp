@@ -1,99 +1,87 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00b74350[];
-extern "C" u8 g_00de1d08[];
+#include "game.h"
 extern "C" u8 g_00de1f54[];
-struct T {
-    s32 fn_004cf5a0(s32);
-    void fn_00690730(s32, s32);
-    void fn_007c5fe0(s32, s32, s8, s8, s32, s32);
-    void fn_00843e10(s32, s32, s32, s32);
-    void fn_00896c60(s32, s32, s32, s32);
-};
 
-void T::fn_00690730(s32 a1, s32 a2)
+void ManagerManager::drop_extra_duty(Person *person, Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s8 v5;
-    s8 v6;
-    s32 v7;
-    if (*(s32 *)(a1 + 57) == a2) {
-        v7 = *(s8 *)(a1 + 61);
-        switch (v7) {
+    Person *contract;
+    s8 keeps_nation_job;
+    s8 count;
+    s32 national_job;
+    s8 keeps_job;
+    s8 count_2;
+    s32 club_job;
+    if (person->club == club) {
+        club_job = person->club_job;
+        switch (club_job) {
         default:
-            *(s8 *)(a1 + 61) = 11;
-            v5 = 0;
+            person->club_job = 11;
+            keeps_job = 0;
             goto L9_l;
         case 15:
-            *(s8 *)(a1 + 61) = 8;
+            person->club_job = 8;
             break;
         case 13:
-            *(s8 *)(a1 + 61) = 6;
+            person->club_job = 6;
             break;
         case 12:
-            *(s8 *)(a1 + 61) = 5;
+            person->club_job = 5;
             break;
         }
-        v5 = 1;
+        keeps_job = 1;
     L9_l:;
         ;
-        ((T *)*(s32 *)g_00b74350)->fn_007c5fe0(a1, -1, 0, 0, -1, 0);
-        ((T *)*(s32 *)(*(s32 *)g_00de1f54 + 2134))->fn_00843e10(a1, a2, 4, 2);
-        ((T *)*(s32 *)g_00de1d08)->fn_00896c60(a2, a1, 0, 1);
-        ((T *)*(s32 *)g_00de1d08)->fn_00896c60(a2, a1, 1, 1);
-        v6 = 0;
-        while (v6 < 50) {
-            if (*(s32 *)(a2 + v6 * 4 + 215) == a1) {
-                *(s32 *)(a2 + v6 * 4 + 215) = 0;
+        ((PlayerStats *)player_stats)->archive_season_stats(person, -1, 0, 0, -1, 0);
+        ((ShortlistManager *)*(s32 *)(*(s32 *)g_00de1f54 + 2134))->update_shortlist_entry(person, club, 4, 2);
+        tactics_manager->remove_player_from_tactics(club, person, 0, 1);
+        tactics_manager->remove_player_from_tactics(club, person, 1, 1);
+        count_2 = 0;
+        while (count_2 < 50) {
+            if (club->squad[count_2] == person) {
+                club->squad[count_2] = 0;
                 break;
             }
-            v6 = v6 + 1;
+            count_2++;
         }
-        if (v5 == 0) {
-            *(s32 *)(a1 + 57) = 0;
+        if (keeps_job == 0) {
+            person->club = 0;
         }
     }
-    if (*(s32 *)(a1 + 36) == a2) {
-        v4 = *(s8 *)(a1 + 40);
-        switch (v4) {
+    if ((s32)person->national_job_nation == (s32)club) {
+        national_job = person->national_job;
+        switch (national_job) {
         default:
-            *(s8 *)(a1 + 40) = 11;
-            v2 = 0;
+            person->national_job = 11;
+            keeps_nation_job = 0;
             goto L25_l;
         case 15:
-            *(s8 *)(a1 + 40) = 8;
+            person->national_job = 8;
             break;
         case 13:
-            *(s8 *)(a1 + 40) = 6;
+            person->national_job = 6;
             break;
         case 12:
-            *(s8 *)(a1 + 40) = 5;
+            person->national_job = 5;
             break;
         }
-        v2 = 1;
+        keeps_nation_job = 1;
     L25_l:;
         ;
-        ((T *)*(s32 *)g_00de1d08)->fn_00896c60(a2, a1, 0, 1);
-        ((T *)*(s32 *)g_00de1d08)->fn_00896c60(a2, a1, 1, 1);
-        v3 = 0;
-        while (v3 < 50) {
-            if (*(s32 *)(a2 + v3 * 4 + 215) == a1) {
-                *(s32 *)(a2 + v3 * 4 + 215) = 0;
+        tactics_manager->remove_player_from_tactics(club, person, 0, 1);
+        tactics_manager->remove_player_from_tactics(club, person, 1, 1);
+        count = 0;
+        while (count < 50) {
+            if (club->squad[count] == person) {
+                club->squad[count] = 0;
                 break;
             }
-            v3 = v3 + 1;
+            count++;
         }
-        if (v2 == 0) {
-            *(s32 *)(a1 + 36) = 0;
+        if (keeps_nation_job == 0) {
+            person->national_job_nation = 0;
         }
     }
-    v1 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1);
-    if (v1 != 0) {
-        *(s8 *)(v1 + 78) = 4;
+    contract = contract_manager_2->find_contract(person);
+    if (contract != 0) {
+        *(s8 *)&contract->wage = 4;
     }
 }

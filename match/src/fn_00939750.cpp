@@ -1,31 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00939750(s32 a1)
+s32 align_points_to_reference(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v7 = *(s32 *)(a1 + 8);
-    v5 = *(s32 *)(a1 + 12);
-    v1 = *(s32 *)(a1 + 48) * 4;
-    v8 = *(s32 *)(*(s32 *)v7 + v1);
-    v6 = *(s32 *)(*(s32 *)(v7 + 4) + v1);
-    if (*(s16 *)(a1 + 62) >= 0) {
+    s32 result;
+    s32 *zone;
+    s32 *reference_zone;
+    reference_zone = (s32 *)*(s32 *)(context + 8);
+    zone = (s32 *)*(s32 *)(context + 12);
+    s32 result_2 = *(s32 *)(context + 48) * 4;
+    s32 reference_x = *(s32 *)(*reference_zone + result_2);
+    s32 reference_y = *(s32 *)(reference_zone[1] + result_2);
+    if (*(s16 *)(context + 62) >= 0) {
         do {
-            v4 = *(s32 *)(a1 + 32) -= 4;
-            v3 = *(s32 *)v4;
-            v2 = ((s32 (*)(s32, s32, s32, s32))*(s32 *)(a1 + 66))(a1, v5, v3, -((s32 (*)(s32, s32, s32))*(s32 *)(a1 + 70))(a1, *(s32 *)(*(s32 *)v5 + v3 * 4) - v8, *(s32 *)(*(s32 *)(v5 + 4) + v3 * 4) - v6));
-            *(s16 *)(a1 + 62) -= 1;
-        } while (*(s16 *)(a1 + 62) >= 0);
-        *(s16 *)(a1 + 62) = 0;
-        return v2;
+            s32 value = *(s32 *)(context + 32) -= 4;
+            s32 point = *(s32 *)value;
+            result = ((s32 (*)(s32, s32, s32, s32))*(s32 *)(context + 66))(context, (s32)zone, point, -((s32 (*)(s32, s32, s32))*(s32 *)(context + 70))(context, ((s32 *)*zone)[point] - reference_x, ((s32 *)zone[1])[point] - reference_y));
+            *(s16 *)(context + 62) -= 1;
+        } while (*(s16 *)(context + 62) >= 0);
+        *(s16 *)(context + 62) = 0;
+        return result;
     }
-    *(s16 *)(a1 + 62) = 0;
-    return v1;
+    *(s16 *)(context + 62) = 0;
+    return result_2;
 }

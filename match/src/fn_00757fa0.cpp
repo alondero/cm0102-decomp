@@ -1,16 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090cfc0(s32);
-
-u32 fn_00757fa0(u32 object)
+u32 pick_player_media_source(Person *object)
 {
-    u32 detail;
+    Player *detail;
     s32 random;
-    s8 low;
-    detail = *(u32 *)(object + 0x61);
-    if (*(s16 *)(detail + 0xb) > 0x186a) {
-        random = fn_0090cfc0(100);
-        low = (s8)random;
+    detail = object->player;
+    if (detail->current_reputation > 0x186a) {
+        random = random_below(100);
+        s8 low = (s8)random;
         if (low == 0) {
             return 6;
         }
@@ -25,6 +22,6 @@ u32 fn_00757fa0(u32 object)
         }
         return low >= 60;
     }
-    random = fn_0090cfc0(4);
+    random = random_below(4);
     return random >= 0 && random <= 2 ? 2 : 4;
 }

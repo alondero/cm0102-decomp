@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s16 fn_00450a70();
-};
-
-s16 T::fn_00450a70()
+s16 ClubRecords2::get_first_value()
 {
-    s32 self = (s32)this;
-    return *(s16 *)self;
+    return *(s16 *)this;
 }

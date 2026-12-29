@@ -1,24 +1,19 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0053ffe0(s32 a1, s32 a2)
+s32 compare_clubs_by_reputation(s32 left, s32 right)
 {
-    s16 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    v3 = 0;
-    v4 = *(s32 *)a1;
-    v2 = *(s32 *)a2;
-    if (v4 != 0) {
-        v3 = *(s16 *)(v4 + 128);
+    s16 value = 0;
+    s32 value_2 = *(s32 *)left;
+    s32 value_3 = *(s32 *)right;
+    if (value_2 != 0) {
+        value = *(s16 *)(value_2 + 128);
     }
-    v1 = 0;
-    if (v2 != 0) {
-        v1 = *(s16 *)(v2 + 128);
+    s16 value_4 = 0;
+    if (value_3 != 0) {
+        value_4 = *(s16 *)(value_3 + 128);
     }
-    if (v3 < v1) {
+    if (value < value_4) {
         return 1;
     }
-    return v3 <= v1 ? 0 : -1;
+    return value <= value_4 ? 0 : -1;
 }

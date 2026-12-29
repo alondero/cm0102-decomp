@@ -1,34 +1,30 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
     s32 fn_004a7f20(s32, s32);
-    u32 fn_005c88f0(s32, s32);
-    s32 fn_0068d1b0();
 };
 
-u32 T::fn_005c88f0(s32 a1, s32 a2)
+u32 Friendly::find_friendly_record(s32 date, Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v2 = 0;
-    if (*(s32 *)(self + 0x34c8) == 0) {
-        return *(s32 *)(self + 0x34c8);
+    CompStats *record;
+    CompStats *fallback;
+    fallback = 0;
+    if (this->friendly_records == 0) {
+        return (u32)this->friendly_records;
     }
-    *(s32 *)(*(s32 *)(self + 0x34c8) + 10) = *(s32 *)(*(s32 *)(self + 0x34c8) + 2);
-    for (v1 = ((T *)*(s32 *)(self + 0x34c8))->fn_0068d1b0(); v1 != 0; v1 = ((T *)*(s32 *)(self + 0x34c8))->fn_0068d1b0()) {
-            if (a1 != 0) {
-                if (((T *)v1)->fn_004a7f20(*(s32 *)a1, *(s32 *)(a1 + 4)) != 0 && *(s32 *)(v1 + 12) == a2) {
-                    if (v2 != 0 || *(s32 *)(v1 + 16) != 0 && *(s32 *)(v1 + 20) != 0) {
-                        return v1;
+    this->friendly_records->field_a = this->friendly_records->field_2;
+    for (record = (CompStats *)this->friendly_records->next_item(); record != 0; record = (CompStats *)this->friendly_records->next_item()) {
+            if (date != 0) {
+                if (((T *)record)->fn_004a7f20(*(s32 *)date, *(s32 *)(date + 4)) != 0 && (s32)record->club_records == (s32)club) {
+                    if (fallback != 0 || record->club_record_capacity != 0 && record->club_record_count != 0) {
+                        return (u32)record;
                     }
-                    v2 = v1;
+                    fallback = record;
                 }
             } else {
-                if (*(s32 *)(v1 + 12) == a2 && (*(s32 *)(v1 + 16) == 0 || *(s32 *)(v1 + 20) == 0) && *(s32 *)(v1 + 8) != 0) {
-                    return v1;
+                if ((s32)record->club_records == (s32)club && (record->club_record_capacity == 0 || record->club_record_count == 0) && record->field_8 != 0) {
+                    return (u32)record;
                 }
             }
     }
-    return v2;
+    return (u32)fallback;
 }

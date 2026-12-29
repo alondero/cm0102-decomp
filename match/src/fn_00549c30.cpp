@@ -1,28 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00549c30(s32 a1, s32 a2)
+s32 compare_players_for_strength(s32 left, s32 right)
 {
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    v3 = *(s32 *)a1;
-    v6 = *(s32 *)a2;
-    if (v3 != 0) {
-        v2 = *(s32 *)(v3 + 97);
-        if (v2 != 0) {
-            if (v6 != 0) {
-                v5 = *(s32 *)(v6 + 97);
-                if (v5 != 0) {
-                    v4 = *(s16 *)(v5 + 5);
-                    v1 = *(s16 *)(v2 + 5);
-                    if (v4 == v1) {
-                        return *(s16 *)(v5 + 11) - *(s16 *)(v2 + 11);
+    s32 value = *(s32 *)left;
+    s32 value_2 = *(s32 *)right;
+    if (value != 0) {
+        s32 value_3 = *(s32 *)(value + 97);
+        if (value_3 != 0) {
+            if (value_2 != 0) {
+                s32 value_4 = *(s32 *)(value_2 + 97);
+                if (value_4 != 0) {
+                    s16 value_5 = *(s16 *)(value_4 + 5);
+                    s16 value_6 = *(s16 *)(value_3 + 5);
+                    if (value_5 == value_6) {
+                        return *(s16 *)(value_4 + 11) - *(s16 *)(value_3 + 11);
                     }
-                    return v4 - v1;
+                    return value_5 - value_6;
                 }
             }
             return -1;

@@ -1,6 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct F9 {
     char *ptr;
     s32 cnt;
@@ -12,9 +11,7 @@ struct F9 {
     char *tmp;
 };
 extern "C" __int64 fn_0094c827(F9 *);
-extern "C" void fn_0094af9e(F9 *);
 extern "C" __int64 fn_00951183(s32, __int64, s32);
-extern "C" s32 g_00de2f8c;
 
 extern "C" s32 fn_0094c797(F9 *f, __int64 pos, s32 whence)
 {
@@ -24,7 +21,7 @@ extern "C" s32 fn_0094c797(F9 *f, __int64 pos, s32 whence)
             pos += fn_0094c827(f);
             whence = 0;
         }
-        fn_0094af9e(f);
+        fn_0094af9e((s32)f);
         if (f->flag & 0x80) {
             f->flag &= ~3;
         } else if ((f->flag & 1) && (f->flag & 8) && !(f->flag & 0x400)) {
@@ -32,6 +29,6 @@ extern "C" s32 fn_0094c797(F9 *f, __int64 pos, s32 whence)
         }
         return fn_00951183(f->file, pos, whence) == -1 ? -1 : 0;
     }
-    g_00de2f8c = 22;
+    error_number = 22;
     return -1;
 }

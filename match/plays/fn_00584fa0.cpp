@@ -1,120 +1,80 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c4900[];
-extern "C" s32 g_009cf6e8;
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    u32 fn_00584fa0();
-};
-
-u32 T::fn_00584fa0()
+u32 EuropeanCup::collect_seeded_entrants()
 {
     u8 whole_frame[512];
     s32 self = (s32)this;
-
-
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
+    Club *club;
     *(s16 *)(self + 54) = 71;
     *(s16 *)(self + 56) = 71;
-    v14 = *(s32 *)(self + 20);
-    v11 = 0;
-    v1 = 0;
-    v6 = 0;
-    if (v14 != 0) {
-        fn_009452ca(v14);
+    s32 value = *(s32 *)(self + 20);
+    s32 value_2 = 0;
+    s16 value_3 = 0;
+    s16 count = 0;
+    if (value != 0) {
+        free_memory(value);
     }
-    v13 = fn_00944e46(*(s16 *)(self + 54) * 6);
-    *(s32 *)(self + 20) = v13;
-    if (v13 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c4900, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1102);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 allocate_2 = allocate(*(s16 *)(self + 54) * 6);
+    *(s32 *)(self + 20) = allocate_2;
+    if (allocate_2 == 0) {
+        REPORT_ERROR(european_cup_source, 1102);
         return 0;
     }
-    v8 = *(s32 *)g_00ae23b4;
-    v2 = 0;
-    v3 = 0;
-    v4 = 0;
-    v5 = 0;
-    if (*(s32 *)g_00ae235c > 0) {
-        v7 = 0;
-        v10 = 0;
-        v12 = 0;
-        v2 = 0;
-        v3 = 0;
-        v4 = 0;
-        v5 = 0;
+    club = clubs;
+    s32 pot_four = 0;
+    s32 pot_three = 0;
+    s32 pot_two = 0;
+    s32 pot_one = 0;
+    if (club_count > 0) {
+        s32 value_4 = 0;
+        s32 value_5 = 0;
+        s32 value_6 = 0;
+        pot_four = 0;
+        pot_three = 0;
+        pot_two = 0;
+        pot_one = 0;
         do {
-            if (*(s32 *)(v8 + 475) == g_009cf6e8) {
-                v9 = *(s8 *)(v8 + 479);
-                if (v9 == 1) {
-                    if (v12 < 96) {
-                        *(s32 *)(*(s32 *)(self + 20) + v12) = v8;
-                        *(s8 *)(*(s32 *)(self + 20) + v12 + 5) = 0;
-                        *(s8 *)(*(s32 *)(self + 20) + v12 + 4) = 7;
-                        v5 = v5 + 1;
-                        v12 = v12 + 6;
+            if (club->euro_flag == g_009cf6e8) {
+                s8 euro_seeding = club->euro_seeding;
+                if (euro_seeding == 1) {
+                    if (value_6 < 96) {
+                        *(s32 *)(*(s32 *)(self + 20) + value_6) = (s32)club;
+                        *(s8 *)(*(s32 *)(self + 20) + value_6 + 5) = 0;
+                        *(s8 *)(*(s32 *)(self + 20) + value_6 + 4) = 7;
+                        pot_one++;
+                        value_6 += 6;
                     }
-                } else if (v9 == 2) {
-                    if (v11 < 108) {
-                        *(s32 *)(v11 + *(s32 *)(self + 20) + 96) = v8;
-                        *(s8 *)(v11 + *(s32 *)(self + 20) + 101) = 0;
-                        *(s8 *)(v11 + *(s32 *)(self + 20) + 100) = 8;
-                        v4 = v4 + 1;
-                        v11 = v11 + 6;
+                } else if (euro_seeding == 2) {
+                    if (value_2 < 108) {
+                        *(s32 *)(value_2 + *(s32 *)(self + 20) + 96) = (s32)club;
+                        *(s8 *)(value_2 + *(s32 *)(self + 20) + 101) = 0;
+                        *(s8 *)(value_2 + *(s32 *)(self + 20) + 100) = 8;
+                        pot_two++;
+                        value_2 += 6;
                     }
-                } else if (v9 == 3) {
-                    if (v10 < 114) {
-                        *(s32 *)(v10 + *(s32 *)(self + 20) + 204) = v8;
-                        *(s8 *)(v10 + *(s32 *)(self + 20) + 209) = 0;
-                        *(s8 *)(v10 + *(s32 *)(self + 20) + 208) = 13;
-                        v3 = v3 + 1;
-                        v10 = v10 + 6;
+                } else if (euro_seeding == 3) {
+                    if (value_5 < 114) {
+                        *(s32 *)(value_5 + *(s32 *)(self + 20) + 204) = (s32)club;
+                        *(s8 *)(value_5 + *(s32 *)(self + 20) + 209) = 0;
+                        *(s8 *)(value_5 + *(s32 *)(self + 20) + 208) = 13;
+                        pot_three++;
+                        value_5 += 6;
                     }
-                } else if (v9 == 4 && v7 < 108) {
-                    *(s32 *)(v7 + *(s32 *)(self + 20) + 318) = v8;
-                    *(s8 *)(v7 + *(s32 *)(self + 20) + 323) = 0;
-                    *(s8 *)(v7 + *(s32 *)(self + 20) + 322) = 0;
-                    v2 = v2 + 1;
-                    v7 = v7 + 6;
+                } else if (euro_seeding == 4 && value_4 < 108) {
+                    *(s32 *)(value_4 + *(s32 *)(self + 20) + 318) = (s32)club;
+                    *(s8 *)(value_4 + *(s32 *)(self + 20) + 323) = 0;
+                    *(s8 *)(value_4 + *(s32 *)(self + 20) + 322) = 0;
+                    pot_four++;
+                    value_4 += 6;
                 }
             }
-            v8 = v8 + 581;
-            v6 = v6 + 1;
-        } while (v6 < *(s32 *)g_00ae235c);
-        v1 = 0;
+            club++;
+            count++;
+        } while (count < club_count);
+        value_3 = 0;
     }
-    if (v5 + v4 + v3 + v2 != *(s16 *)(self + 54)) {
-        *(s16 *)(self + 54) = v1;
+    if (pot_one + pot_two + pot_three + pot_four != *(s16 *)(self + 54)) {
+        *(s16 *)(self + 54) = value_3;
         return 0;
     }
     return 1;

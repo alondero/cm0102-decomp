@@ -1,122 +1,87 @@
-#include "match.h"
-
-extern "C" u8 g_009880a0[];
-extern "C" u8 g_00989adc[];
-extern "C" u8 g_0098a1a0[];
-extern "C" u8 g_00a80288[];
-extern "C" u8 g_00a806ec[];
-extern "C" u8 g_00a806f8[];
-extern "C" u8 g_00a80710[];
-extern "C" u8 g_00a80720[];
-extern "C" u8 g_00a80730[];
-extern "C" s16 g_00ae317e;
-extern "C" s16 g_00ae3184;
-extern "C" s16 g_00ae31a8;
-extern "C" s16 g_00aebe04;
+#include "game.h"
 extern "C" s32 g_00b63c98;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b74c4c[];
-extern "C" s16 g_00b77c7a;
-extern "C" u8 g_00dd70a8[];
-extern "C" u8 g_00de1f64[];
-void fn_0041bfb0();
-void fn_0066f4e0(s32, s32, ...);
-void fn_0075db00(s32, s32);
-extern "C" u32 strlen(s8 *);
+#pragma pack(1)
 struct T {
-    void fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s16 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_005fde40(s32);
-    s32 fn_005fdf40(s32);
-    s8 fn_007ff010(s32);
-    void fn_00803f30(s32, s32, s32);
-    void fn_00803f80(s32, s32);
-    s16 fn_008040a0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_00804100(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+
 };
 
-s16 fn_00820f50()
+s16 draw_manager_name_entry()
 {
-    u8 whole_frame[16];
-
-
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    s8 v4;
-    s16 v5;
-    s16 v6;
-    s16 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s16 v11;
-    *(s8 *)(*(u8 (*)[8])(whole_frame + 8)) = 8;
-    *(s8 *)((*(u8 (*)[8])(whole_frame + 8)) + 1) = 1;
-    *(s8 *)((*(u8 (*)[8])(whole_frame + 8)) + 2) = 12;
-    *(s8 *)&(*(s16 *)(whole_frame + 6)) = 3;
-    *(s8 *)((u8 *)&(*(s16 *)(whole_frame + 6)) + 1) = 1;
-    v4 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    v10 = *(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768);
-    fn_0041bfb0();
-    fn_0066f4e0((u32)g_00dd70a8, (u32)g_00a80288);
-    ((T *)(u32)g_00b74450)->fn_00803f30(g_00ae31a8, g_00ae3184, (u32)g_00dd70a8);
-    fn_0075db00(4, 0);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a80730);
-    ((T *)(u32)g_00b74450)->fn_00803f80((u32)g_00de1f64, 0);
-    *(s16 *)((*(u8 (*)[8])(whole_frame + 8)) + 4) = g_00aebe04;
-    v11 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(150, 217, 740, 277, 3, (u32)(*(u8 (*)[8])(whole_frame + 8)), 1, 0, 34, *(s32 *)((*(u8 (*)[8])(whole_frame + 8)) + 4), -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a80720);
-    ((T *)(u32)g_00b74450)->fn_00804100(v11, 0, 0, 1, 0, 1, 3, g_00ae3184, (u32)g_00de1f64);
-    ((T *)(u32)g_00b74450)->fn_00804100(v11, 1, 0, 1, 0, 12, 3, g_00ae3184, (u32)g_00989adc);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(v4 != 0 ? 0x80008 : 0x80018, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 3, g_00ae3184, *(s32 *)(v10 + 4), 26, 77, 0, v11);
-    *(s16 *)((*(u8 (*)[8])(whole_frame + 8)) + 4) = g_00aebe04;
-    v9 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(150, 279, 740, 339, 3, (u32)(*(u8 (*)[8])(whole_frame + 8)), 1, 0, 34, *(s32 *)((*(u8 (*)[8])(whole_frame + 8)) + 4), -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a80710);
-    ((T *)(u32)g_00b74450)->fn_00804100(v9, 0, 0, 1, 0, 1, 3, g_00ae3184, (u32)g_00de1f64);
-    ((T *)(u32)g_00b74450)->fn_00804100(v9, 1, 0, 1, 0, 12, 3, g_00ae3184, (u32)g_00989adc);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990((s8)(v4 - 1) != 0 ? 0x80008 : 0x80018, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 3, g_00ae3184, *(s32 *)(v10 + 8), 26, 78, 0, v9);
-    *(s16 *)((*(u8 (*)[8])(whole_frame + 8)) + 4) = g_00aebe04;
-    v7 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(150, 341, 740, 401, 3, (u32)(*(u8 (*)[8])(whole_frame + 8)), 1, 0, 34, *(s32 *)((*(u8 (*)[8])(whole_frame + 8)) + 4), -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a806f8);
-    ((T *)(u32)g_00b74450)->fn_00804100(v7, 0, 0, 1, 0, 1, 3, g_00ae3184, (u32)g_00de1f64);
-    ((T *)(u32)g_00b74450)->fn_00804100(v7, 1, 0, 1, 0, 12, 3, g_00ae3184, (u32)g_00989adc);
-    v8 = ((T *)g_00b63c98)->fn_005fde40(0);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990((v4 == 2 ? 16 : 0) | 8, 0, 0, 0, 0, 2, 0, 1, 0, 0, 129, 3, g_00ae3184, v8, 50, 26, 0, v7);
-    *(s16 *)((*(u8 (*)[8])(whole_frame + 8)) + 4) = g_00aebe04;
-    v2 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(150, 403, 740, 463, 3, (u32)(*(u8 (*)[8])(whole_frame + 8)), 1, 0, 34, *(s32 *)((*(u8 (*)[8])(whole_frame + 8)) + 4), -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a806ec);
-    switch (strlen((s8 *)((T *)g_00b63c98)->fn_005fde40(0)) + 1) {
+    struct Frame {
+        u8 unused[6];
+        s16 row_data;
+        char row_data_2[8];
+    } frame;
+    char *manager_text_buffer_2;
+    s16 light_grey_colour_2;
+    s16 light_grey_colour_3;
+    char *password;
+    s32 *manager;
+    frame.row_data_2[0] = 8;
+    frame.row_data_2[1] = 1;
+    frame.row_data_2[2] = 12;
+    *(s8 *)&frame.row_data = 3;
+    *(s8 *)((u8 *)&frame.row_data + 1) = 1;
+    s8 active_field = screens.get_page_value(0);
+    screens.get_page_value(1);
+    manager = (s32 *)*(s32 *)((u32)page_managers + current_page * 768);
+    show_random_background();
+    format_text(title_text, g_00a80288);
+    screens.draw_title_bar(red_colour, light_grey_colour, title_text);
+    draw_menubar(4, 0);
+    format_text(text_buffer, g_00a80730);
+    screens.draw_heading(text_buffer, 0);
+    *(s16 *)&frame.row_data_2[4] = navy_colour;
+    s16 first_box = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(150, 217, 740, 277, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
+    format_text(text_buffer, g_00a80720);
+    ((SearchEditSession *)&screens)->add_label(first_box, 0, 0, 1, 0, 1, 3, light_grey_colour, text_buffer);
+    ((SearchEditSession *)&screens)->add_label(first_box, 1, 0, 1, 0, 12, 3, light_grey_colour, g_00989adc);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(active_field != 0 ? 0x80008 : 0x80018, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 3, light_grey_colour, (char *)manager[1], 26, 77, 0, first_box);
+    *(s16 *)&frame.row_data_2[4] = navy_colour;
+    s16 second_box = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(150, 279, 740, 339, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
+    format_text(text_buffer, g_00a80710);
+    ((SearchEditSession *)&screens)->add_label(second_box, 0, 0, 1, 0, 1, 3, light_grey_colour, text_buffer);
+    ((SearchEditSession *)&screens)->add_label(second_box, 1, 0, 1, 0, 12, 3, light_grey_colour, g_00989adc);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box((s8)(active_field - 1) != 0 ? 0x80008 : 0x80018, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 3, light_grey_colour, (char *)manager[2], 26, 78, 0, second_box);
+    *(s16 *)&frame.row_data_2[4] = navy_colour;
+    s16 password_box = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(150, 341, 740, 401, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
+    format_text(text_buffer, g_00a806f8);
+    ((SearchEditSession *)&screens)->add_label(password_box, 0, 0, 1, 0, 1, 3, light_grey_colour, text_buffer);
+    ((SearchEditSession *)&screens)->add_label(password_box, 1, 0, 1, 0, 12, 3, light_grey_colour, g_00989adc);
+    password = ((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer(0);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box((active_field == 2 ? 16 : 0) | 8, 0, 0, 0, 0, 2, 0, 1, 0, 0, 129, 3, light_grey_colour, password, 50, 26, 0, password_box);
+    *(s16 *)&frame.row_data_2[4] = navy_colour;
+    s16 retype_box = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(150, 403, 740, 463, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
+    format_text(text_buffer, g_00a806ec);
+    switch (strlen(((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer(0)) + 1) {
     default:
-        v6 = g_00ae3184;
+        light_grey_colour_3 = light_grey_colour;
         break;
     case 1:
-        v6 = g_00ae317e;
+        light_grey_colour_3 = grey_colour;
         break;
     }
-    ((T *)(u32)g_00b74450)->fn_00804100(v2, 0, 0, 1, 0, 1, 3, v6, (u32)g_00de1f64);
-    switch (strlen((s8 *)((T *)g_00b63c98)->fn_005fde40(0)) + 1) {
+    ((SearchEditSession *)&screens)->add_label(retype_box, 0, 0, 1, 0, 1, 3, light_grey_colour_3, text_buffer);
+    switch (strlen(((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer(0)) + 1) {
     default:
-        v5 = g_00ae3184;
+        light_grey_colour_2 = light_grey_colour;
         break;
     case 1:
-        v5 = g_00ae317e;
+        light_grey_colour_2 = grey_colour;
         break;
     }
-    ((T *)(u32)g_00b74450)->fn_00804100(v2, 1, 0, 1, 0, 12, 3, v5, (u32)g_00989adc);
-    switch (strlen((s8 *)((T *)g_00b63c98)->fn_005fde40(0)) + 1) {
+    ((SearchEditSession *)&screens)->add_label(retype_box, 1, 0, 1, 0, 12, 3, light_grey_colour_2, g_00989adc);
+    switch (strlen(((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer(0)) + 1) {
     default:
-        v3 = ((T *)g_00b63c98)->fn_005fdf40(0);
-        ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990((v4 == 3 ? 16 : 0) | 8, 0, 0, 0, 0, 2, 0, 1, 0, 0, 129, 3, g_00ae3184, v3, 50, 0, 0, v2);
+        manager_text_buffer_2 = ((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer_2(0);
+        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box((active_field == 3 ? 16 : 0) | 8, 0, 0, 0, 0, 2, 0, 1, 0, 0, 129, 3, light_grey_colour, manager_text_buffer_2, 50, 0, 0, retype_box);
         break;
     case 1:
         break;
     }
-    v1 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(100, 555, 790, 590, 2, (u32)&(*(s16 *)(whole_frame + 6)), 1, 0, 1, 0, -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098a1a0);
-    ((T *)(u32)g_00b74450)->fn_008040a0(v1, 0, 0, 48, g_00ae317e, 12, 3, g_00ae3184, (u32)g_00de1f64, 27, 0);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009880a0);
-    return ((T *)(u32)g_00b74450)->fn_008040a0(v1, 1, 0, 48, g_00ae317e, 12, 3, g_00ae3184, (u32)g_00de1f64, -3, 0);
+    s16 button_box = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(100, 555, 790, 590, 2, (char *)&frame.row_data, 1, 0, 1, 0, -1);
+    format_text(text_buffer, g_0098a1a0);
+    ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 27, 0);
+    format_text(text_buffer, g_009880a0);
+    return ((SearchEditSession *)&screens)->add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, -3, 0);
 }

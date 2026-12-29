@@ -1,40 +1,28 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 extern "C" u8 g_00b63d28[];
 struct T {
-    Date fn_00417c10(s32);
     Date fn_0054c8e0(s32);
-    void fn_005ab3c0(s32);
-    void fn_0062e820(s32, s8, s32, s32);
 };
 
-void T::fn_005ab3c0(s32 a1)
+void FixMan::check_fixture_injury(s32 fixture)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v4 = *(s32 *)(a1 + 24);
-    if (v4 != 0) {
-        v3 = *(s32 *)(v4 + 56);
-        if (v3 != 0) {
-            v2 = *(s32 *)(v3 + 31);
-            if (v2 != 0 && *(s8 *)(v2 + 126) == 3) {
-                v5 = *(s32 *)(a1 + 28);
-                if (v5 != 0 && *(s32 *)(v5 + 83) != v2) {
-                    Date o_frame_0(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-                    ((T *)(u32)(u8 *)&o_frame_0)->fn_00417c10((u32)&(((T *)(u32)(u8 *)&o_frame_0)->fn_0054c8e0(1)));
-                    ((T *)*(s32 *)g_00b63d28)->fn_0062e820((u32)(u8 *)&o_frame_0, 3, *(s32 *)(a1 + 12), *(s32 *)(*(s32 *)(*(s32 *)(a1 + 24) + 56) + 31));
+    s32 value = *(s32 *)(fixture + 24);
+    if (value != 0) {
+        s32 value_2 = *(s32 *)(value + 56);
+        if (value_2 != 0) {
+            s32 value_3 = *(s32 *)(value_2 + 31);
+            if (value_3 != 0 && *(s8 *)(value_3 + 126) == 3) {
+                s32 value_4 = *(s32 *)(fixture + 28);
+                if (value_4 != 0 && *(s32 *)(value_4 + 83) != value_3) {
+                    Date date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                    ((ClubRecords2 *)&date)->copy_date(&((T *)&date)->fn_0054c8e0(1));
+                    ((Injury *)*(s32 *)g_00b63d28)->add_injury_outbreak(&date, 3, *(s32 *)(fixture + 12), *(s32 *)(*(s32 *)(*(s32 *)(fixture + 24) + 56) + 31));
                 }
-                v1 = *(s32 *)(a1 + 32);
-                if (v1 != 0 && *(s32 *)(v1 + 83) != *(s32 *)(*(s32 *)(*(s32 *)(a1 + 24) + 56) + 31)) {
-                    Date o_frame_28(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-                    ((T *)(u32)(u8 *)&o_frame_28)->fn_00417c10((u32)&(((T *)(u32)(u8 *)&o_frame_28)->fn_0054c8e0(1)));
-                    ((T *)*(s32 *)g_00b63d28)->fn_0062e820((u32)(u8 *)&o_frame_28, 3, *(s32 *)(a1 + 16), *(s32 *)(*(s32 *)(*(s32 *)(a1 + 24) + 56) + 31));
+                s32 value_5 = *(s32 *)(fixture + 32);
+                if (value_5 != 0 && *(s32 *)(value_5 + 83) != *(s32 *)(*(s32 *)(*(s32 *)(fixture + 24) + 56) + 31)) {
+                    Date date_2(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                    ((ClubRecords2 *)&date_2)->copy_date(&((T *)&date_2)->fn_0054c8e0(1));
+                    ((Injury *)*(s32 *)g_00b63d28)->add_injury_outbreak(&date_2, 3, *(s32 *)(fixture + 16), *(s32 *)(*(s32 *)(*(s32 *)(fixture + 24) + 56) + 31));
                 }
             }
         }

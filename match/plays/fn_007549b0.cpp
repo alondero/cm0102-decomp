@@ -1,33 +1,25 @@
-#include "match.h"
-
-extern "C" void fn_00945333(s32, s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_00757ea0();
-struct T {
-    void fn_007549b0(s32);
-};
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-void T::fn_007549b0(s32 a1)
+void Media::remove_transfer_interests(Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = 0;
-    for (v2 = 0; v2 < *(s32 *)(self + 20); v2 = v2 + 1, v5 = v5 + 25) {
-        v3 = *(s32 *)(self + 12);
-        v4 = v5 + v3;
-        if (*(s32 *)(v5 + v3) == *(s32 *)a1) {
-            memcpy((s32 *)v4, (s32 *)(*(s32 *)(self + 20) * 5 + *(s32 *)(self + 20) * 20 + v3 - 25), 25);
-            v2 = v2 - 1;
-            *(s32 *)(self + 20) -= 1;
-            v5 = v5 - 25;
+    char *interests;
+    s32 value = 0;
+    for (s32 i = 0; i < this->interest_count; i = i + 1, value = value + 25) {
+        interests = this->interests;
+        s32 value_2 = value + (s32)interests;
+        if (*(s32 *)(value + (s32)interests) == *(s32 *)person) {
+            memcpy((s32 *)value_2, (s32 *)(this->interest_count * 5 + this->interest_count * 20 + (s32)interests - 25), 25);
+            i--;
+            this->interest_count--;
+            value -= 25;
         }
     }
-    v1 = *(s32 *)(self + 20);
-    if (v1 != 0) {
-        fn_00945333(*(s32 *)(self + 12), v1, 25, (u32)fn_00757ea0);
+    s32 count = this->interest_count;
+    if (count != 0) {
+        here::fn_00945333((s32)this->interests, count, 25, (u32)compare_interest_entries);
     }
 }

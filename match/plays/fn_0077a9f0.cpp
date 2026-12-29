@@ -1,77 +1,61 @@
-#include "match.h"
-
-extern "C" u8 g_00a64994[];
-extern "C" s32 g_00b77c88;
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-extern "C" s32 strcmp(s8 *, s8 *);
-extern "C" s8 *strcpy(s8 *, s8 *);
-extern "C" u32 strlen(s8 *);
+#pragma pack(1)
 struct T {
-    u32 fn_0077a9f0(s32, s32);
     void fn_008ae0d0(s32, s32);
-    s32 fn_008ae260();
-    s32 fn_008ae370(s32);
-    s16 fn_008ae640(s32, s32);
-    void fn_008aec60();
-    void fn_008aec90(s32, s32, s32, s32, s32, s32);
     void fn_00944c28(s32, s32);
 };
 
-u32 T::fn_0077a9f0(s32 a1, s32 a2)
+u32 Tcpip::start_list_server(s32 is_client, char *server_name)
 {
-    u8 whole_frame[2016];
-    s32 self = (s32)this;
-
-
-
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v7 = ((T *)self)->fn_008ae260();
-    if (v7 == 0) {
-        return v7;
+    struct Frame {
+        char address[16];
+        char text[50];
+        char text_2[1950];
+    } frame;
+    char *chosen_address;
+    char *own_name;
+    s32 is_ready = start_winsock();
+    if (is_ready == 0) {
+        return is_ready;
     }
-    if (a1 == 0) {
-        *(s32 *)(self + 0xc3a5e) = 1;
-        if (((T *)self)->fn_008ae370(0x1a0b) != 0) {
-            *(s32 *)(self + 0xc3a5a) = 1;
+    if (is_client == 0) {
+        this->field_c3a5e = 1;
+        if (open_listen_sockets(0x1a0b) != 0) {
+            this->field_c3a5a = 1;
         }
-        v6 = self + 0xc3a6c;
-        strcpy((s8 *)v6, (s8 *)a2);
-        ((T *)0)->fn_00944c28(self + 0xc3c60, 50);
-        memcpy((s32 *)(*(u8 (*)[50])(whole_frame + 16)), (s32 *)g_00a64994, strlen((s8 *)g_00a64994));
-        memcpy((s32 *)((u32)(*(u8 (*)[50])(whole_frame + 16)) + strlen((s8 *)g_00a64994)), (s32 *)(self + 0xc3c60), 50);
-        memcpy((s32 *)((u32)(*(u8 (*)[1950])(whole_frame + 66)) + strlen((s8 *)g_00a64994)), (s32 *)v6, 50);
-        ((T *)self)->fn_008aec90((u32)(*(u8 (*)[50])(whole_frame + 16)), strlen((s8 *)g_00a64994) + 100, 0x1a0b, 0, 0, 0);
-        return *(s32 *)(self + 0xc3a5a);
+        own_name = (char *)((s32)this + 0xc3a6c);
+        strcpy(own_name, server_name);
+        ((T *)0)->fn_00944c28((s32)this + 0xc3c60, 50);
+        memcpy((s32 *)frame.text, (s32 *)packet_signature_2, strlen(packet_signature_2));
+        memcpy((s32 *)((u32)frame.text + strlen(packet_signature_2)), (s32 *)((s32)this + 0xc3c60), 50);
+        memcpy((s32 *)((u32)frame.text_2 + strlen(packet_signature_2)), (s32 *)own_name, 50);
+        send_datagram(frame.text, strlen(packet_signature_2) + 100, 0x1a0b, 0, 0, 0);
+        return this->field_c3a5a;
     }
-    v4 = 0;
+    s16 i = 0;
     g_00b77c88 = 1;
-    v2 = a2;
-    if (*(s16 *)(self + 0xc3a6a) > 0) {
+    chosen_address = server_name;
+    if (this->server_count > 0) {
         do {
-            v3 = self + v4 * 50;
-            v5 = strcmp((s8 *)a2, (s8 *)(v3 + 0xc3a6c));
-            if (v5 == 0) {
-                v2 = v3 + 0xc3c60;
-                g_00b77c88 = v5;
+            s32 record = (s32)this + i * 50;
+            s32 difference = strcmp(server_name, (char *)(s8 *)(record + 0xc3a6c));
+            if (difference == 0) {
+                chosen_address = (char *)(record + 0xc3c60);
+                g_00b77c88 = difference;
             }
-            v4 = v4 + 1;
-        } while (v4 < *(s16 *)(self + 0xc3a6a));
-        a2 = v2;
+            i++;
+        } while (i < this->server_count);
+        server_name = chosen_address;
     }
-    *(s32 *)(self + 0xc3a5e) = 0;
-    *(s32 *)(self + 1306) = -4;
-    ((T *)self)->fn_008ae0d0((u32)(*(u8 (*)[16])(whole_frame + 0)), a2);
-    v1 = ((T *)self)->fn_008ae640(0x1a0b, (u32)(*(u8 (*)[16])(whole_frame + 0)));
-    *(s16 *)(self + 1210) = v1;
-    if (v1 != -1) {
-        ((T *)self)->fn_008aec60();
-        *(s32 *)(self + 0xc3a5a) = 1;
+    this->field_c3a5e = 0;
+    this->message_sizes[0] = -4;
+    ((T *)this)->fn_008ae0d0((u32)frame.address, (s32)server_name);
+    s16 socket_id = connect_to_peer(0x1a0b, (u32)frame.address);
+    this->field_4ba[0] = socket_id;
+    if (socket_id != -1) {
+        close_broadcast_sockets();
+        this->field_c3a5a = 1;
     }
-    return *(s32 *)(self + 0xc3a5a);
+    return this->field_c3a5a;
 }

@@ -1,26 +1,20 @@
-#include "match.h"
-/* Makes a block of the small-block heap larger or smaller where it lies. 0: there is no room behind it.
-   A region has up to 32 groups of 32 KB. Each group keeps its free blocks in 64 lists by size, and bits say which lists have any.
-   A block has its size in front and behind it, plus 1 while it is in use. */
+#include "game.h"
 struct Free {
     s32 size;
     Free *next;
     Free *previous;
 };
-
-struct List {
+struct OwnList {
     s32 unused;
     Free *next;
     Free *previous;
 };
-
 struct Lists {
     s32 used;
     u8 count[64];               /* how many groups' lists hold blocks of this size */
     u32 low[32];                /* of each group: which of the first 32 sizes it has, */
     u32 high[32];               /* and which of the others */
 };
-
 struct Region {
     u32 low;                    /* the same of the whole region */
     u32 high;
@@ -28,13 +22,14 @@ struct Region {
     u32 memory;
     u32 lists;
 };
-
+/* Makes a block of the small-block heap larger or smaller where it lies. 0: there is no room behind it.
+   A region has up to 32 groups of 32 KB. Each group keeps its free blocks in 64 lists by size, and bits say which lists have any.
+   A block has its size in front and behind it, plus 1 while it is in use. */
 static inline s32 list_of(s32 size)
 {
     u32 n = (size >> 4) - 1;
     return n > 63 ? 63 : n;
 }
-
 static void take(Region *region, Lists *lists, s32 group, Free *block, s32 n)
 {
     if (block->next == block->previous) {       /* the last of its list */
@@ -55,7 +50,6 @@ static void take(Region *region, Lists *lists, s32 group, Free *block, s32 n)
     block->previous->next = block->next;
     block->next->previous = block->previous;
 }
-
 static void put(Region *region, Lists *lists, s32 group, Free *block, s32 n)
 {
     Free *list = (Free *)((u32)lists + 0x144 + group * 0x204 + n * 8);

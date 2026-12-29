@@ -2,7 +2,7 @@
 
 #pragma pack(push, 1)
 struct Item {
-    void fn_007b7690(Item *);
+    void fn_007b7690(Item *);  // copy_search
     Item &operator=(const Item &o) { fn_007b7690((Item *)&o); return *this; }
     u8 pad[10];
     s8 state;
@@ -22,10 +22,10 @@ struct T {
     u8 pad2[22];
     s32 dirty;
     void save() { backup.copy(cur); saved = 1; }
-    s32 fn_00804750();
+    s32 clear_search_flag();  // fn_00804750
 };
 
-s32 T::fn_00804750()
+s32 T::clear_search_flag()
 {
     if (*(s8 *)((u8 *)this + cur.sel * 688 + 314) != 0) {
         save();

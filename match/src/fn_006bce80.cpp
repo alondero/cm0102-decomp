@@ -1,6 +1,6 @@
 #include "match.h"
 
-s32 fn_0090cfc0(s32);
+s32 random_below(s32);  // fn_0090cfc0
 #pragma pack(push, 1)
 struct Person {
     u8 before[0x26];
@@ -27,10 +27,10 @@ struct Man {
     s8 back;
     s8 kind;
     u8 h[446 - 0x108];
-    s8 fn_00714d30();
-    s8 fn_006fa140(s8, s8);
-    s8 fn_00717410();
-    float fn_006f09b0(s8, s8);
+    s8 fn_00714d30();  // get_team_index
+    s8 fn_006fa140(s8, s8);  // is_square_within_turn_range
+    s8 fn_00717410();  // get_player_flags
+    float fn_006f09b0(s8, s8);  // get_distance_to_square
 };
 struct Cell {
     Man *men[2][11];
@@ -79,30 +79,21 @@ inline float square(float x) { return x * x; }
 
 bool T::fn_006bce80(Man *man, s8 *to_x, s8 *to_y, u8 mode)
 {
-    s8 best_x;
-    s8 best_y;
-    s8 ahead;
-    s8 px;
-    s8 py;
-    s8 with;
-    s8 side;
-    float start;
-    float best;
-    px = man->x;
-    ahead = -10;
-    best_x = -1;
-    best_y = -1;
-    start = 0;
-    best = 7.5f;
-    py = man->y;
-    with = mode & 2;
+    s8 px = man->x;
+    s8 ahead = -10;
+    s8 best_x = -1;
+    s8 best_y = -1;
+    float start = 0;
+    float best = 7.5f;
+    s8 py = man->y;
+    s8 with = mode & 2;
     if (!with && man->kind == 0) {
         if (man->may == 0) {
             return 0;
         }
-        start = (float)(fn_0090cfc0(6) - fn_0090cfc0(6));
+        start = (float)(random_below(6) - random_below(6));
     }
-    side = !man->fn_00714d30();
+    s8 side = !man->fn_00714d30();
     s8 y = py - 1;
     s8 last_y = py + 1;
     for (; y <= last_y; y++) {
@@ -111,7 +102,7 @@ bool T::fn_006bce80(Man *man, s8 *to_x, s8 *to_y, u8 mode)
         }
         if (mode & 4) {
             if (man->kind < 2) {
-                ahead = lead(man, y) - fn_0090cfc0(3) + fn_0090cfc0(3);
+                ahead = lead(man, y) - random_below(3) + random_below(3);
             } else {
                 ahead = lead(man, y);
             }
@@ -142,7 +133,7 @@ bool T::fn_006bce80(Man *man, s8 *to_x, s8 *to_y, u8 mode)
             if (with) {
                 n = cell->count[side];
                 if (n != 0) {
-                    if (fn_0090cfc0(man->person->skill) > fn_0090cfc0(3)) {
+                    if (random_below(man->person->skill) > random_below(3)) {
                         n = n - 2 >= 0 ? n - 2 : 0;
                     }
                 }

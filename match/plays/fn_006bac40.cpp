@@ -1,223 +1,213 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    u32 fn_006bac40();
-    void fn_006cda20(s32, s32);
-    void fn_006d6f70(s32, s32, s32, s32, s32, s32, s32);
-    void fn_006e9630(s32, s32, s32, s32, s32, s32);
-    void fn_006ea4e0(s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_00716450(float);
-    void fn_00716e10(s32);
+    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void judge_tackle_foul(s32, s32, s32, s32, s32, s32);  // fn_006e9630
+    void judge_dirty_play(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006ea4e0
 };
-
 #pragma optimize("p", on)
-u32 T::fn_006bac40()
+
+u32 MatchEng::resolve_pending_foul()
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    double v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    u32 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s8 v18;
-    u32 v19;
-    u32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    double v26;
-    s32 v27;
-    s8 v28;
-    s8 v29;
-    s32 v30;
-    s32 v31;
-    s8 v32;
-    s32 v33;
-    s32 v34;
-    u32 v35;
-    s8 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s8 v40;
-    u32 v41;
-    s8 v42;
-    v11 = self + 0x475a;
-    if (*(s8 *)(self + 0x475a) == 0) {
+    s32 value;
+    s32 left;
+    MatchPl *match_pl;
+    MatchPl *offending_player;
+    double factor;
+    MatchPl *fouled_player;
+    s8 foul_spot_row;
+    s8 foul_spot_column;
+    s32 result;
+    s32 event_id;
+    s8 value_2;
+    s32 foul_type_ptr;
+    s32 result_2;
+    s32 result_3;
+    u32 value_3;
+    s8 pending_foul_type;
+    s32 event_id_2;
+    s32 result_4;
+    s8 team_side;
+    u32 value_4;
+    u32 value_5;
+    MatchPl *fouled_player_2;
+    s32 player_ptr;
+    s32 left_2;
+    MatchPl *match_pl_2;
+    MatchPl *offending_player_2;
+    double factor_2;
+    MatchPl *offending_player_3;
+    s8 foul_spot_row_2;
+    s8 foul_spot_column_2;
+    s32 result_5;
+    s32 event_id_3;
+    s8 value_6;
+    s32 result_6;
+    s32 result_7;
+    u32 value_7;
+    s8 type;
+    s32 commentary_id;
+    s32 result_8;
+    MatchPl *offending_player_4;
+    s8 team_side_2;
+    u32 card_index;
+    s8 team;
+    foul_type_ptr = (s32)&this->pending_foul_type;
+    if (this->pending_foul_type == 0) {
         return 0;
     }
-    if (*(s8 *)(self + 0x8eb2) != 0) {
-        v42 = *(s8 *)(*(s32 *)(self + 0x4761) + 39);
-        if (*(s8 *)(self + 0x8eae) == (v42 == 0)) {
-            if (*(s8 *)(self + 0x8ea8) > *(s8 *)(self + 0x475c)) {
-                if (v42 != 1) {
-                } else {
+    if (this->restart_type != 0) {
+        team = this->offending_player->team_side;
+        if (this->restart_team == (team == 0)) {
+            if (this->ball_row > this->foul_spot_row) {
+                if (team == 1) {
                     goto L9_l;
                 }
             }
-            if (*(s8 *)(self + 0x8ea8) >= *(s8 *)(self + 0x475c) || v42 != 0) {
+            if (this->ball_row >= this->foul_spot_row || team != 0) {
                 goto L10_l;
             }
         L9_l:;
             ;
-            *(s32 *)(self + 0x4761) = 0;
-            *(s32 *)(self + 0x4765) = 0;
-            *(s16 *)(self + 0x475f) = -1;
-            *(s8 *)(self + 0x4769) = 0;
-            *(s8 *)(self + 0x475b) = -1;
-            *(s8 *)(self + 0x475c) = -1;
-            *(s8 *)(self + 0x475d) = -1;
-            *(s8 *)(self + 0x475e) = -1;
-            *(s8 *)v11 = 0;
+            this->offending_player = 0;
+            this->fouled_player = 0;
+            this->foul_action = -1;
+            this->offside_player = 0;
+            this->foul_spot_column = -1;
+            this->foul_spot_row = -1;
+            this->field_475d = -1;
+            this->foul_severity = -1;
+            *(s8 *)foul_type_ptr = 0;
             return 0;
         }
     L10_l:;
         ;
-        ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20f0, self, -1, (u8)v42, -1, -1, 0);
+        ((T *)this->commentary)->add_match_event(0x20f0, (s32)this, -1, (u8)team, -1, -1, 0);
     }
-    v22 = self + 0x4761;
-    if (*(s8 *)v11 == 8) {
-        ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20ee, self, *(s8 *)(*(s32 *)v22 + 46), *(s8 *)(*(s32 *)v22 + 39), -1, -1, 0);
-        *(s8 *)(self + *(s8 *)(*(s32 *)(self + 0x4761) + 39) * 54 + 0xf5ca) += 1;
-        *(s8 *)(*(s32 *)(self + 0x4761) + 19) += 1;
-        *(s8 *)(self + 0x8ea7) = *(s8 *)(self + 0x475b);
-        *(s8 *)(self + 0x8ea8) = *(s8 *)(self + 0x475c);
-        *(s8 *)(self + 0x8eb2) = 7;
-        *(s8 *)(self + 0x8eae) = *(s8 *)(*(s32 *)(self + 0x4761) + 39) == 0;
-        *(s32 *)(self + 0xf582) = 0;
-    } else if (*(s32 *)v22 != 0) {
-        v21 = *(s32 *)(self + 0x4765);
-        if (v21 == 0) {
-            ((T *)(self + 0xf5b2))->fn_006e9630(*(s32 *)v22, v11, *(s8 *)(self + 0x475d), *(s8 *)(self + 0x475e), *(s8 *)(self + 0x4769), (u32)&local_4);
-            ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20fb, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), -1, -1, 0);
-            v41 = *(s8 *)v11 - 2;
-            v37 = -1;
-            switch ((s32)v41) {
+    player_ptr = (s32)&this->offending_player;
+    if (*(s8 *)foul_type_ptr == 8) {
+        ((T *)this->commentary)->add_match_event(0x20ee, (s32)this, *(s8 *)(*(s32 *)player_ptr + 46), *(s8 *)(*(s32 *)player_ptr + 39), -1, -1, 0);
+        *(s8 *)((s32)this + this->offending_player->team_side * 54 + 0xf5ca) += 1;
+        this->offending_player->field_13++;
+        this->ball_column = this->foul_spot_column;
+        this->ball_row = this->foul_spot_row;
+        this->restart_type = 7;
+        this->restart_team = this->offending_player->team_side == 0;
+        this->ball_carrier = 0;
+    } else if (*(s32 *)player_ptr != 0) {
+        fouled_player_2 = this->fouled_player;
+        if (fouled_player_2 == 0) {
+            ((T *)((s32)this + 0xf5b2))->judge_tackle_foul(*(s32 *)player_ptr, foul_type_ptr, this->field_475d, this->foul_severity, this->offside_player, (u32)&value);
+            ((T *)this->commentary)->add_match_event(0x20fb, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, -1, -1, 0);
+            card_index = *(s8 *)foul_type_ptr - 2;
+            commentary_id = -1;
+            switch ((s32)card_index) {
             case 4:
-                v37 = 0x1ff5;
+                commentary_id = 0x1ff5;
                 break;
             case 1:
-                v37 = 0x1ff7;
+                commentary_id = 0x1ff7;
                 break;
             case 0:
-                v37 = 0x1ff9;
+                commentary_id = 0x1ff9;
                 break;
             case 2:
-                v37 = 0x1ff8;
+                commentary_id = 0x1ff8;
                 break;
             default:
-                if (*(s8 *)(self + 0x475e) > fn_0090cfc0(7) + 2) {
-                    v37 = 0x210a;
+                if (this->foul_severity > random_below(7) + 2) {
+                    commentary_id = 0x210a;
                 }
                 break;
             }
-            if (*(s8 *)v11 == 7) {
-                v31 = 0x1f79;
-                *(s8 *)(self + 0x8eb2) = 7;
+            if (*(s8 *)foul_type_ptr == 7) {
+                event_id_3 = 0x1f79;
+                this->restart_type = 7;
             } else {
-                v27 = *(s32 *)(self + 0x4761);
-                v28 = *(s8 *)(self + 0x475c);
-                v29 = *(s8 *)(self + 0x475b);
-                if (*(s8 *)(v27 + 39) == 1) {
-                    if (v29 >= 2 && v29 <= 6 && v28 >= 10 && v28 <= 11) {
+                offending_player_3 = this->offending_player;
+                foul_spot_row_2 = this->foul_spot_row;
+                foul_spot_column_2 = this->foul_spot_column;
+                if (offending_player_3->team_side == 1) {
+                    if (foul_spot_column_2 >= 2 && foul_spot_column_2 <= 6 && foul_spot_row_2 >= 10 && foul_spot_row_2 <= 11) {
                         goto L66_l;
                     }
-                } else if (v29 >= 2 && v29 <= 6 && v28 >= 0 && v28 <= 1) {
+                } else if (foul_spot_column_2 >= 2 && foul_spot_column_2 <= 6 && foul_spot_row_2 >= 0 && foul_spot_row_2 <= 1) {
                     goto L66_l;
                 }
-                v31 = 0x1f79;
-                *(s8 *)(self + 0x8eb2) = 6;
+                event_id_3 = 0x1f79;
+                this->restart_type = 6;
                 goto L31_l;
             L66_l:;
                 ;
-                *(s8 *)(self + 0x8eb2) = 5;
-                *(s32 *)(self + 0x478a) = 0;
-                *(s16 *)(v27 + 53) -= 500;
-                v31 = 0x1f7a;
+                this->restart_type = 5;
+                this->field_478a = 0;
+                offending_player_3->rating_points -= 500;
+                event_id_3 = 0x1f7a;
             }
         L31_l:;
             ;
-            *(s8 *)(self + 0x8ea8) = *(s8 *)(self + 0x475c);
-            v39 = *(s32 *)(self + 0x4761);
-            *(s8 *)(self + 0x8ea7) = *(s8 *)(self + 0x475b);
-            v40 = *(s8 *)(v39 + 39);
-            *(s32 *)(self + 0xf582) = 0;
-            *(s8 *)(self + 0x8eae) = v40 == 0;
-            if ((s16)v31 == 0x1f7a) {
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x1f7a, self, -1, (s8)(*(s8 *)(v39 + 39) == 0), -1, -1, 0);
+            this->ball_row = this->foul_spot_row;
+            offending_player_4 = this->offending_player;
+            this->ball_column = this->foul_spot_column;
+            team_side_2 = offending_player_4->team_side;
+            this->ball_carrier = 0;
+            this->restart_team = team_side_2 == 0;
+            if ((s16)event_id_3 == 0x1f7a) {
+                ((T *)this->commentary)->add_match_event(0x1f7a, (s32)this, -1, (s8)(offending_player_4->team_side == 0), -1, -1, 0);
             }
-            if ((s16)v37 > -1) {
-                if (fn_0090cfc0(4) == 0) {
-                    v38 = fn_0090cfc0(*(s8 *)(self + 0x475e));
-                    if (v38 > fn_0090cfc0(20)) {
-                        ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20f5, self, 0, 0, -1, -1, 0);
+            if ((s16)commentary_id > -1) {
+                if (random_below(4) == 0) {
+                    result_8 = random_below(this->foul_severity);
+                    if (result_8 > random_below(20)) {
+                        ((T *)this->commentary)->add_match_event(0x20f5, (s32)this, 0, 0, -1, -1, 0);
                     }
-                    ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2109, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), -1, -1, 0);
+                    ((T *)this->commentary)->add_match_event(0x2109, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, -1, -1, 0);
                 }
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(v37, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), -1, -1, 0);
-                v36 = *(s8 *)(self + 0x475a);
-                v11 = self + 0x475a;
-                if (v36 == 6 || v36 == 3 || v36 == 4 || v36 == 5) {
-                    ((T *)self)->fn_006cda20(*(s32 *)(self + 0x4761), 0);
+                ((T *)this->commentary)->add_match_event(commentary_id, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, -1, -1, 0);
+                type = this->pending_foul_type;
+                foul_type_ptr = (s32)&this->pending_foul_type;
+                if (type == 6 || type == 3 || type == 4 || type == 5) {
+                    remove_player_from_pitch(this->offending_player, 0);
                 }
             }
-            if ((s16)v31 != 0x1f7a) {
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(v31, self, -1, (s8)(*(s8 *)(*(s32 *)(self + 0x4761) + 39) == 0), -1, -1, 0);
+            if ((s16)event_id_3 != 0x1f7a) {
+                ((T *)this->commentary)->add_match_event(event_id_3, (s32)this, -1, (s8)(this->offending_player->team_side == 0), -1, -1, 0);
             }
-            v35 = *(s8 *)(self + 0x475f) - 37;
-            switch ((s32)v35) {
+            value_7 = *(s8 *)&this->foul_action - 37;
+            switch ((s32)value_7) {
             default:
-                v34 = fn_0090cfc0(9);
-                if (v34 == 0) {
-                    ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20df, self, -1, *(s8 *)(*(s32 *)(self + 0x4761) + 39), -1, -1, v34);
-                    v33 = fn_0090cfc0(3);
-                    if (v33 == 0) {
-                        ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20e0, self, -1, *(s8 *)(*(s32 *)(self + 0x4761) + 39), -1, -1, v33);
+                result_7 = random_below(9);
+                if (result_7 == 0) {
+                    ((T *)this->commentary)->add_match_event(0x20df, (s32)this, -1, this->offending_player->team_side, -1, -1, result_7);
+                    result_6 = random_below(3);
+                    if (result_6 == 0) {
+                        ((T *)this->commentary)->add_match_event(0x20e0, (s32)this, -1, this->offending_player->team_side, -1, -1, result_6);
                     }
-                    v32 = *(s8 *)v11;
-                    if (v32 == 6 || v32 == 3 || v32 == 4 || v32 == 5 || (s16)v31 == 0x1f7a) {
-                        *(s8 *)(*(s32 *)(self + 0x4761) + 22) = 1;
-                        v30 = fn_0090cfc0(7);
-                        if (v30 == 0) {
-                            ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20d9, self, -1, *(s8 *)(*(s32 *)(self + 0x4761) + 39), -1, -1, v30);
+                    value_6 = *(s8 *)foul_type_ptr;
+                    if (value_6 == 6 || value_6 == 3 || value_6 == 4 || value_6 == 5 || (s16)event_id_3 == 0x1f7a) {
+                        this->offending_player->field_16 = 1;
+                        result_5 = random_below(7);
+                        if (result_5 == 0) {
+                            ((T *)this->commentary)->add_match_event(0x20d9, (s32)this, -1, this->offending_player->team_side, -1, -1, result_5);
                         }
                     }
                 }
-                v25 = *(s32 *)(self + 0x4761);
-                v26 = *(float *)&local_4;
-                v23 = 20;
-                v24 = self + *(s8 *)(v25 + 39) * 0x22d8 + 0x4796;
-                do {
-                    if (*(s32 *)(v24 + 105) != 0) {
-                        if (v24 != v25) {
-                            if (*(s8 *)(v24 + 25) < 0) {
-                                ((T *)v24)->fn_00716450(v26 * 0.16666666666666666 + 0.83);
+                offending_player_2 = this->offending_player;
+                factor_2 = *(float *)&value;
+                match_pl_2 = (MatchPl *)((s32)this + offending_player_2->team_side * 0x22d8 + 0x4796);
+                for (left_2 = 20; left_2 != 0; left_2--) {
+                    if (match_pl_2->person != 0) {
+                        if (match_pl_2 != offending_player_2) {
+                            if (match_pl_2->position_slot < 0) {
+                                match_pl_2->scale_composure(factor_2 * 0.16666666666666666 + 0.83);
                             } else {
-                                ((T *)v24)->fn_00716450((v26 + 1.0) * 0.5);
+                                match_pl_2->scale_composure((factor_2 + 1.0) * 0.5);
                             }
                         } else {
-                            ((T *)v24)->fn_00716450(v26);
+                            match_pl_2->scale_composure(factor_2);
                         }
                     }
-                    v24 = v24 + 446;
-                    v23 = v23 - 1;
-                } while (v23 != 0);
+                    match_pl_2 = (MatchPl *)&match_pl_2->field_1ae[4];
+                }
                 break;
             case 0:
             case 5:
@@ -234,158 +224,156 @@ u32 T::fn_006bac40()
                 goto L159_l;
             }
         } else {
-            ((T *)(self + 0xf5b2))->fn_006ea4e0(*(s32 *)v22, v21, v11, *(s8 *)(self + 0x475d), *(s8 *)(self + 0x475e), *(s8 *)(self + 0x4769), (u32)&local_4, 0);
-            v20 = *(s16 *)(self + 0x475f) - 1;
-            switch ((s32)v20) {
+            ((T *)((s32)this + 0xf5b2))->judge_dirty_play(*(s32 *)player_ptr, (s32)fouled_player_2, foul_type_ptr, this->field_475d, this->foul_severity, this->offside_player, (u32)&value, 0);
+            value_5 = this->foul_action - 1;
+            switch ((s32)value_5) {
             case 44:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20fd, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x20fd, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 41:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20fe, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x20fe, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 42:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20ff, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x20ff, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 43:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2100, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x2100, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 18:
             case 32:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2101, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x2101, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 33:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2105, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x2105, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 40:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2102, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x2102, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 0:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2104, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x2104, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 20:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2103, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x2103, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 45:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2106, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x2106, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             case 11:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2107, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x2107, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             default:
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20fc, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), *(s8 *)(*(s32 *)(self + 0x4765) + 46), *(s8 *)(*(s32 *)(self + 0x4765) + 39), 0);
+                ((T *)this->commentary)->add_match_event(0x20fc, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, this->fouled_player->squad_index, this->fouled_player->team_side, 0);
                 break;
             }
-            v19 = *(s8 *)v11 - 2;
-            v16 = -1;
-            switch ((s32)v19) {
+            value_4 = *(s8 *)foul_type_ptr - 2;
+            event_id_2 = -1;
+            switch ((s32)value_4) {
             case 3:
-                v16 = 0x1ff6;
+                event_id_2 = 0x1ff6;
                 break;
             case 1:
-                v16 = 0x1ff7;
+                event_id_2 = 0x1ff7;
                 break;
             case 0:
-                v16 = 0x1ff9;
+                event_id_2 = 0x1ff9;
                 break;
             case 2:
-                v16 = 0x1ff8;
+                event_id_2 = 0x1ff8;
                 break;
             default:
-                if (*(s8 *)(self + 0x475e) > fn_0090cfc0(7) + 2) {
-                    v16 = 0x210a;
+                if (this->foul_severity > random_below(7) + 2) {
+                    event_id_2 = 0x210a;
                 }
                 break;
             }
-            if (*(s8 *)v11 == 7) {
-                v9 = 0x1f79;
-                *(s8 *)(self + 0x8eb2) = 7;
+            if (*(s8 *)foul_type_ptr == 7) {
+                event_id = 0x1f79;
+                this->restart_type = 7;
             } else {
-                v6 = *(s8 *)(self + 0x475c);
-                v7 = *(s8 *)(self + 0x475b);
-                if (*(s8 *)(*(s32 *)(self + 0x4761) + 39) == 1) {
-                    if (v7 >= 2 && v7 <= 6 && v6 >= 10 && v6 <= 11) {
+                foul_spot_row = this->foul_spot_row;
+                foul_spot_column = this->foul_spot_column;
+                if (this->offending_player->team_side == 1) {
+                    if (foul_spot_column >= 2 && foul_spot_column <= 6 && foul_spot_row >= 10 && foul_spot_row <= 11) {
                         goto L151_l;
                     }
-                } else if (v7 >= 2 && v7 <= 6 && v6 >= 0 && v6 <= 1) {
+                } else if (foul_spot_column >= 2 && foul_spot_column <= 6 && foul_spot_row >= 0 && foul_spot_row <= 1) {
                     goto L151_l;
                 }
-                v9 = 0x1f79;
-                *(s8 *)(self + 0x8eb2) = 6;
+                event_id = 0x1f79;
+                this->restart_type = 6;
                 goto L116_l;
             L151_l:;
                 ;
-                v5 = *(s32 *)(self + 0x4765);
-                *(s8 *)(self + 0x8eb2) = 5;
-                *(s32 *)(self + 0x478a) = v5;
-                v9 = 0x1f7a;
-                *(s16 *)(v5 + 53) -= 500;
+                fouled_player = this->fouled_player;
+                this->restart_type = 5;
+                this->field_478a = fouled_player;
+                event_id = 0x1f7a;
+                fouled_player->rating_points -= 500;
             }
         L116_l:;
             ;
-            *(s8 *)(self + 0x8ea7) = *(s8 *)(self + 0x475b);
-            *(s8 *)(self + 0x8ea8) = *(s8 *)(self + 0x475c);
-            v18 = *(s8 *)(*(s32 *)(self + 0x4761) + 39);
-            *(s32 *)(self + 0xf582) = 0;
-            *(s8 *)(self + 0x8eae) = v18 == 0;
-            if ((s16)v9 == 0x1f7a) {
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x1f7a, self, -1, *(s8 *)(*(s32 *)(self + 0x4765) + 39), -1, -1, 0);
+            this->ball_column = this->foul_spot_column;
+            this->ball_row = this->foul_spot_row;
+            team_side = this->offending_player->team_side;
+            this->ball_carrier = 0;
+            this->restart_team = team_side == 0;
+            if ((s16)event_id == 0x1f7a) {
+                ((T *)this->commentary)->add_match_event(0x1f7a, (s32)this, -1, this->fouled_player->team_side, -1, -1, 0);
             }
-            if ((s16)v16 > -1) {
-                if (fn_0090cfc0(4) == 0) {
-                    v17 = fn_0090cfc0(*(s8 *)(self + 0x475e));
-                    if (v17 > fn_0090cfc0(20)) {
-                        ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20f5, self, 0, 0, -1, -1, 0);
+            if ((s16)event_id_2 > -1) {
+                if (random_below(4) == 0) {
+                    result_4 = random_below(this->foul_severity);
+                    if (result_4 > random_below(20)) {
+                        ((T *)this->commentary)->add_match_event(0x20f5, (s32)this, 0, 0, -1, -1, 0);
                     }
-                    ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x2109, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), -1, -1, 0);
+                    ((T *)this->commentary)->add_match_event(0x2109, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, -1, -1, 0);
                 }
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(v16, self, *(s8 *)(*(s32 *)(self + 0x4761) + 46), *(s8 *)(*(s32 *)(self + 0x4761) + 39), -1, -1, 0);
-                v15 = *(s8 *)(self + 0x475a);
-                v11 = self + 0x475a;
-                if (v15 == 6 || v15 == 3 || v15 == 4 || v15 == 5) {
-                    ((T *)self)->fn_006cda20(*(s32 *)(self + 0x4761), 0);
+                ((T *)this->commentary)->add_match_event(event_id_2, (s32)this, this->offending_player->squad_index, this->offending_player->team_side, -1, -1, 0);
+                pending_foul_type = this->pending_foul_type;
+                foul_type_ptr = (s32)&this->pending_foul_type;
+                if (pending_foul_type == 6 || pending_foul_type == 3 || pending_foul_type == 4 || pending_foul_type == 5) {
+                    remove_player_from_pitch(this->offending_player, 0);
                 }
             }
-            if ((s16)v9 != 0x1f7a) {
-                ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(v9, self, -1, *(s8 *)(*(s32 *)(self + 0x4765) + 39), -1, -1, 0);
+            if ((s16)event_id != 0x1f7a) {
+                ((T *)this->commentary)->add_match_event(event_id, (s32)this, -1, this->fouled_player->team_side, -1, -1, 0);
             }
-            v14 = *(s8 *)(self + 0x475f) - 37;
-            switch ((s32)v14) {
+            value_3 = *(s8 *)&this->foul_action - 37;
+            switch ((s32)value_3) {
             default:
-                v13 = fn_0090cfc0(9);
-                if (v13 == 0) {
-                    ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20df, self, -1, (s8)(*(s8 *)(*(s32 *)(self + 0x4765) + 39) == 0), -1, -1, v13);
-                    v12 = fn_0090cfc0(3);
-                    if (v12 == 0) {
-                        ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20e0, self, -1, (s8)(*(s8 *)(*(s32 *)(self + 0x4761) + 39) == 0), -1, -1, v12);
+                result_3 = random_below(9);
+                if (result_3 == 0) {
+                    ((T *)this->commentary)->add_match_event(0x20df, (s32)this, -1, (s8)(this->fouled_player->team_side == 0), -1, -1, result_3);
+                    result_2 = random_below(3);
+                    if (result_2 == 0) {
+                        ((T *)this->commentary)->add_match_event(0x20e0, (s32)this, -1, (s8)(this->offending_player->team_side == 0), -1, -1, result_2);
                     }
-                    v10 = *(s8 *)v11;
-                    if (v10 == 6 || v10 == 3 || v10 == 4 || v10 == 5 || (s16)v9 == 0x1f7a) {
-                        *(s8 *)(*(s32 *)(self + 0x4761) + 22) = 1;
-                        v8 = fn_0090cfc0(7);
-                        if (v8 == 0) {
-                            ((T *)*(s32 *)(self + 0x8f7a))->fn_006d6f70(0x20d9, self, -1, (s8)(*(s8 *)(*(s32 *)(self + 0x4761) + 39) == 0), -1, -1, v8);
+                    value_2 = *(s8 *)foul_type_ptr;
+                    if (value_2 == 6 || value_2 == 3 || value_2 == 4 || value_2 == 5 || (s16)event_id == 0x1f7a) {
+                        this->offending_player->field_16 = 1;
+                        result = random_below(7);
+                        if (result == 0) {
+                            ((T *)this->commentary)->add_match_event(0x20d9, (s32)this, -1, (s8)(this->offending_player->team_side == 0), -1, -1, result);
                         }
                     }
                 }
-                v3 = *(s32 *)(self + 0x4761);
-                v4 = *(float *)&local_4;
-                v1 = 20;
-                v2 = self + *(s8 *)(v3 + 39) * 0x22d8 + 0x4796;
-                do {
-                    if (*(s32 *)(v2 + 105) != 0) {
-                        if (v2 != v3) {
-                            if (*(s8 *)(v2 + 25) < 0) {
-                                ((T *)v2)->fn_00716450(v4 * 0.16666666666666666 + 0.83);
+                offending_player = this->offending_player;
+                factor = *(float *)&value;
+                match_pl = (MatchPl *)((s32)this + offending_player->team_side * 0x22d8 + 0x4796);
+                for (left = 20; left != 0; left--) {
+                    if (match_pl->person != 0) {
+                        if (match_pl != offending_player) {
+                            if (match_pl->position_slot < 0) {
+                                match_pl->scale_composure(factor * 0.16666666666666666 + 0.83);
                             } else {
-                                ((T *)v2)->fn_00716450((v4 + 1.0) * 0.5);
+                                match_pl->scale_composure((factor + 1.0) * 0.5);
                             }
                         } else {
-                            ((T *)v2)->fn_00716450(v4);
+                            match_pl->scale_composure(factor);
                         }
                     }
-                    v2 = v2 + 446;
-                    v1 = v1 - 1;
-                } while (v1 != 0);
+                    match_pl = (MatchPl *)&match_pl->field_1ae[4];
+                }
                 break;
             case 0:
             case 5:
@@ -402,18 +390,18 @@ u32 T::fn_006bac40()
                 goto L159_l;
             }
         }
-        ((T *)*(s32 *)(self + 0x4761))->fn_00716e10(0);
+        this->offending_player->discipline_for_offence(0);
     }
 L159_l:;
     ;
-    *(s16 *)(self + 0x475f) = -1;
-    *(s32 *)(self + 0x4761) = 0;
-    *(s32 *)(self + 0x4765) = 0;
-    *(s8 *)(self + 0x4769) = 0;
-    *(s8 *)(self + 0x475a) = 0;
-    *(s8 *)(self + 0x475b) = -1;
-    *(s8 *)(self + 0x475c) = -1;
-    *(s8 *)(self + 0x475d) = -1;
-    *(s8 *)(self + 0x475e) = -1;
+    this->foul_action = -1;
+    this->offending_player = 0;
+    this->fouled_player = 0;
+    this->offside_player = 0;
+    this->pending_foul_type = 0;
+    this->foul_spot_column = -1;
+    this->foul_spot_row = -1;
+    this->field_475d = -1;
+    this->foul_severity = -1;
     return 1;
 }

@@ -1,31 +1,24 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    Date add_days_to_date(s16);  // fn_0054c5b0
+    Date fn_0054c8e0(s32);
+};
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00ae2378[];
-struct T {
-    Date fn_0054c5b0(s16);
-    Date fn_0054c8e0(s32);
-    s32 fn_005c29b0(s32, s32);
-};
 
-s32 T::fn_005c29b0(s32 a1, s32 a2)
+s32 Friendly2::is_club_free_on_date(s32 club, s32 date)
 {
-    s32 self = (s32)this;
-    u8 local_24[8];
-    s32 v1;
-    s32 v2;
-    if (a1 != *(s32 *)(self + 4) && *(s32 *)a1 < *(s32 *)g_00ae2378 - 127) {
+    char text[8];
+    Date *date_b;
+    if (club != this->field_4 && *(s32 *)club < competition_count_2 - 127) {
         return 1;
     }
-    v2 = (s8)(*(s8 *)a1 - *(s8 *)(self + 175)) * 105 + self;
-    if (*(s32 *)(v2 + 177) != 0) {
-        v1 = v2 + 181;
-        *(Words2 *)local_24 = *(Words2 *)a2;
-        if (date_later((u32)local_24, (u32)&(((T *)v1)->fn_0054c8e0(7))) != 0 && (*(Words2 *)local_24 = *(Words2 *)a2, date_earlier((u32)local_24, (u32)&(((T *)v1)->fn_0054c5b0(7))) != 0)) {
+    s32 offset = (s8)(*(s8 *)club - this->field_af) * 105 + (s32)this;
+    if (*(s32 *)(offset + 177) != 0) {
+        date_b = (Date *)(offset + 181);
+        *(Words2 *)(s32)text = *(Words2 *)date;
+        if (date_later((u32)text, (u32)&((T *)date_b)->fn_0054c8e0(7)) != 0 && (((((((*(Words2 *)(s32)text = *(Words2 *)date)))))), date_earlier((u32)text, (u32)&((T *)date_b)->add_days_to_date(7)) != 0)) {
             return 1;
         }
     }

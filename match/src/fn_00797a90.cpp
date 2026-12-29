@@ -1,34 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00dd7f00[];
-struct T {
-    s32 fn_00797a90(s32, s8, s8, s32, s32, s32);
-    void fn_0086a800(s32, s32, s32);
-    void fn_0086b0b0(s32, s32, s32);
-    void fn_0086bdd0(s32, s32, s16, s32, s8);
-    void fn_0086c1d0(s32, s32, s32, s32);
-};
-
-s32 T::fn_00797a90(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s32 a6)
+s32 OceaniaClubChamp::award_club_outcome(Club *club, s8 place, s8 stage, s32 unused_value, Preferences *preferences_2, s32 extra)
 {
-    s32 self = (s32)this;
-    if (a3 < 1) {
-        if (a2 == 6) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 0, 130, 25);
+    if (stage < 1) {
+        if (place == 6) {
+            staff_records->record_individual_award(club, this->competition, 0, 130, 25);
             return 0;
         }
-        if (a2 == -2) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086c1d0(a1, *(s32 *)(self + 4), 1052, 25);
+        if (place == -2) {
+            staff_records->record_yearly_award(club, this->competition, 1052, 25);
             return 0;
         }
     } else {
-        if (a3 == 1) {
-            if (a2 == 1) {
-                ((T *)*(s32 *)g_00dd7f00)->fn_0086a800(a1, a5, a6);
+        if (stage == 1) {
+            if (place == 1) {
+                staff_records->record_cup_win(club, preferences_2, extra);
                 return 0;
             }
-            if (a2 == 2) {
-                ((T *)*(s32 *)g_00dd7f00)->fn_0086b0b0(a1, a5, a6);
+            if (place == 2) {
+                staff_records->record_cup_runner_up(club, preferences_2, extra);
             }
         }
     }

@@ -1,32 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-
-s8 fn_00939d50(s32 a1)
+s8 push_counted_bytes(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    v3 = *(s32 *)a1;
-    v6 = *(u8 *)v3 - 1;
-    v2 = v3 + 1;
-    v1 = *(s32 *)(a1 + 32);
-    *(s32 *)a1 = v2;
-    if (v6 >= 0) {
-        v5 = v6 + 1;
+    s32 next_top;
+    s32 code = *(s32 *)context;
+    s16 span = *(u8 *)code - 1;
+    s32 code_ptr = code + 1;
+    s32 stack_top = *(s32 *)(context + 32);
+    *(s32 *)context = code_ptr;
+    if (span >= 0) {
+        s32 count = span + 1;
         do {
-            *(s32 *)v1 = *(u8 *)v2++;
-            v4 = v1 + 4;
-            v1 = v4;
-            v5 = v5 - 1;
-        } while (v5 != 0);
-        *(s32 *)a1 = v2;
-        *(s32 *)(a1 + 32) = v4;
-        return a1;
+            *(s32 *)stack_top = *(u8 *)code_ptr++;
+            next_top = stack_top + 4;
+            stack_top = next_top;
+            count--;
+        } while (count != 0);
+        *(s32 *)context = code_ptr;
+        *(s32 *)(context + 32) = next_top;
+        return context;
     }
-    *(s32 *)a1 = v2;
-    *(s32 *)(a1 + 32) = v1;
-    return a1;
+    *(s32 *)context = code_ptr;
+    *(s32 *)(context + 32) = stack_top;
+    return context;
 }

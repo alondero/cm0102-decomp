@@ -1,30 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00540780(s32 a1, s32 a2)
+u32 compare_history_records(s32 left, MatchMan *right)
 {
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = *(s32 *)(a1 + 4);
-    if (v5 == 0) {
-        return *(s32 *)(a2 + 4) != 0;
+    s32 value = *(s32 *)(left + 4);
+    if (value == 0) {
+        return *(s32 *)&right->field_4 != 0;
     }
-    v4 = *(s32 *)(a2 + 4);
-    if (v4 == 0) {
+    s32 value_2 = *(s32 *)&right->field_4;
+    if (value_2 == 0) {
         return -1;
     }
-    v3 = *(s32 *)v5 - *(s32 *)v4;
-    if (v3 == 0) {
-        v1 = *(s16 *)(a1 + 8);
-        if (v1 != -1) {
-            v2 = *(s16 *)(a2 + 8);
-            if (v2 != -1) {
-                return v2 - v1;
+    s32 result = *(s32 *)value - *(s32 *)value_2;
+    if (result == 0) {
+        s16 value_3 = *(s16 *)(left + 8);
+        if (value_3 != -1) {
+            s16 value_4 = *(s16 *)((s32)right + 8);
+            if (value_4 != -1) {
+                return value_4 - value_3;
             }
         }
     }
-    return v3;
+    return result;
 }

@@ -1,10 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-extern "C" s32 fn_009451fc(s32 a1, s32 a2, s32 a3, s32 a4)
+extern "C" s32 fn_009451fc(s32 value, s32 value_2, s32 value_3, s32 value_4)
 {
-    if ((*(s32 *)(a1 + 4) & 6) != 0) {
-        *(s32 *)a4 = a2;
+    if ((*(s32 *)(value + 4) & 6) != 0) {
+        *(s32 *)value_4 = value_2;
         return 3;
     }
     return 1;

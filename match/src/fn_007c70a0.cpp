@@ -1,31 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_007c70a0();
-};
-
-void T::fn_007c70a0()
+void Plot::free_plot()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (*(s32 *)self != 0) {
-        v1 = 0;
-        if (*(s32 *)(self + 24) > 0) {
+    if (*(s32 *)this != 0) {
+        s32 i = 0;
+        if (this->field_18 > 0) {
             do {
-                v3 = *(s32 *)(v1 * 18 + *(s32 *)self);
-                if (v3 != 0) {
-                    fn_009452ca(v3);
+                s32 value = *(s32 *)(i * 18 + *(s32 *)this);
+                if (value != 0) {
+                    free_memory(value);
                 }
-                v2 = *(s32 *)(v1 * 18 + *(s32 *)self + 14);
-                if (v2 != 0) {
-                    fn_009452ca(v2);
+                s32 value_2 = *(s32 *)(i * 18 + *(s32 *)this + 14);
+                if (value_2 != 0) {
+                    free_memory(value_2);
                 }
-                v1 = v1 + 1;
-            } while (v1 < *(s32 *)(self + 24));
+                i++;
+            } while (i < this->field_18);
         }
-        fn_009452ca(*(s32 *)self);
+        free_memory(*(s32 *)this);
     }
 }

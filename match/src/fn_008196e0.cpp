@@ -1,24 +1,18 @@
-#include "match.h"
-
+#include "game.h"
 struct R { u8 p[110]; };
 extern "C" u8 g_00ae23bc[];
-void fn_0053dba0(s32, s32, s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
 
-s32 fn_008196e0(s32 a1, s32 a2)
+s32 compare_by_second_score(s32 left, s32 right)
 {
-    u8 local_190[200];
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    v3 = *(s8 *)(a2 + 42) - *(s8 *)(a1 + 42);
-    if (v3 != 0) {
-        return v3;
+    char out[200];
+    char out_2[200];
+    s8 difference = *(s8 *)(right + 42) - *(s8 *)(left + 42);
+    if (difference != 0) {
+        return difference;
     }
-    R *x = (R *)*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12);
-    R *y = (R *)*(s32 *)g_00ae23bc + *(s32 *)(a2 + 12);
-    fn_0053dba0((s32)x, (u32)local_c8, 200, 3);
-    fn_0053dba0((s32)y, (u32)local_190, 200, 3);
-    return fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    R *x = (R *)*(s32 *)g_00ae23bc + *(s32 *)(left + 12);
+    R *y = (R *)*(s32 *)g_00ae23bc + *(s32 *)(right + 12);
+    format_person_name((Person *)x, out_2, 200, 3);
+    format_person_name((Person *)y, out, 200, 3);
+    return compare_text_folded(out_2, out, 1, 0);
 }

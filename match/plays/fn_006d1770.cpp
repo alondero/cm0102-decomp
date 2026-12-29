@@ -1,193 +1,130 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 // Emulator: differs, but only with random numbers outside 0..2, which index past the nine places
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a15884[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s8 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_006d1770(s32);
-    s16 fn_00717410();
-};
-
-void T::fn_006d1770(s32 a1)
+void MatchEng::build_pitch_snapshot(s32 snapshot)
 {
-    u8 whole_frame[1056];
-    s32 self = (s32)this;
-
-
-
-
-
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s8 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s16 v18;
-    s32 v19;
-    s32 v20;
-    s8 v21;
-    s8 v22;
-    s8 v23;
-    s8 v24;
-    s32 v25;
-    s32 v26;
-    s8 v27;
-    s32 v28;
-    s16 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    v6 = 0;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a15884, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x4383);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        u8 unused[4];
+        char text[12];
+        u8 unused_2[1040];
+    } frame;
+    s8 result;
+    s8 result_2;
+    s8 *ball_carrier;
+    MatchPl *ball_carrier_2;
+    s8 value;
+    s8 result_3;
+    s8 result_4;
+    s8 *ball_carrier_3;
+    MatchPl *ball_carrier_4;
+    s8 *pointer;
+    s32 square_index = 0;
+    if (snapshot == 0) {
+        REPORT_ERROR(match_eng_source, 0x4383);
     }
-    v34 = a1 + 7;
-    *(s8 *)a1 = *(s8 *)(self + 0x8ea7);
-    *(s8 *)(a1 + 1) = *(s8 *)(self + 0x8ea8);
-    v32 = 2;
-    do {
-        v33 = 11;
+    pointer = (s8 *)(snapshot + 7);
+    *(s8 *)snapshot = this->ball_column;
+    *(s8 *)(snapshot + 1) = this->ball_row;
+    for (s32 left = 2; left != 0; left--) {
+        s32 count = 11;
         do {
-            *(s8 *)v34 = 0;
-            v34 = v34 + 6;
-            v33 = v33 - 1;
-        } while (v33 != 0);
-        v32 = v32 - 1;
-    } while (v32 != 0);
-    v1 = 0;
+            *pointer = 0;
+            pointer += 6;
+            count--;
+        } while (count != 0);
+    }
+    s8 column = 0;
     while (1) {
-        v2 = 0;
-        v15 = v6;
+        s8 row = 0;
+        s32 value_2 = square_index;
         do {
-            v16 = v1 * 27 / 9 + 1;
-            v14 = v15 / 12 + 1;
-            *(s32 *)(*(u8 (*)[12])(whole_frame + 4)) = 0;
-            v4 = self + v6 * 90 + v1 * 12 * 90 + 0x215e;
-            *(s32 *)((*(u8 (*)[12])(whole_frame + 4)) + 4) = 0;
-            *(s8 *)((*(u8 (*)[12])(whole_frame + 4)) + 8) = 0;
-            v3 = fn_0090cfc0(2);
-            v22 = 0;
-            if (*(s8 *)(v4 + v3 + 88) > 0) {
-                v21 = v16;
+            s8 value_3 = column * 27 / 9 + 1;
+            s8 value_4 = value_2 / 12 + 1;
+            *(s32 *)frame.text = 0;
+            s32 square = (s32)this + square_index * 90 + column * 12 * 90 + 0x215e;
+            *(s32 *)&frame.text[4] = 0;
+            frame.text[8] = 0;
+            s8 first_team = random_below(2);
+            s8 count_2 = 0;
+            if (*(s8 *)(square + first_team + 88) > 0) {
+                value = value_3;
                 do {
-                    v26 = v3 * 11;
-                    v28 = *(s32 *)(v4 + v22 * 4 + v26 * 4);
-                    v27 = *(s8 *)(v28 + 25);
-                    if (v27 < 0) {
-                        {
-                            u8 file_name_1[256];
-                            u8 file_type_2[256];
-                            fn_00944cff((u32)g_00a15884, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x43a7);
-                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                            *(s32 *)g_00b67a34 = 0;
-                        }
-                    } else if (v28 == *(s32 *)(self + 0xf582)) {
-                        v31 = a1 + v27 * 6 + v26 * 6;
-                        *(s8 *)(v31 + 2) = v21;
-                        *(s8 *)(v31 + 3) = v14;
-                        *(s8 *)(v31 + 4) = *(s8 *)v28;
-                        *(s16 *)(v31 + 5) = ((T *)v28)->fn_00717410();
-                        *(s8 *)(v31 + 7) = 1;
-                        *(s8 *)((*(u8 (*)[12])(whole_frame + 4)) + 4) = 1;
+                    s32 value_5 = first_team * 11;
+                    ball_carrier_3 = (s8 *)*(s32 *)(square + count_2 * 4 + value_5 * 4);
+                    s8 value_6 = ball_carrier_3[25];
+                    if (value_6 < 0) {
+                        REPORT_ERROR(match_eng_source, 0x43a7);
+                    } else if ((s32)ball_carrier_3 == (s32)this->ball_carrier) {
+                        s32 value_7 = snapshot + value_6 * 6 + value_5 * 6;
+                        *(s8 *)(value_7 + 2) = value;
+                        *(s8 *)(value_7 + 3) = value_4;
+                        *(s8 *)(value_7 + 4) = *ball_carrier_3;
+                        *(s16 *)(value_7 + 5) = ((MatchScreens *)ball_carrier_3)->get_player_flags();
+                        *(s8 *)(value_7 + 7) = 1;
+                        frame.text[4] = 1;
                     } else {
-                        v29 = 0;
+                        s16 count_3 = 0;
                         do {
-                            v23 = fn_0090cfc0(3);
-                            v24 = fn_0090cfc0(3);
-                            v29 = v29 + 1;
-                            v30 = *(s32 *)(self + 0xf582);
-                        } while (v30 != 0 && *(s8 *)(v30 + 258) == v1 && *(s8 *)(v30 + 259) == v2 && v23 == 1 && v24 == v23 || *(s8 *)((u32)(*(u8 (*)[12])(whole_frame + 4)) + v24 + v23 * 3) > v29 / 50);
-                        v25 = a1 + v27 * 6 + v26 * 6;
-                        *(s8 *)(v25 + 2) = v23 + v16 - 1;
-                        *(s8 *)(v25 + 3) = v24 + v14 - 1;
-                        *(s8 *)(v25 + 4) = *(s8 *)v28;
-                        *(s16 *)(v25 + 5) = ((T *)v28)->fn_00717410();
-                        *(s8 *)(v25 + 7) = 1;
-                        *(s8 *)((u32)(*(u8 (*)[12])(whole_frame + 4)) + v24 + v23 * 3) = 1;
-                        v21 = v16;
+                            result_3 = random_below(3);
+                            result_4 = random_below(3);
+                            count_3++;
+                            ball_carrier_4 = this->ball_carrier;
+                        } while (ball_carrier_4 != 0 && ball_carrier_4->pitch_column == column && ball_carrier_4->pitch_row == row && result_3 == 1 && result_4 == result_3 || *(s8 *)((u32)frame.text + result_4 + result_3 * 3) > count_3 / 50);
+                        s32 value_8 = snapshot + value_6 * 6 + value_5 * 6;
+                        *(s8 *)(value_8 + 2) = result_3 + value_3 - 1;
+                        *(s8 *)(value_8 + 3) = result_4 + value_4 - 1;
+                        *(s8 *)(value_8 + 4) = *ball_carrier_3;
+                        *(s16 *)(value_8 + 5) = ((MatchScreens *)ball_carrier_3)->get_player_flags();
+                        *(s8 *)(value_8 + 7) = 1;
+                        *(s8 *)((u32)frame.text + result_4 + result_3 * 3) = 1;
+                        value = value_3;
                     }
-                    v22 = v22 + 1;
-                } while (v22 < *(s8 *)(v4 + v3 + 88));
+                    count_2++;
+                } while (count_2 < *(s8 *)(square + first_team + 88));
             } else {
-                v21 = v16;
+                value = value_3;
             }
-            for (v7 = 0; v7 < *(s8 *)(v4 + (v3 == 0) + 88); v7 = v7 + 1) {
-                v11 = v3 == 0 ? 11 : 0;
-                v13 = *(s32 *)(v4 + v7 * 4 + v11 * 4);
-                v12 = *(s8 *)(v13 + 25);
-                if (v12 < 0) {
-                    {
-                        u8 file_name_3[256];
-                        u8 file_type_4[256];
-                        fn_00944cff((u32)g_00a15884, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 0x43d0);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
-                } else if (v13 == *(s32 *)(self + 0xf582)) {
-                    v20 = a1 + v12 * 6 + v11 * 6;
-                    *(s8 *)(v20 + 2) = v21;
-                    *(s8 *)(v20 + 3) = v14;
-                    *(s8 *)(v20 + 4) = *(s8 *)v13;
-                    *(s16 *)(v20 + 5) = ((T *)v13)->fn_00717410();
-                    *(s8 *)(v20 + 7) = 1;
-                    *(s8 *)((*(u8 (*)[12])(whole_frame + 4)) + 4) = 1;
+            for (s8 i = 0; i < *(s8 *)(square + (first_team == 0) + 88); i++) {
+                s32 value_9 = first_team == 0 ? 11 : 0;
+                ball_carrier = (s8 *)*(s32 *)(square + i * 4 + value_9 * 4);
+                s8 value_10 = ball_carrier[25];
+                if (value_10 < 0) {
+                    REPORT_ERROR(match_eng_source, 0x43d0);
+                } else if ((s32)ball_carrier == (s32)this->ball_carrier) {
+                    s32 value_11 = snapshot + value_10 * 6 + value_9 * 6;
+                    *(s8 *)(value_11 + 2) = value;
+                    *(s8 *)(value_11 + 3) = value_4;
+                    *(s8 *)(value_11 + 4) = *ball_carrier;
+                    *(s16 *)(value_11 + 5) = ((MatchScreens *)ball_carrier)->get_player_flags();
+                    *(s8 *)(value_11 + 7) = 1;
+                    frame.text[4] = 1;
                 } else {
-                    v18 = 0;
+                    s16 count_4 = 0;
                     do {
-                        v8 = fn_0090cfc0(3);
-                        v9 = fn_0090cfc0(3);
-                        v18 = v18 + 1;
-                        v19 = *(s32 *)(self + 0xf582);
-                    } while (v19 != 0 && *(s8 *)(v19 + 258) == v1 && *(s8 *)(v19 + 259) == v2 && v8 == 1 && v9 == v8 || *(s8 *)((u32)(*(u8 (*)[12])(whole_frame + 4)) + v9 + v8 * 3) > v18 / 50);
-                    v10 = a1 + v12 * 6 + v11 * 6;
-                    *(s8 *)(v10 + 2) = v8 + v16 - 1;
-                    *(s8 *)(v10 + 3) = v9 + v14 - 1;
-                    *(s8 *)(v10 + 4) = *(s8 *)v13;
-                    *(s16 *)(v10 + 5) = ((T *)v13)->fn_00717410();
-                    *(s8 *)(v10 + 7) = 1;
-                    *(s8 *)((u32)(*(u8 (*)[12])(whole_frame + 4)) + v9 + v8 * 3) = 1;
-                    v21 = v16;
+                        result = random_below(3);
+                        result_2 = random_below(3);
+                        count_4++;
+                        ball_carrier_2 = this->ball_carrier;
+                    } while (ball_carrier_2 != 0 && ball_carrier_2->pitch_column == column && ball_carrier_2->pitch_row == row && result == 1 && result_2 == result || *(s8 *)((u32)frame.text + result_2 + result * 3) > count_4 / 50);
+                    s32 value_12 = snapshot + value_10 * 6 + value_9 * 6;
+                    *(s8 *)(value_12 + 2) = result + value_3 - 1;
+                    *(s8 *)(value_12 + 3) = result_2 + value_4 - 1;
+                    *(s8 *)(value_12 + 4) = *ball_carrier;
+                    *(s16 *)(value_12 + 5) = ((MatchScreens *)ball_carrier)->get_player_flags();
+                    *(s8 *)(value_12 + 7) = 1;
+                    *(s8 *)((u32)frame.text + result_2 + result * 3) = 1;
+                    value = value_3;
                 }
             }
-            v2 = v2 + 1;
-            v6 = v6 + 1;
-            v15 = v15 + 36;
-        } while (v2 < 12);
-        v1 = v1 + 1;
-        if (v1 >= 9) {
+            row++;
+            square_index++;
+            value_2 += 36;
+        } while (row < 12);
+        column++;
+        if (column >= 9) {
             break;
         }
-        v6 = 0;
+        square_index = 0;
     }
 }

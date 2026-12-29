@@ -1,105 +1,85 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_1 {
     u8 field : 1;
 };
-extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00ae28f0[];
-extern "C" u8 g_00ae2c90[];
 extern "C" u8 g_00b63d28[];
-extern "C" u8 g_00b74318[];
-extern "C" u8 g_00de1d08[];
-s32 fn_0053b900(s32);
-s32 fn_005409b0(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_00945501(s32, s32);
-struct T {
-    s32 fn_0055d270(s32, s32, s32, s32);
-    s8 fn_0062c400(s32);
-    s32 fn_007757d0(s32, s32, s32, s32, s32);
-    void fn_00896c60(s32, s32, s32, s32);
-    u32 fn_0090d8f0(s32, u32, s32, s32, s32, s32, s32);
-    s8 fn_0090e020(s32);
-};
 
-u32 T::fn_0090d8f0(s32 a1, u32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+u32 VirtualStaff::count_available_players(Club *club, u32 unused_value, s32 competition, s32 out_position_counts, s32 out_available, s32 out_squad_size, s32 out_first_team)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    v3 = 0;
-    v5 = 0;
-    v4 = 0;
-    if (fn_0053b900(a1) != 0 && fn_005409b0(a1) == 0) {
-        v9 = 1;
-        v2 = 1;
+    char *position_counts;
+    s8 is_human;
+    s8 available;
+    s8 first_team;
+    s8 squad_size;
+    s32 i;
+    s8 position;
+    Person **entry;
+    s32 use_second_flag;
+    available = 0;
+    squad_size = 0;
+    first_team = 0;
+    if (is_human_club(club) != 0 && is_youth_national_team(club) == 0) {
+        use_second_flag = 1;
+        is_human = 1;
     } else {
-        v9 = 0;
-        v2 = 0;
+        use_second_flag = 0;
+        is_human = 0;
     }
-    v1 = fn_00945501(8, 1);
-    v8 = a1 + 215;
-    v6 = 50;
-    do {
-        if (*(s32 *)v8 != 0) {
-            if (*(s32 *)*(s32 *)v8 >= *(s32 *)g_00ae2364) {
-                ((T *)*(s32 *)g_00de1d08)->fn_00896c60(a1, *(s32 *)v8, 1, 1);
-                ((T *)*(s32 *)g_00de1d08)->fn_00896c60(a1, *(s32 *)v8, 0, 1);
-                *(s32 *)v8 = 0;
+    position_counts = (char *)absolute_value(8, 1);
+    entry = club->squad;
+    for (i = 50; i != 0; i--) {
+        if (*entry != 0) {
+            if (*(s32 *)*entry >= person_count) {
+                tactics_manager->remove_player_from_tactics(club, *entry, 1, 1);
+                tactics_manager->remove_player_from_tactics(club, *entry, 0, 1);
+                *entry = 0;
             } else {
-                v5 = v5 + 1;
-                if (((T *)*(s32 *)g_00b74318)->fn_007757d0(*(s32 *)v8, (u32)g_00ae2c90, a1, 0, 0) == 0 && (fn_0053b900(a1) != 0 || *(s32 *)(*(s32 *)v8 + 57) == a1)) {
-                    if (v9 != 0) {
-                        if ((s8)(*(s8 *)(*(s32 *)v8 + 94) & 4) != 0) {
-                            v4 = v4 + 1;
+                squad_size++;
+                if (competition_manager->get_international_duty_team(*entry, &game_date, club, 0, 0) == 0 && (is_human_club(club) != 0 || (*entry)->club == club)) {
+                    if (use_second_flag != 0) {
+                        if ((s8)((*entry)->playing_squad & 4) != 0) {
+                            first_team++;
                         }
                     } else {
-                        if (((Bits0_1 *)(*(s32 *)v8 + 94))->field != 0) {
-                            v4 = v4 + 1;
+                        if (((Bits0_1 *)(s32)&(*entry)->playing_squad)->field != 0) {
+                            first_team++;
                         }
                     }
-                    if (((T *)*(s32 *)g_00b63d28)->fn_0062c400(*(s32 *)v8) != 2 && (a3 == 0 || *(s32 *)a3 == -2 || ((T *)*(s32 *)g_00ae28f0)->fn_0055d270(*(s32 *)v8, *(s32 *)(a3 + 20), 1, 0) == 0)) {
-                        v7 = ((T *)self)->fn_0090e020(*(s32 *)v8);
-                        if (v7 != -1) {
-                            *(s8 *)(v7 + v1) += 1;
+                    if (((Injury *)*(s32 *)g_00b63d28)->get_injury_state(*entry) != 2 && (competition == 0 || *(s32 *)competition == -2 || ((Discipline *)*(s32 *)g_00ae28f0)->check_player_suspended(*entry, *(s32 *)(competition + 20), 1, 0) == 0)) {
+                        position = get_position_group(*entry);
+                        if (position != -1) {
+                            *(s8 *)(position + (s32)position_counts) += 1;
                         }
-                        v3 = v3 + 1;
+                        available++;
                     }
                 }
             }
         }
-        v8 = v8 + 4;
-        v6 = v6 - 1;
-    } while (v6 != 0);
-    if (a4 != 0) {
-        *(s32 *)a4 = v1;
+        entry++;
     }
-    if (a5 != 0) {
-        *(s8 *)a5 = v3;
+    if (out_position_counts != 0) {
+        *(s32 *)out_position_counts = (s32)position_counts;
     }
-    if (a6 != 0) {
-        *(s8 *)a6 = v5;
+    if (out_available != 0) {
+        *(s8 *)out_available = available;
     }
-    if (a7 != 0) {
-        *(s8 *)a7 = v4;
+    if (out_squad_size != 0) {
+        *(s8 *)out_squad_size = squad_size;
     }
-    if (v3 >= 30 && *(s8 *)v1 >= *(s8 *)(self + v2 * 8)) {
-        if (a4 != 0) {
+    if (out_first_team != 0) {
+        *(s8 *)out_first_team = first_team;
+    }
+    if (available >= 30 && *position_counts >= *(s8 *)((s32)this + is_human * 8)) {
+        if (out_position_counts != 0) {
             goto L38_l;
         }
     } else {
-        if (a4 != 0) {
+        if (out_position_counts != 0) {
             goto L38_l;
         }
     }
-    fn_009452ca(v1);
+    free_memory((s32)position_counts);
 L38_l:;
     ;
     return 1;

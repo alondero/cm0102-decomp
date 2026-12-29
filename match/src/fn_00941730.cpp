@@ -1,10 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00941730(u32 address)
+u32 rewind_stream(Club *address)
 {
-    u32 value;
-    value = *(u32 *)(address + 0xcu);
-    *(u32 *)(address + 4u) = value;
-    return address;
+    u32 value = *(u32 *)&address->name[8];
+    *(u32 *)address->name = value;
+    return (u32)address;
 }

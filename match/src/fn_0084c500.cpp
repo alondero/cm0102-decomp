@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00dd7168[];
-struct T {
-    void fn_00453bc0();
-};
-
-void fn_0084c500()
+void destroy_static_screens()
 {
-    ((T *)(u32)g_00dd7168)->fn_00453bc0();
+    ((ClubScreens *)g_00dd7168)->destroy_pages();
 }

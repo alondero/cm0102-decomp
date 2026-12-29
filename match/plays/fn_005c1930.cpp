@@ -1,64 +1,54 @@
-#include "match.h"
-
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" s32 g_00de1f54;
-struct T {
-    s32 fn_005c1930(s32, s32, s32, s32);
-    s32 fn_008e8800(s32, s32, s32, s32);
-    s32 fn_008e8e50(s32, s32);
-};
 
-s32 T::fn_005c1930(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 ItalyRules::check_italy_loan(s32 record, Club *club, Date *date, s32 reason)
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v4 = *(s32 *)(a1 + 8);
-    v6 = *(s32 *)g_00ae23b4 + v4;
-    v5 = v4 * 9;
-    *&local_4 = 0;
-    v3 = v6 + v5 * 64 + v4 * 4;
-    if (a2 == v3 || *(s32 *)(a1 + 4) != 0) {
-        if (((T *)self)->fn_008e8e50(a3, (u32)&local_4) != 0) {
-            if (*(s8 *)(*&local_4 + 1) != 1) {
+    s32 deadline_flag;
+    s32 count;
+    s8 *counts;
+    Club *own_club;
+    s32 club_index;
+    s32 offset;
+    s32 clubs_2;
+    club_index = *(s32 *)(record + 8);
+    clubs_2 = (s32)clubs + club_index;
+    offset = club_index * 9;
+    deadline_flag = 0;
+    own_club = (Club *)(clubs_2 + offset * 64 + club_index * 4);
+    if (club == own_club || *(s32 *)(record + 4) != 0) {
+        if (is_window_open(date, (u32)&deadline_flag) != 0) {
+            if (*(s8 *)(deadline_flag + 1) != 1) {
                 goto L2_l;
             }
-            v2 = *(s32 *)a2 * 16 + *(s32 *)(g_00de1f54 + 2332);
-            if (a2 == v3) {
-                if (*(s8 *)(a1 + 47) != 0) {
-                    if (*(s8 *)(v2 + 1) + 1 > 1) {
-                        if (a4 != 0) {
-                            *(s16 *)a4 = 15;
+            counts = (s8 *)(*(s32 *)club * 16 + *(s32 *)(g_00de1f54 + 2332));
+            if (club == own_club) {
+                if (*(s8 *)(record + 47) != 0) {
+                    if (counts[1] + 1 > 1) {
+                        if (reason != 0) {
+                            *(s16 *)reason = 15;
                             return 0;
                         }
-                        goto L17_l;
+                        return 0;
                     }
                     goto L2_l;
                 }
-                v1 = *(s8 *)v2 + 1;
+                count = *counts + 1;
             } else {
-                v1 = *(s8 *)*(s32 *)(a1 + 4) + *(s8 *)v2;
+                count = *(s8 *)*(s32 *)(record + 4) + *counts;
             }
-            if (v1 <= 1) {
+            if (count <= 1) {
                 goto L2_l;
             }
-            if (a4 != 0) {
-                *(s16 *)a4 = 16;
+            if (reason != 0) {
+                *(s16 *)reason = 16;
                 return 0;
             }
-        } else if (a4 != 0) {
-            *(s16 *)a4 = 9;
+        } else if (reason != 0) {
+            *(s16 *)reason = 9;
         }
-    L17_l:;
-        ;
         return 0;
     }
 L2_l:;
     ;
-    return ((T *)self)->fn_008e8800(a1, a2, a3, a4);
+    return can_complete_offer(record, club, date, reason);
 }

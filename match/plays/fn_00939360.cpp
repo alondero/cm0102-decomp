@@ -1,112 +1,96 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-s32 fn_009391a0(s32, s32, s32, s32);
-
-s32 fn_00939360(s32 a1)
+s32 shift_zone_by_reference(s32 context)
 {
-    u8 whole_frame[8];
-
-
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    s16 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    s16 v17;
-    s32 v18;
-    s16 v19;
-    s32 v20;
-    s32 v21;
-    s16 v22;
-    s32 v23;
-    v6 = *&a1;
-    v8 = fn_009391a0(v6, (u32)&(*(s32 *)(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 0)), (u32)&a1);
-    v5 = *(s32 *)(v6 + 32) -= 4;
-    v4 = *(s32 *)v5 * 44;
-    v3 = *(s32 *)(v6 + 36) + v4;
-    v13 = *(s16 *)(*(s32 *)(v3 + 36) + *(s16 *)(v3 + 28) * 2 - 2);
-    v2 = *(s16 *)*(s32 *)(v3 + 32);
-    if (v8 != v3) {
-        *&a1 = -1;
+    struct Frame {
+        s32 value;
+        s32 value_2;
+    } frame;
+    s8 *flag_ptr;
+    s32 *reference_zone;
+    s32 value_3;
+    s32 value_4;
+    s16 value_5;
+    s32 *y_ptr;
+    s16 value_6;
+    s32 context_2 = context;
+    reference_zone = (s32 *)get_reference_shift(context_2, (u32)&frame.value_2, (u32)&frame.value, (u32)&context);
+    s32 value_7 = *(s32 *)(context_2 + 32) -= 4;
+    s32 zone_offset = *(s32 *)value_7 * 44;
+    s32 zone = *(s32 *)(context_2 + 36) + zone_offset;
+    s16 last = ((s16 *)*(s32 *)(zone + 36))[*(s16 *)(zone + 28) - 1];
+    s16 first = *(s16 *)*(s32 *)(zone + 32);
+    if ((s32)reference_zone != zone) {
+        context = -1;
     }
-    v23 = *&a1;
-    v14 = 0;
-    if (*(s16 *)(v6 + 24) != 0) {
-        v20 = *&(*(s32 *)(whole_frame + 4));
-        v8 = *(s32 *)v3 + v2 * 4;
-        v22 = v23 - v2 - 1;
-        if (v22 >= 0) {
-            v21 = v22 + 1;
+    s32 reference_point = context;
+    s8 touched = 0;
+    if (*(s16 *)(context_2 + 24) != 0) {
+        s32 shift_x = frame.value_2;
+        reference_zone = (s32 *)(*(s32 *)zone + first * 4);
+        s16 value_8 = reference_point - first - 1;
+        if (value_8 >= 0) {
+            s32 count = value_8 + 1;
             do {
-                v10 = v8 + 4;
-                v21 = v21 - 1;
-                *(s32 *)v8 += v20;
-                v8 = v10;
-            } while (v21 != 0);
-            v8 = v10;
+                value_4 = (s32)(reference_zone + 1);
+                count--;
+                *reference_zone += shift_x;
+                reference_zone = (s32 *)value_4;
+            } while (count != 0);
+            reference_zone = (s32 *)value_4;
         }
-        if (*&a1 == -1) {
-            v19 = v13 - v2;
+        if (context == -1) {
+            value_6 = last - first;
         } else {
-            v19 = v13 - *&a1 - 1;
-            v8 = v8 + 4;
+            value_6 = last - context - 1;
+            reference_zone++;
         }
-        if (v19 >= 0) {
-            v18 = v19 + 1;
+        if (value_6 >= 0) {
+            s32 rest_count = value_6 + 1;
             do {
-                v9 = v8 + 4;
-                v18 = v18 - 1;
-                *(s32 *)v8 += v20;
-                v8 = v9;
-            } while (v18 != 0);
-            v8 = v9;
+                value_3 = (s32)(reference_zone + 1);
+                rest_count--;
+                *reference_zone += shift_x;
+                reference_zone = (s32 *)value_3;
+            } while (rest_count != 0);
+            reference_zone = (s32 *)value_3;
         }
-        v14 = 1;
+        touched = 1;
     }
-    if (*(s16 *)(v6 + 26) != 0) {
-        v7 = *(s32 *)(v6 + 36);
-        v1 = *(s32 *)(v7 + v4 + 40) + v2;
-        v15 = *(s32 *)(v7 + v4 + 4) + v2 * 4;
-        v17 = *&a1 - v2 - 1;
-        if (v17 >= 0) {
-            v16 = v17 + 1;
+    if (*(s16 *)(context_2 + 26) != 0) {
+        s32 value_9 = *(s32 *)(context_2 + 36);
+        flag_ptr = (s8 *)(*(s32 *)(value_9 + zone_offset + 40) + first);
+        y_ptr = (s32 *)(*(s32 *)(value_9 + zone_offset + 4) + first * 4);
+        s16 value_10 = context - first - 1;
+        if (value_10 >= 0) {
+            s32 y_count = value_10 + 1;
             do {
-                *(s32 *)v15 += *&(*(s32 *)(whole_frame + 0));
-                *(s8 *)v1 = *(s8 *)v1 | v14;
-                v15 = v15 + 4;
-                v1 = v1 + 1;
-                v16 = v16 - 1;
-            } while (v16 != 0);
+                *y_ptr += frame.value;
+                *flag_ptr = *flag_ptr | touched;
+                y_ptr++;
+                flag_ptr++;
+                y_count--;
+            } while (y_count != 0);
         }
-        if (*&a1 == -1) {
-            v12 = v13 - v2;
+        if (context == -1) {
+            value_5 = last - first;
         } else {
-            v15 = v15 + 4;
-            v12 = v13 - *&a1 - 1;
-            v1 = v1 + 1;
+            y_ptr++;
+            value_5 = last - context - 1;
+            flag_ptr++;
         }
-        if (v12 >= 0) {
-            v11 = v12 + 1;
+        if (value_5 >= 0) {
+            s32 y_rest_count = value_5 + 1;
             do {
-                *(s32 *)v15 += *&(*(s32 *)(whole_frame + 0));
-                v15 = v15 + 4;
-                *(s8 *)v1 = *(s8 *)v1 | (v14 | 2);
-                v1 = v1 + 1;
-                v11 = v11 - 1;
-            } while (v11 != 0);
+                *y_ptr += frame.value;
+                y_ptr++;
+                *flag_ptr = *flag_ptr | (touched | 2);
+                flag_ptr++;
+                y_rest_count--;
+            } while (y_rest_count != 0);
         }
-        return v1;
+        return (s32)flag_ptr;
     }
-    return v8;
+    return (s32)reference_zone;
 }

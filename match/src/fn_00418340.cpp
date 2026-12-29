@@ -1,36 +1,31 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-void fn_0053dba0(s32, s32, s32, s32);
-void fn_0090c1d0(s32, s32, s32, s32);
 
-void fn_00418340(s32 a1, s32 a2)
+void compare_nominee_names(s32 first, s32 second)
 {
-    u8 local_fa0[2000];
-    u8 local_7d0[2000];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v3 = *(s32 *)g_00ae23bc;
-    v4 = 0;
-    v5 = *(s32 *)a1;
-    v1 = 0;
-    if (v5 != -1) {
-        v4 = v3 + v5 * 110;
+    char out[2000];
+    char out_2[2000];
+    Person *person;
+    Person *person_2;
+    Person *person_3;
+    person_2 = (Person *)*(s32 *)g_00ae23bc;
+    person_3 = 0;
+    s32 value = *(s32 *)first;
+    person = 0;
+    if (value != -1) {
+        person_3 = &person_2[value];
     }
-    v2 = *(s32 *)a2;
-    if (v2 != -1) {
-        v1 = v3 + v2 * 110;
+    s32 value_2 = *(s32 *)second;
+    if (value_2 != -1) {
+        person = &person_2[value_2];
     }
-    *(s8 *)local_7d0 = 0;
-    if (v4 != 0) {
-        fn_0053dba0(v4, (u32)local_7d0, 2000, 4);
+    out_2[0] = 0;
+    if (person_3 != 0) {
+        format_person_name(person_3, out_2, 2000, 4);
     }
-    *(s8 *)local_fa0 = 0;
-    if (v1 != 0) {
-        fn_0053dba0(v1, (u32)local_fa0, 2000, 4);
+    out[0] = 0;
+    if (person != 0) {
+        format_person_name(person, out, 2000, 4);
     }
-    fn_0090c1d0((u32)local_7d0, (u32)local_fa0, 1, 0);
+    compare_text_folded(out_2, out, 1, 0);
 }

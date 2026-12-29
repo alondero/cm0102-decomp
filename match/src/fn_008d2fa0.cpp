@@ -1,44 +1,34 @@
-#include "match.h"
-
-extern "C" u8 g_009cf684[];
+#include "game.h"
 extern "C" u8 g_00ae2c74[];
-extern "C" u8 g_00b63d60[];
-s8 fn_00669470(s32);
-struct T {
-    s32 fn_005c6710(s32);
-    void fn_008d2fa0(s32, s32, s32, s32);
-};
 
-void T::fn_008d2fa0(s32 a1, s32 a2, s32 a3, s32 a4)
+void TransferManager::get_offer_rule_area(Preferences *offer, s32 area_kind, s32 out_nation, s32 out_continent)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    v2 = *(s32 *)(a1 + 20);
-    if (*(s32 *)v2 == *(s32 *)g_009cf684) {
-        v3 = *(s32 *)(*(s32 *)(a1 + 28) + 83);
-        *(s32 *)a3 = v3;
-        *(s32 *)a4 = v3 != 0 ? *(s32 *)(v3 + 113) : 0;
-        *(s8 *)a2 = 1;
+    Club *competition;
+    Nation *nation;
+    competition = offer->disliked_clubs[1];
+    if (*(s32 *)competition == g_009cf684) {
+        nation = (Nation *)*(s32 *)((s32)offer->favourite_staff[0] + 83);
+        *(s32 *)out_nation = (s32)nation;
+        *(s32 *)out_continent = (s32)(nation != 0 ? nation->continent : 0);
+        *(s8 *)area_kind = 1;
         return;
     }
-    if (((T *)*(s32 *)g_00ae2c74)->fn_005c6710(v2) != 0) {
-        *(s32 *)a3 = 0;
-        *(s32 *)a4 = 0;
-        *(s8 *)a2 = -1;
+    if (((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)competition) != 0) {
+        *(s32 *)out_nation = 0;
+        *(s32 *)out_continent = 0;
+        *(s8 *)area_kind = -1;
         return;
     }
-    v1 = fn_00669470(*(s32 *)(a1 + 20));
-    *(s32 *)a3 = *(s32 *)((u32)g_00b63d60 + v1 * 72);
-    *(s32 *)a4 = *(s32 *)(*(s32 *)(a1 + 20) + 89);
-    if (v1 != 1 && v1 != 0) {
-        if (v1 != 3 && v1 != 4 && v1 != 5 && v1 != 6 && v1 != 7) {
-            *(s8 *)a2 = 1;
+    s8 competition_type = get_competition_nation_slot((Competition *)offer->disliked_clubs[1]);
+    *(s32 *)out_nation = *(s32 *)((u32)nation_season_table + competition_type * 72);
+    *(s32 *)out_continent = *(s32 *)((s32)offer->disliked_clubs[1] + 89);
+    if (competition_type != 1 && competition_type != 0) {
+        if (competition_type != 3 && competition_type != 4 && competition_type != 5 && competition_type != 6 && competition_type != 7) {
+            *(s8 *)area_kind = 1;
             return;
         }
-        *(s8 *)a2 = 2;
+        *(s8 *)area_kind = 2;
         return;
     }
-    *(s8 *)a2 = 4;
+    *(s8 *)area_kind = 4;
 }

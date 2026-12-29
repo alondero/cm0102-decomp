@@ -1,56 +1,52 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-
 #pragma optimize("p", on)
-s32 fn_009323b0(s32 a1, s32 a2)
+
+s32 compare_reputation_rating(s32 first, s32 second)
 {
-    double v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    double v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    if (*(s8 *)(a1 + 14) < 3) {
-        return *(s8 *)(a2 + 14) >= 3;
+    Player *second_player;
+    Person *second_person_copy;
+    Person *second_person;
+    Person *people;
+    Club *second_club;
+    Player *first_player;
+    Person *first_person_copy;
+    Person *first_person;
+    Club *first_club;
+    if (*(s8 *)(first + 14) < 3) {
+        return *(s8 *)(second + 14) >= 3;
     }
-    v7 = *(s8 *)(a2 + 14);
-    if (v7 < 3) {
+    s8 second_games = *(s8 *)(second + 14);
+    if (second_games < 3) {
         return -1;
     }
-    v8 = (double)(*(s16 *)(a1 + 15) * 5 + *(s16 *)(a1 + 17) * 3 + *(s16 *)(a1 + 12)) / (double)*(s8 *)(a1 + 14);
-    v5 = *(s32 *)g_00ae23bc;
-    v1 = (double)(*(s16 *)(a2 + 15) * 5 + *(s16 *)(a2 + 17) * 3 + *(s16 *)(a2 + 12)) / (double)v7;
-    v11 = *(s32 *)a1 * 110 + v5;
-    v10 = v11;
-    v12 = *(s32 *)(v11 + 57);
-    if (v12 != 0) {
-        v8 = v8 * (double)*(s16 *)(v12 + 128) * 0.00019999999494757503;
+    double first_score = (double)(*(s16 *)(first + 15) * 5 + *(s16 *)(first + 17) * 3 + *(s16 *)(first + 12)) / (double)*(s8 *)(first + 14);
+    people = (Person *)*(s32 *)g_00ae23bc;
+    double second_score = (double)(*(s16 *)(second + 15) * 5 + *(s16 *)(second + 17) * 3 + *(s16 *)(second + 12)) / (double)second_games;
+    first_person = &people[*(s32 *)first];
+    first_person_copy = first_person;
+    first_club = first_person->club;
+    if (first_club != 0) {
+        first_score = first_score * (double)first_club->reputation * 0.00019999999494757503;
     }
-    v4 = *(s32 *)a2 * 110 + v5;
-    v6 = *(s32 *)(v4 + 57);
-    v3 = v4;
-    if (v6 != 0) {
-        v1 = v1 * (double)*(s16 *)(v6 + 128) * 0.00019999999494757503;
+    second_person = &people[*(s32 *)second];
+    second_club = second_person->club;
+    second_person_copy = second_person;
+    if (second_club != 0) {
+        second_score = second_score * (double)second_club->reputation * 0.00019999999494757503;
     }
-    v9 = *(s32 *)(v10 + 97);
-    if (v9 != 0) {
-        v8 = v8 * (double)*(s16 *)(v9 + 5) * 0.019999999552965164;
+    first_player = first_person_copy->player;
+    if (first_player != 0) {
+        first_score = first_score * (double)first_player->current_ability * 0.019999999552965164;
     }
-    v2 = *(s32 *)(v3 + 97);
-    if (v2 != 0) {
-        v1 = v1 * (double)*(s16 *)(v2 + 5) * 0.019999999552965164;
+    second_player = second_person_copy->player;
+    if (second_player != 0) {
+        second_score = second_score * (double)second_player->current_ability * 0.019999999552965164;
     }
-    if (v8 > v1) {
+    if (first_score > second_score) {
         return -1;
     }
-    if (v8 < v1) {
+    if (first_score < second_score) {
         return 1;
     }
     return 0;

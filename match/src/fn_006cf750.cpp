@@ -1,148 +1,138 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_006cf750(s8, s8);
-};
-
-void T::fn_006cf750(s8 a1, s8 a2)
+void MatchEng::record_possession_square(s8 team, s8 add_entry)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s16 v2;
-    s8 v3;
-    s8 v16;
-    s32 v22;
-    s8 v23;
-    s32 v24;
-    v2 = *(s16 *)(self + 0x8ed4);
-    if (v2 == 495) {
-        v1 = 0;
+    s8 period;
+    s8 *pointer;
+    s16 period_end_clock = this->period_end_clock;
+    if (period_end_clock == 495) {
+        period = 0;
     } else {
-        v1 = v2 != 990 ? 2 : 1;
+        period = period_end_clock != 990 ? 2 : 1;
     }
-    *(s16 *)(self + v1 * 2 + 532) += 1;
-    *(s16 *)(self + 538) += 1;
-    if (a2 != 0) {
-        v23 = *(s8 *)(self + 0x8e9b);
-        *(s16 *)(self + 510) -= *(s8 *)(v23 + self + 10);
-        v22 = v23 + self;
-        v24 = *(s32 *)(self + 0x8f12);
-        *(s16 *)(self + 520) -= *(s8 *)(v22 + 65);
-        *(s16 *)(self + 530) -= *(s8 *)(v22 + 120);
-        *(s32 *)(self + 0x8f12) = v24 - *(s8 *)(v22 + 0x8d51);
-        *(s32 *)(self + 0x8f26) -= *(s8 *)(v22 + 0x8d88);
-        *(s32 *)(self + 0x8f3a) -= *(s8 *)(v22 + 0x8dbf);
-        *(s32 *)(self + 0x8f4e) -= *(s8 *)(v22 + 0x8df6);
-        *(s32 *)(self + 0x8f62) -= *(s8 *)(v22 + 0x8e2d);
-        *(s32 *)(self + 0x8f76) -= *(s8 *)(v22 + 0x8e64);
-        *(s8 *)(v22 + 0x8d51) = 0;
-        *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8d88) = 0;
-        *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8dbf) = 0;
-        *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8df6) = 0;
-        *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8e2d) = 0;
-        *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8e64) = 0;
-        v16 = *(s8 *)(self + 0x8ea8);
-        if (v16 <= 3) {
-            if (a1 == 0) {
-                *(s32 *)(self + v1 * 4 + 0x8f52) += 1;
-                *(s32 *)(self + 0x8f5e) += 1;
-                *(s32 *)(self + 0x8f62) += 1;
-                *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8e2d) = 1;
+    this->field_214[period]++;
+    this->field_21a++;
+    if (add_entry != 0) {
+        s8 value = this->field_8e9b;
+        this->field_1fe -= *(s8 *)(value + (s32)this + 10);
+        pointer = (s8 *)(value + (s32)this);
+        s32 value_2 = this->field_8f12;
+        this->field_208 -= pointer[65];
+        this->field_212 -= pointer[120];
+        this->field_8f12 = value_2 - pointer[36177];
+        this->field_8f26 -= pointer[36232];
+        this->field_8f3a -= pointer[36287];
+        this->field_8f4e -= pointer[36342];
+        this->field_8f62 -= pointer[36397];
+        this->field_8f76 -= pointer[36452];
+        pointer[36177] = 0;
+        *(s8 *)(this->field_8e9b + (s32)this + 0x8d88) = 0;
+        *(s8 *)(this->field_8e9b + (s32)this + 0x8dbf) = 0;
+        *(s8 *)(this->field_8e9b + (s32)this + 0x8df6) = 0;
+        *(s8 *)(this->field_8e9b + (s32)this + 0x8e2d) = 0;
+        *(s8 *)(this->field_8e9b + (s32)this + 0x8e64) = 0;
+        s8 ball_row = this->ball_row;
+        if (ball_row <= 3) {
+            if (team == 0) {
+                this->field_8f52[period]++;
+                this->field_8f5e++;
+                this->field_8f62++;
+                *(s8 *)(this->field_8e9b + (s32)this + 0x8e2d) = 1;
             } else {
-                if (a1 == 1) {
-                    *(s32 *)(self + v1 * 4 + 0x8f16) += 1;
-                    *(s32 *)(self + 0x8f22) += 1;
-                    *(s32 *)(self + 0x8f26) += 1;
-                    *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8d88) = 1;
+                if (team == 1) {
+                    this->field_8f16[period]++;
+                    this->field_8f22++;
+                    this->field_8f26++;
+                    *(s8 *)(this->field_8e9b + (s32)this + 0x8d88) = 1;
                 }
             }
-            *(s16 *)(self + v1 * 2 + 502) += 1;
-            *(s16 *)(self + 508) += 1;
-            *(s16 *)(self + 510) += 1;
-            *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 10) = 1;
-            *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 65) = 0;
-            *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 120) = 0;
+            this->team_strengths[period + 6] += 1;
+            this->field_1fc++;
+            this->field_1fe++;
+            *(s8 *)(this->field_8e9b + (s32)this + 10) = 1;
+            *(s8 *)(this->field_8e9b + (s32)this + 65) = 0;
+            *(s8 *)(this->field_8e9b + (s32)this + 120) = 0;
         } else {
-            if (v16 < 8) {
-                if (a1 == 0) {
-                    *(s32 *)(self + v1 * 4 + 0x8f2a) += 1;
-                    *(s32 *)(self + 0x8f36) += 1;
-                    *(s32 *)(self + 0x8f3a) += 1;
-                    *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8dbf) = 1;
+            if (ball_row < 8) {
+                if (team == 0) {
+                    this->field_8f2a[period]++;
+                    this->field_8f36++;
+                    this->field_8f3a++;
+                    *(s8 *)(this->field_8e9b + (s32)this + 0x8dbf) = 1;
                 } else {
-                    if (a1 == 1) {
-                        *(s32 *)(self + v1 * 4 + 0x8f3e) += 1;
-                        *(s32 *)(self + 0x8f4a) += 1;
-                        *(s32 *)(self + 0x8f4e) += 1;
-                        *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8df6) = 1;
+                    if (team == 1) {
+                        this->field_8f3e[period]++;
+                        this->field_8f4a++;
+                        this->field_8f4e++;
+                        *(s8 *)(this->field_8e9b + (s32)this + 0x8df6) = 1;
                     }
                 }
-                *(s16 *)(self + v1 * 2 + 512) += 1;
-                *(s16 *)(self + 518) += 1;
-                *(s16 *)(self + 520) += 1;
-                *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 10) = 0;
-                *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 65) = 1;
-                *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 120) = 0;
+                this->field_200[period]++;
+                this->field_206++;
+                this->field_208++;
+                *(s8 *)(this->field_8e9b + (s32)this + 10) = 0;
+                *(s8 *)(this->field_8e9b + (s32)this + 65) = 1;
+                *(s8 *)(this->field_8e9b + (s32)this + 120) = 0;
             } else {
-                if (a1 == 0) {
-                    *(s32 *)(self + v1 * 4 + 0x8f02) += 1;
-                    *(s32 *)(self + 0x8f0e) += 1;
-                    *(s32 *)(self + 0x8f12) += 1;
-                    *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8d51) = 1;
+                if (team == 0) {
+                    this->field_8f02[period]++;
+                    this->field_8f0e++;
+                    this->field_8f12++;
+                    *(s8 *)(this->field_8e9b + (s32)this + 0x8d51) = 1;
                 } else {
-                    if (a1 == 1) {
-                        *(s32 *)(self + v1 * 4 + 0x8f66) += 1;
-                        *(s32 *)(self + 0x8f72) += 1;
-                        *(s32 *)(self + 0x8f76) += 1;
-                        *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 0x8e64) = 1;
+                    if (team == 1) {
+                        this->field_8f66[period]++;
+                        this->field_8f72++;
+                        this->field_8f76++;
+                        *(s8 *)(this->field_8e9b + (s32)this + 0x8e64) = 1;
                     }
                 }
-                *(s16 *)(self + v1 * 2 + 522) += 1;
-                *(s16 *)(self + 528) += 1;
-                *(s16 *)(self + 530) += 1;
-                *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 10) = 0;
-                *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 65) = 0;
-                *(s8 *)(*(s8 *)(self + 0x8e9b) + self + 120) = 1;
+                this->field_20a[period]++;
+                this->field_210++;
+                this->field_212++;
+                *(s8 *)(this->field_8e9b + (s32)this + 10) = 0;
+                *(s8 *)(this->field_8e9b + (s32)this + 65) = 0;
+                *(s8 *)(this->field_8e9b + (s32)this + 120) = 1;
             }
         }
-        *(s8 *)(self + 0x8e9b) += 1;
-        if (*(s8 *)(self + 0x8e9b) >= 55) {
-            *(s8 *)(self + 0x8e9b) = 0;
+        this->field_8e9b++;
+        if (this->field_8e9b >= 55) {
+            this->field_8e9b = 0;
             return;
         }
     } else {
-        if (a1 != -1) {
-            v3 = *(s8 *)(self + 0x8ea8);
-            if (v3 <= 3) {
-                if (a1 == 0) {
-                    *(s32 *)(self + v1 * 4 + 0x8f52) += 1;
-                    *(s32 *)(self + 0x8f5e) += 1;
-                } else if (a1 == 1) {
-                    *(s32 *)(self + v1 * 4 + 0x8f16) += 1;
-                    *(s32 *)(self + 0x8f22) += 1;
+        if (team != -1) {
+            s8 ball_row_2 = this->ball_row;
+            if (ball_row_2 <= 3) {
+                if (team == 0) {
+                    this->field_8f52[period]++;
+                    this->field_8f5e++;
+                } else if (team == 1) {
+                    this->field_8f16[period]++;
+                    this->field_8f22++;
                 }
-                *(s16 *)(self + v1 * 2 + 502) += 1;
-                *(s16 *)(self + 508) += 1;
-            } else if (v3 < 8) {
-                if (a1 == 0) {
-                    *(s32 *)(self + v1 * 4 + 0x8f2a) += 1;
-                    *(s32 *)(self + 0x8f36) += 1;
-                } else if (a1 == 1) {
-                    *(s32 *)(self + v1 * 4 + 0x8f3e) += 1;
-                    *(s32 *)(self + 0x8f4a) += 1;
+                this->team_strengths[period + 6] += 1;
+                this->field_1fc++;
+            } else if (ball_row_2 < 8) {
+                if (team == 0) {
+                    this->field_8f2a[period]++;
+                    this->field_8f36++;
+                } else if (team == 1) {
+                    this->field_8f3e[period]++;
+                    this->field_8f4a++;
                 }
-                *(s16 *)(self + v1 * 2 + 512) += 1;
-                *(s16 *)(self + 518) += 1;
+                this->field_200[period]++;
+                this->field_206++;
             } else {
-                if (a1 == 0) {
-                    *(s32 *)(self + v1 * 4 + 0x8f02) += 1;
-                    *(s32 *)(self + 0x8f0e) += 1;
-                } else if (a1 == 1) {
-                    *(s32 *)(self + v1 * 4 + 0x8f66) += 1;
-                    *(s32 *)(self + 0x8f72) += 1;
+                if (team == 0) {
+                    this->field_8f02[period]++;
+                    this->field_8f0e++;
+                } else if (team == 1) {
+                    this->field_8f66[period]++;
+                    this->field_8f72++;
                 }
-                *(s16 *)(self + v1 * 2 + 522) += 1;
-                *(s16 *)(self + 528) += 1;
+                this->field_20a[period]++;
+                this->field_210++;
             }
         }
     }

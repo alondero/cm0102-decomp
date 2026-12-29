@@ -1,7 +1,4 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     void *prev;
     void *handler;
@@ -9,17 +6,15 @@ struct A1 {
 };
 extern "C" u8 g_00b7431c[];
 struct T {
-    void fn_0059ffb0(u32 *, u32, s8);
-    u32 fn_00785790(u32, u32);
-    u32 fn_007861e0(u32, u32);
+
 };
 
-void T::fn_0059ffb0(u32 *param_1, u32 param_2, s8 param_3)
+void Finance::post_finance_news(u32 *club, u32 value, s8 kind)
 {
     u32 unused_this = (u32)this;
     Message o_local(0x177d, 0);
-    ((T *)(u8 *)&o_local)->fn_00785790(0, *param_1);
-    ((T *)(u8 *)&o_local)->fn_00785790(1, param_2);
-    ((T *)(u8 *)&o_local)->fn_00785790(2, (u32)(s32)param_3);
-    ((T *)*(void **)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_local, (u32)param_1);
+    ((NewsObject *)&o_local)->set_value(0, *club);
+    ((NewsObject *)&o_local)->set_value(1, value);
+    ((NewsObject *)&o_local)->set_value(2, (u32)(s32)kind);
+    ((NewsObject *)(T *)*(void **)g_00b7431c)->send_to_club((char *)&o_local, (Club *)club);
 }

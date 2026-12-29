@@ -1,16 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00661330(s32);
-    void fn_00769c70(s32, s32);
-};
-
-void T::fn_00661330(s32 a1)
+void ArgentinaRules::record_award_winner_italy_rules(TeamAward *award)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 4);
-    if (a1 == *(s32 *)v1 || a1 == *(s32 *)(v1 + 40) || a1 == *(s32 *)(v1 + 60) || a1 == *(s32 *)(v1 + 80) || (s8)(*(s8 *)(*(s32 *)(self + 14) + 284) & 4) != 0 && (a1 == *(s32 *)(v1 + 100) || a1 == *(s32 *)(v1 + 120) || a1 == *(s32 *)(v1 + 140))) {
-        ((T *)self)->fn_00769c70(*(s32 *)*(s32 *)(a1 + 9), a1);
+    Finance *windows;
+    windows = (Finance *)this->windows;
+    if ((s32)award == *(s32 *)windows || (s32)award == (s32)windows->field_28 || (s32)award == (s32)windows->field_3c || (s32)award == (s32)windows->field_50 || (s8)(*(s8 *)(this->field_e + 284) & 4) != 0 && ((s32)award == (s32)windows->field_64 || (s32)award == (s32)windows->field_78 || award == windows->field_8c)) {
+        pick_team_of_week(*(s32 *)award->division, award);
     }
 }

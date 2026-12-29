@@ -1,38 +1,33 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u32 fn_00944c94(void *);
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    u32 fn_0058e330();
-    u32 fn_008687c0();
-};
-
-u32 T::fn_008687c0()
+char *StaffRecords::release_memory()
 {
-    u32 self = (u32)this;
-    u32 p;
-    u32 eax;
-    p = *(u32 *)self;
+    u32 *self = (u32 *)this;
+    char *eax;
+    u32 p = *self;
     if (p) {
-        ((T *)p)->fn_0058e330();
-        eax = fn_00944c94((void *)p);
+        ((FileLlist *)p)->destroy_file_list();
+        eax = delete_object((s32)(void *)p);
     }
-    p = *(u32 *)(self + 4);
+    p = self[1];
     if (p) {
-        ((T *)p)->fn_0058e330();
-        eax = fn_00944c94((void *)p);
+        ((FileLlist *)p)->destroy_file_list();
+        eax = delete_object((s32)(void *)p);
     }
-    eax = *(u32 *)(self + 8);
+    eax = (char *)self[2];
     if (eax) {
-        eax = fn_009452ca(eax);
+        eax = (char *)here::fn_009452ca((u32)eax);
     }
-    eax = *(u32 *)(self + 12);
+    eax = (char *)self[3];
     if (eax) {
-        eax = fn_009452ca(eax);
+        eax = (char *)here::fn_009452ca((u32)eax);
     }
-    p = *(u32 *)(self + 16);
+    p = self[4];
     if (p) {
-        eax = fn_009452ca(p);
+        eax = (char *)here::fn_009452ca(p);
     }
     return eax;
 }

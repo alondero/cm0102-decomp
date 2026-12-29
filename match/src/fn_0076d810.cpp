@@ -1,26 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-
-u8 __stdcall fn_0076d810(u32 arg1, u32 arg2, u8 arg3)
+u8 __stdcall fn_0076d810(u32 person, u32 nation_record, u8 is_youth)
 {
-    u32 block;
-    if (arg3 == 0) {
-        if (*(s16 *)arg2 < 100) {
+    Player *block;
+    if (is_youth == 0) {
+        if (*(s16 *)nation_record < 100) {
             return 0u;
         }
     } else {
-        if (*(s16 *)arg2 < 50) {
+        if (*(s16 *)nation_record < 50) {
             return 0u;
         }
     }
-    block = *(u32 *)(arg1 + 0x61);
-    if (*(s8 *)(block + 0x0f) >= 15) {
+    block = (Player *)*(u32 *)(person + 0x61);
+    if (block->goalkeeper >= 15) {
         return 0u;
     }
-    if (*(s8 *)(block + 0x10) >= 15 || *(s8 *)(block + 0x11) >= 15) {
+    if (block->sweeper >= 15 || block->defender >= 15) {
         return 1u;
     }
-    if (*(s8 *)(block + 0x12) >= 15 || *(s8 *)(block + 0x13) >= 15 || *(s8 *)(block + 0x14) >= 15) {
+    if (block->defensive_midfielder >= 15 || block->midfielder >= 15 || block->attacking_midfielder >= 15) {
         return 2u;
     }
     return 3u;

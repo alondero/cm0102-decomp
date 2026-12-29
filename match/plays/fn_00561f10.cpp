@@ -1,128 +1,89 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c36ec[];
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00b67a14;
-extern "C" s32 g_00b67a20;
-extern "C" u8 g_00b67a34[];
-void fn_005e2eb0(s32, s32, s32, s32);
-void fn_005e3fd0(s32, s32, s32);
-void fn_005e42b0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-struct T {
-    void fn_00403c80();
-    void fn_00403ee0(s32);
-    u32 fn_00561f10(s16);
-};
+#pragma pack(1)
 
-u32 T::fn_00561f10(s16 a1)
+u32 Display::update_scrollbar(s16 area)
 {
-    u8 whole_frame[568];
+    struct Frame {
+        u8 unused[4];
+        char text[52];
+        u8 unused_2[512];
+    } frame;
     s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    v2 = a1 * 3057 + self;
-    v1 = v2 + 2942;
-    if (v1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c36ec, v1, v1, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1823);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v1);
-            *(s32 *)g_00b67a34 = v1;
-        }
+    League *bar;
+    char *stage;
+    Area *area_2;
+    char *stage_2;
+    s32 value = area * 3057 + self;
+    bar = (League *)(value + 2942);
+    if (bar == 0) {
+        REPORT_ERROR(display_source, 1823);
         return 0;
     }
-    memcpy((s32 *)(*(u8 (*)[52])(whole_frame + 4)), (s32 *)v1, 49);
-    *(s8 *)(v1 + 48) = 0;
-    if (*(s32 *)g_00b67a34 != 0) {
-        v13 = *(s32 *)v1;
-        v12 = g_00b67a20;
-        v11 = g_00b67a14;
-        if (v12 >= v13 && v12 <= *(s32 *)(v1 + 8) && v11 >= *(s32 *)(v1 + 4) && v11 <= *(s32 *)(v1 + 16) - 1) {
-            v18 = *(s32 *)(v1 + 28) - 1;
-            *(s8 *)(v1 + 48) = 1;
-            *(s32 *)(v1 + 28) = v18 > 0 ? v18 : 0;
-        } else if (v12 >= v13 && v12 <= *(s32 *)(v1 + 8) && v11 >= *(s32 *)(v1 + 20) + 1 && v11 <= *(s32 *)(v1 + 12)) {
-            v17 = *(s32 *)(v1 + 24);
-            v16 = *(s32 *)(v1 + 28) + 1;
-            if (v16 >= v17) {
-                v16 = v17;
+    memcpy((s32 *)frame.text, (s32 *)bar, 49);
+    *(s8 *)&bar->current_stage = 0;
+    if (left_button_down != 0) {
+        s32 left = *(s32 *)bar;
+        s32 mouse_x_2 = mouse_x;
+        s32 mouse_y_2 = mouse_y;
+        if (mouse_x_2 >= left && mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= (s32)bar->competition && mouse_y_2 <= (s32)bar->match_list - 1) {
+            s32 value_2 = bar->field_1c - 1;
+            *(s8 *)&bar->current_stage = 1;
+            bar->field_1c = value_2 > 0 ? value_2 : 0;
+        } else if (mouse_x_2 >= left && mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= (s32)(bar->qualified + 1) && mouse_y_2 <= (s32)bar->child_stages) {
+            s32 average_table = bar->average_table;
+            s32 value_3 = bar->field_1c + 1;
+            if (value_3 >= average_table) {
+                value_3 = average_table;
             }
-            *(s32 *)(v1 + 28) = v16;
-            *(s8 *)(v1 + 48) = 2;
-        } else if (v12 >= v13) {
-            if (v12 <= *(s32 *)(v1 + 8) && v11 >= *(s32 *)(v1 + 16) && v11 <= *(s32 *)(v1 + 36) - 1) {
-                *(s32 *)(v1 + 28) = *(s32 *)(v1 + 28) - *(u8 *)(v2 + 2992) > 0 ? *(s32 *)(v1 + 28) - *(u8 *)(v2 + 2992) : 0;
-            } else if (v12 >= v13 && v12 <= *(s32 *)(v1 + 8) && v11 >= *(s32 *)(v1 + 40) + 1 && v11 <= *(s32 *)(v1 + 20)) {
-                v14 = *(u8 *)(v2 + 2992) + *(s32 *)(v1 + 28);
-                v15 = *(s32 *)(v1 + 24);
-                if (v14 >= v15) {
-                    v14 = v15;
+            bar->field_1c = value_3;
+            *(s8 *)&bar->current_stage = 2;
+        } else if (mouse_x_2 >= left) {
+            if (mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= (s32)bar->match_list && mouse_y_2 <= bar->field_24 - 1) {
+                bar->field_1c = bar->field_1c - *(u8 *)(value + 2992) > 0 ? bar->field_1c - *(u8 *)(value + 2992) : 0;
+            } else if (mouse_x_2 >= left && mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= (s32)(bar->prize_pool + 1) && mouse_y_2 <= (s32)bar->qualified) {
+                s32 value_4 = *(u8 *)(value + 2992) + bar->field_1c;
+                s32 average_table_2 = bar->average_table;
+                if (value_4 >= average_table_2) {
+                    value_4 = average_table_2;
                 }
-                *(s32 *)(v1 + 28) = v14;
-            } else if (v12 >= v13 && v12 <= *(s32 *)(v1 + 8) && v11 >= *(s32 *)(v1 + 36) && v11 <= *(s32 *)(v1 + 40)) {
+                bar->field_1c = value_4;
+            } else if (mouse_x_2 >= left && mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= bar->field_24 && mouse_y_2 <= (s32)bar->prize_pool) {
                 *(s32 *)self = 2;
-                v10 = g_00b67a14;
-                *(s16 *)(self + 0x12f52f) = a1;
-                *(s32 *)(self + 0x12f50d) = v10;
+                s32 mouse_y_3 = mouse_y;
+                *(s16 *)(self + 0x12f52f) = area;
+                *(s32 *)(self + 0x12f50d) = mouse_y_3;
             }
         }
     }
-    v9 = *(s32 *)(v1 + 28);
-    v5 = *(s32 *)((*(u8 (*)[52])(whole_frame + 4)) + 28);
-    if (v9 != v5) {
-        v7 = *(s32 *)(v1 + 32);
-        v8 = (*(s32 *)(v1 + 20) - v7 - *(s32 *)(v1 + 16) + 1) * v9 / *(s32 *)(v1 + 24) + *(s32 *)(v1 + 16);
-        *(s32 *)(v1 + 36) = v8;
-        v6 = *(s32 *)(v1 + 44);
-        *(s32 *)(v1 + 40) = v8 + v7 - 1;
-        if (v6 != 0) {
-            fn_005e3fd0(*(s32 *)v1, *(s32 *)(v1 + 4), v6);
-            fn_005e42b0(*(s32 *)(v1 + 44));
-            *(s32 *)(v1 + 44) = 0;
+    s32 position = bar->field_1c;
+    s32 old_position = *(s32 *)&frame.text[28];
+    if (position != old_position) {
+        s32 value_5 = bar->field_20;
+        s32 value_6 = ((s32)bar->qualified - value_5 - (s32)bar->match_list + 1) * position / bar->average_table + (s32)bar->match_list;
+        bar->field_24 = value_6;
+        stage_2 = bar->stage;
+        bar->prize_pool = (char *)(value_6 + value_5 - 1);
+        if (stage_2 != 0) {
+            draw_saved_image(*(s32 *)bar, (s32)bar->competition, stage_2);
+            free_image(bar->stage);
+            bar->stage = 0;
         }
-        v4 = v2 + 4;
-        ((T *)v4)->fn_00403c80();
-        fn_005e2eb0(*(s32 *)v1, *(s32 *)(v1 + 4), *(s32 *)(v1 + 8), *(s32 *)(v1 + 12));
-        ((T *)v4)->fn_00403ee0(*(s32 *)(v1 + 28) - v5);
+        area_2 = (Area *)(value + 4);
+        area_2->draw_scrollbar();
+        present_screen_area(*(s32 *)bar, (s32)bar->competition, (s32)bar->stats, (s32)bar->child_stages);
+        area_2->scroll_by_lines(bar->field_1c - old_position);
         return 1;
     }
-    if (*(s8 *)(v1 + 48) != *(s8 *)((*(u8 (*)[52])(whole_frame + 4)) + 48)) {
-        v3 = *(s32 *)(v1 + 44);
-        if (v3 != 0) {
-            fn_005e3fd0(*(s32 *)v1, *(s32 *)(v1 + 4), v3);
-            fn_005e42b0(*(s32 *)(v1 + 44));
-            *(s32 *)(v1 + 44) = 0;
+    if (*(s8 *)&bar->current_stage != frame.text[48]) {
+        stage = bar->stage;
+        if (stage != 0) {
+            draw_saved_image(*(s32 *)bar, (s32)bar->competition, stage);
+            free_image(bar->stage);
+            bar->stage = 0;
         }
-        ((T *)(v2 + 4))->fn_00403c80();
-        fn_005e2eb0(*(s32 *)v1, *(s32 *)(v1 + 4), *(s32 *)(v1 + 8), *(s32 *)(v1 + 12));
+        ((Area *)(value + 4))->draw_scrollbar();
+        present_screen_area(*(s32 *)bar, (s32)bar->competition, (s32)bar->stats, (s32)bar->child_stages);
     }
     return 0;
 }

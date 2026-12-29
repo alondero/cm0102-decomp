@@ -1,71 +1,54 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009899fc[];
-extern "C" u8 g_009b5348[];
-extern "C" u8 g_00aa1a64[];
-extern "C" u8 g_00aa1a70[];
-extern "C" u8 g_00aa1a90[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
+#include "game.h"
 extern "C" s32 g_00ae23a8;
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00de1f64[];
-s32 fn_005453f0(s32);
-s32 fn_00545880(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090cba0(s32, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945a60(s32, s32);
-extern "C" s32 fn_00945b00(s32, s32);
+namespace here {
+    s32 fn_00945a60(s32, s32) throw();
+}
 
-void fn_00905d40()
+void check_euro_config()
 {
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v2 = fn_00945b00(fn_0090bde0((u32)g_009b5348, (u32)g_00aa1a64), (u32)g_009899fc);
-    if (v2 != 0) {
-        v1 = fn_0090cba0(v2, (u32)local_c8);
-        if (v1 != 0) {
+    char out_line[200];
+    s32 has_line;
+    char *file;
+    Club *club;
+    s32 j;
+    s32 unused;
+    s32 i;
+    s32 unused_2;
+    file = open_file(build_file_path(extra_data_folder, g_00aa1a64), text_read_mode);
+    if (file != 0) {
+        has_line = read_text_line(file, out_line);
+        if (has_line != 0) {
             do {
-                if (*(s8 *)local_c8 == 42) {
-                    for (v6 = 0; v6 < *(s32 *)g_00ae2350; v6 = v6 + 1) {
-                        if (fn_00945a60((u32)local_c8, fn_005453f0(v6 * 290 + g_00ae23a8)) != 0) {
-                            if (g_00ae23a8 + v6 * 290 == 0) {
+                if (out_line[0] == 42) {
+                    for (i = 0; i < nation_count; i++) {
+                        if (here::fn_00945a60((u32)out_line, (s32)get_nation_name((Nation *)(i * 290 + g_00ae23a8))) != 0) {
+                            if (g_00ae23a8 + i * 290 == 0) {
                                 break;
                             }
-                            v1 = fn_0090cba0(v2, (u32)local_c8);
-                            if (v1 != 0) {
-                                while (*(s8 *)local_c8 != 42) {
-                                    v4 = 0;
-                                    v3 = 0;
-                                    if (*(s32 *)g_00ae235c > 0) {
+                            has_line = read_text_line(file, out_line);
+                            if (has_line != 0) {
+                                while (out_line[0] != 42) {
+                                    j = 0;
+                                    club = 0;
+                                    if (club_count > 0) {
                                         do {
-                                            if (fn_00945a60((u32)local_c8, fn_00545880(v4 * 581 + *(s32 *)g_00ae23b4)) != 0) {
-                                                v3 = *(s32 *)g_00ae23b4 + v4 * 581;
+                                            if (here::fn_00945a60((u32)out_line, (s32)get_club_name(&clubs[j])) != 0) {
+                                                club = &clubs[j];
                                                 break;
                                             }
-                                            v4 = v4 + 1;
-                                            v3 = v3 + 581;
-                                        } while (v4 < *(s32 *)g_00ae235c);
-                                        if (v3 != 0) {
+                                            j++;
+                                            club++;
+                                        } while (j < club_count);
+                                        if (club != 0) {
                                             goto L23_l;
                                         }
                                     }
-                                    fn_00944c9f((u32)g_00de1f64, (u32)g_00aa1a70, (u32)local_c8);
-                                    fn_005e8290((u32)g_009870e0, (u32)g_00de1f64, 0);
+                                    print_to_text(text_buffer, g_00aa1a70, out_line);
+                                    show_message(error_title, text_buffer, 0);
                                 L23_l:;
                                     ;
-                                    v1 = fn_0090cba0(v2, (u32)local_c8);
-                                    if (v1 == 0) {
+                                    has_line = read_text_line(file, out_line);
+                                    if (has_line == 0) {
                                         goto L11_l;
                                     }
                                 }
@@ -74,16 +57,16 @@ void fn_00905d40()
                             goto L11_l;
                         }
                     }
-                    fn_00944c9f((u32)g_00de1f64, (u32)g_00aa1a90, (u32)local_c8);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00de1f64, 0);
-                    v1 = fn_0090cba0(v2, (u32)local_c8);
+                    print_to_text(text_buffer, g_00aa1a90, out_line);
+                    show_message(error_title, text_buffer, 0);
+                    has_line = read_text_line(file, out_line);
                 }
             L10_l:;
                 ;
-            } while (v1 != 0);
+            } while (has_line != 0);
         }
     L11_l:;
         ;
-        fn_00945a09(v2);
+        close_file((s32)file);
     }
 }

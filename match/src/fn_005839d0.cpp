@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_005839d0(s32, s32);
-};
-
-s32 T::fn_005839d0(s32 a1, s32 a2)
+s32 EuropeanCup::return_zero_for_pair(s32 param_a, s32 param_b)
 {
-    s32 self = (s32)this;
     return 0;
 }

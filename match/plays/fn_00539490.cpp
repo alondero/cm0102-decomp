@@ -1,166 +1,164 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 abs(s32);
-void fn_0053a8b0(s32, s32, s32, s32);
-void fn_0053a980(s32, s32, s32);
+#pragma pack(1)
 
-void fn_00539490(s32 a1)
+void balance_staff_attributes(Person *person)
 {
-    u8 whole_frame[624];
-
-
-
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s16 v14;
-    s32 v15;
-    s32 v16;
-    s8 v17;
-    s32 v18;
-    s16 v19;
-    s8 v20;
-    s16 v21;
-    s8 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    if (a1 != 0) {
-        v1 = *(s32 *)(a1 + 105);
-        if (v1 != 0) {
-            v24 = 63;
-            v25 = (u32)((*(u8 (*)[192])(whole_frame + 32)) + 2);
+    struct Frame {
+        u8 unused[6];
+        u8 text[6];
+        u8 unused_2[20];
+        char text_2[192];
+        s32 values[100];
+    } frame;
+    NonPlayer *non_player;
+    s8 value;
+    s8 count;
+    s32 value_2;
+    s32 count_2;
+    s32 value_3;
+    s8 count_3;
+    s32 value_4;
+    s32 value_5;
+    s16 value_6;
+    s32 value_7;
+    s16 value_8;
+    s32 value_9;
+    s16 value_10;
+    s32 value_11;
+    s32 value_12;
+    s8 rated_count;
+    s32 total;
+    s16 value_13;
+    s8 count_4;
+    s16 value_14;
+    s8 value_15;
+    s32 value_16;
+    s32 left;
+    s32 value_17;
+    if (person != 0) {
+        non_player = person->non_player;
+        if (non_player != 0) {
+            value_17 = (u32)&frame.text_2[2];
+            for (left = 63; left != 0; left--) {
+                *(s16 *)(value_17 - 2) = -127;
+                *(s8 *)value_17 = -127;
+                value_17 += 3;
+            }
+            unpack_staff_attributes((u8 *)non_player, person, (u8 *)frame.text_2, frame.text);
+            *(s8 *)&frame.text[1] = 0;
+            value_5 = (u32)frame.text_2 + *(s8 *)frame.text * 3;
             do {
-                *(s16 *)(v25 - 2) = -127;
-                *(s8 *)v25 = -127;
-                v25 = v25 + 3;
-                v24 = v24 - 1;
-            } while (v24 != 0);
-            fn_0053a8b0(v1, a1, (u32)(*(u8 (*)[192])(whole_frame + 32)), (u32)(*(u8 (*)[6])(whole_frame + 6)));
-            *(s8 *)((*(u8 (*)[6])(whole_frame + 6)) + 1) = 0;
-            v9 = (u32)(*(u8 (*)[192])(whole_frame + 32)) + *(s8 *)(*(u8 (*)[6])(whole_frame + 6)) * 3;
-            do {
-                v5 = 0;
-                v21 = *(s16 *)v9;
-                *(s32 *)((*(u8 (*)[6])(whole_frame + 6)) + 2) = 40;
+                count_2 = 0;
+                value_14 = *(s16 *)value_5;
+                *(s32 *)&frame.text[2] = 40;
                 do {
-                    v20 = *(s8 *)(*(u8 (*)[6])(whole_frame + 6));
-                    v18 = 0;
-                    v17 = 0;
-                    v23 = 255;
-                    v18 = 0;
-                    v17 = 0;
-                    v23 = 255;
-                    if (v21 != -127) {
-                        v19 = v21;
+                    count_4 = *(s8 *)frame.text;
+                    total = 0;
+                    rated_count = 0;
+                    value_16 = 255;
+                    total = 0;
+                    rated_count = 0;
+                    value_16 = 255;
+                    if (value_14 != -127) {
+                        value_13 = value_14;
                         do {
-                            if (abs(v19) <= *(s16 *)((*(u8 (*)[6])(whole_frame + 6)) + 2)) {
-                                v18 = v18 + v19;
-                                v17 = v17 + 1;
-                                *(s32 *)((u32)(*(u8 (*)[400])(whole_frame + 224)) + v20 * 4) = 1;
+                            if (abs(value_13) <= *(s16 *)&frame.text[2]) {
+                                total += value_13;
+                                rated_count++;
+                                frame.values[count_4] = 1;
                             } else {
-                                *(s32 *)((u32)(*(u8 (*)[400])(whole_frame + 224)) + v20 * 4) = 0;
-                                if (v20 == 19 && ((s8)v23 == -1 || *(s16 *)((*(u8 (*)[192])(whole_frame + 32)) + 57) > *(s16 *)((u32)(*(u8 (*)[192])(whole_frame + 32)) + (s8)v23 * 3))) {
-                                    v23 = 19;
+                                frame.values[count_4] = 0;
+                                if (count_4 == 19 && ((s8)value_16 == -1 || *(s16 *)&frame.text_2[57] > *(s16 *)((u32)frame.text_2 + (s8)value_16 * 3))) {
+                                    value_16 = 19;
                                 }
                             }
-                            v22 = v23;
-                            v20 = v20 + 1;
-                            v19 = *(s16 *)((u32)(*(u8 (*)[192])(whole_frame + 32)) + v20 * 3);
-                        } while (v19 != -127);
-                        if (v17 >= 6) {
+                            value_15 = value_16;
+                            count_4++;
+                            value_13 = *(s16 *)((u32)frame.text_2 + count_4 * 3);
+                        } while (value_13 != -127);
+                        if (rated_count >= 6) {
                             break;
                         }
                     }
-                    v22 = v23;
-                    *(s32 *)((*(u8 (*)[6])(whole_frame + 6)) + 2) += 10;
-                } while (v17 < 6);
-                if (v22 > -1) {
-                    *(s32 *)((u32)(*(u8 (*)[400])(whole_frame + 224)) + v22 * 4) = 1;
+                    value_15 = value_16;
+                    *(s32 *)&frame.text[2] += 10;
+                } while (rated_count < 6);
+                if (value_15 > -1) {
+                    frame.values[value_15] = 1;
                 }
-                v7 = *(s8 *)(*(u8 (*)[6])(whole_frame + 6));
-                if (v21 != -127) {
-                    v6 = 0;
+                count_3 = *(s8 *)frame.text;
+                if (value_14 != -127) {
+                    value_3 = 0;
                     do {
-                        if (v7 != v22) {
-                            if (*(s32 *)((u32)(*(u8 (*)[400])(whole_frame + 224)) + v7 * 4) == 1) {
-                                v15 = (u32)(*(u8 (*)[192])(whole_frame + 32)) + v7;
-                                *(s16 *)(v15 + v7 * 2) += -5 - v18 / v17;
-                                v16 = v15 + v7 * 2;
-                                v14 = *(s16 *)(v15 + v7 * 2);
-                                if (v14 < -125) {
-                                    *(s16 *)v16 = -125;
-                                } else if (v14 > 125) {
-                                    *(s16 *)v16 = 125;
+                        if (count_3 != value_15) {
+                            if (frame.values[count_3] == 1) {
+                                value_11 = (u32)frame.text_2 + count_3;
+                                ((s16 *)value_11)[count_3] += -5 - total / rated_count;
+                                value_12 = value_11 + count_3 * 2;
+                                value_10 = ((s16 *)value_11)[count_3];
+                                if (value_10 < -125) {
+                                    *(s16 *)value_12 = -125;
+                                } else if (value_10 > 125) {
+                                    *(s16 *)value_12 = 125;
                                 } else {
-                                    *(s16 *)v16 = v14;
+                                    *(s16 *)value_12 = value_10;
                                 }
                             } else {
-                                if (*(s8 *)((*(u8 (*)[6])(whole_frame + 6)) + 1) == 0) {
-                                    v8 = (u32)(*(u8 (*)[192])(whole_frame + 32)) + v7;
-                                    if (*(s16 *)(v8 + v7 * 2) > 0) {
-                                        v5 = v5 + 1;
-                                        v6 = v6 + *(s16 *)(v8 + v7 * 2);
+                                if (*(s8 *)&frame.text[1] == 0) {
+                                    value_4 = (u32)frame.text_2 + count_3;
+                                    if (((s16 *)value_4)[count_3] > 0) {
+                                        count_2++;
+                                        value_3 += ((s16 *)value_4)[count_3];
                                         goto L31_l;
                                     }
                                 }
-                                *(s32 *)((u32)(*(u8 (*)[400])(whole_frame + 224)) + v7 * 4) = 1;
+                                frame.values[count_3] = 1;
                             }
                         L31_l:;
                             ;
-                            if (*(s8 *)(a1 + 61) == 10 || *(s8 *)(a1 + 40) == 10) {
-                                if (v7 != 19) {
-                                    v13 = (u32)(*(u8 (*)[192])(whole_frame + 32)) + v7 * 3;
-                                    v12 = *(s16 *)v13;
-                                    v11 = v12;
-                                    if (v12 >= -80) {
-                                        v11 = -80;
+                            if (person->club_job == 10 || person->national_job == 10) {
+                                if (count_3 != 19) {
+                                    value_9 = (u32)frame.text_2 + count_3 * 3;
+                                    value_8 = *(s16 *)value_9;
+                                    value_7 = value_8;
+                                    if (value_8 >= -80) {
+                                        value_7 = -80;
                                     }
-                                    *(s16 *)v13 = v11;
+                                    *(s16 *)value_9 = value_7;
                                 } else {
-                                    v10 = *(s16 *)((*(u8 (*)[192])(whole_frame + 32)) + 57);
-                                    if (v10 > 0) {
-                                    } else {
-                                        v10 = 0;
+                                    value_6 = *(s16 *)&frame.text_2[57];
+                                    if (value_6 <= 0) {
+                                        value_6 = 0;
                                     }
-                                    *(s16 *)((*(u8 (*)[192])(whole_frame + 32)) + 57) = v10;
+                                    *(s16 *)&frame.text_2[57] = value_6;
                                 }
                             }
                         }
-                        v7 = v7 + 1;
-                    } while (*(s16 *)((u32)(*(u8 (*)[192])(whole_frame + 32)) + v7 * 3) != -127);
+                        count_3++;
+                    } while (*(s16 *)((u32)frame.text_2 + count_3 * 3) != -127);
                 } else {
-                    v6 = 0;
+                    value_3 = 0;
                 }
-                v3 = *(s8 *)(*(u8 (*)[6])(whole_frame + 6));
-                if (*(s16 *)v9 != -127) {
+                count = *(s8 *)frame.text;
+                if (*(s16 *)value_5 != -127) {
                     do {
-                        if (v5 == 0 || v6 <= 28) {
+                        if (count_2 == 0 || value_3 <= 28) {
                             break;
                         }
-                        if (*(s32 *)((u32)(*(u8 (*)[400])(whole_frame + 224)) + v3 * 4) != 1) {
-                            v4 = (u32)(*(u8 (*)[192])(whole_frame + 32)) + v3 * 3;
-                            *(s16 *)v4 -= (v6 - 28) / v5;
-                            if (*(s16 *)v4 < 0) {
-                                *(s16 *)v4 = 0;
+                        if (frame.values[count] != 1) {
+                            value_2 = (u32)frame.text_2 + count * 3;
+                            *(s16 *)value_2 -= (value_3 - 28) / count_2;
+                            if (*(s16 *)value_2 < 0) {
+                                *(s16 *)value_2 = 0;
                             }
                         }
-                        v3 = v3 + 1;
-                    } while (*(s16 *)((u32)(*(u8 (*)[192])(whole_frame + 32)) + v3 * 3) != -127);
+                        count++;
+                    } while (*(s16 *)((u32)frame.text_2 + count * 3) != -127);
                 }
-                v2 = *(s8 *)((*(u8 (*)[6])(whole_frame + 6)) + 1) += 1;
-            } while (v2 < 2);
-            fn_0053a980(v1, a1, (u32)(*(u8 (*)[192])(whole_frame + 32)));
+                value = *(s8 *)&frame.text[1] += 1;
+            } while (value < 2);
+            pack_staff_attributes(non_player, person, frame.text_2);
         }
     }
 }

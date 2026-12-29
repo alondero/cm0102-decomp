@@ -1,92 +1,84 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-struct T {
-    void fn_0068d0d0(s32, s32);
-    s32 fn_0068d1b0();
-    u32 fn_008c5e40(s32, s32);
-};
-
-u32 T::fn_008c5e40(s32 a1, s32 a2)
+Person *TransferManager::find_club_exchange_offers(Person *person, LinkedList *out_list)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v2 = 0;
-    if (a1 != 0 && *(s32 *)a1 >= *(s32 *)g_00ae2364) {
+    s32 count;
+    s32 i;
+    s32 *offer_slot;
+    s32 entry;
+    s32 players_2;
+    s32 offer;
+    s8 stage;
+    s32 club_id;
+    s32 club;
+    s32 unused;
+    s32 unused_2;
+    i = 0;
+    if (person != 0 && *(s32 *)person >= person_count) {
         return 0;
     }
-    if (*(s8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8 + 2) == 0) {
+    if (*(s8 *)((s32)this->person_flags + *(s32 *)person * 8 + 2) == 0) {
         return 0;
     }
-    if (club_of(a1) != 0) {
-        v9 = club_of(a1);
-        v8 = *(s32 *)v9;
-        v3 = *(s32 *)self;
-        if (*(s32 *)(self + 4) > 0) {
-            v1 = 0;
+    if (club_of(person) != 0) {
+        club = (s32)club_of(person);
+        club_id = *(s32 *)club;
+        offer_slot = (s32 *)*(s32 *)this;
+        if (this->offer_total > 0) {
+            count = 0;
             do {
-                v6 = *(s32 *)v3;
-                if (v6 != 0 && *(s32 *)(v6 + 8) == v8) {
-                    v7 = *(s8 *)(v6 + 44);
-                    if (v7 != 2 && v7 != 3 && v7 != 20) {
-                        if (v7 != 15) {
-                            if (v7 != 16 && v7 != 4) {
+                offer = *offer_slot;
+                if (offer != 0 && *(s32 *)(offer + 8) == club_id) {
+                    stage = *(s8 *)(offer + 44);
+                    if (stage != 2 && stage != 3 && stage != 20) {
+                        if (stage != 15) {
+                            if (stage != 16 && stage != 4) {
                                 goto L22_l;
                             }
                         } else {
                             goto L21_l;
                         }
                     }
-                    if (v7 != 15) {
+                    if (stage != 15) {
                         goto L31_l;
                     }
                 L21_l:;
                     ;
-                    if (*(u8 *)(v6 + 46) >= 3) {
+                    if (*(u8 *)(offer + 46) >= 3) {
                         goto L31_l;
                     }
                 L22_l:;
                     ;
-                    v5 = *(s32 *)(v6 + 4);
-                    if (v5 != 0) {
-                        *(s32 *)(v5 + 10) = *(s32 *)(v5 + 2);
-                        v4 = ((T *)*(s32 *)(*(s32 *)v3 + 4))->fn_0068d1b0();
-                        if (v4 != 0) {
+                    players_2 = *(s32 *)(offer + 4);
+                    if (players_2 != 0) {
+                        *(s32 *)(players_2 + 10) = *(s32 *)(players_2 + 2);
+                        entry = ((LinkedList *)*(s32 *)(*offer_slot + 4))->next_item();
+                        if (entry != 0) {
                             do {
-                                if (*(s32 *)v4 == *(s32 *)a1) {
-                                    if (a2 != 0) {
-                                        ((T *)a2)->fn_0068d0d0(*(s32 *)v3 + 32, 4);
+                                if (*(s32 *)entry == *(s32 *)person) {
+                                    if (out_list != 0) {
+                                        out_list->append_item(*offer_slot + 32, 4);
                                     }
-                                    v1 = v1 + 1;
+                                    count++;
                                     break;
                                 }
-                                v4 = ((T *)*(s32 *)(*(s32 *)v3 + 4))->fn_0068d1b0();
-                            } while (v4 != 0);
+                                entry = ((LinkedList *)*(s32 *)(*offer_slot + 4))->next_item();
+                            } while (entry != 0);
                         }
                     }
-                    if (v1 == *(u8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8 + 2)) {
+                    if (count == *(u8 *)((s32)this->person_flags + *(s32 *)person * 8 + 2)) {
                         break;
                     }
                 }
             L31_l:;
                 ;
-                v2 = v2 + 1;
-                v3 = v3 + 4;
-            } while (v2 < *(s32 *)(self + 4));
+                i++;
+                offer_slot++;
+            } while (i < this->offer_total);
         } else {
-            v1 = 0;
+            count = 0;
         }
-        return v1;
+        return (Person *)count;
     }
     return 0;
 }

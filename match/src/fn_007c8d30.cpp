@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_007c8d30(u32);
-    void fn_007c8d50();
-};
-
-u32 T::fn_007c8d30(u32 flags)
+PolFirst *PolFirst::delete_this(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_007c8d50();
+    ((PolFirst *)self)->destruct_first_league();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (PolFirst *)self;
 }

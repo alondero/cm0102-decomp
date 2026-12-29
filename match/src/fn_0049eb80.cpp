@@ -1,42 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099c15c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-s8 fn_0049eb80(s8 a1, s32 a2)
+s8 get_history_tab_for_record(s8 record_type, s32 out_value_index)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    u32 v1;
-    v1 = a1 - 1;
-    switch ((s32)v1) {
+    char file_type[256];
+    char file_name[256];
+    u32 value = record_type - 1;
+    switch ((s32)value) {
     case 5:
     case 6:
     case 7:
-        if (a2 != 0) {
-            *(s32 *)a2 = 11;
+        if (out_value_index != 0) {
+            *(s32 *)out_value_index = 11;
             return 3;
         }
         break;
     case 8:
     case 9:
-        if (a2 != 0) {
-            *(s32 *)a2 = 14;
+        if (out_value_index != 0) {
+            *(s32 *)out_value_index = 14;
         }
         return 4;
     case 10:
     case 11:
     case 12:
     case 13:
-        if (a2 != 0) {
-            *(s32 *)a2 = 17;
+        if (out_value_index != 0) {
+            *(s32 *)out_value_index = 17;
         }
         return 5;
     case 0:
@@ -45,8 +34,8 @@ s8 fn_0049eb80(s8 a1, s32 a2)
     case 2:
     case 3:
     case 4:
-        if (a2 != 0) {
-            *(s32 *)a2 = 20;
+        if (out_value_index != 0) {
+            *(s32 *)out_value_index = 20;
         }
         return 6;
     case 14:
@@ -57,15 +46,15 @@ s8 fn_0049eb80(s8 a1, s32 a2)
     case 19:
     case 20:
     case 21:
-        if (a2 != 0) {
-            *(s32 *)a2 = 23;
+        if (out_value_index != 0) {
+            *(s32 *)out_value_index = 23;
         }
         return 7;
     default:
-        fn_00944cff((u32)g_0099c15c, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x232b);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path(comp_screens_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x232b);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         break;
     }
     return 3;

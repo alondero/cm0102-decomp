@@ -1,38 +1,27 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_004bf850(s8, s8, s16, s16);
+}
 
-extern "C" u8 g_009cf6f0[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00dd7f00[];
-s32 fn_004bf850(s8, s8, s16, s16);
-struct T {
-    s32 fn_00633c10(s32, s8, s32, s32, s32, s32);
-    void fn_0086bdd0(s32, s32, s16, s16, s8);
-    void fn_0086c000(s32, s32, s32, s16, s32);
-};
-
-s32 T::fn_00633c10(s32 a1, s8 a2, s32 a3, s32 a4, s32 a5, s32 a6)
+s32 IntertotoCup::award_club_outcome(Club *club, s8 outcome, s32 stage, s32 round, s32 fixture, s32 extra)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    s16 v3;
-    if (a2 == 1) {
-        ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)g_009cf6f0 * 107 + *(s32 *)g_00ae23d0, 0, 10, (s8)fn_004bf850(60, 100, *(s16 *)(a5 + 52), *(s16 *)(self + 60)));
-        *(s32 *)(a1 + 475) = *(s32 *)g_009cf6f0;
+    if (outcome == 1) {
+        staff_records->record_individual_award(club, &competitions[g_009cf6f0], 0, 10, (s8)here::fn_004bf850(60, 100, *(s16 *)(fixture + 52), this->field_3c));
+        club->euro_flag = g_009cf6f0;
         return 0;
     }
-    if (a2 == 0) {
-        v1 = *(s16 *)(self + 60);
-        v2 = *(s16 *)(a5 + 52);
-        v3 = v2 + 1;
-        if (v3 < v1) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), *(s16 *)(a5 + 50), *(s16 *)(*(s32 *)(self + 163) + v3 * 104 + 7), (s8)(v2 * 99 / (v1 - 1) + 1));
+    if (outcome == 0) {
+        s16 value = this->field_3c;
+        s16 value_2 = *(s16 *)(fixture + 52);
+        s16 value_3 = value_2 + 1;
+        if (value_3 < value) {
+            staff_records->record_individual_award(club, this->competition, *(s16 *)(fixture + 50), *(s16 *)(this->field_a3 + value_3 * 104 + 7), (s8)(value_2 * 99 / (value - 1) + 1));
             return 0;
         }
     } else {
-        if (a2 == -1 || a2 == 2) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086c000(a1, *(s32 *)(self + 4), 0, *(s16 *)(a5 + 48), fn_004bf850(20, 80, *(s16 *)(a5 + 52), *(s16 *)(self + 60)));
-            *(s32 *)(a1 + 475) = -1;
+        if (outcome == -1 || outcome == 2) {
+            staff_records->record_monthly_award(club, this->competition, 0, *(s16 *)(fixture + 48), here::fn_004bf850(20, 80, *(s16 *)(fixture + 52), this->field_3c));
+            club->euro_flag = -1;
         }
     }
     return 0;

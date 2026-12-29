@@ -1,73 +1,72 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_009340d0(s32 a1, s32 a2, s16 a3, s16 a4, s16 a5)
+void snap_point(s32 hinter, Preferences *outline, s16 is_x, s16 width_index, s16 point)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    if (a3 != 0) {
-        v6 = *(s32 *)(a2 + 24);
-        v4 = *(s32 *)(a1 + 968);
+    s32 rounded;
+    s32 value;
+    s32 standard;
+    s32 scaled;
+    s32 offset;
+    s32 hinted;
+    s32 next_attempts;
+    s32 attempts;
+    s32 step;
+    s32 bound;
+    s32 error;
+    if (is_x != 0) {
+        hinted = (s32)outline->disliked_clubs[2];
+        scaled = *(s32 *)(hinter + 968);
     } else {
-        v6 = *(s32 *)(a2 + 28);
-        v4 = *(s32 *)(a1 + 972);
+        hinted = (s32)outline->favourite_staff[0];
+        scaled = *(s32 *)(hinter + 972);
     }
-    v5 = a5 * 4;
-    v2 = *(s32 *)(v5 + v4);
-    if (a4 != 0x270f) {
-        v3 = *(s32 *)(a1 + a4 * 4 + 92);
-        if (v2 > v3) {
-            v2 = v2 - 96;
-            if (v3 > v2) {
+    offset = point * 4;
+    value = *(s32 *)(offset + scaled);
+    if (width_index != 0x270f) {
+        standard = ((s32 *)hinter)[width_index + 23];
+        if (value > standard) {
+            value -= 96;
+            if (standard > value) {
             } else {
                 goto L9_l;
             }
         } else {
-            v2 = v2 + 96;
-            if (v3 >= v2) {
+            value += 96;
+            if (standard >= value) {
                 goto L9_l;
             }
         }
-        v2 = v3;
+        value = standard;
     }
 L9_l:;
     ;
-    v1 = v2 + 32 & 0xffffffc0u;
-    v11 = *(s32 *)(v5 + v6) - v1;
-    *(s32 *)(a1 + 1070) = v11;
-    if (v11 != 0) {
-        v8 = *(s32 *)(a1 + 1066);
-        if (v8 < 14) {
-            if (v8 != 0) {
-                v9 = *(s32 *)(a1 + 1062);
-                if (v11 > 0) {
-                    v10 = *(s32 *)(a1 + 1058);
-                    *(s32 *)(a1 + 1054) = v9;
+    rounded = value + 32 & 0xffffffc0u;
+    error = *(s32 *)(offset + hinted) - rounded;
+    *(s32 *)(hinter + 1070) = error;
+    if (error != 0) {
+        attempts = *(s32 *)(hinter + 1066);
+        if (attempts < 14) {
+            if (attempts != 0) {
+                step = *(s32 *)(hinter + 1062);
+                if (error > 0) {
+                    bound = *(s32 *)(hinter + 1058);
+                    *(s32 *)(hinter + 1054) = step;
                 } else {
-                    v10 = *(s32 *)(a1 + 1054);
-                    *(s32 *)(a1 + 1058) = v9;
+                    bound = *(s32 *)(hinter + 1054);
+                    *(s32 *)(hinter + 1058) = step;
                 }
-                *(s32 *)(a1 + 1062) = (v10 + v9) / 2;
+                *(s32 *)(hinter + 1062) = (bound + step) / 2;
             }
-            v7 = v8 + 1;
-            *(s32 *)(a1 + 1074) = 1;
-            *(s32 *)(a1 + 1066) = v7;
+            next_attempts = attempts + 1;
+            *(s32 *)(hinter + 1074) = 1;
+            *(s32 *)(hinter + 1066) = next_attempts;
             return;
         }
     }
-    *(s32 *)(v5 + v6) = v1;
-    *(s32 *)(a1 + 1062) = 0x1000;
-    *(s32 *)(a1 + 1058) = 2048;
-    *(s32 *)(a1 + 1054) = 0x2000;
-    *(s32 *)(a1 + 1066) = 0;
-    *(s32 *)(a1 + 1074) = 0;
+    *(s32 *)(offset + hinted) = rounded;
+    *(s32 *)(hinter + 1062) = 0x1000;
+    *(s32 *)(hinter + 1058) = 2048;
+    *(s32 *)(hinter + 1054) = 0x2000;
+    *(s32 *)(hinter + 1066) = 0;
+    *(s32 *)(hinter + 1074) = 0;
 }

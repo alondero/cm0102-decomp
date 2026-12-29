@@ -1,118 +1,89 @@
-#include "match.h"
-
-extern "C" void fn_00944c94(s32);
-extern "C" s32 fn_00944cf1(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_0068afb0();
-void fn_0068afd0();
-struct T {
-    s32 fn_0068ac40(s32);
-};
-struct V68_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void call(s32, s8, s32, s32, s32); };
-
+#include "game.h"
+SLOT(26, V68_0, void, (s32, s8, s32, s32, s32));
 #pragma optimize("p", on)
-s32 T::fn_0068ac40(s32 a1)
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
+
+s32 League2::predict_club_finish(s32 club)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s16 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    float v12;
-    double v13;
+    s32 value;
+    char *projections;
+    s32 value_2;
     s32 best;
-    s32 v15;
-    double v16;
-    s16 v17;
-    double v18;
-    s16 v19;
-    s32 v20;
-    s16 v21;
-    s32 v22;
-    s16 v23;
-    s32 v24;
-    s8 v25;
-    s32 v26;
-    s32 v27;
-    s16 v28;
-    v28 = *(s16 *)(self + 62);
-    v22 = *(s32 *)(self + 177);
-    for (v21 = 0; v21 < v28; v21 = v21 + 1) {
-        if (*(s32 *)(v21 * 59 + v22) == a1) {
-            v20 = v22 + v21 * 59;
-            if (v20 != 0 && v28 != 0) {
-                v5 = fn_00944cf1(v28 * 14);
-                for (v23 = 0; v23 < *(s16 *)(self + 62); v23 = v23 + 1) {
-                    v27 = v23 * 59;
-                    v24 = v5 + v23 * 14;
-                    *(s32 *)v24 = *(s32 *)(v27 + *(s32 *)(self + 177));
-                    *(s16 *)(v24 + 8) = *(s16 *)(v27 + *(s32 *)(self + 177) + 25);
-                    *(s16 *)(v24 + 12) = *(s8 *)(v27 + *(s32 *)(self + 177) + 17);
-                    v26 = v27 + *(s32 *)(self + 177);
-                    v25 = *(s8 *)(v26 + 17);
-                    if (v25 > 0) {
-                        *(float *)(v24 + 4) = (double)*(s16 *)(v26 + 25) / (double)v25;
+    NewsObject2 *news_object2;
+    s16 value_3 = *(s16 *)(self + 62);
+    s32 value_4 = *(s32 *)(self + 177);
+    for (s16 i = 0; i < value_3; i++) {
+        if (*(s32 *)(i * 59 + value_4) == club) {
+            s32 value_5 = value_4 + i * 59;
+            if (value_5 != 0 && value_3 != 0) {
+                projections = allocate_object(value_3 * 14);
+                for (s16 j = 0; j < *(s16 *)(self + 62); j++) {
+                    s32 value_6 = j * 59;
+                    s32 value_7 = (s32)projections + j * 14;
+                    *(s32 *)value_7 = *(s32 *)(value_6 + *(s32 *)(self + 177));
+                    *(s16 *)(value_7 + 8) = *(s16 *)(value_6 + *(s32 *)(self + 177) + 25);
+                    *(s16 *)(value_7 + 12) = *(s8 *)(value_6 + *(s32 *)(self + 177) + 17);
+                    news_object2 = (NewsObject2 *)(value_6 + *(s32 *)(self + 177));
+                    s8 value_8 = news_object2->field_11;
+                    if (value_8 > 0) {
+                        *(float *)(value_7 + 4) = (double)news_object2->field_19 / (double)value_8;
                     } else {
-                        *(s32 *)(v24 + 4) = 0;
+                        *(s32 *)(value_7 + 4) = 0;
                     }
                 }
-                if (*(s8 *)(v20 + 17) * 3 < *(s16 *)(self + 167)) {
-                    fn_00945333(v5, *(s16 *)(self + 62), 14, (u32)fn_0068afb0);
-                    v13 = (double)*(s8 *)(self + 194);
-                    v12 = v13 * 0.83;
-                    for (v8 = 0; v8 < *(s16 *)(self + 62); v8 = v8 + 1) {
-                        v11 = *(s16 *)(self + 62);
-                        v1 = v8;
-                        *(float *)(v5 + v1 * 14 + 4) = v12 - (v12 - v13 * 0.23) / (double)v11 * (double)v1;
+                if (*(s8 *)(value_5 + 17) * 3 < *(s16 *)(self + 167)) {
+                    here::fn_00945333((s32)projections, *(s16 *)(self + 62), 14, (u32)compare_rating_descending);
+                    double number = (double)*(s8 *)(self + 194);
+                    float number_2 = number * 0.83;
+                    for (s16 k = 0; k < *(s16 *)(self + 62); k++) {
+                        value_2 = *(s16 *)(self + 62);
+                        value = k;
+                        *(float *)((s32)projections + value * 14 + 4) = number_2 - (number_2 - number * 0.23) / (double)value_2 * (double)value;
                     }
                 }
-                for (v7 = 0; v7 < *(s16 *)(self + 62); v7 = v7 + 1) {
-                    v6 = v7 * 14 + v5;
-                    v1 = *(s16 *)(self + 167) - *(s16 *)(v6 + 12);
-                    *(s16 *)(v6 + 10) = (s32)((double)v1 * *(float *)(v6 + 4)) + *(s16 *)(v6 + 8);
+                for (s16 m = 0; m < *(s16 *)(self + 62); m++) {
+                    s32 value_9 = m * 14 + (s32)projections;
+                    value = *(s16 *)(self + 167) - *(s16 *)(value_9 + 12);
+                    *(s16 *)(value_9 + 10) = (s32)((double)value * *(float *)(value_9 + 4)) + *(s16 *)(value_9 + 8);
                 }
-                fn_00945333(v5, *(s16 *)(self + 62), 14, (u32)fn_0068afd0);
-                v19 = *(s16 *)(self + 62);
-                for (v10 = 0; v10 < v19; v10 = v10 + 1) {
-                    if (*(s32 *)(v5 + v10 * 14) == a1) {
-                        best = (u8)(v10 + 1);
-                        v9 = v10 * 14 + v5;
-                        v18 = *(float *)(v9 + 4) * 1.5;
-                        *(float *)(v9 + 4) = v18;
-                        v1 = *(s16 *)(self + 167) - *(s16 *)(v9 + 12);
-                        *(s16 *)(v9 + 10) = (s32)((double)v1 * v18) + *(s16 *)(v9 + 8);
+                here::fn_00945333((s32)projections, *(s16 *)(self + 62), 14, (u32)compare_score_descending);
+                s16 value_10 = *(s16 *)(self + 62);
+                for (s16 n = 0; n < value_10; n++) {
+                    if (*(s32 *)((s32)projections + n * 14) == club) {
+                        best = (u8)(n + 1);
+                        s32 value_11 = n * 14 + (s32)projections;
+                        double number_3 = *(float *)(value_11 + 4) * 1.5;
+                        *(float *)(value_11 + 4) = number_3;
+                        value = *(s16 *)(self + 167) - *(s16 *)(value_11 + 12);
+                        *(s16 *)(value_11 + 10) = (s32)((double)value * number_3) + *(s16 *)(value_11 + 8);
                         break;
                     }
                 }
-                fn_00945333(v5, *(s16 *)(self + 62), 14, (u32)fn_0068afd0);
-                v17 = *(s16 *)(self + 62);
-                for (v4 = 0; v4 < v17; v4 = v4 + 1) {
-                    if (*(s32 *)(v5 + v4 * 14) == a1) {
-                        v11 = (u8)(v4 + 1);
-                        v3 = v4 * 14 + v5;
-                        v16 = *(float *)(v3 + 4) * 0.4444444444444444;
-                        *(float *)(v3 + 4) = v16;
-                        v1 = *(s16 *)(self + 167) - *(s16 *)(v3 + 12);
-                        *(s16 *)(v3 + 10) = (s32)((double)v1 * v16) + *(s16 *)(v3 + 8);
+                here::fn_00945333((s32)projections, *(s16 *)(self + 62), 14, (u32)compare_score_descending);
+                s16 value_12 = *(s16 *)(self + 62);
+                for (s16 index = 0; index < value_12; index++) {
+                    if (*(s32 *)((s32)projections + index * 14) == club) {
+                        value_2 = (u8)(index + 1);
+                        s32 value_13 = index * 14 + (s32)projections;
+                        double number_4 = *(float *)(value_13 + 4) * 0.4444444444444444;
+                        *(float *)(value_13 + 4) = number_4;
+                        value = *(s16 *)(self + 167) - *(s16 *)(value_13 + 12);
+                        *(s16 *)(value_13 + 10) = (s32)((double)value * number_4) + *(s16 *)(value_13 + 8);
                         break;
                     }
                 }
-                fn_00945333(v5, *(s16 *)(self + 62), 14, (u32)fn_0068afd0);
-                v15 = v5;
-                for (v2 = 0; v2 < *(s16 *)(self + 62); v2 = v2 + 1, v15 = v15 + 14) {
-                    if (*(s32 *)v15 == a1) {
-                        v1 = (u8)(v2 + 1);
+                here::fn_00945333((s32)projections, *(s16 *)(self + 62), 14, (u32)compare_score_descending);
+                s32 value_14 = (s32)projections;
+                for (s16 index_2 = 0; index_2 < *(s16 *)(self + 62); index_2 = index_2 + 1, value_14 = value_14 + 14) {
+                    if (*(s32 *)value_14 == club) {
+                        value = (u8)(index_2 + 1);
                     }
                 }
-                fn_00944c94(v5);
-                ((V68_0 *)self)->call(a1, *(s8 *)(self + 68), best, v11, v1);
+                delete_object((s32)projections);
+                ((V68_0 *)self)->call(club, *(s8 *)(self + 68), best, value_2, value);
                 return 1;
             }
             break;

@@ -1,9 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_0054cfe0(u16 a1)
+u32 is_leap_year(u16 year_number)
 {
-    if (a1 % 2 != 1 && a1 % 4 == 0 && (a1 % 100 != 0 || a1 % 400 == 0)) {
+    if (year_number % 2 != 1 && year_number % 4 == 0 && (year_number % 100 != 0 || year_number % 400 == 0)) {
         return 1;
     }
     return 0;

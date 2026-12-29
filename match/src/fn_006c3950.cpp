@@ -1,33 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    float fn_006c3950(s8, s8, s8, s8);
-    float fn_006f09b0(u8, u8);
-    s8 fn_00717410();
-};
-
-float T::fn_006c3950(s8 a1, s8 a2, s8 a3, s8 a4)
+float MatchEng::get_nearest_player_distance(s8 team, s8 value, s8 value_2, s8 include_busy)
 {
-    s32 self = (s32)this;
-    float v1;
-    float v2;
-    s8 v3;
-    s32 v4;
-    v1 = 5000.0f;
-    v4 = self + a1 * 0x22d8 + 0x4796;
-    v3 = 0;
-    while (v3 < 20) {
-        if (*(s8 *)(v4 + 25) >= 0 && (s8)(((T *)v4)->fn_00717410() & 1) == 0 && (a4 != 0 || *(s8 *)(v4 + 43) == 0)) {
-            v2 = ((T *)v4)->fn_006f09b0(a2, a3);
-            if (v2 == 0.0) {
+    s8 *pointer;
+    float best = 5000.0f;
+    pointer = (s8 *)((s32)this + team * 0x22d8 + 0x4796);
+    s8 count = 0;
+    while (count < 20) {
+        if (pointer[25] >= 0 && (s8)(((MatchScreens *)pointer)->get_player_flags() & 1) == 0 && (include_busy != 0 || pointer[43] == 0)) {
+            float distance = ((MatchPl *)pointer)->get_distance_to_square(value, value_2);
+            if (distance == 0.0) {
                 return 0.0f;
             }
-            if (v2 < v1) {
-                v1 = v2;
+            if (distance < best) {
+                best = distance;
             }
         }
-        v3 = v3 + 1;
-        v4 = v4 + 446;
+        count++;
+        pointer += 446;
     }
-    return v1;
+    return best;
 }

@@ -1,14 +1,9 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_00424f80(s32, s32);
-};
 
-void T::fn_00424f80(s32 a1, s32 a2)
+void BelgiumRules::fill_info_block(s32 value, s32 info)
 {
-    s32 self = (s32)this;
-    memset((s32 *)a2, -1, 42);
-    *(s8 *)(a2 + 6) = 21;
-    *(s8 *)(a2 + 8) = 2;
+    memset((s32 *)info, -1, 42);
+    *(s8 *)(info + 6) = 21;
+    *(s8 *)(info + 8) = 2;
 }

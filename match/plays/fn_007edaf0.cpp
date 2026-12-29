@@ -1,196 +1,142 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
+namespace here {
+    void fn_004afbd0(s32, s32, s32);
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" s32 g_009cf45c;
-extern "C" s32 g_009cf5dc;
-extern "C" s32 g_009cf5e0;
-extern "C" s32 g_009cf5e4;
-extern "C" s32 g_009cf5e8;
-extern "C" s32 g_009cf764;
-extern "C" u8 g_00a7adac[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004afb40(s32, s32);
-void fn_004afbd0(s32, s32, s32);
-s32 fn_0053b900(s32);
-void fn_005e8290(s32, s32, s32);
-s8 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    u32 fn_007edaf0();
-};
-
-u32 T::fn_007edaf0()
+u32 ScoFaCup::pick_scottish_cup_clubs()
 {
-    u8 whole_frame[632];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s8 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    s16 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s16 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s8 v29;
-    s16 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    v29 = 0;
-    *(s16 *)(self + 62) = 50;
-    v33 = fn_00944e46(300);
-    *(s32 *)(self + 167) = v33;
-    if (v33 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a7adac, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 339);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        s32 values[30];
+        u8 unused[512];
+    } frame;
+    s8 entered;
+    Club *clubs_2;
+    Competition *division;
+    Club *clubs_3;
+    Competition *division_2;
+    Club *entry;
+    Competition *division_3;
+    Club *club;
+    Competition *division_4;
+    s8 count = 0;
+    this->team_count = 50;
+    s32 slots = allocate(300);
+    this->entry_records = slots;
+    if (slots == 0) {
+        REPORT_ERROR(sco_fa_cup_source, 339);
         return -1;
     }
-    v31 = *(s32 *)g_00ae23b4;
-    for (v30 = 0; v30 < *(s32 *)g_00ae235c; v30 = v30 + 1, v31 = v31 + 581) {
-        if (v29 >= 30) {
+    club = clubs;
+    for (s16 i = 0; i < club_count; i = i + 1, club = club + 1) {
+        if (count >= 30) {
             break;
         }
-        if (*(s32 *)(v31 + 83) != 0 && fn_0053b900(v31) == 0 && *(s32 *)*(s32 *)(v31 + 83) == g_009cf45c) {
-            v32 = *(s32 *)(v31 + 87);
-            if (v32 != 0 && *(s32 *)v32 == g_009cf764) {
-                *(s32 *)((u32)(*(u8 (*)[120])(whole_frame + 0)) + v29++ * 4) = v31;
+        if (club->nation != 0 && is_human_club(club) == 0 && *(s32 *)club->nation == g_009cf45c) {
+            division_4 = club->division;
+            if (division_4 != 0 && *(s32 *)division_4 == g_009cf764) {
+                frame.values[count++] = (s32)club;
             }
         }
     }
-    fn_004afbd0((u32)(*(u8 (*)[120])(whole_frame + 0)), v29, 8);
-    v24 = *(s32 *)g_00ae235c;
-    v26 = *(s32 *)g_00ae23b4;
-    v25 = 0;
-    if (v24 > 0) {
-        v2 = 8;
+    here::fn_004afbd0((u32)frame.values, count, 8);
+    s32 total = club_count;
+    entry = clubs;
+    s16 j = 0;
+    if (total > 0) {
+        entered = 8;
         do {
-            if (v2 >= 30) {
+            if (entered >= 30) {
                 break;
             }
-            v28 = *(s32 *)(v26 + 87);
-            if (v28 != 0) {
-                v27 = *(s32 *)v28;
-                if ((v27 == g_009cf5e8 || v27 == g_009cf5e4) && *(s16 *)(self + 62) > 0) {
-                    *(s32 *)((u32)(*(u8 (*)[120])(whole_frame + 0)) + v2++ * 4) = v26;
+            division_3 = entry->division;
+            if (division_3 != 0) {
+                s32 value = *(s32 *)division_3;
+                if ((value == g_009cf5e8 || value == g_009cf5e4) && this->team_count > 0) {
+                    frame.values[entered++] = (s32)entry;
                 }
             }
-            v25 = v25 + 1;
-            v26 = v26 + 581;
-        } while (v25 < v24);
+            j++;
+            entry++;
+        } while (j < total);
     } else {
-        v2 = 8;
+        entered = 8;
     }
-    fn_004afb40((u32)(*(u8 (*)[120])(whole_frame + 0)), v2);
-    v1 = 0;
-    if (v2 > 0) {
-        v1 = v2;
-        v21 = 0;
-        v20 = v1;
-        v22 = (u32)(*(u8 (*)[120])(whole_frame + 0));
+    shuffle_pointers((char *)frame.values, entered);
+    s32 placed = 0;
+    if (entered > 0) {
+        placed = entered;
+        s32 offset = 0;
+        s32 left = placed;
+        s32 source = (u32)frame.values;
         do {
-            v23 = v22 + 4;
-            *(s32 *)(v21 + *(s32 *)(self + 167)) = *(s32 *)v22;
-            *(s8 *)(v21 + *(s32 *)(self + 167) + 4) = 0;
-            *(s8 *)(v21 + *(s32 *)(self + 167) + 5) = 0;
-            v21 = v21 + 6;
-            v20 = v20 - 1;
-            v22 = v23;
-        } while (v20 != 0);
+            s32 value_2 = source + 4;
+            *(s32 *)(offset + this->entry_records) = *(s32 *)source;
+            *(s8 *)(offset + this->entry_records + 4) = 0;
+            *(s8 *)(offset + this->entry_records + 5) = 0;
+            offset += 6;
+            left--;
+            source = value_2;
+        } while (left != 0);
     }
-    v11 = v1;
-    v18 = *(s32 *)g_00ae23b4;
-    v16 = 0;
-    if (*(s32 *)g_00ae235c > 0) {
-        v17 = v1 * 6;
+    s8 value_3 = placed;
+    clubs_3 = clubs;
+    s16 count_2 = 0;
+    if (club_count > 0) {
+        s32 value_4 = placed * 6;
         do {
-            v19 = *(s32 *)(v18 + 87);
-            if (v19 != 0 && *(s32 *)v19 == g_009cf5e0 && v1 < *(s16 *)(self + 62)) {
-                v1 = v1 + 1;
-                *(s32 *)(v17 + *(s32 *)(self + 167)) = v18;
-                *(s8 *)(v17 + *(s32 *)(self + 167) + 4) = 0;
-                *(s8 *)(v17 + *(s32 *)(self + 167) + 5) = 0;
-                v17 = v17 + 6;
-                if (v1 == *(s16 *)(self + 62)) {
+            division_2 = clubs_3->division;
+            if (division_2 != 0 && *(s32 *)division_2 == g_009cf5e0 && placed < this->team_count) {
+                placed++;
+                *(s32 *)(value_4 + this->entry_records) = (s32)clubs_3;
+                *(s8 *)(value_4 + this->entry_records + 4) = 0;
+                *(s8 *)(value_4 + this->entry_records + 5) = 0;
+                value_4 += 6;
+                if (placed == this->team_count) {
                     break;
                 }
             }
-            v16 = v16 + 1;
-            v18 = v18 + 581;
-        } while (v16 < *(s32 *)g_00ae235c);
-        v11 = v1;
+            count_2++;
+            clubs_3++;
+        } while (count_2 < club_count);
+        value_3 = placed;
     }
-    v12 = v1;
-    v7 = 20;
+    s8 value_5 = placed;
+    s32 swaps = 20;
     while (1) {
-        v10 = v11 - fn_0090cfc0(10) - 1;
-        v15 = fn_0090cfc0(10);
-        v13 = *(s32 *)(self + 167);
-        v9 = v10 * 6 + v13;
-        v8 = *(s32 *)v9;
-        v14 = (s8)(v1 - v15 - 1) * 6;
-        v7 = v7 - 1;
-        *(s32 *)v9 = *(s32 *)(v14 + v13);
-        *(s32 *)(v14 + *(s32 *)(self + 167)) = v8;
-        if (v7 == 0) {
+        s8 first = value_3 - random_below(10) - 1;
+        s8 second = random_below(10);
+        s32 entry_records = this->entry_records;
+        s32 value_6 = first * 6 + entry_records;
+        s32 held = *(s32 *)value_6;
+        s32 value_7 = (s8)(placed - second - 1) * 6;
+        swaps--;
+        *(s32 *)value_6 = *(s32 *)(value_7 + entry_records);
+        *(s32 *)(value_7 + this->entry_records) = held;
+        if (swaps == 0) {
             break;
         }
-        v11 = v12;
+        value_3 = value_5;
     }
-    v5 = *(s32 *)g_00ae23b4;
-    v3 = 0;
-    if (*(s32 *)g_00ae235c > 0) {
-        v4 = v1 * 6;
+    clubs_2 = clubs;
+    s16 count_3 = 0;
+    if (club_count > 0) {
+        s32 value_8 = placed * 6;
         do {
-            v6 = *(s32 *)(v5 + 87);
-            if (v6 != 0 && *(s32 *)v6 == g_009cf5dc && v1 < *(s16 *)(self + 62)) {
-                v1 = v1 + 1;
-                *(s32 *)(v4 + *(s32 *)(self + 167)) = v5;
-                *(s8 *)(v4 + *(s32 *)(self + 167) + 4) = 0;
-                *(s8 *)(v4 + *(s32 *)(self + 167) + 5) = 0;
-                v4 = v4 + 6;
-                if (v1 == *(s16 *)(self + 62)) {
+            division = clubs_2->division;
+            if (division != 0 && *(s32 *)division == g_009cf5dc && placed < this->team_count) {
+                placed++;
+                *(s32 *)(value_8 + this->entry_records) = (s32)clubs_2;
+                *(s8 *)(value_8 + this->entry_records + 4) = 0;
+                *(s8 *)(value_8 + this->entry_records + 5) = 0;
+                value_8 += 6;
+                if (placed == this->team_count) {
                     break;
                 }
             }
-            v3 = v3 + 1;
-            v5 = v5 + 581;
-        } while (v3 < *(s32 *)g_00ae235c);
+            count_3++;
+            clubs_2++;
+        } while (count_3 < club_count);
     }
-    return v1 == *(s16 *)(self + 62);
+    return placed == this->team_count;
 }

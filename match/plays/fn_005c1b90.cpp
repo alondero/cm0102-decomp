@@ -1,106 +1,85 @@
-#include "match.h"
-
-extern "C" u8 g_0098a148[];
-extern "C" u8 g_009ccd2c[];
-extern "C" u8 g_009ccd80[];
-extern "C" u8 g_009ccde0[];
-extern "C" u8 g_009cce30[];
-extern "C" u8 g_009cce90[];
-extern "C" u8 g_009ccee0[];
-extern "C" u8 g_009ccf60[];
-extern "C" s32 g_00ae23a8;
-extern "C" u8 g_00de1f64[];
-s32 fn_0053b3d0(s32);
-void fn_006181d0(s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
+#include "game.h"
 struct T {
-    void fn_004ae660(s32);
-    s8 fn_004ae8a0(s32, s32, s32);
-    s8 fn_005c1b90(s32, s32, s32);
-    s32 fn_00785830(s32);
-    s8 fn_008e91b0(s32, s32, s32);
+    s8 compose_deadline_news(s32, s32, s32);  // fn_008e91b0
 };
+extern "C" s32 g_00ae23a8;
 
-s8 T::fn_005c1b90(s32 a1, s32 a2, s32 a3)
+s8 AsiaClubChamp::fill_transfer_restriction_text(NewsObject *message, s32 is_done, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    v1 = ((T *)a1)->fn_00785830(1);
-    v3 = ((T *)a1)->fn_00785830(2);
-    v2 = ((T *)a1)->fn_00785830(5);
-    if (a2 == 0) {
-        return ((T *)self)->fn_008e91b0(a1, 0, a3);
+    s8 restriction_kind = message->get_value(1);
+    s8 phase = message->get_value(2);
+    s32 nation_index = message->get_value(5);
+    if (is_done == 0) {
+        return ((T *)this)->compose_deadline_news((s32)message, 0, (s32)comp_text);
     }
     {
-        u8 local_64[100];
-        if (v1 == 3) {
-            if (v3 == 0) {
+        char out[100];
+        if (restriction_kind == 3) {
+            if (phase == 0) {
                 {
-                    fn_006181d0(g_00ae23a8 + v2 * 290, (u32)local_64, 100, 2);
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098a148, 100, 100, (u32)local_64);
+                    get_nation_adjective((Nation *)(g_00ae23a8 + nation_index * 290), out, 100, 2);
+                    format_text(text_buffer, window_news_format_2, 100, 100, out);
                 }
-            } else if (v3 == 2) {
+            } else if (phase == 2) {
                 {
-                    fn_006181d0(g_00ae23a8 + v2 * 290, (u32)local_64, 100, 2);
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_009ccf60, 100, 100, (u32)local_64);
+                    get_nation_adjective((Nation *)(g_00ae23a8 + nation_index * 290), out, 100, 2);
+                    format_text(text_buffer, g_009ccf60, 100, 100, out);
                 }
             }
         } else {
-            if (v1 == 0) {
-                if (v3 == 0) {
+            if (restriction_kind == 0) {
+                if (phase == 0) {
                     {
-                        fn_006181d0(g_00ae23a8 + v2 * 290, (u32)local_64, 100, 2);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009ccee0, 100, 100, (u32)local_64);
+                        get_nation_adjective((Nation *)(g_00ae23a8 + nation_index * 290), out, 100, 2);
+                        format_text(text_buffer, g_009ccee0, 100, 100, out);
                     }
-                } else if (v3 == 2) {
+                } else if (phase == 2) {
                     {
-                        fn_006181d0(g_00ae23a8 + v2 * 290, (u32)local_64, 100, 2);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009cce90, 100, 100, (u32)local_64);
+                        get_nation_adjective((Nation *)(g_00ae23a8 + nation_index * 290), out, 100, 2);
+                        format_text(text_buffer, g_009cce90, 100, 100, out);
                     }
                 }
-                ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+                comp_text->set_text(text_buffer);
                 {
-                    return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(g_00ae23a8 + v2 * 290));
+                    return (s32)comp_text->add_replacement(out, 2005, (s32)get_national_team((Nation *)(g_00ae23a8 + nation_index * 290)));
                 }
             }
-            if (v1 == 1) {
-                if (v3 == 0) {
+            if (restriction_kind == 1) {
+                if (phase == 0) {
                     {
-                        fn_006181d0(g_00ae23a8 + v2 * 290, (u32)local_64, 100, 2);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009cce30, 100, 100, (u32)local_64);
+                        get_nation_adjective((Nation *)(g_00ae23a8 + nation_index * 290), out, 100, 2);
+                        format_text(text_buffer, g_009cce30, 100, 100, out);
                     }
-                } else if (v3 == 2) {
+                } else if (phase == 2) {
                     {
-                        fn_006181d0(g_00ae23a8 + v2 * 290, (u32)local_64, 100, 2);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009ccde0, 100, 100, (u32)local_64);
+                        get_nation_adjective((Nation *)(g_00ae23a8 + nation_index * 290), out, 100, 2);
+                        format_text(text_buffer, g_009ccde0, 100, 100, out);
                     }
                 }
-                ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+                comp_text->set_text(text_buffer);
                 {
-                    return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(g_00ae23a8 + v2 * 290));
+                    return (s32)comp_text->add_replacement(out, 2005, (s32)get_national_team((Nation *)(g_00ae23a8 + nation_index * 290)));
                 }
             }
-            if (v1 == 2) {
-                if (v3 == 0) {
+            if (restriction_kind == 2) {
+                if (phase == 0) {
                     {
-                        fn_006181d0(g_00ae23a8 + v2 * 290, (u32)local_64, 100, 2);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009ccd80, 100, 100, (u32)local_64);
+                        get_nation_adjective((Nation *)(g_00ae23a8 + nation_index * 290), out, 100, 2);
+                        format_text(text_buffer, g_009ccd80, 100, 100, out);
                     }
-                } else if (v3 == 2) {
+                } else if (phase == 2) {
                     {
-                        fn_006181d0(g_00ae23a8 + v2 * 290, (u32)local_64, 100, 2);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009ccd2c, 100, 100, (u32)local_64);
+                        get_nation_adjective((Nation *)(g_00ae23a8 + nation_index * 290), out, 100, 2);
+                        format_text(text_buffer, g_009ccd2c, 100, 100, out);
                     }
                 }
             } else {
-                return v1;
+                return restriction_kind;
             }
         }
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+        comp_text->set_text(text_buffer);
         {
-            return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(g_00ae23a8 + v2 * 290));
+            return (s32)comp_text->add_replacement(out, 2005, (s32)get_national_team((Nation *)(g_00ae23a8 + nation_index * 290)));
         }
     }
 }

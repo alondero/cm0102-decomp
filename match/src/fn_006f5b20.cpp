@@ -1,27 +1,22 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s32 fn_006f5b20(s8);
+    s32 is_in_goalmouth(s8);  // fn_006f5b20
 };
 
-s32 T::fn_006f5b20(s8 a1)
+s32 T::is_in_goalmouth(s8 side)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    v2 = self + 258;
-    if (a1 == 1) {
-        if (*(s8 *)v2 >= 2 && *(s8 *)v2 <= 6) {
-            v3 = *(s8 *)(self + 259);
-            if (v3 >= 10 && v3 <= 11) {
+    s32 value = (s32)this + 258;
+    if (side == 1) {
+        if (*(s8 *)value >= 2 && *(s8 *)value <= 6) {
+            s8 value_2 = *(s8 *)((s32)this + 259);
+            if (value_2 >= 10 && value_2 <= 11) {
                 return 1;
             }
         }
     } else {
-        if (*(s8 *)v2 >= 2 && *(s8 *)v2 <= 6) {
-            v1 = *(s8 *)(self + 259);
-            if (v1 >= 0 && v1 <= 1) {
+        if (*(s8 *)value >= 2 && *(s8 *)value <= 6) {
+            s8 value_3 = *(s8 *)((s32)this + 259);
+            if (value_3 >= 0 && value_3 <= 1) {
                 return 1;
             }
         }

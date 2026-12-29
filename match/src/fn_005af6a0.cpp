@@ -1,26 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_005af6a0();
-};
-
-void T::fn_005af6a0()
+void FogOfWar::clear_fog_of_war()
 {
     u32 *self = (u32 *)this;
-    u32 i;
-    u32 item;
-    u32 data;
-    for (i = 0; i != 16; ++i) {
-        item = self[i];
+    for (u32 i = 0; i != 16; ++i) {
+        u32 item = self[i];
         if (item) {
-            data = *(u32 *)item;
+            u32 data = *(u32 *)item;
             if (data) {
-                fn_009452ca(data);
+                free_memory(data);
                 *(u32 *)item = 0;
             }
-            fn_00944c94((void *)item);
+            delete_object((s32)(void *)item);
         }
     }
 }

@@ -1,55 +1,36 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5ac8[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_00540a50(s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-u8 fn_0053c8d0(s32 a1)
+u8 count_club_coaches(Club *club)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v1 = 0;
-    if (a1 == 0) {
-        fn_00944cff((u32)g_009b5ac8, a1, a1, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x38a4);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-        *(s32 *)g_00b67a34 = a1;
+    char file_type[256];
+    char file_name[256];
+    s32 *coaches;
+    Club *linked_club;
+    s32 *coaches_2;
+    s8 total = 0;
+    if (club == 0) {
+        split_path(database_source, (char *)club, (char *)club, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x38a4);
+        show_message(error_title, message_text, (s32)club);
+        left_button_down = (s32)club;
         return 0;
     }
-    v6 = a1 + 415;
-    v5 = 5;
-    do {
-        if (*(s32 *)v6 != 0 && *(s32 *)*(s32 *)v6 < *(s32 *)g_00ae2364) {
-            v1 = v1 + 1;
+    coaches_2 = (s32 *)club->coaches;
+    for (s32 left = 5; left != 0; left--) {
+        if (*coaches_2 != 0 && *(s32 *)*coaches_2 < person_count) {
+            total++;
         }
-        v6 = v6 + 4;
-        v5 = v5 - 1;
-    } while (v5 != 0);
-    v4 = fn_00540a50(a1, 0, 1);
-    if (v4 != 0) {
-        v3 = v4 + 415;
-        v2 = 5;
-        do {
-            if (*(s32 *)v3 != 0 && *(s32 *)*(s32 *)v3 < *(s32 *)g_00ae2364) {
-                v1 = v1 + 1;
-            }
-            v3 = v3 + 4;
-            v2 = v2 - 1;
-        } while (v2 != 0);
+        coaches_2++;
     }
-    return v1;
+    linked_club = get_linked_club(club, 0, 1);
+    if (linked_club != 0) {
+        coaches = (s32 *)linked_club->coaches;
+        for (s32 left_2 = 5; left_2 != 0; left_2--) {
+            if (*coaches != 0 && *(s32 *)*coaches < person_count) {
+                total++;
+            }
+            coaches++;
+        }
+    }
+    return total;
 }

@@ -5,111 +5,111 @@ void before() {}
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00ae23b4[];
-s16 fn_0090cfc0(s32);
+extern "C" u8 clubs[];  // g_00ae23b4
+s16 random_below(s32);  // fn_0090cfc0
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
 struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
 struct T {
-    Date fn_00417c10(s32);
-    Date fn_0054c5b0(s32);
+    Date copy_date(s32);  // fn_00417c10
+    Date fn_0054c5b0(s32);  // add_days_to_date
     Date fn_0054c8e0(s32);
-    u32 fn_005c4040(s32, s32, s8);
-    void fn_005c5570(s32);
-    s32 fn_005c6b70(s32, s32, s32);
-    s32 fn_005c6f00(s32, s32, s32, s32);
-    void fn_0068d0d0(s32, s32);
-    s32 fn_0068d1b0();
+    u32 schedule_friendly_pairs(s32, s32, s8);  // fn_005c4040
+    void queue_friendly_news(s32);  // fn_005c5570
+    s32 can_play_friendly_on_date(s32, s32, s32);  // fn_005c6b70
+    s32 add_friendly_match(s32, s32, s32, s32);  // fn_005c6f00
+    void append_item(s32, s32);  // fn_0068d0d0
+    s32 next_item();  // fn_0068d1b0
 };
 
 inline void *operator new(unsigned int, void *place) { return place; }
 
-u32 T::fn_005c4040(s32 a1, s32 a2, s8 a3)
+u32 T::schedule_friendly_pairs(s32 entry, s32 entries, s8 count)
 {
-    u8 record_10[16];
+    u8 text[16];
     s32 self = (s32)this;
-    u8 local_54[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s16 v15;
-    s16 v16;
-    s16 v17;
-    s32 v18;
-    s16 v19;
-    s16 v20;
-    s16 v21;
-    s8 v22;
-    v18 = *(s32 *)a2;
-    v17 = *(s16 *)(v18 + 14);
-    v16 = *(s16 *)(a1 + 14);
-    v20 = *(s16 *)(a1 + 16);
-    if (v17 != -1) {
-        if (v17 > v16) {
-            v16 = v17;
+    u8 text_2[8];
+    s32 count_2;
+    s32 value;
+    s32 unused;
+    s32 value_2;
+    s32 unused_2;
+    s32 result;
+    s32 club;
+    s32 home;
+    s32 value_3;
+    s32 item;
+    s8 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s16 gap;
+    s16 earliest_day;
+    s16 value_8;
+    s32 value_9;
+    s16 window_end;
+    s16 latest_day;
+    s16 value_10;
+    s8 count_3;
+    value_9 = *(s32 *)entries;
+    value_8 = *(s16 *)(value_9 + 14);
+    earliest_day = *(s16 *)(entry + 14);
+    latest_day = *(s16 *)(entry + 16);
+    if (value_8 != -1) {
+        if (value_8 > earliest_day) {
+            earliest_day = value_8;
         }
-        v21 = *(s16 *)(v18 + 16);
-        if (v21 < v20) {
-            v20 = v21;
+        value_10 = *(s16 *)(value_9 + 16);
+        if (value_10 < latest_day) {
+            latest_day = value_10;
         }
     }
-    v15 = (s8)(a3 * 2 + 1);
-    v19 = v20 - v15;
-    if (v16 >= v19) {
+    gap = (s8)(count * 2 + 1);
+    window_end = latest_day - gap;
+    if (earliest_day >= window_end) {
         return 0;
     }
-    v22 = 0;
-    Date o_frame_0;
-    Date &o_frame_10 = *new (record_10) Date;
+    count_3 = 0;
+    Date date;
+    Date &date_2 = *new (text) Date;
     while (1) {
-        if (v22 < 5) {
-            v16 = v16 + fn_0090cfc0(v19 - v16);
-            ((T *)(u32)(u8 *)&o_frame_0)->fn_00417c10((u32)&(((Plain *)(self + 167))->fn_0054c5b0(v16)));
-            ((T *)(u32)(u8 *)&o_frame_10)->fn_00417c10((u32)&(((Plain *)(u32)(u8 *)&o_frame_0)->fn_0054c5b0(v15)));
-            v14 = *(s32 *)(a1 + 18);
-            if (v14 != 0) {
-                *(s32 *)(v14 + 10) = *(s32 *)(v14 + 2);
-                v10 = ((T *)*(s32 *)(a1 + 18))->fn_0068d1b0();
-                v9 = 1;
-                if (v10 != 0) {
+        if (count_3 < 5) {
+            earliest_day += random_below(window_end - earliest_day);
+            ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(self + 167))->fn_0054c5b0(earliest_day)));
+            ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(gap)));
+            value_7 = *(s32 *)(entry + 18);
+            if (value_7 != 0) {
+                *(s32 *)(value_7 + 10) = *(s32 *)(value_7 + 2);
+                item = ((T *)*(s32 *)(entry + 18))->next_item();
+                value_3 = 1;
+                if (item != 0) {
                     do {
-                        *(Words2 *)local_54 = *(Words2 *)(u32)&(((T *)(u32)(u8 *)&o_frame_0)->fn_0054c8e0(2));
-                        if (date_earlier((u32)local_54, v10) == 0) {
-                            Date o_frame_48 = ((T *)(u32)(u8 *)&o_frame_10)->fn_0054c5b0(2);
-                            v13 = (u32)&o_frame_48;
-                            v12 = *(s32 *)(v13 + 4);
-                            *(s32 *)&(*(u8 (*)[8])(record_10 + 8)) = *(s32 *)v13;
-                            *(s32 *)((u8 *)&(*(u8 (*)[8])(record_10 + 8)) + 4) = v12;
-                            if (date_later((u32)(u8 *)&(*(u8 (*)[8])(record_10 + 8)), v10) == 0) {
-                                v11 = 0;
+                        *(Words2 *)text_2 = *(Words2 *)(u32)&(((T *)(u32)(u8 *)&date)->fn_0054c8e0(2));
+                        if (date_earlier((u32)text_2, item) == 0) {
+                            Date result_2 = ((T *)(u32)(u8 *)&date_2)->fn_0054c5b0(2);
+                            value_6 = (u32)&result_2;
+                            value_5 = *(s32 *)(value_6 + 4);
+                            *(s32 *)&(*(u8 (*)[8])(text + 8)) = *(s32 *)value_6;
+                            *(s32 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 4) = value_5;
+                            if (date_later((u32)(u8 *)&(*(u8 (*)[8])(text + 8)), item) == 0) {
+                                value_4 = 0;
                                 goto L19_l;
                             }
                         }
-                        v11 = 1;
+                        value_4 = 1;
                     L19_l:;
                         ;
-                        if (v11 != 0) {
-                            v9 = 0;
+                        if (value_4 != 0) {
+                            value_3 = 0;
                             goto L23_l;
                         }
-                        v10 = ((T *)*(s32 *)(a1 + 18))->fn_0068d1b0();
-                    } while (v10 != 0);
-                    v9 = 1;
+                        item = ((T *)*(s32 *)(entry + 18))->next_item();
+                    } while (item != 0);
+                    value_3 = 1;
                 }
             L23_l:;
                 ;
-                v22 = v22 + 1;
-                if (v9 != 0) {
+                count_3++;
+                if (value_3 != 0) {
                     break;
                 }
             } else {
@@ -119,31 +119,31 @@ u32 T::fn_005c4040(s32 a1, s32 a2, s8 a3)
             break;
         }
     }
-    v8 = *(s32 *)g_00ae23b4 + *(s32 *)a1 * 581;
-    if (a3 > 0) {
-        v1 = a3;
+    home = *(s32 *)clubs + *(s32 *)entry * 581;
+    if (count > 0) {
+        count_2 = count;
         do {
-            v7 = *(s32 *)g_00ae23b4 + *(s32 *)*(s32 *)a2 * 581;
-            if (((T *)self)->fn_005c6b70((u32)(u8 *)&o_frame_0, v7, 0) != 0) {
-                v6 = ((T *)self)->fn_005c6f00(v8, (u32)(u8 *)&o_frame_0, v7, 0);
-                if (v6 != 0) {
-                    ((T *)self)->fn_005c5570(v6);
-                    if (*(s32 *)(a1 + 18) == 0) {
-                        v4 = (u32)new fn_0068d020();
-                        *(s32 *)(a1 + 18) = v4;
+            club = *(s32 *)clubs + *(s32 *)*(s32 *)entries * 581;
+            if (((T *)self)->can_play_friendly_on_date((u32)(u8 *)&date, club, 0) != 0) {
+                result = ((T *)self)->add_friendly_match(home, (u32)(u8 *)&date, club, 0);
+                if (result != 0) {
+                    ((T *)self)->queue_friendly_news(result);
+                    if (*(s32 *)(entry + 18) == 0) {
+                        value_2 = (u32)new fn_0068d020();
+                        *(s32 *)(entry + 18) = value_2;
                     }
-                    if (*(s32 *)(*(s32 *)a2 + 18) == 0) {
-                        v2 = (u32)new fn_0068d020();
-                        *(s32 *)(*(s32 *)a2 + 18) = v2;
+                    if (*(s32 *)(*(s32 *)entries + 18) == 0) {
+                        value = (u32)new fn_0068d020();
+                        *(s32 *)(*(s32 *)entries + 18) = value;
                     }
-                    ((T *)*(s32 *)(a1 + 18))->fn_0068d0d0((u32)(u8 *)&o_frame_0, 8);
-                    ((T *)*(s32 *)(*(s32 *)a2 + 18))->fn_0068d0d0((u32)(u8 *)&o_frame_0, 8);
+                    ((T *)*(s32 *)(entry + 18))->append_item((u32)(u8 *)&date, 8);
+                    ((T *)*(s32 *)(*(s32 *)entries + 18))->append_item((u32)(u8 *)&date, 8);
                 }
             }
-            a2 = a2 + 4;
-            ((T *)(u32)(u8 *)&o_frame_0)->fn_00417c10((u32)&(((Plain *)(u32)(u8 *)&o_frame_0)->fn_0054c5b0(2)));
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            entries += 4;
+            ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(2)));
+            count_2--;
+        } while (count_2 != 0);
     }
     return 1;
 }

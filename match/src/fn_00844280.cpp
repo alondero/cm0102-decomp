@@ -1,21 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1050[];
-struct T {
-    u32 fn_004cf5a0(u32);
-    u8 fn_00844280(u32);
-};
-
-u8 T::fn_00844280(u32 argument)
+u8 ContractManager::clear_contract_flag_one(Person *argument)
 {
     u32 unused_this = (u32)this;
-    u32 self;
-    u32 result;
-    self = *(u32 *)g_00ae1050;
-    result = ((T *)self)->fn_004cf5a0(argument);
+    Person *result;
+    u32 self = (u32)contract_manager_2;
+    result = ((ContractManager *)self)->find_contract(argument);
     if (!result) {
         return 0;
     }
-    *(u8 *)(result + 0x4e) &= 0xfe;
+    *(u8 *)&result->wage &= 0xfe;
     return 1;
 }

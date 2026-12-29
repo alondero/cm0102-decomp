@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_0078b230(u8);
-    void fn_0078b250();
-};
-
-u32 T::fn_0078b230(u8 flags)
+NirFirst *NirFirst::delete_this(u8 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_0078b250();
+    ((NirFirst *)self)->destroy_african_nations();
     if ((flags & 1) != 0) {
-        fn_00944c94((void *)self);
+        delete_object((s32)(void *)self);
     }
-    return self;
+    return (NirFirst *)self;
 }

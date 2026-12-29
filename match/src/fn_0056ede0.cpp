@@ -1,39 +1,32 @@
-#include "match.h"
+#include "game.h"
+SLOT(15, V3c_0, u32, (s32, void *, void *, s32));
 
-extern "C" u8 g_009cf5c8[];
-struct T {
-    u32 fn_0056ede0();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual u32 call(s32, void *, void *, s32); };
-
-u32 T::fn_0056ede0()
+u32 EngConf::set_up_rules_2()
 {
     void *self = (void *)this;
     u8 *obj;
     u8 *vtable;
-    u32 global;
-    u32 result;
     obj = (u8 *)self;
-    *(u16 *)(obj + 0x3c) = 2;
-    *(obj + 0xc4) = 2;
-    *(obj + 0xc2) = 3;
-    *(obj + 0xc6) = 2;
-    *(obj + 0xc3) = 1;
-    *(obj + 0x42) = 1;
-    *(obj + 0xc5) = 1;
-    *(obj + 0xc7) = 3;
-    *(obj + 0xbe) = 1;
-    *(obj + 0xbf) = 0;
-    *(obj + 0xc0) = 0;
-    *(obj + 0xc1) = 3;
-    global = *(u32 *)g_009cf5c8;
-    *(u32 *)(obj + 0x1c) = global;
-    *(obj + 0x4a) = 3;
-    vtable = *(u8 **)obj;
-    *(u32 *)(obj + 0x20) = 0xffffffffu;
-    *(obj + 0x49) = 5;
-    *(obj + 0xc5) = 1;
-    result = ((V3c_0 *)self)->call(-1, (void *)(obj + 0xa9), (void *)(obj + 0x3a), 0);
-    *(u32 *)(obj + 0xba) = result;
+    *(u16 *)(obj + 60) = 2;
+    *(obj + 196) = 2;
+    *(obj + 194) = 3;
+    *(obj + 198) = 2;
+    *(obj + 195) = 1;
+    *(obj + 66) = 1;
+    *(obj + 197) = 1;
+    *(obj + 199) = 3;
+    *(obj + 190) = 1;
+    *(obj + 191) = 0;
+    *(obj + 192) = 0;
+    *(obj + 193) = 3;
+    u32 global = *(u32 *)&g_009cf5c8;
+    *(u32 *)(obj + 28) = global;
+    *(obj + 74) = 3;
+    vtable = (u8 *)(*(u8 **)obj);
+    *(u32 *)(obj + 32) = 0xffffffffu;
+    *(obj + 73) = 5;
+    *(obj + 197) = 1;
+    u32 result = ((V3c_0 *)self)->call(-1, (void *)(obj + 169), (void *)(obj + 58), 0);
+    *(u32 *)(obj + 186) = result;
     return 1;
 }

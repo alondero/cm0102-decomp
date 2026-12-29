@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_008857b0();
-};
-
-u8 T::fn_008857b0()
+u8 StaffScreens::get_byte_44()
 {
     u8 *self = (u8 *)this;
     return self[0x44];

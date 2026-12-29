@@ -1,28 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_009452ca(s32);
-
-void fn_00944350(s32 a1, u32 a2)
+void free_pool_memory(Finance *pool, u32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 != 0) {
-        v2 = *(s32 *)(a1 + 8);
-        v1 = *(s32 *)(a1 + 12);
-        if (v2 > 0) {
-            v4 = v1;
-            while (v2 != 0) {
-                v3 = *(s32 *)v4;
-                if (v3 != 0) {
-                    fn_009452ca(v3);
+    Club *blocks;
+    Club *slot;
+    if (pool != 0) {
+        s32 count = pool->club_id;
+        blocks = pool->stages;
+        if (count > 0) {
+            slot = blocks;
+            while (count != 0) {
+                s32 block = *(s32 *)slot;
+                if (block != 0) {
+                    free_memory(block);
                 }
-                v4 = v4 + 4;
-                v2 = v2 - 1;
+                slot = (Club *)slot->name;
+                count--;
             }
         }
-        fn_009452ca(v1);
-        fn_009452ca(a1);
+        free_memory((s32)blocks);
+        free_memory((s32)pool);
     }
 }

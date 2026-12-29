@@ -1,52 +1,37 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf6b8[];
-extern "C" u8 g_009cf764[];
-extern "C" u8 g_00a82530[];
-extern "C" u8 g_00a82578[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00de1f64[];
-s32 fn_0053b900(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-
-void fn_00839920(s32 a1, s16 a2)
+void set_division_team_count(s32 competition_id, s16 team_count)
 {
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    v4 = 0;
-    v4 = 0;
-    v6 = *(s32 *)g_00ae23b4;
-    for (v5 = 0; v5 < *(s32 *)g_00ae235c; v5++, v6 += 581) {
-        if (fn_0053b900(v6) != 0) {
+    Club *entry;
+    Club *club;
+    s16 count = 0;
+    count = 0;
+    club = clubs;
+    for (s32 i = 0; i < club_count; i++, club += 1) {
+        if (is_human_club(club) != 0) {
             break;
         }
-        if (*(s32 *)(v6 + 87) != 0 && *(s32 *)*(s32 *)(v6 + 87) == a1) {
-            if (v4 >= a2) {
-                *(s32 *)(v6 + 87) = *(s32 *)g_009cf764 * 107 + *(s32 *)g_00ae23d0;
-                fn_00944c9f((u32)g_00de1f64, (u32)g_00a82578, a1 * 107 + *(s32 *)g_00ae23d0 + 4);
+        if (club->division != 0 && *(s32 *)club->division == competition_id) {
+            if (count >= team_count) {
+                club->division = &competitions[g_009cf764];
+                print_to_text(text_buffer, g_00a82578, competitions[competition_id].name);
             } else {
-                v4 = v4 + 1;
+                count++;
             }
         }
     }
-    if (v4 < a2) {
-        fn_00944c9f((u32)g_00de1f64, (u32)g_00a82530, a1 * 107 + *(s32 *)g_00ae23d0 + 4, v4, a2);
+    if (count < team_count) {
+        print_to_text(text_buffer, g_00a82530, competitions[competition_id].name, count, team_count);
     }
-    v2 = *(s32 *)g_00ae23b4;
-    v1 = 0;
-    for (; v1 < *(s32 *)g_00ae235c; v1++, v2 += 581) {
-        if (v4 >= a2 || fn_0053b900(v2) != 0) {
+    entry = clubs;
+    s32 j = 0;
+    for (; j < club_count; j++, entry += 1) {
+        if (count >= team_count || is_human_club(entry) != 0) {
             break;
         }
-        if (*(s32 *)(v2 + 83) != 0 && *(s32 *)(v2 + 83) == *(s32 *)(a1 * 107 + *(s32 *)g_00ae23d0 + 93) && (*(s32 *)(v2 + 87) == 0 || *(s32 *)*(s32 *)(v2 + 87) == *(s32 *)g_009cf764 || *(s32 *)*(s32 *)(v2 + 87) == *(s32 *)g_009cf6b8 || *(s16 *)(*(s32 *)(v2 + 87) + 105) < *(s16 *)(a1 * 107 + *(s32 *)g_00ae23d0 + 105))) {
-            *(s32 *)(v2 + 87) = a1 * 107 + *(s32 *)g_00ae23d0;
-            v4 = v4 + 1;
+        if (entry->nation != 0 && entry->nation == competitions[competition_id].nation && (entry->division == 0 || *(s32 *)entry->division == g_009cf764 || *(s32 *)entry->division == g_009cf6b8 || entry->division->reputation < competitions[competition_id].reputation)) {
+            entry->division = &competitions[competition_id];
+            count++;
         }
     }
 }

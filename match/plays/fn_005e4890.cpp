@@ -1,38 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae3158[];
-extern "C" s32 g_00aebe0c;
-
-u32 fn_005e4890(u16 a1, u8 a2, s32 a3)
+u32 scale_pixel_colour(u16 colour, u8 percent, Preferences *format)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (g_00aebe0c != 0) {
+    Preferences *pixel_format_2;
+    if (is_display_disabled != 0) {
         return 0;
     }
-    v2 = a3;
-    if (a3 == 0) {
-        v2 = (u32)g_00ae3158;
+    pixel_format_2 = format;
+    if (format == 0) {
+        pixel_format_2 = (Preferences *)pixel_format;
     }
-    v4 = (u8)((u32)((*(s32 *)(v2 + 16) & a1) * 256) / (u32)(*(s32 *)(v2 + 16) + 1)) * a2 / 100;
-    v3 = (u8)((u32)((*(s32 *)(v2 + 20) & a1) * 256) / (u32)(*(s32 *)(v2 + 20) + 1)) * a2 / 100;
-    v1 = (u8)((u32)((*(s32 *)(v2 + 24) & a1) * 256) / (u32)(*(s32 *)(v2 + 24) + 1)) * a2 / 100;
-    if (v1 >= 255) {
-        v1 = 255;
+    s32 value = (u8)((u32)(((s32)pixel_format_2->disliked_clubs[0] & colour) * 256) / (u32)((s32)pixel_format_2->disliked_clubs[0] + 1)) * percent / 100;
+    s32 value_2 = (u8)((u32)(((s32)pixel_format_2->disliked_clubs[1] & colour) * 256) / (u32)((s32)pixel_format_2->disliked_clubs[1] + 1)) * percent / 100;
+    s32 value_3 = (u8)((u32)(((s32)pixel_format_2->disliked_clubs[2] & colour) * 256) / (u32)((s32)pixel_format_2->disliked_clubs[2] + 1)) * percent / 100;
+    if (value_3 >= 255) {
+        value_3 = 255;
     }
-    if (v3 >= 255) {
-        v3 = 255;
+    if (value_2 >= 255) {
+        value_2 = 255;
     }
-    if (v4 >= 255) {
-        v4 = 255;
+    if (value >= 255) {
+        value = 255;
     }
-    if (a3 == 0) {
-        a3 = (u32)g_00ae3158;
+    if (format == 0) {
+        format = (Preferences *)pixel_format;
     }
-    if (*(s32 *)(a3 + 20) == 2016) {
-        return ((u8)(v4 & 0xfffffff8u) * 32 | (u16)((u8)v3 & 0xfffc)) * 8 | (u8)((u8)v1 >> 3);
+    if ((s32)format->disliked_clubs[1] == 2016) {
+        return ((u8)(value & 0xfffffff8u) * 32 | (u16)((u8)value_2 & 0xfffc)) * 8 | (u8)((u8)value_3 >> 3);
     }
-    return ((u16)((u8)v4 & 0xfff8) * 32 | (u16)((u8)v3 & 0xfff8)) * 4 | (u8)((u8)v1 >> 3);
+    return ((u16)((u8)value & 0xfff8) * 32 | (u16)((u8)value_2 & 0xfff8)) * 4 | (u8)((u8)value_3 >> 3);
 }

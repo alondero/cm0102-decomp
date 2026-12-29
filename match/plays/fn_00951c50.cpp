@@ -1,37 +1,34 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_00de3048;
-extern "C" s32 fn_009465fc(s32);
-
-extern "C" s32 fn_00951c50(s32 a1, s32 a2)
+extern "C" s32 string_length_checked(char *count, char *count_2)
 {
-    s32 v1;
-    s32 v2;
-    u8 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    u8 v7;
-    s8 v8;
-    u8 v9;
-    s8 v10;
-    s32 v11;
-    s8 v12;
+    s32 result;
+    s32 value;
+    u8 value_2;
+    s8 value_3;
+    s8 value_4;
+    s8 value_5;
+    u8 value_6;
+    s8 value_7;
+    u8 value_8;
+    s8 value_9;
+    s32 value_10;
+    s8 value_11;
     if (g_00de3048 == 0) {
-        v11 = 255;
+        value_10 = 255;
         while (1) {
-            v6 = v11 | v11;
-            if (v6 != 0) {
-                v8 = *(s8 *)a2;
-                a2 = a2 + 1;
-                v10 = *(s8 *)a1;
-                v11 = (u8)v8 & 0xffff00ffu | (u8)v10 << 8;
-                a1 = a1 + 1;
-                if (v10 != v8) {
-                    v7 = v8 - 65 + ((u8)(v8 - 65) < 26 ? 32 : 0) + 65;
-                    v9 = v10 - 65 + ((u8)(v10 - 65) < 26 ? 32 : 0) + 65;
-                    v11 = v9;
-                    if (v9 != v7) {
+            value_5 = value_10 | value_10;
+            if (value_5 != 0) {
+                value_7 = *count_2;
+                count_2++;
+                value_9 = *count;
+                value_10 = (u8)value_7 & 0xffff00ffu | (u8)value_9 << 8;
+                count++;
+                if (value_9 != value_7) {
+                    value_6 = value_7 - 65 + ((u8)(value_7 - 65) < 26 ? 32 : 0) + 65;
+                    value_8 = value_9 - 65 + ((u8)(value_9 - 65) < 26 ? 32 : 0) + 65;
+                    value_10 = value_8;
+                    if (value_8 != value_6) {
                         break;
                     }
                 }
@@ -39,26 +36,26 @@ extern "C" s32 fn_00951c50(s32 a1, s32 a2)
                 goto L6_l;
             }
         }
-        v6 = (v9 >= v7) - (v9 < v7);
+        value_5 = (value_8 >= value_6) - (value_8 < value_6);
     L6_l:;
         ;
-        v1 = v6;
+        result = value_5;
     } else {
-        v2 = 255;
+        value = 255;
         while (1) {
-            v4 = v2 | v2;
-            v1 = (u8)v4;
-            if (v4 != 0) {
-                v5 = *(s8 *)a2;
-                v2 = (u8)v5;
-                a2 = a2 + 1;
-                v12 = *(s8 *)a1;
-                a1 = a1 + 1;
-                if (v5 != v12) {
-                    v3 = fn_009465fc((u8)v12);
-                    v2 = fn_009465fc(v2);
-                    if (v3 != (u8)v2) {
-                        v1 = (v3 >= (u8)v2) - (v3 < (u8)v2);
+            value_3 = value | value;
+            result = (u8)value_3;
+            if (value_3 != 0) {
+                value_4 = *count_2;
+                value = (u8)value_4;
+                count_2++;
+                value_11 = *count;
+                count++;
+                if (value_4 != value_11) {
+                    value_2 = fn_009465fc((u8)value_11);
+                    value = fn_009465fc(value);
+                    if (value_2 != (u8)value) {
+                        result = (value_2 >= (u8)value) - (value_2 < (u8)value);
                         break;
                     }
                 }
@@ -67,5 +64,5 @@ extern "C" s32 fn_00951c50(s32 a1, s32 a2)
             }
         }
     }
-    return v1;
+    return result;
 }

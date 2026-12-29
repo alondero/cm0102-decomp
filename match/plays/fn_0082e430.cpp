@@ -1,688 +1,529 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00987da0[];
-extern "C" u8 g_009a8120[];
-extern "C" u8 g_009af828[];
-extern "C" u8 g_009af90c[];
-extern "C" u8 g_009c7680[];
-extern "C" u8 g_009c7774[];
-extern "C" u8 g_009c7b84[];
-extern "C" s32 g_009cd1fc;
-extern "C" s32 g_00a801bc;
-extern "C" u8 g_00a801dc[];
-extern "C" u8 g_00a813ac[];
-extern "C" u8 g_00a817a4[];
-extern "C" u8 g_00a817dc[];
-extern "C" u8 g_00a81814[];
-extern "C" u8 g_00a81848[];
-extern "C" u8 g_00a81880[];
-extern "C" u8 g_00a818c0[];
-extern "C" u8 g_00a818fc[];
-extern "C" u8 g_00a8194c[];
-extern "C" u8 g_00a81994[];
-extern "C" u8 g_00a819d0[];
-extern "C" u8 g_00a81a04[];
-extern "C" u8 g_00a81a3c[];
-extern "C" u8 g_00a81a6c[];
-extern "C" u8 g_00a81aa4[];
-extern "C" u8 g_00a81ae0[];
-extern "C" u8 g_00a81b1c[];
-extern "C" u8 g_00a81b5c[];
-extern "C" u8 g_00a81c70[];
-extern "C" u8 g_00a81c88[];
-extern "C" u8 g_00a81cc0[];
-extern "C" u8 g_00a81ce0[];
-extern "C" u8 g_00a81cf4[];
-extern "C" s32 g_00ad9c60;
-extern "C" u8 g_00ad9c64[];
+#include "game.h"
 extern "C" s32 g_00ad9c6c;
-extern "C" s32 g_00ad9da8;
-extern "C" s32 g_00ad9dac;
-extern "C" s32 g_00ae1000;
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae26c4[];
-extern "C" u8 g_00ae28bc[];
 extern "C" s32 g_00ae28f0;
-extern "C" s32 g_00ae2a30;
 extern "C" s32 g_00ae2a38;
-extern "C" s32 g_00ae2a3c;
-extern "C" s32 g_00ae2a58;
-extern "C" s32 g_00ae2a60;
 extern "C" s32 g_00ae2c74;
-extern "C" u8 g_00ae2c78[];
-extern "C" u8 g_00ae2c88[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2cfc[];
-extern "C" u8 g_00ae2d00[];
-extern "C" u8 g_00ae2d04[];
-extern "C" s32 g_00ae2d08;
-extern "C" s32 g_00ae2d0c;
-extern "C" u8 g_00ae2d10[];
-extern "C" s32 g_00ae2d14;
-extern "C" s32 g_00ae2d18;
-extern "C" s32 g_00ae2d1c;
-extern "C" s32 g_00ae3138;
-extern "C" s32 g_00b5ded8;
-extern "C" s32 g_00b5e134;
 extern "C" s32 g_00b63c98;
 extern "C" s32 g_00b63d28;
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b67a44;
-extern "C" s32 g_00b6b7c0;
 extern "C" s32 g_00b6b7c8;
-extern "C" s32 g_00b74318;
 extern "C" s32 g_00b7431c;
-extern "C" s32 g_00b7433c;
-extern "C" s32 g_00b74340;
-extern "C" s32 g_00b7434c;
-extern "C" s32 g_00b74350;
-extern "C" s32 g_00b74448;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00dd6ec8[];
-extern "C" u8 g_00dd70a0[];
-extern "C" u8 g_00dd7110[];
-extern "C" u8 g_00dd7114[];
-extern "C" u8 g_00dd7120[];
-extern "C" s32 g_00dd7130;
-extern "C" s32 g_00dd7134;
-extern "C" s32 g_00dd7138;
-extern "C" s32 g_00dd7ee4;
-extern "C" s32 g_00dd7ef0;
-extern "C" s32 g_00dd7ef4;
-extern "C" s32 g_00dd7f00;
-extern "C" s32 g_00de1d08;
-extern "C" s32 g_00de1f44;
 extern "C" s32 g_00de1f54;
-extern "C" s32 g_00de1f58;
-void fn_00524d30(s32, s32, s32);
-void fn_00591f80(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_006692f0();
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_007a1710();
-s32 fn_007a1820(s32);
-void fn_008395b0(s32);
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090c120(s32);
-s32 fn_0090d130();
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932e10(s32, s32, s32, s32);
-s32 fn_00933610(s32, s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945b13(s32, s32, s32, s32, s32);
-extern "C" void fn_00945ba4(s32, s32);
-extern "C" s32 fn_0094643a(s32);
-extern "C" s8 *strcpy(s8 *, s8 *);
-struct T {
-    void fn_004141a0(s32);
-    Date fn_00417c10(s32);
-    void fn_00418980(s32);
-    void fn_00443f50(s32);
-    void fn_00451ff0(s32);
-    void fn_004c6b70();
-    void fn_004dc3a0(s32);
-    void fn_00555dd0(s32);
-    void fn_00569ae0(s32);
-    void fn_0059b3b0(s32);
-    void fn_005a53d0(s32);
-    void fn_005ac060(s32);
-    void fn_005afad0(s32);
-    void fn_005f00c0();
-    void fn_005fb320();
-    void fn_005ff9e0(s32);
-    void fn_0062b2d0(s32);
-    void fn_0068e920(s32);
-    void fn_0072adf0(s32);
-    void fn_0072b5f0(s32);
-    void fn_00776a20(s32);
-    void fn_00787c30(s32);
-    void fn_00794f00(s32);
-    void fn_0079bb80(s32);
-    void fn_007ad7c0(s32);
-    void fn_007c55a0(s32);
-    void fn_007f8020(s32);
-    void fn_00802f80(s32, s32, s32, s32);
-    void fn_0084c680(s32);
-    void fn_00859cc0(s32);
-    void fn_0085bea0();
-    void fn_0086ffd0(s32);
-    void fn_008995d0(s32);
-    void fn_008b1450(s32);
-    void fn_008bd4b0(s32);
-    void fn_00905510();
-};
-struct V1c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void call(s32); };
-
+SLOT(7, V1c_0, void, (s32));
+#pragma pack(1)
+namespace here {
+    s32 fn_007a1710();
+}
+void before() {}
 inline void *operator new(unsigned int, void *place) { return place; }
 
-u32 fn_0082e430(s32 a1, s32 a2)
+u32 save_game(char *path, s32 mode)
 {
-    u8 joined_8[5700];
-    u8 whole_frame[5992];
-
-
-
-
-
-
-
-
-    s32 local_100008;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    *(s32 *)g_00dd7110 = -0x3e047;
-    Date &o_frame_163c = *new ((joined_8 + 5684)) Date;
-    if ((*(s32 *)(g_00ae3138 + 4) & 0x20000000) != 0) {
-        if (fn_007a1820(0) < 25) {
+    char joined_8[5700];
+    struct Frame {
+        s32 value;
+        s32 value_2;
+        char path_2[260];
+        s32 drive;
+        u8 unused[8];
+        char out[200];
+        char file_type[256];
+        char file_name[256];
+        char folder[260];
+        char folder_2[260];
+        char file_type_2[256];
+        char file_name_2[256];
+        u8 unused_2[3968];
+    } frame;
+    s32 value_3;
+    s32 count;
+    s32 count_2;
+    s32 second;
+    SquadManager *squad_numbers_2;
+    TrainingManager *training_manager_2;
+    SimulatedStats *simulated_stats_2;
+    OfficialsManager *officials_2_2;
+    ManagerManager *manager_manager_2;
+    Media *media;
+    PlayerRegen *player_regen_2;
+    TransferManager *transfer_manager;
+    Finance *finance;
+    ContractManager *contract_manager_2_2;
+    FixMan *fixture_manager_2;
+    StadiumObject *stadium_object;
+    NationalTeams *competition_manager_2;
+    Injury *injury;
+    Notes *notes;
+    Dispute *dispute_manager_2;
+    Awol *awol;
+    Fine *fine;
+    AwardManager *award_manager_2;
+    Discipline *discipline;
+    HostCountry *host_countries_2;
+    Tactics *tactics_manager_2;
+    ClubRecords *club_records_2;
+    ClubHistory *club_history_2;
+    PlayerStats *player_stats_2;
+    MatchStats *match_stats_2;
+    StaffRecords *staff_records_2;
+    ContractManager2 *contract_manager_3;
+    UefaSeeding *uefa_seeding;
+    Friendly *friendly;
+    NewsObject *news_object;
+    ScoutManager *scout_manager_2;
+    HumanManager *human_manager;
+    s32 result;
+    s32 result_2;
+    s32 result_3;
+    Nation *nation;
+    char *file;
+    s32 step;
+    char *temp_folder;
+    save_version = -0x3e047;
+    Date &o_frame_163c = *(new (&joined_8[5684]) Date);
+    if ((game_settings->options & 0x20000000) != 0) {
+        if (get_free_disk_megabytes(0) < 25) {
             g_00dd7134 = 1;
-        } else if (g_009cd1fc != 0 && fn_007a1710() < 1) {
+        } else if (g_009cd1fc != 0 && here::fn_007a1710() < 1) {
             g_00dd7138 = 1;
         } else {
             goto L8_l;
         }
-        if (a1 != 0) {
-            fn_0094643a(a1);
-            v1 = 0;
+        if (path != 0) {
+            fn_0094643a(path);
+            count = 0;
             goto L249_l;
         }
         goto L254_l;
     }
 L8_l:;
     ;
-    v43 = fn_0090bde0((u32)g_00987da0, (u32)g_00ad9c64);
-    strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 992)), (s8 *)v43);
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x2958);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        v1 = 0;
+    temp_folder = build_file_path(data_folder, empty_text);
+    strcpy(frame.folder, temp_folder);
+    if (path == 0) {
+        REPORT_ERROR(setup_source, 0x2958);
+        count = 0;
     } else {
-        if ((*(s32 *)(g_00ae3138 + 4) & 0x20000000) != 0) {
-            fn_00944cff(a1, (u32)&(*(s32 *)(whole_frame + 268)), (u32)(*(u8 (*)[260])(whole_frame + 1252)), (u32)(*(u8 (*)[256])(whole_frame + 1768)), (u32)(*(u8 (*)[256])(whole_frame + 1512)));
-            fn_00945b13((u32)(*(u8 (*)[260])(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 268)), (u32)(*(u8 (*)[260])(whole_frame + 1252)), (u32)g_00a81cf4, (u32)(*(u8 (*)[256])(whole_frame + 1512)));
+        if ((game_settings->options & 0x20000000) != 0) {
+            split_path(path, (char *)&frame.drive, frame.folder_2, frame.file_name_2, frame.file_type_2);
+            fn_00945b13(frame.path_2, (char *)&frame.drive, frame.folder_2, g_00a81cf4, frame.file_type_2);
         } else {
-            strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 8)), (s8 *)a1);
+            strcpy(frame.path_2, path);
         }
-        if (fn_0090c120((u32)(*(u8 (*)[260])(whole_frame + 8))) != 0 && fn_0094643a((u32)(*(u8 (*)[260])(whole_frame + 8))) == -1) {
-            v1 = 0;
+        if (does_file_exist(frame.path_2) != 0 && fn_0094643a(frame.path_2) == -1) {
+            count = 0;
         } else {
-            if ((*(s32 *)(g_00ae3138 + 4) & 0x40000000) != 0) {
-                if (fn_007a1820(0) < 25) {
+            if ((game_settings->options & 0x40000000) != 0) {
+                if (get_free_disk_megabytes(0) < 25) {
                     g_00dd7134 = 1;
-                    fn_0094643a(a1);
-                    v1 = 0;
+                    fn_0094643a(path);
+                    count = 0;
                     goto L249_l;
                 }
                 if (g_009cd1fc != 0) {
-                    v1 = 1;
-                    if (fn_007a1710() < 1) {
+                    count = 1;
+                    if (here::fn_007a1710() < 1) {
                         g_00dd7138 = 1;
-                        fn_0094643a(a1);
-                        v1 = 0;
+                        fn_0094643a(path);
+                        count = 0;
                         goto L249_l;
                     }
                     goto L23_l;
                 }
             }
-            v1 = 1;
+            count = 1;
         L23_l:;
             ;
-            if ((*(s32 *)(g_00ae3138 + 4) & 0x8000) != 0) {
-                fn_00524d30((u32)(*(u8 (*)[260])(whole_frame + 8)), a2, 3);
+            if ((game_settings->options & 0x8000) != 0) {
+                write_database(frame.path_2, mode, 3);
             } else {
-                fn_00524d30((u32)(*(u8 (*)[260])(whole_frame + 8)), a2, 4);
+                write_database(frame.path_2, mode, 4);
             }
-            *&local_100008 = v1;
-            v42 = 2;
-            v3 = v1;
-            v2 = v1;
+            value_3 = count;
+            step = 2;
+            second = count;
+            count_2 = count;
             do {
-                if (v2 == v42) {
-                    if (fn_007a1820(0) >= 25) {
-                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
-                            g_00dd7138 = v1;
-                            if ((u32)(*(u8 (*)[260])(whole_frame + 8)) != 0) {
-                                fn_0094643a((u32)(*(u8 (*)[260])(whole_frame + 8)));
-                                goto L254_l;
+                if (count_2 == step) {
+                    if (get_free_disk_megabytes(0) >= 25) {
+                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
+                            g_00dd7138 = count;
+                            if ((u32)frame.path_2 != 0) {
+                                fn_0094643a(frame.path_2);
                             }
                             goto L254_l;
                         }
-                        fn_0066f4e0((u32)(*(u8 (*)[200])(whole_frame + 280)), (u32)g_00a81ce0);
-                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), v1, v3, -1);
-                        if ((*(s32 *)(g_00ae3138 + 4) & 0x8000) != 0) {
-                            v41 = fn_009326e0((u32)(*(u8 (*)[260])(whole_frame + 8)), (u32)g_009c7b84, v1, a2, 3);
+                        format_text(frame.out, g_00a81ce0);
+                        screens.send_message_packet(frame.out, count, second, -1);
+                        if ((game_settings->options & 0x8000) != 0) {
+                            file = open_zip_entry(frame.path_2, save_entry_name, count, mode, 3);
                         } else {
-                            v41 = fn_009326e0((u32)(*(u8 (*)[260])(whole_frame + 8)), (u32)g_009c7b84, v1, a2, 4);
+                            file = open_zip_entry(frame.path_2, save_entry_name, count, mode, 4);
                         }
-                        *&(*(s32 *)(whole_frame + 0)) = v41;
-                        if (v41 != 0) {
-                            if (fn_00932e10((u32)g_00dd7110, 4, v1, v41) == v1) {
-                                fn_00591f80((u32)((u8 *)&(*(u8 (*)[5684])joined_8) + 1744));
-                                if (fn_00932e10((u32)((u8 *)&(*(u8 (*)[5684])joined_8) + 1744), 3956, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                    if (fn_00932e10((u32)g_00dd7120, 4, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                        if (fn_00932e10((u32)g_00dd7114, v1, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                            if (fn_00932e10((u32)g_00dd6ec8, 8, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                if (fn_00932e10((u32)g_00ae2c90, 8, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                    if (fn_00932e10((u32)g_00ae2c88, v1, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                        if (fn_00932e10((u32)g_00ae2c78, 8, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                            if (fn_00932e10((u32)g_00ae2cfc, v1, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                                if (fn_00932e10((u32)g_00ae2d00, 4, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                                    if (fn_00932e10((u32)g_00ae2d04, 4, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                                        v40 = g_00ae2d08;
-                                                                        if (v40 != 0) {
-                                                                            *&(*(s32 *)(whole_frame + 4)) = *(s32 *)v40;
+                        frame.value = (s32)file;
+                        if (file != 0) {
+                            if (write_buffered((char *)&save_version, 4, count, file) == count) {
+                                fill_save_game_summary((u32)((u8 *)(u8 (*)[5684])(s32)joined_8 + 1744));
+                                if (write_buffered((char *)(u32)((u8 *)(u8 (*)[5684])(s32)joined_8 + 1744), 3956, count, (char *)frame.value) == count) {
+                                    if (write_buffered((char *)&random_seed, 4, count, (char *)frame.value) == count) {
+                                        if (write_buffered(g_00dd7114, count, count, (char *)frame.value) == count) {
+                                            if (write_buffered((char *)&g_00dd6ec8, 8, count, (char *)frame.value) == count) {
+                                                if (write_buffered((char *)&game_date, 8, count, (char *)frame.value) == count) {
+                                                    if (write_buffered((char *)&time_of_day, count, count, (char *)frame.value) == count) {
+                                                        if (write_buffered((char *)second_game_date, 8, count, (char *)frame.value) == count) {
+                                                            if (write_buffered(g_00ae2cfc, count, count, (char *)frame.value) == count) {
+                                                                if (write_buffered((char *)&selected_league_count, 4, count, (char *)frame.value) == count) {
+                                                                    if (write_buffered((char *)&background_league_count, 4, count, (char *)frame.value) == count) {
+                                                                        nation = main_nation;
+                                                                        if (nation != 0) {
+                                                                            frame.value_2 = *(s32 *)nation;
                                                                         } else {
-                                                                            *&(*(s32 *)(whole_frame + 4)) = -1;
+                                                                            frame.value_2 = -1;
                                                                         }
-                                                                        if (fn_00932e10((u32)&(*(s32 *)(whole_frame + 4)), 4, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                                            if (fn_00932e10((u32)g_00ae2d10, 4, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
-                                                                                v39 = fn_00932e10(g_00ae2d0c, 79, *(s32 *)g_00ae2d10, *&(*(s32 *)(whole_frame + 0)));
-                                                                                if (v39 == *(s32 *)g_00ae2d10) {
-                                                                                    v38 = fn_00932e10(g_00ae2d14, 6, g_00ae2d18, *&(*(s32 *)(whole_frame + 0)));
-                                                                                    if (v38 == g_00ae2d18) {
-                                                                                        v37 = fn_00932e10(g_00ae2d1c, 4, *(s32 *)g_00ae235c, *&(*(s32 *)(whole_frame + 0)));
-                                                                                        if (v37 == *(s32 *)g_00ae235c) {
-                                                                                            fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
-                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                        if (write_buffered((char *)&frame.value_2, 4, count, (char *)frame.value) == count) {
+                                                                            if (write_buffered((char *)&person_contract_count, 4, count, (char *)frame.value) == count) {
+                                                                                result_3 = write_buffered(person_contract_index, 79, person_contract_count, (char *)frame.value);
+                                                                                if (result_3 == person_contract_count) {
+                                                                                    result_2 = write_buffered(g_00ae2d14, 6, g_00ae2d18, (char *)frame.value);
+                                                                                    if (result_2 == g_00ae2d18) {
+                                                                                        result = write_buffered(sorted_club_ids, 4, club_count, (char *)frame.value);
+                                                                                        if (result == club_count) {
+                                                                                            flush_buffered((u32)&frame.value);
+                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                     goto L292_l;
                                                                                                 }
-                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 2, v3, -1);
-                                                                                                v36 = g_00b63c98;
-                                                                                                if (v36 != 0) {
-                                                                                                    ((T *)v36)->fn_005ff9e0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                screens.send_message_packet(frame.out, 2, second, -1);
+                                                                                                human_manager = (HumanManager *)(g_00b63c98);
+                                                                                                if (human_manager != 0) {
+                                                                                                    human_manager->save_managers_to_file(frame.path_2);
                                                                                                 }
-                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                         goto L299_l;
                                                                                                     }
-                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 3, v3, -1);
-                                                                                                    v35 = g_00b74448;
-                                                                                                    if (v35 != 0) {
-                                                                                                        ((T *)v35)->fn_007f8020((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                    screens.send_message_packet(frame.out, 3, second, -1);
+                                                                                                    scout_manager_2 = (ScoutManager *)*(s32 *)&scout_manager;
+                                                                                                    if (scout_manager_2 != 0) {
+                                                                                                        scout_manager_2->save_scout_manager(frame.path_2);
                                                                                                     }
-                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                             goto L303_l;
                                                                                                         }
-                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 4, v3, -1);
-                                                                                                        v34 = g_00b7431c;
-                                                                                                        if (v34 != 0) {
-                                                                                                            ((T *)v34)->fn_00787c30((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                        screens.send_message_packet(frame.out, 4, second, -1);
+                                                                                                        news_object = (NewsObject *)(g_00b7431c);
+                                                                                                        if (news_object != 0) {
+                                                                                                            news_object->save_to_file(frame.path_2);
                                                                                                         }
-                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                 goto L292_l;
                                                                                                             }
-                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 5, v3, -1);
-                                                                                                            v33 = g_00ae2c74;
-                                                                                                            if (v33 != 0) {
-                                                                                                                ((V1c_0 *)v33)->call(v1);
+                                                                                                            screens.send_message_packet(frame.out, 5, second, -1);
+                                                                                                            friendly = (Friendly *)(g_00ae2c74);
+                                                                                                            if (friendly != 0) {
+                                                                                                                ((V1c_0 *)(s32)friendly)->call(count);
                                                                                                             }
-                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                     goto L299_l;
                                                                                                                 }
-                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 6, v3, -1);
-                                                                                                                v32 = g_00de1f58;
-                                                                                                                if (v32 != 0) {
-                                                                                                                    ((T *)v32)->fn_00905510();
+                                                                                                                screens.send_message_packet(frame.out, 6, second, -1);
+                                                                                                                uefa_seeding = g_00de1f58;
+                                                                                                                if (uefa_seeding != 0) {
+                                                                                                                    uefa_seeding->save_uefa_seeding();
                                                                                                                 }
-                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                         goto L303_l;
                                                                                                                     }
-                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 7, v3, -1);
-                                                                                                                    v31 = g_00ae1000;
-                                                                                                                    if (v31 != 0) {
-                                                                                                                        ((T *)v31)->fn_004c6b70();
+                                                                                                                    screens.send_message_packet(frame.out, 7, second, -1);
+                                                                                                                    contract_manager_3 = (ContractManager2 *)contract_manager;
+                                                                                                                    if (contract_manager_3 != 0) {
+                                                                                                                        contract_manager_3->save_conmebol_seeding();
                                                                                                                     }
-                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                             goto L292_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 8, v3, -1);
-                                                                                                                        v30 = g_00dd7f00;
-                                                                                                                        if (v30 != 0) {
-                                                                                                                            ((T *)v30)->fn_0086ffd0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                        screens.send_message_packet(frame.out, 8, second, -1);
+                                                                                                                        staff_records_2 = staff_records;
+                                                                                                                        if (staff_records_2 != 0) {
+                                                                                                                            staff_records_2->save(frame.path_2);
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                 goto L299_l;
                                                                                                                             }
-                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 9, v3, -1);
-                                                                                                                            v29 = g_00b6b7c0;
-                                                                                                                            if (v29 != 0) {
-                                                                                                                                ((T *)v29)->fn_0072adf0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                            screens.send_message_packet(frame.out, 9, second, -1);
+                                                                                                                            match_stats_2 = (MatchStats *)match_stats;
+                                                                                                                            if (match_stats_2 != 0) {
+                                                                                                                                match_stats_2->save_match_stats_index(frame.path_2);
                                                                                                                             }
-                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                     goto L303_l;
                                                                                                                                 }
-                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 10, v3, -1);
-                                                                                                                                v28 = g_00b74350;
-                                                                                                                                if (v28 != 0) {
-                                                                                                                                    ((T *)v28)->fn_007c55a0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                screens.send_message_packet(frame.out, 10, second, -1);
+                                                                                                                                player_stats_2 = (PlayerStats *)player_stats;
+                                                                                                                                if (player_stats_2 != 0) {
+                                                                                                                                    player_stats_2->save_player_stats(frame.path_2);
                                                                                                                                 }
-                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                         goto L292_l;
                                                                                                                                     }
-                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 11, v3, -1);
-                                                                                                                                    v27 = g_00ad9da8;
-                                                                                                                                    if (v27 != 0) {
-                                                                                                                                        ((T *)v27)->fn_00443f50((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                    screens.send_message_packet(frame.out, 11, second, -1);
+                                                                                                                                    club_history_2 = (ClubHistory *)club_history;
+                                                                                                                                    if (club_history_2 != 0) {
+                                                                                                                                        club_history_2->save(frame.path_2);
                                                                                                                                     }
-                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                             goto L299_l;
                                                                                                                                         }
-                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 12, v3, -1);
-                                                                                                                                        v26 = g_00ad9dac;
-                                                                                                                                        if (v26 != 0) {
-                                                                                                                                            ((T *)v26)->fn_00451ff0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                        screens.send_message_packet(frame.out, 12, second, -1);
+                                                                                                                                        club_records_2 = club_records;
+                                                                                                                                        if (club_records_2 != 0) {
+                                                                                                                                            club_records_2->save(frame.path_2);
                                                                                                                                         }
-                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                 goto L303_l;
                                                                                                                                             }
-                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 13, v3, -1);
-                                                                                                                                            v25 = g_00de1d08;
-                                                                                                                                            if (v25 != 0) {
-                                                                                                                                                ((T *)v25)->fn_008995d0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                            screens.send_message_packet(frame.out, 13, second, -1);
+                                                                                                                                            tactics_manager_2 = tactics_manager;
+                                                                                                                                            if (tactics_manager_2 != 0) {
+                                                                                                                                                tactics_manager_2->save_tactics(frame.path_2);
                                                                                                                                             }
-                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                     goto L292_l;
                                                                                                                                                 }
-                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 14, v3, -1);
-                                                                                                                                                v24 = g_00b5e134;
-                                                                                                                                                if (v24 != 0) {
-                                                                                                                                                    ((T *)v24)->fn_005fb320();
+                                                                                                                                                screens.send_message_packet(frame.out, 14, second, -1);
+                                                                                                                                                host_countries_2 = host_countries;
+                                                                                                                                                if (host_countries_2 != 0) {
+                                                                                                                                                    host_countries_2->save_host_countries();
                                                                                                                                                 }
-                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                         goto L299_l;
                                                                                                                                                     }
-                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 15, v3, -1);
-                                                                                                                                                    v23 = g_00ae28f0;
-                                                                                                                                                    if (v23 != 0) {
-                                                                                                                                                        ((T *)v23)->fn_00555dd0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                    screens.send_message_packet(frame.out, 15, second, -1);
+                                                                                                                                                    discipline = (Discipline *)(g_00ae28f0);
+                                                                                                                                                    if (discipline != 0) {
+                                                                                                                                                        discipline->save_discipline(frame.path_2);
                                                                                                                                                     }
-                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                             goto L303_l;
                                                                                                                                                         }
-                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 16, v3, -1);
-                                                                                                                                                        v22 = g_00ad9c60;
-                                                                                                                                                        if (v22 != 0) {
-                                                                                                                                                            ((T *)v22)->fn_004141a0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                        screens.send_message_packet(frame.out, 16, second, -1);
+                                                                                                                                                        award_manager_2 = award_manager;
+                                                                                                                                                        if (award_manager_2 != 0) {
+                                                                                                                                                            award_manager_2->save_awards(frame.path_2);
                                                                                                                                                         }
-                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < 25) {
-                                                                                                                                                                g_00dd7138 = v1;
-                                                                                                                                                                v1 = 0;
+                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < 25) {
+                                                                                                                                                                g_00dd7138 = count;
+                                                                                                                                                                count = 0;
                                                                                                                                                                 goto L249_l;
                                                                                                                                                             }
-                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 17, v3, -1);
-                                                                                                                                                            v21 = g_00ae2a3c;
-                                                                                                                                                            if (v21 != 0) {
-                                                                                                                                                                ((T *)v21)->fn_005a53d0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                            screens.send_message_packet(frame.out, 17, second, -1);
+                                                                                                                                                            fine = (Fine *)g_00ae2a3c;
+                                                                                                                                                            if (fine != 0) {
+                                                                                                                                                                fine->save_fines(frame.path_2);
                                                                                                                                                             }
-                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                     goto L292_l;
                                                                                                                                                                 }
-                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 18, v3, -1);
-                                                                                                                                                                v20 = g_00ad9c6c;
-                                                                                                                                                                if (v20 != 0) {
-                                                                                                                                                                    ((T *)v20)->fn_00418980((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                screens.send_message_packet(frame.out, 18, second, -1);
+                                                                                                                                                                awol = (Awol *)(g_00ad9c6c);
+                                                                                                                                                                if (awol != 0) {
+                                                                                                                                                                    awol->save_awol(frame.path_2);
                                                                                                                                                                 }
-                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                         goto L299_l;
                                                                                                                                                                     }
-                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 19, v3, -1);
-                                                                                                                                                                    v19 = g_00ae2a30;
-                                                                                                                                                                    if (v19 != 0) {
-                                                                                                                                                                        ((T *)v19)->fn_00569ae0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                    screens.send_message_packet(frame.out, 19, second, -1);
+                                                                                                                                                                    dispute_manager_2 = dispute_manager;
+                                                                                                                                                                    if (dispute_manager_2 != 0) {
+                                                                                                                                                                        dispute_manager_2->save_dispute_file(frame.path_2);
                                                                                                                                                                     }
-                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                             goto L303_l;
                                                                                                                                                                         }
-                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 20, v3, -1);
-                                                                                                                                                                        v18 = g_00b7433c;
-                                                                                                                                                                        if (v18 != 0) {
-                                                                                                                                                                            ((T *)v18)->fn_00794f00((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                        screens.send_message_packet(frame.out, 20, second, -1);
+                                                                                                                                                                        notes = g_00b7433c;
+                                                                                                                                                                        if (notes != 0) {
+                                                                                                                                                                            notes->save_notes(frame.path_2);
                                                                                                                                                                         }
-                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                 goto L292_l;
                                                                                                                                                                             }
-                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 21, v3, -1);
-                                                                                                                                                                            v17 = g_00b63d28;
-                                                                                                                                                                            if (v17 != 0) {
-                                                                                                                                                                                ((T *)v17)->fn_0062b2d0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                            screens.send_message_packet(frame.out, 21, second, -1);
+                                                                                                                                                                            injury = (Injury *)(g_00b63d28);
+                                                                                                                                                                            if (injury != 0) {
+                                                                                                                                                                                injury->save_injuries(frame.path_2);
                                                                                                                                                                             }
-                                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                     goto L299_l;
                                                                                                                                                                                 }
-                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 22, v3, -1);
-                                                                                                                                                                                v16 = g_00b74318;
-                                                                                                                                                                                if (v16 != 0) {
-                                                                                                                                                                                    ((T *)v16)->fn_00776a20((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                screens.send_message_packet(frame.out, 22, second, -1);
+                                                                                                                                                                                competition_manager_2 = competition_manager;
+                                                                                                                                                                                if (competition_manager_2 != 0) {
+                                                                                                                                                                                    competition_manager_2->save_to_file(frame.path_2);
                                                                                                                                                                                 }
-                                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                         goto L303_l;
                                                                                                                                                                                     }
-                                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 23, v3, -1);
-                                                                                                                                                                                    v15 = g_00dd7ef4;
-                                                                                                                                                                                    if (v15 != 0) {
-                                                                                                                                                                                        ((T *)v15)->fn_0085bea0();
+                                                                                                                                                                                    screens.send_message_packet(frame.out, 23, second, -1);
+                                                                                                                                                                                    stadium_object = g_00dd7ef4;
+                                                                                                                                                                                    if (stadium_object != 0) {
+                                                                                                                                                                                        stadium_object->save();
                                                                                                                                                                                     }
-                                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                             goto L292_l;
                                                                                                                                                                                         }
-                                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 24, v3, -1);
-                                                                                                                                                                                        v14 = g_00ae2a58;
-                                                                                                                                                                                        if (v14 != 0) {
-                                                                                                                                                                                            ((T *)v14)->fn_005ac060(v1);
+                                                                                                                                                                                        screens.send_message_packet(frame.out, 24, second, -1);
+                                                                                                                                                                                        fixture_manager_2 = fixture_manager;
+                                                                                                                                                                                        if (fixture_manager_2 != 0) {
+                                                                                                                                                                                            fixture_manager_2->save_fixture_file(count);
                                                                                                                                                                                         }
-                                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < v1) {
-                                                                                                                                                                                                g_00dd7138 = v1;
+                                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                g_00dd7138 = count;
                                                                                                                                                                                                 goto L290_l;
                                                                                                                                                                                             }
-                                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 25, v3, -1);
-                                                                                                                                                                                            if (fn_006692f0() == 0) {
-                                                                                                                                                                                                {
-                                                                                                                                                                                                    u8 file_name_1[256];
-                                                                                                                                                                                                    u8 file_type_2[256];
-                                                                                                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                                                                                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x2baa);
-                                                                                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                                                                                                                                                                    *(s32 *)g_00b67a34 = 0;
-                                                                                                                                                                                                }
-                                                                                                                                                                                                v1 = 0;
+                                                                                                                                                                                            screens.send_message_packet(frame.out, 25, second, -1);
+                                                                                                                                                                                            if (update_nation_competitions() == 0) {
+                                                                                                                                                                                                REPORT_ERROR(setup_source, 0x2baa);
+                                                                                                                                                                                                count = 0;
                                                                                                                                                                                                 goto L249_l;
                                                                                                                                                                                             }
-                                                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                     goto L292_l;
                                                                                                                                                                                                 }
-                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 26, v3, -1);
-                                                                                                                                                                                                v13 = *(s32 *)g_00ae1050;
-                                                                                                                                                                                                if (v13 != 0) {
-                                                                                                                                                                                                    ((T *)v13)->fn_004dc3a0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                screens.send_message_packet(frame.out, 26, second, -1);
+                                                                                                                                                                                                contract_manager_2_2 = contract_manager_2;
+                                                                                                                                                                                                if (contract_manager_2_2 != 0) {
+                                                                                                                                                                                                    contract_manager_2_2->save_contracts(frame.path_2);
                                                                                                                                                                                                 }
-                                                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                         goto L299_l;
                                                                                                                                                                                                     }
-                                                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 27, v3, -1);
-                                                                                                                                                                                                    v12 = g_00ae2a38;
-                                                                                                                                                                                                    if (v12 != 0) {
-                                                                                                                                                                                                        ((T *)v12)->fn_0059b3b0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                    screens.send_message_packet(frame.out, 27, second, -1);
+                                                                                                                                                                                                    finance = (Finance *)(g_00ae2a38);
+                                                                                                                                                                                                    if (finance != 0) {
+                                                                                                                                                                                                        finance->save_finances(frame.path_2);
                                                                                                                                                                                                     }
-                                                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                             goto L303_l;
                                                                                                                                                                                                         }
-                                                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 28, v3, -1);
-                                                                                                                                                                                                        v11 = g_00de1f54;
-                                                                                                                                                                                                        if (v11 != 0) {
-                                                                                                                                                                                                            ((T *)v11)->fn_008bd4b0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                        screens.send_message_packet(frame.out, 28, second, -1);
+                                                                                                                                                                                                        transfer_manager = (TransferManager *)(g_00de1f54);
+                                                                                                                                                                                                        if (transfer_manager != 0) {
+                                                                                                                                                                                                            transfer_manager->save_transfers(frame.path_2);
                                                                                                                                                                                                         }
-                                                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                 goto L292_l;
                                                                                                                                                                                                             }
-                                                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 29, v3, -1);
-                                                                                                                                                                                                            v10 = g_00b7434c;
-                                                                                                                                                                                                            if (v10 != 0) {
-                                                                                                                                                                                                                ((T *)v10)->fn_007ad7c0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                            screens.send_message_packet(frame.out, 29, second, -1);
+                                                                                                                                                                                                            player_regen_2 = player_regen;
+                                                                                                                                                                                                            if (player_regen_2 != 0) {
+                                                                                                                                                                                                                player_regen_2->save_retirements(frame.path_2);
                                                                                                                                                                                                             }
-                                                                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                     goto L299_l;
                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 30, v3, -1);
-                                                                                                                                                                                                                v9 = g_00b6b7c8;
-                                                                                                                                                                                                                if (v9 != 0) {
-                                                                                                                                                                                                                    ((T *)v9)->fn_0072b5f0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                                screens.send_message_packet(frame.out, 30, second, -1);
+                                                                                                                                                                                                                media = (Media *)(g_00b6b7c8);
+                                                                                                                                                                                                                if (media != 0) {
+                                                                                                                                                                                                                    media->save_media_file(frame.path_2);
                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                         goto L303_l;
                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 31, v3, -1);
+                                                                                                                                                                                                                    screens.send_message_packet(frame.out, 31, second, -1);
                                                                                                                                                                                                                     if (g_00b6b7c8 != 0) {
-                                                                                                                                                                                                                        ((T *)g_00ae2a60)->fn_005afad0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                                        ((FogOfWar *)*(s32 *)&fog_of_war)->save_fog_of_war(frame.path_2);
                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                             goto L292_l;
                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 32, v3, -1);
-                                                                                                                                                                                                                        v8 = g_00b67a44;
-                                                                                                                                                                                                                        if (v8 != 0) {
-                                                                                                                                                                                                                            ((T *)v8)->fn_0068e920((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                                        screens.send_message_packet(frame.out, 32, second, -1);
+                                                                                                                                                                                                                        manager_manager_2 = manager_manager;
+                                                                                                                                                                                                                        if (manager_manager_2 != 0) {
+                                                                                                                                                                                                                            manager_manager_2->save_manager_config(frame.path_2);
                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                                 goto L299_l;
                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 33, v3, -1);
-                                                                                                                                                                                                                            v7 = g_00b74340;
-                                                                                                                                                                                                                            if (v7 != 0) {
-                                                                                                                                                                                                                                ((T *)v7)->fn_0079bb80((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                                            screens.send_message_packet(frame.out, 33, second, -1);
+                                                                                                                                                                                                                            officials_2_2 = officials_2;
+                                                                                                                                                                                                                            if (officials_2_2 != 0) {
+                                                                                                                                                                                                                                officials_2_2->save_officials(frame.path_2);
                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                            if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                                if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                                            if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                                if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                                     goto L303_l;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 34, v3, -1);
-                                                                                                                                                                                                                                v6 = g_00dd7ee4;
-                                                                                                                                                                                                                                if (v6 != 0) {
-                                                                                                                                                                                                                                    ((T *)v6)->fn_0084c680((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                                                screens.send_message_packet(frame.out, 34, second, -1);
+                                                                                                                                                                                                                                simulated_stats_2 = (SimulatedStats *)simulated_stats;
+                                                                                                                                                                                                                                if (simulated_stats_2 != 0) {
+                                                                                                                                                                                                                                    simulated_stats_2->save(frame.path_2);
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                                    if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                                                if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                                    if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                                         goto L292_l;
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 35, v3, -1);
-                                                                                                                                                                                                                                    v5 = g_00de1f44;
-                                                                                                                                                                                                                                    if (v5 != 0) {
-                                                                                                                                                                                                                                        ((T *)v5)->fn_008b1450((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                                                    screens.send_message_packet(frame.out, 35, second, -1);
+                                                                                                                                                                                                                                    training_manager_2 = training_manager;
+                                                                                                                                                                                                                                    if (training_manager_2 != 0) {
+                                                                                                                                                                                                                                        training_manager_2->save_training(frame.path_2);
                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                    if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                                        if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                                                    if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                                        if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                                             goto L299_l;
                                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 36, v3, -1);
-                                                                                                                                                                                                                                        v4 = g_00dd7ef0;
-                                                                                                                                                                                                                                        if (v4 != 0) {
-                                                                                                                                                                                                                                            ((T *)v4)->fn_00859cc0((u32)(*(u8 (*)[260])(whole_frame + 8)));
+                                                                                                                                                                                                                                        screens.send_message_packet(frame.out, 36, second, -1);
+                                                                                                                                                                                                                                        squad_numbers_2 = squad_numbers;
+                                                                                                                                                                                                                                        if (squad_numbers_2 != 0) {
+                                                                                                                                                                                                                                            squad_numbers_2->save(frame.path_2);
                                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                                        if (fn_007a1820(0) >= 25) {
-                                                                                                                                                                                                                                            if (g_009cd1fc != 0 && fn_007a1710() < v1) {
+                                                                                                                                                                                                                                        if (get_free_disk_megabytes(0) >= 25) {
+                                                                                                                                                                                                                                            if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
                                                                                                                                                                                                                                                 goto L303_l;
                                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 280)), 37, v3, -1);
-                                                                                                                                                                                                                                            if ((*(s32 *)(g_00ae3138 + 4) & 0x8000) != 0) {
-                                                                                                                                                                                                                                                if (fn_00933610((u32)(*(u8 (*)[260])(whole_frame + 8)), (u32)(*(u8 (*)[260])(whole_frame + 992)), (u32)g_00a813ac, a2, 3) != 0) {
-                                                                                                                                                                                                                                                    v2 = *&local_100008;
+                                                                                                                                                                                                                                            screens.send_message_packet(frame.out, 37, second, -1);
+                                                                                                                                                                                                                                            if ((game_settings->options & 0x8000) != 0) {
+                                                                                                                                                                                                                                                if (add_files_to_zip(frame.path_2, frame.folder, temp_file_pattern, mode, 3) != 0) {
+                                                                                                                                                                                                                                                    count_2 = value_3;
                                                                                                                                                                                                                                                 } else {
-                                                                                                                                                                                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                                                                                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x2c82, (u32)g_00a817a4);
+                                                                                                                                                                                                                                                    split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                                                                                                                                                                                                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2c82, g_00a817a4);
                                                                                                                                                                                                                                                     goto L310_l;
                                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                            } else if (fn_00933610((u32)(*(u8 (*)[260])(whole_frame + 8)), (u32)(*(u8 (*)[260])(whole_frame + 992)), (u32)g_00a813ac, a2, 4) != 0) {
-                                                                                                                                                                                                                                                v2 = *&local_100008;
+                                                                                                                                                                                                                                            } else if (add_files_to_zip(frame.path_2, frame.folder, temp_file_pattern, mode, 4) != 0) {
+                                                                                                                                                                                                                                                count_2 = value_3;
                                                                                                                                                                                                                                             } else {
-                                                                                                                                                                                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                                                                                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x2c8a, (u32)g_00a817a4);
+                                                                                                                                                                                                                                                split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                                                                                                                                                                                                print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2c8a, g_00a817a4);
                                                                                                                                                                                                                                                 goto L310_l;
                                                                                                                                                                                                                                             }
                                                                                                                                                                                                                                         } else {
@@ -746,8 +587,8 @@ L8_l:;
                                                                                                                                                                 goto L289_l;
                                                                                                                                                             }
                                                                                                                                                         } else {
-                                                                                                                                                            g_00dd7134 = v1;
-                                                                                                                                                            v1 = 0;
+                                                                                                                                                            g_00dd7134 = count;
+                                                                                                                                                            count = 0;
                                                                                                                                                             goto L249_l;
                                                                                                                                                         }
                                                                                                                                                     } else {
@@ -796,229 +637,229 @@ L8_l:;
                                                                                                 goto L289_l;
                                                                                             }
                                                                                         } else {
-                                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x2a24, (u32)g_00a817dc);
+                                                                                            split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2a24, g_00a817dc);
                                                                                             goto L288_l;
                                                                                         }
                                                                                     } else {
-                                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x2a1c, (u32)g_00a81814);
-                                                                                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7774);
-                                                                                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c7680, (u32)g_00ae24d0);
-                                                                                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                                                        fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
-                                                                                        v1 = 0;
+                                                                                        split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2a1c, g_00a81814);
+                                                                                        format_text(message_title, g_009c7774);
+                                                                                        format_text(message_body, g_009c7680, message_text);
+                                                                                        show_message(message_title, message_body, 0);
+                                                                                        flush_buffered((u32)&frame.value);
+                                                                                        count = 0;
                                                                                         goto L249_l;
                                                                                     }
                                                                                 } else {
-                                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x2a14, (u32)g_00a81848);
-                                                                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7774);
-                                                                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c7680, (u32)g_00ae24d0);
-                                                                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                                                                    fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
-                                                                                    v1 = 0;
+                                                                                    split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2a14, g_00a81848);
+                                                                                    format_text(message_title, g_009c7774);
+                                                                                    format_text(message_body, g_009c7680, message_text);
+                                                                                    show_message(message_title, message_body, 0);
+                                                                                    flush_buffered((u32)&frame.value);
+                                                                                    count = 0;
                                                                                     goto L249_l;
                                                                                 }
                                                                             } else {
-                                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x2a0e, (u32)g_00a81880);
+                                                                                split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                                print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2a0e, g_00a81880);
                                                                                 goto L288_l;
                                                                             }
                                                                         } else {
-                                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x2a06, (u32)g_00a818c0);
+                                                                            split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2a06, g_00a818c0);
                                                                             goto L268_l;
                                                                         }
                                                                     } else {
-                                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29fd, (u32)g_00a818fc);
+                                                                        split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29fd, g_00a818fc);
                                                                         goto L262_l;
                                                                     }
                                                                 } else {
-                                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29f5, (u32)g_00a8194c);
+                                                                    split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29f5, g_00a8194c);
                                                                     goto L288_l;
                                                                 }
                                                             } else {
-                                                                fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29ed, (u32)g_00a81994);
+                                                                split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                                print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29ed, g_00a81994);
                                                                 goto L268_l;
                                                             }
                                                         } else {
-                                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29e5, (u32)g_00a819d0);
+                                                            split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29e5, g_00a819d0);
                                                             goto L262_l;
                                                         }
                                                     } else {
-                                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29dd, (u32)g_00a81a04);
+                                                        split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29dd, g_00a81a04);
                                                         goto L288_l;
                                                     }
                                                 } else {
-                                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29d5, (u32)g_00a81a3c);
+                                                    split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29d5, g_00a81a3c);
                                                     goto L268_l;
                                                 }
                                             } else {
-                                                fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29cd, (u32)g_00a81a3c);
+                                                split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                                print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29cd, g_00a81a3c);
                                                 goto L262_l;
                                             }
                                         } else {
-                                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29c5, (u32)g_00a81a6c);
+                                            split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29c5, g_00a81a6c);
                                             goto L288_l;
                                         }
                                     } else {
-                                        fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29bd, (u32)g_00a81aa4);
+                                        split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29bd, g_00a81aa4);
                                         goto L268_l;
                                     }
                                 } else {
-                                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29b5, (u32)g_00a81ae0);
+                                    split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29b5, g_00a81ae0);
                                     goto L262_l;
                                 }
                             } else {
-                                fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29aa, (u32)g_00a81b1c);
+                                split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                                print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29aa, g_00a81b1c);
                                 goto L288_l;
                             }
                         } else {
-                            fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x29a3, (u32)g_00a81c88);
-                            fn_0066f4e0((u32)g_00ae28bc, (u32)g_00a81c70);
-                            fn_0066f4e0((u32)g_00ae26c4, (u32)g_00a81b5c, (u32)g_00ae24d0);
-                            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+                            split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x29a3, g_00a81c88);
+                            format_text(message_title, g_00a81c70);
+                            format_text(message_body, g_00a81b5c, message_text);
+                            show_message(message_title, message_body, 0);
                             goto L313_l;
                         }
                     } else {
-                        g_00dd7134 = v1;
-                        if ((u32)(*(u8 (*)[260])(whole_frame + 8)) != 0) {
-                            fn_0094643a((u32)(*(u8 (*)[260])(whole_frame + 8)));
-                            v1 = 0;
+                        g_00dd7134 = count;
+                        if ((u32)frame.path_2 != 0) {
+                            fn_0094643a(frame.path_2);
+                            count = 0;
                             goto L249_l;
                         }
                         goto L254_l;
                     }
-                } else if (v2 == v1) {
-                    v3 = 37;
+                } else if (count_2 == count) {
+                    second = 37;
                 }
-                v2 = v2 + 1;
-                *&local_100008 = v2;
-                v42 = 2;
-            } while (v2 <= 2);
-            ((T *)g_00b5ded8)->fn_005f00c0();
-            fn_008395b0((u32)(*(u8 (*)[260])(whole_frame + 8)));
-            if ((*(s32 *)(g_00ae3138 + 4) & 0x20000000) != 0) {
-                if (fn_0090c120(a1) != 0 && fn_0094643a(a1) == -1) {
-                    fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)));
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 736)), (u32)(*(u8 (*)[256])(whole_frame + 480)), 0x2ca7, (u32)g_00a81cc0);
-                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af90c);
-                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009af828, (u32)g_00ae24d0);
-                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+                count_2++;
+                value_3 = count_2;
+                step = 2;
+            } while (count_2 <= 2);
+            hall_of_fame->save_hall_of_fame();
+            save_fifa_transfer_rules(frame.path_2);
+            if ((game_settings->options & 0x20000000) != 0) {
+                if (does_file_exist(path) != 0 && fn_0094643a(path) == -1) {
+                    split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
+                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2ca7, g_00a81cc0);
+                    format_text(message_title, g_009af90c);
+                    format_text(message_body, g_009af828, message_text);
+                    show_message(message_title, message_body, 0);
                 }
-                fn_00945ba4((u32)(*(u8 (*)[260])(whole_frame + 8)), a1);
+                fn_00945ba4((u32)frame.path_2, path);
             }
-            g_00dd7130 = v1;
+            g_00dd7130 = count;
             g_00a801bc = 0;
-            ((T *)(u32)g_00dd70a0)->fn_00417c10((u32)g_00ae2c90);
+            last_autosave_date.copy_date(&game_date);
             goto L249_l;
         L262_l:;
             ;
-            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7774);
-            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c7680, (u32)g_00ae24d0);
-            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-            fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
-            v1 = 0;
+            format_text(message_title, g_009c7774);
+            format_text(message_body, g_009c7680, message_text);
+            show_message(message_title, message_body, 0);
+            flush_buffered((u32)&frame.value);
+            count = 0;
             goto L249_l;
         L268_l:;
             ;
-            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7774);
-            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c7680, (u32)g_00ae24d0);
-            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-            fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
-            v1 = 0;
+            format_text(message_title, g_009c7774);
+            format_text(message_body, g_009c7680, message_text);
+            show_message(message_title, message_body, 0);
+            flush_buffered((u32)&frame.value);
+            count = 0;
             goto L249_l;
         L288_l:;
             ;
-            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7774);
-            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c7680, (u32)g_00ae24d0);
-            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-            fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
-            v1 = 0;
+            format_text(message_title, g_009c7774);
+            format_text(message_body, g_009c7680, message_text);
+            show_message(message_title, message_body, 0);
+            flush_buffered((u32)&frame.value);
+            count = 0;
             goto L249_l;
         L289_l:;
             ;
-            g_00dd7134 = v1;
+            g_00dd7134 = count;
         L290_l:;
             ;
-            if ((u32)(*(u8 (*)[260])(whole_frame + 8)) != 0) {
-                fn_0094643a((u32)(*(u8 (*)[260])(whole_frame + 8)));
-                v1 = 0;
+            if ((u32)frame.path_2 != 0) {
+                fn_0094643a(frame.path_2);
+                count = 0;
                 goto L249_l;
             }
             goto L314_l;
         L292_l:;
             ;
-            g_00dd7138 = v1;
-            if ((u32)(*(u8 (*)[260])(whole_frame + 8)) != 0) {
-                fn_0094643a((u32)(*(u8 (*)[260])(whole_frame + 8)));
-                v1 = 0;
+            g_00dd7138 = count;
+            if ((u32)frame.path_2 != 0) {
+                fn_0094643a(frame.path_2);
+                count = 0;
                 goto L249_l;
             }
             goto L314_l;
         L294_l:;
             ;
-            g_00dd7134 = v1;
+            g_00dd7134 = count;
             goto L304_l;
         L299_l:;
             ;
-            g_00dd7138 = v1;
-            if ((u32)(*(u8 (*)[260])(whole_frame + 8)) != 0) {
-                fn_0094643a((u32)(*(u8 (*)[260])(whole_frame + 8)));
-                v1 = 0;
+            g_00dd7138 = count;
+            if ((u32)frame.path_2 != 0) {
+                fn_0094643a(frame.path_2);
+                count = 0;
                 goto L249_l;
             }
             goto L314_l;
         L301_l:;
             ;
-            g_00dd7134 = v1;
-            if ((u32)(*(u8 (*)[260])(whole_frame + 8)) != 0) {
-                fn_0094643a((u32)(*(u8 (*)[260])(whole_frame + 8)));
-                v1 = 0;
+            g_00dd7134 = count;
+            if ((u32)frame.path_2 != 0) {
+                fn_0094643a(frame.path_2);
+                count = 0;
                 goto L249_l;
             }
             goto L314_l;
         L303_l:;
             ;
-            g_00dd7138 = v1;
+            g_00dd7138 = count;
         L304_l:;
             ;
-            if ((u32)(*(u8 (*)[260])(whole_frame + 8)) != 0) {
-                fn_0094643a((u32)(*(u8 (*)[260])(whole_frame + 8)));
-                v1 = 0;
+            if ((u32)frame.path_2 != 0) {
+                fn_0094643a(frame.path_2);
+                count = 0;
                 goto L249_l;
             }
             goto L314_l;
         L310_l:;
             ;
-            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7774);
-            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c7680, (u32)g_00ae24d0);
-            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+            format_text(message_title, g_009c7774);
+            format_text(message_body, g_009c7680, message_text);
+            show_message(message_title, message_body, 0);
         L313_l:;
             ;
         L314_l:;
             ;
-            v1 = 0;
+            count = 0;
         }
     }
 L249_l:;
     ;
-    return v1;
+    return count;
 L254_l:;
     ;
-    v1 = 0;
+    count = 0;
     goto L249_l;
 }

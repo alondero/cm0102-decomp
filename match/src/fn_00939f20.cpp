@@ -1,12 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00939f20(s32 a1, u32 a2, u32 a3, u32 a4)
+s32 push_control_value(s32 context, u32 value, u32 value_2, u32 value_3)
 {
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(a1 + 32) -= 4;
-    *(s32 *)*(s32 *)(a1 + 32) = ((s32 (*)(s32, s32))*(s32 *)(a1 + 82))(a1, *(s32 *)v2);
-    v1 = *(s32 *)(a1 + 32) += 4;
-    return v1;
+    s32 stack_top = *(s32 *)(context + 32) -= 4;
+    *(s32 *)*(s32 *)(context + 32) = ((s32 (*)(s32, s32))*(s32 *)(context + 82))(context, *(s32 *)stack_top);
+    s32 result = *(s32 *)(context + 32) += 4;
+    return result;
 }

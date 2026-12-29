@@ -1,43 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a78598[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_007c9ad0();
-    void fn_007c9b60();
-};
-
-void T::fn_007c9ad0()
+void League::advance_stage_pol_first()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(self + 48);
-    if (v2 >= *(s32 *)(self + 44) - 1) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a78598, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 591);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    Club *next_stage;
+    Club *stage;
+    stage = this->current_stage;
+    if ((s32)stage >= (s32)(this->stage - 1)) {
+        REPORT_ERROR(pol_first_source, 591);
         return;
     }
-    v1 = v2 + 1;
-    *(s32 *)(self + 48) = v1;
-    switch (v1) {
+    next_stage = (Club *)((s32)stage + 1);
+    this->current_stage = next_stage;
+    switch ((s32)next_stage) {
     case 1:
-        ((T *)self)->fn_007c9b60();
+        create_second_stage();
         break;
     }
 }

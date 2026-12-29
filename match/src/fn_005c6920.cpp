@@ -1,39 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-struct T {
-    u32 fn_005c6920();
-    u32 fn_0068d1b0();
-};
-
-u32 T::fn_005c6920()
+u32 Friendly::find_fixture_for_page()
 {
     u32 self = (u32)this;
-    u32 list;
-    u32 current;
-    u32 target;
-    u32 item;
-    list = *(u32 *)(self + 0x34cc);
+    LinkedList *list;
+    list = (LinkedList *)*(u32 *)(self + 0x34cc);
     if (!list) {
         return 0;
     }
-    current = (u32)(s32)(s16)*(u16 *)g_00b77c7a;
-    current = *(u32 *)((u32)g_00b74c26 + current * 0x300u);
+    u32 current = (u32)(s32)(s16)*(u16 *)&current_page;
+    current = *(u32 *)((u32)page_managers + current * 0x300u);
     if (!current) {
         return 0;
     }
-    target = *(u32 *)(current + 0x39);
+    u32 target = *(u32 *)(current + 0x39);
     if (!target) {
         return 0;
     }
-    *(u32 *)(list + 0xa) = *(u32 *)(list + 2);
-    item = ((T *)*(u32 *)(self + 0x34cc))->fn_0068d1b0();
+    list->field_a = list->field_2;
+    u32 item = ((LinkedList *)*(u32 *)(self + 0x34cc))->next_item();
     while (item) {
         if (*(u32 *)item == target && *(u32 *)(item + 0x103)) {
             return item;
         }
-        item = ((T *)*(u32 *)(self + 0x34cc))->fn_0068d1b0();
+        item = ((LinkedList *)*(u32 *)(self + 0x34cc))->next_item();
     }
     return 0;
 }

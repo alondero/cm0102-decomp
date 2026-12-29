@@ -1,15 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0054a110();
-    u32 fn_008e5680();
-};
-
-u32 T::fn_008e5680()
+TransferOffer *TransferOffer::clear_offer()
 {
-    u32 self = (u32)this;
-    ((T *)(self + 0x12u))->fn_0054a110();
-    *(u32 *)self = 0;
-    *(u32 *)(self + 4u) = 0;
-    return self;
+    u32 *self = (u32 *)this;
+    ((Date *)((u32)self + 0x12u))->init_default_date_2();
+    *self = 0;
+    self[1] = 0;
+    return (TransferOffer *)self;
 }

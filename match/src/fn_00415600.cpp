@@ -1,13 +1,9 @@
-#include "match.h"
-
-extern "C" u8 g_00ae31aa[];
+#include "game.h"
 struct T {
-    s32 fn_00415600(s32);
-    s32 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32);
+    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32);  // fn_0055fba0
 };
 
-s32 T::fn_00415600(s32 a1)
+s32 AwardScreens::create_tab_bar(s32 widget)
 {
-    s32 self = (s32)this;
-    return ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055fba0(0, 0, 0, 0, 0, 0, 0, 0, 48, *(s16 *)g_00ae31aa, a1);
+    return ((T *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, widget);
 }

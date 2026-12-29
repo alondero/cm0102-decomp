@@ -1,39 +1,31 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s16 fn_005b18a0(s32, s32, s32);
-    void fn_005b1a00(s32, s32);
-    s32 fn_005b1ba0(s32, s32, s16);
+    s32 get_glyph_record(s32, s32, s16);  // fn_005b1ba0
 };
 
-s16 T::fn_005b18a0(s32 a1, s32 a2, s32 a3)
+s16 Formation::measure_text_width(s32 font_size, s32 style, s32 value)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s16 v5;
-    if (*(s32 *)*(s32 *)self == 0) {
+    Discipline *glyph;
+    if (*(s32 *)*(s32 *)this == 0) {
         return 0;
     }
-    ((T *)self)->fn_005b1a00(a1, a2);
-    v5 = 0;
-    v1 = 0;
-    v1 = 0;
-    v3 = *(s16 *)a3;
-    v5 = 0;
-    if (v3 != 0) {
+    update_text_style(font_size, style);
+    s16 count = 0;
+    s32 width = 0;
+    width = 0;
+    s16 char_code = *(s16 *)value;
+    count = 0;
+    if (char_code != 0) {
         do {
-            v2 = ((T *)self)->fn_005b1ba0(a1, a2, v3);
-            if (*(s16 *)(a3 + v5 * 2 + 2) != 0) {
-                v1 = v1 + *(s32 *)(v2 + 24);
+            glyph = (Discipline *)((T *)this)->get_glyph_record(font_size, style, char_code);
+            if (((s16 *)value)[count + 1] != 0) {
+                width += glyph->field_18;
             } else {
-                v1 = v1 + *(s32 *)(v2 + 8) * 0x10000 + *(s32 *)v2 * 1024 - 1;
+                width = width + *(s32 *)&glyph->ban_capacity * 0x10000 + *(s32 *)glyph * 1024 - 1;
             }
-            v5 = v5 + 1;
-            v3 = *(s16 *)(a3 + v5 * 2);
-        } while (v3 != 0);
+            count++;
+            char_code = ((s16 *)value)[count];
+        } while (char_code != 0);
     }
-    return v1 + 0x8000 >> 16;
+    return width + 0x8000 >> 16;
 }

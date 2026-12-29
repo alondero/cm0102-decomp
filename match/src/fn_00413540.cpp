@@ -1,40 +1,30 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_00413540(s32);
-    void fn_00931aa0(s32);
-};
-struct V4_0 { virtual void v0(); virtual void call(s32); };
+SLOT(1, V4_0, void, (s32));
 
-void T::fn_00413540(s32 a1)
+void AwardManager::run_daily_updates(Date *date)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = *(s32 *)(self + 8);
-    v3 = 30;
-    do {
-        v4 = *(s32 *)v5;
-        if (v4 != 0) {
-            ((V4_0 *)v4)->call(a1);
+    YearRatings *year_ratings;
+    YearRatings *recent_ratings;
+    s32 *nation_awards;
+    nation_awards = (s32 *)this->nation_awards;
+    for (s32 left = 30; left != 0; left--) {
+        s32 value = *nation_awards;
+        if (value != 0) {
+            ((V4_0 *)value)->call((s32)date);
         }
-        v5 = v5 + 4;
-        v3 = v3 - 1;
-    } while (v3 != 0);
-    if (*(s32 *)(self + 220) != 0) {
-        memset((s32 *)(self + 28), 0, 192);
-        *(s32 *)(self + 220) = 0;
+        nation_awards++;
     }
-    v2 = *(s32 *)(self + 16);
-    if (v2 != 0) {
-        ((T *)v2)->fn_00931aa0(a1);
+    if (this->field_dc != 0) {
+        memset((s32 *)((s32)this + 28), 0, 192);
+        this->field_dc = 0;
     }
-    v1 = *(s32 *)(self + 12);
-    if (v1 != 0) {
-        ((T *)v1)->fn_00931aa0(a1);
+    recent_ratings = (YearRatings *)this->recent_ratings;
+    if (recent_ratings != 0) {
+        recent_ratings->reset_for_year((s16 *)date);
+    }
+    year_ratings = (YearRatings *)this->year_ratings;
+    if (year_ratings != 0) {
+        year_ratings->reset_for_year((s16 *)date);
     }
 }

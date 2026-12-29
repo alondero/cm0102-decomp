@@ -1,61 +1,53 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-s32 fn_00547840(s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    u32 fn_0072b810(s32, s32);
-};
 
-u32 T::fn_0072b810(s32 a1, s32 a2)
+Person *Media::pick_random_pundit(Club *club, Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v1 = 0;
-    if (a2 == 0 && a1 == 0) {
+    Person *best;
+    Person *candidate;
+    s32 result;
+    s32 tries;
+    s32 value;
+    s32 score;
+    s32 attempts;
+    best = 0;
+    if (person == 0 && club == 0) {
         return 0;
     }
-    v4 = 150;
-    while (v4 != 0) {
-        v7 = 0;
+    tries = 150;
+    while (tries != 0) {
+        attempts = 0;
         do {
-            v3 = fn_0090cfc0(*(s32 *)g_00ae2364);
-            v7 = v7 + 1;
-            v2 = *(s32 *)g_00ae23bc + v3 * 110;
-            if (v7 >= 100) {
+            result = random_below(person_count);
+            attempts++;
+            candidate = (Person *)(*(s32 *)g_00ae23bc + result * 110);
+            if (attempts >= 100) {
                 goto L24_l;
             }
-        } while (*(s8 *)(v2 + 24) < 37 || *(u8 *)(v2 + 34) < 50 || *(s32 *)(v2 + 105) == 0 || *(s32 *)(v2 + 97) != 0 && *(s32 *)(v2 + 57) != 0 || *(s32 *)(a1 + 207) == v2);
-        if (v7 < 100) {
-            v6 = fn_0090cfc0(*(s16 *)(*(s32 *)(v2 + 26) + 142) * *(u8 *)(v2 + 34));
-            if (a2 == 0) {
-                if (*(s32 *)(v2 + 26) != *(s32 *)(a1 + 83)) {
+        } while (*(s8 *)&candidate->year_of_birth < 37 || *(u8 *)&candidate->international_caps < 50 || candidate->non_player == 0 || candidate->player != 0 && candidate->club != 0 || club->manager == candidate);
+        if (attempts < 100) {
+            score = random_below(candidate->nation->reputation * *(u8 *)&candidate->international_caps);
+            if (person == 0) {
+                if (candidate->nation != club->nation) {
                     goto L24_l;
                 }
-            } else if (*(s32 *)(v2 + 26) != *(s32 *)(a2 + 26)) {
-                if (*(s16 *)(*(s32 *)(v2 + 26) + 142) >= fn_0090cfc0(100) + 0x1964 && *(s16 *)(*(s32 *)(v2 + 105) + 12) >= 0x1770 && fn_00547840(a2, v2) == 0) {
+            } else if (candidate->nation != person->nation) {
+                if (candidate->nation->reputation >= random_below(100) + 0x1964 && candidate->non_player->world_reputation >= 0x1770 && is_disliked_person_of(person, candidate) == 0) {
                     goto L21_l;
                 }
                 goto L24_l;
             }
-            v6 = v6 * 2;
+            score = score * 2;
         L21_l:;
             ;
-            if (v1 == 0 || v6 > v5) {
-                v5 = v6;
-                v1 = v2;
+            if (best == 0 || score > value) {
+                value = score;
+                best = candidate;
             }
         }
     L24_l:;
         ;
-        v4 = v4 - 1;
+        tries--;
     }
-    return v1;
+    return best;
 }

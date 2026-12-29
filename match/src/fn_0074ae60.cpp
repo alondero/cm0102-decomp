@@ -1,56 +1,43 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
     s32 state;
 };
 extern "C" u8 g_00b7431c[];
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_0074ae60(u32);
-    u32 fn_00785790(u32, u32);
-    u32 fn_007863f0(u32, u32);
-    u32 fn_00786780(u32);
-};
+void before() {}
 
-void T::fn_0074ae60(u32 param_1)
+void Media::report_club_finances(Club *club)
 {
     u32 unused_this = (u32)this;
-    u32 p;
-    u32 q;
-    u32 v0;
-    s32 s;
-    s32 r;
-    u32 n1;
-    u32 g;
-    u32 v53;
-    s32 first_path;
-    p = param_1;
-    if (p != 0 && *(u32 *)(p + 0x53) != 0) {
-        q = *(u32 *)(p + 0x69);
-        if (q != 0 && *(u32 *)(q + 0x38) != 0 && *(u32 *)(p + 0x57) != 0) {
+    Club *p;
+    Stadium *q;
+    Competition *n1;
+    NewsObject *g;
+    Nation *nation;
+    p = club;
+    if (p != 0 && p->nation != 0) {
+        q = p->stadium;
+        if (q != 0 && q->city != 0 && p->division != 0) {
             Message o_scratch(0x1790u, 0u);
-            ((T *)(void *)(u8 *)&o_scratch)->fn_00785790(0u, *(u32 *)p);
-            ((T *)(void *)(u8 *)&o_scratch)->fn_00785790(1u, (u32)(s32)(s16)*(u16 *)(p + 0x80));
-            r = fn_0090cfc0(2);
-            ((T *)(void *)(u8 *)&o_scratch)->fn_00785790(2u, (u32)r);
-            first_path = 0;
-            if ((s16)*(u16 *)(p + 0x80) >= 0x2328) {
-                n1 = *(u32 *)(p + 0x57);
-                if (n1 != 0 && (s16)*(u16 *)(n1 + 0x69) > 0x0c) {
+            ((NewsObject *)&o_scratch)->set_value(0u, *(u32 *)p);
+            ((NewsObject *)&o_scratch)->set_value(1u, (u32)(s32)(s16)*(u16 *)&p->reputation);
+            s32 r = random_below(2);
+            ((NewsObject *)&o_scratch)->set_value(2u, (u32)r);
+            s32 first_path = 0;
+            if ((s16)*(u16 *)&p->reputation >= 0x2328) {
+                n1 = p->division;
+                if (n1 != 0 && (s16)*(u16 *)&n1->reputation > 0x0c) {
                     first_path = 1;
                 }
             }
             if (first_path) {
-                g = *(u32 *)g_00b7431c;
-                ((T *)(void *)g)->fn_00786780((u32)(u8 *)&o_scratch);
+                g = (NewsObject *)*(u32 *)g_00b7431c;
+                g->send_to_all((char *)&o_scratch);
             } else {
-                v53 = *(u32 *)(p + 0x53);
-                g = *(u32 *)g_00b7431c;
-                ((T *)(void *)g)->fn_007863f0((u32)(u8 *)&o_scratch, v53);
+                nation = p->nation;
+                g = (NewsObject *)*(u32 *)g_00b7431c;
+                g->send_to_nation((char *)&o_scratch, nation);
             }
         }
     }

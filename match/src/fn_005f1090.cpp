@@ -1,15 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b5ded8[];
-struct T {
-    s32 fn_005efd50(s32, s32);
-};
-
-s16 fn_005f1090(s32 a1)
+s16 import_hall_of_fame_file(char *path)
 {
-    s32 v1;
-    v1 = *(s32 *)g_00b5ded8;
-    if (v1 != 0 && ((T *)v1)->fn_005efd50(a1, 1) != 0) {
+    HallOfFame *hall_of_fame_2;
+    hall_of_fame_2 = hall_of_fame;
+    if (hall_of_fame_2 != 0 && hall_of_fame_2->import_hall_of_fame(path, 1) != 0) {
         return 1;
     }
     return 2;

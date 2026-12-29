@@ -1,24 +1,19 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_0066d770(s32, s32);
-};
-
-s8 T::fn_0066d770(s32 a1, s32 a2)
+s8 KorSuperCup2::choose_winner(s32 club_id, s32 match)
 {
-    s32 self = (s32)this;
-    if (*(s8 *)(a2 + 67) != *(s8 *)(a2 + 68)) {
-        if (a1 == *(s32 *)(a2 + 28) && *(s8 *)(a2 + 67) > *(s8 *)(a2 + 68) || a1 == *(s32 *)(a2 + 32) && *(s8 *)(a2 + 67) < *(s8 *)(a2 + 68)) {
-            return *(s8 *)(self + 194);
+    if (*(s8 *)(match + 67) != *(s8 *)(match + 68)) {
+        if (club_id == *(s32 *)(match + 28) && *(s8 *)(match + 67) > *(s8 *)(match + 68) || club_id == *(s32 *)(match + 32) && *(s8 *)(match + 67) < *(s8 *)(match + 68)) {
+            return this->points_for_win;
         }
     } else {
-        if ((*(s16 *)(self + 171) & 2) != 0 && *(s8 *)(a2 + 71) != *(s8 *)(a2 + 72)) {
-            if (a1 == *(s32 *)(a2 + 28) && *(s8 *)(a2 + 71) > *(s8 *)(a2 + 72) || a1 == *(s32 *)(a2 + 32) && *(s8 *)(a2 + 71) < *(s8 *)(a2 + 72)) {
+        if ((this->field_ab & 2) != 0 && *(s8 *)(match + 71) != *(s8 *)(match + 72)) {
+            if (club_id == *(s32 *)(match + 28) && *(s8 *)(match + 71) > *(s8 *)(match + 72) || club_id == *(s32 *)(match + 32) && *(s8 *)(match + 71) < *(s8 *)(match + 72)) {
                 return 2;
             }
         } else {
-            if ((*(s16 *)(self + 171) & 33) == 0 || *(s8 *)(a2 + 73) == *(s8 *)(a2 + 74) || a1 == *(s32 *)(a2 + 28) && *(s8 *)(a2 + 73) > *(s8 *)(a2 + 74) || a1 == *(s32 *)(a2 + 32) && *(s8 *)(a2 + 73) < *(s8 *)(a2 + 74)) {
-                return *(s8 *)(self + 195);
+            if ((this->field_ab & 33) == 0 || *(s8 *)(match + 73) == *(s8 *)(match + 74) || club_id == *(s32 *)(match + 28) && *(s8 *)(match + 73) > *(s8 *)(match + 74) || club_id == *(s32 *)(match + 32) && *(s8 *)(match + 73) < *(s8 *)(match + 74)) {
+                return this->points_for_draw;
             }
         }
     }

@@ -1,172 +1,137 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_0053b9a0(s32, s32, s32);
+    void fn_0053bd10(s32, s32, s32, s32, s32, s32);
+    void fn_00540980(s32, s32);
+}
 
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
-extern "C" s32 g_00ae2d0c;
-extern "C" s32 g_00b74350;
-extern "C" s32 g_00de1d08;
-s32 fn_0053b9a0(s32, s32, s32);
-void fn_0053bd10(s32, s32, s32, s32, s32, s32);
-void fn_0053c190(s32, s32, s32, s32, s32);
-void fn_00540980(s32, s32);
-s32 fn_00540a50(s32, s32, s32);
-struct T {
-    s8 fn_004cbb60(s32, s32);
-    u32 fn_004cbd20(s32, s32, s32);
-    void fn_007c5fe0(s32, s32, s32, s32, s32, s32);
-    void fn_00896c60(s32, s32, s32, s32);
-};
-
-u32 T::fn_004cbd20(s32 a1, s32 a2, s32 a3)
+u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    if (a2 != 0) {
-        if (a3 != 0) {
-            *(s32 *)a3 = 0;
+    Club *from_club;
+    Club *to_club;
+    s8 value;
+    s32 value_2;
+    char *person_contract_index_2;
+    char *person_contract_index_3;
+    char *person_contract_index_4;
+    if (club != 0) {
+        if (out_club != 0) {
+            *(s32 *)out_club = 0;
         }
-        v15 = ((T *)self)->fn_004cbb60(a1, a2);
-        if (v15 != 0) {
-            if (v15 == 1) {
-                if (a1 != 0) {
-                    v27 = *(s32 *)a1;
-                    if (v27 < *(s32 *)g_00ae2364) {
-                        v25 = g_00ae2d0c;
-                        v26 = v27 * 79;
-                        v29 = *(s32 *)(v26 + v25 + 4);
-                        v24 = v26 + v25;
-                        if (v29 >= 0) {
-                            v28 = v29 * 80 + *(s32 *)*(s32 *)g_00ae1050;
-                            if (v28 != 0 && *(s32 *)(v28 + 4) != *(s32 *)a2) {
-                                v23 = *(s32 *)v24;
-                                if (v23 < 0) {
+        s8 link_kind = get_club_link_kind(person, club);
+        if (link_kind != 0) {
+            if (link_kind == 1) {
+                if (person != 0) {
+                    s32 value_3 = *(s32 *)person;
+                    if (value_3 < person_count) {
+                        person_contract_index_4 = person_contract_index;
+                        s32 value_4 = value_3 * 79;
+                        s32 value_5 = *(s32 *)(value_4 + (s32)person_contract_index_4 + 4);
+                        s32 value_6 = value_4 + (s32)person_contract_index_4;
+                        if (value_5 >= 0) {
+                            s32 value_7 = value_5 * 80 + *(s32 *)contract_manager_2;
+                            if (value_7 != 0 && *(s32 *)(value_7 + 4) != *(s32 *)club) {
+                                s32 value_8 = *(s32 *)value_6;
+                                if (value_8 < 0) {
                                     *(s8 *)53 = *(s8 *)53 & 191;
                                     return 1;
                                 }
-                                *(s8 *)(v23 * 80 + *(s32 *)self + 53) = *(s8 *)(v23 * 80 + *(s32 *)self + 53) & 191;
+                                *(s8 *)(value_8 * 80 + *(s32 *)this + 53) = *(s8 *)(value_8 * 80 + *(s32 *)this + 53) & 191;
                                 return 1;
                             }
                         }
                     }
                 }
-                fn_00540980(a1, 1);
-                ((T *)g_00de1d08)->fn_00896c60(a2, a1, 1, 1);
+                here::fn_00540980((s32)person, 1);
+                tactics_manager->remove_player_from_tactics(club, person, 1, 1);
                 return 1;
             }
-            if (v15 == 2) {
-                if (a1 != 0) {
-                    v20 = *(s32 *)a1;
-                    if (v20 < *(s32 *)g_00ae2364) {
-                        v18 = g_00ae2d0c;
-                        v19 = v20 * 79;
-                        v22 = *(s32 *)(v19 + v18 + 4);
-                        v17 = v19 + v18;
-                        if (v22 >= 0) {
-                            v21 = v22 * 80 + *(s32 *)*(s32 *)g_00ae1050;
-                            if (v21 != 0 && *(s32 *)(v21 + 4) != *(s32 *)a2) {
-                                v16 = *(s32 *)v17;
-                                if (v16 < 0) {
+            if (link_kind == 2) {
+                if (person != 0) {
+                    s32 value_9 = *(s32 *)person;
+                    if (value_9 < person_count) {
+                        person_contract_index_3 = person_contract_index;
+                        s32 value_10 = value_9 * 79;
+                        s32 value_11 = *(s32 *)(value_10 + (s32)person_contract_index_3 + 4);
+                        s32 value_12 = value_10 + (s32)person_contract_index_3;
+                        if (value_11 >= 0) {
+                            s32 value_13 = value_11 * 80 + *(s32 *)contract_manager_2;
+                            if (value_13 != 0 && *(s32 *)(value_13 + 4) != *(s32 *)club) {
+                                s32 value_14 = *(s32 *)value_12;
+                                if (value_14 < 0) {
                                     *(s8 *)53 = *(s8 *)53 | 64;
                                     return 1;
                                 }
-                                *(s8 *)(v16 * 80 + *(s32 *)self + 53) = *(s8 *)(v16 * 80 + *(s32 *)self + 53) | 64;
+                                *(s8 *)(value_14 * 80 + *(s32 *)this + 53) = *(s8 *)(value_14 * 80 + *(s32 *)this + 53) | 64;
                                 return 1;
                             }
                         }
                     }
                 }
-                fn_00540980(a1, 2);
-                ((T *)g_00de1d08)->fn_00896c60(a2, a1, 0, 1);
+                here::fn_00540980((s32)person, 2);
+                tactics_manager->remove_player_from_tactics(club, person, 0, 1);
                 return 1;
             }
-            if (v15 == 3) {
-                v2 = fn_00540a50(a2, 0, 1);
-                v1 = a2;
+            if (link_kind == 3) {
+                to_club = get_linked_club(club, 0, 1);
+                from_club = club;
             } else {
-                v1 = fn_00540a50(a2, 0, 1);
-                v2 = a2;
+                from_club = get_linked_club(club, 0, 1);
+                to_club = club;
             }
-            if (a3 != 0) {
-                *(s32 *)a3 = v1;
+            if (out_club != 0) {
+                *(s32 *)out_club = (s32)from_club;
             }
-            v14 = fn_0053b9a0(v1, *(s8 *)(a1 + 61), a1);
-            if (v14 == 0) {
-                return v14;
+            s32 result = here::fn_0053b9a0((s32)from_club, person->club_job, (s32)person);
+            if (result == 0) {
+                return result;
             }
-            if (a1 != 0) {
-                v10 = *(s32 *)a1;
-                if (v10 < *(s32 *)g_00ae2364) {
-                    v13 = *(s32 *)(v10 * 79 + g_00ae2d0c + 4);
-                    if (v13 >= 0) {
-                        v12 = *(s32 *)*(s32 *)g_00ae1050 + v13 * 80;
-                        if (v12 != 0 && *(s32 *)(v12 + 4) == *(s32 *)a2) {
-                            ((T *)g_00b74350)->fn_007c5fe0(a1, -1, 0, 0, -1, 0);
-                            fn_0053c190(v2, a1, 0, 1, 1);
-                            ((T *)g_00de1d08)->fn_00896c60(v2, a1, 1, 1);
-                            ((T *)g_00de1d08)->fn_00896c60(v2, a1, 0, 1);
-                            fn_0053bd10(v1, a1, *(s8 *)(a1 + 61), 0, 1, 1);
+            if (person != 0) {
+                s32 value_15 = *(s32 *)person;
+                if (value_15 < person_count) {
+                    s32 value_16 = *(s32 *)(value_15 * 79 + (s32)person_contract_index + 4);
+                    if (value_16 >= 0) {
+                        s32 value_17 = *(s32 *)contract_manager_2 + value_16 * 80;
+                        if (value_17 != 0 && *(s32 *)(value_17 + 4) == *(s32 *)club) {
+                            ((PlayerStats *)player_stats)->archive_season_stats(person, -1, 0, 0, -1, 0);
+                            remove_person_from_club(to_club, person, 0, 1, 1);
+                            tactics_manager->remove_player_from_tactics(to_club, person, 1, 1);
+                            tactics_manager->remove_player_from_tactics(to_club, person, 0, 1);
+                            here::fn_0053bd10((s32)from_club, (s32)person, person->club_job, 0, 1, 1);
                             return 1;
                         }
                     }
-                    if (v10 < *(s32 *)g_00ae2364) {
-                        v8 = g_00ae2d0c;
-                        v9 = v10 * 79;
-                        v11 = *(s32 *)(v9 + v8 + 4);
-                        v7 = v9 + v8;
-                        if (v11 >= 0 && v11 * 80 + *(s32 *)*(s32 *)g_00ae1050 != 0) {
-                            v6 = *(s32 *)v7;
-                            if (v6 < 0) {
-                                v5 = 0;
+                    if (value_15 < person_count) {
+                        person_contract_index_2 = person_contract_index;
+                        s32 value_18 = value_15 * 79;
+                        s32 value_19 = *(s32 *)(value_18 + (s32)person_contract_index_2 + 4);
+                        s32 value_20 = value_18 + (s32)person_contract_index_2;
+                        if (value_19 >= 0 && value_19 * 80 + *(s32 *)contract_manager_2 != 0) {
+                            s32 value_21 = *(s32 *)value_20;
+                            if (value_21 < 0) {
+                                value_2 = 0;
                             } else {
-                                v5 = v6 * 80 + *(s32 *)self;
+                                value_2 = value_21 * 80 + *(s32 *)this;
                             }
-                            v4 = *(s8 *)(v5 + 53);
-                            if ((s8)(v4 & 64) == 0) {
-                                v3 = v4 | 64;
+                            s8 value_22 = *(s8 *)(value_2 + 53);
+                            if ((s8)(value_22 & 64) == 0) {
+                                value = value_22 | 64;
                             } else {
-                                v3 = v4 & 191;
+                                value = value_22 & 191;
                             }
-                            *(s8 *)(v5 + 53) = v3;
-                            fn_0053c190(v2, a1, 0, 0, 1);
-                            fn_0053bd10(v1, a1, 11, 0, 0, 1);
+                            *(s8 *)(value_2 + 53) = value;
+                            remove_person_from_club(to_club, person, 0, 0, 1);
+                            here::fn_0053bd10((s32)from_club, (s32)person, 11, 0, 0, 1);
                             return 1;
                         }
                     }
                 }
             }
-            ((T *)g_00b74350)->fn_007c5fe0(a1, -1, 0, 0, -1, 0);
-            fn_0053c190(v2, a1, 0, 1, 0);
-            ((T *)g_00de1d08)->fn_00896c60(v2, a1, 1, 1);
-            ((T *)g_00de1d08)->fn_00896c60(v2, a1, 0, 1);
-            fn_0053bd10(v1, a1, *(s8 *)(a1 + 61), 0, 1, 0);
+            ((PlayerStats *)player_stats)->archive_season_stats(person, -1, 0, 0, -1, 0);
+            remove_person_from_club(to_club, person, 0, 1, 0);
+            tactics_manager->remove_player_from_tactics(to_club, person, 1, 1);
+            tactics_manager->remove_player_from_tactics(to_club, person, 0, 1);
+            here::fn_0053bd10((s32)from_club, (s32)person, person->club_job, 0, 1, 0);
             return 1;
         }
     }

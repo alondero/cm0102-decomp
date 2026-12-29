@@ -1,135 +1,61 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00987da0[];
-extern "C" u8 g_0098f928[];
-extern "C" u8 g_00aa1a1c[];
-extern "C" u8 g_00aa1a50[];
+#include "game.h"
 extern "C" u8 g_00ae23a8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-struct T {
-    u32 fn_00905230();
-};
 
-u32 T::fn_00905230()
+u32 UefaCup::load_uefa_seeding()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    v1 = fn_00945b00(fn_0090bde0((u32)g_00987da0, (u32)g_00aa1a50), (u32)g_0098f928);
-    v2 = 0;
-    if (v1 != 0) {
-        v6 = self + 1080;
-        if (fn_00945bfe(v6, 1, 1, v1) != 1) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00aa1a1c, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 1524);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                *(s32 *)g_00b67a34 = v2;
-            }
+    char unused[256];
+    char unused_2[256];
+    char *file;
+    char *zero;
+    char *list_count;
+    char *list;
+    char *old_list;
+    char *count;
+    file = open_file(build_file_path(data_folder, g_00aa1a50), binary_read_mode);
+    zero = 0;
+    if (file != 0) {
+        count = (char *)&this->field_438;
+        if (read_file((s32)count, 1, 1, file) != 1) {
+            REPORT_ERROR(uefa_seeding_source, 1524);
             return 0;
         }
-        if (fn_00945bfe(self, 18, *(s8 *)v6, v1) != *(s8 *)v6) {
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_00aa1a1c, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_1, (s32)file_type_2, 1533);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        if (read_file((s32)this, 18, *count, file) != *count) {
+            REPORT_ERROR(uefa_seeding_source, 1533);
             return 0;
         }
-        if (fn_00945bfe(self + 1081, 2, 1, v1) != 1) {
-            {
-                u8 file_name_3[256];
-                u8 file_type_4[256];
-                fn_00944cff((u32)g_00aa1a1c, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_3, (s32)file_type_4, 1541);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        if (read_file((s32)&this->field_439, 2, 1, file) != 1) {
+            REPORT_ERROR(uefa_seeding_source, 1541);
             return 0;
         }
-        for (v8 = 0; v8 < *(s8 *)v6; v8++) {
-                *(s32 *)(self + v8 * 18 + 4) = *(s32 *)g_00ae23a8 + *(s32 *)(self + v8 * 18) * 290;
+        for (s8 i = 0; i < *count; i++) {
+                *(s32 *)((s32)this + i * 18 + 4) = *(s32 *)g_00ae23a8 + *(s32 *)((s32)this + i * 18) * 290;
     }
-        v3 = self + 1087;
-        if (fn_00945bfe(v3, 1, 1, v1) != 1) {
-            {
-                u8 file_name_5[256];
-                u8 file_type_6[256];
-                fn_00944cff((u32)g_00aa1a1c, v2, v2, (s32)file_name_5, (s32)file_type_6);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_5, (s32)file_type_6, 1555);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        list_count = (char *)&this->field_43f;
+        if (read_file((s32)list_count, 1, 1, file) != 1) {
+            REPORT_ERROR(uefa_seeding_source, 1555);
             return 0;
         }
-        if (*(s8 *)v3 != (s8)v2) {
-            v5 = *(s32 *)(self + 1083);
-            if (v5 != v2) {
-                fn_009452ca(v5);
+        if (*list_count != (s8)(s32)zero) {
+            old_list = this->field_43b;
+            if (old_list != zero) {
+                free_memory((s32)old_list);
             }
-            v4 = fn_00944e46(120);
-            *(s32 *)(self + 1083) = v4;
-            if (v4 == v2) {
-                {
-                    u8 file_name_7[256];
-                    u8 file_type_8[256];
-                    fn_00944cff((u32)g_00aa1a1c, v2, v2, (s32)file_name_7, (s32)file_type_8);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_7, (s32)file_type_8, 1571);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                    *(s32 *)g_00b67a34 = v2;
-                }
+            list = (char *)allocate(120);
+            this->field_43b = list;
+            if (list == zero) {
+                REPORT_ERROR(uefa_seeding_source, 1571);
                 return 0;
             }
-            if (fn_00945bfe(v4, 4, *(s8 *)v3, v1) != *(s8 *)v3) {
-                {
-                    u8 file_name_9[256];
-                    u8 file_type_10[256];
-                    fn_00944cff((u32)g_00aa1a1c, v2, v2, (s32)file_name_9, (s32)file_type_10);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_9, (s32)file_type_10, 1579);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                    *(s32 *)g_00b67a34 = v2;
-                }
+            if (read_file((s32)list, 4, *list_count, file) != *list_count) {
+                REPORT_ERROR(uefa_seeding_source, 1579);
                 return 0;
             }
         }
-        if (fn_00945bfe(self + 1088, 12, 50, v1) != 50) {
-            {
-                u8 file_name_11[256];
-                u8 file_type_12[256];
-                fn_00944cff((u32)g_00aa1a1c, v2, v2, (s32)file_name_11, (s32)file_type_12);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_11, (s32)file_type_12, 1588);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        if (read_file((s32)this + 1088, 12, 50, file) != 50) {
+            REPORT_ERROR(uefa_seeding_source, 1588);
             return 0;
         }
-        fn_00945a09(v1);
+        close_file((s32)file);
         return 1;
     }
     return 0;

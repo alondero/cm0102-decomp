@@ -1,5 +1,10 @@
-#include "match.h"
-
+#include "game.h"
+struct T {
+    void copy_date(s32, s32);  // fn_00417c10
+    s32 fn_0054c770(s32, s32);
+    s32 fn_0054cab0(s32, s32);
+    s16 get_days_since(s32, s32);  // fn_0054cdb0
+};
 struct Bits0_4 {
     u8 field : 4;
 };
@@ -24,442 +29,373 @@ struct SBits6_1 {
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009a8190[];
-extern "C" s32 g_009cf260;
-extern "C" s32 g_009cf434;
 extern "C" s32 g_00ae23a8;
-extern "C" u8 g_00ae23b4[];
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
 extern "C" s32 g_00ae2a38;
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00ae2d0c;
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b74448;
-extern "C" s32 g_00de1f44;
-extern "C" s32 g_00de2f70;
-s32 fn_0053b9a0(s32, s32, s32);
-s32 fn_0053bd10(s32, s32, s32, s32, s32, s32);
-s32 fn_0053c190(s32, s32, s32, s32, s32);
-s8 fn_0053c590(s32, s32, s32);
-s32 fn_0053d740(s32, s32);
-void fn_00540980(s32, s32);
-void fn_00544710(s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_00945667(s32, s32);
-struct T {
-    void fn_00417c10(s32, s32);
-    u32 fn_004cf720(s32, s8);
-    void fn_004d64e0(s32, s32);
-    void fn_004dade0(s32, s32);
-    s32 fn_0054c5b0(s32, s32);
-    s32 fn_0054c770(s32, s32);
-    s32 fn_0054cab0(s32, s32);
-    s16 fn_0054cdb0(s32, s32);
-    void fn_00598370();
-    s32 fn_005a0590(s32);
-    void fn_007f7270(s32);
-    void fn_00866ee0(s32, s32);
-    void fn_008b2880(s32, s32);
-    void fn_0090d860(s32, s32);
-};
+#pragma pack(1)
+namespace here {
+    s32 fn_0053b9a0(s32, s32, s32);
+    s32 fn_0053bd10(s32, s32, s32, s32, s32, s32);
+    void fn_00540980(s32, s32);
+}
 
-u32 T::fn_004cf720(s32 a1, s8 a2)
+u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
 {
-    u8 whole_frame[536];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    u32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    u32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    u32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s8 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    v38 = *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 4) * 581;
-    v1 = *(s32 *)g_00ae23bc + *(s32 *)a1 * 110;
-    if (*(s32 *)(v1 + 57) != 0 || ((Bits0_6 *)(a1 + 53))->field == 5 || fn_0053bd10(v38, v1, a2, (u32)g_00ae2c90, 1, 0) != 0) {
-        if (a2 != *(s8 *)(v1 + 61) && ((Bits0_6 *)(a1 + 53))->field != 5 && fn_0053b9a0(*(s32 *)(v1 + 57), a2, v1) == 0) {
-            ((T *)self)->fn_004d64e0(v1, *(s32 *)(v1 + 57));
+    struct Frame {
+        char text[8];
+        char text_2[8];
+        u8 unused[520];
+    } frame;
+    s32 *self = (s32 *)this;
+    Person *person;
+    Finance *club_finances;
+    StaffContracts *staff_contracts;
+    s32 value;
+    s32 value_2;
+    s8 *count;
+    s32 value_3;
+    s32 left;
+    s32 *count_2;
+    s32 value_4;
+    u32 value_5;
+    char *allocate_2;
+    s32 value_6;
+    s32 value_7;
+    Finance *club_finances_2;
+    s32 i;
+    s32 value_8;
+    char *text_3;
+    s8 *count_3;
+    s32 value_9;
+    s32 left_2;
+    s32 *count_4;
+    u32 value_10;
+    s32 value_11;
+    StaffContracts *staff_contracts_2;
+    s32 value_12;
+    s32 value_13;
+    s32 value_14;
+    s8 *count_5;
+    s32 value_15;
+    s32 left_3;
+    s32 *count_6;
+    s32 club_index;
+    s32 value_16;
+    u32 value_17;
+    Nation *nation;
+    Nation *nation_2;
+    Club *club;
+    s8 value_18;
+    s32 value_19;
+    s32 value_20;
+    Club *club_2;
+    club = &clubs[(s32)contract->club_index];
+    person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110);
+    if (person->club != 0 || ((Bits0_6 *)(s32)&contract->contract_type)->field == 5 || here::fn_0053bd10((s32)club, (s32)person, job, (u32)&game_date, 1, 0) != 0) {
+        if (job != person->club_job && ((Bits0_6 *)(s32)&contract->contract_type)->field != 5 && here::fn_0053b9a0((s32)person->club, job, (s32)person) == 0) {
+            ((ContractManager *)self)->post_contract_news(person, person->club);
             return 0;
         }
-        v42 = *(s32 *)(v1 + 57);
-        if (v42 != 0 && fn_00600a50(v42, 1, 1, 0, 0) != 0) {
-            ((T *)g_00b74448)->fn_007f7270(*(s32 *)(*(s32 *)(v1 + 57) + 207));
-            ((T *)g_00de1f44)->fn_008b2880(*(s32 *)(v1 + 57), 0);
+        club_2 = person->club;
+        if (club_2 != 0 && is_managed_by_human(club_2, 1, 1, 0, 0) != 0) {
+            ((ScoutManager *)*(s32 *)&scout_manager)->refresh_job_searches(person->club->manager);
+            training_manager->update_coach_assignments(person->club, 0);
         }
-        if (((Bits0_6 *)(a1 + 53))->field == 5) {
-            if (fn_0053c590(v38, 0, 0) + 1 > 50) {
-                ((T *)self)->fn_004dade0(v1, v38);
+        if (((Bits0_6 *)(s32)&contract->contract_type)->field == 5) {
+            if (count_club_squad(club, 0, 0) + 1 > 50) {
+                ((ContractManager *)self)->post_person_club_news(person, club);
                 return 0;
             }
-            ((T *)g_00de2f70)->fn_0090d860(*(s32 *)g_00ae23b4 + *(s32 *)(a1 + 4) * 581, 0);
-            fn_0053bd10(*(s32 *)g_00ae23b4 + *(s32 *)(a1 + 4) * 581, v1, 11, (u32)g_00ae2c90, 1, 0);
+            ((VirtualStaff *)virtual_staff)->remove_virtual_players((u32 *)&clubs[(s32)contract->club_index], 0);
+            here::fn_0053bd10((s32)&clubs[(s32)contract->club_index], (s32)person, 11, (u32)&game_date, 1, 0);
             {
-
-                ((T *)(a1 + 45))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 0)), ((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)(*(u8 (*)[8])(whole_frame + 8)), ((T *)(a1 + 45))->fn_0054cdb0(*(s32 *)(a1 + 37), *(s32 *)(a1 + 41))));
-                *(s8 *)(a1 + 79) = ((Bits0_4 *)(a1 + 79))->field | 128;
-                ((T *)(a1 + 37))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 0)), (u32)g_00ae2c90);
+                ((T *)&contract->expiry_date)->copy_date((u32)frame.text, (s32)game_date.add_days_to_date((u32)frame.text_2, ((T *)&contract->expiry_date)->get_days_since(*(s32 *)&contract->start_date, (s32)contract->field_29)));
+                contract->squad_status = ((Bits0_4 *)(s32)&contract->squad_status)->field | 128;
+                ((T *)&contract->start_date)->copy_date((u32)frame.text, (u32)&game_date);
             }
-            fn_00540980(v1, 1);
+            here::fn_00540980((s32)person, 1);
         }
-        v41 = a1 + 45;
-        *(Words2 *)(*(u8 (*)[8])(whole_frame + 8)) = *(Words2 *)(a1 + 37);
-        if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 8)), v41) == 0) {
+        value_20 = (s32)&contract->expiry_date;
+        *(Words2 *)(s32)frame.text_2 = *(Words2 *)(s32)&contract->start_date;
+        if (date_earlier((u32)frame.text_2, value_20) == 0) {
             {
-                u8 local_218_1[8];
-                ((T *)v41)->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 8)), ((T *)(a1 + 37))->fn_0054c770((u32)local_218_1, 4));
+                char text_4[8];
+                ((T *)value_20)->copy_date((u32)frame.text_2, ((T *)&contract->start_date)->fn_0054c770((u32)text_4, 4));
             }
         }
         {
-            u8 local_218_2[8];
-            ((T *)(v1 + 70))->fn_00417c10((u32)local_218_2, v41);
-            v27 = *(s32 *)(*(s32 *)a1 * 79 + g_00ae2d0c);
-            v10 = -1;
-            if (v27 > -1) {
-                v26 = v27 * 80;
-                v40 = *(s32 *)self + v26;
-                v33 = *(s32 *)(a1 + 4);
-                if (*(s32 *)(v40 + 4) == v33) {
-                    *(s8 *)(a1 + 58) = *(s8 *)(v40 + 58);
-                    *(s8 *)(a1 + 61) = *(s8 *)(*(s32 *)self + v26 + 61);
-                    *(s8 *)(a1 + 62) = *(s8 *)(*(s32 *)self + v26 + 62);
-                    *(s8 *)(a1 + 63) = *(s8 *)(*(s32 *)self + v26 + 63);
-                    *(s8 *)(a1 + 68) = *(s8 *)(*(s32 *)self + v26 + 68);
-                    *(s32 *)(a1 + 69) = *(s32 *)(*(s32 *)self + v26 + 69);
-                    *(s8 *)(a1 + 78) = *(s8 *)(*(s32 *)self + v26 + 78);
-                    v39 = *(s8 *)(*(s32 *)self + v26 + 79);
-                    *(s8 *)(a1 + 73) = 0;
-                    *(s32 *)(a1 + 74) = -1;
-                    ((Bits0_4 *)(a1 + 79))->field = v39;
-                    ((SBits6_1 *)(a1 + 53))->field = ((SBits6_1 *)(*(s32 *)self + v26 + 53))->field;
-                    *(s16 *)(a1 + 59) = *(s16 *)(*(s32 *)self + v26 + 59);
-                    v37 = *(s32 *)(v38 + 83);
-                    if (v37 != 0 && *(s32 *)v37 == g_009cf434 && fn_0053d740(v1, 0) == 0) {
-                        *(Words2 *)(*(u8 (*)[8])(whole_frame + 8)) = *(Words2 *)((T *)(u32)g_00ae2c90)->fn_0054cab0((u32)local_218_2, 100);
-                        if (date_later((u32)(*(u8 (*)[8])(whole_frame + 8)), v1 + 62) != 0) {
-                            v36 = *(s32 *)(v1 + 26);
-                            if (v36 == 0 || *(s32 *)v36 != g_009cf260) {
-                                if (fn_0090cfc0(3) == 0) {
-                                } else {
+            char text_5[8];
+            ((T *)&person->club_contract_expires)->copy_date((u32)text_5, value_20);
+            value_13 = *(s32 *)(*(s32 *)contract * 79 + (s32)person_contract_index);
+            value_4 = -1;
+            if (value_13 > -1) {
+                value_12 = value_13 * 80;
+                value_19 = *self + value_12;
+                club_index = (s32)contract->club_index;
+                if (*(s32 *)(value_19 + 4) == club_index) {
+                    contract->field_3a = *(s8 *)(value_19 + 58);
+                    contract->happiness = *(s8 *)(*self + value_12 + 61);
+                    contract->field_3e = *(s8 *)(*self + value_12 + 62);
+                    contract->field_3f = *(s8 *)(*self + value_12 + 63);
+                    contract->mood = *(s8 *)(*self + value_12 + 68);
+                    contract->field_45 = *(s32 *)(*self + value_12 + 69);
+                    contract->flags = *(s8 *)(*self + value_12 + 78);
+                    value_18 = *(s8 *)(*self + value_12 + 79);
+                    contract->field_49 = 0;
+                    contract->field_4a = (Person *)-1;
+                    ((Bits0_4 *)(s32)&contract->squad_status)->field = value_18;
+                    ((SBits6_1 *)(s32)&contract->contract_type)->field = ((SBits6_1 *)(*self + value_12 + 53))->field;
+                    contract->field_3b = *(s16 *)(*self + value_12 + 59);
+                    nation_2 = club->nation;
+                    if (nation_2 != 0 && *(s32 *)nation_2 == g_009cf434 && is_eu_person(person, 0) == 0) {
+                        *(Words2 *)(s32)frame.text_2 = *(Words2 *)((T *)&game_date)->fn_0054cab0((u32)text_5, 100);
+                        if (date_later((u32)frame.text_2, (s32)&person->joined_club) != 0) {
+                            nation = person->nation;
+                            if (nation == 0 || *(s32 *)nation != g_009cf260) {
+                                if (random_below(3) != 0) {
                                     goto L38_l;
                                 }
                             }
-                            *(s32 *)(v1 + 30) = g_00ae23a8 + g_009cf434 * 290;
+                            person->second_nation = (Nation *)(g_00ae23a8 + g_009cf434 * 290);
                         }
                     }
                 } else {
-                    v35 = (s8)((Bits4_4 *)(a1 + 79))->field - 1;
-                    switch ((s32)v35) {
+                    value_17 = (s8)((Bits4_4 *)(s32)&contract->squad_status)->field - 1;
+                    switch ((s32)value_17) {
                     case 0:
-                        *(s8 *)(a1 + 61) = 75;
+                        contract->happiness = 75;
                         break;
                     case 1:
-                        *(s8 *)(a1 + 61) = 50;
+                        contract->happiness = 50;
                         break;
                     case 2:
-                        *(s8 *)(a1 + 61) = 40;
+                        contract->happiness = 40;
                         break;
                     case 3:
                     case 4:
                     case 5:
                     case 7:
-                        *(s8 *)(a1 + 61) = 0;
+                        contract->happiness = 0;
                         break;
                     }
-                    *(s32 *)(a1 + 74) = -1;
-                    v34 = v33 * 9;
-                    *(s8 *)(a1 + 73) = 0;
-                    ((T *)a1)->fn_00866ee0(v1, *(s32 *)g_00ae23b4 + v33 * 5 + v34 * 64);
-                    *(s16 *)(a1 + 59) = 0;
+                    contract->field_4a = (Person *)-1;
+                    value_16 = club_index * 9;
+                    contract->field_49 = 0;
+                    contract->reset_morale(person, (Club *)((s32)clubs + club_index * 5 + value_16 * 64));
+                    contract->field_3b = 0;
                 }
             L38_l:;
                 ;
-                v25 = *(s32 *)self + v26;
-                *(s32 *)v25 = *(s32 *)a1;
-                *(s32 *)(v25 + 4) = *(s32 *)(a1 + 4);
-                *(s32 *)(v25 + 8) = *(s32 *)(a1 + 8);
-                *(s32 *)(v25 + 12) = *(s32 *)(a1 + 12);
-                v32 = v25 + 16;
-                v30 = a1 - v25;
-                v31 = 3;
+                staff_contracts_2 = (StaffContracts *)(*self + value_12);
+                *(s32 *)staff_contracts_2 = *(s32 *)contract;
+                staff_contracts_2->club_index = contract->club_index;
+                staff_contracts_2->field_8 = contract->field_8;
+                staff_contracts_2->wage = contract->wage;
+                count_6 = &staff_contracts_2->field_10;
+                value_15 = (s32)contract - (s32)staff_contracts_2;
+                for (left_3 = 3; left_3 != 0; left_3--) {
+                    *count_6 = *(s32 *)(value_15 + (s32)count_6);
+                    count_6++;
+                }
+                count_5 = &staff_contracts_2->field_1c;
+                value_14 = -(s32)staff_contracts_2 - 28;
                 do {
-                    *(s32 *)v32 = *(s32 *)(v30 + v32);
-                    v32 = v32 + 4;
-                    v31 = v31 - 1;
-                } while (v31 != 0);
-                v29 = v25 + 28;
-                v28 = -v25 - 28;
-                do {
-                    *(s8 *)v29 = *(s8 *)(v29 + v30);
-                    v29 = v29 + 1;
-                } while ((u32)(v29 + v28) < 5);
-                *(s32 *)(v25 + 33) = *(s32 *)(a1 + 33);
-                ((T *)(v25 + 37))->fn_00417c10((u32)local_218_2, a1 + 37);
-                ((T *)(v25 + 45))->fn_00417c10((u32)local_218_2, a1 + 45);
-                ((SBits0_6 *)(v25 + 53))->field = ((SBits0_6 *)(a1 + 53))->field;
-                ((SBits6_1 *)(v25 + 53))->field = ((SBits6_1 *)(a1 + 53))->field;
-                ((Bits7_1 *)(v25 + 53))->field = ((Bits7_1 *)(a1 + 53))->field;
-                *(s32 *)(v25 + 54) = *(s32 *)(a1 + 54);
-                *(s8 *)(v25 + 58) = *(s8 *)(a1 + 58);
-                *(s16 *)(v25 + 59) = *(s16 *)(a1 + 59);
-                *(s8 *)(v25 + 61) = *(s8 *)(a1 + 61);
-                *(s8 *)(v25 + 62) = *(s8 *)(a1 + 62);
-                *(s8 *)(v25 + 63) = *(s8 *)(a1 + 63);
-                *(s32 *)(v25 + 64) = *(s32 *)(a1 + 64);
-                *(s8 *)(v25 + 68) = *(s8 *)(a1 + 68);
-                *(s32 *)(v25 + 69) = *(s32 *)(a1 + 69);
-                *(s8 *)(v25 + 73) = *(s8 *)(a1 + 73);
-                *(s32 *)(v25 + 74) = *(s32 *)(a1 + 74);
-                *(s8 *)(v25 + 78) = *(s8 *)(a1 + 78);
-                ((Bits0_4 *)(v25 + 79))->field = ((Bits0_4 *)(a1 + 79))->field;
-                ((Bits4_4 *)(v25 + 79))->field = ((Bits4_4 *)(a1 + 79))->field;
+                    *count_5 = *(s8 *)((s32)count_5 + value_15);
+                    count_5++;
+                } while ((u32)((s32)count_5 + value_14) < 5);
+                staff_contracts_2->field_21 = contract->field_21;
+                ((T *)&staff_contracts_2->start_date)->copy_date((u32)text_5, (s32)&contract->start_date);
+                ((T *)&staff_contracts_2->expiry_date)->copy_date((u32)text_5, (s32)&contract->expiry_date);
+                ((SBits0_6 *)(s32)&staff_contracts_2->contract_type)->field = ((SBits0_6 *)(s32)&contract->contract_type)->field;
+                ((SBits6_1 *)(s32)&staff_contracts_2->contract_type)->field = ((SBits6_1 *)(s32)&contract->contract_type)->field;
+                ((Bits7_1 *)(s32)&staff_contracts_2->contract_type)->field = ((Bits7_1 *)(s32)&contract->contract_type)->field;
+                staff_contracts_2->field_36 = contract->field_36;
+                staff_contracts_2->field_3a = contract->field_3a;
+                staff_contracts_2->field_3b = contract->field_3b;
+                staff_contracts_2->happiness = contract->happiness;
+                staff_contracts_2->field_3e = contract->field_3e;
+                staff_contracts_2->field_3f = contract->field_3f;
+                staff_contracts_2->concerns = contract->concerns;
+                staff_contracts_2->mood = contract->mood;
+                staff_contracts_2->field_45 = contract->field_45;
+                staff_contracts_2->field_49 = contract->field_49;
+                staff_contracts_2->field_4a = contract->field_4a;
+                staff_contracts_2->flags = contract->flags;
+                ((Bits0_4 *)(s32)&staff_contracts_2->squad_status)->field = ((Bits0_4 *)(s32)&contract->squad_status)->field;
+                ((Bits4_4 *)(s32)&staff_contracts_2->squad_status)->field = ((Bits4_4 *)(s32)&contract->squad_status)->field;
                 goto L77_l;
             }
-            v24 = *(s32 *)(self + 8);
-            v18 = *(s32 *)self;
-            v17 = v18;
-            for (v16 = 0; v16 < v24; v16 = v16 + 1, v17 = v17 + 80) {
-                if (*(s32 *)v17 == -1) {
-                    v23 = (s8)((Bits4_4 *)(a1 + 79))->field - 1;
-                    switch ((s32)v23) {
+            value_11 = self[2];
+            text_3 = (char *)*self;
+            value_8 = (s32)text_3;
+            for (i = 0; i < value_11; i = i + 1, value_8 = value_8 + 80) {
+                if (*(s32 *)value_8 == -1) {
+                    value_10 = (s8)((Bits4_4 *)(s32)&contract->squad_status)->field - 1;
+                    switch ((s32)value_10) {
                     case 0:
-                        *(s8 *)(a1 + 61) = 75;
+                        contract->happiness = 75;
                         break;
                     case 1:
-                        *(s8 *)(a1 + 61) = 50;
+                        contract->happiness = 50;
                         break;
                     case 2:
-                        *(s8 *)(a1 + 61) = 40;
+                        contract->happiness = 40;
                         break;
                     case 3:
                     case 4:
                     case 5:
                     case 7:
-                        *(s8 *)(a1 + 61) = 0;
+                        contract->happiness = 0;
                         break;
                     }
-                    *(s8 *)(a1 + 73) = 0;
-                    *(s32 *)(a1 + 74) = -1;
-                    ((T *)a1)->fn_00866ee0(v1, *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 4) * 581);
-                    *(s32 *)v17 = *(s32 *)a1;
-                    *(s32 *)(v17 + 4) = *(s32 *)(a1 + 4);
-                    *(s32 *)(v17 + 8) = *(s32 *)(a1 + 8);
-                    *(s32 *)(v17 + 12) = *(s32 *)(a1 + 12);
-                    v22 = v17 + 16;
-                    v20 = a1 - v17;
-                    v21 = 3;
-                    do {
-                        *(s32 *)v22 = *(s32 *)(v20 + v22);
-                        v22 = v22 + 4;
-                        v21 = v21 - 1;
-                    } while (v21 != 0);
-                    v19 = v17 + 28;
-                    do {
-                        *(s8 *)v19 = *(s8 *)(v19 + v20);
-                        v19 = v19 + 1;
-                    } while ((u32)(v19 - v17 - 28) < 5);
-                    *(s32 *)(v17 + 33) = *(s32 *)(a1 + 33);
-                    ((T *)(v17 + 37))->fn_00417c10((u32)local_218_2, a1 + 37);
-                    ((T *)(v17 + 45))->fn_00417c10((u32)local_218_2, a1 + 45);
-                    ((SBits0_6 *)(v17 + 53))->field = ((SBits0_6 *)(a1 + 53))->field;
-                    ((SBits6_1 *)(v17 + 53))->field = ((SBits6_1 *)(a1 + 53))->field;
-                    ((Bits7_1 *)(v17 + 53))->field = ((Bits7_1 *)(a1 + 53))->field;
-                    *(s32 *)(v17 + 54) = *(s32 *)(a1 + 54);
-                    *(s8 *)(v17 + 58) = *(s8 *)(a1 + 58);
-                    *(s16 *)(v17 + 59) = *(s16 *)(a1 + 59);
-                    *(s8 *)(v17 + 61) = *(s8 *)(a1 + 61);
-                    *(s8 *)(v17 + 62) = *(s8 *)(a1 + 62);
-                    *(s8 *)(v17 + 63) = *(s8 *)(a1 + 63);
-                    *(s32 *)(v17 + 64) = *(s32 *)(a1 + 64);
-                    *(s8 *)(v17 + 68) = *(s8 *)(a1 + 68);
-                    *(s32 *)(v17 + 69) = *(s32 *)(a1 + 69);
-                    *(s8 *)(v17 + 73) = *(s8 *)(a1 + 73);
-                    *(s32 *)(v17 + 74) = *(s32 *)(a1 + 74);
-                    *(s8 *)(v17 + 78) = *(s8 *)(a1 + 78);
-                    ((Bits0_4 *)(v17 + 79))->field = ((Bits0_4 *)(a1 + 79))->field;
-                    ((Bits4_4 *)(v17 + 79))->field = ((Bits4_4 *)(a1 + 79))->field;
-                    *(s32 *)(*(s32 *)v17 * 79 + g_00ae2d0c) = v16;
-                    v15 = ((T *)g_00ae2a38)->fn_005a0590(*(s32 *)g_00ae23b4 + *(s32 *)(a1 + 4) * 581);
-                    if (v15 != 0) {
-                        ((T *)v15)->fn_00598370();
-                        goto L61_l;
+                    contract->field_49 = 0;
+                    contract->field_4a = (Person *)-1;
+                    contract->reset_morale(person, &clubs[(s32)contract->club_index]);
+                    *(s32 *)value_8 = *(s32 *)contract;
+                    *(s32 *)(value_8 + 4) = (s32)contract->club_index;
+                    *(s32 *)(value_8 + 8) = contract->field_8;
+                    *(s32 *)(value_8 + 12) = contract->wage;
+                    count_4 = (s32 *)(value_8 + 16);
+                    value_9 = (s32)contract - value_8;
+                    for (left_2 = 3; left_2 != 0; left_2--) {
+                        *count_4 = *(s32 *)(value_9 + (s32)count_4);
+                        count_4++;
                     }
-                    goto L61_l;
+                    count_3 = (s8 *)(value_8 + 28);
+                    do {
+                        *count_3 = *(s8 *)((s32)count_3 + value_9);
+                        count_3++;
+                    } while ((u32)((s32)count_3 - value_8 - 28) < 5);
+                    *(s32 *)(value_8 + 33) = (s32)contract->field_21;
+                    ((T *)(value_8 + 37))->copy_date((u32)text_5, (s32)&contract->start_date);
+                    ((T *)(value_8 + 45))->copy_date((u32)text_5, (s32)&contract->expiry_date);
+                    ((SBits0_6 *)(value_8 + 53))->field = ((SBits0_6 *)(s32)&contract->contract_type)->field;
+                    ((SBits6_1 *)(value_8 + 53))->field = ((SBits6_1 *)(s32)&contract->contract_type)->field;
+                    ((Bits7_1 *)(value_8 + 53))->field = ((Bits7_1 *)(s32)&contract->contract_type)->field;
+                    *(s32 *)(value_8 + 54) = contract->field_36;
+                    *(s8 *)(value_8 + 58) = contract->field_3a;
+                    *(s16 *)(value_8 + 59) = contract->field_3b;
+                    *(s8 *)(value_8 + 61) = contract->happiness;
+                    *(s8 *)(value_8 + 62) = contract->field_3e;
+                    *(s8 *)(value_8 + 63) = contract->field_3f;
+                    *(s32 *)(value_8 + 64) = contract->concerns;
+                    *(s8 *)(value_8 + 68) = contract->mood;
+                    *(s32 *)(value_8 + 69) = contract->field_45;
+                    *(s8 *)(value_8 + 73) = contract->field_49;
+                    *(s32 *)(value_8 + 74) = (s32)contract->field_4a;
+                    *(s8 *)(value_8 + 78) = contract->flags;
+                    ((Bits0_4 *)(value_8 + 79))->field = ((Bits0_4 *)(s32)&contract->squad_status)->field;
+                    ((Bits4_4 *)(value_8 + 79))->field = ((Bits4_4 *)(s32)&contract->squad_status)->field;
+                    *(s32 *)(*(s32 *)value_8 * 79 + (s32)person_contract_index) = i;
+                    club_finances_2 = (Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[(s32)contract->club_index]);
+                    if (club_finances_2 != 0) {
+                        club_finances_2->calculate_wage_budget();
+                    }
+                    return 1;
                 }
             }
-            v14 = *(s32 *)(self + 4);
-            if (v24 >= v14) {
-                v13 = v14 + 100;
-                *(s32 *)(self + 4) = v13;
-                if (v18 != 0) {
-                    v12 = fn_00945667(v18, v13 * 80);
+            value_7 = self[1];
+            if (value_11 >= value_7) {
+                value_6 = value_7 + 100;
+                self[1] = value_6;
+                if (text_3 != 0) {
+                    allocate_2 = (char *)fn_00945667((s32)text_3, value_6 * 80);
                 } else {
-                    v12 = fn_00944e46(v13 * 80);
+                    allocate_2 = (char *)allocate(value_6 * 80);
                 }
-                *(s32 *)self = v12;
-                if (v12 == 0) {
-                    {
-                        u8 file_name[256];
-                        u8 file_type[256];
-                        fn_00944cff((u32)g_009a8190, 0, 0, (s32)file_name, (s32)file_type);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x1637);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
+                *self = (s32)allocate_2;
+                if (allocate_2 == 0) {
+                    REPORT_ERROR(contract_manager_source, 0x1637);
                 }
-                v10 = -1;
+                value_4 = -1;
             }
-            v11 = (s8)((Bits4_4 *)(a1 + 79))->field - 1;
-            switch ((s32)v11) {
+            value_5 = (s8)((Bits4_4 *)(s32)&contract->squad_status)->field - 1;
+            switch ((s32)value_5) {
             case 0:
-                *(s8 *)(a1 + 61) = 75;
+                contract->happiness = 75;
                 break;
             case 1:
-                *(s8 *)(a1 + 61) = 50;
+                contract->happiness = 50;
                 break;
             case 2:
-                *(s8 *)(a1 + 61) = 40;
+                contract->happiness = 40;
                 break;
             case 3:
             case 4:
             case 5:
             case 7:
-                *(s8 *)(a1 + 61) = 0;
+                contract->happiness = 0;
                 break;
             }
-            *(s8 *)(a1 + 73) = 0;
-            *(s32 *)(a1 + 74) = v10;
-            ((T *)a1)->fn_00866ee0(v1, *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 4) * 581);
-            *(s16 *)(a1 + 59) = 0;
-            *(s32 *)(*(s32 *)a1 * 79 + g_00ae2d0c) = *(s32 *)(self + 8);
-            v4 = *(s32 *)(self + 8);
-            v3 = v4 * 80 + *(s32 *)self;
-            *(s32 *)(self + 8) = v4 + 1;
-            *(s32 *)v3 = *(s32 *)a1;
-            *(s32 *)(v3 + 4) = *(s32 *)(a1 + 4);
-            *(s32 *)(v3 + 8) = *(s32 *)(a1 + 8);
-            *(s32 *)(v3 + 12) = *(s32 *)(a1 + 12);
-            v9 = v3 + 16;
-            v7 = a1 - v3;
-            v8 = 3;
+            contract->field_49 = 0;
+            contract->field_4a = (Person *)value_4;
+            contract->reset_morale(person, &clubs[(s32)contract->club_index]);
+            contract->field_3b = 0;
+            *(s32 *)(*(s32 *)contract * 79 + (s32)person_contract_index) = self[2];
+            value = self[2];
+            staff_contracts = (StaffContracts *)(value * 80 + *self);
+            self[2] = value + 1;
+            *(s32 *)staff_contracts = *(s32 *)contract;
+            staff_contracts->club_index = contract->club_index;
+            staff_contracts->field_8 = contract->field_8;
+            staff_contracts->wage = contract->wage;
+            count_2 = &staff_contracts->field_10;
+            value_3 = (s32)contract - (s32)staff_contracts;
+            for (left = 3; left != 0; left--) {
+                *count_2 = *(s32 *)(value_3 + (s32)count_2);
+                count_2++;
+            }
+            count = &staff_contracts->field_1c;
+            value_2 = -(s32)staff_contracts - 28;
             do {
-                *(s32 *)v9 = *(s32 *)(v7 + v9);
-                v9 = v9 + 4;
-                v8 = v8 - 1;
-            } while (v8 != 0);
-            v6 = v3 + 28;
-            v5 = -v3 - 28;
-            do {
-                *(s8 *)v6 = *(s8 *)(v6 + v7);
-                v6 = v6 + 1;
-            } while ((u32)(v6 + v5) < 5);
-            *(s32 *)(v3 + 33) = *(s32 *)(a1 + 33);
-            ((T *)(v3 + 37))->fn_00417c10((u32)local_218_2, a1 + 37);
-            ((T *)(v3 + 45))->fn_00417c10((u32)local_218_2, a1 + 45);
+                *count = *(s8 *)((s32)count + value_3);
+                count++;
+            } while ((u32)((s32)count + value_2) < 5);
+            staff_contracts->field_21 = contract->field_21;
+            ((T *)&staff_contracts->start_date)->copy_date((u32)text_5, (s32)&contract->start_date);
+            ((T *)&staff_contracts->expiry_date)->copy_date((u32)text_5, (s32)&contract->expiry_date);
         }
-        ((SBits0_6 *)(v3 + 53))->field = ((SBits0_6 *)(a1 + 53))->field;
-        ((SBits6_1 *)(v3 + 53))->field = ((SBits6_1 *)(a1 + 53))->field;
-        ((Bits7_1 *)(v3 + 53))->field = ((Bits7_1 *)(a1 + 53))->field;
-        *(s32 *)(v3 + 54) = *(s32 *)(a1 + 54);
-        *(s8 *)(v3 + 58) = *(s8 *)(a1 + 58);
-        *(s16 *)(v3 + 59) = *(s16 *)(a1 + 59);
-        *(s8 *)(v3 + 61) = *(s8 *)(a1 + 61);
-        *(s8 *)(v3 + 62) = *(s8 *)(a1 + 62);
-        *(s8 *)(v3 + 63) = *(s8 *)(a1 + 63);
-        *(s32 *)(v3 + 64) = *(s32 *)(a1 + 64);
-        *(s8 *)(v3 + 68) = *(s8 *)(a1 + 68);
-        *(s32 *)(v3 + 69) = *(s32 *)(a1 + 69);
-        *(s8 *)(v3 + 73) = *(s8 *)(a1 + 73);
-        *(s32 *)(v3 + 74) = *(s32 *)(a1 + 74);
-        *(s8 *)(v3 + 78) = *(s8 *)(a1 + 78);
-        ((Bits0_4 *)(v3 + 79))->field = ((Bits0_4 *)(a1 + 79))->field;
-        ((Bits4_4 *)(v3 + 79))->field = ((Bits4_4 *)(a1 + 79))->field;
+        ((SBits0_6 *)(s32)&staff_contracts->contract_type)->field = ((SBits0_6 *)(s32)&contract->contract_type)->field;
+        ((SBits6_1 *)(s32)&staff_contracts->contract_type)->field = ((SBits6_1 *)(s32)&contract->contract_type)->field;
+        ((Bits7_1 *)(s32)&staff_contracts->contract_type)->field = ((Bits7_1 *)(s32)&contract->contract_type)->field;
+        staff_contracts->field_36 = contract->field_36;
+        staff_contracts->field_3a = contract->field_3a;
+        staff_contracts->field_3b = contract->field_3b;
+        staff_contracts->happiness = contract->happiness;
+        staff_contracts->field_3e = contract->field_3e;
+        staff_contracts->field_3f = contract->field_3f;
+        staff_contracts->concerns = contract->concerns;
+        staff_contracts->mood = contract->mood;
+        staff_contracts->field_45 = contract->field_45;
+        staff_contracts->field_49 = contract->field_49;
+        staff_contracts->field_4a = contract->field_4a;
+        staff_contracts->flags = contract->flags;
+        ((Bits0_4 *)(s32)&staff_contracts->squad_status)->field = ((Bits0_4 *)(s32)&contract->squad_status)->field;
+        ((Bits4_4 *)(s32)&staff_contracts->squad_status)->field = ((Bits4_4 *)(s32)&contract->squad_status)->field;
         goto L77_l;
-    L61_l:;
-        ;
         return 1;
     L77_l:;
         ;
-        *(s32 *)(v1 + 78) = *(s32 *)(a1 + 12);
-        if (((Bits0_6 *)(a1 + 53))->field == 2 && *(s32 *)(v1 + 97) != 0) {
-            fn_00544710(v1, 20, 0);
+        person->wage = contract->wage;
+        if (((Bits0_6 *)(s32)&contract->contract_type)->field == 2 && person->player != 0) {
+            adjust_player_morale(person, 20, 0);
         }
-        v2 = ((T *)g_00ae2a38)->fn_005a0590(*(s32 *)g_00ae23b4 + *(s32 *)(a1 + 4) * 581);
-        if (v2 != 0) {
-            ((T *)v2)->fn_00598370();
+        club_finances = (Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[(s32)contract->club_index]);
+        if (club_finances != 0) {
+            club_finances->calculate_wage_budget();
         }
-        if (a2 == *(s8 *)(v1 + 61)) {
-            goto L61_l;
+        if (job == person->club_job) {
+            return 1;
         }
-        if (fn_0053c190(*(s32 *)(v1 + 57), v1, 0, 1, 0) == 0) {
-            {
-                u8 file_name_3[256];
-                u8 file_type_4[256];
-                fn_00944cff((u32)g_009a8190, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 0x1672);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+        if (remove_person_from_club(person->club, person, 0, 1, 0) == 0) {
+            REPORT_ERROR(contract_manager_source, 0x1672);
             return 0;
         }
-        if (fn_0053bd10(*(s32 *)g_00ae23b4 + *(s32 *)(a1 + 4) * 581, v1, a2, v1 + 62, 1, 0) == 0) {
-            {
-                u8 file_name_5[256];
-                u8 file_type_6[256];
-                fn_00944cff((u32)g_009a8190, 0, 0, (s32)file_name_5, (s32)file_type_6);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 0x167a);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+        if (here::fn_0053bd10((s32)&clubs[(s32)contract->club_index], (s32)person, job, (s32)&person->joined_club, 1, 0) == 0) {
+            REPORT_ERROR(contract_manager_source, 0x167a);
             return 0;
         }
-        goto L61_l;
+        return 1;
     }
     return 0;
 }

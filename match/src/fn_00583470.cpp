@@ -1,10 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00583470(s32);
-};
-
-void T::fn_00583470(s32 a1)
+void EuropeanAwards::ignore_value(s32 value)
 {
-    s32 self = (s32)this;
 }

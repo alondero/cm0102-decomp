@@ -1,22 +1,17 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63c98[];
 struct T {
     void fn_005fcb60(s32, s32, u8);
-    u32 fn_008b0e00(s32);
-    s32 fn_008b5220(s32);
 };
 
-u32 T::fn_008b0e00(s32 a1)
+u32 TrainingEditSession::load_current_schedule(char *path)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = ((T *)(*(s8 *)(self + 2009) * 155 + self + 250))->fn_008b5220(a1);
-    if (v1 == 0) {
-        return v1;
+    s32 loaded = ((TrainingSchedule *)(this->current_schedule * 155 + (s32)this + 250))->load_schedule_file(path);
+    if (loaded == 0) {
+        return loaded;
     }
-    *(s32 *)(self + *(s8 *)(self + 2009) * 4 + 2010) = 1;
-    *(s32 *)(self + 2050) = 1;
-    ((T *)*(s32 *)g_00b63c98)->fn_005fcb60(a1, 0, 3);
+    this->field_7da[this->current_schedule] = 1;
+    this->field_802 = 1;
+    ((T *)*(s32 *)g_00b63c98)->fn_005fcb60((s32)path, 0, 3);
     return 1;
 }

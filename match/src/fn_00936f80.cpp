@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00936f80(s32 a1, s32 a2)
+s32 round_nothing(s32 context, s32 distance)
 {
-    return a2;
+    return distance;
 }

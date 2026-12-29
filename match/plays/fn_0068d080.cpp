@@ -1,26 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(s32);
-struct T {
-    void fn_0068d010();
-    void fn_0068d080();
-};
-
-void T::fn_0068d080()
+void LinkedList::clear_list()
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
+    ListNode *next;
+    ListNode *node;
     if (*(s32 *)(self + 2) != 0) {
         do {
-            v2 = *(s32 *)(self + 2);
-            v1 = *(s32 *)(v2 + 6);
-            if (v2 != 0) {
-                ((T *)v2)->fn_0068d010();
-                fn_00944c94(v2);
+            node = (ListNode *)*(s32 *)(self + 2);
+            next = node->field_6;
+            if (node != 0) {
+                node->delete_item();
+                delete_object((s32)node);
             }
-            *(s32 *)(self + 2) = v1;
-        } while (v1 != 0);
+            *(s32 *)(self + 2) = (s32)next;
+        } while (next != 0);
     }
     *(s16 *)self = 0;
     *(s32 *)(self + 2) = 0;

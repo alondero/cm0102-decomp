@@ -20,7 +20,7 @@ released together (ADR 0038):
 | --- | --- | --- |
 | R1: patchable preview | A hybrid a user builds from their own game: rebuilt code where we have it, original code elsewhere, patches as build options ([ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md)) | The [release bar](#r1-release-bar) passes |
 | M6: standalone game | The whole game runs from rebuilt source; no original code executes | A suite run executes zero original code, and the M6 gate in ROADMAP.md passes |
-| Readable source | Every function is readable C++; no generated code is left | Every function is `exact` or `plays`; what no scenario reaches is named |
+| Readable source | Every function is readable C++ with names ([ADR 0040](adr/0040-names-and-readable-sources.md)); no generated code is left | Every function is `exact` or `plays`; what no scenario reaches is named |
 | M7: modern port | Enhancements, performance, community patches as toggles | Per ROADMAP.md, on the frozen faithful baseline |
 
 Users always supply their own game files. Graphics, sounds and the database are
@@ -112,4 +112,5 @@ zero for R1.
 | 2026-12-23 | Work like GPM2: simpler and much faster; open product choices follow the agent's recommendation (ADR 0038) |
 | 2026-12-23 | The three number lists (function addresses and sizes, body ranges, data ranges) may be published |
 | 2026-12-24 | 100 times faster and cheaper, a working base to extend; every rule may be challenged (ADR 0039) |
+| 2026-12-28 | Every function is readable: names, records and plain structure (ADR 0040) |
 | 2026-12-14 | Recompiled C stays local; the recompiler is published and users generate from their own executable (ADR 0036) |

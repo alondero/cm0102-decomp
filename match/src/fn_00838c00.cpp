@@ -1,34 +1,24 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63c98[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_006b6970();
-struct T {
-    s32 fn_005fd210(s32);
-    void fn_005fd2f0(s32, s32);
-};
 
-void fn_00838c00()
+void end_manager_turn()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    v1 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-    if (v1 != 0) {
-        v4 = *(s8 *)(v1 + 95);
-        if (v4 != 0 && v4 != 5) {
-            v3 = *(s32 *)g_00b63c98;
-            if (v3 != 0) {
-                v2 = ((T *)v3)->fn_005fd210(0);
-                if (v2 == 0) {
-                    ((T *)*(s32 *)g_00b63c98)->fn_005fd2f0(1, v2);
+    Person *on_holiday;
+    HumanManager *managers;
+    s32 person = *(s32 *)((u32)page_managers + current_page * 768);
+    if (person != 0) {
+        s8 kind = *(s8 *)(person + 95);
+        if (kind != 0 && kind != 5) {
+            managers = (HumanManager *)*(s32 *)g_00b63c98;
+            if (managers != 0) {
+                on_holiday = managers->get_holiday_value(0);
+                if (on_holiday == 0) {
+                    ((HumanManager *)*(s32 *)g_00b63c98)->set_holiday_value(1, on_holiday);
                 }
             }
         } else {
-            *(s8 *)(v1 + 95) = 0;
+            *(s8 *)(person + 95) = 0;
         }
     }
-    fn_006b6970();
+    leave_shared_match();
 }

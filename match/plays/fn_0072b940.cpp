@@ -1,66 +1,54 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-s8 fn_004b02e0(s32, s32);
-s32 fn_0053b900(s32);
-void fn_005480f0(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    u32 fn_0072b940(u32);
-};
-
-u32 T::fn_0072b940(u32 a1)
+u32 Media::pick_rival_manager(Club *club)
 {
-    s32 self = (s32)this;
-    u8 local_50[80];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    v5 = *(s32 *)&a1;
-    if (*(s32 *)(v5 + 207) != 0 && (*(s32 *)(v5 + 87) != 0 || fn_0053b900(v5) != 0)) {
-        v14 = *(s32 *)(v5 + 207);
-        if (*(s32 *)(v14 + 105) != 0) {
-            fn_005480f0(v14, (u32)local_50, (u32)&a1);
-            for (v9 = 0; v9 < *(s8 *)&a1; v9 = v9 + 1) {
-                v13 = *(s32 *)((u32)local_50 + v9 * 4);
-                if (v13 != 0) {
-                    v12 = *(s32 *)(v13 + 105);
-                    if (v12 != 0 && *(s16 *)(v12 + 10) + 750 < *(s16 *)(v12 + 10) && fn_0090cfc0(3) != 0) {
-                        return *(s32 *)*(s32 *)((u32)local_50 + v9 * 4);
+    s32 values[20];
+    s8 i;
+    Club *rival;
+    s32 club_index;
+    Person *manager;
+    Club *candidate_club;
+    Person *manager_2;
+    Club *rival_2;
+    Person *manager_3;
+    s8 j;
+    Club *rival_3;
+    Person *manager_4;
+    s32 value;
+    s32 value_2;
+    Person *manager_5;
+    candidate_club = club;
+    if (candidate_club->manager != 0 && (candidate_club->division != 0 || is_human_club(candidate_club) != 0)) {
+        manager_5 = candidate_club->manager;
+        if (manager_5->non_player != 0) {
+            list_disliked_people(manager_5, (u32)values, (u32)&club);
+            for (j = 0; j < *(s8 *)&club; j++) {
+                value_2 = values[j];
+                if (value_2 != 0) {
+                    value = *(s32 *)(value_2 + 105);
+                    if (value != 0 && *(s16 *)(value + 10) + 750 < *(s16 *)(value + 10) && random_below(3) != 0) {
+                        return *(s32 *)values[j];
                     }
                 }
             }
-            v10 = *(s32 *)(v5 + 179);
-            if (v10 != 0) {
-                v11 = *(s32 *)(v10 + 207);
-                if (v11 != 0 && fn_0090cfc0(*(s8 *)(v11 + 92)) == 0 && fn_0090cfc0(*(s8 *)(*(s32 *)(v10 + 207) + 87)) > 5 && *(s32 *)(v10 + 87) == *(s32 *)(v5 + 87) && *(s16 *)(v5 + 128) + 750 < *(s16 *)(v10 + 128) && fn_0090cfc0(3) != 0) {
-                    return *(s32 *)*(s32 *)(v10 + 207);
+            rival_3 = candidate_club->rivals[0];
+            if (rival_3 != 0) {
+                manager_4 = rival_3->manager;
+                if (manager_4 != 0 && random_below(manager_4->sportsmanship) == 0 && random_below(rival_3->manager->ambition) > 5 && rival_3->division == candidate_club->division && candidate_club->reputation + 750 < rival_3->reputation && random_below(3) != 0) {
+                    return *(s32 *)rival_3->manager;
                 }
             }
-            v7 = *(s32 *)(v5 + 183);
-            if (v7 != 0) {
-                v8 = *(s32 *)(v7 + 207);
-                if (v8 != 0 && fn_0090cfc0(*(s8 *)(v8 + 92)) == 0 && fn_0090cfc0(*(s8 *)(*(s32 *)(v7 + 207) + 87)) > 5 && *(s32 *)(v7 + 87) == *(s32 *)(v5 + 87) && *(s16 *)(v5 + 128) + 750 < *(s16 *)(v7 + 128) && fn_0090cfc0(3) != 0) {
-                    return *(s32 *)*(s32 *)(v7 + 207);
+            rival_2 = candidate_club->rivals[1];
+            if (rival_2 != 0) {
+                manager_3 = rival_2->manager;
+                if (manager_3 != 0 && random_below(manager_3->sportsmanship) == 0 && random_below(rival_2->manager->ambition) > 5 && rival_2->division == candidate_club->division && candidate_club->reputation + 750 < rival_2->reputation && random_below(3) != 0) {
+                    return *(s32 *)rival_2->manager;
                 }
             }
-            v2 = *(s32 *)(v5 + 187);
-            if (v2 != 0) {
-                v6 = *(s32 *)(v2 + 207);
-                if (v6 == 0 || fn_0090cfc0(*(s8 *)(v6 + 92)) != 0 || fn_0090cfc0(*(s8 *)(*(s32 *)(v2 + 207) + 87)) <= 5 || *(s32 *)(v2 + 87) != *(s32 *)(v5 + 87) || *(s16 *)(v5 + 128) + 750 >= *(s16 *)(v2 + 128) || fn_0090cfc0(3) == 0) {
+            rival = candidate_club->rivals[2];
+            if (rival != 0) {
+                manager_2 = rival->manager;
+                if (manager_2 == 0 || random_below(manager_2->sportsmanship) != 0 || random_below(rival->manager->ambition) <= 5 || rival->division != candidate_club->division || candidate_club->reputation + 750 >= rival->reputation || random_below(3) == 0) {
                     goto L35_l;
                 }
             } else {
@@ -68,20 +56,20 @@ u32 T::fn_0072b940(u32 a1)
             }
         L34_l:;
             ;
-            return *(s32 *)*(s32 *)(v2 + 207);
+            return *(s32 *)rival->manager;
         L35_l:;
             ;
-            v1 = 0;
-            while (v1 < 50) {
-                v3 = fn_0090cfc0(*(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2);
-                v2 = *(s32 *)g_00ae23b4 + v3 * 581;
-                if (fn_004b02e0(v5, v2) != 0) {
-                    v4 = *(s32 *)(v2 + 207);
-                    if (v4 != 0 && fn_0090cfc0(*(s8 *)(v4 + 92)) == 0 && fn_0090cfc0(*(s8 *)(*(s32 *)(v2 + 207) + 87)) > 5) {
+            i = 0;
+            while (i < 50) {
+                club_index = random_below(club_count - nation_count * 2);
+                rival = &clubs[club_index];
+                if (get_table_clash_type(candidate_club, rival) != 0) {
+                    manager = rival->manager;
+                    if (manager != 0 && random_below(manager->sportsmanship) == 0 && random_below(rival->manager->ambition) > 5) {
                         goto L34_l;
                     }
                 }
-                v1 = v1 + 1;
+                i++;
             }
         }
     }

@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s16 fn_004011c0(s32);
-};
-
-s16 T::fn_004011c0(s32 a1)
+s16 AfricanNationsCup::get_slot28_value(s32 index)
 {
-    s32 self = (s32)this;
     return 0;
 }

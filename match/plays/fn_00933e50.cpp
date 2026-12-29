@@ -1,51 +1,50 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_00933e50(s32 a1, s32 a2, s16 a3, u32 a4, s16 a5, s16 a6, s16 a7)
+void place_point_between(s32 hinter, Preferences *outline, s16 is_x, u32 value, s16 first, s16 second, s16 target)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v3 = a1 + 668;
-    if (a3 != 0) {
-        v6 = *(s32 *)(a1 + 18);
-        v1 = *(s32 *)(a2 + 24);
-        v5 = *(s32 *)(a1 + 670) * 64;
+    s32 hinted;
+    s32 from_second;
+    s32 units_ptr;
+    s32 half;
+    s32 scale;
+    s32 coords;
+    s32 target_coord;
+    s32 from_first;
+    units_ptr = hinter + 668;
+    if (is_x != 0) {
+        coords = *(s32 *)(hinter + 18);
+        hinted = (s32)outline->disliked_clubs[2];
+        scale = *(s32 *)(hinter + 670) * 64;
     } else {
-        v6 = *(s32 *)(a1 + 22);
-        v1 = *(s32 *)(a2 + 28);
-        v5 = *(s32 *)(a1 + 674) * 64;
+        coords = *(s32 *)(hinter + 22);
+        hinted = (s32)outline->favourite_staff[0];
+        scale = *(s32 *)(hinter + 674) * 64;
     }
-    v7 = *(s16 *)(v6 + a7 * 2);
-    v4 = *(s16 *)v3 >> 1;
-    v2 = *(s32 *)(v1 + a6 * 4) + (((v7 - *(s16 *)(v6 + a6 * 2)) * v5 + v4) / *(s16 *)v3 * *(s32 *)(a1 + 1062) + 32 >> 6) / 64;
-    v8 = (((v7 - *(s16 *)(v6 + a5 * 2)) * v5 + v4) / *(s16 *)v3 * *(s32 *)(a1 + 1062) + 32 >> 6) / 64 + *(s32 *)(v1 + a5 * 4);
-    if (*(s32 *)(a1 + 1066) == 0) {
-        if (v8 >= v2) {
-            v8 = v8 - 64;
-            if (v8 < v2) {
+    target_coord = ((s16 *)coords)[target];
+    half = *(s16 *)units_ptr >> 1;
+    from_second = ((s32 *)hinted)[second] + (((target_coord - ((s16 *)coords)[second]) * scale + half) / *(s16 *)units_ptr * *(s32 *)(hinter + 1062) + 32 >> 6) / 64;
+    from_first = (((target_coord - ((s16 *)coords)[first]) * scale + half) / *(s16 *)units_ptr * *(s32 *)(hinter + 1062) + 32 >> 6) / 64 + ((s32 *)hinted)[first];
+    if (*(s32 *)(hinter + 1066) == 0) {
+        if (from_first >= from_second) {
+            from_first -= 64;
+            if (from_first < from_second) {
             } else {
                 goto L9_l;
             }
         } else {
-            v8 = v8 + 64;
-            if (v8 <= v2) {
+            from_first += 64;
+            if (from_first <= from_second) {
                 goto L9_l;
             }
         }
-        v8 = v2;
+        from_first = from_second;
     }
 L9_l:;
     ;
-    if (*(s32 *)(a1 + 678) == 2) {
-        *(s32 *)(v1 + a7 * 4) = (v8 + v2 + 1) / 2;
+    if (*(s32 *)(hinter + 678) == 2) {
+        ((s32 *)hinted)[target] = (from_first + from_second + 1) / 2;
     } else {
-        *(s32 *)(v1 + a7 * 4) = (v8 + v2 * 2 + 1) / 3;
+        ((s32 *)hinted)[target] = (from_first + from_second * 2 + 1) / 3;
     }
-    *(s32 *)(v1 + a7 * 4) = *(s32 *)(v1 + a7 * 4) + 32 & 0xffffffc0u;
+    ((s32 *)hinted)[target] = ((s32 *)hinted)[target] + 32 & 0xffffffc0u;
 }

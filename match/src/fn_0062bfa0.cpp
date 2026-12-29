@@ -1,50 +1,39 @@
-#include "match.h"
-
-extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2d0c[];
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    void fn_0062bfa0(s32);
-    void fn_0062e700(s32, s32);
-    void fn_00631f90(s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
+extern "C" u8 g_00ae23bc[];
 
-void T::fn_0062bfa0(s32 a1)
+void Injury::reset_player_fitness(s32 index)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)(self + 40);
-    if (v3 != 0) {
-        *(s32 *)(v3 + 10) = *(s32 *)(v3 + 2);
-        v2 = ((T *)*(s32 *)(self + 40))->fn_0068d1b0();
-        if (v2 != 0) {
+    char text[8];
+    LinkedList *match_knocks;
+    match_knocks = this->match_knocks;
+    if (match_knocks != 0) {
+        match_knocks->field_a = match_knocks->field_2;
+        s32 item = this->match_knocks->next_item();
+        if (item != 0) {
             do {
-                if (*(s32 *)v2 == a1) {
-                    ((T *)*(s32 *)(self + 40))->fn_0068d1f0(v2);
+                if (*(s32 *)item == index) {
+                    this->match_knocks->remove_matching_item((char *)item);
                 }
-                v2 = ((T *)*(s32 *)(self + 40))->fn_0068d1b0();
-            } while (v2 != 0);
+                item = this->match_knocks->next_item();
+            } while (item != 0);
         }
     }
-    v1 = a1 * 31 + *(s32 *)self;
-    if (*(s32 *)(v1 + 14) != -1) {
-        ((T *)self)->fn_0062e700(*(s32 *)g_00ae23bc + a1 * 110, 0);
+    s32 entry = index * 31 + *(s32 *)this;
+    if (*(s32 *)(entry + 14) != -1) {
+        clear_player_injury((Person *)(*(s32 *)g_00ae23bc + index * 110), 0);
     }
-    ((T *)self)->fn_00631f90(*(s32 *)g_00ae23bc + a1 * 110);
-    ((T *)v1)->fn_00417c10((u32)local_8, (u32)g_00ae2c90);
-    *(s16 *)(v1 + 8) = 0x2710;
-    *(s16 *)(v1 + 10) = 0x2710;
-    *(s16 *)(v1 + 12) = 0;
-    *(s32 *)(v1 + 14) = -1;
-    *(s8 *)(v1 + 18) = -1;
-    *(s32 *)(v1 + 20) = -1;
-    *(s32 *)(v1 + 24) = -1;
-    *(s8 *)(v1 + 29) = -1;
-    *(s8 *)(a1 * 79 + *(s32 *)g_00ae2d0c + 12) = *(s8 *)(a1 * 79 + *(s32 *)g_00ae2d0c + 12) & 254;
+    free_injury_history((Person *)(*(s32 *)g_00ae23bc + index * 110));
+    ((T *)entry)->copy_date((u32)text, (u32)&game_date);
+    *(s16 *)(entry + 8) = 0x2710;
+    *(s16 *)(entry + 10) = 0x2710;
+    *(s16 *)(entry + 12) = 0;
+    *(s32 *)(entry + 14) = -1;
+    *(s8 *)(entry + 18) = -1;
+    *(s32 *)(entry + 20) = -1;
+    *(s32 *)(entry + 24) = -1;
+    *(s8 *)(entry + 29) = -1;
+    *(s8 *)(index * 79 + (s32)person_contract_index + 12) = *(s8 *)(index * 79 + (s32)person_contract_index + 12) & 254;
 }

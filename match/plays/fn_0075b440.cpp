@@ -1,158 +1,147 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
+#include "game.h"
 extern "C" s32 g_00b6b7c8;
-s32 fn_00544520(s32, s32);
-s32 fn_0090cfc0(s32);
 struct T {
-    s32 fn_004cf5f0(s32, s32);
-    void fn_0075a640(s32, s32);
-    void fn_0075b440(s32, s32, s8);
-    void fn_00867560(s32);
-    void fn_008676d0(s32);
-    s32 fn_008676f0();
-    void fn_00867700(s32, s32);
+
 };
 
-void T::fn_0075b440(s32 a1, s32 a2, s8 a3)
+void Media::apply_plea_response(Person *person, Club *club, s8 response)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    s32 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    s32 v17;
-    if (a1 != 0) {
-        v17 = *(s32 *)(a1 + 57);
-        if (v17 != 0 && *(s32 *)(a1 + 97) != 0 && a2 != 0 && *(s32 *)(a2 + 207) != 0) {
-            v2 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a1, v17);
-            if (v2 != 0) {
-                if (a3 == 2) {
-                    v16 = *(s8 *)(a1 + 90);
-                    if (v16 > 1 && fn_0090cfc0(v16) != 0) {
-                        *(s8 *)(a1 + 90) -= 1;
-                        v11 = *(s8 *)(v2 + 68);
-                        v12 = v11 - 25;
-                        if (v12 > 100) {
-                            *(s8 *)(v2 + 68) = 100;
+    s8 mood;
+    StaffContracts *contract;
+    s32 value;
+    s32 result;
+    s8 mood_2;
+    s32 value_2;
+    s8 loyalty;
+    s8 mood_3;
+    s32 value_3;
+    s32 value_4;
+    s8 mood_4;
+    s32 value_5;
+    s32 value_6;
+    s8 work_rate;
+    s8 pressure;
+    s8 pressure_2;
+    Club *club_2;
+    if (person != 0) {
+        club_2 = person->club;
+        if (club_2 != 0 && person->player != 0 && club != 0 && club->manager != 0) {
+            contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club_2);
+            if (contract != 0) {
+                if (response == 2) {
+                    pressure_2 = person->pressure;
+                    if (pressure_2 > 1 && random_below(pressure_2) != 0) {
+                        person->pressure--;
+                        mood_4 = contract->mood;
+                        value_5 = mood_4 - 25;
+                        if (value_5 > 100) {
+                            contract->mood = 100;
                             return;
                         }
                     } else {
-                        v15 = *(s8 *)(a1 + 90);
-                        if (v15 < 20) {
-                            *(s8 *)(a1 + 90) = v15 + 1;
-                            v14 = *(s8 *)(*(s32 *)(a1 + 97) + 68);
-                            if (v14 < 20 && fn_0090cfc0(v14) == 0) {
-                                *(s8 *)(*(s32 *)(a1 + 97) + 68) += 1;
+                        pressure = person->pressure;
+                        if (pressure < 20) {
+                            person->pressure = pressure + 1;
+                            work_rate = person->player->work_rate;
+                            if (work_rate < 20 && random_below(work_rate) == 0) {
+                                person->player->work_rate++;
                             }
-                            v1 = *(s8 *)(v2 + 68);
-                            v13 = v1 - 5;
-                            if (v13 > 100) {
-                                *(s8 *)(v2 + 68) = 100;
+                            mood = contract->mood;
+                            value_6 = mood - 5;
+                            if (value_6 > 100) {
+                                contract->mood = 100;
                                 return;
                             }
-                            if (v13 < -100) {
-                                *(s8 *)(v2 + 68) = -100;
+                            if (value_6 < -100) {
+                                contract->mood = -100;
                                 return;
                             }
                             goto L52_l;
                         }
                         return;
                     }
-                } else if (a3 == 1) {
-                    if (fn_00544520(a1, 0) != 0) {
-                        v11 = *(s8 *)(v2 + 68);
-                        v12 = v11 - 25;
-                        if (v12 > 100) {
-                            *(s8 *)(v2 + 68) = 100;
+                } else if (response == 1) {
+                    if (has_contract_status_flags(person, 0) != 0) {
+                        mood_4 = contract->mood;
+                        value_5 = mood_4 - 25;
+                        if (value_5 > 100) {
+                            contract->mood = 100;
                             return;
                         }
                     } else {
-                        if (*(s8 *)(v2 + 62) > 1) {
-                            if (*(s32 *)(self + 8) > 0) {
-                                v10 = *(s32 *)self;
-                                if (*(s32 *)(v10 + 19) == 3048 && *(s16 *)(v10 + 17) == *(s32 *)a2 && *(s32 *)(v10 + 8) == 0) {
+                        if (contract->field_3e > 1) {
+                            if (this->entry_count > 0) {
+                                value_4 = *(s32 *)this;
+                                if (*(s32 *)(value_4 + 19) == 3048 && *(s16 *)(value_4 + 17) == *(s32 *)club && *(s32 *)(value_4 + 8) == 0) {
                                     goto L36_l;
                                 }
                             }
-                            ((T *)v2)->fn_00867700(0x8000000, 0);
-                            ((T *)g_00b6b7c8)->fn_0075a640(a1, 2);
-                            v8 = *(s8 *)(v2 + 68);
-                            v9 = v8 - 15;
-                            if (v9 > 100) {
-                                *(s8 *)(v2 + 68) = 100;
+                            contract->add_complaint(0x8000000, 0);
+                            ((Media *)(T *)g_00b6b7c8)->add_player_plea_news(person, 2);
+                            mood_3 = contract->mood;
+                            value_3 = mood_3 - 15;
+                            if (value_3 > 100) {
+                                contract->mood = 100;
                                 return;
                             }
-                            if (v9 < -100) {
-                                *(s8 *)(v2 + 68) = -100;
+                            if (value_3 < -100) {
+                                contract->mood = -100;
                                 return;
                             }
-                            *(s8 *)(v2 + 68) = v8 - 15;
+                            contract->mood = mood_3 - 15;
                             return;
                         }
                     L36_l:;
                         ;
-                        v7 = *(s8 *)(a1 + 89);
-                        if (v7 > 5 && fn_0090cfc0(v7) != 0) {
-                            ((T *)g_00b6b7c8)->fn_0075a640(a1, 1);
-                            if ((((T *)v2)->fn_008676f0() & 512) != 0) {
-                                ((T *)v2)->fn_008676d0(512);
+                        loyalty = person->loyalty;
+                        if (loyalty > 5 && random_below(loyalty) != 0) {
+                            ((Media *)(T *)g_00b6b7c8)->add_player_plea_news(person, 1);
+                            if ((contract->get_concerns() & 512) != 0) {
+                                contract->clear_concern(512);
                             }
                         }
-                        v5 = *(s8 *)(v2 + 68);
-                        v6 = v5 + 15;
-                        if (v6 > 100) {
-                            *(s8 *)(v2 + 68) = 100;
+                        mood_2 = contract->mood;
+                        value_2 = mood_2 + 15;
+                        if (value_2 > 100) {
+                            contract->mood = 100;
                             return;
                         }
-                        if (v6 < -100) {
-                            *(s8 *)(v2 + 68) = -100;
+                        if (value_2 < -100) {
+                            contract->mood = -100;
                             return;
                         }
-                        *(s8 *)(v2 + 68) = v5 + 15;
+                        contract->mood = mood_2 + 15;
                         return;
                     }
                 } else {
-                    if (a3 == 3) {
-                        v4 = fn_0090cfc0(*(s8 *)(a1 + 93));
-                        if (fn_0090cfc0(*(s8 *)(a1 + 90)) < v4) {
-                            ((T *)v2)->fn_00867560(128);
+                    if (response == 3) {
+                        result = random_below(person->temperament);
+                        if (random_below(person->pressure) < result) {
+                            contract->add_concern(128);
                         }
-                        v1 = *(s8 *)(v2 + 68);
-                        v3 = v1 - 5;
-                        if (v3 > 100) {
-                            *(s8 *)(v2 + 68) = 100;
+                        mood = contract->mood;
+                        value = mood - 5;
+                        if (value > 100) {
+                            contract->mood = 100;
                             return;
                         }
-                        if (v3 < -100) {
-                            *(s8 *)(v2 + 68) = -100;
+                        if (value < -100) {
+                            contract->mood = -100;
                             return;
                         }
                         goto L52_l;
                     }
                     return;
                 }
-                if (v12 < -100) {
-                    *(s8 *)(v2 + 68) = -100;
+                if (value_5 < -100) {
+                    contract->mood = -100;
                     return;
                 }
-                *(s8 *)(v2 + 68) = v11 - 25;
+                contract->mood = mood_4 - 25;
                 return;
             L52_l:;
                 ;
-                *(s8 *)(v2 + 68) = v1 - 5;
+                contract->mood = mood - 5;
             }
         }
     }

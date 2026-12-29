@@ -1,161 +1,152 @@
-#include "match.h"
-
-extern "C" s32 g_00b6b7c0;
-extern "C" s16 g_00b77c7a;
-s8 fn_006b6570(s32, s32);
-s32 fn_0090c510();
-extern "C" s32 *memset(s32 *, s32, u32);
+#include "game.h"
 struct T {
-    u32 fn_006b55c0(s32);
-    void fn_006b5a70();
-    s32 fn_006b5ce0(s32);
-    s8 fn_006b98c0(s32);
     s8 fn_006d5cd0(s32);
-    s32 fn_006d78b0(s32);
-    s8 fn_006d8c70(s32);
-    void fn_00729ff0(s32, s32, s32);
 };
+extern "C" s32 *memset(s32 *, s32, u32);
+namespace here {
+    s8 fn_006b6570(s32, s32);
+    s32 fn_0090c510();
+}
 
-u32 T::fn_006b55c0(s32 a1)
+u32 MatchDay::step_live_match(s32 match)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    if (a1 == 0) {
-        if (((T *)self)->fn_006b5ce0(a1) != 0) {
-            ((T *)self)->fn_006b5a70();
+    s8 value;
+    s32 value_2;
+    MatchEng *engine;
+    s32 progress;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 next_commentary_line;
+    s32 commentary;
+    s8 state;
+    s32 value_6;
+    s32 highlight;
+    s32 value_7;
+    s8 value_8;
+    s32 value_9;
+    s32 current_page_2;
+    if (match == 0) {
+        if (advance_background_match(match) != 0) {
+            prepare_next_background_match();
             return 0;
         }
     } else {
-        v4 = *(s32 *)(a1 + 91);
-        v3 = *(s32 *)(a1 + 87);
-        v14 = *(s8 *)v4;
-        if (v14 != 0 && *(s8 *)(v4 + 263) != *(s8 *)(v4 + 261)) {
-            v16 = g_00b77c7a;
-            v15 = v4 + v16 * 4 + 133;
-            if (*(s32 *)(v4 + v16 * 4 + 133) == 0) {
-                *(s32 *)v15 = 1;
-                *(s8 *)(v4 + 263) += 1;
+        progress = *(s32 *)(match + 91);
+        engine = (MatchEng *)*(s32 *)(match + 87);
+        value_8 = *(s8 *)progress;
+        if (value_8 != 0 && *(s8 *)(progress + 263) != *(s8 *)(progress + 261)) {
+            current_page_2 = current_page;
+            value_9 = progress + current_page_2 * 4 + 133;
+            if (*(s32 *)(progress + current_page_2 * 4 + 133) == 0) {
+                *(s32 *)value_9 = 1;
+                *(s8 *)(progress + 263) += 1;
             } else {
                 goto L55_l;
             }
         } else {
-            if (*(s8 *)(v4 + 264) == 0 && ((s8)(v14 & 8) == 0 || ((T *)*(s32 *)(v3 + 0x8f7a))->fn_006d8c70(v4 + 5) != 0)) {
-                if (*(s8 *)(*(s32 *)(v3 + 0x8f7a) + 0x2db0) == 20) {
-                    v13 = 0;
+            if (*(s8 *)(progress + 264) == 0 && ((s8)(value_8 & 8) == 0 || ((MatchEvents *)engine->commentary)->is_commentary_finished(progress + 5) != 0)) {
+                if (engine->commentary->field_2db0 == 20) {
+                    value_7 = 0;
                 } else {
-                    v13 = *(s32 *)(v4 + 265);
+                    value_7 = *(s32 *)(progress + 265);
                 }
-                if ((u32)fn_0090c510() >= (u32)(*(s32 *)(v4 + 269) + v13)) {
-                    if ((s8)(*(s8 *)v4 & 8) != 0) {
-                        v12 = ((T *)*(s32 *)(v3 + 0x8f7a))->fn_006d78b0(0);
-                        if (v12 != 0) {
-                            if (((T *)*(s32 *)(v3 + 0x8f7a))->fn_006d5cd0(*(s16 *)v12) == 2) {
-                                *(s32 *)(v4 + 277) = 1;
+                if ((u32)here::fn_0090c510() >= (u32)(*(s32 *)(progress + 269) + value_7)) {
+                    if ((s8)(*(s8 *)progress & 8) != 0) {
+                        highlight = ((MatchEvents *)engine->commentary)->get_next_commentary_line(0);
+                        if (highlight != 0) {
+                            if (((T *)engine->commentary)->fn_006d5cd0(*(s16 *)highlight) == 2) {
+                                *(s32 *)(progress + 277) = 1;
                             }
-                            *(s32 *)(v4 + 1) = v12;
-                            v11 = v4 + 133;
-                            *(s8 *)v4 = 8;
-                            memset((s32 *)v11, 0, 64);
-                            *(s32 *)(v4 + g_00b77c7a * 4 + 133) = 1;
-                            *(s8 *)(v4 + 263) = 1;
-                            *(s32 *)(v4 + 265) = 0;
+                            *(s32 *)(progress + 1) = highlight;
+                            value_6 = progress + 133;
+                            *(s8 *)progress = 8;
+                            memset((s32 *)value_6, 0, 64);
+                            *(s32 *)(progress + current_page * 4 + 133) = 1;
+                            *(s8 *)(progress + 263) = 1;
+                            *(s32 *)(progress + 265) = 0;
                             goto L7_l;
                         }
                     }
-                    v5 = 0;
-                    v5 = 0;
-                    if (*(s32 *)(v4 + 273) != 0) {
-                        *(s32 *)(v4 + 277) = 0;
-                        v10 = ((T *)v3)->fn_006b98c0(1);
-                        *(s8 *)(a1 + 103) = v10;
-                        if (v10 == 2 || v10 == 8) {
-                            *(s32 *)(self + 37) += 1;
+                    value_3 = 0;
+                    value_3 = 0;
+                    if (*(s32 *)(progress + 273) != 0) {
+                        *(s32 *)(progress + 277) = 0;
+                        state = engine->play_match_step(1);
+                        *(s8 *)(match + 103) = state;
+                        if (state == 2 || state == 8) {
+                            this->progress_count++;
                         }
-                        v9 = *(s32 *)(v3 + 0x8f7a);
-                        if (*(s8 *)(v9 + 5) != 0) {
-                            v8 = ((T *)v9)->fn_006d78b0(0);
-                            if (v8 != 0) {
-                                if (((T *)*(s32 *)(v3 + 0x8f7a))->fn_006d5cd0(*(s16 *)v8) == 2) {
-                                    *(s32 *)(v4 + 277) = 1;
+                        commentary = (s32)engine->commentary;
+                        if (*(s8 *)(commentary + 5) != 0) {
+                            next_commentary_line = ((MatchEvents *)commentary)->get_next_commentary_line(0);
+                            if (next_commentary_line != 0) {
+                                if (((T *)engine->commentary)->fn_006d5cd0(*(s16 *)next_commentary_line) == 2) {
+                                    *(s32 *)(progress + 277) = 1;
                                 }
-                                *(s32 *)(v4 + 1) = v8;
-                                v7 = v4 + 133;
-                                *(s8 *)v4 = 8;
-                                memset((s32 *)v7, 0, 64);
-                                *(s32 *)(v4 + g_00b77c7a * 4 + 133) = 1;
-                                *(s8 *)(v4 + 263) = 1;
-                                *(s32 *)(v4 + 265) = 0;
-                                v6 = fn_0090c510();
-                                *(s32 *)(v4 + 273) = 0;
-                                *(s32 *)(v4 + 269) = v6;
+                                *(s32 *)(progress + 1) = next_commentary_line;
+                                value_5 = progress + 133;
+                                *(s8 *)progress = 8;
+                                memset((s32 *)value_5, 0, 64);
+                                *(s32 *)(progress + current_page * 4 + 133) = 1;
+                                *(s8 *)(progress + 263) = 1;
+                                *(s32 *)(progress + 265) = 0;
+                                value_4 = here::fn_0090c510();
+                                *(s32 *)(progress + 273) = 0;
+                                *(s32 *)(progress + 269) = value_4;
                                 return 1;
                             }
-                            v5 = 0;
+                            value_3 = 0;
                         }
                     }
-                    *(s8 *)v4 = 0;
-                    if (*(s8 *)(a1 + 103) == 2) {
-                        *(s8 *)v4 = 64;
-                        *(s32 *)(v4 + 265) = v5;
+                    *(s8 *)progress = 0;
+                    if (*(s8 *)(match + 103) == 2) {
+                        *(s8 *)progress = 64;
+                        *(s32 *)(progress + 265) = value_3;
                     }
-                    if (*(s8 *)(a1 + 103) == 8) {
-                        *(s32 *)(v4 + 265) = v5;
-                        *(s8 *)v4 = *(s8 *)v4 | 64;
+                    if (*(s8 *)(match + 103) == 8) {
+                        *(s32 *)(progress + 265) = value_3;
+                        *(s8 *)progress = *(s8 *)progress | 64;
                     }
-                    if (*(s8 *)(a1 + 103) == 4) {
-                        *(s32 *)(v4 + 265) = v5;
-                        *(s8 *)v4 = *(s8 *)v4 | 32;
+                    if (*(s8 *)(match + 103) == 4) {
+                        *(s32 *)(progress + 265) = value_3;
+                        *(s8 *)progress = *(s8 *)progress | 32;
                     }
-                    if (*(s8 *)(v3 + 0xf5bd) > *(u8 *)(*(s32 *)(a1 + 95) + 287)) {
-                        *(s32 *)(v4 + 265) = v5;
-                        *(s8 *)v4 = *(s8 *)v4 | 1;
+                    if (engine->home_goals > *(u8 *)(*(s32 *)(match + 95) + 287)) {
+                        *(s32 *)(progress + 265) = value_3;
+                        *(s8 *)progress = *(s8 *)progress | 1;
                     }
-                    if (*(s8 *)(v3 + 0xf5f3) > *(u8 *)(*(s32 *)(a1 + 95) + 1860)) {
-                        *(s32 *)(v4 + 265) = v5;
-                        *(s8 *)v4 = *(s8 *)v4 | 2;
+                    if (engine->away_goals > *(u8 *)(*(s32 *)(match + 95) + 1860)) {
+                        *(s32 *)(progress + 265) = value_3;
+                        *(s8 *)progress = *(s8 *)progress | 2;
                     }
-                    if (*(s32 *)(v4 + 277) != v5) {
-                        *(s32 *)(v4 + 265) = v5;
-                        *(s8 *)v4 = *(s8 *)v4 | 16;
+                    if (*(s32 *)(progress + 277) != value_3) {
+                        *(s32 *)(progress + 265) = value_3;
+                        *(s8 *)progress = *(s8 *)progress | 16;
                     }
-                    if (*(s8 *)(v3 + 0x8eb2) != 0) {
-                        *(s32 *)(v4 + 265) = v5;
-                        *(s8 *)v4 = *(s8 *)v4 | 128;
+                    if (engine->restart_type != 0) {
+                        *(s32 *)(progress + 265) = value_3;
+                        *(s8 *)progress = *(s8 *)progress | 128;
                     }
-                    if (*(s16 *)(v3 + 0x8ed0) / 11 > *(s16 *)(*(s32 *)(a1 + 95) + 77)) {
-                        *(s8 *)v4 = *(s8 *)v4 | 4;
-                        *(s32 *)(v4 + 265) = -(*(s16 *)(*(s32 *)(a1 + 95) + 81) * 50) + 550;
+                    if (engine->match_clock / 11 > *(s16 *)(*(s32 *)(match + 95) + 77)) {
+                        *(s8 *)progress = *(s8 *)progress | 4;
+                        *(s32 *)(progress + 265) = -(*(s16 *)(*(s32 *)(match + 95) + 81) * 50) + 550;
                     }
-                    *(s32 *)(v4 + 273) = 1;
-                    if (*(s8 *)v4 != 0) {
-                        memset((s32 *)(v4 + 133), 0, 64);
-                        *(s32 *)(v4 + g_00b77c7a * 4 + 133) = 1;
-                        *(s8 *)(v4 + 263) = 1;
-                        *(s32 *)(v4 + 269) = fn_0090c510();
-                        ((T *)g_00b6b7c0)->fn_00729ff0(v3, *(s32 *)(a1 + 95), 1);
-                        v2 = *(s32 *)(*(s32 *)(self + 52) + 95);
-                        if (v2 != 0) {
-                            v1 = fn_006b6570(*(s16 *)(*(s32 *)(a1 + 95) + 79), 1);
-                            if (v1 <= fn_006b6570(*(s16 *)(v2 + 79), 1) && *(s16 *)(*(s32 *)(a1 + 95) + 77) <= *(s16 *)(*(s32 *)(*(s32 *)(self + 52) + 95) + 77)) {
+                    *(s32 *)(progress + 273) = 1;
+                    if (*(s8 *)progress != 0) {
+                        memset((s32 *)(progress + 133), 0, 64);
+                        *(s32 *)(progress + current_page * 4 + 133) = 1;
+                        *(s8 *)(progress + 263) = 1;
+                        *(s32 *)(progress + 269) = here::fn_0090c510();
+                        ((MatchStats *)match_stats)->build_match_record(engine, (char *)*(s32 *)(match + 95), 1);
+                        value_2 = *(s32 *)(this->field_34 + 95);
+                        if (value_2 != 0) {
+                            value = here::fn_006b6570(*(s16 *)(*(s32 *)(match + 95) + 79), 1);
+                            if (value <= here::fn_006b6570(*(s16 *)(value_2 + 79), 1) && *(s16 *)(*(s32 *)(match + 95) + 77) <= *(s16 *)(*(s32 *)(this->field_34 + 95) + 77)) {
                                 goto L51_l;
                             }
                         }
-                        *(s32 *)(self + 52) = a1;
+                        this->field_34 = match;
                     L51_l:;
                         ;
                         return 1;
@@ -163,15 +154,15 @@ u32 T::fn_006b55c0(s32 a1)
                     goto L55_l;
                 }
             }
-            if (((T *)self)->fn_006b5ce0(0) != 0) {
-                ((T *)self)->fn_006b5a70();
+            if (advance_background_match(0) != 0) {
+                prepare_next_background_match();
                 goto L55_l;
             }
             goto L55_l;
         }
     L7_l:;
         ;
-        *(s32 *)(v4 + 269) = fn_0090c510();
+        *(s32 *)(progress + 269) = here::fn_0090c510();
         return 1;
     }
 L55_l:;

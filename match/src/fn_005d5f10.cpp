@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_005d5f10()
+void destroy_season_date()
 {
-
 }

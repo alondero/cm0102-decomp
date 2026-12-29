@@ -1,135 +1,109 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
+namespace here {
+    s32 fn_00946aae(s32) throw();
+}
 
-extern "C" u8 g_0098f928[];
-extern "C" u8 g_009c3718[];
-extern "C" s32 g_009cc2c4;
-extern "C" u8 g_009cc2d0[];
-extern "C" u8 g_009cc2d8[];
-extern "C" u8 g_009cc2e0[];
-extern "C" u8 g_009cc2e8[];
-extern "C" u8 g_009cc2f4[];
-extern "C" u8 g_009cc300[];
-extern "C" u8 g_009cc30c[];
-extern "C" u8 g_00ae2a64[];
-extern "C" s32 g_00ae2c6c;
-s32 fn_0090bde0(s32, s32);
-s32 fn_009416c0(s32, s32, s32, s32);
-s32 fn_009441a0(s32);
-extern "C" s32 fn_00944cf1(s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" void fn_00945b13(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-extern "C" void fn_009466d0(s32, s32, s32);
-extern "C" s32 fn_00946a22(s32, s32, s32);
-extern "C" s32 fn_00946aae(s32);
-extern "C" s32 fn_00951c50(s32, s32);
-struct T {
-    u32 fn_005b0b60(s32);
-    void fn_005b1940();
-};
-
-u32 T::fn_005b0b60(s32 a1)
+u32 FogOfWar::load_font_2(s32 size)
 {
-    u8 whole_frame[528];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    u16 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v1 = *(s32 *)self;
-    ((T *)self)->fn_005b1940();
-    v10 = g_009cc2c4;
-    switch (a1) {
+    struct Frame {
+        s32 out_error;
+        char text[264];
+        char file_type[260];
+    } frame;
+    s32 *font_handle;
+    s32 length;
+    s32 value;
+    Finance *memory_pool;
+    s32 value_2;
+    char *result;
+    char *object;
+    u16 value_3;
+    s32 value_4;
+    s32 current_font_2;
+    char *text_2;
+    char *result_2;
+    char *text_3;
+    font_handle = (s32 *)*(s32 *)this;
+    free_font_tables();
+    current_font_2 = current_font;
+    switch (size) {
     default:
-        if (v10 < 0) {
-            v13 = (u32)g_009cc30c;
+        if (current_font_2 < 0) {
+            text_3 = g_009cc30c;
             goto L11_l;
         }
         break;
     case 3:
-        v13 = (u32)g_009cc300;
+        text_3 = g_009cc300;
         goto L11_l;
     case 2:
-        if (v10 < 0) {
-            v13 = (u32)g_009cc2f4;
+        if (current_font_2 < 0) {
+            text_3 = g_009cc2f4;
             goto L11_l;
         }
         break;
     case 1:
-        if (v10 < 0) {
-            v13 = (u32)g_009cc2e8;
+        if (current_font_2 < 0) {
+            text_3 = g_009cc2e8;
             goto L11_l;
         }
         break;
     }
-    v11 = g_00ae2c6c;
-    v9 = v10 * 10 + v11;
-    v8 = *(s16 *)(v9 + 8);
-    v13 = *(s32 *)v9;
+    text_2 = g_00ae2c6c;
+    value_4 = current_font_2 * 10 + (s32)text_2;
+    value_3 = *(s16 *)(value_4 + 8);
+    text_3 = (char *)*(s32 *)value_4;
     goto L12_l;
 L11_l:;
     ;
-    v8 = 0;
+    value_3 = 0;
 L12_l:;
     ;
-    if (v10 >= 0 && a1 != 3) {
+    if (current_font_2 >= 0 && size != 3) {
         {
-
-            fn_00945b13((u32)(*(u8 (*)[264])(whole_frame + 4)), 0, (u32)g_00ae2a64, v13, 0);
+            fn_00945b13(frame.text, 0, font_folder, text_3, 0);
         }
     } else {
-        v12 = fn_0090bde0((u32)g_009c3718, v13);
+        result_2 = build_file_path(video_folder, text_3);
         {
-            u8 local_20c_1[264];
-            fn_009466d0((u32)local_20c_1, v12, 260);
-            *(s8 *)(local_20c_1 + 259) = 0;
+            char text_4[264];
+            fn_009466d0(text_4, result_2, 260);
+            text_4[259] = 0;
         }
     }
     {
-        u8 local_20c_2[264];
-        fn_00944cff((u32)local_20c_2, 0, 0, 0, (u32)(*(u8 (*)[260])(whole_frame + 268)));
-        if ((fn_00951c50((u32)(*(u8 (*)[260])(whole_frame + 268)), (u32)g_009cc2e0) == 0 || fn_00951c50((u32)(*(u8 (*)[260])(whole_frame + 268)), (u32)g_009cc2d8) == 0 || fn_00951c50((u32)(*(u8 (*)[260])(whole_frame + 268)), (u32)g_009cc2d0) == 0) && v8 <= 0) {
-            v6 = fn_00945b00((u32)local_20c_2, (u32)g_0098f928);
-            if (v6 != 0) {
-                if (fn_00946a22(v6, 0, 2) == 0) {
-                    v2 = fn_00946aae(v6);
-                    if (v2 != 0) {
-                        v7 = fn_00944cf1(v2);
-                        *(s32 *)(v1 + 4) = v7;
-                        if (v6 != 0) {
-                            if (fn_00946a22(v6, 0, 0) != 0) {
-                                v5 = 0;
+        char path[264];
+        split_path(path, 0, 0, 0, frame.file_type);
+        if ((string_length_checked(frame.file_type, g_009cc2e0) == 0 || string_length_checked(frame.file_type, g_009cc2d8) == 0 || string_length_checked(frame.file_type, g_009cc2d0) == 0) && value_3 <= 0) {
+            result = open_file(path, binary_read_mode);
+            if (result != 0) {
+                if (fn_00946a22((s32)result, 0, 2) == 0) {
+                    length = here::fn_00946aae((s32)result);
+                    if (length != 0) {
+                        object = allocate_object(length);
+                        font_handle[1] = (s32)object;
+                        if (result != 0) {
+                            if (fn_00946a22((s32)result, 0, 0) != 0) {
+                                value_2 = 0;
                             } else {
-                                v5 = fn_00945bfe(v7, v2, 1, v6) - 1 == 0;
+                                value_2 = read_file((s32)object, length, 1, result) - 1 == 0;
                             }
-                            fn_00945a09(v6);
-                            if (v5 != 0) {
-                                v4 = fn_009441a0((u32)&(*(s32 *)(whole_frame + 0)));
-                                v3 = v1 + 4;
-                                *(s32 *)(v1 + 8) = v4;
-                                *(s32 *)(v1 + 12) = fn_009416c0(v4, *(s32 *)v3, v2, (u32)&(*(s32 *)(whole_frame + 0)));
-                                *(s32 *)v1 = 1;
+                            close_file((s32)result);
+                            if (value_2 != 0) {
+                                memory_pool = create_memory_pool((u32)&frame.out_error);
+                                value = (s32)(font_handle + 1);
+                                font_handle[2] = (s32)memory_pool;
+                                font_handle[3] = create_file_stream(memory_pool, *(s32 *)value, length, &frame.out_error);
+                                *font_handle = 1;
                                 return 1;
                             }
                         }
                         return 0;
                     }
                 }
-                if (v6 != 0) {
-                    fn_00945a09(v6);
+                if (result != 0) {
+                    close_file((s32)result);
                 }
                 return 0;
             }

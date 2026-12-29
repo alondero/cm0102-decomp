@@ -1,14 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009342c0();
-void fn_00934380();
-
-u32 fn_00934960(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s16 a6)
+u32 call_stem_width(s32 hinter, s32 outline, s32 width_index, s32 first_point, s32 second_point, s16 is_x)
 {
-    s32 v1;
-    v1 = (u32)fn_009342c0;
-    if (a6 == 0) {
-        v1 = (u32)fn_00934380;
+    s32 action = (u32)set_stem_width_x;
+    if (is_x == 0) {
+        action = (u32)set_stem_width_y;
     }
-    return ((s32 (*)(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32))v1)(a1, a2, a3, 0, 1, 1, 71, 114, a4, a5);
+    return ((s32 (*)(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32))action)(hinter, outline, width_index, 0, 1, 1, 71, 114, first_point, second_point);
 }

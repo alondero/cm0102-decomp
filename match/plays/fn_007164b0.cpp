@@ -1,58 +1,56 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
-extern "C" double pow(double, double);
+#include "game.h"
 struct T {
-    u8 fn_007164b0(s8, s32);
+    u8 roll_composure_check(s8, s32);  // fn_007164b0
 };
-
+extern "C" double pow(double, double);
 #pragma optimize("p", on)
-u8 T::fn_007164b0(s8 a1, s32 a2)
+
+u8 T::roll_composure_check(s8 difficulty, s32 opponent)
 {
     s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    double v3;
-    s32 v4;
-    u32 v5;
-    if (a2 != 0) {
-        v1 = 8;
-        if (a2 == *(s32 *)(self + 422)) {
+    s8 weight;
+    s32 result;
+    double limit;
+    s32 value;
+    u32 value_2;
+    if (opponent != 0) {
+        weight = 8;
+        if (opponent == *(s32 *)(self + 422)) {
             goto L3_l;
         }
     }
-    v1 = 1;
+    weight = 1;
 L3_l:;
     ;
-    v4 = (s32)pow(*(float *)(self + 418), 2.0);
-    v5 = a1 - 1;
-    switch ((s32)v5) {
+    value = (s32)pow(*(float *)(self + 418), 2.0);
+    value_2 = difficulty - 1;
+    switch ((s32)value_2) {
     case 0:
-        v2 = fn_0090cfc0(-(s8)(s32)*(float *)(self + 418) + 110);
+        result = random_below(-(s8)(s32)*(float *)(self + 418) + 110);
         goto L14_l;
     case 1:
-        if (fn_0090cfc0((s32)(400000.0 / (double)v4)) < v1) {
+        if (random_below((s32)(400000.0 / (double)value)) < weight) {
             goto L17_l;
         }
         goto L18_l;
     case 2:
-        v3 = 2000000.0 / (double)v4;
+        limit = 2000000.0 / (double)value;
         break;
     case 3:
-        if (fn_0090cfc0((s32)(4000000.0 / (double)v4)) < v1) {
+        if (random_below((s32)(4000000.0 / (double)value)) < weight) {
             return 1;
         }
         goto L18_l;
     case 4:
-        v3 = 8000000.0 / (double)v4;
+        limit = 8000000.0 / (double)value;
         break;
     default:
         goto L18_l;
     }
-    v2 = fn_0090cfc0((s32)v3);
+    result = random_below((s32)limit);
 L14_l:;
     ;
-    if (v2 >= v1) {
+    if (result >= weight) {
         goto L18_l;
     }
 L17_l:;

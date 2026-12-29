@@ -1,12 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0057eb10();
-};
-
-s32 T::fn_0057eb10()
+s32 EuroChampQual::mark_as_started()
 {
-    s32 self = (s32)this;
-    *(s8 *)(self + 181) = 1;
+    this->field_b5 = 1;
     return 1;
 }

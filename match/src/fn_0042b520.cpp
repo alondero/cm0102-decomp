@@ -1,111 +1,65 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098aa30[];
-extern "C" u8 g_009cf260[];
-extern "C" u8 g_009cf9ac[];
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b67a44[];
-void fn_004afbd0(s32, s32, s32);
-s8 fn_00544820(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_0042b520();
-    void fn_004cd030(s32, s32);
-    s32 fn_006826d0(s32);
-    void fn_0069b790(s32, s32, s32, s32);
-    void fn_0069ba50(s32, s32);
-};
+namespace here {
+    void fn_004afbd0(s32, s32, s32);
+}
 
-void T::fn_0042b520()
+void League::promote_lower_clubs()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v10 = 0;
-    v4 = *(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf9ac * 4);
-    v1 = fn_00944e46(640);
-    if (v1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_0098aa30, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1082);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    WcAsiaLeague *stage;
+    WcAsiaLeague *wc_asia_league;
+    Club *club;
+    Club **club_2;
+    Club *club_3;
+    Nation *nation;
+    s32 count = 0;
+    wc_asia_league = (WcAsiaLeague *)((s32 *)*(s32 *)g_00adadfc)[g_009cf9ac];
+    s32 candidates = allocate(640);
+    if (candidates == 0) {
+        REPORT_ERROR(bra_nat_first_source, 1082);
         return;
     }
-    v12 = *(s32 *)g_00ae23b4;
-    for (v11 = 0; v11 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2; v11 = v11 + 1, v12 = v12 + 581) {
-        if ((s16)v10 >= 160) {
+    club_3 = clubs;
+    for (s32 index = 0; index < club_count - nation_count * 2; index = index + 1, club_3 = club_3 + 1) {
+        if ((s16)count >= 160) {
             break;
         }
-        v13 = *(s32 *)(v12 + 83);
-        if (v13 != 0 && *(s32 *)(v12 + 87) == 0 && *(s32 *)v13 == *(s32 *)g_009cf260) {
-            *(s32 *)(v1 + (s16)v10++ * 4) = v12;
+        nation = club_3->nation;
+        if (nation != 0 && club_3->division == 0 && *(s32 *)nation == g_009cf260) {
+            ((s32 *)candidates)[(s16)count++] = (s32)club_3;
         }
     }
-    if ((s16)v10 < 16) {
-        fn_009452ca(v1);
+    if ((s16)count < 16) {
+        free_memory(candidates);
         return;
     }
-    fn_004afbd0(v1, v10, 16);
-    v7 = 16;
-    v9 = v1;
-    do {
-        *(s32 *)(*(s32 *)v9 + 87) = *(s32 *)g_009cf9ac * 107 + *(s32 *)g_00ae23d0;
-        v8 = *(s32 *)v9;
-        if (*(s32 *)(v8 + 96) != 0 && *(s32 *)(v8 + 207) == 0) {
-            ((T *)*(s32 *)g_00b67a44)->fn_0069ba50(v8, 0);
+    here::fn_004afbd0(candidates, count, 16);
+    club_2 = (Club **)candidates;
+    for (s32 left = 16; left != 0; left--) {
+        (*club_2)->division = &competitions[g_009cf9ac];
+        club = *club_2;
+        if (club->reserve_division != 0 && club->manager == 0) {
+            manager_manager->open_manager_vacancy(club, 0);
         }
-        v9 = v9 + 4;
-        v7 = v7 - 1;
-    } while (v7 != 0);
-    v2 = -1;
-    do {
-        if (v2 == -1) {
-            v3 = v4;
+        club_2++;
+    }
+    for (s8 i = -1; i < 7; i++) {
+        if (i == -1) {
+            stage = wc_asia_league;
         } else {
-            v3 = *(s32 *)(*(s32 *)(v4 + 12) + v2 * 4);
+            stage = (WcAsiaLeague *)((s32 *)wc_asia_league->stages)[i];
         }
-        for (v5 = 0; v5 < *(s16 *)(v3 + 62); v5 = v5 + 1) {
-            if (*(s8 *)(((T *)v3)->fn_006826d0(v5) + 55) == 3) {
-                *(s32 *)(*(s32 *)((T *)v3)->fn_006826d0(v5) + 87) = 0;
-                if (fn_00544820(*(s32 *)((T *)v3)->fn_006826d0(v5)) == 0 && fn_00600a50(*(s32 *)((T *)v3)->fn_006826d0(v5), 1, 1, 0, 0) != 0) {
-                    ((T *)*(s32 *)g_00b67a44)->fn_0069b790(*(s32 *)((T *)v3)->fn_006826d0(v5), 1, 7, 0);
+        for (s32 j = 0; j < stage->team_count; j++) {
+            if (*(s8 *)(stage->get_team_entry(j) + 55) == 3) {
+                *(s32 *)(*(s32 *)stage->get_team_entry(j) + 87) = 0;
+                if (is_in_running_competition((Club *)*(s32 *)stage->get_team_entry(j)) == 0 && is_managed_by_human((Club *)*(s32 *)stage->get_team_entry(j), 1, 1, 0, 0) != 0) {
+                    manager_manager->remove_manager((Club *)*(s32 *)stage->get_team_entry(j), 1, 7, 0);
                 }
-                ((T *)*(s32 *)g_00ae1050)->fn_004cd030(*(s32 *)((T *)v3)->fn_006826d0(v5), *(s32 *)(v3 + 4));
+                contract_manager_2->review_loan_listings((Club *)*(s32 *)stage->get_team_entry(j), stage->competition);
             }
         }
-        v2 = v2 + 1;
-    } while (v2 < 7);
-    fn_009452ca(v1);
+    }
+    free_memory(candidates);
 }

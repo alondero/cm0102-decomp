@@ -1,14 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_005f3410(s32 a1, s32 a2)
+s32 compare_history_titles(s32 left, s32 right)
 {
-    if (a1 == 0) {
+    if (left == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (right == 0) {
         return -1;
     }
-    return fn_0090c1d0(a1 + 260, a2 + 260, 1, 0);
+    return compare_text_folded((char *)(left + 260), (char *)(right + 260), 1, 0);
 }

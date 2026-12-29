@@ -1,30 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00600e90(s32 a1)
+Person *get_best_coach(Club *club)
 {
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    v1 = 0;
-    v3 = -1;
-    do {
-        if (v3 == -1) {
-            v1 = *(s32 *)(a1 + 211);
-            if (v1 != 0) {
-                return v1;
+    Person *best;
+    Person *coache;
+    NonPlayer *non_player;
+    best = 0;
+    for (s8 index = -1; index < 5; index++) {
+        if (index == -1) {
+            best = club->assistant_manager;
+            if (best != 0) {
+                return best;
             }
         } else {
-            v2 = *(s32 *)(a1 + v3 * 4 + 415);
-            if (v2 != 0) {
-                v4 = *(s32 *)(v2 + 105);
-                if (v4 != 0 && (v1 == 0 || *(s16 *)(v4 + 10) > *(s16 *)(*(s32 *)(v1 + 105) + 10))) {
-                    v1 = v2;
+            coache = club->coaches[index];
+            if (coache != 0) {
+                non_player = coache->non_player;
+                if (non_player != 0 && (best == 0 || non_player->current_reputation > best->non_player->current_reputation)) {
+                    best = coache;
                 }
             }
         }
-        v3 = v3 + 1;
-    } while (v3 < 5);
-    return v1;
+    }
+    return best;
 }

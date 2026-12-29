@@ -1,48 +1,45 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    s8 fn_007172d0(s8);
+    s8 adjust_rating(s8);  // fn_007172d0
 };
-
 #pragma optimize("p", on)
-s8 T::fn_007172d0(s8 a1)
+
+s8 T::adjust_rating(s8 change)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    double v4;
-    double v5;
-    s16 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    if (a1 == 0 && *(s32 *)(*(s32 *)(self + 414) + 0x477a) == -1 && (*(s16 *)(self + 53) <= 0x1d4c || *(s8 *)(self + 23) >= 10)) {
+    s8 changed;
+    s8 old_rating;
+    s8 new_rating;
+    double floor_value;
+    double number;
+    s16 level;
+    s8 value;
+    s8 result;
+    s32 result_2;
+    s8 value_2;
+    s32 value_3;
+    if (change == 0 && *(s32 *)(*(s32 *)((s32)this + 414) + 0x477a) == -1 && (*(s16 *)((s32)this + 53) <= 0x1d4c || *(s8 *)((s32)this + 23) >= 10)) {
         return 0;
     }
-    v2 = *(s8 *)(self + 23);
-    v10 = a1;
-    if (a1 > 0) {
-        v11 = v2 + a1;
-        if (v11 > 10) {
-            if (fn_0090cfc0(21) < v11) {
-                v3 = fn_0090cfc0(a1 + 1) + v2;
+    old_rating = *(s8 *)((s32)this + 23);
+    value_2 = change;
+    if (change > 0) {
+        value_3 = old_rating + change;
+        if (value_3 > 10) {
+            if (random_below(21) < value_3) {
+                new_rating = random_below(change + 1) + old_rating;
                 goto L16_l;
             }
             goto L14_l;
         }
-        v10 = a1;
+        value_2 = change;
     }
-    v7 = v2;
-    if (v10 < 0) {
-        v9 = v2 + a1;
-        v7 = v2;
-        if (v9 < 10) {
-            if (fn_0090cfc0(11) > v9) {
-                v3 = fn_0090cfc0(a1 - 1) + v2;
+    value = old_rating;
+    if (value_2 < 0) {
+        result_2 = old_rating + change;
+        value = old_rating;
+        if (result_2 < 10) {
+            if (random_below(11) > result_2) {
+                new_rating = random_below(change - 1) + old_rating;
                 goto L16_l;
             }
         } else {
@@ -53,30 +50,30 @@ s8 T::fn_007172d0(s8 a1)
     }
 L14_l:;
     ;
-    v7 = v2;
+    value = old_rating;
 L15_l:;
     ;
-    v3 = v7 + a1;
+    new_rating = value + change;
 L16_l:;
     ;
-    v6 = *(s16 *)(self + 53);
-    if (v6 >= 0x1d4c) {
-        v4 = (double)v3;
-        v5 = (double)v6 * 0.004 - 20.5;
-        if (v4 <= v5) {
-            v4 = v5;
+    level = *(s16 *)((s32)this + 53);
+    if (level >= 0x1d4c) {
+        floor_value = (double)new_rating;
+        number = (double)level * 0.004 - 20.5;
+        if (floor_value <= number) {
+            floor_value = number;
         }
-        v3 = (s32)v4;
+        new_rating = (s32)floor_value;
     }
-    if (v3 < 1) {
-        *(s8 *)(self + 23) = 1;
-        v8 = v2 != 1;
-        return v8;
+    if (new_rating < 1) {
+        *(s8 *)((s32)this + 23) = 1;
+        result = old_rating != 1;
+        return result;
     }
-    if (v3 > 20) {
-        v3 = 20;
+    if (new_rating > 20) {
+        new_rating = 20;
     }
-    *(s8 *)(self + 23) = v3;
-    v1 = v3 != v2;
-    return v1;
+    *(s8 *)((s32)this + 23) = new_rating;
+    changed = new_rating != old_rating;
+    return changed;
 }

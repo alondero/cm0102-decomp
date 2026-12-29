@@ -1,149 +1,83 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a693ec[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
+#include "game.h"
 extern "C" u8 g_00b63c98[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00dd6bec[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
-struct T {
-    s32 fn_005fd210(s32);
-    void fn_00784100(s32, s32);
-    s8 fn_00784eb0(s32);
-    s32 fn_00785d40(s32, s32, u32);
-    void fn_00786010(s32);
-};
 
-s32 T::fn_00785d40(s32 a1, s32 a2, u32 a3)
+s32 NewsObject::deliver_news(char *news, Person *person, s32 value)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a693ec, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x1f3f);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 *self = (s32 *)this;
+    char unused[256];
+    char unused_2[256];
+    s32 *entry;
+    char *human_table;
+    char *item_memory;
+    char *items;
+    char *grown;
+    if (news == 0) {
+        REPORT_ERROR(news_source, 0x1f3f);
         return 0;
     }
-    if (a2 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a693ec, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x1f47);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (person == 0) {
+        REPORT_ERROR(news_source, 0x1f47);
         return 0;
     }
-    *(s8 *)(a1 + 4) = ((T *)a1)->fn_00784eb0(a2);
-    *(s32 *)(a1 + 218) = 0;
-    v3 = *(s32 *)a2 - *(s32 *)g_00ae2364 + 16;
-    if (v3 < 0) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_00a693ec, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 0x1f58);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    news[4] = ((NewsObject2 *)news)->is_blocking_news(person);
+    *(s32 *)(news + 218) = 0;
+    s32 human_index = *(s32 *)person - person_count + 16;
+    if (human_index < 0) {
+        REPORT_ERROR(news_source, 0x1f58);
         return 0;
     }
-    v4 = *(s32 *)(self + 8);
-    v2 = v3 * 12 + v4;
-    v1 = v2;
-    if (*(s32 *)v2 == -1) {
-        *(s32 *)v1 = *(s32 *)(self + 4);
-        *(s32 *)(v1 + 4) = *(s32 *)(self + 4);
-        v21 = *(s32 *)(self + 4) += 100;
-        v20 = fn_00945667(*(s32 *)self, v21 * 223);
-        *(s32 *)self = v20;
-        if (v20 == 0) {
-            {
-                u8 file_name_5[256];
-                u8 file_type_6[256];
-                fn_00944cff((u32)g_00a693ec, 0, 0, (s32)file_name_5, (s32)file_type_6);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 0x1f6d);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+    human_table = (char *)self[2];
+    s32 entry_offset = human_index * 12 + (s32)human_table;
+    entry = (s32 *)entry_offset;
+    if (*(s32 *)entry_offset == -1) {
+        *entry = self[1];
+        entry[1] = self[1];
+        s32 new_capacity = self[1] += 100;
+        grown = (char *)fn_00945667(*self, new_capacity * 223);
+        *self = (s32)grown;
+        if (grown == 0) {
+            REPORT_ERROR(news_source, 0x1f6d);
             return 0;
         }
-        v19 = 0;
-        do {
-            *(s32 *)(*(s32 *)v1 * 223 + v19 * 223 + *(s32 *)self + 214) = 0;
-            *(s32 *)(*(s32 *)v1 * 223 + v19 * 223 + *(s32 *)self + 218) = 1;
-            v19++;
-        } while (v19 < 100);
-    }
-    if (*(s32 *)(a1 + 214) == 0) {
-        v17 = *(s32 *)(self + 16) + 1;
-        *(s32 *)(self + 16) = v17;
-        *(s32 *)(a1 + 214) = v17;
-    }
-    v13 = *(s32 *)(v1 + 4);
-    v16 = *(s32 *)v1;
-    v15 = v13 - 1;
-    if (v15 < v16) {
-        v15 = v16 + 99;
-    }
-    v14 = *(s32 *)self;
-    if (*(s32 *)(v15 * 223 + v14 + 214) != *(s32 *)(a1 + 214)) {
-        if (*(s32 *)(v13 * 223 + v14 + 218) == 0) {
-            *(s32 *)(v1 + 8) -= 1;
+        for (s32 i = 0; i < 100; i++) {
+            *(s32 *)(*entry * 223 + i * 223 + *self + 214) = 0;
+            *(s32 *)(*entry * 223 + i * 223 + *self + 218) = 1;
         }
-        ((T *)(v13 * 223 + *(s32 *)self))->fn_00786010(a1);
-        v6 = *(s32 *)(v1 + 4);
-        v9 = *(s32 *)v1;
-        v11 = v6 + 1;
-        v10 = v9 + 100;
-        *(s32 *)(v1 + 4) = v11;
-        if (v11 == v10) {
-            *(s32 *)(v1 + 4) = v9;
+    }
+    if (*(s32 *)(news + 214) == 0) {
+        s32 new_id = self[4] + 1;
+        self[4] = new_id;
+        *(s32 *)(news + 214) = new_id;
+    }
+    s32 next_slot = entry[1];
+    s32 first_slot = *entry;
+    s32 last_slot = next_slot - 1;
+    if (last_slot < first_slot) {
+        last_slot = first_slot + 99;
+    }
+    items = (char *)*self;
+    if (*(s32 *)(last_slot * 223 + (s32)items + 214) != *(s32 *)(news + 214)) {
+        if (*(s32 *)(next_slot * 223 + (s32)items + 218) == 0) {
+            entry[2]--;
         }
-        if (*(s16 *)g_00dd6bec != 0 || ((T *)*(s32 *)g_00b63c98)->fn_005fd210(a2) != 0) {
-            v8 = *(s32 *)self;
-            ((T *)(v6 * 223 + v8))->fn_00784100(a2, *(s32 *)(a2 + 57));
-            v7 = *(s32 *)(a2 + 36);
-            if (v7 != 0) {
-                ((T *)(v6 * 223 + *(s32 *)self))->fn_00784100(a2, v7);
+        ((NewsObject2 *)(next_slot * 223 + *self))->copy_from((NewsObject2 *)news);
+        s32 slot = entry[1];
+        s32 base = *entry;
+        s32 advanced = slot + 1;
+        s32 limit = base + 100;
+        entry[1] = advanced;
+        if (advanced == limit) {
+            entry[1] = base;
+        }
+        if (g_00dd6bec != 0 || ((HumanManager *)*(s32 *)g_00b63c98)->get_holiday_value(person) != 0) {
+            item_memory = (char *)*self;
+            ((NewsObject2 *)(slot * 223 + (s32)item_memory))->answer_news_automatically(person, (s32)person->club);
+            s32 nation_team = (s32)person->national_job_nation;
+            if (nation_team != 0) {
+                ((NewsObject2 *)(slot * 223 + *self))->answer_news_automatically(person, nation_team);
             }
         }
-        *(s32 *)(v1 + 8) += 1;
+        entry[2]++;
     }
     return 1;
 }

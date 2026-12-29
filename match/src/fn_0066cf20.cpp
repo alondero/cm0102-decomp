@@ -1,80 +1,47 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cfa00[];
-extern "C" u8 g_009eb15c[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945501(s32, s32);
-void fn_004b0780();
-struct T {
-    u32 fn_0066cf20();
-};
-
-u32 T::fn_0066cf20()
+u32 League::collect_cup_entrants_kor_league_cup()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v1 = 0;
-    *(s32 *)(self + 242) = 10;
-    v5 = fn_00945501(4, 10);
-    *(s32 *)(self + 238) = v5;
-    if (v5 == 0) {
+    Club *club;
+    Competition *division;
+    char *result;
+    s32 added = 0;
+    this->entrant_count = (char *)10;
+    result = (char *)absolute_value(4, 10);
+    this->entry_list = result;
+    if (result == 0) {
         {
-            u8 local_200[256];
+            char unused[256];
             {
-                u8 local_100[256];
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_009eb15c, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 683);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+                char unused_2[256];
+                REPORT_ERROR(kor_league_cup_source, 683);
                 return 0;
             }
         }
     }
-    v3 = *(s32 *)g_00ae23b4;
-    v2 = 0;
-    if (*(s32 *)g_00ae235c > 0) {
+    club = clubs;
+    s16 index = 0;
+    if (club_count > 0) {
         do {
-            v4 = *(s32 *)(v3 + 87);
-            if (v4 != 0 && *(s32 *)v4 == *(s32 *)g_009cfa00) {
-                v1 = v1 + 1;
-                *(s32 *)(*(s32 *)(self + 238) + v1 * 4 - 4) = v3;
+            division = club->division;
+            if (division != 0 && *(s32 *)division == g_009cfa00) {
+                added++;
+                ((s32 *)this->entry_list)[added - 1] = (s32)club;
             }
-            v2 = v2 + 1;
-            v3 = v3 + 581;
-        } while (v2 < *(s32 *)g_00ae235c);
+            index++;
+            club++;
+        } while (index < club_count);
     }
-    fn_00945333(*(s32 *)(self + 238), v1, 4, (u32)fn_004b0780);
-    if (v1 < *(s32 *)(self + 242)) {
+    here::fn_00945333((s32)this->entry_list, added, 4, (u32)compare_by_rating_byte_descending);
+    if (added < (s32)this->entrant_count) {
         {
-            u8 local_200_2[256];
+            char unused_3[256];
             {
-                u8 local_100_2[256];
-                {
-                    u8 file_name_2[256];
-                    u8 file_type_2[256];
-                    fn_00944cff((u32)g_009eb15c, 0, 0, (s32)file_name_2, (s32)file_type_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_2, (s32)file_type_2, 703);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+                char unused_4[256];
+                REPORT_ERROR(kor_league_cup_source, 703);
                 return 1;
             }
         }

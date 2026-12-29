@@ -1,73 +1,61 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009cf76c[];
-extern "C" s32 g_00a835a4;
-s32 fn_0053b900(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_0085e2f0();
-void fn_0085e320();
-void fn_0085e350();
-struct T {
-    u32 fn_0085c800(s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_0085da00(s32, s32, s32, s32, s32);
-    s32 fn_0085ddb0(s32, s32);
-    void fn_0085de20(s32, s32);
-};
-
-u32 T::fn_0085c800(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+Stadium *StadiumObject::find_stadium(s32 choice, s32 continent, Nation *nation, Date *date, Club *home_club, s32 away_club, Preferences *fixture)
 {
-    s32 self = (s32)this;
-    u8 local_10[16];
-    u32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    v6 = 0;
-    if (a3 != 0) {
-        if (*(s8 *)(self + 24) != 1) {
-            fn_00945333(*(s32 *)(self + 12), *(s32 *)(self + 16), 16, (u32)fn_0085e2f0);
-            *(s8 *)(self + 24) = 1;
+    s32 values[4];
+    s32 *entry;
+    s32 previous;
+    s32 best_entry;
+    s32 best_score;
+    s32 score;
+    s16 tried;
+    s32 rotate_flag;
+    s32 comparator;
+    Stadium *stadium;
+    s32 none;
+    s8 sort_order;
+    tried = 0;
+    if (nation != 0) {
+        if (this->sort_order != 1) {
+            here::fn_00945333((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_nation_capacity);
+            this->sort_order = 1;
         }
-        v8 = (u32)fn_0085e2f0;
-        *(s32 *)local_10 = *(s32 *)a3;
-        *(s32 *)(local_10 + 12) = 0;
+        comparator = (u32)compare_by_nation_capacity;
+        values[0] = *(s32 *)nation;
+        values[3] = 0;
     } else {
-        v11 = *(s8 *)(self + 24);
-        if (a2 != 0) {
-            if (v11 != 2) {
-                fn_00945333(*(s32 *)(self + 12), *(s32 *)(self + 16), 16, (u32)fn_0085e320);
-                *(s8 *)(self + 24) = 2;
+        sort_order = this->sort_order;
+        if (continent != 0) {
+            if (sort_order != 2) {
+                here::fn_00945333((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_continent_capacity);
+                this->sort_order = 2;
             }
-            v8 = (u32)fn_0085e320;
-            *(s32 *)(local_10 + 4) = *(s32 *)a2;
-            *(s32 *)(local_10 + 12) = 0;
+            comparator = (u32)compare_by_continent_capacity;
+            values[1] = *(s32 *)continent;
+            values[3] = 0;
         } else {
-            if (v11 != 3) {
-                fn_00945333(*(s32 *)(self + 12), *(s32 *)(self + 16), 16, (u32)fn_0085e350);
-                *(s8 *)(self + 24) = 3;
+            if (sort_order != 3) {
+                here::fn_00945333((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_capacity);
+                this->sort_order = 3;
             }
-            v1 = *(s32 *)(self + 12);
+            entry = (s32 *)this->stadium_entries;
             goto L17_l;
         }
     }
-    v1 = fn_00946464((u32)local_10, *(s32 *)(self + 12), *(s32 *)(self + 16), 16, v8);
-    v10 = 0;
-    if (v1 != 0) {
+    entry = (s32 *)here::fn_00946464((u32)values, (s32)this->stadium_entries, this->entry_count, 16, comparator);
+    none = 0;
+    if (entry != 0) {
         while (1) {
-            if (*(u32 *)(self + 12) < v1) {
-                v2 = v1 - 16;
-                if (((s32 (*)(s32, s32))v8)(v2, (u32)local_10) == 0) {
-                    v1 = v2;
-                    if (v2 == 0) {
-                        v1 = v2;
+            if ((u32)this->stadium_entries < (u32)entry) {
+                previous = (s32)(entry - 4);
+                if (((s32 (*)(s32, s32))comparator)(previous, (u32)values) == 0) {
+                    entry = (s32 *)previous;
+                    if (previous == 0) {
+                        entry = (s32 *)previous;
                         break;
                     }
                 } else {
@@ -82,64 +70,64 @@ u32 T::fn_0085c800(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
     }
 L17_l:;
     ;
-    v10 = 0;
+    none = 0;
 L18_l:;
     ;
-    v4 = 0;
-    v3 = a1;
-    if (v1 != v10) {
+    best_score = 0;
+    best_entry = choice;
+    if ((u32)entry != none) {
         do {
-            if (v6 >= 30 || v1 == *(s32 *)(self + 16) * 16 + *(s32 *)(self + 12) - 16) {
+            if (tried >= 30 || (u32)entry == this->entry_count * 16 + (s32)this->stadium_entries - 16) {
                 break;
             }
-            if (*(s32 *)*(s32 *)(v1 + 12) != g_00a835a4) {
-                if (a5 != 0 && a6 != 0 && fn_0053b900(a5) == 0 && a1 < 64) {
-                    v9 = *(s32 *)(v1 + 12);
-                    if (v9 == *(s32 *)(a5 + 105) || v9 == *(s32 *)(a6 + 105)) {
+            if (*(s32 *)entry[3] != *(s32 *)special_stadium_index) {
+                if (home_club != 0 && away_club != 0 && is_human_club(home_club) == 0 && choice < 64) {
+                    stadium = (Stadium *)entry[3];
+                    if (stadium == home_club->stadium || (s32)stadium == *(s32 *)(away_club + 105)) {
                         goto L63_l;
                     }
                 }
-                if ((a3 != 0 || a2 != 0) && ((s32 (*)(s32, s32))v8)(v1, (u32)local_10) != 0) {
+                if ((nation != 0 || continent != 0) && ((s32 (*)(s32, s32))comparator)((u32)entry, (u32)values) != 0) {
                     break;
                 }
-                v7 = a1 & 64;
-                if (v7 == 0 && (s8)(a1 & 128) == 0 && (a1 & 0x7f00) == 0) {
-                    if (((s8)(a1 & 4) == 0 || *(s32 *)(v1 + 8) != 0) && ((s8)(a1 & 2) == 0 || *(s32 *)(v1 + 8) == 0)) {
-                        if (((T *)self)->fn_0085ddb0(*(s32 *)(v1 + 12), a4) != 0) {
-                            v5 = ((T *)self)->fn_0085da00(*(s32 *)(v1 + 12), a1, a5, a6, a7);
-                            if (v5 > v4) {
-                                v4 = v5;
-                                v3 = v1;
+                rotate_flag = choice & 64;
+                if (rotate_flag == 0 && (s8)(choice & 128) == 0 && (choice & 0x7f00) == 0) {
+                    if (((s8)(choice & 4) == 0 || entry[2] != 0) && ((s8)(choice & 2) == 0 || entry[2] == 0)) {
+                        if (is_stadium_free(entry[3], date) != 0) {
+                            score = score_stadium((Stadium *)entry[3], choice, home_club, away_club, fixture);
+                            if (score > best_score) {
+                                best_score = score;
+                                best_entry = (s32)entry;
                             }
                         }
                     } else {
                         goto L64_l;
                     }
-                } else if (*(s32 *)(v1 + 8) == 0) {
-                    if ((v7 != 0 && v6 % 9 == 0 || (s8)(a1 & 128) != 0 && v6 % 9 == 1 || (a1 & 256) != 0 && v6 % 9 == 2 || (a1 & 512) != 0 && v6 % 9 == 3 || (a1 & 1024) != 0 && v6 % 9 == 4 || (a1 & 2048) != 0 && v6 % 9 == 5 || (a1 & 0x1000) != 0 && v6 % 9 == 6 || (a1 & 0x2000) != 0 && v6 % 9 == 7 || (a1 & 0x4000) != 0 && v6 % 9 == 8) && (a7 != 0 && *(s32 *)a7 == *(s32 *)g_009cf76c || ((T *)self)->fn_0085ddb0(*(s32 *)(v1 + 12), a4) != 0)) {
-                        ((T *)self)->fn_0085de20(*(s32 *)(v1 + 12), a4);
-                        return *(s32 *)(v1 + 12);
+                } else if (entry[2] == 0) {
+                    if ((rotate_flag != 0 && tried % 9 == 0 || (s8)(choice & 128) != 0 && tried % 9 == 1 || (choice & 256) != 0 && tried % 9 == 2 || (choice & 512) != 0 && tried % 9 == 3 || (choice & 1024) != 0 && tried % 9 == 4 || (choice & 2048) != 0 && tried % 9 == 5 || (choice & 0x1000) != 0 && tried % 9 == 6 || (choice & 0x2000) != 0 && tried % 9 == 7 || (choice & 0x4000) != 0 && tried % 9 == 8) && (fixture != 0 && *(s32 *)fixture == g_009cf76c || is_stadium_free(entry[3], date) != 0)) {
+                        book_stadium(entry[3], date);
+                        return (Stadium *)entry[3];
                     }
                 } else {
                     goto L64_l;
                 }
             L63_l:;
                 ;
-                v6 = v6 + 1;
+                tried++;
             }
         L64_l:;
             ;
-            v1 = v1 + 16;
-        } while (v1 != 0);
-        if (v4 > 0) {
-            if (a7 != 0) {
-                ((T *)self)->fn_0085de20(*(s32 *)(v3 + 12), a4);
+            entry += 4;
+        } while (entry != 0);
+        if (best_score > 0) {
+            if (fixture != 0) {
+                book_stadium(*(s32 *)(best_entry + 12), date);
             }
-            return *(s32 *)(v3 + 12);
+            return (Stadium *)*(s32 *)(best_entry + 12);
         }
     }
-    if (a3 != 0 && (s8)(a1 & 2) == 0 && (s8)(a1 & 44) != 0) {
-        return *(s32 *)(a3 + 128);
+    if (nation != 0 && (s8)(choice & 2) == 0 && (s8)(choice & 44) != 0) {
+        return nation->national_stadium;
     }
     return 0;
 }

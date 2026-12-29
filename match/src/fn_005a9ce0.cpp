@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2a48[];
-struct T {
-    void fn_0068d040();
-};
-
-void fn_005a9ce0()
+void clear_fix_list()
 {
-    ((T *)(u32)g_00ae2a48)->fn_0068d040();
+    ((CompScreens *)&fixture_leg_list)->delete_all_items();
 }

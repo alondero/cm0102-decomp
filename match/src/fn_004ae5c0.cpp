@@ -1,42 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_004ae5c0(u32);
-    u32 fn_004ae660(u32);
-    u32 fn_004ae8a0(u32, u32, u32);
-    u32 fn_0068d1b0();
-};
-
-u32 T::fn_004ae5c0(u32 input)
+CompText *CompText::copy_comp_text(u32 input)
 {
-    u32 self = (u32)this;
-    u32 object;
-    u32 node;
-    u32 b;
-    u32 a;
-    *(u32 *)self = 0;
-    *(u32 *)(self + 4) = 0;
+    u32 *self = (u32 *)this;
+    u32 *node;
+    *self = 0;
+    self[1] = 0;
     if (input == 0) {
-        return self;
+        return (CompText *)self;
     }
-    object = *(u32 *)input;
+    u32 object = *(u32 *)input;
     if (object != 0) {
-        ((T *)(void *)self)->fn_004ae660(object);
+        ((CompText *)self)->set_text((char *)object);
     }
     object = *(u32 *)(input + 4);
     if (object == 0) {
-        return self;
+        return (CompText *)self;
     }
-    node = *(u32 *)(object + 2);
-    *(u32 *)(object + 0xa) = node;
+    node = (u32 *)*(u32 *)(object + 2);
+    *(u32 *)(object + 0xa) = (u32)node;
     object = *(u32 *)(input + 4);
-    node = ((T *)object)->fn_0068d1b0();
+    node = (u32 *)((LinkedList *)object)->next_item();
     while (node != 0) {
-        b = *(u32 *)(node + 0xcc);
-        a = *(u32 *)(node + 0xc8);
-        ((T *)self)->fn_004ae8a0(node, a, b);
+        u32 b = node[51];
+        u32 a = node[50];
+        ((CompText *)self)->add_replacement((char *)node, a, b);
         object = *(u32 *)(input + 4);
-        node = ((T *)object)->fn_0068d1b0();
+        node = (u32 *)((LinkedList *)object)->next_item();
     }
-    return self;
+    return (CompText *)self;
 }

@@ -1,15 +1,12 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s8 fn_005b57c0(s8);
-    s8 fn_006f4600();
+    s8 get_man_status(s8);  // fn_005b57c0
 };
 
-s8 T::fn_006f4600()
+s8 MatchPl::get_marking_attribute()
 {
-    s32 self = (s32)this;
-    if ((s8)(((T *)(*(s8 *)(self + 39) * 0x18e3 + *(s32 *)(self + 414) + 0x91e2))->fn_005b57c0(*(s8 *)(self + 25)) & 2) == 0) {
-        return *(s8 *)(self + 264);
+    if ((s8)(((T *)(this->team_side * 0x18e3 + this->match_engine + 0x91e2))->get_man_status(this->position_slot) & 2) == 0) {
+        return this->field_108;
     }
-    return *(s8 *)(self + 266);
+    return this->field_10a;
 }

@@ -1,12 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_006d6f70(s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_007002f0(s32, s32, s32, s32, s32);
-};
-
-s32 T::fn_007002f0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s32 MatchEng2::add_team_match_event(s32 event_id, MatchEng *engine, s32 player, s32 team, s32 extra)
 {
-    s32 self = (s32)this;
-    return ((T *)self)->fn_006d6f70(a1, a2, a3, a4, -1, -1, a5);
+    return add_match_event(event_id, engine, player, team, -1, -1, extra);
 }

@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0085f800();
-};
-
-void T::fn_0085f800()
+void StaffContracts::clear_clauses_and_bonuses()
 {
     u32 self = (u32)this;
     *(u8 *)(self + 0x49u) = 0;

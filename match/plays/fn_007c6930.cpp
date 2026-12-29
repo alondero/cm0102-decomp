@@ -1,55 +1,46 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_009cf244;
-extern "C" s32 g_009cf2c0;
-extern "C" s32 g_009cf408;
-extern "C" s32 g_009cf4a8;
-struct T {
-    u16 fn_007c6930(s32, s8);
-};
-
-u16 T::fn_007c6930(s32 a1, s8 a2)
+u16 PlayerStats::get_native_language_score(Person *person, s8 language)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v6 = *(s32 *)(a1 + 26);
-    if (v6 == 0) {
+    Nation *second_nation;
+    s32 second_id;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    Nation *nation;
+    s32 nation_id;
+    nation = person->nation;
+    if (nation == 0) {
         return 0;
     }
-    v7 = *(s32 *)v6;
-    v5 = g_009cf4a8;
-    v4 = g_009cf408;
-    v3 = g_009cf2c0;
-    if (v7 == v5) {
-        if (a2 == 22) {
+    nation_id = *(s32 *)nation;
+    value_3 = g_009cf4a8;
+    value_2 = g_009cf408;
+    value = g_009cf2c0;
+    if (nation_id == value_3) {
+        if (language == 22) {
             goto L9_l;
         }
-    } else if (v7 == v4) {
-        if (a2 == 30) {
+    } else if (nation_id == value_2) {
+        if (language == 30) {
             goto L9_l;
         }
     } else {
-        if (v7 == v3) {
-            if (a2 != 22) {
-                if (a2 == 30) {
+        if (nation_id == value) {
+            if (language != 22) {
+                if (language == 30) {
                     goto L9_l;
                 }
                 goto L18_l;
             }
             goto L9_l;
         }
-        if (v7 == g_009cf244 && a2 == 7) {
+        if (nation_id == g_009cf244 && language == 7) {
             return 1000;
         }
         goto L18_l;
     }
-    if (a2 != 32) {
+    if (language != 32) {
         goto L18_l;
     }
 L9_l:;
@@ -57,39 +48,39 @@ L9_l:;
     return 500;
 L18_l:;
     ;
-    if (*(s8 *)(v6 + 120) != a2) {
-        if (*(s8 *)(v6 + 121) == a2) {
+    if (nation->second_language != language) {
+        if (nation->third_language == language) {
             return 300;
         }
-        v1 = *(s32 *)(a1 + 30);
-        if (v1 == 0) {
+        second_nation = person->second_nation;
+        if (second_nation == 0) {
             return 0;
         }
-        v2 = *(s32 *)v1;
-        if (v2 == v5) {
-            if (a2 == 22) {
+        second_id = *(s32 *)second_nation;
+        if (second_id == value_3) {
+            if (language == 22) {
                 goto L30_l;
             }
-        } else if (v2 == v4) {
-            if (a2 == 30) {
+        } else if (second_id == value_2) {
+            if (language == 30) {
                 goto L30_l;
             }
         } else {
-            if (v2 == v3) {
-                if (a2 != 22) {
-                    if (a2 == 30) {
+            if (second_id == value) {
+                if (language != 22) {
+                    if (language == 30) {
                         goto L30_l;
                     }
                     goto L38_l;
                 }
                 goto L30_l;
             }
-            if (v2 == g_009cf244 && a2 == 7) {
+            if (second_id == g_009cf244 && language == 7) {
                 goto L9_l;
             }
             goto L38_l;
         }
-        if (a2 != 32) {
+        if (language != 32) {
             goto L38_l;
         }
     L30_l:;
@@ -97,8 +88,8 @@ L18_l:;
         return 300;
     L38_l:;
         ;
-        if (*(s8 *)(v1 + 120) != a2) {
-            return *(s8 *)(v1 + 121) == a2 ? 100 : 0;
+        if (second_nation->second_language != language) {
+            return second_nation->third_language == language ? 100 : 0;
         }
         goto L30_l;
     }

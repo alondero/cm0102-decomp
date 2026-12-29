@@ -1,23 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00905c60(u32, u32, u32);
-};
-
-void T::fn_00905c60(u32 key, u32 first, u32 second)
+void UefaSeeding::get_nation_places(Nation *key, s32 first, s32 second)
 {
     u32 self = (u32)this;
-    u32 cursor;
-    s32 index;
-    index = 0;
+    s32 index = 0;
     *(u8 *)second = 1;
     *(u8 *)first = 1;
     if (*(s8 *)(self + 0x438u) <= 0) {
         return;
     }
-    cursor = self + 0xcu;
+    u32 cursor = self + 0xcu;
     do {
-        if (*(u32 *)(cursor - 8u) == key) {
+        if (*(u32 *)(cursor - 8u) == (u32)key) {
             *(u8 *)first = *(u8 *)cursor;
             *(u8 *)second = *(u8 *)(cursor + 1u);
         }

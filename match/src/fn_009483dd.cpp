@@ -1,6 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct F9 {
     char *ptr;
     s32 cnt;
@@ -11,12 +10,14 @@ struct F9 {
     s32 bufsiz;
     char *tmp;
 };
-extern "C" void fn_009483a8(s32, F9 *, s32 *);
+namespace here {
+    void fn_009483a8(s32, F9 *, s32 *) throw();
+}
 
 extern "C" void fn_009483dd(s32 c, s32 num, F9 *f, s32 *n)
 {
     while (num-- > 0) {
-        fn_009483a8(c, f, n);
+        here::fn_009483a8(c, f, n);
         if (*n == -1) {
             break;
         }

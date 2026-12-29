@@ -1,157 +1,139 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
-extern "C" s32 abs(s32);
-void fn_005b73a0(s32, s32, s32);
+#include "game.h"
 struct T {
-    u8 fn_006d4330(s32, s32);
-    s16 fn_00717410();
+    s16 get_player_flags();  // fn_00717410
 };
-
+extern "C" s32 abs(s32);
 #pragma optimize("p", on)
-u8 T::fn_006d4330(s32 a1, s32 a2)
+#pragma pack(1)
+
+u8 MatchEng::find_direct_opponent(s32 team, s32 slot)
 {
-    u8 whole_frame[8];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s8 v2;
-    float v3;
-    double v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    u32 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    u32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    v16 = ((s8)a2 + (s8)a1 * 20) * 446 + self;
-    v15 = v16 + 0x4796;
-    if (*(s8 *)(v16 + 0x47af) >= 0 && (s8)(((T *)v15)->fn_00717410() & 1) == 0) {
-        v11 = self + ((s8)a1 == 0) * 0x22d8 + 0x4796;
-        v13 = 0;
-        v17 = v11;
-        while (v13 < 20) {
-            if (*(s8 *)(v15 + 25) >= 0 && ((s8)(((T *)v15)->fn_00717410() & 2) == 0 && (s8)(((T *)v15)->fn_00717410() & 4) == 0 || (s8)(((T *)v17)->fn_00717410() & 64) != 0) && ((s8)(((T *)v15)->fn_00717410() & 8) == 0 || (s8)(((T *)v17)->fn_00717410() & 32) != 0) && ((s8)(((T *)v15)->fn_00717410() & 16) == 0 || (s8)(((T *)v17)->fn_00717410() & 16) != 0) && ((s8)(((T *)v15)->fn_00717410() & 32) == 0 || (s8)(((T *)v17)->fn_00717410() & 8) != 0) && ((s8)(((T *)v15)->fn_00717410() & 64) == 0 || (s8)(((T *)v17)->fn_00717410() & 4) != 0 || (s8)(((T *)v17)->fn_00717410() & 2) != 0) && ((s8)(((T *)v15)->fn_00717410() & 128) != 0 && (s16)(((T *)v17)->fn_00717410() & 2048) != 0 || (s16)(((T *)v15)->fn_00717410() & 256) != 0 && (s16)(((T *)v17)->fn_00717410() & 1024) != 0 || (s16)(((T *)v15)->fn_00717410() & 512) != 0 && (s16)(((T *)v17)->fn_00717410() & 512) != 0 || (s16)(((T *)v15)->fn_00717410() & 1024) != 0 && (s16)(((T *)v17)->fn_00717410() & 256) != 0 || (s16)(((T *)v15)->fn_00717410() & 2048) != 0 && (s8)(((T *)v17)->fn_00717410() & 128) != 0)) {
-                return v13;
+    struct Frame {
+        s16 value;
+        s16 value_2;
+        u8 unused[4];
+    } frame;
+    double number;
+    s32 own_column;
+    s8 *other_player;
+    MatchScreens *match_screens;
+    s32 value_3 = ((s8)slot + (s8)team * 20) * 446 + (s32)this;
+    s32 player = value_3 + 0x4796;
+    if (*(s8 *)(value_3 + 0x47af) >= 0 && (s8)(((T *)player)->get_player_flags() & 1) == 0) {
+        other_player = (s8 *)((s32)this + ((s8)team == 0) * 0x22d8 + 0x4796);
+        s8 i = 0;
+        match_screens = (MatchScreens *)other_player;
+        while (i < 20) {
+            if (*(s8 *)(player + 25) >= 0 && ((s8)(((T *)player)->get_player_flags() & 2) == 0 && (s8)(((T *)player)->get_player_flags() & 4) == 0 || (s8)(((T *)match_screens)->get_player_flags() & 64) != 0) && ((s8)(((T *)player)->get_player_flags() & 8) == 0 || (s8)(((T *)match_screens)->get_player_flags() & 32) != 0) && ((s8)(((T *)player)->get_player_flags() & 16) == 0 || (s8)(((T *)match_screens)->get_player_flags() & 16) != 0) && ((s8)(((T *)player)->get_player_flags() & 32) == 0 || (s8)(((T *)match_screens)->get_player_flags() & 8) != 0) && ((s8)(((T *)player)->get_player_flags() & 64) == 0 || (s8)(((T *)match_screens)->get_player_flags() & 4) != 0 || (s8)(((T *)match_screens)->get_player_flags() & 2) != 0) && ((s8)(((T *)player)->get_player_flags() & 128) != 0 && (s16)(((T *)match_screens)->get_player_flags() & 2048) != 0 || (s16)(((T *)player)->get_player_flags() & 256) != 0 && (s16)(((T *)match_screens)->get_player_flags() & 1024) != 0 || (s16)(((T *)player)->get_player_flags() & 512) != 0 && (s16)(((T *)match_screens)->get_player_flags() & 512) != 0 || (s16)(((T *)player)->get_player_flags() & 1024) != 0 && (s16)(((T *)match_screens)->get_player_flags() & 256) != 0 || (s16)(((T *)player)->get_player_flags() & 2048) != 0 && (s8)(((T *)match_screens)->get_player_flags() & 128) != 0)) {
+                return i;
             }
-            v13 = v13 + 1;
-            v17 = v17 + 446;
+            i++;
+            match_screens = (MatchScreens *)((s32)match_screens + 446);
         }
-        fn_005b73a0(((T *)v15)->fn_00717410(), (u32)&(*(s16 *)(whole_frame + 0)), (u32)&(*(s16 *)(whole_frame + 2)));
-        v14 = *&(*(s16 *)(whole_frame + 0)) - 2;
-        switch ((s32)v14) {
+        split_position_mask(((T *)player)->get_player_flags(), (u32)&frame.value, (u32)&frame.value_2);
+        u32 value_4 = frame.value - 2;
+        switch ((s32)value_4) {
         case 0:
-            a1 = 0;
+            team = 0;
             break;
         case 2:
-            a1 = 1;
+            team = 1;
             break;
         case 6:
-            a1 = 2;
+            team = 2;
             break;
         case 14:
-            a1 = 3;
+            team = 3;
             break;
         case 30:
-            a1 = 4;
+            team = 4;
             break;
         case 62:
-            a1 = 5;
+            team = 5;
             break;
         }
-        v12 = *&(*(s16 *)(whole_frame + 2));
-        if (v12 <= 512) {
-            if (v12 != 512) {
-                if (v12 != 128) {
-                    if (v12 == 256) {
-                        v6 = 3;
+        s32 value_5 = frame.value_2;
+        if (value_5 <= 512) {
+            if (value_5 != 512) {
+                if (value_5 != 128) {
+                    if (value_5 == 256) {
+                        own_column = 3;
                     }
                 } else {
-                    v6 = 1;
+                    own_column = 1;
                 }
             } else {
-                v6 = 4;
+                own_column = 4;
             }
-        } else if (v12 != 1024) {
-            if (v12 == 2048) {
-                v6 = 7;
+        } else if (value_5 != 1024) {
+            if (value_5 == 2048) {
+                own_column = 7;
             }
         } else {
-            v6 = 5;
+            own_column = 5;
         }
-        v8 = a1;
-        v3 = 1000.0;
-        v1 = 255;
-        v2 = 0;
-        do {
-            if (*(s8 *)(v11 + 25) >= 0 && (s8)(((T *)v11)->fn_00717410() & 1) == 0) {
-                fn_005b73a0(((T *)v11)->fn_00717410(), (u32)&(*(s16 *)(whole_frame + 0)), (u32)&(*(s16 *)(whole_frame + 2)));
-                v10 = *&(*(s16 *)(whole_frame + 0)) - 2;
-                switch ((s32)v10) {
+        s8 own_row = team;
+        float best_distance = 1000.0;
+        s32 best_index = 255;
+        for (s8 j = 0; j < 20; j++) {
+            if (other_player[25] >= 0 && (s8)(((T *)other_player)->get_player_flags() & 1) == 0) {
+                split_position_mask(((T *)other_player)->get_player_flags(), (u32)&frame.value, (u32)&frame.value_2);
+                u32 value_6 = frame.value - 2;
+                switch ((s32)value_6) {
                 case 0:
-                    v8 = 6;
+                    own_row = 6;
                     break;
                 case 2:
-                    v8 = 5;
+                    own_row = 5;
                     break;
                 case 6:
-                    v8 = 4;
+                    own_row = 4;
                     break;
                 case 14:
-                    v8 = 3;
+                    own_row = 3;
                     break;
                 case 30:
-                    v8 = 2;
+                    own_row = 2;
                     break;
                 case 62:
-                    v8 = 1;
+                    own_row = 1;
                     break;
                 }
-                v9 = *&(*(s16 *)(whole_frame + 2));
-                if (v9 <= 512) {
-                    if (v9 != 512) {
-                        if (v9 != 128) {
-                            if (v9 == 256) {
-                                a2 = 5;
+                s32 value_7 = frame.value_2;
+                if (value_7 <= 512) {
+                    if (value_7 != 512) {
+                        if (value_7 != 128) {
+                            if (value_7 == 256) {
+                                slot = 5;
                             }
                         } else {
-                            a2 = 7;
+                            slot = 7;
                         }
                     } else {
-                        a2 = 4;
+                        slot = 4;
                     }
-                } else if (v9 != 1024) {
-                    if (v9 == 2048) {
-                        a2 = 1;
+                } else if (value_7 != 1024) {
+                    if (value_7 == 2048) {
+                        slot = 1;
                     }
                 } else {
-                    a2 = 3;
+                    slot = 3;
                 }
-                v5 = abs((s8)v6 - (s8)a2);
-                v7 = abs((s8)a1 - v8);
-                if ((s8)v5 >= 0 && (s8)v5 <= 8 && (s8)v7 >= 0 && (s8)v7 <= 11) {
-                    v4 = *(float *)((u32)g_00a15e44 + ((s8)v7 * 36 + (s8)v5 * 4));
+                s32 value_8 = abs((s8)own_column - (s8)slot);
+                s32 value_9 = abs((s8)team - own_row);
+                if ((s8)value_8 >= 0 && (s8)value_8 <= 8 && (s8)value_9 >= 0 && (s8)value_9 <= 11) {
+                    number = *(float *)((u32)distance_table + ((s8)value_9 * 36 + (s8)value_8 * 4));
                 } else {
-                    v4 = 1000.0;
+                    number = 1000.0;
                 }
-                if ((s8)v1 != -1 && v4 >= v3) {
-                } else {
-                    v3 = v4;
-                    v1 = (u8)v2;
+                if ((s8)best_index == -1 || number < best_distance) {
+                    best_distance = number;
+                    best_index = (u8)j;
                 }
             }
-            v11 = v11 + 446;
-            v2 = v2 + 1;
-        } while (v2 < 20);
-        return v1;
+            other_player += 446;
+        }
+        return best_index;
     }
     return -1;
 }

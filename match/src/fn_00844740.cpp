@@ -1,29 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00844740(s32 a1, s32 a2)
+s32 compare_by_club_then_person(s32 left, s32 right)
 {
-    s32 v1;
-    s32 v2;
-    if (a1 == 0) {
+    if (left == 0) {
         return -1;
     }
-    if (a2 == 0) {
+    if (right == 0) {
         return 1;
     }
-    v2 = *(s32 *)(a1 + 4);
-    v1 = *(s32 *)(a2 + 4);
-    if (v2 == v1) {
-        v2 = *(s32 *)a1;
-        if (v2 != -1) {
-            v1 = *(s32 *)a2;
-            if (v1 != -1) {
-                goto L8_l;
+    s32 left_key = *(s32 *)(left + 4);
+    s32 right_key = *(s32 *)(right + 4);
+    if (left_key == right_key) {
+        left_key = *(s32 *)left;
+        if (left_key != -1) {
+            right_key = *(s32 *)right;
+            if (right_key != -1) {
+                return left_key - right_key;
             }
         }
         return 0;
     }
-L8_l:;
-    ;
-    return v2 - v1;
+    return left_key - right_key;
 }

@@ -1,66 +1,56 @@
-#include "match.h"
-
-extern "C" s32 g_00ad9c6c;
-s32 fn_0053b900(s32);
+#include "game.h"
 struct T {
-    s8 fn_00418f60(s32, s32);
-    s8 fn_008cf5e0(s32, s32);
-    void fn_008d2fa0(s32, s32, s32, s32);
+
 };
-struct V18_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual s8 call(s32, s32); };
+extern "C" s32 g_00ad9c6c;
+SLOT(6, V18_0, s8, (s32, s32));
 
-s8 T::fn_008cf5e0(s32 a1, s32 a2)
+s8 TransferManager::check_signing_rules(Person *person, Preferences *offer)
 {
-    u8 whole_frame[8];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v2 = *&a2;
-    if (v2 != 0) {
-        v8 = fn_0053b900(*(s32 *)(v2 + 28));
-        if (v8 == 0 && ((T *)g_00ad9c6c)->fn_00418f60(a1, v8) != 0) {
+    s32 whole_frame[2];
+    TransferRules **rule_slot;
+    Preferences *club_prefs;
+    s32 i;
+    s8 area_kind;
+    TransferRules *rules;
+    Nation *nation;
+    Continent *continent;
+    s32 is_human;
+    club_prefs = offer;
+    if (club_prefs != 0) {
+        is_human = is_human_club((Club *)club_prefs->favourite_staff[0]);
+        if (is_human == 0 && ((Awol *)(T *)g_00ad9c6c)->is_person_awol(person, is_human) != 0) {
             return 9;
         }
     }
-    ((T *)self)->fn_008d2fa0(v2, (u32)&a2, (u32)&(*(s32 *)(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 0)));
-    v4 = *(s8 *)&a2;
-    if (v4 != -1) {
-        v6 = *&(*(s32 *)(whole_frame + 4));
-        v1 = self + 2220;
-        v7 = *&(*(s32 *)(whole_frame + 0));
-        v3 = 0;
-        while (v3 < 28) {
-            if (v4 == 4) {
+    get_offer_rule_area(club_prefs, (u32)&offer, (u32)&whole_frame[1], (u32)whole_frame);
+    area_kind = *(s8 *)&offer;
+    if (area_kind != -1) {
+        nation = (Nation *)whole_frame[1];
+        rule_slot = (TransferRules **)((s32)this + 2220);
+        continent = (Continent *)*whole_frame;
+        i = 0;
+        while (i < 28) {
+            if (area_kind == 4) {
                 break;
             }
-            v5 = *(s32 *)v1;
-            if (v4 == 2) {
-                if (*(s32 *)(v5 + 14) == v7) {
-                    if (*(s8 *)(v5 + 18) != 2) {
-                    } else {
+            rules = *rule_slot;
+            if (area_kind == 2) {
+                if (rules->field_e == (s32)continent) {
+                    if (rules->field_12 == 2) {
                         goto L15_l;
                     }
                 }
-            } else if (*(s32 *)(v5 + 10) == v6 && *(s8 *)(v5 + 18) == v4) {
+            } else if (rules->field_a == nation && rules->field_12 == area_kind) {
                 goto L15_l;
             }
-            v3 = v3 + 1;
-            v1 = v1 + 4;
+            i++;
+            rule_slot++;
         }
-        goto L14_l;
+        return 0;
     L15_l:;
         ;
-        return ((V18_0 *)*(s32 *)v1)->call(a1, v2);
+        return ((V18_0 *)(s32)*rule_slot)->call((s32)person, (s32)club_prefs);
     }
-L14_l:;
-    ;
     return 0;
 }

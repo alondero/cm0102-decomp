@@ -1,12 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00823890(s32);
-
-void fn_00823930(s32 a1)
+void open_game_settings_by_flag(s32 flag)
 {
-    if (a1 == 0) {
-        fn_00823890(2);
+    if (flag == 0) {
+        open_game_settings_screen(2);
         return;
     }
-    fn_00823890(3);
+    open_game_settings_screen(3);
 }

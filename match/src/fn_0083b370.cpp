@@ -1,130 +1,55 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a825a4[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_00932e10(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_0083b370(s32);
-};
-
-void T::fn_0083b370(s32 a1)
+void ShortlistManager::save(char *file)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v11 = self + 16;
-    if (fn_00932e10(v11, 4, 1, a1) != 1) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 950);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    s32 result;
+    s32 count_field = (s32)&this->interest_count;
+    if (write_buffered((char *)count_field, 4, 1, file) != 1) {
+        REPORT_ERROR(shortlist_manager_source, 950);
         return;
     }
-    if (fn_00932e10(*(s32 *)self, 8, *(s32 *)v11, a1) != *(s32 *)v11) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 958);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (write_buffered((char *)*(s32 *)this, 8, *(s32 *)count_field, file) != *(s32 *)count_field) {
+        REPORT_ERROR(shortlist_manager_source, 958);
         return;
     }
-    v10 = 0;
-    while (v10 < 16) {
-        v9 = fn_00932e10(self + v10 * 4 + 152, 4, 1, a1);
-        if (v9 != 1) {
-            {
-                u8 file_name_3[256];
-                u8 file_type_4[256];
-                fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 967);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+    s32 i = 0;
+    while (i < 16) {
+        result = write_buffered((char *)&this->list_counts[i], 4, 1, file);
+        if (result != 1) {
+            REPORT_ERROR(shortlist_manager_source, 967);
             return;
         }
-        v10 = v10 + 1;
+        i++;
     }
-    if (fn_00932e10(self + 216, 4, v9, a1) != 1) {
-        {
-            u8 file_name_5[256];
-            u8 file_type_6[256];
-            fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name_5, (s32)file_type_6);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 975);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (write_buffered((char *)&this->field_d8, 4, result, file) != 1) {
+        REPORT_ERROR(shortlist_manager_source, 975);
         return;
     }
-    for (v6 = 0; v6 < 2; v6 = v6 + 1) {
-        v7 = 0;
-        v8 = self + 152;
-        while (v7 < 16) {
-            if (fn_00932e10(*(s32 *)(self + v6 * 64 + v7 * 4 + 24), 12, *(s32 *)(v8 + v7 * 4), a1) != *(s32 *)(v8 + v7 * 4)) {
-                {
-                    u8 file_name_7[256];
-                    u8 file_type_8[256];
-                    fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_7, file_type_8, 987);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+    for (s32 table = 0; table < 2; table++) {
+        s32 list = 0;
+        s32 counts = (s32)this->list_counts;
+        while (list < 16) {
+            if (write_buffered((char *)*(s32 *)((s32)this + table * 64 + list * 4 + 24), 12, ((s32 *)counts)[list], file) != ((s32 *)counts)[list]) {
+                REPORT_ERROR(shortlist_manager_source, 987);
                 return;
             }
-            v7 = v7 + 1;
+            list++;
         }
     }
-    v2 = fn_00932e10(*(s32 *)(self + 220), 9, *(s32 *)g_00ae235c, a1);
-    v5 = *(s32 *)g_00ae235c;
-    if (v2 != v5) {
-        {
-            u8 file_name_9[256];
-            u8 file_type_10[256];
-            fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name_9, (s32)file_type_10);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_9, file_type_10, 997);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 result_2 = write_buffered(this->club_budgets, 9, club_count, file);
+    s32 club_count_2 = club_count;
+    if (result_2 != club_count_2) {
+        REPORT_ERROR(shortlist_manager_source, 997);
         return;
     }
-    for (v4 = 0; v4 < *(s32 *)g_00ae235c; v4++) {
-            v3 = *(s32 *)(*(s32 *)(self + 220) + v4 * 9);
-            if (v3 != 0) {
-                v3 = fn_00932e10(v3, 37, 40, a1);
-                if (v3 != 40) {
-                    {
-                        u8 file_name_11[256];
-                        u8 file_type_12[256];
-                        fn_00944cff((u32)g_00a825a4, 0, 0, (s32)file_name_11, (s32)file_type_12);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_11, file_type_12, 1011);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
+    for (s32 club_index = 0; club_index < club_count; club_index++) {
+            s32 slots = *(s32 *)((s32)this->club_budgets + club_index * 9);
+            if (slots != 0) {
+                slots = write_buffered((char *)slots, 37, 40, file);
+                if (slots != 40) {
+                    REPORT_ERROR(shortlist_manager_source, 1011);
                     return;
                 }
             }

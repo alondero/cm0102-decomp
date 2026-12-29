@@ -1,71 +1,52 @@
-#include "match.h"
-
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00b74448[];
-s32 fn_0053d980(s32, s32, s32);
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_007aefd0(s32, s32, s32, s32, s32, s32);
-    u32 fn_007b7490(s32);
-    s32 fn_007f9190(s32, s32);
-};
 
-u32 T::fn_007b7490(s32 a1)
+u32 PlayerSearch::covers_nation(Nation *nation)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v11 = *(s32 *)(self + 384);
-    if (v11 > -1 && fn_0053e990(*(s32 *)g_00ae23bc + v11 * 110, *(s32 *)(self + 372), *(s32 *)(self + 376), *(s32 *)(self + 380), self + 388) != 0) {
-        v2 = *(s32 *)g_00ae23bc + *(s32 *)(self + 384) * 110;
+    Club *club;
+    Person *scout;
+    Nation *club_nation;
+    s32 scout_index = this->scout_index;
+    if (scout_index > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + scout_index * 110), this->field_174, this->field_178, this->field_17c, (CompStats *)((s32)this + 388)) != 0) {
+        scout = (Person *)(*(s32 *)g_00ae23bc + this->scout_index * 110);
     } else {
-        v2 = 0;
+        scout = 0;
     }
-    if (*(s8 *)(self + 10) == 4 && v2 != 0 && a1 != 0) {
-        v1 = *(s32 *)(v2 + 57);
-        if (v1 != 0) {
-            v6 = self + 409;
-            v5 = self + 404;
-            v8 = self + 396;
-            v10 = self + 400;
-            if (((T *)self)->fn_007aefd0(v10, v8, v5, self + 405, v6, self + 413) != 0) {
-                v9 = *(s32 *)v10;
-                if (v9 > -1 && *(s32 *)(*(s32 *)g_00ae23b4 + v9 * 581 + 83) == a1) {
+    if (this->search_type == 4 && scout != 0 && nation != 0) {
+        club = scout->club;
+        if (club != 0) {
+            s32 out_youth = (s32)&this->youth_search;
+            s32 out_region = (s32)&this->region;
+            s32 out_nation = (s32)&this->nation_index;
+            s32 out_club = (s32)&this->club_index;
+            if (get_assignment(out_club, out_nation, out_region, (s32)&this->competition_index, out_youth, (s32)&this->opposition_club) != 0) {
+                s32 value = *(s32 *)out_club;
+                if (value > -1 && clubs[value].nation == nation) {
                     return 1;
                 }
-                v7 = *(s32 *)v8;
-                if (v7 > -1 && *(s32 *)a1 == v7) {
+                s32 value_2 = *(s32 *)out_nation;
+                if (value_2 > -1 && *(s32 *)nation == value_2) {
                     return 1;
                 }
-                v4 = *(s8 *)v5;
-                if (v4 > -1 && *(s8 *)(a1 + 118) == v4) {
+                s8 actual_region = *(s8 *)out_region;
+                if (actual_region > -1 && nation->actual_region == actual_region) {
                     return 1;
                 }
-                if (*(s32 *)v6 != 0 && *(s8 *)(a1 + 118) == v4) {
+                if (*(s32 *)out_youth != 0 && nation->actual_region == actual_region) {
                     return 1;
                 }
             } else {
-                v3 = *(s32 *)(v1 + 83);
-                if (*(s8 *)(v3 + 127) == 2 && *(s8 *)(a1 + 127) == 2) {
+                club_nation = club->nation;
+                if (club_nation->group_membership == 2 && nation->group_membership == 2) {
                     return 1;
                 }
-                if (*(s8 *)(v3 + 118) == *(s8 *)(a1 + 118)) {
+                if (club_nation->actual_region == nation->actual_region) {
                     return 1;
                 }
-                if (fn_0053d980(v2, a1, 1) == 0) {
+                if (is_foreign_player(scout, nation, 1) == 0) {
                     return 1;
                 }
-                if (((T *)*(s32 *)g_00b74448)->fn_007f9190(a1, v1) != 0) {
+                if (((ScoutManager *)*(s32 *)&scout_manager)->can_club_afford_scouting(nation, club) != 0) {
                     return 1;
                 }
             }

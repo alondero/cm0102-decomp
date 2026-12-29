@@ -1,10 +1,10 @@
-#include "match.h"
+#include "game.h"
 /* Gives a result the value that belongs to an exception of floating point which the program does not want to hear of.
    Returns whether that settled every one that `which` names. */
-extern "C" double g_00ad9800;                   /* infinite */
-extern "C" double g_00ad9810;                   /* the largest double */
-extern "C" void fn_00952f05(s32);               /* raises the exceptions in the processor */
-extern "C" double fn_0095101e(double, s32 *);   /* frexp */
+/* infinite */
+/* the largest double */
+/* raises the exceptions in the processor */
+/* frexp */
 
 extern "C" s32 fn_00952c85(u32 which, double *result, u32 control)
 {
@@ -19,13 +19,13 @@ extern "C" s32 fn_00952c85(u32 which, double *result, u32 control)
         fn_00952f05(8);
         switch (control & 0xc00) {
         case 0:
-            *result = *result > 0.0 ? g_00ad9800 : -g_00ad9800;
+            *result = *result > 0.0 ? double_infinity : -double_infinity;
             break;
         case 0x400:
-            *result = *result > 0.0 ? g_00ad9810 : -g_00ad9800;
+            *result = *result > 0.0 ? g_00ad9810 : -double_infinity;
             break;
         case 0x800:
-            *result = *result > 0.0 ? g_00ad9800 : -g_00ad9810;
+            *result = *result > 0.0 ? double_infinity : -g_00ad9810;
             break;
         case 0xc00:
             *result = *result > 0.0 ? g_00ad9810 : -g_00ad9810;

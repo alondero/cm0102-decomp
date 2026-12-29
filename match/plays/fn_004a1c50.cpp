@@ -1,170 +1,124 @@
-#include "match.h"
-
-struct Date {
+#include "game.h"
+struct T {
+    void do_nothing();  // fn_005a53c0
+};
+struct OwnDate {
     u8 b[8];
 };
-struct Money {
+struct OwnMoney {
     u8 b[4];
 };
-struct Message {
+struct OwnMessage {
     u8 b[224];
 };
-struct List {
+struct OwnList {
     u8 b[14];
 };
-struct Text {
+struct OwnText {
     u8 b[8];
 };
-struct Search {
+struct OwnSearch {
     u8 b[79];
 };
-extern "C" s32 g_00adae14;
-void fn_004ad8c0(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_00448110(s32);
-    void fn_00448170(s32);
-    void fn_00451570(s32);
-    void fn_0049f160();
-    u32 fn_004a1c50(s32);
-    void fn_004a1f40(s32);
-    void fn_004a1f70(s32);
-    void fn_004a1fb0(s32);
-    void fn_004a2050(s32);
-    void fn_004a2090();
-    void fn_004ab5d0(s32);
-    void fn_0058e340(s32, s32, s32);
-    void fn_005a53c0();
-};
 
-u32 T::fn_004a1c50(s32 a1)
+u32 CompStats::close_stats_season(s32 save_history)
 {
-    s32 self = (s32)this;
     u8 frame[632];
-
-
-
-
-
-
-
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    ((T *)(u32)(frame + 2))->fn_0049f160();
-    if (a1 != 0) {
-        v3 = self + 655;
-        *(s16 *)(frame + 0) = *(s16 *)(*(s32 *)(self + 1282) + 64);
-        *(s32 *)(frame + 2) = *(s32 *)v3;
-        v13 = *(s32 *)(v3 + 9);
-        v16 = *(s32 *)(v3 + 5);
-        *(s8 *)(frame + 6) = *(s8 *)(v3 + 4);
-        v15 = *(s32 *)(v3 + 13);
-        *(s32 *)(frame + 7) = v16;
-        v14 = *(s32 *)(v3 + 17);
-        *(s32 *)((*(u8 (*)[67])(frame + 11)) + 4) = v15;
-        v12 = *(s32 *)(v3 + 25);
-        *(s32 *)((*(u8 (*)[67])(frame + 11)) + 8) = v14;
-        v11 = *(s32 *)(v3 + 29);
-        *(s32 *)(*(u8 (*)[67])(frame + 11)) = v13;
-        v10 = *(s32 *)(v3 + 21);
-        *(s32 *)((*(u8 (*)[67])(frame + 11)) + 16) = v12;
-        v9 = *(s32 *)(v3 + 37);
-        *(s32 *)((*(u8 (*)[67])(frame + 11)) + 20) = v11;
-        *(s32 *)((*(u8 (*)[67])(frame + 11)) + 12) = v10;
-        v8 = *(s32 *)(v3 + 33);
-        *(s32 *)((*(u8 (*)[67])(frame + 11)) + 28) = v9;
-        *(s32 *)((*(u8 (*)[67])(frame + 11)) + 24) = v8;
-        ((T *)(u32)((*(u8 (*)[67])(frame + 11)) + 32))->fn_00448110(v3 + 41);
-        *(s32 *)((*(u8 (*)[67])(frame + 11)) + 63) = *(s32 *)(v3 + 72);
-        ((T *)(u32)(*(u8 (*)[41])(frame + 78)))->fn_00448110(v3 + 76);
-        v7 = v3 + 107;
-        *(s32 *)((*(u8 (*)[41])(frame + 78)) + 31) = *(s32 *)(v3 + 107);
-        *(s32 *)((*(u8 (*)[41])(frame + 78)) + 35) = *(s32 *)(v7 + 4);
-        *(s16 *)((*(u8 (*)[41])(frame + 78)) + 39) = *(s16 *)(v7 + 8);
-        ((T *)(u32)(*(u8 (*)[31])(frame + 119)))->fn_00448110(v3 + 117);
-        ((T *)(u32)(*(u8 (*)[31])(frame + 150)))->fn_00448110(v3 + 148);
-        v6 = v3 + 179;
-        ((T *)(u32)(*(u8 (*)[24])(frame + 181)))->fn_00448170(v6);
-        v5 = v3 + 203;
-        *(s32 *)((*(u8 (*)[24])(frame + 181)) + 20) = *(s32 *)(v6 + 20);
+    char *player_records;
+    char *club_records_2;
+    s32 value;
+    ((CompStats *)&frame[2])->init_record_book();
+    if (save_history != 0) {
+        s32 book = (s32)this + 655;
+        *(s16 *)frame = *(s16 *)(this->comp + 64);
+        *(s32 *)&frame[2] = *(s32 *)book;
+        s32 value_2 = *(s32 *)(book + 9);
+        s32 value_3 = *(s32 *)(book + 5);
+        *(s8 *)&frame[6] = *(s8 *)(book + 4);
+        s32 value_4 = *(s32 *)(book + 13);
+        *(s32 *)&frame[7] = value_3;
+        s32 value_5 = *(s32 *)(book + 17);
+        *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 4) = value_4;
+        s32 value_6 = *(s32 *)(book + 25);
+        *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 8) = value_5;
+        s32 value_7 = *(s32 *)(book + 29);
+        *(s32 *)*(u8 (*)[67])(s32)&frame[11] = value_2;
+        s32 value_8 = *(s32 *)(book + 21);
+        *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 16) = value_6;
+        s32 value_9 = *(s32 *)(book + 37);
+        *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 20) = value_7;
+        *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 12) = value_8;
+        s32 value_10 = *(s32 *)(book + 33);
+        *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 28) = value_9;
+        *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 24) = value_10;
+        ((ClubRecords2 *)(u32)(*(u8 (*)[67])(s32)&frame[11] + 32))->copy_match_record((ClubRecords2 *)(book + 41));
+        *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 63) = *(s32 *)(book + 72);
+        ((ClubRecords2 *)(u32)*(u8 (*)[41])(s32)&frame[78])->copy_match_record((ClubRecords2 *)(book + 76));
+        s32 value_11 = book + 107;
+        *(s32 *)(*(u8 (*)[41])(s32)&frame[78] + 31) = *(s32 *)(book + 107);
+        *(s32 *)(*(u8 (*)[41])(s32)&frame[78] + 35) = *(s32 *)(value_11 + 4);
+        *(s16 *)(*(u8 (*)[41])(s32)&frame[78] + 39) = *(s16 *)(value_11 + 8);
+        ((ClubRecords2 *)(u32)*(u8 (*)[31])(s32)&frame[119])->copy_match_record((ClubRecords2 *)(book + 117));
+        ((ClubRecords2 *)(u32)*(u8 (*)[31])(s32)&frame[150])->copy_match_record((ClubRecords2 *)(book + 148));
+        s32 value_12 = book + 179;
+        ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[181])->copy_dated_pair((u8 *)value_12);
+        s32 value_13 = book + 203;
+        *(s32 *)(*(u8 (*)[24])(s32)&frame[181] + 20) = *(s32 *)(value_12 + 20);
         {
-
-            ((T *)(u32)(*(u8 (*)[24])(frame + 205)))->fn_00448170(v5);
-            v4 = v3 + 227;
-            *(s32 *)((*(u8 (*)[24])(frame + 205)) + 20) = *(s32 *)(v5 + 20);
+            ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[205])->copy_dated_pair((u8 *)value_13);
+            value = book + 227;
+            *(s32 *)(*(u8 (*)[24])(s32)&frame[205] + 20) = *(s32 *)(value_13 + 20);
         }
         {
-
-            ((T *)(u32)(*(u8 (*)[24])(frame + 229)))->fn_00448170(v4);
-            *(s32 *)((*(u8 (*)[24])(frame + 229)) + 20) = *(s32 *)(v4 + 20);
+            ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[229])->copy_dated_pair((u8 *)value);
+            *(s32 *)(*(u8 (*)[24])(s32)&frame[229] + 20) = *(s32 *)(value + 20);
         }
         {
-
-            ((T *)(u32)(*(u8 (*)[24])(frame + 253)))->fn_004ab5d0(v3 + 251);
+            ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[253])->copy_scored_record((u8 *)(book + 251));
         }
-        ((T *)(u32)(*(u8 (*)[31])(frame + 277)))->fn_004a1f40(v3 + 275);
-        ((T *)(u32)(*(u8 (*)[56])(frame + 308)))->fn_00451570(v3 + 306);
-        ((T *)(u32)(*(u8 (*)[31])(frame + 364)))->fn_004a1f40(v3 + 362);
-        ((T *)(u32)(*(u8 (*)[35])(frame + 395)))->fn_004a2050(v3 + 393);
-        ((T *)(u32)(*(u8 (*)[31])(frame + 430)))->fn_004a1f40(v3 + 428);
-        ((T *)(u32)(*(u8 (*)[32])(frame + 461)))->fn_004a1f70(v3 + 459);
+        ((CompStats2 *)(u32)*(u8 (*)[31])(s32)&frame[277])->copy_dated_club_record((u8 *)(book + 275));
+        ((ClubRecords *)(u32)*(u8 (*)[56])(s32)&frame[308])->copy_match_streak_record((u8 *)(book + 306));
+        ((CompStats2 *)(u32)*(u8 (*)[31])(s32)&frame[364])->copy_dated_club_record((u8 *)(book + 362));
+        ((CompStats4 *)(u32)*(u8 (*)[35])(s32)&frame[395])->copy_keyed_club_record((u8 *)(book + 393));
+        ((CompStats2 *)(u32)*(u8 (*)[31])(s32)&frame[430])->copy_dated_club_record((u8 *)(book + 428));
+        ((CompStats3 *)(u32)*(u8 (*)[32])(s32)&frame[461])->copy_two_flag_club_record((u8 *)(book + 459));
         {
-
-            ((T *)(u32)(*(u8 (*)[63])(frame + 493)))->fn_004a1fb0(v3 + 491);
+            ((ClubRecords2 *)(u32)*(u8 (*)[63])(s32)&frame[493])->copy_match_record_comp_stats((Date *)(book + 491));
         }
-        ((T *)(u32)(*(u8 (*)[64])(frame + 556)))->fn_004a1fb0(v3 + 554);
-        ((T *)g_00adae14)->fn_0058e340(self + 1272, self + 1276, (u32)(frame + 0));
+        ((ClubRecords2 *)(u32)*(u8 (*)[64])(s32)&frame[556])->copy_match_record_comp_stats((Date *)(book + 554));
+        ((FileLlist *)record_history_file)->append_file_record((s32)&this->field_4f8, (s32)&this->field_4fc, (char *)frame);
     }
-    fn_004ad8c0(self + 655);
-    ((T *)self)->fn_004a2090();
-    v2 = *(s32 *)(self + 12);
-    if (v2 != 0) {
-        fn_009452ca(v2);
-        *(s32 *)(self + 12) = 0;
-        *(s32 *)(self + 16) = 0;
-        *(s32 *)(self + 20) = 0;
-        *(s8 *)(self + 24) = -2;
+    reset_record_book((s32)this + 655);
+    pack_club_totals();
+    club_records_2 = this->club_records;
+    if (club_records_2 != 0) {
+        free_memory((s32)club_records_2);
+        this->club_records = 0;
+        this->club_record_capacity = 0;
+        this->club_record_count = 0;
+        this->club_sort_stat = -2;
     }
-    v1 = *(s32 *)(self + 25);
-    if (v1 != 0) {
-        fn_009452ca(v1);
-        *(s32 *)(self + 25) = 0;
-        *(s32 *)(self + 29) = 0;
-        *(s32 *)(self + 33) = 0;
-        *(s8 *)(self + 37) = -2;
-    }
-    {
-        ((T *)(u32)(*(u8 (*)[63])(frame + 493)))->fn_005a53c0();
-    }
-    ((T *)(u32)(*(u8 (*)[56])(frame + 308)))->fn_005a53c0();
-    {
-        ((T *)(u32)(*(u8 (*)[24])(frame + 253)))->fn_005a53c0();
+    player_records = this->player_records;
+    if (player_records != 0) {
+        free_memory((s32)player_records);
+        this->player_records = 0;
+        this->player_record_capacity = 0;
+        this->player_record_count = 0;
+        this->player_sort_stat = -2;
     }
     {
-        ((T *)(u32)(*(u8 (*)[24])(frame + 229)))->fn_005a53c0();
+        ((T *)(u32)*(u8 (*)[63])(s32)&frame[493])->do_nothing();
+    }
+    ((T *)(u32)*(u8 (*)[56])(s32)&frame[308])->do_nothing();
+    {
+        ((T *)(u32)*(u8 (*)[24])(s32)&frame[253])->do_nothing();
     }
     {
-        ((T *)(u32)(*(u8 (*)[24])(frame + 205)))->fn_005a53c0();
+        ((T *)(u32)*(u8 (*)[24])(s32)&frame[229])->do_nothing();
     }
-    ((T *)(u32)(*(u8 (*)[24])(frame + 181)))->fn_005a53c0();
+    {
+        ((T *)(u32)*(u8 (*)[24])(s32)&frame[205])->do_nothing();
+    }
+    ((T *)(u32)*(u8 (*)[24])(s32)&frame[181])->do_nothing();
     return 1;
 }

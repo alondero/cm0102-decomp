@@ -1,21 +1,21 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
 extern "C" s16 g_009cc368[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
+extern "C" u8 formation_source[];  // g_009cc3dc
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
 struct Point {
     s16 x;
     s16 y;
 };
-void fn_005b73a0(s16, s16 *, s16 *);
-void fn_005b7e60(s16, s8, Point, Point *);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+void split_position_mask(s16, s16 *, s16 *);  // fn_005b73a0
+void get_point_for_position(s16, s8, Point, Point *);  // fn_005b7e60
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 abs(s32);
 #pragma pack(push, 1)
 struct T {
@@ -27,7 +27,7 @@ struct T {
     u8 between[0x12fb];
     s32 valid;
     s32 fn_005b3560(s8, s8, Point, Point);
-    void fn_005b59a0();
+    void update_formation_shape();  // fn_005b59a0
 };
 #pragma pack(pop)
 
@@ -40,17 +40,14 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
     s16 row;
     s16 column;
     s16 other;
-    s8 chosen;
-    s8 index;
-    s16 code;
     if (man < 0 || man > 10) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 693);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)formation_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 693);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return 0;
     }
@@ -58,10 +55,10 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 701);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)formation_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 701);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return 0;
     }
@@ -69,10 +66,10 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 710);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)formation_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 710);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return 0;
     }
@@ -80,10 +77,10 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 719);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)formation_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 719);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return 0;
     }
@@ -96,7 +93,7 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
                 for (s16 y = 0; y < 4; y++) {
                     from.x = x;
                     from.y = y;
-                    fn_005b7e60(g_009cc368[i], half, from, &to);
+                    get_point_for_position(g_009cc368[i], half, from, &to);
                     total += abs(places[man][half][x][y].x * 9 / 27 - to.x * 9 / 27) + abs(places[man][half][x][y].y * 12 / 36 - to.y * 12 / 36);
                 }
             }
@@ -113,8 +110,8 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
         }
     }
     valid = 0;
-    chosen = best[0] > best[1];
-    index = 0;
+    s8 chosen = best[0] > best[1];
+    s8 index = 0;
     for (half = 0; half < 2; half++) {
         for (k = 0; k < count[half]; k++) {
             if (found[half][k] == general[man]) {
@@ -124,10 +121,10 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
             }
         }
     }
-    code = found[chosen][index];
+    s16 code = found[chosen][index];
     if (general[man] != code) {
         general[man] = code;
-        fn_005b59a0();
+        update_formation_shape();
         shown[man] = 1;
         for (k = 0; k < 11; k++) {
             if (k != man && general[k] == code) {
@@ -142,8 +139,8 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
         }
     }
     for (k = 0; k < count[1 - chosen]; k++) {
-        fn_005b73a0(found[1 - chosen][k], &row, &column);
-        fn_005b73a0(general[man], &row, &other);
+        split_position_mask(found[1 - chosen][k], &row, &column);
+        split_position_mask(general[man], &row, &other);
         if (column == other) {
             extra[man] = found[1 - chosen][k];
             return 1;

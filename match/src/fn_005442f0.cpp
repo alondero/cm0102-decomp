@@ -1,12 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_005442f0(s32 a1, s8 a2)
+s32 scale_attribute_dampened(Player *player, s8 raw_value)
 {
-    float v1;
-    float v2;
-    v2 = ((float)*(s16 *)(a1 + 5) * 0.1 + ((float)a2 + (double)a2)) * 0.05 + 10.0;
-    v1 = (v2 * v2 * 0.1 + v2) / 3.0 + 0.5;
-    v1 = 20.0 > (v1 <= 1.0 ? 1.0 : v1) ? v1 <= 1.0 ? 1.0 : v1 : 20.0;
-    return (s32)v1;
+    float number = ((float)player->current_ability * 0.1 + ((float)raw_value + (double)raw_value)) * 0.05 + 10.0;
+    float result = (number * number * 0.1 + number) / 3.0 + 0.5;
+    result = 20.0 > (result <= 1.0 ? 1.0 : result) ? result <= 1.0 ? 1.0 : result : 20.0;
+    return (s32)result;
 }

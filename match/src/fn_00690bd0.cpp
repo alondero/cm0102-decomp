@@ -1,30 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_00690bd0(s32);
-};
-
-u8 T::fn_00690bd0(s32 a1)
+u8 ManagerManager::get_fan_mood_band(Club *club)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    v1 = *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 18);
-    v2 = (u16)v1;
-    if (v1 < -2000) {
+    s16 value = *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 18);
+    s32 unused = (u16)value;
+    if (value < -2000) {
         return 0;
     }
-    if (v1 < -1000) {
+    if (value < -1000) {
         return 1;
     }
-    if (v1 < -500) {
+    if (value < -500) {
         return 2;
     }
-    if (v1 < 500) {
+    if (value < 500) {
         return 3;
     }
-    if (v1 < 1000) {
+    if (value < 1000) {
         return 4;
     }
-    return (u8)(v1 >= 2000) + 5;
+    return (u8)(value >= 2000) + 5;
 }

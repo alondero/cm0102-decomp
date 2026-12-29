@@ -1,49 +1,43 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-struct T {
-    void fn_00766f50(s32);
-};
-
+#include "game.h"
 struct fn_00412e40_00412ef0 { virtual ~fn_00412e40_00412ef0(); fn_00412e40_00412ef0(s32, s32, s32, s32, s32, s32, s32, s32); };
 #pragma pack(push, 1)
 struct fn_00766e10_00766f40 : fn_00412e40_00412ef0 { fn_00766e10_00766f40(s32, s32, s32, s32, s32, s32, s8, u16, s8, u16, s32, s32); virtual ~fn_00766e10_00766f40(); virtual void fn_00767070(); virtual void fn_005a53c0(); virtual void fn_00767580(); };
 #pragma pack(pop)
+void before() {}
 
-fn_00766e10_00766f40::fn_00766e10_00766f40(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s8 a7, u16 a8, s8 a9, u16 a10, s32 a11, s32 a12)
-    : fn_00412e40_00412ef0(a1, a2, a3, a4, a5, a6, a11, a12)
+fn_00766e10_00766f40::fn_00766e10_00766f40(s32 first_setting, s32 second_setting, s32 third_setting, s32 fourth_setting, s32 fifth_setting, s32 sixth_setting, s8 start_month, u16 start_year, s8 end_month, u16 end_year, s32 file, s32 last_setting)
+    : fn_00412e40_00412ef0(first_setting, second_setting, third_setting, fourth_setting, fifth_setting, sixth_setting, file, last_setting)
 {
-    s32 self = (s32)this;
+    MonthAward *self = (MonthAward *)this;
     u8 frame[4];
-    s8 v1;
-    *(s8 *)(self + 4) = 2;
-    *(s8 *)(self + 161) = 0;
+    s8 next_count;
+    self->field_4 = 2;
+    self->field_a1 = 0;
     do {
-        *(s8 *)(*(s8 *)(self + 161) * 11 + self + 37) = a7;
-        *(s16 *)(*(s8 *)(self + 161) * 11 + self + 38) = a8;
-        *(s32 *)(*(s8 *)(self + 161) * 11 + self + 29) = -1;
-        *(s32 *)(*(s8 *)(self + 161) * 11 + self + 33) = -1;
-        v1 = *(s8 *)(self + 161) + 1;
-        a7 = a7 + 1;
-        *(s8 *)(self + 161) = v1;
-        if (a7 > 11) {
-            a7 = 0;
-            a8 = a8 + 1;
+        *(s8 *)(self->field_a1 * 11 + (s32)self + 37) = start_month;
+        *(s16 *)(self->field_a1 * 11 + (s32)self + 38) = start_year;
+        *(s32 *)(self->field_a1 * 11 + (s32)self + 29) = -1;
+        *(s32 *)(self->field_a1 * 11 + (s32)self + 33) = -1;
+        next_count = self->field_a1 + 1;
+        start_month++;
+        self->field_a1 = next_count;
+        if (start_month > 11) {
+            start_month = 0;
+            start_year++;
         }
-        if (a8 == a10) {
-            if (a7 <= a9) {
-                if (a8 > a10) {
+        if (start_year == end_year) {
+            if (start_month <= end_month) {
+                if (start_year > end_year) {
                     break;
                 }
             } else {
                 break;
             }
-        } else if (a8 > a10) {
+        } else if (start_year > end_year) {
             break;
         }
-    } while (v1 < 12);
-    if (a11 != 0) {
-        ((T *)self)->fn_00766f50(a11);
+    } while (next_count < 12);
+    if (file != 0) {
+        self->load_winners((char *)file);
     }
 }

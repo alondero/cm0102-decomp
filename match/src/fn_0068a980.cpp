@@ -1,43 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0068a980(s8, s8, s8, s32);
-};
-
-void T::fn_0068a980(s8 a1, s8 a2, s8 a3, s32 a4)
+void League::adjust_club_values(s8 value, s8 skip_code, s8 match_code, s32 lower_only)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    for (v1 = 0; v1 < *(s16 *)(self + 62); v1 = v1 + 1) {
-        if (a2 != -3 && *(s8 *)(v1 * 59 + *(s32 *)(self + 177) + 55) != a2) {
-            if (a4 != 0) {
-                if (*(s8 *)(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) + 100) <= a1) {
-                    goto L9_l;
+    for (s16 i = 0; i < this->team_count; i++) {
+        if (skip_code != -3 && *(s8 *)(i * 59 + (s32)this->table_entries + 55) != skip_code) {
+            if (lower_only != 0) {
+                if (!(*(s8 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 100) <= value)) {
+                    *(s8 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 100) = value;
                 }
-                *(s8 *)(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) + 100) = a1;
             } else {
-                if (*(s8 *)(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) + 100) >= a1) {
-                    goto L9_l;
+                if (!(*(s8 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 100) >= value)) {
+                    *(s8 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 100) = value;
                 }
-                *(s8 *)(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) + 100) = a1;
             }
         }
-    L9_l:;
-        ;
-        if (a3 != -3 && *(s8 *)(v1 * 59 + *(s32 *)(self + 177) + 55) == a3) {
-            if (a4 != 0) {
-                if (*(s8 *)(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) + 100) <= a1) {
-                    goto L16_l;
+        if (match_code != -3 && *(s8 *)(i * 59 + (s32)this->table_entries + 55) == match_code) {
+            if (lower_only != 0) {
+                if (*(s8 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 100) <= value) {
+                    continue;
                 }
-                *(s8 *)(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) + 100) = a1;
+                *(s8 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 100) = value;
             } else {
-                if (*(s8 *)(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) + 100) >= a1) {
-                    goto L16_l;
+                if (*(s8 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 100) >= value) {
+                    continue;
                 }
-                *(s8 *)(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) + 100) = a1;
+                *(s8 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 100) = value;
             }
         }
-    L16_l:;
-        ;
     }
 }

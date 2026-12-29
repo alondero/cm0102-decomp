@@ -1,61 +1,55 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s8 fn_008935e0(s32, s8, u8, u8, u8);
-};
-
-s8 T::fn_008935e0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+s8 SweSecond::set_club_status_2(Club *club, s8 stage, u8 first_level, u8 second_level, u8 third_level)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 5) {
-        a4 = a4 * 5 - 4;
-        a5 = a5 * 5 - 4;
-        a3 = a3 * 5 - 4;
+    char *record;
+    record = this->statistics->find_club_record(club);
+    if (stage < 5) {
+        second_level = second_level * 5 - 4;
+        third_level = third_level * 5 - 4;
+        first_level = first_level * 5 - 4;
     }
-    if (a2 != 5 && a2 == 6) {
-        switch (a4) {
+    if (stage != 5 && stage == 6) {
+        switch (second_level) {
         case 13:
-            a4 = 67;
+            second_level = 67;
             break;
         case 7:
-            a4 = 61;
+            second_level = 61;
             break;
         case 1:
-            a4 = 55;
+            second_level = 55;
             break;
         }
-        switch (a5) {
+        switch (third_level) {
         case 13:
-            a5 = 67;
+            third_level = 67;
             break;
         case 7:
-            a5 = 61;
+            third_level = 61;
             break;
         case 1:
-            a5 = 55;
+            third_level = 55;
             break;
         }
-        switch (a3) {
+        switch (first_level) {
         case 13:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 67;
-            *(s8 *)(v1 + 117) = a5;
+            record[116] = second_level;
+            record[115] = 67;
+            record[117] = third_level;
             return 67;
         case 7:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 61;
-            *(s8 *)(v1 + 117) = a5;
+            record[116] = second_level;
+            record[115] = 61;
+            record[117] = third_level;
             return 61;
         case 1:
-            a3 = 55;
+            first_level = 55;
             break;
         }
     }
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 117) = a5;
-    return a3;
+    record[115] = first_level;
+    record[116] = second_level;
+    record[117] = third_level;
+    return first_level;
 }

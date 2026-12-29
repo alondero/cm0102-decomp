@@ -1,12 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0055f1b0();
-    void fn_005eef00();
-};
-
-void T::fn_0055f1b0()
+void Display::destroy_widget()
 {
-    s32 self = (s32)this;
-    ((T *)self)->fn_005eef00();
+    release_images();
 }

@@ -1,68 +1,46 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009eb15c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
+#include "game.h"
 struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
-struct T {
-    s32 fn_0051c410(s32);
-    u32 fn_0066cd50();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual s32 call(s32, s32, s32, s32); };
+SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
-u32 T::fn_0066cd50()
+u32 KorLeagueCup::create_semi_finals()
 {
-    s32 self = (s32)this;
     u8 frame__4[4];
     u8 frame__0[4];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v5 = fn_00944e46(16);
-    if (v5 == 0) {
+    Cup *cup;
+    s32 result;
+    s32 result_2;
+    s32 *semi_finalists;
+    semi_finalists = (s32 *)allocate(16);
+    if (semi_finalists == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009eb15c, v5, v5, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 633);
-            v3 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(kor_league_cup_source, (char *)semi_finalists, (char *)semi_finalists, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 633);
+            result_2 = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v3;
+        return result_2;
     }
-    *(s32 *)v5 = *(s32 *)*(s32 *)(self + 177);
-    *(s32 *)(v5 + 4) = *(s32 *)(*(s32 *)(*(s32 *)*(s32 *)(self + 12) + 177) + 59);
-    *(s32 *)(v5 + 8) = *(s32 *)(*(s32 *)(self + 177) + 59);
-    *(s32 *)(v5 + 12) = *(s32 *)*(s32 *)(*(s32 *)*(s32 *)(self + 12) + 177);
-    v4 = ((V3c_0 *)self)->call(1, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
-    *(s32 *)(*(s32 *)(self + 12) + 4) = (s32)(u32)new fn_00522e00(self, 4, v5, *(s32 *)&frame__0, *(s32 *)(self + 4), v4, *(s16 *)(self + 64), 1, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
-    fn_009452ca(v5);
-    fn_009452ca(v4);
-    v1 = *(s32 *)(*(s32 *)(self + 12) + 4);
-    if (v1 == 0) {
+    *semi_finalists = *(s32 *)this->table;
+    semi_finalists[1] = *(s32 *)(*(s32 *)(*(s32 *)this->stages + 177) + 59);
+    semi_finalists[2] = *(s32 *)(this->table + 59);
+    semi_finalists[3] = *(s32 *)*(s32 *)(*(s32 *)this->stages + 177);
+    s32 round_dates = ((V3c_0 *)(s32)this)->call(1, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
+    *(s32 *)(this->stages + 4) = (s32)(u32)(new fn_00522e00((s32)this, 4, (s32)semi_finalists, *(s32 *)&frame__0, (s32)this->competition, round_dates, this->year, 1, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
+    free_memory((s32)semi_finalists);
+    free_memory(round_dates);
+    cup = (Cup *)*(s32 *)(this->stages + 4);
+    if (cup == 0) {
         {
-            u8 file_name_2[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009eb15c, 0, 0, (s32)file_name_2, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_2, (s32)file_type_2, 656);
-            v2 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name_2[256];
+            char file_type_2[256];
+            split_path(kor_league_cup_source, 0, 0, file_name_2, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 656);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v2;
+        return result;
     }
-    return ((T *)v1)->fn_0051c410(0);
+    return cup->draw_round(0);
 }

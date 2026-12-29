@@ -1,45 +1,42 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_1 {
     u8 field : 1;
 };
-s32 fn_009447e0(s32, s32);
+namespace here {
+    s32 fn_009447e0(s32, s32);
+}
 
-s32 fn_00938d40(s32 a1)
+s32 move_point_to_control_value(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v6 = *(s32 *)(a1 + 40) + 88;
-    v8 = *(s32 *)(a1 + 32) - 4;
-    v5 = *(s32 *)(a1 + 8);
-    *(s32 *)(a1 + 32) = v8;
-    v2 = ((s32 (*)(s32, s32))*(s32 *)(a1 + 82))(a1, *(s32 *)v8);
-    v4 = *(s32 *)(a1 + 32) -= 4;
-    v3 = *(s32 *)v4;
-    *(s32 *)(a1 + 52) = v3;
-    *(s32 *)(a1 + 48) = v3;
-    if (v5 == *(s32 *)(a1 + 36)) {
-        *(s32 *)(*(s32 *)(v5 + 8) + v3 * 4) = fn_009447e0(v2, *(s16 *)(a1 + 20));
-        *(s32 *)(*(s32 *)v5 + v3 * 4) = *(s32 *)(*(s32 *)(v5 + 8) + v3 * 4);
-        *(s32 *)(*(s32 *)(v5 + 12) + v3 * 4) = fn_009447e0(v2, *(s16 *)(a1 + 22));
-        *(s32 *)(*(s32 *)(v5 + 4) + v3 * 4) = *(s32 *)(*(s32 *)(v5 + 12) + v3 * 4);
+    TeamAward *current;
+    TeamAward *distance;
+    s32 *zone;
+    s32 *graphics;
+    graphics = (s32 *)(*(s32 *)(context + 40) + 88);
+    s32 stack_top = *(s32 *)(context + 32) - 4;
+    zone = (s32 *)*(s32 *)(context + 8);
+    *(s32 *)(context + 32) = stack_top;
+    distance = (TeamAward *)(((s32 (*)(s32, s32))*(s32 *)(context + 82))(context, *(s32 *)stack_top));
+    s32 next_top = *(s32 *)(context + 32) -= 4;
+    s32 point = *(s32 *)next_top;
+    *(s32 *)(context + 52) = point;
+    *(s32 *)(context + 48) = point;
+    if ((s32)zone == *(s32 *)(context + 36)) {
+        ((s32 *)zone[2])[point] = here::fn_009447e0((s32)distance, *(s16 *)(context + 20));
+        ((s32 *)*zone)[point] = ((s32 *)zone[2])[point];
+        ((s32 *)zone[3])[point] = here::fn_009447e0((s32)distance, *(s16 *)(context + 22));
+        ((s32 *)zone[1])[point] = ((s32 *)zone[3])[point];
     }
-    v1 = ((s32 (*)(s32, s32, s32))*(s32 *)(a1 + 70))(a1, *(s32 *)(*(s32 *)v5 + v3 * 4), *(s32 *)(*(s32 *)(v5 + 4) + v3 * 4));
-    if (((Bits0_1 *)(a1 + 4))->field != 0) {
-        v7 = v2 - v1;
-        if (v7 < 0) {
-            v7 = -v7;
+    current = (TeamAward *)(((s32 (*)(s32, s32, s32))*(s32 *)(context + 70))(context, ((s32 *)*zone)[point], ((s32 *)zone[1])[point]));
+    if (((Bits0_1 *)(context + 4))->field != 0) {
+        s32 difference = (s32)distance - (s32)current;
+        if (difference < 0) {
+            difference = -difference;
         }
-        if (v7 > *(s32 *)v6) {
-            v2 = v1;
+        if (difference > *graphics) {
+            distance = current;
         }
-        v2 = ((s32 (*)(s32, s32, s32))*(s32 *)(v6 + 24))(a1, v2, 0);
+        distance = (TeamAward *)(((s32 (*)(s32, s32, s32))graphics[6])(context, (s32)distance, 0));
     }
-    return ((s32 (*)(s32, s32, s32, s32))*(s32 *)(a1 + 66))(a1, v5, v3, v2 - v1);
+    return ((s32 (*)(s32, s32, s32, s32))*(s32 *)(context + 66))(context, (s32)zone, point, (s32)distance - (s32)current);
 }

@@ -1,29 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_00908660();
-};
-
-s32 T::fn_00908660()
+s32 UsaMls::set_up_rules_2()
 {
-    s32 self = (s32)this;
-    *(s8 *)(self + 194) = 3;
-    *(s8 *)(self + 195) = 1;
-    *(s8 *)(self + 196) = 2;
-    *(s8 *)(self + 198) = 2;
-    *(s8 *)(self + 200) = 0;
-    *(s8 *)(self + 191) = 0;
-    *(s8 *)(self + 192) = 0;
-    *(s8 *)(self + 193) = 0;
-    *(s16 *)(self + 171) = 194;
-    *(s8 *)(self + 66) = 1;
-    *(s8 *)(self + 197) = 1;
-    *(s8 *)(self + 199) = 3;
-    *(s8 *)(self + 190) = 1;
-    *(s32 *)(self + 28) = -1;
-    *(s32 *)(self + 32) = -1;
-    *(s16 *)(self + 217) = 72;
-    *(s16 *)(self + 60) = 4;
-    *(s16 *)(self + 167) = 32;
+    this->points_for_win = 3;
+    this->points_for_draw = 1;
+    this->field_c4 = 2;
+    this->field_c6 = 2;
+    this->field_c8 = 0;
+    this->field_bf = 0;
+    this->field_c0 = 0;
+    this->field_c1 = 0;
+    this->field_ab = 194;
+    this->field_42 = 1;
+    this->sort_rules = 1;
+    this->field_c7 = 3;
+    this->field_be = 1;
+    this->field_1c = -1;
+    this->field_20 = -1;
+    this->field_d9 = 72;
+    this->field_3c = 4;
+    this->matches_per_team = 32;
     return 1;
 }

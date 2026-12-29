@@ -1,14 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_0096a904[];
-struct T {
-    u32 fn_0048c650();
-    void fn_005bb5b0();
-};
-
-void T::fn_005bb5b0()
+void FraFirst::reset_fra_first_base_b()
 {
     void *self = (void *)this;
     *(u32 *)self = (u32)g_0096a904;
-    ((T *)self)->fn_0048c650();
+    ((FraFirst *)self)->free_competition_buffers();
 }

@@ -1,114 +1,94 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8b94c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_0053dba0(s32, s32, s32, s32);
-void fn_0053e140(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_00540a50(s32, s32, s32);
-s32 fn_005b7580(s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    s32 fn_005b2ae0(s32, s32);
-    u32 fn_008aa550(s8, s32, s32, s32, s32, s32);
-    s32 fn_008aa9d0(s32, s32, s32);
-    s32 fn_008ab480(s32, s32);
+    u32 format_shirt_player_name(s8, s32, s32, s32, s32, s32);  // fn_008aa550
+    s32 get_shirt_position(s32, s32, s32);  // fn_008aa9d0
+    s32 get_shirt_person(s32, s32);  // fn_008ab480
 };
+#pragma pack(1)
 
-u32 T::fn_008aa550(s8 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6)
+u32 T::format_shirt_player_name(s8 shirt, s32 out, s32 out_size, s32 names_only, s32 style, s32 opponent)
 {
-    u8 whole_frame[728];
+    struct Frame {
+        u8 unused[4];
+        s32 slot;
+        u8 unused_2[8];
+        char out_2[200];
+        u8 unused_3[512];
+    } frame;
     s32 self = (s32)this;
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    if (a1 < 0 || a1 > 19 || a2 == 0 || a3 < 100) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a8b94c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x1af7);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 tried_linked;
+    Club *club;
+    s8 i;
+    Person *team_mate;
+    Person *person;
+    s32 position_found;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    if (shirt < 0 || shirt > 19 || out == 0 || out_size < 100) {
+        REPORT_ERROR(tactics_screens_source, 0x1af7);
     } else {
-        *(s8 *)a2 = 0;
-        if (a6 == 0 || *(s32 *)(self + 3557) != 0) {
-            v5 = ((T *)self)->fn_008ab480(a1, a6);
+        *(s8 *)out = 0;
+        if (opponent == 0 || *(s32 *)(self + 3557) != 0) {
+            person = (Person *)((T *)self)->get_shirt_person(shirt, opponent);
             if (*(s32 *)(self + 16) > -1) {
-                if (a6 != 0) {
-                    v8 = *(s8 *)(self + 3562);
-                    v9 = self + v8 * 1572;
+                if (opponent != 0) {
+                    value_2 = *(s8 *)(self + 3562);
+                    value_3 = self + value_2 * 1572;
                 } else {
-                    v8 = *(s8 *)(self + 3561);
-                    v9 = self + v8 * 1572;
+                    value_2 = *(s8 *)(self + 3561);
+                    value_3 = self + value_2 * 1572;
                 }
-                v7 = v9 + v8;
-                v10 = a1 * 73;
-                if (*(s8 *)(v10 + v7 + 453) != -5) {
-                    fn_0053e140(*(s32 *)(v10 + v7 + 432), *(s32 *)(v10 + v7 + 436), *(s32 *)(v10 + v7 + 440), a2, a3, a5, *(s32 *)(v10 + v7 + 424));
+                value = value_3 + value_2;
+                value_4 = shirt * 73;
+                if (*(s8 *)(value_4 + value + 453) != -5) {
+                    format_name_by_indexes((Club *)*(s32 *)(value_4 + value + 432), (Club *)*(s32 *)(value_4 + value + 436), (char *)*(s32 *)(value_4 + value + 440), (char *)out, out_size, style, *(s32 *)(value_4 + value + 424));
                     goto L20_l;
                 }
-                if (a4 == 0) {
-                    v6 = ((T *)self)->fn_008aa9d0(a1, (u32)&(*(s32 *)(whole_frame + 4)), a6);
+                if (names_only == 0) {
+                    position_found = ((T *)self)->get_shirt_position(shirt, (u32)&frame.slot, opponent);
                 } else {
                     goto L34_l;
                 }
             } else {
-                if (v5 != 0) {
-                    fn_0053dba0(v5, a2, a3, a5);
+                if (person != 0) {
+                    format_person_name(person, (char *)out, out_size, style);
                     goto L20_l;
                 }
-                if (a4 != 0) {
+                if (names_only != 0) {
                     goto L34_l;
                 }
-                v6 = ((T *)self)->fn_008aa9d0(a1, (u32)&(*(s32 *)(whole_frame + 4)), a6);
+                position_found = ((T *)self)->get_shirt_position(shirt, (u32)&frame.slot, opponent);
             }
-            if (v6 != 0) {
-                return fn_005b7580(((T *)(self + 3652))->fn_005b2ae0(*&(*(s32 *)(whole_frame + 4)), 0), a2, a3, 1);
+            if (position_found != 0) {
+                return describe_position_mask(((Formation *)(self + 3652))->get_slot_player(frame.slot, 0), (char *)out, out_size, 1);
             }
             goto L34_l;
         L20_l:;
             ;
-            if ((s8)a5 == 5) {
-                if (a6 != 0) {
-                    v2 = *(s32 *)(self + 3557);
+            if ((s8)style == 5) {
+                if (opponent != 0) {
+                    club = (Club *)*(s32 *)(self + 3557);
                 } else {
-                    v2 = *(s32 *)self;
+                    club = (Club *)*(s32 *)self;
                 }
-                v1 = 0;
+                tried_linked = 0;
                 while (1) {
-                    v3 = 0;
-                    while (v3 < 50) {
-                        v4 = *(s32 *)(v2 + v3 * 4 + 215);
-                        if (v4 != 0 && v4 != v5) {
-                            fn_0053dba0(v4, (u32)(*(u8 (*)[200])(whole_frame + 16)), 200, 5);
-                            if (fn_0090c1d0((u32)(*(u8 (*)[200])(whole_frame + 16)), a2, 1, 0) == 0) {
-                                return ((T *)self)->fn_008aa550(a1, a2, a3, a4, 2, a6);
+                    i = 0;
+                    while (i < 50) {
+                        team_mate = club->squad[i];
+                        if (team_mate != 0 && team_mate != person) {
+                            format_person_name(team_mate, frame.out_2, 200, 5);
+                            if (compare_text_folded(frame.out_2, (char *)out, 1, 0) == 0) {
+                                return ((T *)self)->format_shirt_player_name(shirt, out, out_size, names_only, 2, opponent);
                             }
                         }
-                        v3 = v3 + 1;
+                        i++;
                     }
-                    v2 = fn_00540a50(v2, 0, 1);
-                    if (v2 != 0 && v1 == 0) {
-                        v1 = 1;
+                    club = get_linked_club(club, 0, 1);
+                    if (club != 0 && tried_linked == 0) {
+                        tried_linked = 1;
                     } else {
                         break;
                     }

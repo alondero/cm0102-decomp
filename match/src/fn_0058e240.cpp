@@ -1,16 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0058e240(s32 a1, s32 a2)
+s32 compare_nations_by_rating(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)a1;
-    v1 = *(s32 *)a2;
-    if (*(float *)(v2 + 12) < *(float *)(v1 + 12)) {
+    s32 value = *(s32 *)first;
+    s32 value_2 = *(s32 *)second;
+    if (*(float *)(value + 12) < *(float *)(value_2 + 12)) {
         return 1;
     }
-    if (*(float *)(v2 + 12) > *(float *)(v1 + 12)) {
+    if (*(float *)(value + 12) > *(float *)(value_2 + 12)) {
         return -1;
     }
     return 0;

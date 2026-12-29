@@ -1,42 +1,30 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00b74318;
-s32 fn_00669bd0(s32, s32, s32);
+#include "game.h"
 struct T {
-    u16 fn_0054cdb0(s32, s32);
-    u32 fn_0062ce30(s32);
-    s8 fn_0076d780(s32, s32);
-    s32 fn_0076e040(s32, s32);
+    u16 get_days_since(s32, s32);  // fn_0054cdb0
 };
-
+void before() {}
 inline void *operator new(unsigned int, void *place) { return place; }
 
-u32 T::fn_0062ce30(s32 a1)
+u32 Injury::is_protected_from_injury(Person *player)
 {
-    u8 record_0[16];
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v2 = 0;
-    Date o_frame_10;
-    Date &o_frame_0 = *new (record_0) Date;
-    if (a1 == 0) {
+    char text[16];
+    Club *club;
+    s32 *squad_record;
+    s32 value = 0;
+    Date date;
+    Date &date_2 = *(new (text) Date);
+    if (player == 0) {
         return 1;
     }
-    v4 = *(s32 *)(a1 + 36);
-    if (v4 != 0) {
-        v3 = ((T *)g_00b74318)->fn_0076e040(*(s32 *)(*(s32 *)(a1 + 36) + 83), ((T *)g_00b74318)->fn_0076d780(v4, (u8)(*(s8 *)(a1 + 94) & 8)));
-        *(s32 *)&(*(u8 (*)[8])(record_0 + 8)) = *(s32 *)v3;
-        *(s32 *)((u8 *)&(*(u8 (*)[8])(record_0 + 8)) + 4) = *(s32 *)(v3 + 4);
-        v2 = date_later((u32)(u8 *)&(*(u8 (*)[8])(record_0 + 8)), (u32)g_00ae2c90);
+    s32 national_job_nation = (s32)player->national_job_nation;
+    if (national_job_nation != 0) {
+        squad_record = (s32 *)competition_manager->get_squad_record(*(s32 *)player->national_job_nation->code, competition_manager->get_squad_type((Club *)national_job_nation, (u8)(player->playing_squad & 8)));
+        *(s32 *)(u8 (*)[8])(s32)&text[8] = *squad_record;
+        *(s32 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 4) = squad_record[1];
+        value = date_later((u32)(u8 *)(u8 (*)[8])(s32)&text[8], (u32)&game_date);
     }
-    v1 = *(s32 *)(a1 + 57);
-    if (v1 != 0 && v2 == 0 && *(s32 *)(v1 + 475) == -1 && fn_00669bd0(v1, (u32)(u8 *)&o_frame_10, (u32)(u8 *)&o_frame_0) == 0 && ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)&o_frame_0, *(s32 *)((u8 *)&o_frame_0 + 4)) < 40) {
+    club = player->club;
+    if (club != 0 && value == 0 && club->euro_flag == -1 && get_club_season_dates(club, (u32)&date, (u32)(u8 *)&date_2) == 0 && ((T *)&game_date)->get_days_since(*(s32 *)&date_2, *(s32 *)((u8 *)&date_2 + 4)) < 40) {
         return 1;
     }
     return 0;

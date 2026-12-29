@@ -1,28 +1,17 @@
-#include "match.h"
-
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-struct T {
-    s32 fn_004cc930(s32);
-    void fn_004cd230(s32, s32);
-    s32 fn_0068d1b0();
-};
 
-s32 T::fn_004cc930(s32 a1)
+s32 ContractManager::respond_to_offer_entry(s32 decision)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    *(s32 *)(*(s32 *)(self + 52) + 10) = *(s32 *)(*(s32 *)(self + 52) + 2);
-    v1 = ((T *)*(s32 *)(self + 52))->fn_0068d1b0();
-    while (v1 != 0) {
-        if (*(s32 *)v1 == *(s32 *)(a1 + 12) && *(s32 *)(v1 + 4) == *(s32 *)(a1 + 8) && *(s8 *)(v1 + 98) == 0) {
-            *(s8 *)(v1 + 98) = 1;
-            ((T *)self)->fn_004cd230(*(s32 *)(a1 + 12), *(s32 *)(a1 + 32));
-            goto L7_l;
+    this->offer_list->field_a = this->offer_list->field_2;
+    s32 offer = this->offer_list->next_item();
+    while (offer != 0) {
+        if (*(s32 *)offer == *(s32 *)(decision + 12) && *(s32 *)(offer + 4) == *(s32 *)(decision + 8) && *(s8 *)(offer + 98) == 0) {
+            *(s8 *)(offer + 98) = 1;
+            schedule_offer_decision((Person *)*(s32 *)(decision + 12), *(s32 *)(decision + 32));
+            break;
         }
-        v1 = ((T *)*(s32 *)(self + 52))->fn_0068d1b0();
+        offer = this->offer_list->next_item();
     }
-L7_l:;
-    ;
-    return *(s16 *)(*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110 + 97) + 11) / 500 > *(s16 *)(*(s32 *)g_00ae23b4 + *(s32 *)(a1 + 8) * 581 + 128);
+    return *(s16 *)(*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(decision + 12) * 110 + 97) + 11) / 500 > clubs[*(s32 *)(decision + 8)].reputation;
 }

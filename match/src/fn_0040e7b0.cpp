@@ -1,54 +1,34 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cfa0c[];
-extern "C" u8 g_00ad9c5c[];
-extern "C" u8 g_00b63d60[];
-extern "C" u8 g_00b63d64[];
-extern "C" u8 g_00b63d70[];
-extern "C" u8 g_00b64738[];
-
-s32 fn_0040e7b0(s32 a1)
+s32 is_club_in_main_table(Club *club)
 {
-    s16 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v2 = *(s32 *)g_00ad9c5c;
-    if (v2 == 0) {
-        v8 = *(s8 *)g_00b64738;
-        v3 = 0;
-        if (v8 > 0) {
-            v10 = *(s32 *)g_009cfa0c;
-            while (v3 < v8) {
-                v9 = v3 * 72;
-                v11 = *(s32 *)((u32)g_00b63d64 + v9);
-                if (v11 != 0 && *(s32 *)v11 == v10 && *(s32 *)((u32)g_00b63d60 + v9) == 0) {
-                    v2 = *(s32 *)*(s32 *)((u32)g_00b63d70 + v3 * 72);
-                    *(s32 *)g_00ad9c5c = v2;
-                    goto L9_l;
+    s32 competition = g_00ad9c5c;
+    if (competition == 0) {
+        s16 active_nation_count_2 = active_nation_count;
+        s16 index = 0;
+        if (active_nation_count_2 > 0) {
+            s32 value = g_009cfa0c;
+            while (index < active_nation_count_2) {
+                s32 value_2 = index * 72;
+                s32 value_3 = *(s32 *)((u32)nation_slot_continents + value_2);
+                if (value_3 != 0 && *(s32 *)value_3 == value && *(s32 *)((u32)nation_season_table + value_2) == 0) {
+                    competition = *(s32 *)*(s32 *)((u32)nation_competition_lists + index * 72);
+                    g_00ad9c5c = competition;
+                    break;
                 }
-                v3 = v3 + 1;
+                index++;
             }
         }
     }
-L9_l:;
-    ;
-    v4 = 0;
-    v5 = *(s32 *)*(s32 *)(v2 + 12);
-    if (*(s16 *)(v2 + 62) > 0) {
-        while (v4 < *(s16 *)(v2 + 62)) {
-            v6 = v4 * 6;
-            if (*(s32 *)(*(s32 *)(v2 + 167) + v6) == a1 || *(s32 *)(v6 + *(s32 *)(v5 + 167)) == a1) {
+    s16 row = 0;
+    s32 group = *(s32 *)*(s32 *)(competition + 12);
+    if (*(s16 *)(competition + 62) > 0) {
+        while (row < *(s16 *)(competition + 62)) {
+            s32 value_4 = row * 6;
+            if (*(s32 *)(*(s32 *)(competition + 167) + value_4) == (s32)club || *(s32 *)(value_4 + *(s32 *)(group + 167)) == (s32)club) {
                 return 1;
             }
-            v4 = v4 + 1;
+            row++;
         }
     }
     return 0;

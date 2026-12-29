@@ -1,16 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_005184d0(s32);
-    void fn_00769c70(s32, s32);
-};
-
-void T::fn_005184d0(s32 a1)
+void ArgentinaRules::forward_award_winner(TeamAward *award)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 4);
-    if (a1 == *(s32 *)v1 || a1 == *(s32 *)(v1 + 12) || a1 == *(s32 *)(v1 + 24)) {
-        ((T *)self)->fn_00769c70(*(s32 *)*(s32 *)(a1 + 9), a1);
+    TeamAward **awards;
+    awards = (TeamAward **)this->windows;
+    if (award == *awards || award == awards[3] || award == awards[6]) {
+        pick_team_of_week(*(s32 *)award->division, award);
     }
 }

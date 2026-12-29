@@ -1,33 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00934b60(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
-u32 fn_00936510(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s16 a6, s16 a7)
+u32 hint_outline(s32 hinter, s32 outline, s32 command, s32 direction, s32 mode, s16 is_light, s16 extra_points)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    *(s32 *)(a1 + 1096) = a6 != 0;
-    switch ((s16)a3) {
+    s32 point_total;
+    s32 j;
+    s32 *source;
+    s32 i;
+    s32 target;
+    *(s32 *)(hinter + 1096) = is_light != 0;
+    switch ((s16)command) {
     case 0:
-        v6 = *(s32 *)(a2 + 24);
-        v2 = a7 + *(s16 *)(a2 + 2);
-        v8 = *(s32 *)(a1 + 968);
-        for (v7 = 0; v7 < v2; v7 = v7 + 1) {
-            *(s32 *)(v8 + v7 * 4) = *(s32 *)(v6 + v7 * 4);
+        source = (s32 *)*(s32 *)(outline + 24);
+        point_total = extra_points + *(s16 *)(outline + 2);
+        target = *(s32 *)(hinter + 968);
+        for (i = 0; i < point_total; i++) {
+            ((s32 *)target)[i] = source[i];
         }
-        *(s32 *)(a2 + 32) = *(s32 *)(v6 + *(s16 *)(a2 + 2) * 4 + 4) - *(s32 *)(v6 + *(s16 *)(a2 + 2) * 4);
-        v6 = *(s32 *)(a2 + 28);
-        v8 = *(s32 *)(a1 + 972);
-        for (v3 = 0; v3 < v2; v3 = v3 + 1) {
-            *(s32 *)(v8 + v3 * 4) = *(s32 *)(v3 * 4 + v6);
+        *(s32 *)(outline + 32) = source[*(s16 *)(outline + 2) + 1] - source[*(s16 *)(outline + 2)];
+        source = (s32 *)*(s32 *)(outline + 28);
+        target = *(s32 *)(hinter + 972);
+        for (j = 0; j < point_total; j++) {
+            ((s32 *)target)[j] = source[j];
         }
         break;
     }
-    v1 = fn_00934b60(a1, a2, a4, a5, a3, 0, 0, 0, 0);
-    *(s32 *)(a2 + 36) = *(s32 *)(*(s32 *)(a2 + 24) + *(s16 *)(a2 + 2) * 4 + 4) - *(s32 *)(*(s32 *)(a2 + 24) + *(s16 *)(a2 + 2) * 4) + 32 >> 6;
-    return v1;
+    s32 result = run_auto_hinter(hinter, outline, direction, mode, command, 0, 0, 0, 0);
+    *(s32 *)(outline + 36) = ((s32 *)*(s32 *)(outline + 24))[*(s16 *)(outline + 2) + 1] - ((s32 *)*(s32 *)(outline + 24))[*(s16 *)(outline + 2)] + 32 >> 6;
+    return result;
 }

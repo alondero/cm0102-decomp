@@ -1,32 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b63d60[];
-extern "C" u8 g_00b63d74[];
-u32 fn_0053b900(u32 *);
-
-u8 fn_0048dee0(u32 obj)
+u8 get_club_detail_level(Club *obj)
 {
-    u32 wanted;
-    s8 index;
-    u32 record;
-    u8 flag;
-    u32 ret;
-    u32 negated;
-    u16 low;
-    wanted = *(u32 *)(obj + 0x53u);
-    if (wanted != 0u) {
-        for (index = 0u; (s32)index < 0x23; index = (u8)(index + 1u)) {
-            record = *(u32 *)((u32)g_00b63d60 + (u32)index * 0x48u);
-            if (record != 0u) {
-                flag = *(u8 *)(record + 0x11cu);
+    Nation *wanted;
+    Nation *record;
+    wanted = obj->nation;
+    if ((u32)wanted != 0u) {
+        for (s8 index = 0u; (s32)index < 0x23; index = (u8)(index + 1u)) {
+            record = (Nation *)*(u32 *)((u32)nation_season_table + (u32)index * 0x48u);
+            if ((u32)record != 0u) {
+                u8 flag = *(u8 *)&record->league_selected;
                 if (flag != 0u && record == wanted) {
-                    return *(u8 *)((u32)g_00b63d74 + (u32)index * 0x48u);
+                    return *(u8 *)((u32)nation_slot_details + (u32)index * 0x48u);
                 }
             }
         }
     }
-    ret = fn_0053b900((u32 *)obj);
-    negated = 0u - ret;
-    low = ret != 0u ? 0u : 3u;
+    u32 ret = is_human_club(obj);
+    u32 negated = 0u - ret;
+    u16 low = ret != 0u ? 0u : 3u;
     return low;
 }

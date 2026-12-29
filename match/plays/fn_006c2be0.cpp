@@ -1,5 +1,7 @@
-#include "match.h"
-
+#include "game.h"
+struct T {
+    s16 get_player_flags();  // fn_00717410
+};
 struct Bits0_4 {
     u8 field : 4;
 };
@@ -7,100 +9,92 @@ struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-struct T {
-    void fn_006c2be0(s32, s32, s32, u32);
-    s8 fn_00714d30();
-    s8 fn_00716270();
-    s8 fn_00716310();
-    s16 fn_00717410();
-};
 
-void T::fn_006c2be0(s32 a1, s32 a2, s32 a3, u32 a4)
+void MatchEng::get_formation_position(MatchPl *player, s32 out_x, s32 out_y, s32 unused_flag)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s8 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s8 v20;
-    s8 v21;
-    s32 v22;
-    s8 v23;
-    s8 v24;
-    s8 v25;
-    s8 v26;
-    s32 v27;
-    s32 v28;
-    s8 v29;
-    s32 v30;
-    s32 v31;
-    s8 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s8 v36;
-    s8 v37;
-    s8 v38;
-    s32 v39;
-    s8 v40;
-    v32 = *(s8 *)(self + 0x8ea7);
-    v29 = *(s8 *)(self + 0x8ea8);
-    v31 = (u8)v32;
-    v28 = (u8)v29;
-    if (v32 < 0) {
-        v31 = 0;
-    } else if (v32 >= 9) {
-        v31 = 8;
+    s8 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 ball_row;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 value_11;
+    s8 value_12;
+    s8 team;
+    s32 value_13;
+    s8 has_possession;
+    s32 value_14;
+    s32 value_15;
+    s32 value_16;
+    s8 value_17;
+    s8 value_18;
+    s32 value_19;
+    s8 value_20;
+    s8 value_21;
+    s8 value_22;
+    s8 value_23;
+    s32 value_24;
+    s32 value_25;
+    s8 ball_y;
+    s32 value_26;
+    s32 value_27;
+    s8 ball_x;
+    s32 value_28;
+    s32 value_29;
+    s32 value_30;
+    s8 ball_row_2;
+    s8 ball_column;
+    s8 team_index;
+    MatchPl *delivery_target;
+    s8 restart_team;
+    ball_x = this->ball_column;
+    ball_y = this->ball_row;
+    value_27 = (u8)ball_x;
+    value_25 = (u8)ball_y;
+    if (ball_x < 0) {
+        value_27 = 0;
+    } else if (ball_x >= 9) {
+        value_27 = 8;
     }
-    if (v29 < 0) {
-        v28 = 0;
-    } else if (v29 >= 12) {
-        v28 = 11;
+    if (ball_y < 0) {
+        value_25 = 0;
+    } else if (ball_y >= 12) {
+        value_25 = 11;
     }
-    v14 = *(s8 *)(a1 + 39);
-    v13 = v14 == 1;
-    v38 = ((T *)a1)->fn_00714d30();
-    v40 = *(s8 *)(self + 0x8eae);
-    if (v40 != (v38 == 0)) {
-        v16 = 1;
-        if (v38 != v40) {
-            v39 = *(s32 *)(self + 0xf57a);
-            if (v39 != 0) {
-                v16 = 1;
-                if (*(s8 *)(v39 + 39) == v38) {
+    team = player->team_side;
+    value_12 = team == 1;
+    team_index = player->get_team_index();
+    restart_team = this->restart_team;
+    if (restart_team != (team_index == 0)) {
+        has_possession = 1;
+        if (team_index != restart_team) {
+            delivery_target = this->delivery_target;
+            if (delivery_target != 0) {
+                has_possession = 1;
+                if (delivery_target->team_side == team_index) {
                     goto L24_l;
                 }
             }
-            v36 = *(s8 *)(self + 0x8ea8);
-            v37 = *(s8 *)(self + 0x8ea7);
-            if (v38 == 0) {
-                if (v37 >= 2 && v37 <= 6 && v36 >= 10) {
-                    if (v36 > 11) {
+            ball_row_2 = this->ball_row;
+            ball_column = this->ball_column;
+            if (team_index == 0) {
+                if (ball_column >= 2 && ball_column <= 6 && ball_row_2 >= 10) {
+                    if (ball_row_2 > 11) {
                         goto L23_l;
                     }
                 } else {
                     goto L23_l;
                 }
-            } else if (v37 < 2 || v37 > 6 || v36 < 0 || v36 > 1) {
+            } else if (ball_column < 2 || ball_column > 6 || ball_row_2 < 0 || ball_row_2 > 1) {
                 goto L23_l;
             }
-            v16 = 1;
-            if (*(s8 *)(self + 0x8ea9) != -1) {
+            has_possession = 1;
+            if (this->field_8ea9 != -1) {
                 goto L24_l;
             }
         } else {
@@ -109,184 +103,184 @@ void T::fn_006c2be0(s32 a1, s32 a2, s32 a3, u32 a4)
     }
 L23_l:;
     ;
-    v16 = 0;
+    has_possession = 0;
 L24_l:;
     ;
-    if (*(s8 *)(self + 0x8eb1) > 0) {
-        if (v16 != 0) {
-            if (((T *)a1)->fn_00716270() != 0) {
-                *(s8 *)a2 = *(s8 *)(a1 + 258);
-                *(s8 *)a3 = *(s8 *)(a1 + 259);
+    if (this->field_8eb1 > 0) {
+        if (has_possession != 0) {
+            if (player->get_forward_run_instruction() != 0) {
+                *(s8 *)out_x = player->pitch_column;
+                *(s8 *)out_y = player->pitch_row;
                 goto L31_l;
             }
-        } else if (((T *)a1)->fn_00716310() != 0) {
-            *(s8 *)a2 = *(s8 *)(a1 + 258);
-            *(s8 *)a3 = *(s8 *)(a1 + 259);
+        } else if (player->get_ball_instruction() != 0) {
+            *(s8 *)out_x = player->pitch_column;
+            *(s8 *)out_y = player->pitch_row;
             goto L31_l;
         }
-        v34 = (s8)v31;
-        v35 = self + (v14 == 1) * 4 + 0xf56e;
-        v33 = (s8)v28;
-        *(s8 *)a2 = ((Bits0_4 *)(*(s32 *)v35 + v16 * 108 + *(s8 *)(a1 + 25) * 216 + v34 * 12 + v33))->field;
-        *(s8 *)a3 = ((Bits4_4 *)(*(s32 *)v35 + v16 * 108 + *(s8 *)(a1 + 25) * 216 + v34 * 12 + v33))->field;
+        value_29 = (s8)value_27;
+        value_30 = (s32)this + (team == 1) * 4 + 0xf56e;
+        value_28 = (s8)value_25;
+        *(s8 *)out_x = ((Bits0_4 *)(*(s32 *)value_30 + has_possession * 108 + player->position_slot * 216 + value_29 * 12 + value_28))->field;
+        *(s8 *)out_y = ((Bits4_4 *)(*(s32 *)value_30 + has_possession * 108 + player->position_slot * 216 + value_29 * 12 + value_28))->field;
     L31_l:;
         ;
-        if (*(s8 *)a3 < 0) {
-            *(s8 *)a3 = 0;
+        if (*(s8 *)out_y < 0) {
+            *(s8 *)out_y = 0;
         }
-        if (*(s8 *)a3 >= 12) {
-            *(s8 *)a3 = 11;
+        if (*(s8 *)out_y >= 12) {
+            *(s8 *)out_y = 11;
         }
-        if (*(s8 *)a2 < 0) {
-            *(s8 *)a2 = 0;
+        if (*(s8 *)out_x < 0) {
+            *(s8 *)out_x = 0;
         }
-        if (*(s8 *)a2 >= 9) {
-            *(s8 *)a2 = 8;
+        if (*(s8 *)out_x >= 9) {
+            *(s8 *)out_x = 8;
             return;
         }
     } else {
-        v15 = v14 == 1;
-        v30 = (s8)v31;
-        v27 = (s8)v28;
-        *(s8 *)a2 = ((Bits0_4 *)(*(s32 *)(self + v15 * 4 + 0xf56e) + v16 * 108 + *(s8 *)(a1 + 25) * 216 + v30 * 12 + v27))->field;
-        *(s8 *)a3 = ((Bits4_4 *)(*(s32 *)(self + v15 * 4 + 0xf56e) + v16 * 108 + *(s8 *)(a1 + 25) * 216 + v30 * 12 + v27))->field;
-        if (((T *)a1)->fn_00717410() != 1) {
-            v19 = v15 + self;
-            v18 = v15 * 6370 + v19;
-            v17 = v18 + 0x9766;
-            v22 = *(s32 *)(v18 + 0x9766);
-            if ((v22 & 0x1000) != 0 && *(s8 *)(v15 + self + 6) == 0) {
-                v26 = *(s8 *)a3;
-                if (v14 == 1) {
-                    v25 = v26 + 1;
+        value_13 = team == 1;
+        value_26 = (s8)value_27;
+        value_24 = (s8)value_25;
+        *(s8 *)out_x = ((Bits0_4 *)(*(s32 *)((s32)this + value_13 * 4 + 0xf56e) + has_possession * 108 + player->position_slot * 216 + value_26 * 12 + value_24))->field;
+        *(s8 *)out_y = ((Bits4_4 *)(*(s32 *)((s32)this + value_13 * 4 + 0xf56e) + has_possession * 108 + player->position_slot * 216 + value_26 * 12 + value_24))->field;
+        if (((T *)player)->get_player_flags() != 1) {
+            value_16 = value_13 + (s32)this;
+            value_15 = value_13 * 6370 + value_16;
+            value_14 = value_15 + 0x9766;
+            value_19 = *(s32 *)(value_15 + 0x9766);
+            if ((value_19 & 0x1000) != 0 && *(s8 *)(value_13 + (s32)this + 6) == 0) {
+                value_23 = *(s8 *)out_y;
+                if (team == 1) {
+                    value_22 = value_23 + 1;
                 } else {
-                    v25 = v26 - 1;
+                    value_22 = value_23 - 1;
                 }
-                *(s8 *)a3 = v25;
-                if (v25 < 0) {
-                    *(s8 *)a3 = 0;
+                *(s8 *)out_y = value_22;
+                if (value_22 < 0) {
+                    *(s8 *)out_y = 0;
                 }
-                if (*(s8 *)a3 >= 12) {
-                    *(s8 *)a3 = 11;
+                if (*(s8 *)out_y >= 12) {
+                    *(s8 *)out_y = 11;
                 }
-                if (*(s8 *)a2 < 0) {
-                } else {
-                    goto L73_l;
-                }
-            } else if ((v22 & 0x10000) != 0 && v16 != 0) {
-                v24 = *(s8 *)a3;
-                if (v14 == 1) {
-                    v23 = v24 - 1;
-                } else {
-                    v23 = v24 + 1;
-                }
-                *(s8 *)a3 = v23;
-                if (v23 < 0) {
-                    *(s8 *)a3 = 0;
-                }
-                if (*(s8 *)a3 >= 12) {
-                    *(s8 *)a3 = 11;
-                }
-                if (*(s8 *)a2 < 0) {
+                if (*(s8 *)out_x < 0) {
                 } else {
                     goto L73_l;
                 }
-            } else if ((v22 & 0x8000) != 0 && v16 == 0) {
-                v21 = *(s8 *)a3;
-                if (v14 == 1) {
-                    v20 = v21 + 1;
+            } else if ((value_19 & 0x10000) != 0 && has_possession != 0) {
+                value_21 = *(s8 *)out_y;
+                if (team == 1) {
+                    value_20 = value_21 - 1;
                 } else {
-                    v20 = v21 - 1;
+                    value_20 = value_21 + 1;
                 }
-                *(s8 *)a3 = v20;
-                if (v20 < 0) {
-                    *(s8 *)a3 = 0;
+                *(s8 *)out_y = value_20;
+                if (value_20 < 0) {
+                    *(s8 *)out_y = 0;
                 }
-                if (*(s8 *)a3 >= 12) {
-                    *(s8 *)a3 = 11;
+                if (*(s8 *)out_y >= 12) {
+                    *(s8 *)out_y = 11;
                 }
-                if (*(s8 *)a2 >= 0) {
+                if (*(s8 *)out_x < 0) {
+                } else {
+                    goto L73_l;
+                }
+            } else if ((value_19 & 0x8000) != 0 && has_possession == 0) {
+                value_18 = *(s8 *)out_y;
+                if (team == 1) {
+                    value_17 = value_18 + 1;
+                } else {
+                    value_17 = value_18 - 1;
+                }
+                *(s8 *)out_y = value_17;
+                if (value_17 < 0) {
+                    *(s8 *)out_y = 0;
+                }
+                if (*(s8 *)out_y >= 12) {
+                    *(s8 *)out_y = 11;
+                }
+                if (*(s8 *)out_x >= 0) {
                     goto L73_l;
                 }
             } else {
                 goto L76_l;
             }
-            *(s8 *)a2 = 0;
+            *(s8 *)out_x = 0;
         L73_l:;
             ;
-            if (*(s8 *)a2 >= 9) {
-                *(s8 *)a2 = 8;
+            if (*(s8 *)out_x >= 9) {
+                *(s8 *)out_x = 8;
             }
         L76_l:;
             ;
-            if ((*(s32 *)v17 & 0x4000) != 0) {
-                if (v16 != 0 && *(s8 *)(v15 + self + 6) == 0) {
-                    if (v13 != 0) {
-                        v1 = *(s8 *)a3 += 2;
-                        if (v1 > 11) {
-                            *(s8 *)a3 = 11;
+            if ((*(s32 *)value_14 & 0x4000) != 0) {
+                if (has_possession != 0 && *(s8 *)(value_13 + (s32)this + 6) == 0) {
+                    if (value_12 != 0) {
+                        value = *(s8 *)out_y += 2;
+                        if (value > 11) {
+                            *(s8 *)out_y = 11;
                             return;
                         }
                     } else {
-                        v1 = *(s8 *)a3 -= 2;
-                        if (v1 < 0) {
-                            *(s8 *)a3 = 0;
+                        value = *(s8 *)out_y -= 2;
+                        if (value < 0) {
+                            *(s8 *)out_y = 0;
                             return;
                         }
                     }
                 } else {
-                    v7 = *(s8 *)(self + 0x8ea8);
-                    if (v13 != 0) {
-                        v12 = *(s8 *)a3;
-                        v11 = v7 + 2;
-                        if (v11 <= v12) {
-                            v11 = v12;
+                    ball_row = this->ball_row;
+                    if (value_12 != 0) {
+                        value_11 = *(s8 *)out_y;
+                        value_10 = ball_row + 2;
+                        if (value_10 <= value_11) {
+                            value_10 = value_11;
                         }
-                        *(s8 *)a3 = v11;
-                        if ((s8)v11 < 9) {
-                            v10 = 9;
+                        *(s8 *)out_y = value_10;
+                        if ((s8)value_10 < 9) {
+                            value_9 = 9;
                         } else {
-                            v10 = (s8)v11;
+                            value_9 = (s8)value_10;
                         }
-                        *(s8 *)a3 = v10;
-                        v8 = (s8)v10;
-                        v9 = *(s8 *)(self + 0x8ea8) + 4;
-                        if (v9 < v8) {
-                            v8 = v9;
+                        *(s8 *)out_y = value_9;
+                        value_7 = (s8)value_9;
+                        value_8 = this->ball_row + 4;
+                        if (value_8 < value_7) {
+                            value_7 = value_8;
                         }
-                        v1 = v8;
-                        *(s8 *)a3 = v8;
-                        if ((s8)v8 > 11) {
-                            *(s8 *)a3 = 11;
+                        value = value_7;
+                        *(s8 *)out_y = value_7;
+                        if ((s8)value_7 > 11) {
+                            *(s8 *)out_y = 11;
                             return;
                         }
                     } else {
-                        v6 = *(s8 *)a3;
-                        v5 = v7 - 2;
-                        if (v5 >= v6) {
-                            v5 = v6;
+                        value_6 = *(s8 *)out_y;
+                        value_5 = ball_row - 2;
+                        if (value_5 >= value_6) {
+                            value_5 = value_6;
                         }
-                        *(s8 *)a3 = v5;
-                        if ((s8)v5 > 2) {
-                            v4 = 2;
+                        *(s8 *)out_y = value_5;
+                        if ((s8)value_5 > 2) {
+                            value_4 = 2;
                         } else {
-                            v4 = (s8)v5;
+                            value_4 = (s8)value_5;
                         }
-                        *(s8 *)a3 = v4;
-                        v2 = (s8)v4;
-                        v3 = *(s8 *)(self + 0x8ea8) - 4;
-                        if (v3 > v2) {
-                            v2 = v3;
+                        *(s8 *)out_y = value_4;
+                        value_2 = (s8)value_4;
+                        value_3 = this->ball_row - 4;
+                        if (value_3 > value_2) {
+                            value_2 = value_3;
                         }
-                        v1 = v2;
-                        *(s8 *)a3 = v2;
-                        if ((s8)v2 < 0) {
-                            *(s8 *)a3 = 0;
+                        value = value_2;
+                        *(s8 *)out_y = value_2;
+                        if ((s8)value_2 < 0) {
+                            *(s8 *)out_y = 0;
                             return;
                         }
                     }
                 }
-                *(s8 *)a3 = v1;
+                *(s8 *)out_y = value;
             }
         }
     }

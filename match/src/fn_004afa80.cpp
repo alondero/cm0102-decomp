@@ -1,47 +1,44 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0053b900(s32);
-
-s8 fn_004afa80(s32 a1, s32 a2)
+s8 get_home_side_choice(Club *club, Preferences *preferences_2)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (*(s32 *)(a2 + 24) == 0) {
-        if (*(s32 *)(*(s32 *)(a2 + 28) + 105) != 0) {
-            if (a1 == *(s32 *)(a2 + 28)) {
+    Person *favourite_staff;
+    Person *favourite_staff_2;
+    if (preferences_2->disliked_clubs[2] == 0) {
+        if (preferences_2->favourite_staff[0]->non_player != 0) {
+            if ((s32)club == (s32)preferences_2->favourite_staff[0]) {
                 return 1;
             }
             return 2;
         }
-    } else if (fn_0053b900(a1) != 0) {
-        if (*(s32 *)(*(s32 *)(a2 + 24) + 56) != 0 && *(s32 *)(*(s32 *)(*(s32 *)(a2 + 24) + 56) + 31) == *(s32 *)(a1 + 83)) {
+    } else if (is_human_club(club) != 0) {
+        if (*(s32 *)preferences_2->disliked_clubs[2]->short_name != 0 && *(s32 *)(*(s32 *)preferences_2->disliked_clubs[2]->short_name + 31) == (s32)club->nation) {
             return 1;
         }
-        v3 = *(s32 *)(a2 + 28);
-        if (v3 == a1) {
-            v3 = *(s32 *)(a2 + 32);
+        s32 favourite_staff_3 = (s32)preferences_2->favourite_staff[0];
+        if (favourite_staff_3 == (s32)club) {
+            favourite_staff_3 = (s32)preferences_2->favourite_staff[1];
         }
-        if (*(s32 *)(*(s32 *)(a2 + 24) + 56) != 0 && *(s32 *)(*(s32 *)(*(s32 *)(a2 + 24) + 56) + 31) == *(s32 *)(v3 + 83)) {
+        if (*(s32 *)preferences_2->disliked_clubs[2]->short_name != 0 && *(s32 *)(*(s32 *)preferences_2->disliked_clubs[2]->short_name + 31) == *(s32 *)(favourite_staff_3 + 83)) {
             return 2;
         }
     } else {
-        v2 = *(s32 *)(a2 + 28);
-        if (v2 == a1) {
-            v1 = *(s32 *)(a2 + 32);
+        favourite_staff_2 = preferences_2->favourite_staff[0];
+        if ((s32)favourite_staff_2 == (s32)club) {
+            favourite_staff = preferences_2->favourite_staff[1];
         } else {
-            v1 = v2;
+            favourite_staff = favourite_staff_2;
         }
-        if (*(s32 *)(a2 + 24) == *(s32 *)(a1 + 105) && *(s32 *)(a2 + 24) == *(s32 *)(v1 + 105)) {
-            if (a1 == v2) {
+        if ((s32)preferences_2->disliked_clubs[2] == (s32)club->stadium && (s32)preferences_2->disliked_clubs[2] == (s32)favourite_staff->non_player) {
+            if ((s32)club == (s32)favourite_staff_2) {
                 return 1;
             }
             return 2;
         }
-        if (*(s32 *)(a2 + 24) == *(s32 *)(a1 + 105)) {
+        if ((s32)preferences_2->disliked_clubs[2] == (s32)club->stadium) {
             return 1;
         }
-        if (*(s32 *)(a2 + 24) == *(s32 *)(v1 + 105)) {
+        if ((s32)preferences_2->disliked_clubs[2] == (s32)favourite_staff->non_player) {
             return 2;
         }
         return 3;

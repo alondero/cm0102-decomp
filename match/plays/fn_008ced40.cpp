@@ -1,85 +1,82 @@
-#include "match.h"
-
-s32 fn_00600a50(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    u32 fn_008ced40(u32, u32, u32, u32, u32, u32);
+    u32 is_transfer_window_open(u32, u32, u32, u32, u32, u32);  // fn_008ced40
 };
-struct V10_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual s32 call(s32, s32, s32, s32, s32); };
+SLOT(4, V10_0, s32, (s32, s32, s32, s32, s32));
 
-u32 T::fn_008ced40(u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
+u32 T::is_transfer_window_open(u32 club, u32 date, u32 person, u32 value, u32 value_2, u32 value_3)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s16 v11;
-    s8 v12;
-    s32 v13;
-    v10 = *(s32 *)&a1;
-    v13 = *(s32 *)(v10 + 83);
-    v12 = 0;
-    v8 = self + 2220;
-    while (v12 < 28) {
-        if (*(s32 *)(*(s32 *)v8 + 10) == v13) {
-            v7 = *(s32 *)v8;
+    Person *answer;
+    s32 out_reason;
+    s32 reason_out;
+    s32 second_answer;
+    s32 old_nation;
+    s32 date_args;
+    s32 rules;
+    s32 *rules_slot;
+    s32 extra;
+    Club *team;
+    s16 reason;
+    s8 i;
+    Nation *nation;
+    team = (Club *)*(s32 *)&club;
+    nation = team->nation;
+    i = 0;
+    rules_slot = (s32 *)((s32)this + 2220);
+    while (i < 28) {
+        if (*(s32 *)(*rules_slot + 10) == (s32)nation) {
+            rules = *rules_slot;
             goto L4_l;
         }
-        v12 = v12 + 1;
-        v8 = v8 + 4;
+        i++;
+        rules_slot++;
     }
-    v7 = 0;
+    rules = 0;
 L4_l:;
     ;
-    v2 = *(s32 *)((u8 *)&a1 + 20);
-    if (v2 != 0) {
-        *(s16 *)v2 = 0;
+    out_reason = *(s32 *)(&club + 5);
+    if (out_reason != 0) {
+        *(s16 *)out_reason = 0;
     }
-    if (v7 != 0) {
-        v6 = *(s32 *)((u8 *)&a1 + 8);
-        v1 = ((V10_0 *)v7)->call(v10, v6, *(s32 *)((u8 *)&a1 + 12), *(s32 *)((u8 *)&a1 + 4), (u32)&a1);
-        if (v2 != 0) {
-            *(s16 *)v2 = *(s16 *)&a1;
+    if (rules != 0) {
+        date_args = *(s32 *)(&club + 2);
+        answer = (Person *)(((V10_0 *)rules)->call((s32)team, date_args, *(s32 *)(&club + 3), *(s32 *)(&club + 1), (u32)&club));
+        if (out_reason != 0) {
+            *(s16 *)out_reason = *(s16 *)&club;
         }
-        if (v1 == 0) {
-            if (*(s32 *)((u8 *)&a1 + 16) != 0) {
-                if (fn_00600a50(v10, v1, 1, v1, v1) != 0) {
-                    v11 = *(s16 *)&a1;
-                    if (v11 != 20 && v11 != 21 && v11 != 31 && v11 != 17) {
-                        if (v2 != 0) {
-                            *(s16 *)v2 = v11;
+        if (answer == 0) {
+            if (*(s32 *)(&club + 4) != 0) {
+                if (is_managed_by_human(team, (s32)answer, 1, answer, (s32)answer) != 0) {
+                    reason = *(s16 *)&club;
+                    if (reason != 20 && reason != 21 && reason != 31 && reason != 17) {
+                        if (out_reason != 0) {
+                            *(s16 *)out_reason = reason;
                         }
                         return 0;
                     }
-                    v5 = *(s32 *)(v6 + 26);
-                    v9 = *(s32 *)((u8 *)&a1 + 4);
-                    *(s32 *)(v6 + 26) = *(s32 *)(v10 + 83);
-                    v4 = ((V10_0 *)v7)->call(v10, v6, *(s32 *)((u8 *)&a1 + 12), v9, (u32)&a1);
-                    *(s32 *)(v6 + 26) = v5;
-                    if (v4 == 0) {
-                        v3 = *(s32 *)((u8 *)&a1 + 20);
-                        if (v3 != 0) {
-                            *(s16 *)v3 = *(s16 *)&a1;
+                    old_nation = *(s32 *)(date_args + 26);
+                    extra = *(s32 *)(&club + 1);
+                    *(s32 *)(date_args + 26) = (s32)team->nation;
+                    second_answer = ((V10_0 *)rules)->call((s32)team, date_args, *(s32 *)(&club + 3), extra, (u32)&club);
+                    *(s32 *)(date_args + 26) = old_nation;
+                    if (second_answer == 0) {
+                        reason_out = *(s32 *)(&club + 5);
+                        if (reason_out != 0) {
+                            *(s16 *)reason_out = *(s16 *)&club;
                         }
                         return 0;
                     }
                 } else {
-                    if (v2 != 0) {
-                        *(s16 *)v2 = *(s16 *)&a1;
+                    if (out_reason != 0) {
+                        *(s16 *)out_reason = *(s16 *)&club;
                     }
                     return 0;
                 }
             } else {
-                return v1;
+                return (u32)answer;
             }
         } else {
-            return v1;
+            return (u32)answer;
         }
     }
     return 1;

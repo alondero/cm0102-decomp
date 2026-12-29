@@ -1,48 +1,35 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_004b4590(s32, u16, s32, u8, s32, s32);
+}
 
-extern "C" u8 g_00987c58[];
-extern "C" u8 g_00987c88[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00de1f64[];
-void fn_004b0b80(s32, s32, s32, s32, s32, s32);
-void fn_004b4420(s32, s32, s32, s32);
-void fn_004b4590(s32, u16, s32, u8, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_00411a30(s32, s32, s8, s16, s32, s32, s32, s32, s32, s32);
-    void fn_004ae660(s32);
-    void fn_004ae8a0(s32, s32, s32);
-};
-
-void T::fn_00411a30(s32 a1, s32 a2, s8 a3, s16 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10)
+void AusNsl::describe_placing_news(s32 club_index, char *round, s8 stage, s16 place, s32 match, s32 extra, s32 other, s32 value, s32 is_board, CompText *text_out)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (a3 == -1) {
-        if ((s8)a2 == 6) {
-            if (a9 != 0) {
-                fn_004b4590(a1, a4, *(s32 *)(self + 4), 6, a9, a10);
+    if (stage == -1) {
+        if ((s8)(s32)round == 6) {
+            if (is_board != 0) {
+                here::fn_004b4590(club_index, place, (s32)this->competition, 6, is_board, (s32)text_out);
             } else {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_00987c88, *(s8 *)(a1 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(a1 * 581 + *(s32 *)g_00ae23b4 + 82), a1 * 581 + *(s32 *)g_00ae23b4 + 56);
-        ((T *)a10)->fn_004ae660((u32)g_00de1f64);
-        ((T *)a10)->fn_004ae8a0(*(s32 *)g_00ae23b4 + a1 * 581 + 56, 2005, *(s32 *)g_00ae23b4 + a1 * 581);
+                format_text(text_buffer, g_00987c88, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+        text_out->set_text(text_buffer);
+        text_out->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
             }
         }
-    } else if (a3 == 0) {
-        if ((s8)a2 == 6) {
-            if (a9 != 0) {
-                fn_004b4590(a1, a4, *(s32 *)(self + 4), 6, a9, a10);
+    } else if (stage == 0) {
+        if ((s8)(s32)round == 6) {
+            if (is_board != 0) {
+                here::fn_004b4590(club_index, place, (s32)this->competition, 6, is_board, (s32)text_out);
             } else {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_00987c58, *(s8 *)(a1 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(a1 * 581 + *(s32 *)g_00ae23b4 + 82), a1 * 581 + *(s32 *)g_00ae23b4 + 56);
-        ((T *)a10)->fn_004ae660((u32)g_00de1f64);
-        ((T *)a10)->fn_004ae8a0(*(s32 *)g_00ae23b4 + a1 * 581 + 56, 2005, *(s32 *)g_00ae23b4 + a1 * 581);
+                format_text(text_buffer, g_00987c58, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+        text_out->set_text(text_buffer);
+        text_out->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
             }
         }
     } else {
-        if (a9 != 0) {
-            fn_004b0b80(a1, a5, a8, a2, a6, a10);
+        if (is_board != 0) {
+            format_cup_result_news(club_index, match, value, (s32)round, extra, text_out);
             return;
         }
-        fn_004b4420(a1, a5, a2, a10);
+        format_league_result_news(club_index, match, round, text_out);
     }
 }

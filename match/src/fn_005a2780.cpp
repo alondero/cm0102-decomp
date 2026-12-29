@@ -1,121 +1,92 @@
-#include "match.h"
-
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c4c[];
-extern "C" u8 g_00b77c7a[];
-extern "C" u8 g_00dd6bde[];
-s32 fn_005a2b30(s32);
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    s16 fn_00468b10(s32);
-    s32 fn_00468b40(s32);
-    s32 fn_00468b90(s32);
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-    s32 fn_00803320(s32);
-};
-
+#include "game.h"
 inline s16 pick(s16 k)
 {
-    return k == 0 ? *(s16 *)g_00dd6bde : k;
+    return k == 0 ? *(s16 *)((u8 *)&g_00dd6bde) : k;
 }
-s32 fn_005a2780(s32 a1)
+
+s32 handle_club_search_pick(s32 row)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s16 v11;
-    s32 v12;
-    s16 v13;
-    u32 v14;
-    v14 = (s8)((T *)(u32)g_00b74450)->fn_007ff010(0) - 1;
-    switch ((s32)v14) {
+    s32 result;
+    u32 tab_index = (s8)screens.get_page_value(0) - 1;
+    switch ((s32)tab_index) {
     case 0:
-        if ((s16)a1 != -1) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(2, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(3)), 0);
+        if ((s16)row != -1) {
+            screens.set_page_value(2, screens.get_selected_row(screens.get_page_value(3)), 0);
         }
-                if (pick(((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_00468b10(a1)) == 2) {
-            v12 = ((T *)(u32)g_00b74450)->fn_00468b90(a1);
-            if (v12 != ((T *)(u32)g_00b74450)->fn_007ff010(1)) {
-                ((T *)(u32)g_00b74450)->fn_007ff270(1, ((T *)(u32)g_00b74450)->fn_00468b90(a1), 0);
+                if (pick(((ClubScreens *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(row)) == 2) {
+            s32 row_data = ((ClubScreens *)&screens)->get_row_data(row);
+            if (row_data != screens.get_page_value(1)) {
+                screens.set_page_value(1, ((ClubScreens *)&screens)->get_row_data(row), 0);
                 return -11;
             }
         }
         break;
     case 1:
-        if ((s16)a1 != -1) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(5, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(6)), 0);
+        if ((s16)row != -1) {
+            screens.set_page_value(5, screens.get_selected_row(screens.get_page_value(6)), 0);
         }
-                if (pick(((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_00468b10(a1)) == 3) {
-            v10 = ((T *)(u32)g_00b74450)->fn_00468b90(a1);
-            if (v10 != ((T *)(u32)g_00b74450)->fn_007ff010(4)) {
-                ((T *)(u32)g_00b74450)->fn_007ff270(4, ((T *)(u32)g_00b74450)->fn_00468b90(a1), 0);
+                if (pick(((ClubScreens *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(row)) == 3) {
+            s32 row_data_2 = ((ClubScreens *)&screens)->get_row_data(row);
+            if (row_data_2 != screens.get_page_value(4)) {
+                screens.set_page_value(4, ((ClubScreens *)&screens)->get_row_data(row), 0);
                 return -11;
             }
         }
         break;
     case 2:
-        if ((s16)a1 != -1) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(8, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(9)), 0);
+        if ((s16)row != -1) {
+            screens.set_page_value(8, screens.get_selected_row(screens.get_page_value(9)), 0);
         }
-                if (pick(((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_00468b10(a1)) == 4) {
-            v8 = ((T *)(u32)g_00b74450)->fn_00468b90(a1);
-            if (v8 != ((T *)(u32)g_00b74450)->fn_007ff010(7)) {
-                ((T *)(u32)g_00b74450)->fn_007ff270(7, ((T *)(u32)g_00b74450)->fn_00468b90(a1), 0);
+                if (pick(((ClubScreens *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(row)) == 4) {
+            s32 row_data_3 = ((ClubScreens *)&screens)->get_row_data(row);
+            if (row_data_3 != screens.get_page_value(7)) {
+                screens.set_page_value(7, ((ClubScreens *)&screens)->get_row_data(row), 0);
                 return -11;
             }
         }
         break;
     case 3:
-        if ((s16)a1 != -1) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(11, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(12)), 0);
+        if ((s16)row != -1) {
+            screens.set_page_value(11, screens.get_selected_row(screens.get_page_value(12)), 0);
         }
-        if (((T *)(u32)g_00b74450)->fn_00468b40(a1) == 5) {
-            v7 = ((T *)(u32)g_00b74450)->fn_00468b90(a1);
-            if (v7 != ((T *)(u32)g_00b74450)->fn_007ff010(10)) {
-                ((T *)(u32)g_00b74450)->fn_007ff270(10, ((T *)(u32)g_00b74450)->fn_00468b90(a1), 0);
+        if (((ClubScreens *)&screens)->get_row_action(row) == 5) {
+            s32 row_data_4 = ((ClubScreens *)&screens)->get_row_data(row);
+            if (row_data_4 != screens.get_page_value(10)) {
+                screens.set_page_value(10, ((ClubScreens *)&screens)->get_row_data(row), 0);
                 return -11;
             }
         }
         break;
     case 4:
-        if ((s16)a1 != -1) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(14, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(15)), 0);
+        if ((s16)row != -1) {
+            screens.set_page_value(14, screens.get_selected_row(screens.get_page_value(15)), 0);
         }
-        if (((T *)(u32)g_00b74450)->fn_00468b40(a1) == 6) {
-            v6 = ((T *)(u32)g_00b74450)->fn_00468b90(a1);
-            if (v6 != ((T *)(u32)g_00b74450)->fn_007ff010(13)) {
-                ((T *)(u32)g_00b74450)->fn_007ff270(13, ((T *)(u32)g_00b74450)->fn_00468b90(a1), 0);
+        if (((ClubScreens *)&screens)->get_row_action(row) == 6) {
+            s32 row_data_5 = ((ClubScreens *)&screens)->get_row_data(row);
+            if (row_data_5 != screens.get_page_value(13)) {
+                screens.set_page_value(13, ((ClubScreens *)&screens)->get_row_data(row), 0);
                 return -11;
             }
         }
         break;
     case 5:
-        v3 = fn_005a2b30(a1);
-        if (v3 != 0) {
-            return v3;
+        result = handle_search_row_pick(row);
+        if (result != 0) {
+            return result;
         }
         break;
     }
-        if (pick(((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_00468b10(a1)) == 1) {
-        v4 = ((T *)(u32)g_00b74450)->fn_00468b90(a1);
-        if (v4 != ((T *)(u32)g_00b74450)->fn_007ff010(0)) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(0, ((T *)(u32)g_00b74450)->fn_00468b90(a1), 0);
+        if (pick(((ClubScreens *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(row)) == 1) {
+        s32 row_data_6 = ((ClubScreens *)&screens)->get_row_data(row);
+        if (row_data_6 != screens.get_page_value(0)) {
+            screens.set_page_value(0, ((ClubScreens *)&screens)->get_row_data(row), 0);
             return -11;
         }
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 result_2 = run_menubar_action(row);
+    if (result_2 == 0) {
+        s32 result_3 = follow_screen_link(row);
+        return result_3;
     }
-    return v2;
+    return result_2;
 }

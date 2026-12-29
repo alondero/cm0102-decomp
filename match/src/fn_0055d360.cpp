@@ -1,42 +1,34 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae2364[];
-struct T {
-    u32 fn_0055d360(u32, u32);
-    u32 fn_007e8d60(u32, u32, u32, u32);
-};
 
-u32 T::fn_0055d360(u32 person, u32 key)
+u32 Discipline::get_player_discipline_status(Person *person, Club *key)
 {
     u32 self = (u32)this;
     u32 value;
-    u32 base;
-    u32 item;
-    u32 object;
-    s8 type;
+    char *base;
+    RuleBook *object;
     if (person) {
         value = *(u32 *)person;
-        if ((s32)value >= *(s32 *)g_00ae2364) {
+        if ((s32)value >= person_count) {
             return 0;
         }
     }
     value = *(u32 *)key;
-    base = *(u32 *)g_00adadfc;
-    item = *(u32 *)(base + value * 4);
+    base = (char *)*(u32 *)g_00adadfc;
+    u32 item = ((u32 *)base)[value];
     if (!item || !person) {
         return 0;
     }
-    type = *(s8 *)(item + 0x50);
+    s8 type = *(s8 *)(item + 0x50);
     if (type == -1) {
         return 0;
     }
-    base = *(u32 *)self;
-    object = *(u32 *)(base + (u32)type * 4);
+    base = (char *)*(u32 *)self;
+    object = (RuleBook *)((u32 *)base)[(u32)type];
     if (!object) {
         return 0;
     }
-    base = *(u32 *)person;
+    base = (char *)*(u32 *)person;
     value = *(u32 *)(item + 4);
-    return ((T *)object)->fn_007e8d60(base, 0, 0, value);
+    return object->check_near_ban(base, 0, 0, value);
 }

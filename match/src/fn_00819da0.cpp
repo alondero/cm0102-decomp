@@ -1,28 +1,23 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-void fn_0053dba0(s32, s32, s32, u8);
-void fn_0053ee50(s32, s32, s16, u8);
-s32 fn_0090c1d0(s32, s32, s32, s32);
 
-s32 fn_00819da0(s32 a1, s32 a2)
+s32 compare_by_position(s32 left, s32 right)
 {
-    u8 local_320[200];
-    u8 local_258[200];
-    u8 local_190[200];
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)g_00ae23bc + *(s32 *)(a2 + 12) * 110;
-    fn_0053ee50(*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110 + 97), (u32)local_320, 200, 4);
-    fn_0053ee50(*(s32 *)(v3 + 97), (u32)local_190, 200, 4);
-    v1 = fn_0090c1d0((u32)local_320, (u32)local_190, 1, 0);
-    if (v1 == 0) {
-        v2 = *(s32 *)g_00ae23bc + *(s32 *)(a2 + 12) * 110;
-        fn_0053dba0(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110, (u32)local_c8, 200, 3);
-        fn_0053dba0(v2, (u32)local_258, 200, 3);
-        return fn_0090c1d0((u32)local_c8, (u32)local_258, 1, 0);
+    char out_text[200];
+    char out[200];
+    char out_text_2[200];
+    char out_2[200];
+    Person *other_person;
+    Person *right_person;
+    right_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(right + 12) * 110);
+    format_player_position((Player *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(left + 12) * 110 + 97), out_text, 200, 4);
+    format_player_position(right_person->player, out_text_2, 200, 4);
+    s32 difference = compare_text_folded(out_text, out_text_2, 1, 0);
+    if (difference == 0) {
+        other_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(right + 12) * 110);
+        format_person_name((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(left + 12) * 110), out_2, 200, 3);
+        format_person_name(other_person, out, 200, 3);
+        return compare_text_folded(out_2, out, 1, 0);
     }
-    return v1;
+    return difference;
 }

@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00899ea0();
-
-void fn_0089f700()
+void redraw_tactics_screen()
 {
-    fn_00899ea0();
+    draw_tactics_screen();
 }

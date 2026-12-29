@@ -22,7 +22,7 @@ struct Link {
 struct T {
     u8 pad[12];
     Link *link;
-    void fn_0063d770();
+    void fn_0063d770();  // finish_season
 };
 
 void T::fn_0063d770()

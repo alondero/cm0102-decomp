@@ -1,25 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
-
-void fn_00939e90(s32 a1)
+void write_control_value(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v3 = *(s32 *)(a1 + 32) -= 4;
-    v4 = *(s32 *)v3;
-    v2 = v3 - 4;
-    *(s32 *)(a1 + 32) = v2;
-    v1 = *(s32 *)v2;
-    *(s32 *)(*(s32 *)(*(s32 *)(a1 + 40) + 8) + v1 * 4) = v4;
-    if (v4 != 0) {
-        v5 = ((s32 (*)(s32, s32))*(s32 *)(a1 + 82))(a1, v1);
-        if (v5 != 0 && v5 != v4) {
-            *(s32 *)(*(s32 *)(*(s32 *)(a1 + 40) + 8) + v1 * 4) = fn_009446e0(v4, fn_00944840(v4, v5));
+    s32 stack_top = *(s32 *)(context + 32) -= 4;
+    s32 left = *(s32 *)stack_top;
+    s32 value = stack_top - 4;
+    *(s32 *)(context + 32) = value;
+    s32 entry_index = *(s32 *)value;
+    ((s32 *)*(s32 *)(*(s32 *)(context + 40) + 8))[entry_index] = left;
+    if (left != 0) {
+        s32 stretch = ((s32 (*)(s32, s32))*(s32 *)(context + 82))(context, entry_index);
+        if (stretch != 0 && stretch != left) {
+            ((s32 *)*(s32 *)(*(s32 *)(context + 40) + 8))[entry_index] = multiply_fixed(left, divide_fixed(left, stretch));
         }
     }
 }

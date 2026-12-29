@@ -1,66 +1,59 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_00909dd0(s32, s8, u8, u8, u8);
-};
-
-s32 T::fn_00909dd0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+char *UsaMls::set_club_status(Club *club, s8 stage, u8 seed_group, u8 country_key, u8 finish_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    u32 v2;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 2) {
-        if (a4 > 0) {
-            if (a4 > 3) {
-                if (a4 == 4) {
-                    a4 = 10;
+    char *entry;
+    entry = this->statistics->find_club_record(club);
+    if (stage < 2) {
+        if (country_key > 0) {
+            if (country_key > 3) {
+                if (country_key == 4) {
+                    country_key = 10;
                 }
             } else {
-                a4 = 1;
+                country_key = 1;
             }
         }
-        if (a5 > 0) {
-            if (a5 > 3) {
-                if (a5 == 4) {
-                    a5 = 10;
+        if (finish_place > 0) {
+            if (finish_place > 3) {
+                if (finish_place == 4) {
+                    finish_place = 10;
                 }
             } else {
-                a5 = 7;
+                finish_place = 7;
             }
         }
-        v2 = a3 - 1;
-        switch ((s32)v2) {
+        u32 group_index = seed_group - 1;
+        switch ((s32)group_index) {
         case 0:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 1;
-            *(s8 *)(v1 + 117) = a5;
-            return v1;
+            entry[116] = country_key;
+            entry[115] = 1;
+            entry[117] = finish_place;
+            return entry;
         case 1:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 3;
-            *(s8 *)(v1 + 117) = a5;
-            return v1;
+            entry[116] = country_key;
+            entry[115] = 3;
+            entry[117] = finish_place;
+            return entry;
         case 2:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 7;
-            *(s8 *)(v1 + 117) = a5;
-            return v1;
+            entry[116] = country_key;
+            entry[115] = 7;
+            entry[117] = finish_place;
+            return entry;
         case 3:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 10;
-            *(s8 *)(v1 + 117) = a5;
-            return v1;
+            entry[116] = country_key;
+            entry[115] = 10;
+            entry[117] = finish_place;
+            return entry;
         }
-    } else if (a2 == 2) {
-        *(s8 *)(v1 + 116) = a4 * 2 - 1;
-        *(s8 *)(v1 + 115) = a3 * 2 - 1;
-        *(s8 *)(v1 + 117) = a5 * 2 - 1;
-        return v1;
+    } else if (stage == 2) {
+        entry[116] = country_key * 2 - 1;
+        entry[115] = seed_group * 2 - 1;
+        entry[117] = finish_place * 2 - 1;
+        return entry;
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    entry[116] = country_key;
+    entry[115] = seed_group;
+    entry[117] = finish_place;
+    return entry;
 }

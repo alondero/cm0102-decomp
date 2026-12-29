@@ -1,51 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5468[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-u32 fn_00521e60(u32, u32, u32, u32, u32, u32, u32);
-u32 fn_00521eb0(u32, u32, u32, u32, u32, u32, u32, u32, u32);
-u32 fn_005e8290(u32, u32, u32);
-u32 fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, u32, u32);
-extern "C" u32 fn_00944e46(u32);
-struct T {
-    u32 fn_00517740(u8, u32, u32, u32);
-};
-
-u32 T::fn_00517740(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
+u32 CroCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
 {
     u32 self = (u32)this;
-    u32 p;
-    u32 version;
-    u32 count_pointer;
-    u32 zero_pointer;
-    u32 optional_pointer;
     u32 scratch[128];
-    u32 l;
     if (mode == 0xff) {
-        optional_pointer = optional_out;
+        u32 optional_pointer = optional_out;
         if (optional_pointer != 0) {
             *(u32 *)optional_pointer = 0;
         }
         *(u16 *)count_out = 6;
         *(u16 *)zero_out = 0;
-        p = fn_00944e46(0x270);
+        u32 p = allocate(0x270);
         if (p == 0) {
             {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_009b5468, 0, 0, (u32)file_name, (u32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x99);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(u32 *)g_00b67a34 = 0;
+                char file_name[256];
+                char file_type[256];
+                split_path(cro_cup_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x99);
+                show_message(error_title, message_text, 0);
+                *(u32 *)&left_button_down = 0;
             }
         } else {
-            fn_00521e60(p, 0, 0x10, 6, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            fn_00521eb0(p, 0, 0xf, 7, 0, 6, 1, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 0, 0x10, 6, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
+            set_round_dates_with_time(p, 0, 0xf, 7, 0, 6, 1, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
             *(u16 *)(p + 7) = 0xe6;
             *(u16 *)(p + 9) = 0;
             *(u16 *)(p + 0xb) = 0;
@@ -62,8 +40,8 @@ u32 T::fn_00517740(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
             *(u32 *)(p + 0x5c) = 0;
             *(u32 *)(p + 0x60) = 0xffffffffu;
             *(u32 *)(p + 100) = 0;
-            fn_00521e60(p, 1, 0x14, 7, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            fn_00521eb0(p, 1, 0x16, 8, 0, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 1, 0x14, 7, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
+            set_round_dates_with_time(p, 1, 0x16, 8, 0, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
             *(u16 *)(p + 0x6f) = 10;
             *(u16 *)(p + 0x71) = 1;
             *(u16 *)(p + 0x73) = 0;
@@ -80,8 +58,8 @@ u32 T::fn_00517740(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
             *(u32 *)(p + 0xc4) = 0;
             *(u32 *)(p + 200) = 0xffffffffu;
             *(u32 *)(p + 0xcc) = 0;
-            fn_00521e60(p, 2, 0x18, 8, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            fn_00521eb0(p, 2, 0x1b, 9, 0, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 2, 0x18, 8, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
+            set_round_dates_with_time(p, 2, 0x1b, 9, 0, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
             *(u16 *)(p + 0xd7) = 0x14;
             *(u16 *)(p + 0xd9) = 2;
             *(u16 *)(p + 0xdb) = 0;
@@ -98,8 +76,8 @@ u32 T::fn_00517740(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
             *(u32 *)(p + 300) = 0;
             *(u32 *)(p + 0x130) = 0xffffffffu;
             *(u32 *)(p + 0x134) = 0;
-            fn_00521e60(p, 3, 0x1d, 9, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            fn_00521eb0(p, 3, 7, 10, 0, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 3, 0x1d, 9, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
+            set_round_dates_with_time(p, 3, 7, 10, 0, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
             *(u16 *)(p + 0x13f) = 0x78;
             *(u16 *)(p + 0x141) = 3;
             *(u16 *)(p + 0x143) = 0;
@@ -116,8 +94,8 @@ u32 T::fn_00517740(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
             *(u32 *)(p + 0x194) = 0;
             *(u32 *)(p + 0x198) = 0xffffffffu;
             *(u32 *)(p + 0x19c) = 0;
-            fn_00521e60(p, 4, 0x17, 10, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            fn_00521eb0(p, 4, 0x14, 2, 1, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 4, 0x17, 10, 0, 4, (u32)(s32)(s16)*(u16 *)(self + 0x40));
+            set_round_dates_with_time(p, 4, 0x14, 2, 1, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
             *(u16 *)(p + 0x1a7) = 0x82;
             *(u16 *)(p + 0x1a9) = 4;
             *(u16 *)(p + 0x1ab) = 0;
@@ -134,8 +112,8 @@ u32 T::fn_00517740(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
             *(u32 *)(p + 0x1fc) = 0;
             *(u32 *)(p + 0x200) = 0xffffffffu;
             *(u32 *)(p + 0x204) = 0;
-            fn_00521e60(p, 5, 4, 3, 1, 3, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            fn_00521eb0(p, 5, 0x18, 4, 1, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 5, 4, 3, 1, 3, (u32)(s32)(s16)*(u16 *)(self + 0x40));
+            set_round_dates_with_time(p, 5, 0x18, 4, 1, 2, 2, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
             *(u16 *)(p + 0x222) = 1;
             *(u16 *)(p + 0x217) = 1;
             *(u16 *)(p + 0x20f) = 0x96;

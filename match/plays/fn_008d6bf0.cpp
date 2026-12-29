@@ -1,84 +1,68 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
+struct T {
 
+};
 struct Bits0_6 {
     u8 field : 6;
 };
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00b7431c;
-struct T {
-    s32 fn_0068d1b0();
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
-    s8 fn_008d1130(s32, s32, s32, s32);
-    void fn_008d6bf0(s32, s32);
-    s32 fn_008e7a70(s32, s32, s32, s32);
-};
+void before() {}
 
-void T::fn_008d6bf0(s32 a1, s32 a2)
+void TransferManager::post_counter_offer_news(TransferOffer2 *counter, TransferOffer *offer)
 {
-    s32 self = (s32)this;
-    u8 local_84[120];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    v4 = 0;
-    v12 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110;
-    v2 = ((T *)self)->fn_008d1130(a2, 1, (u32)local_84, 30);
-    Message o_frame(4002, 0);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)v12);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(v12 + 4) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(v12 + 8) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(v12 + 12) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)(a1 + 8));
-    v10 = club_unless_5(v12);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(s32 *)v10);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, *(s32 *)(a2 + 32));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, *(s32 *)(a2 + 36));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s32 *)(a1 + 32));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, *(s32 *)(a1 + 36));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, *(s32 *)(a1 + 27));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(11, *(s8 *)(a2 + 44));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(12, ((T *)a1)->fn_008e7a70(0, 1, 0, 1));
-    v9 = *(s32 *)(a1 + 4);
-    v7 = 14;
-    if (v9 != 0) {
-        *(s32 *)(v9 + 10) = *(s32 *)(v9 + 2);
-        v5 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-        if (v5 != 0) {
+    char clubs_2[120];
+    Club **club_slot;
+    Person *exchange_person;
+    LinkedList *exchange;
+    Person *person;
+    s8 exchange_count = 0;
+    person = (Person *)(*(s32 *)g_00ae23bc + counter->field_c * 110);
+    s8 club_count_2 = collect_interested_clubs(offer, 1, (u32)clubs_2, 30);
+    Message news(4002, 0);
+    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(1, person->first_name->id);
+    ((NewsObject *)&news)->set_value(2, person->second_name->id);
+    ((NewsObject *)&news)->set_value(3, person->common_name->id);
+    ((NewsObject *)&news)->set_value(4, counter->club_id);
+    s32 value = (s32)club_unless_5(person);
+    ((NewsObject *)&news)->set_value(5, *(s32 *)value);
+    ((NewsObject *)&news)->set_value(6, (s32)offer->offer_id);
+    ((NewsObject *)&news)->set_value(7, (s32)offer->field_24);
+    ((NewsObject *)&news)->set_value(8, counter->field_20);
+    ((NewsObject *)&news)->set_value(9, counter->field_24);
+    ((NewsObject *)&news)->set_value(10, counter->fee);
+    ((NewsObject *)&news)->set_value(11, offer->status);
+    ((NewsObject *)&news)->set_value(12, counter->get_total_value(0, 1, 0, 1));
+    exchange = counter->exchange_list;
+    s8 value_index = 14;
+    if (exchange != 0) {
+        exchange->field_a = exchange->field_2;
+        s32 item = counter->exchange_list->next_item();
+        if (item != 0) {
             do {
-                v6 = *(s32 *)g_00ae23bc + *(s32 *)v5 * 110;
-                if (v4 < 3) {
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v7, *(s32 *)v6);
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v7 + 1), *(s32 *)(*(s32 *)(v6 + 4) + 51));
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v7 + 2), *(s32 *)(*(s32 *)(v6 + 8) + 51));
-                    v8 = v7 + 4;
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v7 + 3), *(s32 *)(*(s32 *)(v6 + 12) + 51));
-                    v7 = v8;
+                exchange_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110);
+                if (exchange_count < 3) {
+                    ((NewsObject *)&news)->set_value(value_index, *(s32 *)exchange_person);
+                    ((NewsObject *)&news)->set_value((s8)(value_index + 1), exchange_person->first_name->id);
+                    ((NewsObject *)&news)->set_value((s8)(value_index + 2), exchange_person->second_name->id);
+                    s8 value_2 = value_index + 4;
+                    ((NewsObject *)&news)->set_value((s8)(value_index + 3), exchange_person->common_name->id);
+                    value_index = value_2;
                 }
-                v4 = v4 + 1;
-                v5 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-            } while (v5 != 0);
+                exchange_count++;
+                item = counter->exchange_list->next_item();
+            } while (item != 0);
         }
     }
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(13, v4);
-    if (v2 > 0) {
-        v1 = v2;
-        v3 = (u32)local_84;
+    ((NewsObject *)&news)->set_value(13, exchange_count);
+    if (club_count_2 > 0) {
+        s32 left = club_count_2;
+        club_slot = (Club **)clubs_2;
         do {
-            ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)v3);
-            v3 = v3 + 4;
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, *club_slot);
+            club_slot++;
+            left--;
+        } while (left != 0);
     }
 }

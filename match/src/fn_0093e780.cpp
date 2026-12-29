@@ -1,17 +1,16 @@
-#include "match.h"
-
-void fn_0093e7d0(s32, s32);
-void fn_00944350(s32);
+#include "game.h"
 extern "C" s32 _setjmp(s32 *);
+namespace here {
+    void fn_00944350(s32);
+}
 
-void fn_0093e780(s32 a1, s32 a2, s32 a3)
+void release_resources_checked(s32 scaler, s32 level, s32 out_error)
 {
-    s32 v1;
-    v1 = _setjmp((s32 *)(*(s32 *)(a1 + 4) + 16));
-    *(s32 *)a3 = v1;
-    if (v1 == 0) {
-        fn_0093e7d0(a1, a2);
+    s32 jump_code = _setjmp((s32 *)(*(s32 *)(scaler + 4) + 16));
+    *(s32 *)out_error = jump_code;
+    if (jump_code == 0) {
+        release_resources(scaler, level);
         return;
     }
-    fn_00944350(*(s32 *)(a1 + 4));
+    here::fn_00944350(*(s32 *)(scaler + 4));
 }

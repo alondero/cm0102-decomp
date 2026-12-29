@@ -1,45 +1,34 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00b63d28[];
-struct T {
-    s8 fn_0062c400(s32);
-};
 
-u8 fn_00549200(s32 a1)
+u8 has_enough_midfielders(Club *club)
 {
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v2 = 0;
-    if (a1 == 0) {
+    Person *person;
+    Person **squad;
+    Player *player;
+    s8 count = 0;
+    if (club == 0) {
         return 0;
     }
-    v4 = *(s16 *)(a1 + 128) / 65 + 40;
-    if (v4 < 40) {
-        v4 = 40;
+    s16 min_ability = club->reputation / 65 + 40;
+    if (min_ability < 40) {
+        min_ability = 40;
     } else {
-        if (v4 > 145) {
-            v4 = 145;
+        if (min_ability > 145) {
+            min_ability = 145;
         }
     }
-    v6 = a1 + 215;
-    v3 = 50;
-    do {
-        v5 = *(s32 *)v6;
-        if (v5 != 0) {
-            v7 = *(s32 *)(v5 + 97);
-            if (v7 != 0 && (*(s8 *)(v7 + 20) == 20 || *(s8 *)(v7 + 18) == 20 || *(s8 *)(v7 + 19) == 20) && ((T *)*(s32 *)g_00b63d28)->fn_0062c400(v5) != 2 && *(s32 *)v5 < *(s32 *)g_00ae2364 && *(s16 *)(*(s32 *)(v5 + 97) + 5) > v4) {
-                v2 = v2 + 1;
+    squad = club->squad;
+    for (s32 left = 50; left != 0; left--) {
+        person = *squad;
+        if (person != 0) {
+            player = person->player;
+            if (player != 0 && (player->attacking_midfielder == 20 || player->defensive_midfielder == 20 || player->midfielder == 20) && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && *(s32 *)person < person_count && person->player->current_ability > min_ability) {
+                count++;
             }
         }
-        v6 = v6 + 4;
-        v3 = v3 - 1;
-    } while (v3 != 0);
-    v1 = v2 > 2;
-    return v1;
+        squad++;
+    }
+    s8 result = count > 2;
+    return result;
 }

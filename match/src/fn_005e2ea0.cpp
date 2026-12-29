@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae319c[];
-
-u32 fn_005e2ea0()
+u32 is_fullscreen()
 {
-    return *(u32 *)g_00ae319c;
+    return *(u32 *)&g_00ae319c;
 }

@@ -1,26 +1,15 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63d28[];
-extern "C" u8 g_00b74450[];
-void fn_005a8f60();
-void fn_007e5c00();
-void fn_007e5e30();
-struct T {
-    s8 fn_0062ed30(s32);
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
 
-void fn_007e5b10(s32 a1, s8 a2)
+void open_send_player_screen(Person *person, s8 forced_choice)
 {
-    s8 v1;
-    u32 v2;
-    if (a1 != 0 && *(s32 *)(a1 + 57) != 0 && ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_007e5c00, (u32)fn_007e5e30, 1, (u32)fn_005a8f60, 0) != 0) {
-        if (a2 != 0) {
-            v1 = 81;
+    s8 choice;
+    if (person != 0 && person->club != 0 && screens.open_page((u32)draw_send_player_screen, (char *)(u32)click_send_player_screen, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
+        if (forced_choice != 0) {
+            choice = 81;
         } else {
-            v2 = ((T *)*(s32 *)g_00b63d28)->fn_0062ed30(a1) - 11;
-            switch ((s32)v2) {
+            u32 injury = ((Injury *)*(s32 *)g_00b63d28)->get_recurring_type(person) - 11;
+            switch ((s32)injury) {
             case 0:
             case 6:
             case 12:
@@ -28,7 +17,7 @@ void fn_007e5b10(s32 a1, s8 a2)
             case 24:
             case 30:
             case 48:
-                v1 = 78;
+                choice = 78;
                 break;
             case 1:
             case 2:
@@ -43,15 +32,15 @@ void fn_007e5b10(s32 a1, s8 a2)
             case 26:
             case 33:
             case 34:
-                v1 = 79;
+                choice = 79;
                 break;
             default:
-                v1 = 77;
+                choice = 77;
                 break;
             }
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, *(s32 *)a1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, v1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, *(s32 *)*(s32 *)(a1 + 57), 0);
+        screens.set_page_value(0, *(s32 *)person, 0);
+        screens.set_page_value(1, choice, 0);
+        screens.set_page_value(2, *(s32 *)person->club, 0);
     }
 }

@@ -1,12 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_006cfd70(u32, u32, u32, u32);
-    u32 fn_006ea760(u32, u32, u32, u32);
-};
-
-u32 T::fn_006cfd70(u32 a, u32 b, u32 c, u32 d)
+MatchPl *MatchEng::find_offside_player(u32 a, u32 b, u32 c, MatchPl *d)
 {
     u32 self = (u32)this;
-    return ((T *)(self + 0xf5b2u))->fn_006ea760(a, b, c, d);
+    return ((MatchOfficial *)(self + 0xf5b2u))->find_offside_receiver(a, b, c, d);
 }

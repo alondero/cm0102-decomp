@@ -1,28 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00939fc0(s32 a1)
+s32 set_point_coordinate(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v4 = *(s32 *)(a1 + 32) -= 4;
-    v5 = *(s32 *)(a1 + 16);
-    v7 = *(s32 *)v4;
-    v3 = v4 - 4;
-    *(s32 *)(a1 + 32) = v3;
-    v2 = *(s32 *)v3;
-    ((void (*)(s32, s32, s32, s32))*(s32 *)(a1 + 66))(a1, v5, v2, v7 - ((s32 (*)(s32, s32, s32))*(s32 *)(a1 + 70))(a1, *(s32 *)(*(s32 *)v5 + v2 * 4), *(s32 *)(*(s32 *)(v5 + 4) + v2 * 4)));
-    v6 = *(s32 *)(a1 + 36);
-    if (v5 == v6) {
-        *(s32 *)(*(s32 *)(v5 + 8) + v2 * 4) = *(s32 *)(*(s32 *)v5 + v2 * 4);
-        v1 = *(s32 *)(*(s32 *)(v5 + 4) + v2 * 4);
-        *(s32 *)(*(s32 *)(v5 + 12) + v2 * 4) = v1;
-        return v1;
+    s32 *zone;
+    s32 stack_top = *(s32 *)(context + 32) -= 4;
+    zone = (s32 *)*(s32 *)(context + 16);
+    s32 value = *(s32 *)stack_top;
+    s32 value_2 = stack_top - 4;
+    *(s32 *)(context + 32) = value_2;
+    s32 point = *(s32 *)value_2;
+    ((void (*)(s32, s32, s32, s32))*(s32 *)(context + 66))(context, (s32)zone, point, value - ((s32 (*)(s32, s32, s32))*(s32 *)(context + 70))(context, ((s32 *)*zone)[point], ((s32 *)zone[1])[point]));
+    s32 twilight = *(s32 *)(context + 36);
+    if ((s32)zone == twilight) {
+        ((s32 *)zone[2])[point] = ((s32 *)*zone)[point];
+        s32 result = ((s32 *)zone[1])[point];
+        ((s32 *)zone[3])[point] = result;
+        return result;
     }
-    return v6;
+    return twilight;
 }

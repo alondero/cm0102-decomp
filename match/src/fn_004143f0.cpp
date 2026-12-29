@@ -1,12 +1,7 @@
-#include "match.h"
+#include "game.h"
+SLOT(3, Vc_0, s32, (s32, s32, s32));
 
-struct T {
-    u32 fn_004143f0(s32, s32, s32, s32, s32);
-};
-struct Vc_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual s32 call(s32, s32, s32); };
-
-u32 T::fn_004143f0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+u32 AwardManager::describe_award_item(Club *nation_slot, Club *award_slot, NewsObject2 *news, CompText *comp_text, s32 extra)
 {
-    s32 self = (s32)this;
-    return ((Vc_0 *)*(s32 *)(*(s32 *)(*(s32 *)(*(s32 *)(self + 8) + a1 * 4) + 4) + a2 * 4))->call(a3, a4, a5);
+    return ((Vc_0 *)((s32 *)*(s32 *)(((s32 *)this->nation_awards)[(s32)nation_slot] + 4))[(s32)award_slot])->call((s32)news, (s32)comp_text, extra);
 }

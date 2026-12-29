@@ -1,28 +1,20 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-struct T {
-    void fn_00767150(s32, s32);
-    void fn_007671c0(s32, s32, s8, s16);
-    s32 fn_00768130(s32, s32);
-};
 
-void T::fn_00767150(s32 a1, s32 a2)
+void MonthAward::pick_month_winner(Nation *ratings, s32 age_limit)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (*(s32 *)(self + 9) != 0) {
-        v2 = *(s32 *)*(s32 *)(self + 9);
+    s32 division_id;
+    if (this->field_9 != 0) {
+        division_id = *(s32 *)this->field_9;
     } else {
-        v2 = -1;
+        division_id = -1;
     }
-    v1 = ((T *)a1)->fn_00768130(v2, a2);
-    if (v1 != 0) {
-        if (*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)v1 * 110 + 57) != 0) {
-            ((T *)self)->fn_007671c0(*(s32 *)v1, *(s32 *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)v1 * 110 + 57), *(s8 *)(a1 + 12), *(s16 *)(a1 + 13));
+    s32 best_entry = ((MonthRatings *)ratings)->find_best_rated(division_id, age_limit);
+    if (best_entry != 0) {
+        if (*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)best_entry * 110 + 57) != 0) {
+            record_winner(*(s32 *)best_entry, *(s32 *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)best_entry * 110 + 57), ratings->name[8], *(s16 *)&ratings->name[9]);
             return;
         }
-        ((T *)self)->fn_007671c0(*(s32 *)v1, -1, *(s8 *)(a1 + 12), *(s16 *)(a1 + 13));
+        record_winner(*(s32 *)best_entry, -1, ratings->name[8], *(s16 *)&ratings->name[9]);
     }
 }

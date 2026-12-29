@@ -1,165 +1,153 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
-struct T {
-    u8 fn_006c23f0(s8, s8);
-    s16 fn_00717410();
-};
-
+#include "game.h"
 #pragma optimize("p", on)
-u8 T::fn_006c23f0(s8 a1, s8 a2)
+
+u8 MatchEng::pick_weighted_creator(s8 team, s8 mode)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    float v3;
-    double v4;
-    float v5;
-    double v6;
-    double v7;
-    double v8;
-    double v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    double v13;
-    s32 v14;
-    s8 v15;
-    s8 v16;
-    s8 v17;
-    s16 v18;
-    s16 v19;
-    s16 v20;
-    s16 v21;
-    v12 = self + a1 * 0x22d8 + 0x4796;
-    v1 = 255;
-    v2 = 0;
-    v3 = 0.0;
-    while (v2 < 20) {
-        if (*(s8 *)(v12 + 25) >= 0) {
-            v19 = ((T *)v12)->fn_00717410();
-            if ((s8)(v19 & 1) == 0) {
-                if ((s8)(v19 & 2) != 0) {
-                    v5 = 0.15000000596046448;
-                } else if ((s8)(v19 & 4) != 0) {
-                    v5 = 0.20000000298023224;
+    s32 best_index;
+    s8 i;
+    float best_score;
+    double result;
+    float weight;
+    double number;
+    double number_2;
+    double number_3;
+    double number_4;
+    s16 current_ability;
+    Player *player;
+    s32 player_2;
+    double result_2;
+    s32 result_3;
+    s8 value;
+    s8 vision;
+    s8 passing;
+    s16 value_2;
+    s16 player_flags;
+    s16 value_3;
+    s16 value_4;
+    player_2 = (s32)this + team * 0x22d8 + 0x4796;
+    best_index = 255;
+    i = 0;
+    best_score = 0.0;
+    while (i < 20) {
+        if (*(s8 *)(player_2 + 25) >= 0) {
+            player_flags = ((MatchScreens *)player_2)->get_player_flags();
+            if ((s8)(player_flags & 1) == 0) {
+                if ((s8)(player_flags & 2) != 0) {
+                    weight = 0.15000000596046448;
+                } else if ((s8)(player_flags & 4) != 0) {
+                    weight = 0.20000000298023224;
                 } else {
-                    v21 = v19 & 8;
-                    if (v21 != 0 && ((s8)(v19 & 128) != 0 || (s16)(v19 & 2048) != 0)) {
-                        v5 = 0.5;
-                        goto L28_l;
-                    }
-                    if (v21 != 0) {
-                        v5 = 0.30000001192092896;
-                        goto L28_l;
-                    }
-                    v20 = v19 & 16;
-                    if (v20 != 0 && ((s8)(v19 & 128) != 0 || (s16)(v19 & 2048) != 0)) {
-                        v5 = 0.6499999761581421;
-                        goto L28_l;
-                    }
-                    if (v20 != 0) {
-                        v5 = 0.800000011920929;
-                        goto L28_l;
-                    }
-                    if ((s8)(v19 & 32) != 0) {
-                        v5 = 1.0499999523162842;
+                    value_4 = player_flags & 8;
+                    if (value_4 != 0 && ((s8)(player_flags & 128) != 0 || (s16)(player_flags & 2048) != 0)) {
+                        weight = 0.5;
                     } else {
-                        v18 = v19 & 64;
-                        if (v18 != 0) {
-                            if ((s16)(v19 & 256) == 0 && (s16)(v19 & 512) == 0 && (s16)(v19 & 1024) == 0) {
-                                if (v18 != 0) {
-                                    v5 = 0.8500000238418579;
-                                }
+                        if (value_4 != 0) {
+                            weight = 0.30000001192092896;
+                        } else {
+                            value_3 = player_flags & 16;
+                            if (value_3 != 0 && ((s8)(player_flags & 128) != 0 || (s16)(player_flags & 2048) != 0)) {
+                                weight = 0.6499999761581421;
                             } else {
-                                v5 = 0.949999988079071;
+                                if (value_3 != 0) {
+                                    weight = 0.800000011920929;
+                                } else if ((s8)(player_flags & 32) != 0) {
+                                    weight = 1.0499999523162842;
+                                } else {
+                                    value_2 = player_flags & 64;
+                                    if (value_2 != 0) {
+                                        if ((s16)(player_flags & 256) == 0 && (s16)(player_flags & 512) == 0 && (s16)(player_flags & 1024) == 0) {
+                                            if (value_2 != 0) {
+                                                weight = 0.8500000238418579;
+                                            }
+                                        } else {
+                                            weight = 0.949999988079071;
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-            L28_l:;
-                ;
-                v11 = *(s32 *)(v12 + 109);
-                if (v11 != 0) {
-                    v10 = *(s16 *)(v11 + 5);
-                    if (v10 > 140) {
-                        v9 = v5 * 1.399999976158142;
-                    } else if (v10 < 60) {
-                        v9 = v5 * 0.6000000238418579;
+                player = (Player *)*(s32 *)(player_2 + 109);
+                if (player != 0) {
+                    current_ability = player->current_ability;
+                    if (current_ability > 140) {
+                        number_4 = weight * 1.399999976158142;
+                    } else if (current_ability < 60) {
+                        number_4 = weight * 0.6000000238418579;
                     } else {
-                        v9 = v5 * ((double)v10 * 0.01);
+                        number_4 = weight * ((double)current_ability * 0.01);
                     }
-                    v17 = *(s8 *)(v11 + 55);
-                    v5 = v9;
-                    if (v17 > 15) {
-                        v8 = v5 * 1.100000023841858;
-                    } else if (v17 < 6) {
-                        v8 = v5 * 0.800000011920929;
-                    } else if (v17 < 10) {
-                        v8 = v5 * 0.949999988079071;
+                    passing = player->passing;
+                    weight = number_4;
+                    if (passing > 15) {
+                        number_3 = weight * 1.100000023841858;
+                    } else if (passing < 6) {
+                        number_3 = weight * 0.800000011920929;
+                    } else if (passing < 10) {
+                        number_3 = weight * 0.949999988079071;
                     } else {
                         goto L41_l;
                     }
-                    v5 = v8;
+                    weight = number_3;
                 L41_l:;
                     ;
-                    v16 = *(s8 *)(v11 + 67);
-                    if (v16 > 15) {
-                        v7 = v5 * 1.100000023841858;
-                    } else if (v16 < 6) {
-                        v7 = v5 * 0.800000011920929;
-                    } else if (v16 < 10) {
-                        v7 = v5 * 0.949999988079071;
+                    vision = player->vision;
+                    if (vision > 15) {
+                        number_2 = weight * 1.100000023841858;
+                    } else if (vision < 6) {
+                        number_2 = weight * 0.800000011920929;
+                    } else if (vision < 10) {
+                        number_2 = weight * 0.949999988079071;
                     } else {
                         goto L48_l;
                     }
-                    v5 = v7;
+                    weight = number_2;
                 L48_l:;
                     ;
-                    if (a2 == 0) {
-                        v15 = *(s8 *)(v11 + 64) + *(s8 *)(v11 + 54) + *(s8 *)(v11 + 38) + *(s8 *)(v11 + 27);
-                        if (v15 > 75) {
-                            v6 = v5 * 1.25;
-                        } else if (v15 > 60) {
-                            v6 = v5 * 1.0499999523162842;
-                        } else if (v15 < 25) {
-                            v6 = v5 * 0.75;
-                        } else if (v15 < 40) {
-                            v6 = v5 * 0.949999988079071;
+                    if (mode == 0) {
+                        value = player->technique + player->pace + player->dribbling + player->acceleration;
+                        if (value > 75) {
+                            number = weight * 1.25;
+                        } else if (value > 60) {
+                            number = weight * 1.0499999523162842;
+                        } else if (value < 25) {
+                            number = weight * 0.75;
+                        } else if (value < 40) {
+                            number = weight * 0.949999988079071;
                         } else {
                             goto L58_l;
                         }
-                        v5 = v6;
+                        weight = number;
                     }
                 L58_l:;
                     ;
-                    v14 = fn_0090cfc0(*(s8 *)(v11 + 33));
-                    if (v14 < fn_0090cfc0(20)) {
-                        v5 = v5 * 0.75;
+                    result_3 = random_below(player->consistency);
+                    if (result_3 < random_below(20)) {
+                        weight = weight * 0.75;
                     }
                 }
-                if (a2 != 0) {
-                    v4 = (double)fn_0090cfc0((s32)((double)*(float *)(v12 + 161) - *(float *)(v12 + 153) - *(float *)(v12 + 173) + 50.0));
+                if (mode != 0) {
+                    result = (double)random_below((s32)((double)*(float *)(player_2 + 161) - *(float *)(player_2 + 153) - *(float *)(player_2 + 173) + 50.0));
                 } else {
-                    if (fn_0090cfc0(5) != 0) {
-                        v13 = (double)fn_0090cfc0((s32)((double)*(float *)(v12 + 241) + *(float *)(v12 + 197) + *(float *)(v12 + 141) + 5.0));
+                    if (random_below(5) != 0) {
+                        result_2 = (double)random_below((s32)((double)*(float *)(player_2 + 241) + *(float *)(player_2 + 197) + *(float *)(player_2 + 141) + 5.0));
                     } else {
-                        v13 = (double)fn_0090cfc0((s32)(*(float *)(v12 + 169) + 5.0));
+                        result_2 = (double)random_below((s32)(*(float *)(player_2 + 169) + 5.0));
                     }
-                    v4 = v13 * v5;
+                    result = result_2 * weight;
                 }
-                if ((s8)v1 != -1 && v4 <= v3) {
-                } else {
-                    v3 = v4;
-                    v1 = (u8)v2;
+                if ((s8)best_index == -1 || result > best_score) {
+                    best_score = result;
+                    best_index = (u8)i;
                 }
             }
         }
-        v2 = v2 + 1;
-        v12 = v12 + 446;
+        i++;
+        player_2 += 446;
     }
-    if (fn_0090cfc0(5) != 0) {
-        return v1;
+    if (random_below(5) != 0) {
+        return best_index;
     }
     return -1;
 }

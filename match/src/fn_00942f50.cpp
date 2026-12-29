@@ -1,35 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00941630(s32, s32, s32, s32, s32, s32);
-void fn_00941760(s32, s32);
-s32 fn_00942c00(s32, s16, s16, s32);
-
-u32 fn_00942f50(s32 a1, s16 a2)
+u32 is_digit_glyph(s32 font, s16 glyph)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (*(s32 *)(a1 + 40) == 0) {
-        for (v4 = 0; v4 < *(s16 *)(*(s32 *)a1 + 8); v4 = v4 + 1) {
-            if (*(s32 *)(*(s32 *)(*(s32 *)(*(s32 *)a1 + 16) + v4 * 4) + 4) == 0x636d6170) {
-                v3 = *(s32 *)(*(s32 *)(*(s32 *)a1 + 16) + v4 * 4);
+    s32 digit;
+    Club *stream;
+    s32 *cmap_entry;
+    s32 i;
+    if (*(s32 *)(font + 40) == 0) {
+        for (i = 0; i < *(s16 *)(*(s32 *)font + 8); i++) {
+            if (*(s32 *)(((s32 *)*(s32 *)(*(s32 *)font + 16))[i] + 4) == 0x636d6170) {
+                cmap_entry = (s32 *)((s32 *)*(s32 *)(*(s32 *)font + 16))[i];
                 goto L6_l;
             }
         }
-        v3 = 0;
+        cmap_entry = 0;
     L6_l:;
         ;
-        v2 = fn_00941630(*(s32 *)(a1 + 92), *(s32 *)(a1 + 84), *(s32 *)(v3 + 12), *(s32 *)(v3 + 16), 0, 0);
-        *(s32 *)(a1 + 40) = fn_00942c00(*(s32 *)(a1 + 92), *(s16 *)(a1 + 48), *(s16 *)(a1 + 50), v2);
-        fn_00941760(v2, 0);
+        stream = create_data_stream((Finance *)*(s32 *)(font + 92), (s32 *)*(s32 *)(font + 84), cmap_entry[3], cmap_entry[4], 0, 0);
+        *(s32 *)(font + 40) = (s32)load_character_map((Finance *)*(s32 *)(font + 92), *(s16 *)(font + 48), *(s16 *)(font + 50), stream);
+        close_stream(stream, 0);
     }
-    v1 = 0;
-    while (v1 < 10) {
-        if (*(s16 *)(*(s32 *)(a1 + 40) + v1 * 2 + 24) == a2) {
+    digit = 0;
+    while (digit < 10) {
+        if (((s16 *)*(s32 *)(font + 40))[digit + 12] == glyph) {
             return 1;
         }
-        v1 = v1 + 1;
+        digit++;
     }
     return 0;
 }

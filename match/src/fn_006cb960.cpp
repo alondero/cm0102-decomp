@@ -1,13 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-
-u8 __stdcall fn_006cb960(s8 a1, s8 a2, s8 a3)
+u8 __stdcall fn_006cb960(s8 side, s8 value, s8 value_2)
 {
-    if (a1 == 1) {
-        if (a2 >= 2) {
-            if (a2 <= 6) {
-                if (a3 >= 10) {
-                    if (a3 <= 11) {
+    if (side == 1) {
+        if (value >= 2) {
+            if (value <= 6) {
+                if (value_2 >= 10) {
+                    if (value_2 <= 11) {
                         return 1;
                     }
                 }
@@ -15,10 +14,10 @@ u8 __stdcall fn_006cb960(s8 a1, s8 a2, s8 a3)
         }
         return 0;
     }
-    if (a2 >= 2) {
-        if (a2 <= 6) {
-            if (a3 >= 0) {
-                if (a3 <= 1) {
+    if (value >= 2) {
+        if (value <= 6) {
+            if (value_2 >= 0) {
+                if (value_2 <= 1) {
                     return 1;
                 }
             }

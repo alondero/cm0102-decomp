@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_004b01d0(s32 value)
+u32 get_stage_group_name_id(s32 value)
 {
     if (value < 1000 || value > 0x3fb) {
         if (value >= 0x473 && value <= 0x474) {

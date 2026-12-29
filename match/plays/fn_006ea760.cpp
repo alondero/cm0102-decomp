@@ -1,125 +1,121 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 g_00a15e10[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 random_below(s32);  // fn_0090cfc0
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" double pow(double, double);
 struct T {
-    s8 fn_006bab90();
-    s8 fn_006cb700(s32, s32, s32);
-    u32 fn_006ea760(s8, s8, s8, s32);
-    double fn_006f09b0(s32, s32);
-    s8 fn_006f5b20(s32);
+    s8 check_offside_outcome();  // fn_006bab90
+    s8 count_players_beyond_row(s32, s32, s32);  // fn_006cb700
+    u32 find_offside_receiver(s8, s8, s8, s32);  // fn_006ea760
+    double get_distance_to_square(s32, s32);  // fn_006f09b0
+    s8 is_in_goalmouth(s32);  // fn_006f5b20
 };
 
 #pragma optimize("p", on)
-u32 T::fn_006ea760(s8 a1, s8 a2, s8 a3, s32 a4)
+u32 T::find_offside_receiver(s8 team, s8 ball_row, s8 target_row, s32 passer)
 {
     u8 whole_frame[512];
     s32 self = (s32)this;
 
 
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    float v8;
-    s32 v9;
-    s32 v10;
-    if (((T *)*(s32 *)self)->fn_006bab90() == 0) {
-        if (a1 == 0) {
-            if (a3 > a2 && a3 >= *(s8 *)(*(s32 *)self + 0x8eaf)) {
-            } else {
-                goto L7_l;
+    s32 player;
+    s32 value;
+    s32 i;
+    s8 value_2;
+    s8 value_3;
+    s8 value_4;
+    s8 value_5;
+    float distance;
+    s32 result;
+    s32 value_6;
+    if (((T *)*(s32 *)self)->check_offside_outcome() == 0) {
+        if (team == 0) {
+            if (target_row <= ball_row || target_row < *(s8 *)(*(s32 *)self + 0x8eaf)) {
+                return 0;
             }
-        } else if (a1 == 1 && (a3 >= a2 || a3 > *(s8 *)(*(s32 *)self + 0x8eb0))) {
-            goto L7_l;
+        } else if (team == 1 && (target_row >= ball_row || target_row > *(s8 *)(*(s32 *)self + 0x8eb0))) {
+            return 0;
         }
-        v3 = 0;
-        if (a4 == 0 || ((T *)*(s32 *)self)->fn_006cb700(a2, a1, 0) != 0) {
-            v10 = *(s32 *)(self + 4);
-            if (v10 != 0) {
-                v9 = fn_0090cfc0(*(s8 *)(v10 + 41) + 25);
-                if (v9 == 0) {
+        i = 0;
+        if (passer == 0 || ((T *)*(s32 *)self)->count_players_beyond_row(ball_row, team, 0) != 0) {
+            value_6 = *(s32 *)(self + 4);
+            if (value_6 != 0) {
+                result = random_below(*(s8 *)(value_6 + 41) + 25);
+                if (result == 0) {
                     *(s16 *)(self + 8) -= 75;
-                    return v9;
+                    return result;
                 }
             }
-            v2 = *(s32 *)self + 0x4796;
-            if (v2 == 0) {
+            value = *(s32 *)self + 0x4796;
+            if (value == 0) {
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    fn_00944cff((u32)g_00a15e10, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1032);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
+                    split_path((u32)g_00a15e10, 0, 0, (s32)file_name, (s32)file_type);
+                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 1032);
+                    show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)left_button_down = 0;
                 }
-                fn_005cc7d0();
-                fn_005a8f60();
-                fn_00945934(-1);
+                shut_down_game();
+                do_nothing_finland_awards();
+                exit_program(-1);
             }
-            v1 = v2 + a1 * 0x22d8;
+            player = value + team * 0x22d8;
             do {
-                if (*(s8 *)(v1 + 25) >= 0 && v1 != a4) {
-                    if (a4 != 0) {
-                        if (((T *)a4)->fn_006f5b20((s8)(a1 == 0)) != 0) {
-                            v8 = ((T *)v1)->fn_006f09b0(4, a3);
-                            if ((double)(fn_0090cfc0(4) + 1) < v8) {
+                if (*(s8 *)(player + 25) >= 0 && player != passer) {
+                    if (passer != 0) {
+                        if (((T *)passer)->is_in_goalmouth((s8)(team == 0)) != 0) {
+                            distance = ((T *)player)->get_distance_to_square(4, target_row);
+                            if ((double)(random_below(4) + 1) < distance) {
                                 goto L46_l;
                             }
                         } else {
                             goto L46_l;
                         }
                     }
-                    if (a1 == 0) {
-                        if (*(s8 *)(v1 + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) - 2 && fn_0090cfc0(*(s8 *)(v1 + 263) * 6 + 500) == 0) {
+                    if (team == 0) {
+                        if (*(s8 *)(player + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) - 2 && random_below(*(s8 *)(player + 263) * 6 + 500) == 0) {
                             *(s16 *)(self + 8) -= 25;
-                            return v1;
+                            return player;
                         }
-                        if (*(s8 *)(v1 + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) - 1 && fn_0090cfc0((s32)(pow((double)*(s8 *)(v1 + 263), 3.0) + 25.0)) == 0) {
+                        if (*(s8 *)(player + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) - 1 && random_below((s32)(pow((double)*(s8 *)(player + 263), 3.0) + 25.0)) == 0) {
                             goto L49_l;
                         }
-                        if (*(s8 *)(v1 + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) && fn_0090cfc0(3) != 0) {
-                            v7 = *(s8 *)(v1 + 263);
-                            if (v7 >= fn_0090cfc0(18)) {
-                            } else {
+                        if (*(s8 *)(player + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) && random_below(3) != 0) {
+                            value_5 = *(s8 *)(player + 263);
+                            if (value_5 < random_below(18)) {
                                 goto L50_l;
                             }
                         }
-                        if (*(s8 *)(v1 + 259) > *(s8 *)(*(s32 *)self + 0x8eaf)) {
-                            v6 = *(s8 *)(v1 + 263);
-                            if (v6 >= fn_0090cfc0(100)) {
-                            } else {
-                                goto L51_l;
+                        if (*(s8 *)(player + 259) > *(s8 *)(*(s32 *)self + 0x8eaf)) {
+                            value_4 = *(s8 *)(player + 263);
+                            if (value_4 < random_below(100)) {
+                                return player;
                             }
                         }
-                    } else if (a1 == 1) {
-                        if ((*(s8 *)(v1 + 259) != *(s8 *)(*(s32 *)self + 0x8eb0) + 2 || fn_0090cfc0(*(s8 *)(v1 + 263) * 6 + 500) != 0) && (*(s8 *)(v1 + 259) != *(s8 *)(*(s32 *)self + 0x8eb0) + 1 || fn_0090cfc0((s32)(pow((double)*(s8 *)(v1 + 263), 3.0) + 25.0)) != 0)) {
-                            if (*(s8 *)(v1 + 259) == *(s8 *)(*(s32 *)self + 0x8eb0) && fn_0090cfc0(3) != 0) {
-                                v5 = *(s8 *)(v1 + 263);
-                                if (v5 >= fn_0090cfc0(18)) {
-                                } else {
+                    } else if (team == 1) {
+                        if ((*(s8 *)(player + 259) != *(s8 *)(*(s32 *)self + 0x8eb0) + 2 || random_below(*(s8 *)(player + 263) * 6 + 500) != 0) && (*(s8 *)(player + 259) != *(s8 *)(*(s32 *)self + 0x8eb0) + 1 || random_below((s32)(pow((double)*(s8 *)(player + 263), 3.0) + 25.0)) != 0)) {
+                            if (*(s8 *)(player + 259) == *(s8 *)(*(s32 *)self + 0x8eb0) && random_below(3) != 0) {
+                                value_3 = *(s8 *)(player + 263);
+                                if (value_3 < random_below(18)) {
                                     goto L50_l;
                                 }
                             }
-                            if (*(s8 *)(v1 + 259) < *(s8 *)(*(s32 *)self + 0x8eb0)) {
-                                v4 = *(s8 *)(v1 + 263);
-                                if (v4 < fn_0090cfc0(100)) {
-                                    goto L51_l;
+                            if (*(s8 *)(player + 259) < *(s8 *)(*(s32 *)self + 0x8eb0)) {
+                                value_2 = *(s8 *)(player + 263);
+                                if (value_2 < random_below(100)) {
+                                    return player;
                                 }
                             }
                         } else {
@@ -129,23 +125,19 @@ u32 T::fn_006ea760(s8 a1, s8 a2, s8 a3, s32 a4)
                 }
             L46_l:;
                 ;
-                v3 = v3 + 1;
-                v1 = v1 + 446;
-            } while (v3 < 20);
+                i++;
+                player += 446;
+            } while (i < 20);
             return 0;
         L49_l:;
             ;
             *(s16 *)(self + 8) -= 15;
-            return v1;
+            return player;
         L50_l:;
             ;
             *(s16 *)(self + 8) += 15;
-        L51_l:;
-            ;
-            return v1;
+            return player;
         }
     }
-L7_l:;
-    ;
     return 0;
 }

@@ -1,60 +1,45 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" s32 g_00ae23c4;
-extern "C" s32 g_00de1d08;
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-struct T {
-    void fn_005335f0(s32);
-    void fn_00896c60(s32, s32, s32, s32);
-    u32 fn_0090e9a0(s32, s32, s32);
-};
 
-u32 T::fn_0090e9a0(s32 a1, s32 a2, s32 a3)
+u32 VirtualStaff::move_virtual_players(Club *club, s32 person_id, s32 player_id)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v3 = a1 + 215;
-    v5 = a2 * 110;
-    v1 = 0;
-    v4 = a3 * 70;
-    v7 = a2;
-    while (v1 < 50) {
-        v2 = *(s32 *)v3;
-        if (v2 != 0) {
-            v8 = *(s32 *)v2;
-            if (v8 >= *(s32 *)g_00ae2364) {
-                if (v8 - a2 >= 25) {
-                    ((T *)g_00de1d08)->fn_00896c60(a1, v2, 1, 1);
-                    ((T *)g_00de1d08)->fn_00896c60(a1, *(s32 *)v3, 0, 1);
-                    ((T *)(*(s32 *)g_00ae23bc + v5))->fn_005335f0(*(s32 *)v3);
-                    *(s32 *)(*(s32 *)g_00ae23bc + v5) = a2;
-                    v6 = *(s32 *)g_00ae23bc + v5;
-                    v5 = v5 + 110;
-                    *(s32 *)v3 = v6;
-                    memcpy((s32 *)(v4 + g_00ae23c4), (s32 *)*(s32 *)(v6 + 97), 70);
-                    a2 = v7 + 1;
-                    *(s32 *)(v4 + g_00ae23c4) = a3;
-                    v2 = a3 + 1;
-                    *(s32 *)(*(s32 *)g_00ae23bc + v5 - 13) = v4 + g_00ae23c4;
-                    v4 = v4 + 70;
-                    v7 = a2;
-                    a3 = v2;
+    Person *person;
+    Person **entry;
+    Person *new_person;
+    entry = club->squad;
+    s32 person_offset = person_id * 110;
+    s8 i = 0;
+    s32 player_offset = player_id * 70;
+    s32 next_person_id = person_id;
+    while (i < 50) {
+        person = *entry;
+        if (person != 0) {
+            s32 old_id = *(s32 *)person;
+            if (old_id >= person_count) {
+                if (old_id - person_id >= 25) {
+                    tactics_manager->remove_player_from_tactics(club, person, 1, 1);
+                    tactics_manager->remove_player_from_tactics(club, *entry, 0, 1);
+                    ((Database *)(*(s32 *)g_00ae23bc + person_offset))->copy_person_record((u8 *)*entry);
+                    *(s32 *)(*(s32 *)g_00ae23bc + person_offset) = person_id;
+                    new_person = (Person *)(*(s32 *)g_00ae23bc + person_offset);
+                    person_offset += 110;
+                    *entry = new_person;
+                    memcpy((s32 *)(player_offset + (s32)players), (s32 *)new_person->player, 70);
+                    person_id = next_person_id + 1;
+                    *(s32 *)(player_offset + (s32)players) = player_id;
+                    person = (Person *)(player_id + 1);
+                    *(s32 *)(*(s32 *)g_00ae23bc + person_offset - 13) = player_offset + (s32)players;
+                    player_offset += 70;
+                    next_person_id = person_id;
+                    player_id = (s32)person;
                 } else {
-                    return v2;
+                    return (u32)person;
                 }
             }
         }
-        v3 = v3 + 4;
-        v1 = v1 + 1;
+        entry++;
+        i++;
     }
-    return (u8)v1;
+    return (u8)i;
 }

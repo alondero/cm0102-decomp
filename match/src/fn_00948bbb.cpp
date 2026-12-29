@@ -9,8 +9,8 @@ struct Header { u32 hi; u32 lo; u32 commit; u8 *data; Region *region; };
 extern "C" Header *g_00de43f0;
 extern "C" Header *g_00de43f8;
 extern "C" Header *g_00de43ec;
-extern "C" s32 g_00de43f4;
-extern "C" s32 g_00de43e8;
+extern "C" s32 heap_header_count;  // g_00de43f4
+extern "C" s32 heap_defer_group;  // g_00de43e8
 extern "C" void *g_00de4400;
 typedef s32 (__stdcall *VF)(void *, u32, u32);
 typedef s32 (__stdcall *HF)(void *, u32, void *);
@@ -28,28 +28,21 @@ extern "C" void fn_00948bbb(Header *header, u8 *alloc)
     Entry *entry;
     Entry *next;
     Entry *prev;
-    s32 sizeEntry;
-    s32 sizeNext;
-    s32 sizePrev;
-    s32 indGroup;
-    u32 indEntry;
-    u32 indNext;
     u32 indPrev;
-    u32 offset;
     region = header->region;
-    offset = alloc - header->data;
-    indGroup = offset >> 15;
+    u32 offset = alloc - header->data;
+    s32 indGroup = offset >> 15;
     group = &region->grp[indGroup];
     entry = (Entry *)(alloc - 4);
-    sizeEntry = entry->sizeFront - 1;
+    s32 sizeEntry = entry->sizeFront - 1;
     if (sizeEntry & 1) {
         return;
     }
     next = (Entry *)((u8 *)entry + sizeEntry);
-    sizeNext = next->sizeFront;
-    sizePrev = *(s32 *)((u8 *)entry - 4);
+    s32 sizeNext = next->sizeFront;
+    s32 sizePrev = *(s32 *)((u8 *)entry - 4);
     if (!(sizeNext & 1)) {
-        indNext = (sizeNext >> 4) - 1;
+        u32 indNext = (sizeNext >> 4) - 1;
         if ((u32)indNext > 63) {
             indNext = 63;
         }
@@ -70,7 +63,7 @@ extern "C" void fn_00948bbb(Header *header, u8 *alloc)
         next->prev->next = next->next;
         next->next->prev = next->prev;
     }
-    indEntry = (sizeEntry >> 4) - 1;
+    u32 indEntry = (sizeEntry >> 4) - 1;
     if ((u32)indEntry > 63) {
         indEntry = 63;
     }
@@ -128,9 +121,9 @@ extern "C" void fn_00948bbb(Header *header, u8 *alloc)
     *(s32 *)((u8 *)entry + sizeEntry - 4) = sizeEntry;
     if (--group->cntEntries == 0) {
         if (g_00de43f0) {
-            VirtualFree(g_00de43f0->data + g_00de43e8 * 0x8000, 0x8000, 0x4000);
-            g_00de43f0->commit |= 0x80000000UL >> g_00de43e8;
-            g_00de43f0->region->lo[g_00de43e8] = 0;
+            VirtualFree(g_00de43f0->data + heap_defer_group * 0x8000, 0x8000, 0x4000);
+            g_00de43f0->commit |= 0x80000000UL >> heap_defer_group;
+            g_00de43f0->region->lo[heap_defer_group] = 0;
             g_00de43f0->region->cnt[63]--;
             if (g_00de43f0->region->cnt[63] == 0) {
                 g_00de43f0->lo &= ~1;
@@ -138,8 +131,8 @@ extern "C" void fn_00948bbb(Header *header, u8 *alloc)
             if (g_00de43f0->commit == 0xffffffff) {
                 VirtualFree(g_00de43f0->data, 0, 0x8000);
                 HeapFree(g_00de4400, 0, g_00de43f0->region);
-                fn_0094f0f0(g_00de43f0, g_00de43f0 + 1, (u8 *)(g_00de43f8 + g_00de43f4) - (u8 *)(g_00de43f0 + 1));
-                g_00de43f4--;
+                fn_0094f0f0(g_00de43f0, g_00de43f0 + 1, (u8 *)(g_00de43f8 + heap_header_count) - (u8 *)(g_00de43f0 + 1));
+                heap_header_count--;
                 if (header > g_00de43f0) {
                     header--;
                 }
@@ -147,6 +140,6 @@ extern "C" void fn_00948bbb(Header *header, u8 *alloc)
             }
         }
         g_00de43f0 = header;
-        g_00de43e8 = indGroup;
+        heap_defer_group = indGroup;
     }
 }

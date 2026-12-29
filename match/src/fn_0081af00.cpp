@@ -1,25 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00543b10(s8, s32, s16, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_0081af00(s32 a1, s32 a2)
+s32 compare_staff_attribute_names(s32 left, s32 right)
 {
-    u8 local_190[200];
-    u8 local_c8[200];
-    s8 v1;
-    s8 v2;
-    if (a1 != 0) {
-        if (a2 == 0) {
+    char out_name[200];
+    char out_name_2[200];
+    if (left != 0) {
+        if (right == 0) {
             return -1;
         }
-        v2 = *(s8 *)a1;
-            v1 = *(s8 *)a2;
-            if (v2 >= 1 && v2 <= 12) {
-            if (v1 >= 1 && v1 <= 12) {
-                fn_00543b10(v2, (u32)local_c8, 200, 1);
-                fn_00543b10(v1, (u32)local_190, 200, 1);
-                return fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+        s8 left_id = *(s8 *)left;
+            s8 right_id = *(s8 *)right;
+            if (left_id >= 1 && left_id <= 12) {
+            if (right_id >= 1 && right_id <= 12) {
+                get_staff_attribute_name(left_id, out_name_2, 200, 1);
+                get_staff_attribute_name(right_id, out_name, 200, 1);
+                return compare_text_folded(out_name_2, out_name, 1, 0);
             }
             return -1;
         }

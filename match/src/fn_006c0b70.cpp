@@ -1,57 +1,49 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_006c0b70(s8, s16);
-    s8 fn_00717410();
-};
-
-void T::fn_006c0b70(s8 a1, s16 a2)
+void MatchEng::boost_defensive_player_stat(s8 team, s16 amount)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    double v2;
-    float v3;
-    s32 v4;
-    s8 v5;
-    v1 = 20;
-    v4 = self + a1 * 0x22d8 + 0x4796;
-    do {
-        if (*(s8 *)(v4 + 25) >= 0) {
-            v5 = ((T *)v4)->fn_00717410();
-            if ((s8)(v5 & 1) != 0) {
-                v2 = (double)a2 * 2.0f;
+    s32 left;
+    double number;
+    float number_2;
+    s32 player;
+    s8 position_bits;
+    player = (s32)this + team * 0x22d8 + 0x4796;
+    for (left = 20; left != 0; left--) {
+        if (*(s8 *)(player + 25) >= 0) {
+            position_bits = ((MatchScreens *)player)->get_player_flags();
+            if ((s8)(position_bits & 1) != 0) {
+                number = (double)amount * 2.0f;
             } else {
-                if ((s8)(v5 & 2) != 0) {
-                    v2 = (double)a2 * 0.25;
+                if ((s8)(position_bits & 2) != 0) {
+                    number = (double)amount * 0.25;
                 } else {
-                    if ((s8)(v5 & 4) != 0) {
-                        v2 = (double)a2 * 0.2;
+                    if ((s8)(position_bits & 4) != 0) {
+                        number = (double)amount * 0.2;
                     } else {
-                        if ((s8)(v5 & 8) != 0) {
-                            v2 = (double)a2 * 0.15;
+                        if ((s8)(position_bits & 8) != 0) {
+                            number = (double)amount * 0.15;
                         } else {
-                            if ((s8)(v5 & 16) != 0) {
-                                v2 = (double)a2 * 0.05;
+                            if ((s8)(position_bits & 16) != 0) {
+                                number = (double)amount * 0.05;
                             } else {
-                                if ((s8)(v5 & 32) != 0) {
-                                    v3 = (double)a2;
+                                if ((s8)(position_bits & 32) != 0) {
+                                    number_2 = (double)amount;
                                 } else {
-                                    if ((s8)(v5 & 64) == 0) {
+                                    if ((s8)(position_bits & 64) == 0) {
                                         goto L18_l;
                                     }
-                                    v3 = (double)a2;
+                                    number_2 = (double)amount;
                                 }
-                                v2 = v3 * 0.02;
+                                number = number_2 * 0.02;
                             }
                         }
                     }
                 }
             }
-            *(s16 *)(v4 + 53) += (s32)v2;
+            *(s16 *)(player + 53) += (s32)number;
         }
     L18_l:;
         ;
-        v4 = v4 + 446;
-        v1 = v1 - 1;
-    } while (v1 != 0);
+        player += 446;
+    }
 }

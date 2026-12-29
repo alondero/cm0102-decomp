@@ -1,176 +1,111 @@
-#include "match.h"
-
-extern "C" u8 g_009b1328[];
-extern "C" u8 g_009b1358[];
-extern "C" u8 g_009b1418[];
-extern "C" u8 g_009b1458[];
-extern "C" u8 g_009b146c[];
-extern "C" u8 g_009b14f4[];
-extern "C" u8 g_009b1570[];
-extern "C" u8 g_009b1b94[];
-extern "C" u8 g_009b1ba4[];
-extern "C" u8 g_009b1bac[];
-extern "C" u8 g_009b1bb4[];
-extern "C" u8 g_009b1bc0[];
-extern "C" u8 g_009b1bcc[];
-extern "C" u8 g_009b1bd4[];
-extern "C" u8 g_009b1be4[];
-extern "C" u8 g_009b1bf0[];
-extern "C" u8 g_009b1bf8[];
-extern "C" u8 g_009b1c00[];
-extern "C" u8 g_009b1c18[];
-extern "C" u8 g_009b1c20[];
-extern "C" u8 g_009b1c30[];
-extern "C" u8 g_009b1c38[];
-extern "C" u8 g_009b1c40[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae1868[];
-extern "C" u8 g_00ae186c[];
-extern "C" u8 g_00ae1870[];
-extern "C" u8 g_00ae1874[];
-extern "C" u8 g_00ae187c[];
-extern "C" u8 g_00ae187e[];
-extern "C" u8 g_00ae3184[];
-extern "C" u8 g_00ae31aa[];
-extern "C" u8 g_00aebdde[];
-extern "C" u8 g_00aebdea[];
-extern "C" u8 g_00aebdec[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c4c[];
-extern "C" u8 g_00b77c7a[];
-extern "C" u8 g_00de1f64[];
-s32 fn_005e5ad0(u16, s32);
-void fn_0066f4e0(s32, s32, ...);
+#include "game.h"
 struct T {
-    void fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, u16);
-    s32 fn_007ff010(s32);
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, u16);  // fn_0055f990
 };
 
-void fn_004eccd0()
+void draw_credits_translation()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s16 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s16 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_00ad9c64, 0, 0, 0, *(s16 *)g_00ae1870);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)empty_text, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1c40);
-    if (*(s32 *)g_00ae186c == ((T *)(u32)g_00b74450)->fn_007ff010(0) && (s16)*(s32 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(0x2002, 0, 0, 0, 0, 0, 0, 16, *(s16 *)g_00ae31aa, *(s16 *)g_00aebdec, 1, 1, *(s16 *)g_00aebdea, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1874);
+    format_text(text_buffer, g_009b1c40);
+    if (credits_box == screens.get_page_value(0) && (s16)*(s32 *)&credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 0, 0, g_00ae1874);
     } else {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(2, 0, 0, 0, 0, 0, 0, 16, *(s16 *)g_00ae31aa, *(s16 *)g_00aebdec, 1, 1, *(s16 *)g_00aebdea, (u32)g_00de1f64, 0, 100, (u16)*(s32 *)g_00ae187c * 0x10000 | (u16)*(s32 *)g_00ae1868, *(s16 *)g_00ae1874);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 100, (u16)*(s32 *)&credits_drawing * 0x10000 | (u16)*(s32 *)&credits_line, g_00ae1874);
     }
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        v19 = *(s16 *)g_00aebdec;
-        v18 = *(s32 *)g_00ae1870;
-        v20 = *(s32 *)g_00ae186c;
-        v21 = fn_005e5ad0(3, (u32)g_00de1f64) + 130;
-        *(s32 *)g_00ae186c += 1;
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, v21, 0, 0, v20, 1, 0, 0, 1, 3, v19, (u32)g_00de1f64, 0, 0, 0, v18);
-        v15 = *(s16 *)g_00aebdec;
-        v14 = *(s32 *)g_00ae1870;
-        v16 = *(s32 *)g_00ae186c;
-        v17 = fn_005e5ad0(3, (u32)g_00de1f64) + 130;
-        *(s32 *)g_00ae186c += 1;
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, v17, 0, 0, v16, 0xc400, v15, 0, 0, 0, 0, 0, 0, 0, 0, v14);
+    if (credits_drawing == credits_page) {
+        s16 yellow_colour_2 = yellow_colour;
+        s32 credits_panel_2 = *(s32 *)&credits_panel;
+        s32 credits_box_2 = credits_box;
+        s32 bottom = get_text_width(3, text_buffer) + 130;
+        credits_box++;
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 1, 0, 0, 1, 3, yellow_colour_2, (u32)text_buffer, 0, 0, 0, credits_panel_2);
+        s16 yellow_colour_3 = yellow_colour;
+        s32 credits_panel_3 = *(s32 *)&credits_panel;
+        s32 credits_box_3 = credits_box;
+        s32 bottom_2 = get_text_width(3, text_buffer) + 130;
+        credits_box++;
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, bottom_2, 0, 0, credits_box_3, 0xc400, yellow_colour_3, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_3);
     }
-    *(s16 *)g_00ae1868 += 2;
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1c38);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1c30, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    credits_line += 2;
+    format_text(text_buffer, g_009b1c38);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1c30, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1c38);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1c20, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1c38);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1c20, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1c18);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1c00, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1c18);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1c00, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1bf8);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1570, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1bf8);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1570, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1bf0);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1be4, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1bf0);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1be4, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1bf0);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1bd4, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1bf0);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1bd4, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1bcc);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b14f4, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1bcc);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b14f4, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1bc0);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1458, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1bc0);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1458, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1bc0);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b146c, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1bc0);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b146c, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1bb4);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1418, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1bb4);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1418, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1bac);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1358, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1bac);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1358, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1ba4);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1328, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1ba4);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1328, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009b1ba4);
-    *(s16 *)g_00ae1868 += 1;
-    if (*(s16 *)g_00ae187c == *(s16 *)g_00ae187e) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 130, 0, 440, 0, 0, *(s32 *)g_00ae186c, 1, 0, 0, 1, 3, *(s16 *)g_00ae3184, (u32)g_009b1b94, 0, 0, 0, *(s16 *)g_00ae1870);
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f990(1, 450, 0, 760, 0, 0, (*(s32 *)g_00ae186c)++, 1, 0, 0, 1, 3, *(s16 *)g_00aebdde, (u32)g_00de1f64, 0, 0, 0, *(s16 *)g_00ae1870);
+    format_text(text_buffer, g_009b1ba4);
+    credits_line++;
+    if (credits_drawing == credits_page) {
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b1b94, 0, 0, 0, credits_panel);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
 }

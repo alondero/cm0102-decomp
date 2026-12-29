@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00aebe14[];
-
-void fn_005e8280(u32 arg1)
+void set_cursor_hiding(u32 enabled)
 {
-    *(u32 *)g_00aebe14 = arg1;
+    g_00aebe14 = enabled;
 }

@@ -1,69 +1,68 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0093ae60(s32 a1)
+s32 define_instruction(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    u32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    u8 v14;
-    s8 v15;
-    s32 v16;
-    s16 v17;
-    v5 = *(s32 *)(a1 + 40);
-    v16 = *(s32 *)(a1 + 32) -= 4;
-    v3 = *(s32 *)(v5 + 148);
-    v15 = *(s8 *)v16;
-    v17 = *(s16 *)(v5 + 202) - 1;
-    if (v17 >= 0) {
+    s32 length;
+    s32 code_start;
+    s32 entry;
+    s16 count;
+    s32 graphics;
+    s32 next_opcode;
+    u8 *code_ptr;
+    s32 push_kind;
+    u32 push_case;
+    s32 first_opcode;
+    s32 body;
+    s32 body_next;
+    s32 code_base;
+    u8 font_program;
+    s8 opcode;
+    s32 stack_top;
+    s16 i;
+    graphics = *(s32 *)(context + 40);
+    stack_top = *(s32 *)(context + 32) -= 4;
+    entry = *(s32 *)(graphics + 148);
+    opcode = *(s8 *)stack_top;
+    i = *(s16 *)(graphics + 202) - 1;
+    if (i >= 0) {
         do {
-            if (*(s8 *)(v3 + 7) == v15) {
+            if (*(s8 *)(entry + 7) == opcode) {
                 goto L4_l;
             }
-            v3 = v3 + 8;
-            v17 = v17 - 1;
-        } while (v17 >= 0);
+            entry += 8;
+            i--;
+        } while (i >= 0);
     }
-    v3 = 0;
+    entry = 0;
 L4_l:;
     ;
-    v2 = *(s32 *)a1;
-    v14 = *(u8 *)(v5 + 201);
-    v13 = *(s32 *)(v5 + v14 * 4 + 156);
-    if (v3 == 0) {
-        v4 = *(s16 *)(v5 + 202);
-        v3 = *(s32 *)(v5 + 148) + v4 * 8;
-        *(s16 *)(v5 + 202) = v4 + 1;
+    code_start = *(s32 *)context;
+    font_program = *(u8 *)(graphics + 201);
+    code_base = ((s32 *)graphics)[font_program + 39];
+    if (entry == 0) {
+        count = *(s16 *)(graphics + 202);
+        entry = *(s32 *)(graphics + 148) + count * 8;
+        *(s16 *)(graphics + 202) = count + 1;
     }
-    *(s8 *)(v3 + 6) = v14;
-    *(s8 *)(v3 + 7) = v15;
-    *(s32 *)v3 = *(s32 *)a1 - v13;
-    v11 = *(s32 *)a1;
-    v10 = *(u8 *)v11;
-    v12 = v11 + 1;
-    *(s32 *)(a1 + 4) = v10;
-    *(s32 *)a1 = v12;
-    if (v10 != 45) {
+    *(s8 *)(entry + 6) = font_program;
+    *(s8 *)(entry + 7) = opcode;
+    *(s32 *)entry = *(s32 *)context - code_base;
+    body = *(s32 *)context;
+    first_opcode = *(u8 *)body;
+    body_next = body + 1;
+    *(s32 *)(context + 4) = first_opcode;
+    *(s32 *)context = body_next;
+    if (first_opcode != 45) {
         do {
-            v8 = *(s32 *)(a1 + 4);
-            v7 = *(s32 *)a1;
-            v9 = v8 - 64;
-            switch ((s32)v9) {
+            push_kind = *(s32 *)(context + 4);
+            code_ptr = (u8 *)*(s32 *)context;
+            push_case = push_kind - 64;
+            switch ((s32)push_case) {
             case 0:
-                v7 = v7 + *(u8 *)v7 + 1;
+                code_ptr = (u8 *)((s32)code_ptr + *code_ptr + 1);
                 break;
             case 1:
-                v7 = v7 + *(u8 *)v7 * 2 + 1;
+                code_ptr = (u8 *)((s32)code_ptr + *code_ptr * 2 + 1);
                 break;
             case 112:
             case 113:
@@ -73,7 +72,7 @@ L4_l:;
             case 117:
             case 118:
             case 119:
-                v7 = v7 + v8 - 175;
+                code_ptr = (u8 *)((s32)code_ptr + push_kind - 175);
                 break;
             case 120:
             case 121:
@@ -83,18 +82,18 @@ L4_l:;
             case 125:
             case 126:
             case 127:
-                v7 = v7 + v8 * 2 - 366;
+                code_ptr = (u8 *)((s32)code_ptr + push_kind * 2 - 366);
                 break;
             }
-            *(s32 *)a1 = v7;
-            v6 = *(u8 *)v7;
-            *(s32 *)(a1 + 4) = v6;
-            *(s32 *)a1 = v7 + 1;
-        } while (v6 != 45);
+            *(s32 *)context = (s32)code_ptr;
+            next_opcode = *code_ptr;
+            *(s32 *)(context + 4) = next_opcode;
+            *(s32 *)context = (s32)(code_ptr + 1);
+        } while (next_opcode != 45);
     }
-    v1 = a1;                        // the upper half stays the argument's
-    *(s16 *)&v1 = *(s16 *)a1 - (s16)v2;
-    v1 -= 1;
-    *(s16 *)(v3 + 4) = v1;
-    return v1;
+    length = context;                        // the upper half stays the argument's
+    *(s16 *)&length = *(s16 *)context - (s16)code_start;
+    length--;
+    *(s16 *)(entry + 4) = length;
+    return length;
 }

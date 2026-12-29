@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_0094620d(s32);
-
-extern "C" u32 fn_0094627a(s32 a1)
+extern "C" u32 at_exit(s32 value)
 {
-    return fn_0094620d(a1) != 0 ? 0 : -1;
+    return fn_0094620d(value) != 0 ? 0 : -1;
 }

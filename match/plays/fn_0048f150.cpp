@@ -1,104 +1,82 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00ae2c74;
-extern "C" s32 g_00b74434;
 struct T {
-    u32 fn_0048f150(s32);
-    s32 fn_004a4850(s32);
-    s32 fn_005c6710(s32);
     s32 fn_007e6f20(s32);
 };
 
-u32 T::fn_0048f150(s32 a1)
+u32 Comp2::is_club_still_competing(Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    s16 v7;
-    s32 v8;
-    s8 v9;
-    s16 v10;
-    s16 v11;
-    s32 v12;
-    s8 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    v18 = g_00b74434;
-    if (v18 != 0 && ((T *)v18)->fn_007e6f20(*(s32 *)(self + 4)) == 0) {
-        v17 = g_00ae2c74;
-        if (v17 != 0 && ((T *)v17)->fn_005c6710(*(s32 *)(self + 4)) == 0) {
-            if (*(s8 *)(self + 68) == -1) {
-                v16 = *(s32 *)(self + 8);
-                if (v16 != 0) {
-                    v15 = ((T *)v16)->fn_004a4850(a1);
-                    if (v15 != 0) {
-                        v14 = *(s8 *)(v15 + 116);
-                        if (v14 == *(s8 *)(v15 + 117) && v14 != 0) {
-                            goto L36_l;
+    s8 *pointer;
+    s32 stage;
+    char *club_record;
+    CompStats *comp_stats;
+    Friendly *friendly;
+    RecordUtils *reserve_fixture_manager_2;
+    reserve_fixture_manager_2 = reserve_fixture_manager;
+    if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->fn_007e6f20((s32)this->field_4) == 0) {
+        friendly = (Friendly *)(g_00ae2c74);
+        if (friendly != 0 && friendly->is_friendly_club_valid((s32)this->field_4) == 0) {
+            if (this->field_44 == -1) {
+                comp_stats = this->field_8;
+                if (comp_stats != 0) {
+                    club_record = comp_stats->find_club_record(club);
+                    if (club_record != 0) {
+                        s8 value = club_record[116];
+                        if (value == club_record[117] && value != 0) {
+                            return 0;
                         }
                     }
                 }
-                v4 = *(s8 *)(self + 48);
-                v13 = -1;
-                if (v4 >= -1) {
+                s8 stage_index = this->field_30;
+                s8 value_2 = -1;
+                if (stage_index >= -1) {
                     while (1) {
-                        if (v4 != v13) {
-                            v3 = *(s32 *)(*(s32 *)(self + 12) + v4 * 4);
+                        if (stage_index != value_2) {
+                            stage = ((s32 *)this->field_c)[stage_index];
                         } else {
-                            v3 = self;
+                            stage = (s32)this;
                         }
-                        v9 = *(s8 *)(v3 + 67);
-                        if (v9 == 1) {
-                            for (v11 = 0; v11 < *(s16 *)(v3 + 62); v11 = v11 + 1) {
-                                if (*(s32 *)(v3 + 167) != 0 && *(s32 *)(*(s32 *)(v3 + 167) + v11 * 6) == a1) {
-                                    goto L5_l;
+                        s8 stage_type = *(s8 *)(stage + 67);
+                        if (stage_type == 1) {
+                            for (s16 i = 0; i < *(s16 *)(stage + 62); i++) {
+                                if (*(s32 *)(stage + 167) != 0 && *(s32 *)(*(s32 *)(stage + 167) + i * 6) == (s32)club) {
+                                    return 1;
                                 }
                             }
-                        } else if (v9 == 2) {
-                            v7 = *(s16 *)(v3 + 62);
-                            v2 = 0;
-                            if (v7 > 0) {
-                                v8 = *(s32 *)(v3 + 177);
-                                v5 = v4;
+                        } else if (stage_type == 2) {
+                            s16 value_3 = *(s16 *)(stage + 62);
+                            s16 team_index = 0;
+                            if (value_3 > 0) {
+                                s32 value_4 = *(s32 *)(stage + 177);
+                                s8 value_5 = stage_index;
                                 do {
-                                    if (v8 != 0) {
-                                        if (*(s32 *)(v2 * 59 + v8) != a1) {
-                                            v5 = v4;
+                                    if (value_4 != 0) {
+                                        if (*(s32 *)(team_index * 59 + value_4) != (s32)club) {
+                                            value_5 = stage_index;
                                         } else {
-                                            v1 = *(s32 *)(v3 + 177) + v2 * 59;
-                                            v6 = *(s8 *)(v1 + 55);
-                                            if (v6 != -2 && v6 != 7 && v6 != 6 && v6 != 5) {
-                                                return *(s8 *)(v1 + 57) != *(s8 *)(v1 + 58);
+                                            pointer = (s8 *)(*(s32 *)(stage + 177) + team_index * 59);
+                                            s8 value_6 = pointer[55];
+                                            if (value_6 != -2 && value_6 != 7 && value_6 != 6 && value_6 != 5) {
+                                                return pointer[57] != pointer[58];
                                             }
-                                            goto L36_l;
+                                            return 0;
                                         }
                                     }
-                                    v2 = v2 + 1;
-                                } while (v2 < v7);
-                                v4 = v5;
+                                    team_index++;
+                                } while (team_index < value_3);
+                                stage_index = value_5;
                             }
                         }
-                        v4 = v4 - 1;
-                        v13 = -1;
-                        if (v4 < -1) {
+                        stage_index--;
+                        value_2 = -1;
+                        if (stage_index < -1) {
                             return 1;
                         }
                     }
                 }
             }
-        L5_l:;
-            ;
             return 1;
         }
     }
-L36_l:;
-    ;
     return 0;
 }

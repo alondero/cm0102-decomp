@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_005d6200(s32 a1, s32 a2)
+s32 compare_first_shorts(s32 left, s32 right)
 {
-    return *(s16 *)a1 - *(s16 *)a2;
+    return *(s16 *)left - *(s16 *)right;
 }

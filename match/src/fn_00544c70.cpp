@@ -1,178 +1,132 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5ac8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_00540a50(s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-s8 fn_00544c70(s32 a1, s32 a2, s8 a3)
+s8 get_club_staff_list(Club *club, s32 out_staff, s8 max_count)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s8 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    v1 = 0;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009b5ac8, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x4d49);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    Person *person;
+    Person **physios;
+    Club *linked_club;
+    Person *person_2;
+    Person **scouts;
+    Person *person_3;
+    Person **coaches;
+    Person *assistant_manager;
+    Person *manager;
+    Person *person_4;
+    Person **directors;
+    Person *chairman;
+    Person *person_5;
+    Person **physios_2;
+    Person *person_6;
+    Person **scouts_2;
+    Person *person_7;
+    Person **coaches_2;
+    Person *assistant_manager_2;
+    Person *manager_2;
+    Person *person_8;
+    Person **directors_2;
+    Person *chairman_2;
+    s8 count = 0;
+    if (club == 0) {
+        REPORT_ERROR(database_source, 0x4d49);
         return 0;
     }
-    v35 = *(s32 *)(a1 + 191);
-    if (v35 != 0 && a3 > 0) {
-        *(s32 *)a2 = v35;
-        v1 = 1;
+    chairman_2 = club->chairman;
+    if (chairman_2 != 0 && max_count > 0) {
+        *(s32 *)out_staff = (s32)chairman_2;
+        count = 1;
     }
-    v34 = a1 + 195;
-    v32 = 3;
-    do {
-        v33 = *(s32 *)v34;
-        if (v33 != 0 && v1 < a3) {
-            *(s32 *)(a2 + v1++ * 4) = v33;
+    directors_2 = club->directors;
+    for (s32 left = 3; left != 0; left--) {
+        person_8 = *directors_2;
+        if (person_8 != 0 && count < max_count) {
+            ((s32 *)out_staff)[count++] = (s32)person_8;
         }
-        v34 = v34 + 4;
-        v32 = v32 - 1;
-    } while (v32 != 0);
-    v31 = *(s32 *)(a1 + 207);
-    if (v31 != 0 && v1 < a3) {
-        *(s32 *)(a2 + v1++ * 4) = v31;
+        directors_2++;
     }
-    v30 = *(s32 *)(a1 + 211);
-    if (v30 != 0 && v1 < a3) {
-        *(s32 *)(a2 + v1++ * 4) = v30;
+    manager_2 = club->manager;
+    if (manager_2 != 0 && count < max_count) {
+        ((s32 *)out_staff)[count++] = (s32)manager_2;
     }
-    v29 = a1 + 415;
-    v27 = 5;
-    do {
-        v28 = *(s32 *)v29;
-        if (v28 != 0 && v1 < a3) {
-            *(s32 *)(a2 + v1++ * 4) = v28;
+    assistant_manager_2 = club->assistant_manager;
+    if (assistant_manager_2 != 0 && count < max_count) {
+        ((s32 *)out_staff)[count++] = (s32)assistant_manager_2;
+    }
+    coaches_2 = club->coaches;
+    for (s32 left_2 = 5; left_2 != 0; left_2--) {
+        person_7 = *coaches_2;
+        if (person_7 != 0 && count < max_count) {
+            ((s32 *)out_staff)[count++] = (s32)person_7;
         }
-        v29 = v29 + 4;
-        v27 = v27 - 1;
-    } while (v27 != 0);
-    v26 = a1 + 435;
-    v24 = 7;
-    do {
-        v25 = *(s32 *)v26;
-        if (v25 != 0 && v1 < a3) {
-            *(s32 *)(a2 + v1++ * 4) = v25;
+        coaches_2++;
+    }
+    scouts_2 = club->scouts;
+    for (s32 left_3 = 7; left_3 != 0; left_3--) {
+        person_6 = *scouts_2;
+        if (person_6 != 0 && count < max_count) {
+            ((s32 *)out_staff)[count++] = (s32)person_6;
         }
-        v26 = v26 + 4;
-        v24 = v24 - 1;
-    } while (v24 != 0);
-    v22 = a1 + 463;
-    v20 = 3;
-    do {
-        v21 = *(s32 *)v22;
-        if (v21 != 0 && v1 < a3) {
-            *(s32 *)(a2 + v1++ * 4) = v21;
+        scouts_2++;
+    }
+    physios_2 = club->physios;
+    for (s32 left_4 = 3; left_4 != 0; left_4--) {
+        person_5 = *physios_2;
+        if (person_5 != 0 && count < max_count) {
+            ((s32 *)out_staff)[count++] = (s32)person_5;
         }
-        v22 = v22 + 4;
-        v20 = v20 - 1;
-    } while (v20 != 0);
-    v6 = fn_00540a50(a1, 0, 1);
-    if (v6 != 0) {
-        v19 = *(s32 *)(v6 + 191);
-        if (v19 != 0) {
-            if (v1 < a3) {
-                *(s32 *)(a2 + v1++ * 4) = v19;
+        physios_2++;
+    }
+    linked_club = get_linked_club(club, 0, 1);
+    if (linked_club != 0) {
+        chairman = linked_club->chairman;
+        if (chairman != 0) {
+            if (count < max_count) {
+                ((s32 *)out_staff)[count++] = (s32)chairman;
             } else {
             }
         } else {
         }
-        v18 = v6 + 195;
-        v16 = 3;
-        do {
-            v17 = *(s32 *)v18;
-            if (v17 != 0 && v1 < a3) {
-                *(s32 *)(a2 + v1++ * 4) = v17;
+        directors = linked_club->directors;
+        for (s32 left_5 = 3; left_5 != 0; left_5--) {
+            person_4 = *directors;
+            if (person_4 != 0 && count < max_count) {
+                ((s32 *)out_staff)[count++] = (s32)person_4;
             }
-            v18 = v18 + 4;
-            v16 = v16 - 1;
-        } while (v16 != 0);
-        v15 = *(s32 *)(v6 + 207);
-        if (v15 != 0 && v1 < a3) {
-            *(s32 *)(a2 + v1++ * 4) = v15;
+            directors++;
         }
-        v14 = *(s32 *)(v6 + 211);
-        if (v14 != 0 && v1 < a3) {
-            *(s32 *)(a2 + v1++ * 4) = v14;
+        manager = linked_club->manager;
+        if (manager != 0 && count < max_count) {
+            ((s32 *)out_staff)[count++] = (s32)manager;
         }
-        v13 = v6 + 415;
-        v11 = 5;
-        do {
-            v12 = *(s32 *)v13;
-            if (v12 != 0 && v1 < a3) {
-                *(s32 *)(a2 + v1++ * 4) = v12;
+        assistant_manager = linked_club->assistant_manager;
+        if (assistant_manager != 0 && count < max_count) {
+            ((s32 *)out_staff)[count++] = (s32)assistant_manager;
+        }
+        coaches = linked_club->coaches;
+        for (s32 left_6 = 5; left_6 != 0; left_6--) {
+            person_3 = *coaches;
+            if (person_3 != 0 && count < max_count) {
+                ((s32 *)out_staff)[count++] = (s32)person_3;
             }
-            v13 = v13 + 4;
-            v11 = v11 - 1;
-        } while (v11 != 0);
-        v9 = v6 + 435;
-        v7 = 7;
-        do {
-            v8 = *(s32 *)v9;
-            if (v8 != 0 && v1 < a3) {
-                *(s32 *)(a2 + v1++ * 4) = v8;
+            coaches++;
+        }
+        scouts = linked_club->scouts;
+        for (s32 left_7 = 7; left_7 != 0; left_7--) {
+            person_2 = *scouts;
+            if (person_2 != 0 && count < max_count) {
+                ((s32 *)out_staff)[count++] = (s32)person_2;
             }
-            v9 = v9 + 4;
-            v7 = v7 - 1;
-        } while (v7 != 0);
-        v5 = v6 + 463;
-        v3 = 3;
-        do {
-            v4 = *(s32 *)v5;
-            if (v4 != 0 && v1 < a3) {
-                *(s32 *)(a2 + v1++ * 4) = v4;
+            scouts++;
+        }
+        physios = linked_club->physios;
+        for (s32 left_8 = 3; left_8 != 0; left_8--) {
+            person = *physios;
+            if (person != 0 && count < max_count) {
+                ((s32 *)out_staff)[count++] = (s32)person;
             }
-            v5 = v5 + 4;
-            v3 = v3 - 1;
-        } while (v3 != 0);
+            physios++;
+        }
     }
-    return v1;
+    return count;
 }

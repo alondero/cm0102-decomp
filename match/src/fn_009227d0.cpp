@@ -1,26 +1,22 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_009227d0();
-};
-
-void T::fn_009227d0()
+void Weather::free_weather_data()
 {
-    u32 self = (u32)this;
-    u32 pointer;
-    u32 result;
-    pointer = *(u32 *)self;
+    u32 *self = (u32 *)this;
+    u32 pointer = *self;
     if (pointer) {
-        fn_009452ca(pointer);
-        *(u32 *)self = 0;
+        here::fn_009452ca(pointer);
+        *self = 0;
     }
-    pointer = *(u32 *)(self + 4);
+    pointer = self[1];
     if (!pointer) {
         0;
         return;
     }
-    result = fn_009452ca(pointer);
-    *(u32 *)(self + 4) = 0;
+    u32 result = here::fn_009452ca(pointer);
+    self[1] = 0;
     result;
 }

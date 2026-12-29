@@ -1,31 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_007feb70();
-};
-
-u32 T::fn_007feb70()
+u32 Scrman::count_idle_pages()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    v4 = *(s16 *)(self + 0x382a);
-    v1 = 0;
-    v3 = *(s16 *)(self + v4 * 2 + 0x380a);
-    if (v3 > 0) {
-        v1 = 0;
-        v5 = v4 * 768 + self + 2034;
-        v2 = v3;
+    s32 *flags;
+    s32 seat = this->current_seat;
+    s32 count = 0;
+    s16 depth = this->page_depths[seat];
+    if (depth > 0) {
+        count = 0;
+        flags = (s32 *)(seat * 768 + (s32)this + 2034);
+        s32 left = depth;
         do {
-            if (*(s32 *)(v5 - 4) == 0 && *(s32 *)v5 == 0) {
-                v1 = v1 + 1;
+            if (flags[-1] == 0 && *flags == 0) {
+                count++;
             }
-            v5 = v5 + 48;
-            v2 = v2 - 1;
-        } while (v2 != 0);
+            flags += 12;
+            left--;
+        } while (left != 0);
     }
-    return v1;
+    return count;
 }

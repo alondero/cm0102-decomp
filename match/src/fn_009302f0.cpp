@@ -1,76 +1,58 @@
-#include "match.h"
-
-extern "C" u8 g_00ad9c60[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00dd7f00[];
-void fn_00412f00(s32, s32, s16, s16, s32);
-struct T {
-    void fn_004142c0(s32, s32, s32);
-    void fn_0086c390(s32, s32, s32, s16, s8, s32);
-    void fn_009302f0(s32, s32);
-    void fn_009304f0(s32);
-};
 
-void T::fn_009302f0(s32 a1, s32 a2)
+void YearAward::give_award(s32 out, s32 send_news)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    ((T *)*(s32 *)g_00ad9c60)->fn_004142c0(a1, self + 35, self + 39);
-    if (a2 != 0) {
-        ((T *)self)->fn_009304f0(a1);
+    Club *third_club;
+    Person *third;
+    Club *second_club;
+    Person *second;
+    Club *winner_club;
+    Person *winner;
+    award_manager->get_year_award((char *)out, (u32)&this->field_23, (u32)&this->field_27);
+    if (send_news != 0) {
+        send_award_news(out);
     }
-    v12 = *(s32 *)(a1 + 14);
-    if (v12 > -1) {
-        v11 = *(s32 *)g_00ae23bc + v12 * 110;
-        v10 = *(s32 *)(a1 + 22);
-        if (v10 > -1) {
-            v9 = *(s32 *)g_00ae23b4 + v10 * 581;
+    s32 winner_index = *(s32 *)(out + 14);
+    if (winner_index > -1) {
+        winner = (Person *)(*(s32 *)g_00ae23bc + winner_index * 110);
+        s32 winner_club_index = *(s32 *)(out + 22);
+        if (winner_club_index > -1) {
+            winner_club = &clubs[winner_club_index];
         } else {
-            v9 = 0;
+            winner_club = 0;
         }
-        if (v11 != 0) {
-            fn_00412f00(v11, v9, *(s16 *)(self + 21), *(s16 *)(self + 23), *(s32 *)(self + 25));
+        if (winner != 0) {
+            raise_person_reputation(winner, winner_club, this->field_15, this->field_17, this->field_19);
         }
-        ((T *)*(s32 *)g_00dd7f00)->fn_0086c390(v11, v9, *(s32 *)(self + 5), *(s16 *)a1, *(s8 *)(self + 29), 1);
+        staff_records->record_transfer(winner, winner_club, this->competition, *(s16 *)out, this->year_offset, 1);
     }
-    v8 = *(s32 *)(a1 + 38);
-    if (v8 > -1) {
-        v7 = *(s32 *)g_00ae23bc + v8 * 110;
-        v6 = *(s32 *)(a1 + 46);
-        if (v6 > -1) {
-            v5 = *(s32 *)g_00ae23b4 + v6 * 581;
+    s32 second_index = *(s32 *)(out + 38);
+    if (second_index > -1) {
+        second = (Person *)(*(s32 *)g_00ae23bc + second_index * 110);
+        s32 second_club_index = *(s32 *)(out + 46);
+        if (second_club_index > -1) {
+            second_club = &clubs[second_club_index];
         } else {
-            v5 = 0;
+            second_club = 0;
         }
-        if (v7 != 0) {
-            fn_00412f00(v7, v5, (s32)((double)*(s16 *)(self + 21) * 0.75), (s32)((double)*(s16 *)(self + 23) * 0.75), *(s32 *)(self + 25));
+        if (second != 0) {
+            raise_person_reputation(second, second_club, (s32)((double)this->field_15 * 0.75), (s32)((double)this->field_17 * 0.75), this->field_19);
         }
-        ((T *)*(s32 *)g_00dd7f00)->fn_0086c390(v7, v5, *(s32 *)(self + 5), *(s16 *)a1, *(s8 *)(self + 29), 2);
+        staff_records->record_transfer(second, second_club, this->competition, *(s16 *)out, this->year_offset, 2);
     }
-    v4 = *(s32 *)(a1 + 62);
-    if (v4 > -1) {
-        v3 = *(s32 *)g_00ae23bc + v4 * 110;
-        v2 = *(s32 *)(a1 + 70);
-        if (v2 > -1) {
-            v1 = *(s32 *)g_00ae23b4 + v2 * 581;
+    s32 third_index = *(s32 *)(out + 62);
+    if (third_index > -1) {
+        third = (Person *)(*(s32 *)g_00ae23bc + third_index * 110);
+        s32 third_club_index = *(s32 *)(out + 70);
+        if (third_club_index > -1) {
+            third_club = &clubs[third_club_index];
         } else {
-            v1 = 0;
+            third_club = 0;
         }
-        if (v3 != 0) {
-            fn_00412f00(v3, v1, (s32)((double)*(s16 *)(self + 21) * 0.5), (s32)((double)*(s16 *)(self + 23) * 0.5), *(s32 *)(self + 25));
+        if (third != 0) {
+            raise_person_reputation(third, third_club, (s32)((double)this->field_15 * 0.5), (s32)((double)this->field_17 * 0.5), this->field_19);
         }
-        ((T *)*(s32 *)g_00dd7f00)->fn_0086c390(v3, v1, *(s32 *)(self + 5), *(s16 *)a1, *(s8 *)(self + 29), 3);
+        staff_records->record_transfer(third, third_club, this->competition, *(s16 *)out, this->year_offset, 3);
     }
 }

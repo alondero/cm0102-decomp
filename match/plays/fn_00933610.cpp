@@ -1,83 +1,48 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098f928[];
-extern "C" u8 g_00ad6ab0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_004c0aa0(s32, s32, s32);
-s32 fn_004c0b50(s32);
-void fn_004c0c10(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-void fn_00932e10(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" void fn_00945b13(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-
-u32 fn_00933610(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+u32 add_files_to_zip(char *zip_path, char *folder, char *pattern, s32 version, s32 user_value)
 {
-    u8 whole_frame[1056];
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    fn_00945b13((u32)(*(u8 (*)[260])(whole_frame + 540)), 0, a2, a3, 0);
-    v3 = fn_004c0aa0((u32)(*(u8 (*)[260])(whole_frame + 540)), (u32)(*(u8 (*)[276])(whole_frame + 8)), 0);
-    *(s32 *)((*(u8 (*)[8])(whole_frame + 0)) + 4) = v3 == 0;
-    if (v3 != 0) {
+    struct Frame {
+        s32 values[2];
+        char search[276];
+        u8 unused[256];
+        char pattern_2[260];
+        u8 unused_2[256];
+    } frame;
+    char *file;
+    fn_00945b13(frame.pattern_2, 0, folder, pattern, 0);
+    s32 find_error = find_first_matching_file(frame.pattern_2, (u32)frame.search, 0);
+    frame.values[1] = find_error == 0;
+    if (find_error != 0) {
         return 0;
     }
     while (1) {
-        fn_00945b13((u32)(*(u8 (*)[260])(whole_frame + 540)), 0, a2, (u32)((*(u8 (*)[276])(whole_frame + 8)) + 16), 0);
-        v1 = fn_00945b00((u32)(*(u8 (*)[260])(whole_frame + 540)), (u32)g_0098f928);
-        if (v1 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00ad6ab0, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 797);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+        fn_00945b13(frame.pattern_2, 0, folder, &frame.search[16], 0);
+        file = open_file(frame.pattern_2, binary_read_mode);
+        if (file == 0) {
+            REPORT_ERROR(zipdir_source, 797);
             return 0;
         }
-        *(s32 *)(*(u8 (*)[8])(whole_frame + 0)) = fn_009326e0(a1, (u32)((*(u8 (*)[276])(whole_frame + 8)) + 16), 1, a4, a5);
-        if (*(s32 *)(*(u8 (*)[8])(whole_frame + 0)) == 0) {
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_00ad6ab0, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 805);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
-            fn_00945a09(v1);
+        frame.values[0] = (s32)open_zip_entry(zip_path, &frame.search[16], 1, version, user_value);
+        if (frame.values[0] == 0) {
+            REPORT_ERROR(zipdir_source, 805);
+            close_file((s32)file);
             return 0;
         }
-        v2 = fn_00945bfe(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)) + 0x41705, 1, 0x30d40, v1);
-        if (v2 > 0) {
+        s32 read_count = read_file(frame.values[0] + 0x41705, 1, 0x30d40, file);
+        if (read_count > 0) {
             do {
-                fn_00932e10(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)) + 0x41705, 1, v2, *(s32 *)(*(u8 (*)[8])(whole_frame + 0)));
-                v2 = fn_00945bfe(*(s32 *)(*(u8 (*)[8])(whole_frame + 0)) + 0x41705, 1, 0x30d40, v1);
-            } while (v2 > 0);
+                write_buffered((char *)(frame.values[0] + 0x41705), 1, read_count, (char *)frame.values[0]);
+                read_count = read_file(frame.values[0] + 0x41705, 1, 0x30d40, file);
+            } while (read_count > 0);
         }
-        fn_00945a09(v1);
-        fn_00932b00((u32)(*(u8 (*)[8])(whole_frame + 0)));
-        if (fn_004c0b50((u32)(*(u8 (*)[276])(whole_frame + 8))) != 0) {
+        close_file((s32)file);
+        flush_buffered((u32)frame.values);
+        if (find_next_matching_file((u32)frame.search) != 0) {
             break;
         }
     }
-    fn_004c0c10((u32)(*(u8 (*)[276])(whole_frame + 8)));
+    close_file_search((u32)frame.search);
     return 1;
 }

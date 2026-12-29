@@ -1,64 +1,26 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009ea2a8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00de1f58;
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
 struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s32, s32, s32, s32, s32, u16, s32, u8, s32, u8, s32, s32, s32, s32); };
-struct T {
-    void fn_0051c800(s32);
-    void fn_00641a70();
-    void fn_00905c60(s32, s32, s32);
-};
-struct V94_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void call(); };
-struct V3c_1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual s32 call(s32, s32, s32, s32); };
+SLOT(37, V94_0, void, ());
+SLOT(15, V3c_1, s32, (s32, s32, s32, s32));
+void before() {}
 
-void T::fn_00641a70()
+void ItaSerA::start_tiebreak_playoffs()
 {
     s32 self = (s32)this;
     struct { s16 pad; s8 n2; s8 n1; s32 count; u8 t[20]; s32 a; s32 b; u8 c[72]; } block;
-    s8 &local_276 = block.n2;
-    s8 &local_275 = block.n1;
+    s8 &pointer = block.n2;
+    s8 &pointer_2 = block.n1;
     s32 &count = block.count;
-    s32 &local_25c = block.a;
-    s32 &local_258 = block.b;
-    u8 *local_254 = block.c;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s16 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s8 v18;
-    s32 v19;
-    s8 v20;
-    s8 v21;
-    s32 v22;
-    s32 v23;
-    v1 = 0;
-    v23 = *(s32 *)(*(s32 *)(self + 4) + 93);
-    v22 = g_00de1f58;
+    s32 &pointer_3 = block.a;
+    s32 &pointer_4 = block.b;
+    u8 *playoff_clubs = block.c;
+    s8 *count_2;
+    UefaSeeding *uefa_seeding;
+    Nation *nation;
+    s32 left_button_down_2 = 0;
+    nation = (Nation *)*(s32 *)(*(s32 *)(self + 4) + 93);
+    uefa_seeding = g_00de1f58;
     count = 0;
     block.t[0] = 1;
     *(s8 *)(block.t + 1) = 0;
@@ -78,86 +40,84 @@ void T::fn_00641a70()
     *(s8 *)(block.t + 1 + 14) = 0;
     *(s8 *)(block.t + 1 + 15) = 0;
     *(s8 *)(block.t + 17) = 0;
-    ((T *)v22)->fn_00905c60(v23, (u32)&local_275, (u32)&local_276);
-    v20 = *&local_275;
-    if (v20 > 1) {
-        memset((s32 *)(block.t + 1), 2, v20 - 1);
+    uefa_seeding->get_nation_places(nation, (u32)&pointer_2, (u32)&pointer);
+    s8 value = *&pointer_2;
+    if (value > 1) {
+        memset((s32 *)(block.t + 1), 2, value - 1);
     }
-    v21 = *&local_276;
-    if (v21 > 0) {
-        memset((s32 *)((u32)block.t + v20), 3, v21);
+    s8 value_2 = *&pointer;
+    if (value_2 > 0) {
+        memset((s32 *)((u32)block.t + value), 3, value_2);
     }
-    *(s16 *)((u32)block.t + *&local_276 + v20) = 1028;
-    v18 = *(s8 *)(self + 193);
-    if (v18 > 0) {
-        v17 = v18;
-        v19 = (u32)(block.t + 17);
+    *(s16 *)((u32)block.t + *&pointer + value) = 1028;
+    s8 value_3 = *(s8 *)(self + 193);
+    if (value_3 > 0) {
+        s32 count_3 = value_3;
+        count_2 = (s8 *)(u32)(block.t + 17);
         do {
-            *(s8 *)v19 = 5;
-            v19 = v19 - 1;
-            v17 = v17 - 1;
-        } while (v17 != 0);
+            *count_2 = 5;
+            count_2--;
+            count_3--;
+        } while (count_3 != 0);
     }
-    for (v7 = 0; v7 < *(s16 *)(self + 62); v7 = v7 + 1) {
-        if (v7 < *(s16 *)(self + 62) - 1) {
-            v15 = *(s32 *)(self + 177);
-            v11 = v7 * 59;
-            if (*(s16 *)(v15 + v11 + 25) == *(s16 *)(v15 + v11 + 84)) {
-                if (*(s8 *)((u32)block.t + v7) != *(s8 *)((u32)block.t + v7 + 1)) {
-                    *(s32 *)((u32)local_254 + (s16)count * 4) = *(s32 *)(v15 + v11);
-                    v16 = count += 1;
-                    v14 = count;
-                    *(s32 *)((u32)local_254 + (s16)v16 * 4) = *(s32 *)(v7 * 59 + v15 + 59);
-                    v13 = v14 + 1;
-                    *(s8 *)(v15 + v11 + 58) = v7 + 2;
-                    v12 = *(s32 *)(self + 177);
-                    count = v13;
-                    *(s8 *)(v12 + v11 + 116) = v7++ + 1;
-                    v1 = 0;
-                    *(s8 *)(*(s32 *)(self + 177) + v11 + 55) = 1;
-                    *(s8 *)(*(s32 *)(self + 177) + v11 + 114) = 1;
-                    goto L16_l;
+    for (s16 place = 0; place < *(s16 *)(self + 62); place++) {
+        if (place < *(s16 *)(self + 62) - 1) {
+            s32 value_4 = *(s32 *)(self + 177);
+            s32 value_5 = place * 59;
+            if (*(s16 *)(value_4 + value_5 + 25) == *(s16 *)(value_4 + value_5 + 84)) {
+                if (*(s8 *)((u32)block.t + place) != *(s8 *)((u32)block.t + place + 1)) {
+                    ((s32 *)playoff_clubs)[(s16)count] = *(s32 *)(value_4 + value_5);
+                    s32 value_6 = count += 1;
+                    s32 count_4 = count;
+                    ((s32 *)playoff_clubs)[(s16)value_6] = *(s32 *)(place * 59 + value_4 + 59);
+                    s32 count_5 = count_4 + 1;
+                    *(s8 *)(value_4 + value_5 + 58) = place + 2;
+                    s32 value_7 = *(s32 *)(self + 177);
+                    count = count_5;
+                    *(s8 *)(value_7 + value_5 + 116) = place++ + 1;
+                    left_button_down_2 = 0;
+                    *(s8 *)(*(s32 *)(self + 177) + value_5 + 55) = 1;
+                    *(s8 *)(*(s32 *)(self + 177) + value_5 + 114) = 1;
+                    continue;
                 }
-                v1 = 0;
+                left_button_down_2 = 0;
             }
         }
-        if (v7 > (s16)v1) {
-            v8 = v7 * 59;
-            v10 = *(s32 *)(self + 177);
-            v9 = v10 + v8;
-            if (*(s16 *)(v10 + v8 + 25) == *(s16 *)(v9 - 34)) {
-                *(s8 *)(v9 + 58) = v7 + 1;
-                *(s8 *)(*(s32 *)(self + 177) + v8 + 57) = *(s8 *)(*(s32 *)(self + 177) + v8 + 58);
+        if (place > (s16)left_button_down_2) {
+            s32 value_8 = place * 59;
+            s32 value_9 = *(s32 *)(self + 177);
+            s32 value_10 = value_9 + value_8;
+            if (*(s16 *)(value_9 + value_8 + 25) == *(s16 *)(value_10 - 34)) {
+                *(s8 *)(value_10 + 58) = place + 1;
+                *(s8 *)(*(s32 *)(self + 177) + value_8 + 57) = *(s8 *)(*(s32 *)(self + 177) + value_8 + 58);
             }
         }
-    L16_l:;
-        ;
     }
-    v5 = count;
-    v6 = (s16)v5 / 2;
-    *(s8 *)(self + 238) = v6;
-    if (v6 == (s8)v1) {
-        *(s32 *)(self + 44) = v1;
+    s32 count_6 = count;
+    s8 value_11 = (s16)count_6 / 2;
+    *(s8 *)(self + 238) = value_11;
+    if (value_11 == (s8)left_button_down_2) {
+        *(s32 *)(self + 44) = left_button_down_2;
         *(s32 *)(self + 48) = -1;
-        *(s32 *)(self + 230) = v1;
+        *(s32 *)(self + 230) = left_button_down_2;
         ((V94_0 *)self)->call();
     } else {
-        v2 = ((V3c_1 *)self)->call(v1, (u32)&local_25c, (u32)&local_258, v1);
-        v3 = (u32)new fn_00522e00(self, v5, (u32)local_254, *&local_25c, *(s32 *)(self + 4), v2, *(s16 *)(self + 64), v1, 1, *&local_258, 20, v1, v1, v1, v1);
-        *(s32 *)*(s32 *)(self + 12) = v3;
-        if (*(s32 *)*(s32 *)(self + 12) == v1) {
+        s32 round_dates = ((V3c_1 *)self)->call(left_button_down_2, (u32)&pointer_3, (u32)&pointer_4, left_button_down_2);
+        s32 playoff = (u32)(new fn_00522e00(self, count_6, (u32)playoff_clubs, *&pointer_3, *(s32 *)(self + 4), round_dates, *(s16 *)(self + 64), left_button_down_2, 1, *&pointer_4, 20, left_button_down_2, left_button_down_2, left_button_down_2, left_button_down_2));
+        *(s32 *)*(s32 *)(self + 12) = playoff;
+        if (*(s32 *)*(s32 *)(self + 12) == left_button_down_2) {
             {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_009ea2a8, v1, v1, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 910);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v1);
-                *(s32 *)g_00b67a34 = v1;
+                char file_name[256];
+                char file_type[256];
+                split_path(ita_ser_a_source, (char *)left_button_down_2, (char *)left_button_down_2, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 910);
+                show_message(error_title, message_text, left_button_down_2);
+                left_button_down = left_button_down_2;
             }
         } else {
-            fn_009452ca(v2);
-            ((T *)*(s32 *)*(s32 *)(self + 12))->fn_0051c800(v1);
-            *(s32 *)(self + 48) = v1;
+            free_memory(round_dates);
+            ((Cup *)*(s32 *)*(s32 *)(self + 12))->advance_to_round(left_button_down_2);
+            *(s32 *)(self + 48) = left_button_down_2;
             *(s8 *)(self + 197) = 6;
         }
     }

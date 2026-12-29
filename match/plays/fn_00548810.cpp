@@ -1,224 +1,193 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00b74350;
 extern "C" s32 g_00de1f54;
+#pragma optimize("p", on)
 struct T {
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_0054cdb0(s32, s32);
-    double fn_007c1e30(s32, s32, s32, float);
-    s32 fn_008cca10(s32, s32);
+
 };
 
-#pragma optimize("p", on)
-u8 fn_00548810(s32 a1, s32 a2, s32 a3)
+u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s8 v14;
-    s32 v15;
-    double v16;
-    s32 v17;
-    float v18;
-    double v19;
-    double v20;
-    s32 v21;
-    s16 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s8 v28;
-    s8 v29;
-    s32 v30;
-    double v31;
-    s32 v32;
-    float v33;
-    double v34;
-    double v35;
-    s32 v36;
-    s16 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    if (a1 != 0 && a2 != 0 && a3 != 0 && g_00b74350 != 0) {
-        v41 = *(s32 *)a1 % 6;
-        if (*(s8 *)(a1 + 89) >= v41 + 6 && *(s8 *)(a1 + 87) <= -v41 + 15) {
-            v39 = *(s32 *)a1;
-            if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(a1 + 62), *(s32 *)(a1 + 66)) >= v39 % 28 + 14 && *(s32 *)(a3 + 97) != 0) {
-                v40 = *(s32 *)a3;
-                if (v40 < *(s32 *)g_00ae2364 && a3 != a1 && (v40 + v39) % 3 != 0) {
-                    v38 = *(s32 *)(a1 + 101);
-                    if (v38 == 0 || *(s32 *)(v38 + 40) != a3 && *(s32 *)(v38 + 44) != a3 && *(s32 *)(v38 + 48) != a3) {
-                        v25 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a3, a2);
-                        if (v25 != 0) {
-                            v37 = *(s16 *)(*(s32 *)(a3 + 97) + 11);
-                            if (v37 > 0x109a && v37 > *(s16 *)(a2 + 128) - 750 && ((T *)g_00de1f54)->fn_008cca10(a3, 0) == 0) {
-                                v36 = *(s32 *)(a3 + 97);
-                                if (*(s16 *)(v36 + 5) > 100) {
-                                    v33 = ((T *)g_00b74350)->fn_007c1e30(v36, 6, 17, 6.5);
-                                    v35 = ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a3 + 97), 6, 1, 6.5);
-                                    v4 = *(s32 *)(a3 + 97);
-                                    v3 = *(s16 *)(v4 + 11);
-                                    if (v35 > 5.0) {
-                                        v32 = g_00b74350;
-                                        if (*(double *)(v32 + 24) != 0.0) {
-                                            v34 = *(double *)(v32 + 16) / *(double *)(v32 + 24);
+    Player *player;
+    Person *person_2;
+    Person **squad;
+    Player *player_2;
+    Nation *nation;
+    Preferences *preferences_2;
+    double number;
+    double *player_stats_2;
+    double number_2;
+    Player *player_3;
+    Preferences *preferences_3;
+    Nation *nation_2;
+    Preferences *preferences_4;
+    double number_3;
+    double *player_stats_3;
+    double number_4;
+    Player *player_4;
+    Preferences *preferences_5;
+    if (person != 0 && club != 0 && teammate != 0 && player_stats != 0) {
+        s32 value = *(s32 *)person % 6;
+        if (person->loyalty >= value + 6 && person->ambition <= -value + 15) {
+            s32 value_2 = *(s32 *)person;
+            if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) >= value_2 % 28 + 14 && teammate->player != 0) {
+                s32 value_3 = *(s32 *)teammate;
+                if (value_3 < person_count && teammate != person && (value_3 + value_2) % 3 != 0) {
+                    preferences_5 = person->preferences;
+                    if (preferences_5 == 0 || preferences_5->disliked_staff[0] != teammate && preferences_5->disliked_staff[1] != teammate && preferences_5->disliked_staff[2] != teammate) {
+                        s32 contract = contract_manager_2->find_contract_with_club(teammate, club);
+                        if (contract != 0) {
+                            s16 current_reputation = teammate->player->current_reputation;
+                            if (current_reputation > 0x109a && current_reputation > club->reputation - 750 && ((TransferManager *)(T *)g_00de1f54)->get_agreed_future_move(teammate, 0) == 0) {
+                                player_4 = teammate->player;
+                                if (player_4->current_ability > 100) {
+                                    float weighted_stat = ((PlayerStats2 *)player_stats)->get_weighted_stat(player_4, 6, 17, 6.5);
+                                    double weighted_stat_2 = ((PlayerStats2 *)player_stats)->get_weighted_stat(teammate->player, 6, 1, 6.5);
+                                    player = teammate->player;
+                                    s32 current_reputation_2 = player->current_reputation;
+                                    if (weighted_stat_2 > 5.0) {
+                                        player_stats_3 = (double *)player_stats;
+                                        if (player_stats_3[3] != 0.0) {
+                                            number_4 = player_stats_3[2] / player_stats_3[3];
                                         } else {
-                                            v34 = 6.8;
+                                            number_4 = 6.8;
                                         }
-                                        if (v33 > v34 + 0.2) {
-                                            v3 = v3 + 500;
+                                        if (weighted_stat > number_4 + 0.2) {
+                                            current_reputation_2 += 500;
                                         } else {
-                                            if (*(double *)(v32 + 24) != 0.0) {
-                                                v31 = *(double *)(v32 + 16) / *(double *)(v32 + 24);
+                                            if (player_stats_3[3] != 0.0) {
+                                                number_3 = player_stats_3[2] / player_stats_3[3];
                                             } else {
-                                                v31 = 6.8;
+                                                number_3 = 6.8;
                                             }
-                                            if (v33 > v31 + 0.1) {
-                                                v3 = v3 + 250;
+                                            if (weighted_stat > number_3 + 0.1) {
+                                                current_reputation_2 += 250;
                                             }
                                         }
                                     }
-                                    v30 = *(s32 *)(a1 + 101);
-                                    if (v30 != 0 && (*(s32 *)(v30 + 28) == a3 || *(s32 *)(v30 + 32) == a3 || *(s32 *)(v30 + 36) == a3)) {
-                                        v3 = v3 + 1250;
+                                    preferences_4 = person->preferences;
+                                    if (preferences_4 != 0 && (preferences_4->favourite_staff[0] == teammate || preferences_4->favourite_staff[1] == teammate || preferences_4->favourite_staff[2] == teammate)) {
+                                        current_reputation_2 += 1250;
                                     }
-                                    v29 = *(s8 *)(v4 + 33);
-                                    if (v29 == 20) {
-                                        v3 = v3 + 75;
-                                    } else if (v29 > 15) {
-                                        v3 = v3 + 50;
+                                    s8 consistency = player->consistency;
+                                    if (consistency == 20) {
+                                        current_reputation_2 += 75;
+                                    } else if (consistency > 15) {
+                                        current_reputation_2 += 50;
                                     }
-                                    v28 = *(s8 *)(a3 + 91);
-                                    if (v28 > 15) {
-                                        v3 = v3 + 250;
-                                    } else if (v28 < 6) {
-                                        v3 = v3 - 100;
+                                    s8 professionalism = teammate->professionalism;
+                                    if (professionalism > 15) {
+                                        current_reputation_2 += 250;
+                                    } else if (professionalism < 6) {
+                                        current_reputation_2 -= 100;
                                     }
-                                    v2 = v3 + (*(s32 *)a1 + *(s32 *)a3) % 500;
-                                    v27 = (s8)((Bits4_4 *)(v25 + 79))->field;
-                                    switch (v27) {
+                                    s32 value_4 = current_reputation_2 + (*(s32 *)person + *(s32 *)teammate) % 500;
+                                    s32 value_5 = (s8)((Bits4_4 *)(contract + 79))->field;
+                                    switch (value_5) {
                                     case 3:
-                                        v2 = v2 + 150;
+                                        value_4 += 150;
                                         break;
                                     case 2:
-                                        v2 = v2 + 300;
+                                        value_4 += 300;
                                         break;
                                     case 1:
-                                        v2 = v2 + 750;
+                                        value_4 += 750;
                                         break;
                                     default:
                                         ;
                                     }
-                                    v26 = *(s32 *)(a1 + 26);
-                                    if (v26 != *(s32 *)(a2 + 83) && *(s32 *)(a3 + 26) == v26) {
-                                        if ((*(s32 *)(v25 + 69) & 0x20020) != 0) {
-                                            v2 = v2 + 1750;
-                                        } else if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(a1 + 62), *(s32 *)(a1 + 66)) < 350 && *(s8 *)(a1 + 24) < 24) {
-                                            v2 = v2 + 250;
+                                    nation_2 = person->nation;
+                                    if (nation_2 != club->nation && teammate->nation == nation_2) {
+                                        if ((*(s32 *)(contract + 69) & 0x20020) != 0) {
+                                            value_4 += 1750;
+                                        } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->year_of_birth < 24) {
+                                            value_4 += 250;
                                         } else {
-                                            v2 = v2 + 125;
+                                            value_4 += 125;
                                         }
                                     }
-                                    v1 = 0;
-                                    v7 = a2 + 215;
+                                    s32 count = 0;
+                                    squad = club->squad;
                                     while (1) {
-                                        v6 = *(s32 *)v7;
-                                        if (v6 != 0 && *(s32 *)(v6 + 97) != 0) {
-                                            v24 = *(s32 *)v6;
-                                            if (v24 < *(s32 *)g_00ae2364 && v6 != a1 && (v24 + *(s32 *)a1) % 3 != 0) {
-                                                v23 = *(s32 *)(a1 + 101);
-                                                if (v23 == 0 || *(s32 *)(v23 + 40) != v6 && *(s32 *)(v23 + 44) != v6 && *(s32 *)(v23 + 48) != v6) {
-                                                    v10 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v6, a2);
-                                                    if (v10 != 0) {
-                                                        v22 = *(s16 *)(*(s32 *)(v6 + 97) + 11);
-                                                        if (v22 > 0x109a && v22 > *(s16 *)(a2 + 128) - 750 && ((T *)g_00de1f54)->fn_008cca10(v6, 0) == 0) {
-                                                            v21 = *(s32 *)(v6 + 97);
-                                                            if (*(s16 *)(v21 + 5) > 100) {
-                                                                v18 = ((T *)g_00b74350)->fn_007c1e30(v21, 6, 17, 6.5);
-                                                                v20 = ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(v6 + 97), 6, 1, 6.5);
-                                                                v9 = *(s32 *)(v6 + 97);
-                                                                v8 = *(s16 *)(v9 + 11);
-                                                                if (v20 > 5.0) {
-                                                                    v17 = g_00b74350;
-                                                                    if (*(double *)(v17 + 24) != 0.0) {
-                                                                        v19 = *(double *)(v17 + 16) / *(double *)(v17 + 24);
+                                        person_2 = *squad;
+                                        if (person_2 != 0 && person_2->player != 0) {
+                                            s32 value_6 = *(s32 *)person_2;
+                                            if (value_6 < person_count && person_2 != person && (value_6 + *(s32 *)person) % 3 != 0) {
+                                                preferences_3 = person->preferences;
+                                                if (preferences_3 == 0 || preferences_3->disliked_staff[0] != person_2 && preferences_3->disliked_staff[1] != person_2 && preferences_3->disliked_staff[2] != person_2) {
+                                                    s32 contract_2 = contract_manager_2->find_contract_with_club(person_2, club);
+                                                    if (contract_2 != 0) {
+                                                        s16 current_reputation_3 = person_2->player->current_reputation;
+                                                        if (current_reputation_3 > 0x109a && current_reputation_3 > club->reputation - 750 && ((TransferManager *)(T *)g_00de1f54)->get_agreed_future_move(person_2, 0) == 0) {
+                                                            player_3 = person_2->player;
+                                                            if (player_3->current_ability > 100) {
+                                                                float weighted_stat_3 = ((PlayerStats2 *)player_stats)->get_weighted_stat(player_3, 6, 17, 6.5);
+                                                                double weighted_stat_4 = ((PlayerStats2 *)player_stats)->get_weighted_stat(person_2->player, 6, 1, 6.5);
+                                                                player_2 = person_2->player;
+                                                                s32 current_reputation_4 = player_2->current_reputation;
+                                                                if (weighted_stat_4 > 5.0) {
+                                                                    player_stats_2 = (double *)player_stats;
+                                                                    if (player_stats_2[3] != 0.0) {
+                                                                        number_2 = player_stats_2[2] / player_stats_2[3];
                                                                     } else {
-                                                                        v19 = 6.8;
+                                                                        number_2 = 6.8;
                                                                     }
-                                                                    if (v18 > v19 + 0.2) {
-                                                                        v8 = v8 + 500;
+                                                                    if (weighted_stat_3 > number_2 + 0.2) {
+                                                                        current_reputation_4 += 500;
                                                                     } else {
-                                                                        if (*(double *)(v17 + 24) != 0.0) {
-                                                                            v16 = *(double *)(v17 + 16) / *(double *)(v17 + 24);
+                                                                        if (player_stats_2[3] != 0.0) {
+                                                                            number = player_stats_2[2] / player_stats_2[3];
                                                                         } else {
-                                                                            v16 = 6.8;
+                                                                            number = 6.8;
                                                                         }
-                                                                        if (v18 > v16 + 0.1) {
-                                                                            v8 = v8 + 250;
+                                                                        if (weighted_stat_3 > number + 0.1) {
+                                                                            current_reputation_4 += 250;
                                                                         }
                                                                     }
                                                                 }
-                                                                v15 = *(s32 *)(a1 + 101);
-                                                                if (v15 != 0 && (*(s32 *)(v15 + 28) == v6 || *(s32 *)(v15 + 32) == v6 || *(s32 *)(v15 + 36) == v6)) {
-                                                                    v8 = v8 + 1250;
+                                                                preferences_2 = person->preferences;
+                                                                if (preferences_2 != 0 && (preferences_2->favourite_staff[0] == person_2 || preferences_2->favourite_staff[1] == person_2 || preferences_2->favourite_staff[2] == person_2)) {
+                                                                    current_reputation_4 += 1250;
                                                                 }
-                                                                v14 = *(s8 *)(v9 + 33);
-                                                                if (v14 == 20) {
-                                                                    v8 = v8 + 75;
-                                                                } else if (v14 > 15) {
-                                                                    v8 = v8 + 50;
+                                                                s8 consistency_2 = player_2->consistency;
+                                                                if (consistency_2 == 20) {
+                                                                    current_reputation_4 += 75;
+                                                                } else if (consistency_2 > 15) {
+                                                                    current_reputation_4 += 50;
                                                                 }
-                                                                v13 = *(s8 *)(v6 + 91);
-                                                                if (v13 > 15) {
-                                                                    v8 = v8 + 250;
-                                                                } else if (v13 < 6) {
-                                                                    v8 = v8 - 100;
+                                                                s8 professionalism_2 = person_2->professionalism;
+                                                                if (professionalism_2 > 15) {
+                                                                    current_reputation_4 += 250;
+                                                                } else if (professionalism_2 < 6) {
+                                                                    current_reputation_4 -= 100;
                                                                 }
-                                                                v5 = v8 + (*(s32 *)a1 + *(s32 *)v6) % 500;
-                                                                v12 = (s8)((Bits4_4 *)(v10 + 79))->field;
-                                                                switch (v12) {
+                                                                s32 value_7 = current_reputation_4 + (*(s32 *)person + *(s32 *)person_2) % 500;
+                                                                s32 value_8 = (s8)((Bits4_4 *)(contract_2 + 79))->field;
+                                                                switch (value_8) {
                                                                 case 3:
-                                                                    v5 = v5 + 150;
+                                                                    value_7 += 150;
                                                                     break;
                                                                 case 2:
-                                                                    v5 = v5 + 300;
+                                                                    value_7 += 300;
                                                                     break;
                                                                 case 1:
-                                                                    v5 = v5 + 750;
+                                                                    value_7 += 750;
                                                                     break;
                                                                 }
-                                                                v11 = *(s32 *)(a1 + 26);
-                                                                if (v11 != *(s32 *)(a2 + 83) && *(s32 *)(v6 + 26) == v11) {
-                                                                    if ((*(s32 *)(v10 + 69) & 0x20020) != 0) {
-                                                                        v5 = v5 + 1750;
-                                                                    } else if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(a1 + 62), *(s32 *)(a1 + 66)) < 350 && *(s8 *)(a1 + 24) < 24) {
-                                                                        v5 = v5 + 250;
+                                                                nation = person->nation;
+                                                                if (nation != club->nation && person_2->nation == nation) {
+                                                                    if ((*(s32 *)(contract_2 + 69) & 0x20020) != 0) {
+                                                                        value_7 += 1750;
+                                                                    } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->year_of_birth < 24) {
+                                                                        value_7 += 250;
                                                                     } else {
-                                                                        v5 = v5 + 125;
+                                                                        value_7 += 125;
                                                                     }
                                                                 }
-                                                                if (v5 > v2) {
+                                                                if (value_7 > value_4) {
                                                                     break;
                                                                 }
                                                             }
@@ -227,9 +196,9 @@ u8 fn_00548810(s32 a1, s32 a2, s32 a3)
                                                 }
                                             }
                                         }
-                                        v1 = v1 + 1;
-                                        v7 = v7 + 4;
-                                        if (v1 >= 50) {
+                                        count++;
+                                        squad++;
+                                        if (count >= 50) {
                                             return 1;
                                         }
                                     }

@@ -1,83 +1,78 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+SLOT(1, V4_0, void, (s32, s32));
+#pragma pack(1)
 void before() {}
 
-extern "C" s32 g_00ae2a58;
-struct T {
-    void fn_005acee0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_0068d1b0();
-    u32 fn_0088c9f0(s32, s32, s32, s32, s32, s32, s32);
-};
-struct V4_0 { virtual void v0(); virtual void call(s32, s32); };
-
-u32 T::fn_0088c9f0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+u32 SweCup2::play_fixtures_between_entrants(s32 first_stage, s32 second_stage, s32 start_date, s32 end_date, s32 season, s32 match_type, LinkedList *fixtures)
 {
-    u8 whole_frame[56];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    List o_frame_8;
-    *&(*(s8 *)(whole_frame + 7)) = 0;
-    if (a7 == 0) {
-        v8 = *(s16 *)(a3 + 2);
-        *&(*(s32 *)(whole_frame + 8)) = (u16)*(s16 *)a3;
-        *&(*(s32 *)(whole_frame + 12)) = (u16)v8;
-        if (a1 == -1) {
-            ((T *)g_00ae2a58)->fn_005acee0((u32)&(*(s32 *)(whole_frame + 12)), (u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s8 *)(whole_frame + 7)), 1, a5, -1, -1, -1, -1, 0, 0, 0, a6, (u32)(u8 *)&o_frame_8, 1, -2, -1, 0);
+    struct Frame {
+        u8 unused[7];
+        s8 value;
+        s32 value_2;
+        s32 part_c;
+        u8 unused_2[40];
+    } frame;
+    s32 fixture;
+    s8 found_away;
+    s8 found_home;
+    s32 entry_count;
+    s32 i;
+    s32 club;
+    s32 entry;
+    s16 month;
+    List result_list;
+    frame.value = 0;
+    if (fixtures == 0) {
+        month = *(s16 *)(start_date + 2);
+        frame.value_2 = (u16)*(s16 *)start_date;
+        frame.part_c = (u16)month;
+        if (first_stage == -1) {
+            fixture_manager->collect_fixtures_in_window((u32)&frame.part_c, (u32)&frame.value_2, (u32)&frame.value, 1, season, -1, -1, -1, -1, 0, 0, 0, match_type, (LinkedList *)&result_list, 1, -2, -1, 0);
         } else {
-            ((T *)g_00ae2a58)->fn_005acee0((u32)&(*(s32 *)(whole_frame + 12)), (u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s8 *)(whole_frame + 7)), 1, a5, a1, a2, -1, -1, -1, -1, -1, a6, (u32)(u8 *)&o_frame_8, 1, -2, -1, 0);
+            fixture_manager->collect_fixtures_in_window((u32)&frame.part_c, (u32)&frame.value_2, (u32)&frame.value, 1, season, first_stage, second_stage, -1, -1, -1, -1, -1, match_type, (LinkedList *)&result_list, 1, -2, -1, 0);
         }
-        a7 = (u32)(u8 *)&o_frame_8;
+        fixtures = (LinkedList *)&result_list;
     }
-    *(s32 *)(a7 + 10) = *(s32 *)(a7 + 2);
-    v1 = ((T *)a7)->fn_0068d1b0();
-    if (v1 != 0) {
+    fixtures->field_a = fixtures->field_2;
+    fixture = fixtures->next_item();
+    if (fixture != 0) {
         do {
-            if (a4 != 0) {
-                Date o_frame_0(*(s16 *)(v1 + 42), *(s16 *)(v1 + 40));
-                if (date_later((u32)(u8 *)&o_frame_0, a4) != 0) {
+            if (end_date != 0) {
+                Date date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
+                if (date_later((u32)&date, end_date) != 0) {
                     goto L28_l;
                 }
             }
-            if (*(s8 *)(v1 + 67) != -1) {
-                v4 = *(s16 *)(self + 62);
-                v3 = 0;
-                v5 = 0;
-                if (v4 > 0) {
-                    v7 = *(s32 *)(self + 177);
-                    v2 = 0;
+            if (*(s8 *)(fixture + 67) != -1) {
+                entry_count = this->field_3e;
+                found_home = 0;
+                i = 0;
+                if (entry_count > 0) {
+                    entry = this->field_b1;
+                    found_away = 0;
                     do {
-                        v6 = *(s32 *)v7;
-                        if (v6 == *(s32 *)(v1 + 28)) {
-                            v3 = 1;
+                        club = *(s32 *)entry;
+                        if (club == *(s32 *)(fixture + 28)) {
+                            found_home = 1;
                         }
-                        if (v6 == *(s32 *)(v1 + 32)) {
-                            v2 = 1;
+                        if (club == *(s32 *)(fixture + 32)) {
+                            found_away = 1;
                         }
-                        if (v3 != 0 && v2 != 0) {
+                        if (found_home != 0 && found_away != 0) {
                             break;
                         }
-                        v5 = v5 + 1;
-                        v7 = v7 + 59;
-                    } while (v5 < v4);
-                    if (v3 != 0 && v2 != 0) {
-                        ((V4_0 *)self)->call(v1, 0);
+                        i++;
+                        entry += 59;
+                    } while (i < entry_count);
+                    if (found_home != 0 && found_away != 0) {
+                        ((V4_0 *)(s32)this)->call(fixture, 0);
                     }
                 }
             }
         L28_l:;
             ;
-            v1 = ((T *)a7)->fn_0068d1b0();
-        } while (v1 != 0);
+            fixture = fixtures->next_item();
+        } while (fixture != 0);
     }
     return 1;
 }

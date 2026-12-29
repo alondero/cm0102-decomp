@@ -1,62 +1,50 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
-extern "C" s32 g_00ae2d0c;
-s32 fn_00540a50(s32, s32, s32);
+#include "game.h"
 struct T {
-    u32 fn_004cf5f0(u32, u32);
+    u32 find_contract_with_club(u32, u32);  // fn_004cf5f0
 };
 
-u32 T::fn_004cf5f0(u32 a1, u32 a2)
+u32 T::find_contract_with_club(u32 person, u32 club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    v6 = *(s32 *)&a1;
-    if (v6 != 0) {
-        v8 = *(s32 *)((u8 *)&a1 + 4);
-        if (v8 != 0) {
-            v5 = *(s32 *)v6;
-            if (v5 < *(s32 *)g_00ae2364) {
-                v4 = v5 * 79 + g_00ae2d0c;
-                v12 = *(s32 *)v4;
-                if (v12 >= 0) {
-                    v2 = *(s32 *)self;
-                    v11 = v12 * 80 + v2;
-                    if (v11 != 0) {
-                        v10 = *(s32 *)v8;
-                        if (*(s32 *)(v11 + 4) == v10) {
-                            return v11;
+    s32 result;
+    char *text;
+    s32 *pointer;
+    Club *club_2;
+    Club *linked_club;
+    s32 value = *(s32 *)&person;
+    if (value != 0) {
+        club_2 = (Club *)*(s32 *)(&person + 1);
+        if (club_2 != 0) {
+            s32 value_2 = *(s32 *)value;
+            if (value_2 < person_count) {
+                pointer = (s32 *)(value_2 * 79 + (s32)person_contract_index);
+                s32 value_3 = *pointer;
+                if (value_3 >= 0) {
+                    text = (char *)*(s32 *)(s32)this;
+                    s32 result_2 = value_3 * 80 + (s32)text;
+                    if (result_2 != 0) {
+                        s32 value_4 = *(s32 *)club_2;
+                        if (*(s32 *)(result_2 + 4) == value_4) {
+                            return result_2;
                         }
-                        v3 = *(s32 *)(v4 + 4);
-                        if (v3 < 0) {
-                            v1 = 0;
+                        s32 value_5 = pointer[1];
+                        if (value_5 < 0) {
+                            result = 0;
                         } else {
-                            v1 = v3 * 80 + v2;
-                            if (v1 != 0 && *(s32 *)(v1 + 4) == v10) {
-                                return v1;
+                            result = value_5 * 80 + (s32)text;
+                            if (result != 0 && *(s32 *)(result + 4) == value_4) {
+                                return result;
                             }
                         }
-                        v9 = fn_00540a50(v8, (u32)&a1, 1);
-                        if (v9 != 0 && *(s32 *)&a1 == 0) {
-                            v8 = v9;
+                        linked_club = get_linked_club(club_2, (Person *)&person, 1);
+                        if (linked_club != 0 && *(s32 *)&person == 0) {
+                            club_2 = linked_club;
                         }
-                        v7 = *(s32 *)v8;
-                        if (*(s32 *)(v11 + 4) == v7) {
-                            return v11;
+                        s32 value_6 = *(s32 *)club_2;
+                        if (*(s32 *)(result_2 + 4) == value_6) {
+                            return result_2;
                         }
-                        if (v1 != 0 && *(s32 *)(v1 + 4) == v7) {
-                            return v1;
+                        if (result != 0 && *(s32 *)(result + 4) == value_6) {
+                            return result;
                         }
                     }
                 }

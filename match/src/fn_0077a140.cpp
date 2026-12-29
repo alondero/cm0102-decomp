@@ -1,36 +1,22 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-extern "C" u8 g_00b74450[];
-s8 fn_0053c590(s32, u8, s32);
-void fn_0077a270();
-void fn_0077a610();
-struct T {
-    s32 fn_00785830(s32);
-    void fn_00786b70(s32, s32, s32);
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
+namespace here {
+    s8 fn_0053c590(s32, u8, s32);
+}
 
-void fn_0077a140(s32 a1, s32 a2)
+void open_squad_update_screen(Person *person, s32 news_id)
 {
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0077a270, (u32)fn_0077a610, 1, 0, 0) != 0) {
-        Message o_frame(0, 0);
-        ((T *)*(s32 *)g_00b7431c)->fn_00786b70(a1, a2, (u32)(u8 *)&o_frame);
-        v3 = *(s32 *)g_00ae23b4 + ((T *)(u32)(u8 *)&o_frame)->fn_00785830(4) * 581;
-        v2 = ((T *)(u32)(u8 *)&o_frame)->fn_00785830(5);
-        v1 = fn_0053c590(v3, (s8)(v2 != 0 ? 8 : 4), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, v3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, v2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, a1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, v1, 0);
+    Club *team;
+    if (screens.open_page((u32)draw_squad_update_screen, (char *)(u32)run_squad_update_click, 1, 0, 0) != 0) {
+        Message news(0, 0);
+        ((NewsObject *)*(s32 *)g_00b7431c)->find_news(person, news_id, (NewsObject2 *)&news);
+        team = &clubs[((NewsObject *)&news)->get_value(4)];
+        s32 is_youth = ((NewsObject *)&news)->get_value(5);
+        s8 squad_total = here::fn_0053c590((s32)team, (s8)(is_youth != 0 ? 8 : 4), 0);
+        screens.set_page_value(0, (s32)team, 0);
+        screens.set_page_value(1, is_youth, 0);
+        screens.set_page_value(2, (s32)person, 0);
+        screens.set_page_value(3, news_id, 0);
+        screens.set_page_value(4, squad_total, 0);
     }
 }

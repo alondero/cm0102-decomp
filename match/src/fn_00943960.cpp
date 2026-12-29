@@ -1,11 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009445d0(s32, s32);
-
-void fn_00943960(s32 a1, u32 a2)
+void destroy_kerning_pairs(s32 pairs, u32 value)
 {
-    if (a1 != 0) {
-        fn_009445d0(*(s32 *)a1, *(s32 *)(a1 + 12));
-        fn_009445d0(*(s32 *)a1, a1);
+    if (pairs != 0) {
+        check_guarded_memory((Finance *)*(s32 *)pairs, (Club *)*(s32 *)(pairs + 12));
+        check_guarded_memory((Finance *)*(s32 *)pairs, (Club *)pairs);
     }
 }

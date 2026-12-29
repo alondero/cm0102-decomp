@@ -1,30 +1,30 @@
 #include "match.h"
 #include "disc.h"
 
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-s32 fn_005409b0(s32);
+extern "C" u8 nation_count[];  // g_00ae2350
+extern "C" u8 club_count[];  // g_00ae235c
+extern "C" u8 clubs[];  // g_00ae23b4
+s32 is_youth_national_team(s32);  // fn_005409b0
 struct T {
-    s32 fn_0085b670();
-    s32 fn_0085ba40();
-    void fn_0085dfc0();
+    s32 fn_0085b670();  // construct
+    s32 fn_0085ba40();  // load
+    void build_stadium_list();  // fn_0085dfc0
 };
 
 s32 T::fn_0085b670()
 {
     s32 self = (s32)this;
-    u8 local_470[200];
-    u8 local_3a8[200];
-    u8 local_2e0[200];
-    u8 local_218[260];
-    u8 local_114[276];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
+    u8 unused[200];
+    u8 unused_2[200];
+    u8 unused_3[200];
+    u8 unused_4[260];
+    u8 unused_5[276];
+    s32 i;
+    s32 club_total;
+    s32 unused_6;
+    s32 unused_7;
+    s8 unused_8;
+    s32 unused_9;
     check_disc();
 L9_l:;
     ;
@@ -35,17 +35,17 @@ L9_l:;
     *(s32 *)(self + 16) = 0;
     *(s32 *)(self + 20) = 0;
     if (((T *)self)->fn_0085ba40() == 0) {
-        v2 = *(s32 *)g_00ae235c;
-        v1 = v2 - 1;
-        if (v1 >= v2 - *(s32 *)g_00ae2350) {
+        club_total = *(s32 *)club_count;
+        i = club_total - 1;
+        if (i >= club_total - *(s32 *)nation_count) {
             do {
-                if (fn_005409b0(v1 * 581 + *(s32 *)g_00ae23b4) != 0) {
-                    *(s32 *)(v1 * 581 + *(s32 *)g_00ae23b4 + 105) = 0;
+                if (is_youth_national_team(i * 581 + *(s32 *)clubs) != 0) {
+                    *(s32 *)(i * 581 + *(s32 *)clubs + 105) = 0;
                 }
-                v1 = v1 - 1;
-            } while (v1 >= *(s32 *)g_00ae235c - *(s32 *)g_00ae2350);
+                i--;
+            } while (i >= *(s32 *)club_count - *(s32 *)nation_count);
         }
-        ((T *)self)->fn_0085dfc0();
+        ((T *)self)->build_stadium_list();
     }
     return self;
 }

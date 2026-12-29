@@ -1,6 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct FT9 { u32 lo; u32 hi; };
 typedef void (__stdcall *G)(FT9 *);
 extern "C" G g_00967144;

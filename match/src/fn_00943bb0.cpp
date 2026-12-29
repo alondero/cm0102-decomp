@@ -1,30 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00941580(s32);
-s16 fn_009415c0(s32);
-s32 fn_009443a0(s32, s32);
-
-u32 fn_00943bb0(s32 a1, s32 a2)
+Club *load_metrics_header(Finance *memory, Club *stream)
 {
-    s32 v1;
-    v1 = fn_009443a0(a1, 40);
-    *(s32 *)v1 = a1;
-    *(s32 *)(v1 + 4) = fn_00941580(a2);
-    *(s16 *)(v1 + 8) = fn_009415c0(a2);
-    *(s16 *)(v1 + 10) = fn_009415c0(a2);
-    *(s16 *)(v1 + 12) = fn_009415c0(a2);
-    *(s16 *)(v1 + 14) = fn_009415c0(a2);
-    *(s16 *)(v1 + 16) = fn_009415c0(a2);
-    *(s16 *)(v1 + 18) = fn_009415c0(a2);
-    *(s16 *)(v1 + 20) = fn_009415c0(a2);
-    *(s16 *)(v1 + 22) = fn_009415c0(a2);
-    *(s16 *)(v1 + 24) = fn_009415c0(a2);
-    *(s16 *)(v1 + 26) = fn_009415c0(a2);
-    *(s16 *)(v1 + 28) = fn_009415c0(a2);
-    *(s16 *)(v1 + 30) = fn_009415c0(a2);
-    *(s16 *)(v1 + 32) = fn_009415c0(a2);
-    *(s16 *)(v1 + 34) = fn_009415c0(a2);
-    *(s16 *)(v1 + 36) = fn_009415c0(a2);
-    *(s16 *)(v1 + 38) = fn_009415c0(a2);
-    return v1;
+    s32 header = allocate_guarded_memory(memory, 40);
+    *(s32 *)header = (s32)memory;
+    *(s32 *)(header + 4) = read_dword(stream);
+    *(s16 *)(header + 8) = read_word(stream);
+    *(s16 *)(header + 10) = read_word(stream);
+    *(s16 *)(header + 12) = read_word(stream);
+    *(s16 *)(header + 14) = read_word(stream);
+    *(s16 *)(header + 16) = read_word(stream);
+    *(s16 *)(header + 18) = read_word(stream);
+    *(s16 *)(header + 20) = read_word(stream);
+    *(s16 *)(header + 22) = read_word(stream);
+    *(s16 *)(header + 24) = read_word(stream);
+    *(s16 *)(header + 26) = read_word(stream);
+    *(s16 *)(header + 28) = read_word(stream);
+    *(s16 *)(header + 30) = read_word(stream);
+    *(s16 *)(header + 32) = read_word(stream);
+    *(s16 *)(header + 34) = read_word(stream);
+    *(s16 *)(header + 36) = read_word(stream);
+    *(s16 *)(header + 38) = read_word(stream);
+    return (Club *)header;
 }

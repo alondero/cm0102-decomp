@@ -1,102 +1,89 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    void fn_006ea4e0(s32, s32, s32, s8, s8, s8, s32, s8);
-    s8 fn_006f5b20(s32);
-    s8 fn_00714d30();
+    s8 is_in_goalmouth(s32);  // fn_006f5b20
 };
-
 #pragma optimize("p", on)
-void T::fn_006ea4e0(s32 a1, s32 a2, s32 a3, s8 a4, s8 a5, s8 a6, s32 a7, s8 a8)
+
+void MatchOfficial::judge_dirty_play(MatchPl *fouler, MatchPl *victim, s32 decision, s8 reason, s8 severity, s8 is_violent, s32 out_delay, s8 is_reported)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    double v2;
-    s16 v3;
-    s8 v4;
-    double v5;
-    s16 v6;
-    s16 v7;
-    s32 v8;
-    s8 v9;
-    *(s32 *)a7 = 0x3fc00000;
-    if (*(s8 *)(a1 + 25) < 0) {
-        *(s32 *)a7 = 0x41200000;
+    MatchEng *match_eng;
+    *(s32 *)out_delay = 0x3fc00000;
+    if (fouler->position_slot < 0) {
+        *(s32 *)out_delay = 0x41200000;
         return;
     }
-    v9 = *(s8 *)a3;
-    if (v9 == 7) {
-        *(s32 *)a7 = 0x3fa00000;
-        *(s8 *)(*(s32 *)self + *(s8 *)(a1 + 39) * 54 + 0xf5c9) += 1;
-    } else if (v9 == 1) {
-        v8 = *(s32 *)self;
-        if (*(s8 *)(v8 + 0x8eb3) == 0) {
-            *(s8 *)(v8 + *(s8 *)(a1 + 39) * 54 + 0xf5c9) += 1;
-            if (a6 != 0) {
-                v7 = fn_0090cfc0(3000);
-                if (v7 > 375) {
-                    *(s16 *)(a1 + 53) -= 750;
-                    *(s8 *)a3 = 5;
-                    *(s32 *)a7 = 0x40a00000;
-                    if (*(s8 *)(a1 + 36) != 0) {
-                        *(s8 *)(a1 + 38) = 9;
+    s8 value = *(s8 *)decision;
+    if (value == 7) {
+        *(s32 *)out_delay = 0x3fa00000;
+        *(s8 *)(*(s32 *)this + fouler->team_side * 54 + 0xf5c9) += 1;
+    } else if (value == 1) {
+        match_eng = (MatchEng *)*(s32 *)this;
+        if (match_eng->match_period == 0) {
+            *(s8 *)((s32)match_eng + fouler->team_side * 54 + 0xf5c9) += 1;
+            if (is_violent != 0) {
+                s16 result = random_below(3000);
+                if (result > 375) {
+                    fouler->rating_points -= 750;
+                    *(s8 *)decision = 5;
+                    *(s32 *)out_delay = 0x40a00000;
+                    if (fouler->yellow_cards != 0) {
+                        fouler->second_card_reason = 9;
                     } else {
-                        *(s8 *)(a1 + 37) = 9;
+                        fouler->first_card_reason = 9;
                     }
-                } else if (v7 > 50 || ((T *)a1)->fn_006f5b20(((T *)a1)->fn_00714d30()) != 0) {
-                    v5 = 1.0;
-                    v6 = *(s16 *)(*(s32 *)self + 0x8ed0) / 11;
-                    if (v6 > 45) {
-                        v5 = 45.0 / (double)v6;
+                } else if (result > 50 || ((T *)fouler)->is_in_goalmouth(fouler->get_team_index()) != 0) {
+                    double number = 1.0;
+                    s16 value_2 = *(s16 *)(*(s32 *)this + 0x8ed0) / 11;
+                    if (value_2 > 45) {
+                        number = 45.0 / (double)value_2;
                     }
-                    *(s16 *)(a1 + 53) += (s32)(v5 * -225.0);
-                    v4 = *(s8 *)(a1 + 36);
-                    if (v4 != 0) {
-                        *(s8 *)(a1 + 36) = v4 + 1;
-                        *(s8 *)a3 = 3;
-                        *(s32 *)a7 = 0x40600000;
-                        *(s8 *)(a1 + 38) = a4;
+                    fouler->rating_points += (s32)(number * -225.0);
+                    s8 yellow_cards = fouler->yellow_cards;
+                    if (yellow_cards != 0) {
+                        fouler->yellow_cards = yellow_cards + 1;
+                        *(s8 *)decision = 3;
+                        *(s32 *)out_delay = 0x40600000;
+                        fouler->second_card_reason = reason;
                     } else {
-                        *(s8 *)(a1 + 36) = 1;
-                        *(s8 *)a3 = 2;
-                        *(s32 *)a7 = 0x40000000;
-                        *(s8 *)(a1 + 37) = a4;
+                        fouler->yellow_cards = 1;
+                        *(s8 *)decision = 2;
+                        *(s32 *)out_delay = 0x40000000;
+                        fouler->first_card_reason = reason;
                     }
                 }
-            } else if (a5 > fn_0090cfc0(15) + 7) {
-                *(s16 *)(a1 + 53) -= 1000;
-                *(s8 *)a3 = 4;
-                *(s32 *)a7 = 0x40a00000;
-                if (*(s8 *)(a1 + 36) != 0) {
-                    *(s8 *)(a1 + 38) = a4;
+            } else if (severity > random_below(15) + 7) {
+                fouler->rating_points -= 1000;
+                *(s8 *)decision = 4;
+                *(s32 *)out_delay = 0x40a00000;
+                if (fouler->yellow_cards != 0) {
+                    fouler->second_card_reason = reason;
                 } else {
-                    *(s8 *)(a1 + 37) = a4;
+                    fouler->first_card_reason = reason;
                 }
-                if (a8 != 0) {
-                    *(s8 *)(a1 + 22) = 1;
+                if (is_reported != 0) {
+                    fouler->field_16 = 1;
                 }
-            } else if (a5 > fn_0090cfc0(6)) {
-                v2 = 1.0;
-                v3 = *(s16 *)(*(s32 *)self + 0x8ed0) / 11;
-                if (v3 > 45) {
-                    v2 = 45.0 / (double)v3;
+            } else if (severity > random_below(6)) {
+                double number_2 = 1.0;
+                s16 value_3 = *(s16 *)(*(s32 *)this + 0x8ed0) / 11;
+                if (value_3 > 45) {
+                    number_2 = 45.0 / (double)value_3;
                 }
-                *(s16 *)(a1 + 53) += (s32)(v2 * -225.0);
-                v1 = *(s8 *)(a1 + 36);
-                if (v1 != 0) {
-                    *(s8 *)(a1 + 36) = v1 + 1;
-                    *(s8 *)a3 = 3;
-                    *(s32 *)a7 = 0x40600000;
-                    *(s8 *)(a1 + 38) = a4;
+                fouler->rating_points += (s32)(number_2 * -225.0);
+                s8 yellow_cards_2 = fouler->yellow_cards;
+                if (yellow_cards_2 != 0) {
+                    fouler->yellow_cards = yellow_cards_2 + 1;
+                    *(s8 *)decision = 3;
+                    *(s32 *)out_delay = 0x40600000;
+                    fouler->second_card_reason = reason;
                 } else {
-                    *(s8 *)(a1 + 36) = 1;
-                    *(s8 *)a3 = 2;
-                    *(s32 *)a7 = 0x40000000;
-                    *(s8 *)(a1 + 37) = a4;
+                    fouler->yellow_cards = 1;
+                    *(s8 *)decision = 2;
+                    *(s32 *)out_delay = 0x40000000;
+                    fouler->first_card_reason = reason;
                 }
             } else {
-                *(s16 *)(a1 + 53) -= 25;
+                fouler->rating_points -= 25;
             }
         } else {
             return;
@@ -104,6 +91,6 @@ void T::fn_006ea4e0(s32 a1, s32 a2, s32 a3, s8 a4, s8 a5, s8 a6, s32 a7, s8 a8)
     } else {
         return;
     }
-    *(s8 *)(a1 + 20) += 1;
-    *(s8 *)(a2 + 21) += 1;
+    *(s8 *)&fouler->dirtiness += 1;
+    *(s8 *)((s32)victim + 21) += 1;
 }

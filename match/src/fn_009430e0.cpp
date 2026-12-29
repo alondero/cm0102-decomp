@@ -1,357 +1,344 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00943960(s32);
+}
 
-s32 fn_00941580(s32);
-s16 fn_009415c0(s32);
-s32 fn_00941630(s32, s32, s32, s32, s32, s32);
-void fn_00941730(s32);
-void fn_00941740(s32, s32);
-void fn_00941760(s32, s32);
-s32 fn_00941830(s32, s32, s32);
-s32 fn_00942290(s32, s32);
-void fn_00943960(s32);
-s32 fn_00943990(s32, s32);
-s32 fn_00943b60(s32, s32);
-s32 fn_00943bb0(s32, s32);
-s32 fn_00943c80(s32, s32, s32, s32);
-s32 fn_009443a0(s32, s32);
-void fn_009445d0(s32, s32);
-
-void fn_009430e0(s32 a1, s32 a2, s32 a3)
+void load_font_tables(Finance *font, Club *stream, s32 font_number)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s16 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    u32 v65;
-    s32 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s32 v70;
-    s32 v71;
-    s32 v72;
-    s32 v73;
-    s32 v74;
-    s32 v75;
-    s32 v76;
-    s32 v77;
-    s32 v78;
-    s32 v79;
-    s32 v80;
-    v80 = *(s32 *)(a1 + 8);
-    if (v80 != 0) {
-        fn_009445d0(*(s32 *)v80, *(s32 *)(v80 + 12));
-        fn_009445d0(*(s32 *)v80, v80);
+    s32 post_entry;
+    Club *kern_stream;
+    s32 *kern_entry;
+    Club *vmtx_stream;
+    s32 vertical_last;
+    s32 vertical_count;
+    s32 vertical_info;
+    s32 *vmtx_entry;
+    Club *metrics_callback;
+    s16 units_per_em;
+    s32 head;
+    Club *hmtx_stream;
+    s32 last_glyph;
+    s32 metrics_count;
+    s32 metrics_info;
+    s32 *pointer;
+    s32 i;
+    s32 unused;
+    s32 value;
+    s32 value_2;
+    Club *data_stream;
+    s32 guarded_memory;
+    s32 value_3;
+    s16 name;
+    s32 value_4;
+    s32 *pointer_2;
+    s32 j;
+    s32 unused_2;
+    s32 value_5;
+    s32 count;
+    s32 count_2;
+    s32 pool;
+    s32 value_6;
+    Club *data_stream_2;
+    s32 guarded_memory_2;
+    s32 pool_2;
+    s32 *pointer_3;
+    s32 k;
+    s32 unused_3;
+    s32 value_7;
+    s32 unused_4;
+    Club *data_stream_3;
+    s32 *pointer_4;
+    s32 m;
+    s32 unused_5;
+    s32 value_8;
+    s32 value_9;
+    Club *data_stream_4;
+    s32 *pointer_5;
+    s32 n;
+    s32 unused_6;
+    s32 value_10;
+    s32 value_11;
+    Club *head_stream;
+    s32 head_table;
+    s32 head_memory;
+    s32 *head_entry;
+    s32 n_2;
+    s32 unused_7;
+    s32 new_directory;
+    s32 table_count;
+    s32 m_2;
+    s32 directory_memory;
+    s32 new_collection;
+    u32 k_2;
+    s32 font_total;
+    s32 memory;
+    s32 kerning;
+    s32 j_2;
+    s32 subtable;
+    Finance **locations;
+    Club *horizontal_header;
+    Finance **vertical_metrics;
+    Finance **horizontal_metrics;
+    Club *system_metrics;
+    Club *maxp;
+    Club *header;
+    s32 directory;
+    s32 i_2;
+    Finance **collection;
+    collection = (Finance **)font->club_id;
+    if (collection != 0) {
+        check_guarded_memory(*collection, (Club *)collection[3]);
+        check_guarded_memory(*collection, (Club *)collection);
     }
-    v78 = *(s32 *)a1;
-    if (v78 != 0) {
-        for (v79 = 0; v79 < *(s16 *)(v78 + 8); v79 = v79 + 1) {
-            fn_009445d0(*(s32 *)*(s32 *)(*(s32 *)(v78 + 16) + v79 * 4), *(s32 *)(*(s32 *)(v78 + 16) + v79 * 4));
+    directory = *(s32 *)font;
+    if (directory != 0) {
+        for (i_2 = 0; i_2 < *(s16 *)(directory + 8); i_2++) {
+            check_guarded_memory((Finance *)*(s32 *)((s32 *)*(s32 *)(directory + 16))[i_2], (Club *)((s32 *)*(s32 *)(directory + 16))[i_2]);
         }
-        fn_009445d0(*(s32 *)v78, *(s32 *)(v78 + 16));
-        fn_009445d0(*(s32 *)v78, v78);
+        check_guarded_memory((Finance *)*(s32 *)directory, (Club *)*(s32 *)(directory + 16));
+        check_guarded_memory((Finance *)*(s32 *)directory, (Club *)directory);
     }
-    v77 = *(s32 *)(a1 + 12);
-    if (v77 != 0) {
-        fn_009445d0(*(s32 *)v77, v77);
+    header = font->stages;
+    if (header != 0) {
+        check_guarded_memory((Finance *)*(s32 *)header, header);
     }
-    v76 = *(s32 *)(a1 + 24);
-    *(s32 *)(a1 + 12) = 0;
-    if (v76 != 0) {
-        fn_009445d0(*(s32 *)v76, v76);
+    maxp = font->average_table;
+    font->stages = 0;
+    if (maxp != 0) {
+        check_guarded_memory((Finance *)*(s32 *)maxp, maxp);
     }
-    v75 = *(s32 *)(a1 + 28);
-    *(s32 *)(a1 + 24) = 0;
-    if (v75 != 0) {
-        fn_009445d0(*(s32 *)v75, v75);
+    system_metrics = font->field_1c;
+    font->average_table = 0;
+    if (system_metrics != 0) {
+        check_guarded_memory((Finance *)*(s32 *)system_metrics, system_metrics);
     }
-    v74 = *(s32 *)(a1 + 32);
-    *(s32 *)(a1 + 28) = 0;
-    if (v74 != 0) {
-        fn_009445d0(*(s32 *)v74, *(s32 *)(v74 + 12));
-        fn_009445d0(*(s32 *)v74, *(s32 *)(v74 + 16));
-        fn_009445d0(*(s32 *)v74, v74);
+    horizontal_metrics = (Finance **)font->field_20;
+    font->field_1c = 0;
+    if (horizontal_metrics != 0) {
+        check_guarded_memory(*horizontal_metrics, (Club *)horizontal_metrics[3]);
+        check_guarded_memory(*horizontal_metrics, (Club *)horizontal_metrics[4]);
+        check_guarded_memory(*horizontal_metrics, (Club *)horizontal_metrics);
     }
-    v73 = *(s32 *)(a1 + 36);
-    *(s32 *)(a1 + 32) = 0;
-    if (v73 != 0) {
-        fn_009445d0(*(s32 *)v73, *(s32 *)(v73 + 12));
-        fn_009445d0(*(s32 *)v73, *(s32 *)(v73 + 16));
-        fn_009445d0(*(s32 *)v73, v73);
+    vertical_metrics = (Finance **)font->field_24;
+    font->field_20 = 0;
+    if (vertical_metrics != 0) {
+        check_guarded_memory(*vertical_metrics, (Club *)vertical_metrics[3]);
+        check_guarded_memory(*vertical_metrics, (Club *)vertical_metrics[4]);
+        check_guarded_memory(*vertical_metrics, (Club *)vertical_metrics);
     }
-    v72 = *(s32 *)(a1 + 16);
-    *(s32 *)(a1 + 36) = 0;
-    if (v72 != 0) {
-        fn_009445d0(*(s32 *)v72, v72);
+    horizontal_header = (Club *)font->field_10;
+    font->field_24 = 0;
+    if (horizontal_header != 0) {
+        check_guarded_memory((Finance *)*(s32 *)horizontal_header, horizontal_header);
     }
-    v71 = *(s32 *)(a1 + 20);
-    if (v71 != 0) {
-        fn_009445d0(*(s32 *)v71, *(s32 *)(v71 + 4));
-        fn_009445d0(*(s32 *)v71, v71);
+    locations = (Finance **)font->field_14;
+    if (locations != 0) {
+        check_guarded_memory(*locations, (Club *)locations[1]);
+        check_guarded_memory(*locations, (Club *)locations);
     }
-    v68 = *(s32 *)(a1 + 44);
-    *(s32 *)(a1 + 20) = 0;
-    if (v68 != 0) {
-        for (v69 = 0; v69 < *(s32 *)(v68 + 6); v69 = v69 + 1) {
-            v70 = *(s32 *)(*(s32 *)(v68 + 10) + v69 * 4);
-            if (*(s16 *)(v70 + 4) == 0) {
-                fn_00943960(*(s32 *)(v70 + 12));
+    kerning = (s32)font->field_2c;
+    font->field_14 = 0;
+    if (kerning != 0) {
+        for (j_2 = 0; j_2 < *(s32 *)(kerning + 6); j_2++) {
+            subtable = ((s32 *)*(s32 *)(kerning + 10))[j_2];
+            if (*(s16 *)(subtable + 4) == 0) {
+                here::fn_00943960(*(s32 *)(subtable + 12));
             }
-            fn_009445d0(*(s32 *)v70, v70);
+            check_guarded_memory((Finance *)*(s32 *)subtable, (Club *)subtable);
         }
-        fn_009445d0(*(s32 *)v68, *(s32 *)(v68 + 10));
-        fn_009445d0(*(s32 *)v68, v68);
+        check_guarded_memory((Finance *)*(s32 *)kerning, (Club *)*(s32 *)(kerning + 10));
+        check_guarded_memory((Finance *)*(s32 *)kerning, (Club *)kerning);
     }
-    v67 = *(s32 *)(a1 + 92);
-    v64 = 0;
-    if (fn_00941580(a2) == 0x74746366) {
-        v64 = fn_009443a0(v67, 16);
-        *(s32 *)v64 = v67;
-        *(s32 *)(v64 + 4) = fn_00941580(a2);
-        v66 = fn_00941580(a2);
-        *(s32 *)(v64 + 8) = v66;
-        *(s32 *)(v64 + 12) = fn_009443a0(v67, v66 * 4);
-        for (v65 = 0; v65 < *(u32 *)(v64 + 8); v65 = v65 + 1) {
-            *(s32 *)(*(s32 *)(v64 + 12) + v65 * 4) = fn_00941580(a2);
+    memory = font->field_5c;
+    new_collection = 0;
+    if (read_dword(stream) == 0x74746366) {
+        new_collection = allocate_guarded_memory((Finance *)memory, 16);
+        *(s32 *)new_collection = memory;
+        *(s32 *)(new_collection + 4) = read_dword(stream);
+        font_total = read_dword(stream);
+        *(s32 *)(new_collection + 8) = font_total;
+        *(s32 *)(new_collection + 12) = allocate_guarded_memory((Finance *)memory, font_total * 4);
+        for (k_2 = 0; k_2 < *(u32 *)(new_collection + 8); k_2++) {
+            ((s32 *)*(s32 *)(new_collection + 12))[k_2] = read_dword(stream);
         }
     }
-    fn_00941730(a2);
-    *(s32 *)(a1 + 8) = v64;
-    if (v64 != 0) {
-        fn_00941740(a2, *(s32 *)(*(s32 *)(v64 + 12) + a3 * 4));
+    rewind_stream(stream);
+    font->club_id = new_collection;
+    if (new_collection != 0) {
+        seek_stream(stream, ((s32 *)*(s32 *)(new_collection + 12))[font_number]);
     }
-    v63 = *(s32 *)(a1 + 92);
-    v60 = fn_009443a0(v63, 20);
-    *(s32 *)v60 = v63;
-    *(s32 *)(v60 + 4) = fn_00941580(a2);
-    *(s16 *)(v60 + 8) = fn_009415c0(a2);
-    *(s16 *)(v60 + 10) = fn_009415c0(a2);
-    *(s16 *)(v60 + 12) = fn_009415c0(a2);
-    *(s16 *)(v60 + 14) = fn_009415c0(a2);
-    *(s32 *)(v60 + 16) = fn_009443a0(v63, *(s16 *)(v60 + 8) * 4);
-    for (v62 = 0; v62 < *(s16 *)(v60 + 8); v62 = v62 + 1) {
-        *(s32 *)(*(s32 *)(v60 + 16) + v62 * 4) = fn_00943b60(v63, a2);
+    directory_memory = font->field_5c;
+    new_directory = allocate_guarded_memory((Finance *)directory_memory, 20);
+    *(s32 *)new_directory = directory_memory;
+    *(s32 *)(new_directory + 4) = read_dword(stream);
+    *(s16 *)(new_directory + 8) = read_word(stream);
+    *(s16 *)(new_directory + 10) = read_word(stream);
+    *(s16 *)(new_directory + 12) = read_word(stream);
+    *(s16 *)(new_directory + 14) = read_word(stream);
+    *(s32 *)(new_directory + 16) = allocate_guarded_memory((Finance *)directory_memory, *(s16 *)(new_directory + 8) * 4);
+    for (m_2 = 0; m_2 < *(s16 *)(new_directory + 8); m_2++) {
+        ((s32 *)*(s32 *)(new_directory + 16))[m_2] = load_table_record((Finance *)directory_memory, stream);
     }
-    *(s32 *)a1 = v60;
-    v61 = *(s16 *)(v60 + 8);
-    for (v58 = 0; v58 < v61; v58 = v58 + 1) {
-        if (*(s32 *)(*(s32 *)(*(s32 *)(v60 + 16) + v58 * 4) + 4) == 0x68656164) {
-            v57 = *(s32 *)(*(s32 *)(v60 + 16) + v58 * 4);
-            if (v57 != 0) {
-                v54 = fn_00941630(*(s32 *)(a1 + 92), a2, *(s32 *)(v57 + 12), *(s32 *)(v57 + 16), 0, 0);
-                v56 = *(s32 *)(a1 + 92);
-                v55 = fn_009443a0(v56, 58);
-                *(s32 *)v55 = v56;
-                *(s32 *)(v55 + 4) = fn_00941580(v54);
-                *(s32 *)(v55 + 8) = fn_00941580(v54);
-                *(s32 *)(v55 + 12) = fn_00941580(v54);
-                *(s32 *)(v55 + 16) = fn_00941580(v54);
-                *(s16 *)(v55 + 20) = fn_009415c0(v54);
-                *(s16 *)(v55 + 22) = fn_009415c0(v54);
-                *(s32 *)(v55 + 24) = fn_00941580(v54);
-                *(s32 *)(v55 + 28) = fn_00941580(v54);
-                *(s32 *)(v55 + 32) = fn_00941580(v54);
-                *(s32 *)(v55 + 36) = fn_00941580(v54);
-                *(s16 *)(v55 + 40) = fn_009415c0(v54);
-                *(s16 *)(v55 + 42) = fn_009415c0(v54);
-                *(s16 *)(v55 + 44) = fn_009415c0(v54);
-                *(s16 *)(v55 + 46) = fn_009415c0(v54);
-                *(s16 *)(v55 + 48) = fn_009415c0(v54);
-                *(s16 *)(v55 + 50) = fn_009415c0(v54);
-                *(s16 *)(v55 + 52) = fn_009415c0(v54);
-                *(s16 *)(v55 + 54) = fn_009415c0(v54);
-                *(s16 *)(v55 + 56) = fn_009415c0(v54);
-                *(s32 *)(a1 + 12) = v55;
-                fn_00941760(v54, 0);
+    *(s32 *)font = new_directory;
+    table_count = *(s16 *)(new_directory + 8);
+    for (n_2 = 0; n_2 < table_count; n_2++) {
+        if (*(s32 *)(((s32 *)*(s32 *)(new_directory + 16))[n_2] + 4) == 0x68656164) {
+            head_entry = (s32 *)((s32 *)*(s32 *)(new_directory + 16))[n_2];
+            if (head_entry != 0) {
+                head_stream = create_data_stream((Finance *)font->field_5c, (s32 *)stream, head_entry[3], head_entry[4], 0, 0);
+                head_memory = font->field_5c;
+                head_table = allocate_guarded_memory((Finance *)head_memory, 58);
+                *(s32 *)head_table = head_memory;
+                *(s32 *)(head_table + 4) = read_dword(head_stream);
+                *(s32 *)(head_table + 8) = read_dword(head_stream);
+                *(s32 *)(head_table + 12) = read_dword(head_stream);
+                *(s32 *)(head_table + 16) = read_dword(head_stream);
+                *(s16 *)(head_table + 20) = read_word(head_stream);
+                *(s16 *)(head_table + 22) = read_word(head_stream);
+                *(s32 *)(head_table + 24) = read_dword(head_stream);
+                *(s32 *)(head_table + 28) = read_dword(head_stream);
+                *(s32 *)(head_table + 32) = read_dword(head_stream);
+                *(s32 *)(head_table + 36) = read_dword(head_stream);
+                *(s16 *)(head_table + 40) = read_word(head_stream);
+                *(s16 *)(head_table + 42) = read_word(head_stream);
+                *(s16 *)(head_table + 44) = read_word(head_stream);
+                *(s16 *)(head_table + 46) = read_word(head_stream);
+                *(s16 *)(head_table + 48) = read_word(head_stream);
+                *(s16 *)(head_table + 50) = read_word(head_stream);
+                *(s16 *)(head_table + 52) = read_word(head_stream);
+                *(s16 *)(head_table + 54) = read_word(head_stream);
+                *(s16 *)(head_table + 56) = read_word(head_stream);
+                font->stages = (Club *)head_table;
+                close_stream(head_stream, 0);
                 break;
             }
             break;
         }
     }
-    v52 = *(s32 *)a1;
-    v53 = *(s16 *)(v52 + 8);
-    for (v50 = 0; v50 < v53; v50 = v50 + 1) {
-        if (*(s32 *)(*(s32 *)(*(s32 *)(v52 + 16) + v50 * 4) + 4) == 0x68686561) {
-            v49 = *(s32 *)(*(s32 *)(v52 + 16) + v50 * 4);
-            if (v49 != 0) {
-                v48 = fn_00941630(*(s32 *)(a1 + 92), a2, *(s32 *)(v49 + 12), *(s32 *)(v49 + 16), 0, 0);
-                *(s32 *)(a1 + 24) = fn_00943bb0(*(s32 *)(a1 + 92), v48);
-                fn_00941760(v48, 0);
+    value_10 = *(s32 *)font;
+    value_11 = *(s16 *)(value_10 + 8);
+    for (n = 0; n < value_11; n++) {
+        if (*(s32 *)(((s32 *)*(s32 *)(value_10 + 16))[n] + 4) == 0x68686561) {
+            pointer_5 = (s32 *)((s32 *)*(s32 *)(value_10 + 16))[n];
+            if (pointer_5 != 0) {
+                data_stream_4 = create_data_stream((Finance *)font->field_5c, (s32 *)stream, pointer_5[3], pointer_5[4], 0, 0);
+                font->average_table = load_metrics_header((Finance *)font->field_5c, data_stream_4);
+                close_stream(data_stream_4, 0);
                 break;
             }
             break;
         }
     }
-    v46 = *(s32 *)a1;
-    v47 = *(s16 *)(v46 + 8);
-    for (v44 = 0; v44 < v47; v44 = v44 + 1) {
-        if (*(s32 *)(*(s32 *)(*(s32 *)(v46 + 16) + v44 * 4) + 4) == 0x76686561) {
-            v43 = *(s32 *)(*(s32 *)(v46 + 16) + v44 * 4);
-            if (v43 != 0) {
-                v42 = fn_00941630(*(s32 *)(a1 + 92), a2, *(s32 *)(v43 + 12), *(s32 *)(v43 + 16), 0, 0);
-                *(s32 *)(a1 + 28) = fn_00943bb0(*(s32 *)(a1 + 92), v42);
-                fn_00941760(v42, 0);
+    value_8 = *(s32 *)font;
+    value_9 = *(s16 *)(value_8 + 8);
+    for (m = 0; m < value_9; m++) {
+        if (*(s32 *)(((s32 *)*(s32 *)(value_8 + 16))[m] + 4) == 0x76686561) {
+            pointer_4 = (s32 *)((s32 *)*(s32 *)(value_8 + 16))[m];
+            if (pointer_4 != 0) {
+                data_stream_3 = create_data_stream((Finance *)font->field_5c, (s32 *)stream, pointer_4[3], pointer_4[4], 0, 0);
+                font->field_1c = load_metrics_header((Finance *)font->field_5c, data_stream_3);
+                close_stream(data_stream_3, 0);
                 break;
             }
             break;
         }
     }
-    v40 = *(s32 *)a1;
-    for (v38 = 0; v38 < *(s16 *)(v40 + 8); v38 = v38 + 1) {
-        if (*(s32 *)(*(s32 *)(*(s32 *)(v40 + 16) + v38 * 4) + 4) == 0x6d617870) {
-            v37 = *(s32 *)(*(s32 *)(v40 + 16) + v38 * 4);
+    value_7 = *(s32 *)font;
+    for (k = 0; k < *(s16 *)(value_7 + 8); k++) {
+        if (*(s32 *)(((s32 *)*(s32 *)(value_7 + 16))[k] + 4) == 0x6d617870) {
+            pointer_3 = (s32 *)((s32 *)*(s32 *)(value_7 + 16))[k];
             goto L59_l;
         }
     }
-    v37 = 0;
+    pointer_3 = 0;
 L59_l:;
     ;
-    v34 = fn_00941630(*(s32 *)(a1 + 92), a2, *(s32 *)(v37 + 12), *(s32 *)(v37 + 16), 0, 0);
-    v36 = *(s32 *)(a1 + 92);
-    v35 = fn_009443a0(v36, 36);
-    *(s32 *)v35 = v36;
-    *(s32 *)(v35 + 4) = fn_00941580(v34);
-    *(s16 *)(v35 + 8) = fn_009415c0(v34);
-    *(s16 *)(v35 + 10) = fn_009415c0(v34);
-    *(s16 *)(v35 + 12) = fn_009415c0(v34);
-    *(s16 *)(v35 + 14) = fn_009415c0(v34);
-    *(s16 *)(v35 + 16) = fn_009415c0(v34);
-    *(s16 *)(v35 + 18) = fn_009415c0(v34);
-    *(s16 *)(v35 + 20) = fn_009415c0(v34);
-    *(s16 *)(v35 + 22) = fn_009415c0(v34);
-    *(s16 *)(v35 + 24) = fn_009415c0(v34);
-    *(s16 *)(v35 + 26) = fn_009415c0(v34);
-    *(s16 *)(v35 + 28) = fn_009415c0(v34);
-    *(s16 *)(v35 + 30) = fn_009415c0(v34);
-    *(s16 *)(v35 + 32) = fn_009415c0(v34);
-    *(s16 *)(v35 + 34) = fn_009415c0(v34);
-    *(s32 *)(a1 + 16) = v35;
-    fn_00941760(v34, 0);
-    v29 = *(s32 *)a1;
-    v33 = *(s16 *)(v29 + 8);
-    for (v27 = 0; v27 < v33; v27 = v27 + 1) {
-        if (*(s32 *)(*(s32 *)(*(s32 *)(v29 + 16) + v27 * 4) + 4) == 0x6c6f6361) {
-            v26 = *(s32 *)(*(s32 *)(v29 + 16) + v27 * 4);
-            if (v26 != 0) {
-                v21 = fn_00941630(*(s32 *)(a1 + 92), a2, *(s32 *)(v26 + 12), *(s32 *)(v26 + 16), 0, 0);
-                v25 = *(s32 *)(v26 + 16);
-                v32 = *(s32 *)(a1 + 92);
-                v24 = *(s16 *)(*(s32 *)(a1 + 12) + 54);
-                v22 = fn_009443a0(v32, 14);
-                *(s32 *)v22 = v32;
-                v23 = v25 >> v24 + 1;
-                *(s16 *)(v22 + 12) = v24;
-                *(s32 *)(v22 + 8) = v23;
-                *(s32 *)(v22 + 4) = fn_009443a0(v32, v23 * 4);
-                if (v24 == 1) {
-                    v31 = 0;
-                    if (v23 > 0) {
+    data_stream_2 = create_data_stream((Finance *)font->field_5c, (s32 *)stream, pointer_3[3], pointer_3[4], 0, 0);
+    pool_2 = font->field_5c;
+    guarded_memory_2 = allocate_guarded_memory((Finance *)pool_2, 36);
+    *(s32 *)guarded_memory_2 = pool_2;
+    *(s32 *)(guarded_memory_2 + 4) = read_dword(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 8) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 10) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 12) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 14) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 16) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 18) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 20) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 22) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 24) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 26) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 28) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 30) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 32) = read_word(data_stream_2);
+    *(s16 *)(guarded_memory_2 + 34) = read_word(data_stream_2);
+    font->field_10 = guarded_memory_2;
+    close_stream(data_stream_2, 0);
+    value_5 = *(s32 *)font;
+    value_6 = *(s16 *)(value_5 + 8);
+    for (j = 0; j < value_6; j++) {
+        if (*(s32 *)(((s32 *)*(s32 *)(value_5 + 16))[j] + 4) == 0x6c6f6361) {
+            pointer_2 = (s32 *)((s32 *)*(s32 *)(value_5 + 16))[j];
+            if (pointer_2 != 0) {
+                data_stream = create_data_stream((Finance *)font->field_5c, (s32 *)stream, pointer_2[3], pointer_2[4], 0, 0);
+                value_4 = pointer_2[4];
+                pool = font->field_5c;
+                name = *(s16 *)&font->stages->name[50];
+                guarded_memory = allocate_guarded_memory((Finance *)pool, 14);
+                *(s32 *)guarded_memory = pool;
+                value_3 = value_4 >> name + 1;
+                *(s16 *)(guarded_memory + 12) = name;
+                *(s32 *)(guarded_memory + 8) = value_3;
+                *(s32 *)(guarded_memory + 4) = allocate_guarded_memory((Finance *)pool, value_3 * 4);
+                if (name == 1) {
+                    count_2 = 0;
+                    if (value_3 > 0) {
                         do {
-                            *(s32 *)(*(s32 *)(v22 + 4) + v31 * 4) = fn_00941580(v21);
-                            v31 = v31 + 1;
-                        } while (v31 < v23);
+                            ((s32 *)*(s32 *)(guarded_memory + 4))[count_2] = read_dword(data_stream);
+                            count_2++;
+                        } while (count_2 < value_3);
                     }
-                } else if (v24 == 0) {
-                    v30 = 0;
-                    if (v23 > 0) {
+                } else if (name == 0) {
+                    count = 0;
+                    if (value_3 > 0) {
                         do {
-                            *(s32 *)(*(s32 *)(v22 + 4) + v30 * 4) = (u16)fn_009415c0(v21) * 2;
-                            v30 = v30 + 1;
-                        } while (v30 < v23);
+                            ((s32 *)*(s32 *)(guarded_memory + 4))[count] = (u16)read_word(data_stream) * 2;
+                            count++;
+                        } while (count < value_3);
                     }
                 }
-                *(s32 *)(a1 + 20) = v22;
-                fn_00941760(v21, 0);
+                font->field_14 = guarded_memory;
+                close_stream(data_stream, 0);
                 break;
             }
             break;
         }
     }
-    v19 = *(s32 *)a1;
-    v20 = *(s16 *)(v19 + 8);
-    for (v17 = 0; v17 < v20; v17 = v17 + 1) {
-        if (*(s32 *)(*(s32 *)(*(s32 *)(v19 + 16) + v17 * 4) + 4) == 0x686d7478) {
-            v16 = *(s32 *)(*(s32 *)(v19 + 16) + v17 * 4);
-            if (v16 != 0 && *(s32 *)(a1 + 24) != 0) {
-                v12 = fn_00941630(*(s32 *)(a1 + 92), a2, *(s32 *)(v16 + 12), *(s32 *)(v16 + 16), 0, 0);
-                v13 = *(u16 *)(*(s32 *)(a1 + 16) + 8);
-                v15 = *(s32 *)(a1 + 20);
-                if (v15 != 0) {
-                    v14 = *(s32 *)(v15 + 8);
-                    if (v14 <= v13) {
-                        v13 = v14 - 1;
+    value = *(s32 *)font;
+    value_2 = *(s16 *)(value + 8);
+    for (i = 0; i < value_2; i++) {
+        if (*(s32 *)(((s32 *)*(s32 *)(value + 16))[i] + 4) == 0x686d7478) {
+            pointer = (s32 *)((s32 *)*(s32 *)(value + 16))[i];
+            if (pointer != 0 && font->average_table != 0) {
+                hmtx_stream = create_data_stream((Finance *)font->field_5c, (s32 *)stream, pointer[3], pointer[4], 0, 0);
+                last_glyph = *(u16 *)(font->field_10 + 8);
+                metrics_info = font->field_14;
+                if (metrics_info != 0) {
+                    metrics_count = *(s32 *)(metrics_info + 8);
+                    if (metrics_count <= last_glyph) {
+                        last_glyph = metrics_count - 1;
                     }
                 }
-                *(s32 *)(a1 + 32) = fn_00943c80(*(s32 *)(a1 + 92), v12, v13, *(u16 *)(*(s32 *)(a1 + 24) + 38));
-                fn_00941760(v12, 0);
-                v9 = *(s32 *)(a1 + 64);
-                if (v9 != 0) {
-                    v11 = *(s32 *)(a1 + 12);
-                    v10 = 2048;
-                    if (v11 != 0) {
-                        v10 = *(u16 *)(v11 + 22);
+                font->field_20 = load_glyph_metrics((Finance *)font->field_5c, hmtx_stream, last_glyph, *(u16 *)&font->average_table->name[34]);
+                close_stream(hmtx_stream, 0);
+                metrics_callback = font->year;
+                if (metrics_callback != 0) {
+                    head = (s32)font->stages;
+                    units_per_em = 2048;
+                    if (head != 0) {
+                        units_per_em = *(u16 *)(head + 22);
                     }
-                    ((void (*)(s32, s32, s16, s32))v9)(*(s32 *)(a1 + 32), *(s32 *)(a1 + 92), v10, a1 + 68);
+                    ((void (*)(s32, s32, s16, s32))(s32)metrics_callback)((s32)font->field_20, font->field_5c, units_per_em, (s32)&font->group_index);
                     break;
                 }
                 break;
@@ -359,38 +346,38 @@ L59_l:;
             break;
         }
     }
-    v8 = fn_00942290(a1, 0x766d7478);
-    if (v8 != 0 && *(s32 *)(a1 + 28) != 0) {
-        v4 = fn_00941630(*(s32 *)(a1 + 92), a2, *(s32 *)(v8 + 12), *(s32 *)(v8 + 16), 0, 0);
-        v5 = *(u16 *)(*(s32 *)(a1 + 16) + 8);
-        v7 = *(s32 *)(a1 + 20);
-        if (v7 != 0) {
-            v6 = *(s32 *)(v7 + 8);
-            if (v6 <= v5) {
-                v5 = v6 - 1;
+    vmtx_entry = (s32 *)find_font_table(font, 0x766d7478);
+    if (vmtx_entry != 0 && font->field_1c != 0) {
+        vmtx_stream = create_data_stream((Finance *)font->field_5c, (s32 *)stream, vmtx_entry[3], vmtx_entry[4], 0, 0);
+        vertical_last = *(u16 *)(font->field_10 + 8);
+        vertical_info = font->field_14;
+        if (vertical_info != 0) {
+            vertical_count = *(s32 *)(vertical_info + 8);
+            if (vertical_count <= vertical_last) {
+                vertical_last = vertical_count - 1;
             }
         }
-        *(s32 *)(a1 + 36) = fn_00943c80(*(s32 *)(a1 + 92), v4, v5, *(u16 *)(*(s32 *)(a1 + 28) + 38));
-        fn_00941760(v4, 0);
+        font->field_24 = load_glyph_metrics((Finance *)font->field_5c, vmtx_stream, vertical_last, *(u16 *)&font->field_1c->name[34]);
+        close_stream(vmtx_stream, 0);
     }
-    v3 = fn_00942290(a1, 0x6b65726e);
-    if (v3 != 0 && fn_00942290(a1, 0x66766172) != 0) {
-        v3 = 0;
+    kern_entry = (s32 *)find_font_table(font, 0x6b65726e);
+    if (kern_entry != 0 && find_font_table(font, 0x66766172) != 0) {
+        kern_entry = 0;
     }
-    *(s32 *)(a1 + 44) = 0;
-    if (v3 != 0) {
-        v2 = fn_00941630(*(s32 *)(a1 + 92), a2, *(s32 *)(v3 + 12), *(s32 *)(v3 + 16), 0, 0);
-        *(s32 *)(a1 + 44) = fn_00943990(*(s32 *)(a1 + 92), v2);
-        fn_00941760(v2, 0);
+    font->field_2c = 0;
+    if (kern_entry != 0) {
+        kern_stream = create_data_stream((Finance *)font->field_5c, (s32 *)stream, kern_entry[3], kern_entry[4], 0, 0);
+        font->field_2c = load_kerning_table((Finance *)font->field_5c, kern_stream);
+        close_stream(kern_stream, 0);
     }
-    *(s32 *)(a1 + 4) = fn_00941830(*(s32 *)(a1 + 92), a2, a1);
-    v1 = fn_00942290(a1, 0x706f7374);
-    if (v1 != 0) {
-        fn_00941740(a2, *(s32 *)(v1 + 12) + 8);
-        *(s16 *)(a1 + 52) = fn_009415c0(a2);
-        *(s16 *)(a1 + 54) = fn_009415c0(a2);
+    font->competition = create_hinting_context((Finance *)font->field_5c, stream, font);
+    post_entry = find_font_table(font, 0x706f7374);
+    if (post_entry != 0) {
+        seek_stream(stream, *(s32 *)(post_entry + 12) + 8);
+        *(s16 *)&font->average_count = read_word(stream);
+        *(s16 *)((s32)font + 54) = read_word(stream);
         return;
     }
-    *(s16 *)(a1 + 52) = 0;
-    *(s16 *)(a1 + 54) = 0;
+    *(s16 *)&font->average_count = 0;
+    *(s16 *)((s32)font + 54) = 0;
 }

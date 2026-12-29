@@ -1,274 +1,269 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
-extern "C" s32 abs(s32);
-s8 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    u32 fn_006cc540(s8, s8, s32, s8, s32, s32);
-    s32 fn_006cd3d0(s32, s32, float, s32, s32, s32, s32);
+    s32 try_block_in_square(s32, s32, float, s32, s32, s32, s32);  // fn_006cd3d0
 };
-
+extern "C" s32 abs(s32);
 #pragma optimize("p", on)
-u32 T::fn_006cc540(s8 a1, s8 a2, s32 a3, s8 a4, s32 a5, s32 a6)
+
+u32 MatchEng::find_blocker_towards_goal(s8 value, s8 value_2, s32 height, s8 side, s32 extra_a, s32 extra_b)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s8 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    double v25;
-    s32 v26;
-    s8 v27;
-    s8 v28;
-    s8 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s8 v33;
-    s8 v34;
-    s8 v35;
-    double v36;
-    s32 v37;
-    s32 v38;
-    s8 v39;
-    s32 v40;
-    s8 v41;
-    s8 v42;
-    s8 v43;
-    s8 v44;
-    double v45;
-    s32 v46;
-    s8 v47;
-    s8 v48;
-    s8 v49;
-    s32 v50;
-    s32 v51;
-    s8 v52;
-    s8 v53;
-    double v54;
-    s32 v55;
-    s32 v56;
-    s8 v57;
-    s32 v58;
-    s8 v59;
-    s8 v60;
-    s8 v61;
-    v8 = a4 == 1 ? 11 : 0;
-    v30 = -a1 + 4;
-    *(s32 *)(self + 0xf5ae) = 0;
-    v35 = abs(v30);
-    v7 = v8 - a2;
-    v1 = abs(v7);
-    if (v35 != 0 || (s8)v1 != 0) {
-        if (v35 >= (s8)v1) {
-            if (a1 >= 4) {
-                if ((s8)v1 <= v35) {
+    s32 value_3;
+    s32 value_4;
+    s8 value_5;
+    s8 value_6;
+    s32 result;
+    s32 value_7;
+    s32 dy;
+    s8 goal_row;
+    s32 value_8;
+    s8 count;
+    s32 value_9;
+    s32 value_10;
+    s32 result_2;
+    s32 value_11;
+    s32 result_3;
+    s32 value_12;
+    s8 count_2;
+    s32 value_13;
+    s32 value_14;
+    s32 result_4;
+    s32 result_5;
+    s32 result_6;
+    s32 result_7;
+    s32 result_8;
+    double distance;
+    s32 value_15;
+    s8 value_16;
+    s8 value_17;
+    s8 value_18;
+    s32 dx;
+    s32 value_19;
+    s32 square;
+    s8 result_9;
+    s8 value_20;
+    s8 value_21;
+    double distance_2;
+    s32 value_22;
+    s32 value_23;
+    s8 value_24;
+    s32 square_2;
+    s8 result_10;
+    s8 value_25;
+    s8 value_26;
+    s8 count_3;
+    double distance_3;
+    s32 value_27;
+    s8 value_28;
+    s8 value_29;
+    s8 value_30;
+    s32 value_31;
+    s32 square_3;
+    s8 result_11;
+    s8 value_32;
+    double distance_4;
+    s32 value_33;
+    s32 value_34;
+    s8 value_35;
+    s32 square_4;
+    s8 result_12;
+    s8 value_36;
+    s8 value_37;
+    goal_row = side == 1 ? 11 : 0;
+    dx = -value + 4;
+    this->field_f5ae = 0;
+    value_21 = abs(dx);
+    dy = goal_row - value_2;
+    value_3 = abs(dy);
+    if (value_21 != 0 || (s8)value_3 != 0) {
+        if (value_21 >= (s8)value_3) {
+            if (value >= 4) {
+                if ((s8)value_3 <= value_21) {
                     goto L46_l;
                 }
             } else {
                 goto L6_l;
             }
         }
-        if (a2 >= v8) {
-            if (v35 >= (s8)v1) {
+        if (value_2 >= goal_row) {
+            if (value_21 >= (s8)value_3) {
                 goto L46_l;
             }
-            v29 = v30 < 0 ? -1 : 1;
-            v34 = 0;
-            v4 = a2;
-            v28 = v29;
-            v6 = v1;
-            v27 = a1;
+            value_18 = dx < 0 ? -1 : 1;
+            value_20 = 0;
+            value_6 = value_2;
+            value_17 = value_18;
+            value_7 = value_3;
+            value_16 = value;
             while (1) {
-                if (v34 >= (s8)v6) {
-                    v34 = v34 - v6;
-                    v27 = v27 + v28;
+                if (value_20 >= (s8)value_7) {
+                    value_20 -= value_7;
+                    value_16 += value_17;
                 }
-                if (v27 < 0) {
-                    v1 = v6;
+                if (value_16 < 0) {
+                    value_3 = value_7;
                     goto L82_l;
                 }
-                if (v27 > 8) {
-                    v1 = v6;
+                if (value_16 > 8) {
+                    value_3 = value_7;
                     goto L82_l;
                 }
-                if (v4 < 0) {
-                    v1 = v6;
+                if (value_6 < 0) {
+                    value_3 = value_7;
                     goto L82_l;
                 }
-                if (v4 > 11) {
-                    v1 = v6;
+                if (value_6 > 11) {
+                    value_3 = value_7;
                     goto L82_l;
                 }
-                v32 = self + v4 * 90 + v27 * 1080 + 0x215e;
-                v26 = abs(v27 - a1);
-                v31 = abs(v4 - a2);
-                if ((s8)v26 >= 0 && (s8)v26 <= 8 && (s8)v31 >= 0 && (s8)v31 <= 11) {
-                    v25 = *(float *)((u32)g_00a15e44 + ((s8)v31 * 36 + (s8)v26 * 4));
+                square = (s32)this + value_6 * 90 + value_16 * 1080 + 0x215e;
+                value_15 = abs(value_16 - value);
+                value_19 = abs(value_6 - value_2);
+                if ((s8)value_15 >= 0 && (s8)value_15 <= 8 && (s8)value_19 >= 0 && (s8)value_19 <= 11) {
+                    distance = *(float *)((u32)distance_table + ((s8)value_19 * 36 + (s8)value_15 * 4));
                 } else {
-                    v25 = 1000.0;
+                    distance = 1000.0;
                 }
-                v33 = fn_0090cfc0(2);
-                v21 = ((T *)self)->fn_006cd3d0(v33, v32, v25, a3, 1, a5, a6);
-                if ((s8)v21 == 0) {
-                    v5 = ((T *)self)->fn_006cd3d0((s8)(v33 == 0), v32, v25, a3, 1, a5, a6);
-                    if ((s8)v5 == 0) {
-                        v34 = v34 + v35;
-                        v3 = v4 - 1;
-                        v2 = (u8)v3;
-                        if (v3 < v8) {
+                result_9 = random_below(2);
+                result_5 = ((T *)this)->try_block_in_square(result_9, square, distance, height, 1, extra_a, extra_b);
+                if ((s8)result_5 == 0) {
+                    result = ((T *)this)->try_block_in_square((s8)(result_9 == 0), square, distance, height, 1, extra_a, extra_b);
+                    if ((s8)result == 0) {
+                        value_20 += value_21;
+                        value_5 = value_6 - 1;
+                        value_4 = (u8)value_5;
+                        if (value_5 < goal_row) {
                             break;
                         }
-                        v6 = (u8)v1;
-                        v28 = v29;
-                        v4 = v3;
+                        value_7 = (u8)value_3;
+                        value_17 = value_18;
+                        value_6 = value_5;
                     } else {
-                        return v5;
+                        return result;
                     }
                 } else {
-                    return v21;
+                    return result_5;
                 }
             }
-            v1 = v2;
+            value_3 = value_4;
             goto L82_l;
         }
     L6_l:;
         ;
-        if (v35 >= (s8)v1) {
-            v19 = ((u8)(v7 >= 0) - 1 & 0xfffffffeu) + 1;
-            v61 = 0;
-            if (a1 <= 4) {
-                v60 = v35;
-                v17 = a1;
-                v18 = v19;
-                v57 = a2;
+        if (value_21 >= (s8)value_3) {
+            value_14 = ((u8)(dy >= 0) - 1 & 0xfffffffeu) + 1;
+            value_37 = 0;
+            if (value <= 4) {
+                value_36 = value_21;
+                count_2 = value;
+                value_13 = value_14;
+                value_35 = value_2;
                 while (1) {
-                    if (v61 >= v60) {
-                        v61 = v61 - v60;
-                        v57 = v57 + v18;
+                    if (value_37 >= value_36) {
+                        value_37 -= value_36;
+                        value_35 += value_13;
                     }
-                    v16 = (u8)v17;
-                    if (v17 < 0) {
-                        v1 = v16;
+                    value_12 = (u8)count_2;
+                    if (count_2 < 0) {
+                        value_3 = value_12;
                         goto L82_l;
                     }
-                    if (v17 > 8) {
-                        v1 = v16;
+                    if (count_2 > 8) {
+                        value_3 = value_12;
                         goto L82_l;
                     }
-                    if (v57 < 0) {
-                        v1 = v16;
+                    if (value_35 < 0) {
+                        value_3 = value_12;
                         goto L82_l;
                     }
-                    if (v57 > 11) {
-                        v1 = v16;
+                    if (value_35 > 11) {
+                        value_3 = value_12;
                         goto L82_l;
                     }
-                    v58 = self + v57 * 90 + v17 * 1080 + 0x215e;
-                    v55 = abs(v17 - a1);
-                    v56 = abs(v57 - a2);
-                    if ((s8)v55 >= 0 && (s8)v55 <= 8 && (s8)v56 >= 0 && (s8)v56 <= 11) {
-                        v54 = *(float *)((u32)g_00a15e44 + ((s8)v56 * 36 + (s8)v55 * 4));
+                    square_4 = (s32)this + value_35 * 90 + count_2 * 1080 + 0x215e;
+                    value_33 = abs(count_2 - value);
+                    value_34 = abs(value_35 - value_2);
+                    if ((s8)value_33 >= 0 && (s8)value_33 <= 8 && (s8)value_34 >= 0 && (s8)value_34 <= 11) {
+                        distance_4 = *(float *)((u32)distance_table + ((s8)value_34 * 36 + (s8)value_33 * 4));
                     } else {
-                        v54 = 1000.0;
+                        distance_4 = 1000.0;
                     }
-                    v59 = fn_0090cfc0(2);
-                    v24 = ((T *)self)->fn_006cd3d0(v59, v58, v54, a3, 1, a5, a6);
-                    if ((s8)v24 == 0) {
-                        v20 = ((T *)self)->fn_006cd3d0((s8)(v59 == 0), v58, v54, a3, 1, a5, a6);
-                        if ((s8)v20 == 0) {
-                            v17 = v17 + 1;
-                            v61 = v61 + v1;
-                            if (v17 > 4) {
+                    result_12 = random_below(2);
+                    result_8 = ((T *)this)->try_block_in_square(result_12, square_4, distance_4, height, 1, extra_a, extra_b);
+                    if ((s8)result_8 == 0) {
+                        result_4 = ((T *)this)->try_block_in_square((s8)(result_12 == 0), square_4, distance_4, height, 1, extra_a, extra_b);
+                        if ((s8)result_4 == 0) {
+                            count_2++;
+                            value_37 += value_3;
+                            if (count_2 > 4) {
                                 break;
                             }
-                            v18 = (u8)v19;
-                            v60 = v35;
+                            value_13 = (u8)value_14;
+                            value_36 = value_21;
                         } else {
-                            return v20;
+                            return result_4;
                         }
                     } else {
-                        return v24;
+                        return result_8;
                     }
                 }
                 return 0;
             }
-            v1 = v19;
+            value_3 = value_14;
             goto L82_l;
         }
-        v49 = v30 < 0 ? -1 : 1;
-        v53 = 0;
-        if (a2 <= v8) {
-            v47 = a1;
-            v14 = v1;
-            v44 = a2;
-            v48 = v49;
+        value_30 = dx < 0 ? -1 : 1;
+        value_32 = 0;
+        if (value_2 <= goal_row) {
+            value_28 = value;
+            value_11 = value_3;
+            count_3 = value_2;
+            value_29 = value_30;
             while (1) {
-                if (v53 >= (s8)v14) {
-                    v53 = v53 - v14;
-                    v47 = v47 + v48;
+                if (value_32 >= (s8)value_11) {
+                    value_32 -= value_11;
+                    value_28 += value_29;
                 }
-                if (v47 < 0) {
-                    v1 = v14;
+                if (value_28 < 0) {
+                    value_3 = value_11;
                     goto L82_l;
                 }
-                if (v47 > 8) {
-                    v1 = v14;
+                if (value_28 > 8) {
+                    value_3 = value_11;
                     goto L82_l;
                 }
-                if (v44 < 0) {
-                    v1 = v14;
+                if (count_3 < 0) {
+                    value_3 = value_11;
                     goto L82_l;
                 }
-                if (v44 > 11) {
-                    v1 = v14;
+                if (count_3 > 11) {
+                    value_3 = value_11;
                     goto L82_l;
                 }
-                v51 = self + v44 * 90 + v47 * 1080 + 0x215e;
-                v46 = abs(v47 - a1);
-                v50 = abs(v44 - a2);
-                if ((s8)v46 >= 0 && (s8)v46 <= 8 && (s8)v50 >= 0 && (s8)v50 <= 11) {
-                    v45 = *(float *)((u32)g_00a15e44 + ((s8)v50 * 36 + (s8)v46 * 4));
+                square_3 = (s32)this + count_3 * 90 + value_28 * 1080 + 0x215e;
+                value_27 = abs(value_28 - value);
+                value_31 = abs(count_3 - value_2);
+                if ((s8)value_27 >= 0 && (s8)value_27 <= 8 && (s8)value_31 >= 0 && (s8)value_31 <= 11) {
+                    distance_3 = *(float *)((u32)distance_table + ((s8)value_31 * 36 + (s8)value_27 * 4));
                 } else {
-                    v45 = 1000.0;
+                    distance_3 = 1000.0;
                 }
-                v52 = fn_0090cfc0(2);
-                v23 = ((T *)self)->fn_006cd3d0(v52, v51, v45, a3, 1, a5, a6);
-                if ((s8)v23 == 0) {
-                    v15 = ((T *)self)->fn_006cd3d0((s8)(v52 == 0), v51, v45, a3, 1, a5, a6);
-                    if ((s8)v15 == 0) {
-                        v53 = v53 + v35;
-                        v44 = v44 + 1;
-                        if (v44 > v8) {
+                result_11 = random_below(2);
+                result_7 = ((T *)this)->try_block_in_square(result_11, square_3, distance_3, height, 1, extra_a, extra_b);
+                if ((s8)result_7 == 0) {
+                    result_3 = ((T *)this)->try_block_in_square((s8)(result_11 == 0), square_3, distance_3, height, 1, extra_a, extra_b);
+                    if ((s8)result_3 == 0) {
+                        value_32 += value_21;
+                        count_3++;
+                        if (count_3 > goal_row) {
                             break;
                         }
-                        v14 = (u8)v1;
-                        v48 = v49;
+                        value_11 = (u8)value_3;
+                        value_29 = value_30;
                     } else {
-                        return v15;
+                        return result_3;
                     }
                 } else {
-                    return v23;
+                    return result_7;
                 }
             }
             return 0;
@@ -276,65 +271,65 @@ u32 T::fn_006cc540(s8 a1, s8 a2, s32 a3, s8 a4, s32 a5, s32 a6)
         goto L82_l;
     L46_l:;
         ;
-        v12 = ((u8)(v7 >= 0) - 1 & 0xfffffffeu) + 1;
-        v43 = 0;
-        if (a1 >= 4) {
-            v42 = v35;
-            v10 = a1;
-            v11 = v12;
-            v39 = a2;
+        value_10 = ((u8)(dy >= 0) - 1 & 0xfffffffeu) + 1;
+        value_26 = 0;
+        if (value >= 4) {
+            value_25 = value_21;
+            count = value;
+            value_9 = value_10;
+            value_24 = value_2;
             while (1) {
-                if (v43 >= v42) {
-                    v43 = v43 - v42;
-                    v39 = v39 + v11;
+                if (value_26 >= value_25) {
+                    value_26 -= value_25;
+                    value_24 += value_9;
                 }
-                v9 = (u8)v10;
-                if (v10 < 0) {
-                    v1 = v9;
+                value_8 = (u8)count;
+                if (count < 0) {
+                    value_3 = value_8;
                     goto L82_l;
                 }
-                if (v10 > 8) {
-                    v1 = v9;
+                if (count > 8) {
+                    value_3 = value_8;
                     goto L82_l;
                 }
-                if (v39 < 0) {
-                    v1 = v9;
+                if (value_24 < 0) {
+                    value_3 = value_8;
                     goto L82_l;
                 }
-                if (v39 > 11) {
-                    v1 = v9;
+                if (value_24 > 11) {
+                    value_3 = value_8;
                     goto L82_l;
                 }
-                v40 = self + v39 * 90 + v10 * 1080 + 0x215e;
-                v37 = abs(v10 - a1);
-                v38 = abs(v39 - a2);
-                if ((s8)v37 >= 0 && (s8)v37 <= 8 && (s8)v38 >= 0 && (s8)v38 <= 11) {
-                    v36 = *(float *)((u32)g_00a15e44 + ((s8)v38 * 36 + (s8)v37 * 4));
+                square_2 = (s32)this + value_24 * 90 + count * 1080 + 0x215e;
+                value_22 = abs(count - value);
+                value_23 = abs(value_24 - value_2);
+                if ((s8)value_22 >= 0 && (s8)value_22 <= 8 && (s8)value_23 >= 0 && (s8)value_23 <= 11) {
+                    distance_2 = *(float *)((u32)distance_table + ((s8)value_23 * 36 + (s8)value_22 * 4));
                 } else {
-                    v36 = 1000.0;
+                    distance_2 = 1000.0;
                 }
-                v41 = fn_0090cfc0(2);
-                v22 = ((T *)self)->fn_006cd3d0(v41, v40, v36, a3, 1, a5, a6);
-                if ((s8)v22 == 0) {
-                    v13 = ((T *)self)->fn_006cd3d0((s8)(v41 == 0), v40, v36, a3, 1, a5, a6);
-                    if ((s8)v13 == 0) {
-                        v10 = v10 - 1;
-                        v43 = v43 + v1;
-                        if (v10 < 4) {
+                result_10 = random_below(2);
+                result_6 = ((T *)this)->try_block_in_square(result_10, square_2, distance_2, height, 1, extra_a, extra_b);
+                if ((s8)result_6 == 0) {
+                    result_2 = ((T *)this)->try_block_in_square((s8)(result_10 == 0), square_2, distance_2, height, 1, extra_a, extra_b);
+                    if ((s8)result_2 == 0) {
+                        count--;
+                        value_26 += value_3;
+                        if (count < 4) {
                             break;
                         }
-                        v11 = (u8)v12;
-                        v42 = v35;
+                        value_9 = (u8)value_10;
+                        value_25 = value_21;
                     } else {
-                        return v13;
+                        return result_2;
                     }
                 } else {
-                    return v22;
+                    return result_6;
                 }
             }
             return 0;
         }
-        v1 = v12;
+        value_3 = value_10;
     }
 L82_l:;
     ;

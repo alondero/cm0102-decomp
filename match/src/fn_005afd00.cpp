@@ -1,39 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cc270[];
-extern "C" u8 g_00ae2364[];
-struct T {
-    void fn_005afd00(u32);
-};
-
-void T::fn_005afd00(u32 arg1)
+void FogOfWar::clear_fog_for_person(Person *person)
 {
     u32 self = (u32)this;
-    s32 index;
-    s32 limit;
-    u32 offset;
-    u32 remaining;
-    u32 row;
-    u32 base;
-    if (arg1 == 0) {
+    u32 *row;
+    if (person == 0) {
         return;
     }
-    index = (s32)*(u32 *)arg1;
-    limit = *(s32 *)g_00ae2364;
+    s32 index = (s32)*(u32 *)person;
+    s32 limit = person_count;
     if (index >= limit) {
         return;
     }
-    if (*(u8 *)g_009cc270 == 0) {
+    if (*(u8 *)&g_009cc270 == 0) {
         return;
     }
-    offset = 0;
-    remaining = 16u;
+    u32 offset = 0;
+    u32 remaining = 16u;
     do {
-        row = *(u32 *)(self + offset);
-        if (row != 0 && *(u32 *)(row + 0x04) != 0) {
-            index = (s32)*(u32 *)arg1;
-            if (index < *(s32 *)g_00ae2364 && *(u8 *)g_009cc270 != 0) {
-                base = *(u32 *)row;
+        row = (u32 *)*(u32 *)(self + offset);
+        if (row != 0 && row[1] != 0) {
+            index = (s32)*(u32 *)person;
+            if (index < person_count && *(u8 *)&g_009cc270 != 0) {
+                u32 base = *row;
                 *(u8 *)(base + (u32)index * 9u) = 0;
             }
         }

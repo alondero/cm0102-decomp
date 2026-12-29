@@ -1,70 +1,56 @@
-#include "match.h"
-
-extern "C" u8 g_009cf79c[];
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00b74318[];
-extern "C" u8 g_00dd7f00[];
-struct T {
-    void fn_00775000(s32);
-    void fn_007779b0(s32, s32);
-    void fn_0086bdd0(s32, s32, s16, s32, s8);
-    void fn_0086c000(s32, s32, s16, s16, s32);
-    void fn_0086c1d0(s32, s32, s32, s32);
-    s32 fn_0090fbf0(s32, s8, s8, s32, s32, s32);
-    void fn_0092e740(s32);
-};
 
-s32 T::fn_0090fbf0(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s32 a6)
+s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 money, s32 unused_value)
 {
     s32 self = (s32)this;
-    s8 v1;
-    if (a3 == -1) {
-        if (a2 == 1) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 0, 20, 25);
+    s8 format;
+    if (stage == -1) {
+        if (outcome == 1) {
+            staff_records->record_individual_award(club, (Competition *)*(s32 *)(self + 4), 0, 20, 25);
             return 0;
         }
-        if (a2 != 2) {
+        if (outcome != 2) {
             goto L32_l;
         }
-        ((T *)*(s32 *)g_00dd7f00)->fn_0086c000(a1, *(s32 *)(self + 4), *(s16 *)(a5 + 50), *(s16 *)(a5 + 48), 25);
-        ((T *)*(s32 *)g_00b74318)->fn_00775000(*(s32 *)(a1 + 83));
+        staff_records->record_monthly_award(club, (Competition *)*(s32 *)(self + 4), *(s16 *)(money + 50), *(s16 *)(money + 48), 25);
+        competition_manager->activate_next_competition(club->nation);
     } else {
-        v1 = *(s8 *)(self + 186);
-        if (v1 == 0 && a3 < 5 || v1 == 1 && a3 < 4 || v1 == 2 && a3 < 6 || v1 == 3 && a3 < 4) {
-            if (a2 == 7) {
-                ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)g_009cf79c * 107 + *(s32 *)g_00ae23d0, 0, 0, 100);
-                ((T *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf79c * 4))->fn_0092e740(a1);
-                *(s8 *)a4 = 4;
-                ((T *)*(s32 *)g_00b74318)->fn_007779b0(a1, *(s32 *)g_009cf79c * 107 + *(s32 *)g_00ae23d0);
+        format = *(s8 *)(self + 186);
+        if (format == 0 && stage < 5 || format == 1 && stage < 4 || format == 2 && stage < 6 || format == 3 && stage < 4) {
+            if (outcome == 7) {
+                staff_records->record_individual_award(club, &competitions[g_009cf79c], 0, 0, 100);
+                ((WorldCup *)((s32 *)*(s32 *)g_00adadfc)[g_009cf79c])->add_qualified_club(club);
+                *(s8 *)out_status = 4;
+                competition_manager->queue_qualification(club, &competitions[g_009cf79c]);
                 return -1;
             }
-            if (a2 == 6) {
-                ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 0, 150, 45);
+            if (outcome == 6) {
+                staff_records->record_individual_award(club, (Competition *)*(s32 *)(self + 4), 0, 150, 45);
                 return 0;
             }
-            if (a2 == -2) {
-                ((T *)*(s32 *)g_00dd7f00)->fn_0086c1d0(a1, *(s32 *)(self + 4), 20, 45);
-                ((T *)*(s32 *)g_00b74318)->fn_00775000(*(s32 *)(a1 + 83));
+            if (outcome == -2) {
+                staff_records->record_yearly_award(club, (Competition *)*(s32 *)(self + 4), 20, 45);
+                competition_manager->activate_next_competition(club->nation);
                 return 0;
             }
             goto L32_l;
         }
-        if ((v1 != 2 || a3 != 6) && (v1 != 3 || a3 != 4)) {
+        if ((format != 2 || stage != 6) && (format != 3 || stage != 4)) {
             goto L32_l;
         }
-        if (a2 == 1) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)g_009cf79c * 107 + *(s32 *)g_00ae23d0, 0, 0, 55);
-            ((T *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf79c * 4))->fn_0092e740(a1);
-            ((T *)*(s32 *)g_00b74318)->fn_007779b0(a1, *(s32 *)g_009cf79c * 107 + *(s32 *)g_00ae23d0);
-            *(s8 *)a4 = 4;
+        if (outcome == 1) {
+            staff_records->record_individual_award(club, &competitions[g_009cf79c], 0, 0, 55);
+            ((WorldCup *)((s32 *)*(s32 *)g_00adadfc)[g_009cf79c])->add_qualified_club(club);
+            competition_manager->queue_qualification(club, &competitions[g_009cf79c]);
+            *(s8 *)out_status = 4;
             return -1;
         }
-        if (a2 != 2) {
+        if (outcome != 2) {
             goto L32_l;
         }
-        ((T *)*(s32 *)g_00dd7f00)->fn_0086c000(a1, *(s32 *)(self + 4), *(s16 *)(a5 + 50), *(s16 *)(a5 + 48), 100);
-        ((T *)*(s32 *)g_00b74318)->fn_00775000(*(s32 *)(a1 + 83));
+        staff_records->record_monthly_award(club, (Competition *)*(s32 *)(self + 4), *(s16 *)(money + 50), *(s16 *)(money + 48), 100);
+        competition_manager->activate_next_competition(club->nation);
     }
 L32_l:;
     ;

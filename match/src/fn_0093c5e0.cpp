@@ -1,40 +1,38 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009445d0(u32, u32);
-
-void fn_0093c5e0(u32 *self)
+void destroy_glyph(u32 *self)
 {
-    u32 object;
-    u32 value;
+    u32 *object;
+    Club *value;
     if ((u32)self == 0) {
         return;
     }
-    object = *self;
-    value = *(u32 *)((u8 *)self + 0x4cu);
-    if (value == *(u32 *)(object + 0x54u)) {
-        *(u32 *)(object + 0x84u) = 1u;
+    object = (u32 *)*self;
+    value = (Club *)self[19];
+    if ((u32)value == object[21]) {
+        object[33] = 1u;
     } else {
-        fn_009445d0(object, value);
+        check_guarded_memory((Finance *)object, value);
     }
-    value = *(u32 *)((u8 *)self + 0x38u);
-    if (value != (u32)self + 0x12u) {
-        object = *self;
-        fn_009445d0(object, value);
+    value = (Club *)self[14];
+    if ((u32)value != (u32)self + 0x12u) {
+        object = (u32 *)*self;
+        check_guarded_memory((Finance *)object, value);
     }
-    object = *self;
-    value = *(u32 *)((u8 *)self + 0x60u);
-    if (value == *(u32 *)(object + 0x5cu)) {
-        *(u32 *)(object + 0x8cu) = 1u;
+    object = (u32 *)*self;
+    value = (Club *)self[24];
+    if ((u32)value == object[23]) {
+        object[35] = 1u;
     } else {
-        fn_009445d0(object, value);
+        check_guarded_memory((Finance *)object, value);
     }
-    value = *(u32 *)((u8 *)self + 0x54u);
-    object = *self;
-    fn_009445d0(object, value);
-    object = *self;
-    if ((u32)self == *(u32 *)(object + 0x50u)) {
-        *(u32 *)(object + 0x80u) = 1u;
+    value = (Club *)self[21];
+    object = (u32 *)*self;
+    check_guarded_memory((Finance *)object, value);
+    object = (u32 *)*self;
+    if ((u32)self == object[20]) {
+        object[32] = 1u;
     } else {
-        fn_009445d0(object, (u32)self);
+        check_guarded_memory((Finance *)object, (Club *)self);
     }
 }

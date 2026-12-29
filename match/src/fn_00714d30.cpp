@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_00714d30();
-};
-
-s8 T::fn_00714d30()
+s8 MatchPl::get_team_index()
 {
-    s32 self = (s32)this;
-    return *(s8 *)(self + 39);
+    return this->team_side;
 }

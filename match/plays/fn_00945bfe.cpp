@@ -1,81 +1,79 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_0094ab50(s32, s32, s32) throw();
+}
 
-extern "C" void fn_0094ab50(s32, s32, s32);
-extern "C" s32 fn_0094b307(s32);
-extern "C" s32 fn_0094b3e0(s32, s32, s32);
-
-extern "C" u32 fn_00945bfe(s32 a1, s32 a2, s32 a3, s32 a4)
+extern "C" u32 read_file(s32 count, s32 value, s32 result, char *text)
 {
-    u32 v1;
-    s32 v2;
-    u32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    u32 v7;
-    v4 = a2 * a3;
-    if (v4 == 0) {
-        a3 = 0;
+    u32 count_2;
+    s32 value_2;
+    u32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    u32 value_7;
+    value_4 = value * result;
+    if (value_4 == 0) {
+        result = 0;
     } else {
-        if ((s16)(*(s16 *)(a4 + 12) & 268) != 0) {
-            v7 = *(s32 *)(a4 + 24);
-            v1 = v4;
+        if ((s16)(*(s16 *)(text + 12) & 268) != 0) {
+            value_7 = *(s32 *)(text + 24);
+            count_2 = value_4;
         } else {
-            v7 = 0x1000;
-            v1 = v4;
+            value_7 = 0x1000;
+            count_2 = value_4;
         }
         do {
-            if ((s16)(*(s16 *)(a4 + 12) & 268) != 0) {
-                v3 = *(s32 *)(a4 + 4);
-                if (v3 != 0) {
-                    if (v1 >= v3) {
-                    } else {
-                        v3 = v1;
+            if ((s16)(*(s16 *)(text + 12) & 268) != 0) {
+                value_3 = *(s32 *)(text + 4);
+                if (value_3 != 0) {
+                    if (count_2 < value_3) {
+                        value_3 = count_2;
                     }
-                    fn_0094ab50(a1, *(s32 *)a4, v3);
-                    v1 = v1 - v3;
-                    *(s32 *)(a4 + 4) -= v3;
-                    *(s32 *)a4 += v3;
-                    a1 = a1 + v3;
+                    here::fn_0094ab50(count, *(s32 *)text, value_3);
+                    count_2 -= value_3;
+                    *(s32 *)(text + 4) -= value_3;
+                    *(s32 *)text += value_3;
+                    count += value_3;
                     continue;
                 }
             }
-            if (v1 >= v7) {
-                v6 = v1;
-                if (v7 != 0) {
-                    v6 = v1 - v1 % v7;
+            if (count_2 >= value_7) {
+                value_6 = count_2;
+                if (value_7 != 0) {
+                    value_6 = count_2 - count_2 % value_7;
                 }
-                v2 = fn_0094b3e0(*(s32 *)(a4 + 16), a1, v6);
-                if (v2 != 0) {
-                    if (v2 != -1) {
-                        v1 = v1 - v2;
-                        a1 = a1 + v2;
+                value_2 = fn_0094b3e0(*(s32 *)(text + 16), (void *)count, value_6);
+                if (value_2 != 0) {
+                    if (value_2 != -1) {
+                        count_2 -= value_2;
+                        count += value_2;
                     } else {
-                        *(s32 *)(a4 + 12) = *(s32 *)(a4 + 12) | 32;
+                        *(s32 *)(text + 12) = *(s32 *)(text + 12) | 32;
                         goto L24_l;
                     }
                 } else {
-                    *(s32 *)(a4 + 12) = *(s32 *)(a4 + 12) | 16;
+                    *(s32 *)(text + 12) = *(s32 *)(text + 12) | 16;
                     goto L24_l;
                 }
             } else {
-                v5 = fn_0094b307(a4);
-                if (v5 != -1) {
-                    *(s8 *)a1 = v5;
-                    v7 = *(s32 *)(a4 + 24);
-                    a1 = a1 + 1;
-                    v1 = v1 - 1;
+                value_5 = fn_0094b307((s32)text);
+                if (value_5 != -1) {
+                    *(s8 *)count = value_5;
+                    value_7 = *(s32 *)(text + 24);
+                    count++;
+                    count_2--;
                 } else {
                     goto L24_l;
                 }
             }
-        } while (v1 != 0);
+        } while (count_2 != 0);
         goto L21_l;
     L24_l:;
         ;
-        a3 = (v4 - v1) / (u32)a2;
+        result = (value_4 - count_2) / (u32)value;
     }
 L21_l:;
     ;
-    return a3;
+    return result;
 }

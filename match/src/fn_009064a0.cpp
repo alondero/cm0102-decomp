@@ -1,50 +1,20 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00aa1b90[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-extern "C" u8 g_00b74450[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-void fn_005a8f60();
-void fn_00906610();
-void fn_00906830();
-struct T {
-    s32 fn_00785830(s32);
-    s32 fn_00786b70(s32, s32, s32);
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
 
-void fn_009064a0(s32 a1, s32 a2)
+void show_ultimatum_confirm(Person *person, s32 news_id)
 {
-    s32 v1;
-    Message o_frame(0, 0);
-    if (a1 != 0 && *(s32 *)(a1 + 57) != 0) {
-        v1 = ((T *)*(s32 *)g_00b7431c)->fn_00786b70(a1, a2, (u32)(u8 *)&o_frame);
-        if (v1 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00aa1b90, v1, v1, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 69);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+    Message message(0, 0);
+    if (person != 0 && person->club != 0) {
+        s32 found = ((NewsObject *)*(s32 *)g_00b7431c)->find_news(person, news_id, (NewsObject2 *)&message);
+        if (found == 0) {
+            REPORT_ERROR(ultimatum_source, 69);
             return;
         }
-        if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_00906610, (u32)fn_00906830, 1, (u32)fn_005a8f60, 0) != 0) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(0, *(s32 *)a1, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(1, ((T *)(u32)(u8 *)&o_frame)->fn_00785830(1), 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(2, *(s32 *)*(s32 *)(a1 + 57), 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(3, a2, 0);
+        if (screens.open_page((u32)draw_ultimatum_screen, (char *)(u32)click_ultimatum_screen, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
+            screens.set_page_value(0, *(s32 *)person, 0);
+            screens.set_page_value(1, ((NewsObject *)&message)->get_value(1), 0);
+            screens.set_page_value(2, *(s32 *)person->club, 0);
+            screens.set_page_value(3, news_id, 0);
         }
     }
 }

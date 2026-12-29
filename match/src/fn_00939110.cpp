@@ -1,39 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009391a0(s32, s32, s32, s32);
-
-void fn_00939110(s32 a1)
+void shift_points_by_reference(s32 context)
 {
     s32 local_c;
-    s32 local_8;
-    s32 local_4;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    fn_009391a0(a1, (u32)&local_8, (u32)&local_c, (u32)&local_4);
-    v2 = *(s16 *)(a1 + 62);
-    v6 = *&local_c;
-    v7 = *&local_8;
-    v3 = *(s32 *)(a1 + 16);
-    if (v2 >= 0) {
-        v1 = v2 + 1;
+    s32 value;
+    s32 value_2;
+    s32 *zone;
+    get_reference_shift(context, (u32)&value, (u32)&local_c, (u32)&value_2);
+    s16 loops = *(s16 *)(context + 62);
+    s32 shift_y = local_c;
+    s32 shift_x = value;
+    zone = (s32 *)*(s32 *)(context + 16);
+    if (loops >= 0) {
+        s32 count = loops + 1;
         do {
-            v5 = *(s32 *)(a1 + 32) -= 4;
-            v4 = *(s32 *)v5;
-            if (*(s16 *)(a1 + 24) != 0) {
-                *(s32 *)(*(s32 *)v3 + v4 * 4) += v7;
-                *(s8 *)(*(s32 *)(v3 + 40) + v4) = *(s8 *)(*(s32 *)(v3 + 40) + v4) | 1;
+            s32 value_3 = *(s32 *)(context + 32) -= 4;
+            s32 point = *(s32 *)value_3;
+            if (*(s16 *)(context + 24) != 0) {
+                ((s32 *)*zone)[point] += shift_x;
+                *(s8 *)(zone[10] + point) = *(s8 *)(zone[10] + point) | 1;
             }
-            if (*(s16 *)(a1 + 26) != 0) {
-                *(s32 *)(*(s32 *)(v3 + 4) + v4 * 4) += v6;
-                *(s8 *)(v4 + *(s32 *)(v3 + 40)) = *(s8 *)(v4 + *(s32 *)(v3 + 40)) | 2;
+            if (*(s16 *)(context + 26) != 0) {
+                ((s32 *)zone[1])[point] += shift_y;
+                *(s8 *)(point + zone[10]) = *(s8 *)(point + zone[10]) | 2;
             }
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            count--;
+        } while (count != 0);
     }
-    *(s16 *)(a1 + 62) = 0;
+    *(s16 *)(context + 62) = 0;
 }

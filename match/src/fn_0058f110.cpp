@@ -1,5 +1,4 @@
-#include "match.h"
-
+#include "game.h"
 
 u32 __stdcall fn_0058f110(u32 unused, u32 destination)
 {

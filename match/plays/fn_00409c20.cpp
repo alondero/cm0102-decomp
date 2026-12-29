@@ -1,183 +1,180 @@
-#include "match.h"
-
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_0048f410();
-struct T {
-    void fn_00409c20(s32);
-};
-
+#include "game.h"
 #pragma optimize("p", on)
-void T::fn_00409c20(s32 a1)
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
+
+void ArgSecond::update_average_table(s32 keep_year)
 {
     s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s16 v22;
-    s32 v23;
-    s16 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s16 v31;
-    s32 v32;
-    s32 v33;
-    s16 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s16 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    for (v31 = 0; v31 < *(s16 *)(self + 62); v31 = v31 + 1) {
-        v38 = 0;
+    s16 count;
+    s16 value;
+    s32 value_2;
+    s16 count_2;
+    s32 value_3;
+    s16 i;
+    s32 value_4;
+    s32 unused;
+    s16 value_5;
+    s32 value_6;
+    s32 value_7;
+    s8 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 value_11;
+    s32 value_12;
+    s32 value_13;
+    s32 value_14;
+    s32 value_15;
+    s32 value_16;
+    s32 value_17;
+    s16 j;
+    s32 value_18;
+    s16 count_3;
+    NewsObject2 *news_object2;
+    s32 value_19;
+    s32 unused_2;
+    s32 value_20;
+    s32 unused_3;
+    s32 unused_4;
+    s16 club_index;
+    s32 value_21;
+    s32 value_22;
+    s16 count_4;
+    char *text;
+    s32 value_23;
+    s32 value_24;
+    s16 count_5;
+    s32 value_25;
+    char *text_2;
+    s32 value_26;
+    for (club_index = 0; club_index < *(s16 *)(self + 62); club_index++) {
+        count_5 = 0;
         if (*(s16 *)(self + 52) > 0) {
-            v36 = v31 * 59;
-            v40 = *(s32 *)(self + 24);
-            v39 = *(s32 *)(self + 177) + v36;
-            v41 = *(s32 *)*(s32 *)v39;
+            value_23 = club_index * 59;
+            text_2 = (char *)*(s32 *)(self + 24);
+            value_25 = *(s32 *)(self + 177) + value_23;
+            value_26 = *(s32 *)*(s32 *)value_25;
             do {
-                if (*(s32 *)(v38 * 19 + v40) == v41) {
-                    v37 = v38 * 19;
-                    *(s16 *)(v40 + v37 + 16) = *(s16 *)(v39 + 25);
-                    *(s8 *)(v37 + *(s32 *)(self + 24) + 18) = *(s8 *)(v36 + *(s32 *)(self + 177) + 17);
+                if (*(s32 *)(count_5 * 19 + (s32)text_2) == value_26) {
+                    value_24 = count_5 * 19;
+                    *(s16 *)((s32)text_2 + value_24 + 16) = *(s16 *)(value_25 + 25);
+                    *(s8 *)(value_24 + *(s32 *)(self + 24) + 18) = *(s8 *)(value_23 + *(s32 *)(self + 177) + 17);
                     goto L13_l;
                 }
-                v38 = v38 + 1;
-            } while (v38 < *(s16 *)(self + 52));
+                count_5++;
+            } while (count_5 < *(s16 *)(self + 52));
         }
-        v34 = 0;
+        count_4 = 0;
         if (*(s16 *)(self + 52) > 0) {
-            v35 = *(s32 *)(self + 24);
+            text = (char *)*(s32 *)(self + 24);
             do {
-                if (*(s32 *)(v34 * 19 + v35) == -1) {
-                    v32 = v31 * 59;
-                    v33 = v34 * 19;
-                    *(s32 *)(v35 + v33) = *(s32 *)*(s32 *)(v32 + *(s32 *)(self + 177));
-                    *(s16 *)(v33 + *(s32 *)(self + 24) + 16) = *(s16 *)(v32 + *(s32 *)(self + 177) + 25);
-                    *(s8 *)(v33 + *(s32 *)(self + 24) + 18) = *(s8 *)(v32 + *(s32 *)(self + 177) + 17);
+                if (*(s32 *)(count_4 * 19 + (s32)text) == -1) {
+                    value_21 = club_index * 59;
+                    value_22 = count_4 * 19;
+                    *(s32 *)((s32)text + value_22) = *(s32 *)*(s32 *)(value_21 + *(s32 *)(self + 177));
+                    *(s16 *)(value_22 + *(s32 *)(self + 24) + 16) = *(s16 *)(value_21 + *(s32 *)(self + 177) + 25);
+                    *(s8 *)(value_22 + *(s32 *)(self + 24) + 18) = *(s8 *)(value_21 + *(s32 *)(self + 177) + 17);
                     break;
                 }
-                v34 = v34 + 1;
-            } while (v34 < *(s16 *)(self + 52));
+                count_4++;
+            } while (count_4 < *(s16 *)(self + 52));
         }
     L13_l:;
         ;
     }
-    for (v22 = 0; v22 < *(s32 *)(self + 48); v22 = v22 + 1) {
-        v23 = *(s32 *)(*(s32 *)(self + 12) + v22 * 4);
-        v24 = 0;
-        if (*(s16 *)(v23 + 62) > 0) {
+    for (j = 0; j < *(s32 *)(self + 48); j++) {
+        value_18 = ((s32 *)*(s32 *)(self + 12))[j];
+        count_3 = 0;
+        if (*(s16 *)(value_18 + 62) > 0) {
             do {
-                v25 = v24 * 59 + *(s32 *)(v23 + 177);
-                for (v22 = 0; v22 < *(s16 *)(self + 52); v22 = v22 + 1) {
-                    if (*(s32 *)(v22 * 19 + *(s32 *)(self + 24)) == *(s32 *)*(s32 *)v25) {
-                        v28 = v22 * 19;
-                        *(s16 *)(*(s32 *)(self + 24) + v28 + 16) += *(s16 *)(v25 + 25);
-                        *(s8 *)(v28 + *(s32 *)(self + 24) + 18) += *(s8 *)(v25 + 17);
+                news_object2 = (NewsObject2 *)(count_3 * 59 + *(s32 *)(value_18 + 177));
+                for (j = 0; j < *(s16 *)(self + 52); j++) {
+                    if (*(s32 *)(j * 19 + *(s32 *)(self + 24)) == *(s32 *)*(s32 *)news_object2) {
+                        value_20 = j * 19;
+                        *(s16 *)(*(s32 *)(self + 24) + value_20 + 16) += news_object2->field_19;
+                        *(s8 *)(value_20 + *(s32 *)(self + 24) + 18) += news_object2->field_11;
                         goto L27_l;
                     }
                 }
-                v22 = 0;
-                for (v22 = 0; v22 < *(s16 *)(self + 52); v22 = v22 + 1) {
-                    if (*(s32 *)(v22 * 19 + *(s32 *)(self + 24)) == -1) {
-                        v26 = v22 * 19;
-                        *(s32 *)(*(s32 *)(self + 24) + v26) = *(s32 *)*(s32 *)v25;
-                        *(s16 *)(v26 + *(s32 *)(self + 24) + 16) = *(s16 *)(v25 + 25);
-                        *(s8 *)(v26 + *(s32 *)(self + 24) + 18) = *(s8 *)(v25 + 17);
+                j = 0;
+                for (j = 0; j < *(s16 *)(self + 52); j++) {
+                    if (*(s32 *)(j * 19 + *(s32 *)(self + 24)) == -1) {
+                        value_19 = j * 19;
+                        *(s32 *)(*(s32 *)(self + 24) + value_19) = *(s32 *)*(s32 *)news_object2;
+                        *(s16 *)(value_19 + *(s32 *)(self + 24) + 16) = news_object2->field_19;
+                        *(s8 *)(value_19 + *(s32 *)(self + 24) + 18) = news_object2->field_11;
                         break;
                     }
                 }
             L27_l:;
                 ;
-                v24 = v24 + 1;
-            } while (v24 < *(s16 *)(v23 + 62));
+                count_3++;
+            } while (count_3 < *(s16 *)(value_18 + 62));
         }
     }
-    v4 = 0;
+    count_2 = 0;
     if (*(s16 *)(self + 52) > 0) {
-        v13 = 0;
+        value_9 = 0;
         do {
-            if (a1 != v13) {
-                v3 = v4 * 19;
-                v20 = *(s32 *)(self + 24) + v3;
-                v19 = v20 + 13;
-                v21 = v20 + 10;
-                *(s16 *)v21 = *(s16 *)v19;
-                *(s8 *)(v21 + 2) = *(s8 *)(v19 + 2);
-                v17 = *(s32 *)(self + 24) + v3;
-                v16 = v17 + 16;
-                v18 = v17 + 13;
-                *(s16 *)v18 = *(s16 *)v16;
-                *(s8 *)(v18 + 2) = *(s8 *)(v16 + 2);
-                v13 = 0;
-                *(s16 *)(v3 + *(s32 *)(self + 24) + 16) = 0;
-                *(s8 *)(v3 + *(s32 *)(self + 24) + 18) = 0;
-                *(s16 *)(v3 + *(s32 *)(self + 24) + 8) += 1;
-                v2 = *(s16 *)(v3 + *(s32 *)(self + 24) + 8);
+            if (keep_year != value_9) {
+                value_2 = count_2 * 19;
+                value_16 = *(s32 *)(self + 24) + value_2;
+                value_15 = value_16 + 13;
+                value_17 = value_16 + 10;
+                *(s16 *)value_17 = *(s16 *)value_15;
+                *(s8 *)(value_17 + 2) = *(s8 *)(value_15 + 2);
+                value_13 = *(s32 *)(self + 24) + value_2;
+                value_12 = value_13 + 16;
+                value_14 = value_13 + 13;
+                *(s16 *)value_14 = *(s16 *)value_12;
+                *(s8 *)(value_14 + 2) = *(s8 *)(value_12 + 2);
+                value_9 = 0;
+                *(s16 *)(value_2 + *(s32 *)(self + 24) + 16) = 0;
+                *(s8 *)(value_2 + *(s32 *)(self + 24) + 18) = 0;
+                *(s16 *)(value_2 + *(s32 *)(self + 24) + 8) += 1;
+                value = *(s16 *)(value_2 + *(s32 *)(self + 24) + 8);
             }
-            v14 = v4 * 19 + *(s32 *)(self + 24);
-            v15 = *(s8 *)(v14 + 18) + *(s8 *)(v14 + 15) + *(s8 *)(v14 + 12);
-            if (v15 > v13) {
-                *(float *)(v14 + 4) = (double)(*(s16 *)(v14 + 16) + *(s16 *)(v14 + 13) + *(s16 *)(v14 + 10)) / (double)v15;
+            value_10 = count_2 * 19 + *(s32 *)(self + 24);
+            value_11 = *(s8 *)(value_10 + 18) + *(s8 *)(value_10 + 15) + *(s8 *)(value_10 + 12);
+            if (value_11 > value_9) {
+                *(float *)(value_10 + 4) = (double)(*(s16 *)(value_10 + 16) + *(s16 *)(value_10 + 13) + *(s16 *)(value_10 + 10)) / (double)value_11;
             } else {
-                *(s32 *)(v14 + 4) = v13;
+                *(s32 *)(value_10 + 4) = value_9;
             }
-            v4 = v4 + 1;
-        } while (v4 < *(s16 *)(self + 52));
+            count_2++;
+        } while (count_2 < *(s16 *)(self + 52));
     } else {
-        v13 = 0;
+        value_9 = 0;
     }
-    fn_00945333(*(s32 *)(self + 24), *(s16 *)(self + 52), 19, (u32)fn_0048f410);
-    if (a1 != v13) {
-        v1 = 0;
-        if (*(s16 *)(self + 62) > (s16)v13) {
+    here::fn_00945333(*(s32 *)(self + 24), *(s16 *)(self + 52), 19, (u32)compare_by_score_descending);
+    if (keep_year != value_9) {
+        count = 0;
+        if (*(s16 *)(self + 62) > (s16)value_9) {
             do {
-                v11 = v1 * 59 + *(s32 *)(self + 177);
-                v12 = *(s8 *)(v11 + 55);
-                if (v12 == 3 || *(s32 *)(*(s32 *)v11 + 87) != *(s32 *)(self + 4) || v12 == 0) {
-                    v9 = *(s16 *)(self + 52);
-                    v10 = *(s32 *)*(s32 *)v11;
-                    for (v6 = 0; v6 < v9; v6 = v6 + 1) {
-                        if (*(s32 *)(v6 * 19 + *(s32 *)(self + 24)) == v10) {
-                            v5 = v6 * 19;
-                            v7 = *(s32 *)(self + 24) + v5;
-                            *(s32 *)v7 = 0;
-                            *(s32 *)(v7 + 4) = 0;
-                            *(s32 *)(v7 + 8) = 0;
-                            *(s32 *)(v7 + 12) = 0;
-                            *(s16 *)(v7 + 16) = 0;
-                            *(s8 *)(v7 + 18) = 0;
-                            *(s32 *)(v5 + *(s32 *)(self + 24)) = -1;
-                            *(s16 *)(v5 + *(s32 *)(self + 24) + 8) = v2;
+                value_7 = count * 59 + *(s32 *)(self + 177);
+                value_8 = *(s8 *)(value_7 + 55);
+                if (value_8 == 3 || *(s32 *)(*(s32 *)value_7 + 87) != *(s32 *)(self + 4) || value_8 == 0) {
+                    value_5 = *(s16 *)(self + 52);
+                    value_6 = *(s32 *)*(s32 *)value_7;
+                    for (i = 0; i < value_5; i++) {
+                        if (*(s32 *)(i * 19 + *(s32 *)(self + 24)) == value_6) {
+                            value_3 = i * 19;
+                            value_4 = *(s32 *)(self + 24) + value_3;
+                            *(s32 *)value_4 = 0;
+                            *(s32 *)(value_4 + 4) = 0;
+                            *(s32 *)(value_4 + 8) = 0;
+                            *(s32 *)(value_4 + 12) = 0;
+                            *(s16 *)(value_4 + 16) = 0;
+                            *(s8 *)(value_4 + 18) = 0;
+                            *(s32 *)(value_3 + *(s32 *)(self + 24)) = -1;
+                            *(s16 *)(value_3 + *(s32 *)(self + 24) + 8) = value;
                             break;
                         }
                     }
                 }
-                v1 = v1 + 1;
-            } while (v1 < *(s16 *)(self + 62));
+                count++;
+            } while (count < *(s16 *)(self + 62));
         }
     }
 }

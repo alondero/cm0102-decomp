@@ -1,58 +1,39 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf5bc[];
-extern "C" u8 g_009cf5c0[];
-extern "C" u8 g_009cf5c4[];
-extern "C" u8 g_009cf5c8[];
-extern "C" u8 g_009cf69c[];
-extern "C" u8 g_00dd7f00[];
-struct T {
-    void fn_00579900();
-    void fn_00767150(s32, s32);
-    void fn_007671c0(s32, s32, s8, s16);
-    s32 fn_0086f950(s32);
-};
-
-void T::fn_00579900()
+void EnglandRules::give_season_awards()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf5bc);
-    if (v5 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 12))->fn_007671c0(*(s32 *)v5, *(s32 *)*(s32 *)(v5 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 manager = staff_records->find_manager_of_month(g_009cf5bc);
+    if (manager != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 12))->record_winner(*(s32 *)manager, *(s32 *)*(s32 *)(manager + 57), staff_records->field_14, staff_records->field_16);
     }
-    v4 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf5c0);
-    if (v4 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 36))->fn_007671c0(*(s32 *)v4, *(s32 *)*(s32 *)(v4 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 manager_2 = staff_records->find_manager_of_month(g_009cf5c0);
+    if (manager_2 != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 36))->record_winner(*(s32 *)manager_2, *(s32 *)*(s32 *)(manager_2 + 57), staff_records->field_14, staff_records->field_16);
     }
-    v3 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf5c4);
-    if (v3 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 60))->fn_007671c0(*(s32 *)v3, *(s32 *)*(s32 *)(v3 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 manager_3 = staff_records->find_manager_of_month(g_009cf5c4);
+    if (manager_3 != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 60))->record_winner(*(s32 *)manager_3, *(s32 *)*(s32 *)(manager_3 + 57), staff_records->field_14, staff_records->field_16);
     }
-    v2 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf5c8);
-    if (v2 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 84))->fn_007671c0(*(s32 *)v2, *(s32 *)*(s32 *)(v2 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 manager_4 = staff_records->find_manager_of_month(g_009cf5c8);
+    if (manager_4 != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 84))->record_winner(*(s32 *)manager_4, *(s32 *)*(s32 *)(manager_4 + 57), staff_records->field_14, staff_records->field_16);
     }
-    if ((s8)(*(s8 *)(*(s32 *)(self + 14) + 284) & 4) != 0) {
-        v1 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf69c);
-        if (v1 != 0) {
-            ((T *)*(s32 *)(*(s32 *)(self + 4) + 108))->fn_007671c0(*(s32 *)v1, *(s32 *)*(s32 *)(v1 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    if ((s8)(*(s8 *)(this->field_e + 284) & 4) != 0) {
+        s32 manager_5 = staff_records->find_manager_of_month(g_009cf69c);
+        if (manager_5 != 0) {
+            ((MonthAward *)*(s32 *)(this->awards + 108))->record_winner(*(s32 *)manager_5, *(s32 *)*(s32 *)(manager_5 + 57), staff_records->field_14, staff_records->field_16);
         }
     }
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 16))->fn_00767150(*(s32 *)(self + 10), -1);
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 20))->fn_00767150(*(s32 *)(self + 10), 20);
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 40))->fn_00767150(*(s32 *)(self + 10), -1);
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 44))->fn_00767150(*(s32 *)(self + 10), 20);
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 64))->fn_00767150(*(s32 *)(self + 10), -1);
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 68))->fn_00767150(*(s32 *)(self + 10), 20);
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 88))->fn_00767150(*(s32 *)(self + 10), -1);
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 92))->fn_00767150(*(s32 *)(self + 10), 20);
-    if ((s8)(*(s8 *)(*(s32 *)(self + 14) + 284) & 4) != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 112))->fn_00767150(*(s32 *)(self + 10), -1);
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 116))->fn_00767150(*(s32 *)(self + 10), 20);
+    ((MonthAward *)*(s32 *)(this->awards + 16))->pick_month_winner(this->month_ratings, -1);
+    ((MonthAward *)*(s32 *)(this->awards + 20))->pick_month_winner(this->month_ratings, 20);
+    ((MonthAward *)*(s32 *)(this->awards + 40))->pick_month_winner(this->month_ratings, -1);
+    ((MonthAward *)*(s32 *)(this->awards + 44))->pick_month_winner(this->month_ratings, 20);
+    ((MonthAward *)*(s32 *)(this->awards + 64))->pick_month_winner(this->month_ratings, -1);
+    ((MonthAward *)*(s32 *)(this->awards + 68))->pick_month_winner(this->month_ratings, 20);
+    ((MonthAward *)*(s32 *)(this->awards + 88))->pick_month_winner(this->month_ratings, -1);
+    ((MonthAward *)*(s32 *)(this->awards + 92))->pick_month_winner(this->month_ratings, 20);
+    if ((s8)(*(s8 *)(this->field_e + 284) & 4) != 0) {
+        ((MonthAward *)*(s32 *)(this->awards + 112))->pick_month_winner(this->month_ratings, -1);
+        ((MonthAward *)*(s32 *)(this->awards + 116))->pick_month_winner(this->month_ratings, 20);
     }
 }

@@ -1,80 +1,70 @@
-#include "match.h"
-
-s32 fn_009364c0(s32, s32, s32);
-s32 fn_009365d0(s32, s32, s32, s32);
-s32 fn_009368e0(s32, s32, s32, s32);
-void fn_0093b300(s32, s32);
-void fn_0093b370(s32, s32, s32, s32);
-void fn_00941760(s32, s32);
-void fn_00941ba0(s32, s32, s32);
-s32 fn_009422d0(s32, s32);
-s32 fn_00942330(s32);
-s16 fn_00943d50(s32);
-void fn_00944180(s32, s32);
-s32 fn_009443a0(s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
+namespace here {
+    s32 fn_009365d0(s32, s32, s32, s32);
+}
 
-u32 fn_0093e5b0(s32 a1)
+u32 prepare_hinter(s32 scaler)
 {
-    u8 local_6c[108];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    v6 = a1 + 317;
-    if (*(s32 *)(a1 + 317) == 0) {
-        v12 = fn_00943d50(*(s32 *)(a1 + 313));
-        v11 = fn_009365d0(*(s32 *)(a1 + 4), v12, *(s16 *)(a1 + 311), v6);
-        if (v11 != 0) {
-            fn_00944180(*(s32 *)(a1 + 4), v11);
+    char records[108];
+    s32 result;
+    s32 x_ppem;
+    s32 font_data;
+    s32 small_flag;
+    s32 size_error;
+    s32 hinter_slot;
+    s32 zone_error;
+    Club *table_stream;
+    Stadium *font;
+    s32 glyph_total;
+    s32 create_error;
+    s16 max_points;
+    hinter_slot = scaler + 317;
+    if (*(s32 *)(scaler + 317) == 0) {
+        max_points = get_max_point_count(*(s32 *)(scaler + 313));
+        create_error = here::fn_009365d0(*(s32 *)(scaler + 4), max_points, *(s16 *)(scaler + 311), hinter_slot);
+        if (create_error != 0) {
+            raise_font_error((Finance *)*(s32 *)(scaler + 4), create_error);
         }
-        v10 = fn_00942330(*(s32 *)(a1 + 313));
-        v9 = *(s32 *)(a1 + 313);
-        *(s32 *)(a1 + 303) = v10 >= 1000 ? 2 : 1;
-        if (*(s32 *)(v9 + 56) == 0) {
-            if (*(s32 *)(v9 + 60) == 0) {
-                v8 = fn_009422d0(v9, 0x54324b47);
-                if (v8 != 0) {
-                    fn_0093b300((u32)local_6c, v8);
-                    fn_00941760(v8, 0);
+        glyph_total = get_last_glyph_index((Preferences *)*(s32 *)(scaler + 313));
+        font = (Stadium *)*(s32 *)(scaler + 313);
+        *(s32 *)(scaler + 303) = glyph_total >= 1000 ? 2 : 1;
+        if (font->city == 0) {
+            if (font->capacity == 0) {
+                table_stream = open_font_table(font, 0x54324b47);
+                if (table_stream != 0) {
+                    load_height_records((u32)records, table_stream);
+                    close_stream(table_stream, 0);
                     goto L8_l;
                 }
             }
-            fn_0093b370(*(s32 *)(a1 + 313), *(s32 *)v6, (u32)local_6c, *(s32 *)(a1 + 303) == 2);
+            measure_font_metrics(*(s32 *)(scaler + 313), *(s32 *)hinter_slot, (u32)records, *(s32 *)(scaler + 303) == 2);
         L8_l:;
             ;
-            *(s32 *)(*(s32 *)(a1 + 313) + 56) = fn_009443a0(*(s32 *)(a1 + 4), 108);
-            memcpy((s32 *)*(s32 *)(*(s32 *)(a1 + 313) + 56), (s32 *)local_6c, 108);
+            *(s32 *)(*(s32 *)(scaler + 313) + 56) = allocate_guarded_memory((Finance *)*(s32 *)(scaler + 4), 108);
+            memcpy((s32 *)*(s32 *)(*(s32 *)(scaler + 313) + 56), (s32 *)records, 108);
         }
-        v7 = fn_009364c0(*(s32 *)v6, *(s32 *)(*(s32 *)(a1 + 313) + 56), *(s32 *)(a1 + 303));
-        if (v7 != 0) {
-            fn_00944180(*(s32 *)(a1 + 4), v7);
+        zone_error = set_blue_zones(*(s32 *)hinter_slot, *(s32 *)(*(s32 *)(scaler + 313) + 56), *(s32 *)(scaler + 303));
+        if (zone_error != 0) {
+            raise_font_error((Finance *)*(s32 *)(scaler + 4), zone_error);
         }
     }
-    v2 = *(s32 *)(a1 + 230);
-    if (*(s32 *)(a1 + 294) == v2 && *(s32 *)(a1 + 298) == *(s32 *)(a1 + 234)) {
-        return v2;
+    x_ppem = *(s32 *)(scaler + 230);
+    if (*(s32 *)(scaler + 294) == x_ppem && *(s32 *)(scaler + 298) == *(s32 *)(scaler + 234)) {
+        return x_ppem;
     }
-    v4 = a1 + 302;
-    v5 = fn_009368e0(*(s32 *)v6, v2, *(s32 *)(a1 + 234), v4);
-    if (v5 != 0) {
-        fn_00944180(*(s32 *)(a1 + 4), v5);
+    small_flag = scaler + 302;
+    size_error = set_hinter_size(*(s32 *)hinter_slot, x_ppem, *(s32 *)(scaler + 234), small_flag);
+    if (size_error != 0) {
+        raise_font_error((Finance *)*(s32 *)(scaler + 4), size_error);
     }
-    v3 = *(s32 *)(a1 + 313);
-    if (*(s32 *)(v3 + 4) != 0) {
-        *(s8 *)v4 = 0;
-        fn_00941ba0(*(s32 *)(v3 + 4), *(s32 *)(a1 + 230), *(s32 *)(a1 + 234));
+    font_data = *(s32 *)(scaler + 313);
+    if (*(s32 *)(font_data + 4) != 0) {
+        *(s8 *)small_flag = 0;
+        set_hinting_size(*(s32 *)(font_data + 4), *(s32 *)(scaler + 230), *(s32 *)(scaler + 234));
     }
-    v1 = *(s32 *)(a1 + 230);
-    *(s32 *)(a1 + 294) = v1;
-    *(s32 *)(a1 + 298) = *(s32 *)(a1 + 234);
-    return v1;
+    result = *(s32 *)(scaler + 230);
+    *(s32 *)(scaler + 294) = result;
+    *(s32 *)(scaler + 298) = *(s32 *)(scaler + 234);
+    return result;
 }

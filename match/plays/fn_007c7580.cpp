@@ -1,252 +1,236 @@
-#include "match.h"
-
-extern "C" u8 g_0098806c[];
-extern "C" s16 g_00ae3184;
-extern "C" s16 g_00aebdea;
-extern "C" s16 g_00aebdf0;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c4c[];
-extern "C" s16 g_00b77c7a;
+#include "game.h"
 extern "C" s32 abs(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-struct T {
-    void fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_007c7580(s32, s32, s32, s32, s32, s32, s32);
-    void fn_00803fd0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-};
 
-void T::fn_007c7580(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_chart, char *x_label, char *y_label)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    if (a5 == 1) {
-        v44 = *(s32 *)(self + 8);
-        v45 = *(s32 *)(self + 16);
-        *(s32 *)(self + 12) += 1;
-        v46 = v44;
-        if (v44 <= v45) {
-            v46 = v45;
+    s32 value;
+    s32 value_2;
+    s32 min_y;
+    s32 y_value;
+    s32 max_y;
+    s32 y_step;
+    s32 value_3;
+    s32 bottom_2;
+    s32 value_4;
+    s32 min_y_2;
+    s32 min_y_3;
+    s32 max_y_2;
+    s32 value_5;
+    s32 value_6;
+    s32 max_y_3;
+    s32 max_y_4;
+    s32 value_7;
+    s32 top_2;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 min_y_4;
+    s32 max_y_5;
+    s32 value_11;
+    s32 value_12;
+    s32 value_13;
+    s32 x_value;
+    s32 x_step;
+    s32 value_14;
+    s32 value_15;
+    s32 right_2;
+    s32 value_16;
+    s32 min_x;
+    s32 min_x_2;
+    s32 value_17;
+    s32 left_2;
+    s32 value_18;
+    s32 value_19;
+    s32 value_20;
+    s32 value_21;
+    s32 min_y_5;
+    s32 max_y_6;
+    s32 value_22;
+    s32 min_y_6;
+    s32 max_y_7;
+    s32 value_23;
+    if (is_bar_chart == 1) {
+        min_y_6 = this->min_y;
+        max_y_7 = this->max_y;
+        this->max_x++;
+        value_23 = min_y_6;
+        if (min_y_6 <= max_y_7) {
+            value_23 = max_y_7;
         }
-        if (v46 == v45) {
-            *(s32 *)(self + 16) = v45 + 1;
+        if (value_23 == max_y_7) {
+            this->max_y = max_y_7 + 1;
         } else {
-            *(s32 *)(self + 8) = v44 + 1;
+            this->min_y = min_y_6 + 1;
         }
     }
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(a1, a2, a3, a4, abs(*(s32 *)(self + 12) - *(s32 *)(self + 4)), 0, abs(*(s32 *)(self + 16) - *(s32 *)(self + 8)), 0, 0x80000, 0, -1);
-    if (a5 == 1) {
-        v41 = *(s32 *)(self + 8);
-        *(s32 *)(self + 12) -= 1;
-        v42 = *(s32 *)(self + 16);
-        v43 = v41;
-        if (v41 <= v42) {
-            v43 = v42;
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(left, top, right, bottom, abs(this->max_x - this->min_x), 0, abs(this->max_y - this->min_y), 0, 0x80000, 0, -1);
+    if (is_bar_chart == 1) {
+        min_y_5 = this->min_y;
+        this->max_x--;
+        max_y_6 = this->max_y;
+        value_22 = min_y_5;
+        if (min_y_5 <= max_y_6) {
+            value_22 = max_y_6;
         }
-        if (v43 == v42) {
-            *(s32 *)(self + 16) = v42 - 1;
+        if (value_22 == max_y_6) {
+            this->max_y = max_y_6 - 1;
         } else {
-            *(s32 *)(self + 8) = v41 - 1;
+            this->min_y = min_y_5 - 1;
         }
     }
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(1, a1, a2, a1, a4, 0, 0, 1024, g_00aebdf0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(1, a1 - 1, a2 - 1, a1 - 1, a4 + 1, 0, 0, 1024, g_00aebdf0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(1, a1, a4, a3, a4, 0, 0, 1024, g_00aebdea, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(1, a1 - 1, a4 + 1, a3 + 1, a4 + 1, 0, 0, 1024, g_00aebdea, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(1, a3, a2, a3, a4, 0, 0, 1024, g_00aebdea, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(1, a3 + 1, a2 - 1, a3 + 1, a4 + 1, 0, 0, 1024, g_00aebdea, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(1, a1, a2, a3, a2, 0, 0, 1024, g_00aebdf0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(1, a1 - 1, a2 - 1, a3 + 1, a2 - 1, 0, 0, 1024, g_00aebdf0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((T *)(u32)g_00b74450)->fn_00803fd0(a1, a4 + 20, a3, a4 + 30, 0, g_00ae3184, 12, 1, g_00ae3184, a6, 1);
-    ((T *)(u32)g_00b74450)->fn_00803fd0(a1, a2 - 20, a3, a2, 0, g_00ae3184, 1, 1, g_00ae3184, a7, 1);
-    v38 = *(s32 *)(self + 12) - *(s32 *)(self + 4);
-    v28 = 1;
-    v28 = 1;
-    if (v38 > 1) {
-        v40 = a3 - a1;
-        v39 = v40;
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left, top, left, bottom, 0, 0, 1024, g_00aebdf0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left - 1, top - 1, left - 1, bottom + 1, 0, 0, 1024, g_00aebdf0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left, bottom, right, bottom, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left - 1, bottom + 1, right + 1, bottom + 1, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, right, top, right, bottom, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, right + 1, top - 1, right + 1, bottom + 1, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left, top, right, top, 0, 0, 1024, g_00aebdf0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left - 1, top - 1, right + 1, top - 1, 0, 0, 1024, g_00aebdf0, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    screens.draw_label(left, bottom + 20, right, bottom + 30, 0, light_grey_colour, 12, 1, light_grey_colour, x_label, 1);
+    screens.draw_label(left, top - 20, right, top, 0, light_grey_colour, 1, 1, light_grey_colour, y_label, 1);
+    value_19 = this->max_x - this->min_x;
+    x_step = 1;
+    x_step = 1;
+    if (value_19 > 1) {
+        value_21 = right - left;
+        value_20 = value_21;
         do {
-            if (v39 / abs(v38) > 15) {
+            if (value_20 / abs(value_19) > 15) {
                 break;
             }
-            v39 = v39 + v40;
-            v28 = v28 + 1;
-        } while (v28 < v38);
+            value_20 += value_21;
+            x_step++;
+        } while (x_step < value_19);
     }
-    v27 = *(s32 *)(self + 4);
-    if (v27 <= *(s32 *)(self + 12)) {
+    x_value = this->min_x;
+    if (x_value <= this->max_x) {
         do {
             {
-                u8 local_14[20];
-                fn_00944c9f((u32)local_14, (u32)g_0098806c, v27);
-                if (a5 == 1) {
-                    v34 = *(s32 *)(self + 12) + 1;
-                    v35 = abs(a3 - a1);
-                    v37 = (v27 - *(s32 *)(self + 4)) * v35 / abs(v34 - *(s32 *)(self + 4));
-                    v33 = *(s32 *)(self + 4);
-                    if (v34 > v33) {
-                        v36 = abs(v37) + a1;
+                char out[20];
+                print_to_text(out, number_format, x_value);
+                if (is_bar_chart == 1) {
+                    min_x_2 = this->max_x + 1;
+                    value_17 = abs(right - left);
+                    value_18 = (x_value - this->min_x) * value_17 / abs(min_x_2 - this->min_x);
+                    min_x = this->min_x;
+                    if (min_x_2 > min_x) {
+                        left_2 = abs(value_18) + left;
                     } else {
-                        v36 = a3 - abs(v37);
+                        left_2 = right - abs(value_18);
                     }
-                    v32 = (v27 - v33 + 1) * v35 / abs(v34 - v33);
-                    if (v34 > *(s32 *)(self + 4)) {
-                        v31 = abs(v32) + a1;
+                    value_16 = (x_value - min_x + 1) * value_17 / abs(min_x_2 - min_x);
+                    if (min_x_2 > this->min_x) {
+                        right_2 = abs(value_16) + left;
                     } else {
-                        v31 = a3 - abs(v32);
+                        right_2 = right - abs(value_16);
                     }
-                    ((T *)(u32)g_00b74450)->fn_00803fd0(v36, a4, v31, a4 + 20, 0, g_00ae3184, 12, 1, g_00ae3184, (u32)local_14, 1);
+                    screens.draw_label(left_2, bottom, right_2, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
                 } else {
-                    v30 = abs(a3 - a1) * (v27 - *(s32 *)(self + 4)) / abs(*(s32 *)(self + 12) - *(s32 *)(self + 4));
-                    if (*(s32 *)(self + 12) > *(s32 *)(self + 4)) {
-                        v29 = abs(v30) + a1;
+                    value_15 = abs(right - left) * (x_value - this->min_x) / abs(this->max_x - this->min_x);
+                    if (this->max_x > this->min_x) {
+                        value_14 = abs(value_15) + left;
                     } else {
-                        v29 = a3 - abs(v30);
+                        value_14 = right - abs(value_15);
                     }
-                    ((T *)(u32)g_00b74450)->fn_00803fd0(v29 - 10, a4, v29 + 10, a4 + 20, 0, g_00ae3184, 12, 1, g_00ae3184, (u32)local_14, 1);
+                    screens.draw_label(value_14 - 10, bottom, value_14 + 10, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
                 }
             }
-            v27 = v27 + v28;
-        } while (v27 <= *(s32 *)(self + 12));
+            x_value += x_step;
+        } while (x_value <= this->max_x);
     }
-    v25 = *(s32 *)(self + 16) - *(s32 *)(self + 8);
-    v24 = abs(v25);
-    if (v24 > 1) {
-        v6 = 1;
+    value_12 = this->max_y - this->min_y;
+    value_11 = abs(value_12);
+    if (value_11 > 1) {
+        y_step = 1;
         do {
-            if (a5 == 1) {
-                v26 = (a2 - a4) * v6 / abs(v25 + 1);
-                v7 = v6;
+            if (is_bar_chart == 1) {
+                value_13 = (top - bottom) * y_step / abs(value_12 + 1);
+                value_3 = y_step;
             } else {
-                v26 = (a2 - a4) * v6 / v24;
-                v7 = v6;
+                value_13 = (top - bottom) * y_step / value_11;
+                value_3 = y_step;
             }
-            if (abs(v26) > 10) {
+            if (abs(value_13) > 10) {
                 break;
             }
-            v6 = v7 + 1;
-        } while (v6 < v24);
+            y_step = value_3 + 1;
+        } while (y_step < value_11);
     } else {
-        v6 = 1;
+        y_step = 1;
     }
-    v4 = *(s32 *)(self + 8);
-    v5 = *(s32 *)(self + 16);
-    if (v4 < v5) {
+    y_value = this->min_y;
+    max_y = this->max_y;
+    if (y_value < max_y) {
         goto L44_l;
     }
 L43_l:;
     ;
-    v4 = v5;
+    y_value = max_y;
 L44_l:;
     ;
-    v22 = *(s32 *)(self + 8);
-    v23 = *(s32 *)(self + 16);
-    if (v22 <= v23) {
-        v22 = v23;
+    min_y_4 = this->min_y;
+    max_y_5 = this->max_y;
+    if (min_y_4 <= max_y_5) {
+        min_y_4 = max_y_5;
     }
-    if (v4 <= v22) {
+    if (y_value <= min_y_4) {
         {
-            u8 local_14_1[20];
-            fn_00944c9f((u32)local_14_1, (u32)g_0098806c, v4);
-            if (a5 == 1) {
-                v16 = *(s32 *)(self + 16);
-                v11 = *(s32 *)(self + 8);
-                if (v16 > v11) {
-                    v15 = v16 + 1;
-                    *(s32 *)(self + 16) = v15;
-                    v17 = abs(a4 - a2);
-                    v21 = (v4 - v11) * v17 / abs(v15 - v11);
-                    if (v15 > v11) {
-                        v18 = abs(v21) + a2;
+            char out_2[20];
+            print_to_text(out_2, number_format, y_value);
+            if (is_bar_chart == 1) {
+                max_y_4 = this->max_y;
+                min_y_3 = this->min_y;
+                if (max_y_4 > min_y_3) {
+                    max_y_3 = max_y_4 + 1;
+                    this->max_y = max_y_3;
+                    value_7 = abs(bottom - top);
+                    value_10 = (y_value - min_y_3) * value_7 / abs(max_y_3 - min_y_3);
+                    if (max_y_3 > min_y_3) {
+                        top_2 = abs(value_10) + top;
                     } else {
-                        v18 = a4 - abs(v21);
+                        top_2 = bottom - abs(value_10);
                     }
-                    v14 = (v4 - v11 + 1) * v17 / abs(v15 - v11);
-                    if (v15 > v11) {
-                        v8 = abs(v14) + a2;
-                        *(s32 *)(self + 16) = v16;
+                    value_6 = (y_value - min_y_3 + 1) * value_7 / abs(max_y_3 - min_y_3);
+                    if (max_y_3 > min_y_3) {
+                        bottom_2 = abs(value_6) + top;
+                        this->max_y = max_y_4;
                     } else {
-                        v8 = a4 - abs(v14);
-                        *(s32 *)(self + 16) = v16;
+                        bottom_2 = bottom - abs(value_6);
+                        this->max_y = max_y_4;
                     }
                 } else {
-                    v10 = v11 + 1;
-                    v20 = *(s32 *)(self + 16) - v10;
-                    v13 = abs(a4 - a2);
-                    *(s32 *)(self + 8) = v10;
-                    v19 = (v4 - v10) * v13 / abs(v20);
-                    v12 = *(s32 *)(self + 16);
-                    if (v12 > v10) {
-                        v18 = abs(v19) + a2;
+                    min_y_2 = min_y_3 + 1;
+                    value_9 = this->max_y - min_y_2;
+                    value_5 = abs(bottom - top);
+                    this->min_y = min_y_2;
+                    value_8 = (y_value - min_y_2) * value_5 / abs(value_9);
+                    max_y_2 = this->max_y;
+                    if (max_y_2 > min_y_2) {
+                        top_2 = abs(value_8) + top;
                     } else {
-                        v18 = a4 - abs(v19);
+                        top_2 = bottom - abs(value_8);
                     }
-                    v9 = (v4 - v10 + 1) * v13 / abs(v12 - v10);
-                    if (*(s32 *)(self + 16) > v10) {
-                        v8 = abs(v9) + a2;
+                    value_4 = (y_value - min_y_2 + 1) * value_5 / abs(max_y_2 - min_y_2);
+                    if (this->max_y > min_y_2) {
+                        bottom_2 = abs(value_4) + top;
                     } else {
-                        v8 = a4 - abs(v9);
+                        bottom_2 = bottom - abs(value_4);
                     }
-                    *(s32 *)(self + 8) = v11;
+                    this->min_y = min_y_3;
                 }
-                ((T *)(u32)g_00b74450)->fn_00803fd0(a1 - 20, v18, a1, v8, 0, g_00ae3184, 12, 1, g_00ae3184, (u32)local_14_1, 1);
+                screens.draw_label(left - 20, top_2, left, bottom_2, 0, light_grey_colour, 12, 1, light_grey_colour, out_2, 1);
             } else {
-                v3 = *(s32 *)(self + 8);
-                v2 = abs(a4 - a2) * (v4 - v3) / abs(*(s32 *)(self + 16) - v3);
-                if (*(s32 *)(self + 16) > v3) {
-                    v1 = abs(v2) + a2;
+                min_y = this->min_y;
+                value_2 = abs(bottom - top) * (y_value - min_y) / abs(this->max_y - min_y);
+                if (this->max_y > min_y) {
+                    value = abs(value_2) + top;
                 } else {
-                    v1 = a4 - abs(v2);
+                    value = bottom - abs(value_2);
                 }
-                ((T *)(u32)g_00b74450)->fn_00803fd0(a1 - 20, v1 - 10, a1, v1 + 10, 0, g_00ae3184, 12, 1, g_00ae3184, (u32)local_14_1, 1);
+                screens.draw_label(left - 20, value - 10, left, value + 10, 0, light_grey_colour, 12, 1, light_grey_colour, out_2, 1);
             }
         }
-        v5 = v4 + abs(v6);
+        max_y = y_value + abs(y_step);
         goto L43_l;
     }
 }

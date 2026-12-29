@@ -1,57 +1,45 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-struct T {
-    void fn_00758de0(s32, s32, s8, s8, s16, s8);
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
-    void fn_007863f0(s32, s32);
-};
 
-void T::fn_00758de0(s32 a1, s32 a2, s8 a3, s8 a4, s16 a5, s8 a6)
+void Media::add_manager_criticism_news(Club *club, Person *person, s8 topic, s8 response, s16 detail, s8 is_flagged)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    if (a1 != 0 && *(s32 *)(a1 + 83) != 0 && *(s32 *)(a1 + 207) != 0 && a2 != 0) {
-        Message o_frame(0x178e, 0);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-        v5 = *(s32 *)(a1 + 207);
-        if (v5 != 0) {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)v5);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(v5 + 4) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(v5 + 8) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)(*(s32 *)(v5 + 12) + 51));
+    Nation *nation;
+    Nation *nation_2;
+    Person *manager;
+    if (club != 0 && club->nation != 0 && club->manager != 0 && person != 0) {
+        Message news(0x178e, 0);
+        ((NewsObject *)&news)->set_value(0, *(s32 *)club);
+        manager = club->manager;
+        if (manager != 0) {
+            ((NewsObject *)&news)->set_value(1, *(s32 *)manager);
+            ((NewsObject *)&news)->set_value(2, manager->first_name->id);
+            ((NewsObject *)&news)->set_value(3, manager->second_name->id);
+            ((NewsObject *)&news)->set_value(4, manager->common_name->id);
         } else {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, -1);
+            ((NewsObject *)&news)->set_value(1, -1);
+            ((NewsObject *)&news)->set_value(2, -1);
+            ((NewsObject *)&news)->set_value(3, -1);
+            ((NewsObject *)&news)->set_value(4, -1);
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, a3);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, *(s32 *)a2);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, *(s32 *)(*(s32 *)(a2 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s32 *)(*(s32 *)(a2 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, *(s32 *)(*(s32 *)(a2 + 12) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, a4);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(11, a5);
-        v3 = *(s32 *)(a1 + 83);
-        if (v3 != 0) {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(12, *(s32 *)v3);
+        ((NewsObject *)&news)->set_value(5, topic);
+        ((NewsObject *)&news)->set_value(6, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(7, person->first_name->id);
+        ((NewsObject *)&news)->set_value(8, person->second_name->id);
+        ((NewsObject *)&news)->set_value(9, person->common_name->id);
+        ((NewsObject *)&news)->set_value(10, response);
+        ((NewsObject *)&news)->set_value(11, detail);
+        nation_2 = club->nation;
+        if (nation_2 != 0) {
+            ((NewsObject *)&news)->set_value(12, *(s32 *)nation_2);
         } else {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(12, -1);
+            ((NewsObject *)&news)->set_value(12, -1);
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(13, a6);
-        v1 = *(s32 *)(a1 + 83);
-        if (v1 != 0 && *(s16 *)(a1 + 128) > 0x128e) {
-            ((T *)*(s32 *)g_00b7431c)->fn_007863f0((u32)(u8 *)&o_frame, v1);
+        ((NewsObject *)&news)->set_value(13, is_flagged);
+        nation = club->nation;
+        if (nation != 0 && club->reputation > 0x128e) {
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_nation((char *)&news, nation);
         } else {
-            ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, a1);
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, club);
         }
     }
 }

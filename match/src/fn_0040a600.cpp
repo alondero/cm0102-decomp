@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0040a600(s32, s32, s32, s32);
-};
-
-s32 T::fn_0040a600(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 ArgentinaRules::get_slot8_value(s32 first, s32 second, s32 third, s32 fourth)
 {
-    s32 self = (s32)this;
     return 1;
 }

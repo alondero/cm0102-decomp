@@ -1,12 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0083b6c0(s32 a1, s32 a2)
+s32 compare_slot_order(s32 left, s32 right)
 {
-    s32 v1;
-    v1 = *(s8 *)(a1 + 35) - *(s8 *)(a2 + 35);
-    if (v1 == 0) {
+    s32 difference = *(s8 *)(left + 35) - *(s8 *)(right + 35);
+    if (difference == 0) {
         return 1;
     }
-    return v1;
+    return difference;
 }

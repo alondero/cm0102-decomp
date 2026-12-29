@@ -1,20 +1,14 @@
-#include "match.h"
+#include "game.h"
 // number 0x00800000
 
-struct T {
-    u32 fn_005b5a60(s16);
-};
-
-u32 T::fn_005b5a60(s16 a1)
+u32 Formation::get_position_mask(s16 position)
 {
-    s32 self = (s32)this;
-    u32 v1;
-    if (a1 <= 520) {
-        if (a1 != 520) {
-            if (a1 <= 258) {
-                if (a1 != 258) {
-                    v1 = a1 - 1;
-                    switch ((s32)v1) {
+    if (position <= 520) {
+        if (position != 520) {
+            if (position <= 258) {
+                if (position != 258) {
+                    u32 value = position - 1;
+                    switch ((s32)value) {
                     case 0:
                         return 1;
                     case 129:
@@ -33,8 +27,8 @@ u32 T::fn_005b5a60(s16 a1)
                 } else {
                     return 4;
                 }
-            } else if (a1 <= 288) {
-                switch (a1) {
+            } else if (position <= 288) {
+                switch (position) {
                 case 272:
                     return 0x20000;
                 case 264:
@@ -45,7 +39,7 @@ u32 T::fn_005b5a60(s16 a1)
                     return 0x400000;
                 }
             } else {
-                switch (a1) {
+                switch (position) {
                 case 516:
                     return 256;
                 case 514:
@@ -57,10 +51,10 @@ u32 T::fn_005b5a60(s16 a1)
         } else {
             return 0x2000;
         }
-    } else if (a1 <= 1056) {
-        if (a1 != 1056) {
-            if (a1 <= 1026) {
-                switch (a1) {
+    } else if (position <= 1056) {
+        if (position != 1056) {
+            if (position <= 1026) {
+                switch (position) {
                 case 576:
                     return 0x10000000;
                 case 544:
@@ -71,7 +65,7 @@ u32 T::fn_005b5a60(s16 a1)
                     return 16;
                 }
             } else {
-                switch (a1) {
+                switch (position) {
                 case 1040:
                     return 0x80000;
                 case 1032:
@@ -83,8 +77,8 @@ u32 T::fn_005b5a60(s16 a1)
         } else {
             return 0x1000000;
         }
-    } else if (a1 <= 2056) {
-        switch (a1) {
+    } else if (position <= 2056) {
+        switch (position) {
         case 2050:
         case 2052:
             return 1024;
@@ -94,7 +88,7 @@ u32 T::fn_005b5a60(s16 a1)
             return 0x8000;
         }
     } else {
-        switch (a1) {
+        switch (position) {
         case 2112:
             return 0x40000000;
         case 2080:

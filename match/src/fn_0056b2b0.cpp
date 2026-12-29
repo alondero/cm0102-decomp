@@ -1,30 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009c41bc[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00de1f64[];
-void fn_004b0b80(s32, s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_0048c6d0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_004ae660(s32);
-    void fn_004ae8a0(s32, s32, s32);
-    void fn_0056b2b0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-};
-
-void T::fn_0056b2b0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10)
+void ArgSecond::write_outcome_news_eng_auto_cup(s32 club, s32 round, s32 stage, s32 leg, s32 opponent, s32 score, s32 venue, s32 match_info, s32 is_alternate, CompText *text_out)
 {
-    s32 self = (s32)this;
-    if (a9 != 0) {
-        fn_004b0b80(a1, a5, a8, a2, a6, a10);
+    if (is_alternate != 0) {
+        format_cup_result_news(club, opponent, match_info, round, score, text_out);
         return;
     }
-    if (((s8)a3 == -1 || (s8)a3 == 0) && (s8)a2 == 1) {
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_009c41bc, *(s8 *)(a1 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(a1 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s8 *)(*(s32 *)(self + 4) + 82), a1 * 581 + *(s32 *)g_00ae23b4 + 56, *(s32 *)(self + 4) + 56);
-        ((T *)a10)->fn_004ae660((u32)g_00de1f64);
-        ((T *)a10)->fn_004ae8a0(a1 * 581 + *(s32 *)g_00ae23b4 + 56, 2005, a1 * 581 + *(s32 *)g_00ae23b4);
-        ((T *)a10)->fn_004ae8a0(*(s32 *)(self + 4) + 56, 2000, *(s32 *)(self + 4));
+    if (((s8)stage == -1 || (s8)stage == 0) && (s8)round == 1) {
+        format_text(text_buffer, g_009c41bc, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club].short_name, this->competition->short_name);
+        text_out->set_text(text_buffer);
+        text_out->add_replacement(clubs[club].short_name, 2005, (s32)&clubs[club]);
+        text_out->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
         return;
     }
-    ((T *)self)->fn_0048c6d0(a1, a2, a3, a4, a5, a6, 0, a8, 0, a10);
+    format_league_fate_news(club, round, stage, leg, opponent, score, 0, match_info, 0, text_out);
 }

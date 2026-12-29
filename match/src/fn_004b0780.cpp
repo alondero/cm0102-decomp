@@ -1,21 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_004b0780(s32 a1, s32 a2)
+s32 compare_by_rating_byte_descending(s32 first, s32 second)
 {
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    v1 = 0;
-    v2 = *(s32 *)a1;
-    v4 = *(s32 *)a2;
-    v3 = 0;
-    if (v2 != 0) {
-        v1 = *(s8 *)(v2 + 95);
+    s8 value = 0;
+    s32 value_2 = *(s32 *)first;
+    s32 value_3 = *(s32 *)second;
+    s8 value_4 = 0;
+    if (value_2 != 0) {
+        value = *(s8 *)(value_2 + 95);
     }
-    if (v4 != 0) {
-        v3 = *(s8 *)(v4 + 95);
+    if (value_3 != 0) {
+        value_4 = *(s8 *)(value_3 + 95);
     }
-    return v3 - v1;
+    return value_4 - value;
 }

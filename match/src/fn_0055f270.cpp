@@ -1,15 +1,14 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u8 g_00ae2918[];
-extern "C" u32 fn_009452ca(u32);
-
-u32 fn_0055f270()
+u32 free_scratch_buffer()
 {
-    u32 value;
-    value = *(u32 *)g_00ae2918;
+    u32 value = *(u32 *)&shared_buffer;
     if (value != 0) {
-        value = fn_009452ca(value);
-        *(u32 *)g_00ae2918 = 0;
+        value = here::fn_009452ca(value);
+        *(u32 *)&shared_buffer = 0;
     }
     return value;
 }

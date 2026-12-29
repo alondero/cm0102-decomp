@@ -1,21 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0079d4e0(s32 a1, s32 a2)
+s32 compare_officials_best_first(s32 first, s32 second)
 {
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    v4 = *(s32 *)*(s32 *)(a1 + 22);
-    v3 = *(s32 *)*(s32 *)(a2 + 22);
-    if (v4 != v3) {
-        return v4 - v3;
+    s32 first_nation = *(s32 *)*(s32 *)(first + 22);
+    s32 second_nation = *(s32 *)*(s32 *)(second + 22);
+    if (first_nation != second_nation) {
+        return first_nation - second_nation;
     }
-    v1 = *(s8 *)(a1 + 40) * 50 + *(s16 *)(a1 + 34);
-    v2 = *(s8 *)(a2 + 40) * 50 + *(s16 *)(a2 + 34);
-    if (v1 == v2) {
-        return *(s32 *)a2 - *(s32 *)a1;
+    s16 first_score = *(s8 *)(first + 40) * 50 + *(s16 *)(first + 34);
+    s16 second_score = *(s8 *)(second + 40) * 50 + *(s16 *)(second + 34);
+    if (first_score == second_score) {
+        return *(s32 *)second - *(s32 *)first;
     }
-    return v2 - v1;
+    return second_score - first_score;
 }

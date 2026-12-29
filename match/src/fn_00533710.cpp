@@ -1,77 +1,56 @@
-#include "match.h"
-
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 abs(s32);
-void fn_00538bc0(s32);
-void fn_00538ec0(s32);
-s32 fn_0090cfc0(s32);
 
-void fn_00533710()
+void shuffle_squad_attributes()
 {
-    s32 part_1;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s32 v15;
-    v7 = *(s32 *)g_00ae23b4;
-    for (v3 = 0; v3 < *(s32 *)g_00ae235c; v3 = v3 + 1, v7 = v7 + 581) {
-        v4 = 100;
-        do {
-            v6 = fn_0090cfc0(50);
-            v15 = *(s32 *)(v7 + v6 * 4 + 215);
-            v8 = fn_0090cfc0(50);
-            part_1 = *(s32 *)(v7 + v8 * 4 + 215);
-            if (v15 != 0 && *(s32 *)(v15 + 97) != 0 && *(s32 *)(v7 + v8 * 4 + 215) != 0 && *(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) != 0 && (*(s8 *)(v15 + 34) == 0 && *(s8 *)(*(s32 *)(v7 + v8 * 4 + 215) + 34) == 0 || abs(*(s16 *)(*(s32 *)(v15 + 97) + 5) - *(s16 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 5)) <= 10) && abs(*(s8 *)(v15 + 24) - *(s8 *)(part_1 + 24)) <= 4) {
-                if (fn_0090cfc0(2) != 0) {
-                    v14 = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 54);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 54) = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 54);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 54) = v14;
-                    v13 = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 27);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 27) = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 27);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 27) = v13;
+    Person *squad;
+    Person *person;
+    Club *club;
+    Person *squad_2;
+    club = clubs;
+    for (s32 club_index = 0; club_index < club_count; club_index = club_index + 1, club = club + 1) {
+        for (s32 rounds = 100; rounds != 0; rounds--) {
+            s32 first_slot = random_below(50);
+            squad_2 = club->squad[first_slot];
+            s32 second_slot = random_below(50);
+            squad = club->squad[second_slot];
+            if (squad_2 != 0 && squad_2->player != 0 && club->squad[second_slot] != 0 && club->squad[second_slot]->player != 0 && (squad_2->international_caps == 0 && club->squad[second_slot]->international_caps == 0 || abs(squad_2->player->current_ability - club->squad[second_slot]->player->current_ability) <= 10) && abs(*(s8 *)&squad_2->year_of_birth - *(s8 *)&squad->year_of_birth) <= 4) {
+                if (random_below(2) != 0) {
+                    s8 pace = club->squad[first_slot]->player->pace;
+                    club->squad[first_slot]->player->pace = club->squad[second_slot]->player->pace;
+                    club->squad[second_slot]->player->pace = pace;
+                    s8 acceleration = club->squad[first_slot]->player->acceleration;
+                    club->squad[first_slot]->player->acceleration = club->squad[second_slot]->player->acceleration;
+                    club->squad[second_slot]->player->acceleration = acceleration;
                 }
-                if (fn_0090cfc0(2) != 0) {
-                    v12 = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 60);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 60) = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 60);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 60) = v12;
+                if (random_below(2) != 0) {
+                    s8 stamina = club->squad[first_slot]->player->stamina;
+                    club->squad[first_slot]->player->stamina = club->squad[second_slot]->player->stamina;
+                    club->squad[second_slot]->player->stamina = stamina;
                 }
-                if (*(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 17) != 20 && fn_0090cfc0(2) != 0) {
-                    v11 = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 46);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 46) = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 46);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 46) = v11;
-                    v10 = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 43);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 43) = *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 43);
-                    *(s8 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 43) = v10;
+                if (club->squad[first_slot]->player->defender != 20 && random_below(2) != 0) {
+                    s8 jumping = club->squad[first_slot]->player->jumping;
+                    club->squad[first_slot]->player->jumping = club->squad[second_slot]->player->jumping;
+                    club->squad[second_slot]->player->jumping = jumping;
+                    s8 heading = club->squad[first_slot]->player->heading;
+                    club->squad[first_slot]->player->heading = club->squad[second_slot]->player->heading;
+                    club->squad[second_slot]->player->heading = heading;
                 }
-                v5 = *(s16 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 7);
-                v9 = *(s16 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 5);
-                *(s16 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 5) = *(s16 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 5);
-                *(s16 *)(*(s32 *)(*(s32 *)(v7 + v6 * 4 + 215) + 97) + 7) = *(s16 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 7);
-                *(s16 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 5) = v9;
-                *(s16 *)(*(s32 *)(*(s32 *)(v7 + v8 * 4 + 215) + 97) + 7) = v5;
+                s16 potential_ability = club->squad[first_slot]->player->potential_ability;
+                s16 current_ability = club->squad[first_slot]->player->current_ability;
+                club->squad[first_slot]->player->current_ability = club->squad[second_slot]->player->current_ability;
+                club->squad[first_slot]->player->potential_ability = club->squad[second_slot]->player->potential_ability;
+                club->squad[second_slot]->player->current_ability = current_ability;
+                club->squad[second_slot]->player->potential_ability = potential_ability;
             }
-            v4 = v4 - 1;
-        } while (v4 != 0);
+        }
     }
-    v2 = *(s32 *)g_00ae23bc;
-    for (v1 = 0; v1 < *(s32 *)g_00ae2364; v1 = v1 + 1, v2 = v2 + 110) {
-        if (*(s32 *)(v2 + 97) != 0) {
-            fn_00538ec0(v2);
-            fn_00538bc0(v2);
+    person = (Person *)*(s32 *)g_00ae23bc;
+    for (s32 i = 0; i < person_count; i = i + 1, person = person + 1) {
+        if (person->player != 0) {
+            balance_player_attributes(person);
+            refine_player_attributes(person);
         }
     }
 }

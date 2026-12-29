@@ -1,30 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2d0c[];
-struct T {
-    void fn_004c7950(u32, u32);
-    u32 fn_004c79a0(u32);
-    u32 fn_0085e960(u32, u32);
-};
-
-void T::fn_004c7950(u32 record, u32 argument)
+void ContractManager::add_staff_contract(Person *record, s32 argument)
 {
     u32 self = (u32)this;
-    u32 slot;
-    u32 index;
-    u32 table;
-    u32 entries;
-    slot = ((T *)self)->fn_004c79a0(1);
+    char *table;
+    char *entries;
+    u32 slot = ((ContractManager *)self)->get_free_contract_slot(1);
     if ((s32)slot < 0) {
         slot;
         return;
     }
+    u32 index = *(u32 *)record;
+    table = person_contract_index;
+    *(u32 *)((u32)table + index * 79u) = slot;
     index = *(u32 *)record;
-    table = *(u32 *)g_00ae2d0c;
-    *(u32 *)(table + index * 79u) = slot;
-    index = *(u32 *)record;
-    entries = *(u32 *)self;
-    *(u32 *)(entries + slot * 80u) = index;
-    entries = *(u32 *)self;
-    ((T *)(entries + slot * 80u))->fn_0085e960(record, argument);
+    entries = (char *)*(u32 *)self;
+    *(u32 *)((u32)entries + slot * 80u) = index;
+    entries = (char *)*(u32 *)self;
+    ((StaffContracts *)((u32)entries + slot * 80u))->set_new_contract(record, argument);
 }

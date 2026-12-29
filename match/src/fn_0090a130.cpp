@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0090a130(s32 a1, s32 a2)
+s32 compare_squad_ratings(s32 first, s32 second)
 {
-    return *(s16 *)(a2 + 4) - *(s16 *)(a1 + 4);
+    return *(s16 *)(second + 4) - *(s16 *)(first + 4);
 }

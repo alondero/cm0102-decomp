@@ -1,78 +1,53 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b8f18[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_004cf6d0(s32);
-    void fn_005563f0(s32);
-    void fn_0068d0d0(s32, s32);
-};
-
-void T::fn_005563f0(s32 a1)
+void Discipline::park_irrelevant_bans(Person *person)
 {
-    u8 whole_frame[528];
-    s32 self = (s32)this;
-
-
-
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    if (((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(a1) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009b8f18, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 608);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        char text[12];
+        u8 unused[516];
+    } frame;
+    s8 slot;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s8 value_6;
+    Continent *continent;
+    Nation *nation;
+    Club *club;
+    s32 second_contract;
+    s32 value_7;
+    Nation *nation_2;
+    if (contract_manager_2->find_second_contract(person) == 0) {
+        REPORT_ERROR(discipline_source, 608);
     } else {
-        v11 = ((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(a1);
-        v10 = *(s32 *)g_00ae23b4 + *(s32 *)(v11 + 4) * 581;
-        v2 = *(s32 *)a1 * 29 + *(s32 *)(self + 20);
-        v1 = 0;
-        v3 = v2;
-        while (v1 < 4) {
-            if (v1 != 3) {
-                v7 = *(s8 *)v3;
-                if (v7 != -1) {
-                    v6 = *(s32 *)(*(s32 *)self + v7 * 4);
-                    v12 = *(s32 *)(v6 + 23);
-                    if (v12 != -1) {
-                        v13 = *(s32 *)(v10 + 83);
-                        if (v13 != 0) {
-                            if (*(s32 *)v13 != v12) {
-                            } else {
+        second_contract = contract_manager_2->find_second_contract(person);
+        club = &clubs[*(s32 *)(second_contract + 4)];
+        value = *(s32 *)person * 29 + (s32)this->person_records;
+        slot = 0;
+        value_2 = value;
+        while (slot < 4) {
+            if (slot != 3) {
+                value_6 = *(s8 *)value_2;
+                if (value_6 != -1) {
+                    value_5 = ((s32 *)*(s32 *)this)[value_6];
+                    value_7 = *(s32 *)(value_5 + 23);
+                    if (value_7 != -1) {
+                        nation_2 = club->nation;
+                        if (nation_2 != 0) {
+                            if (*(s32 *)nation_2 == value_7) {
                                 goto L13_l;
                             }
                         }
                     } else {
-                        v5 = *(s32 *)(v6 + 27);
-                        if (v5 != -1) {
-                            v9 = *(s32 *)(v10 + 83);
-                            if (v9 != 0) {
-                                v8 = *(s32 *)(v9 + 113);
-                                if (v8 != 0 && *(s32 *)v8 == v5) {
+                        value_4 = *(s32 *)(value_5 + 27);
+                        if (value_4 != -1) {
+                            nation = club->nation;
+                            if (nation != 0) {
+                                continent = nation->continent;
+                                if (continent != 0 && *(s32 *)continent == value_4) {
                                     goto L13_l;
                                 }
                             }
@@ -80,21 +55,21 @@ void T::fn_005563f0(s32 a1)
                             goto L13_l;
                         }
                     }
-                    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 4) = v1;
-                    v4 = *(s32 *)v3;
-                    *(s32 *)(*(u8 (*)[12])(whole_frame + 0)) = *(s32 *)a1;
-                    *(s32 *)((*(u8 (*)[12])(whole_frame + 0)) + 5) = v4;
-                    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 9) = *(s8 *)(v3 + 4);
-                    ((T *)(self + 28))->fn_0068d0d0((u32)(*(u8 (*)[12])(whole_frame + 0)), 10);
-                    *(s32 *)v3 = -1;
-                    *(s8 *)(v3 + 4) = -1;
-                    *(s8 *)(v2 + 28) += 1;
+                    frame.text[4] = slot;
+                    value_3 = *(s32 *)value_2;
+                    *(s32 *)frame.text = *(s32 *)person;
+                    *(s32 *)&frame.text[5] = value_3;
+                    frame.text[9] = *(s8 *)(value_2 + 4);
+                    ((LinkedList *)&this->field_1c)->append_item((u32)frame.text, 10);
+                    *(s32 *)value_2 = -1;
+                    *(s8 *)(value_2 + 4) = -1;
+                    *(s8 *)(value + 28) += 1;
                 }
             }
         L13_l:;
             ;
-            v1 = v1 + 1;
-            v3 = v3 + 5;
+            slot++;
+            value_2 += 5;
         }
         return;
     }

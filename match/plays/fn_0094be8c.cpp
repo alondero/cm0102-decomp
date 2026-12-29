@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 /* Whether a number is whole: 0 no, 1 odd, 2 even. */
-extern "C" s32 fn_009510f1(double);
-extern "C" double fn_009510df(double);
 
 extern "C" s32 fn_0094be8c(double x)
 {

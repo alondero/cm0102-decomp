@@ -1,13 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0054a110();
-    u32 fn_0083b360();
-};
-
-u32 T::fn_0083b360()
+ShortlistManager *ShortlistManager::construct_record()
 {
     u32 self = (u32)this;
-    ((T *)(self + 0x1au))->fn_0054a110();
-    return self;
+    ((Date *)(self + 0x1au))->init_default_date_2();
+    return (ShortlistManager *)self;
 }

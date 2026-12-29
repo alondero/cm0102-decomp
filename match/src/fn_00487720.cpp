@@ -1,29 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-void fn_005428a0(s8, s32, s16, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_00487720(s32 a1, s32 a2)
+s32 compare_nation_names(s32 first, s32 second)
 {
-    u8 local_190[200];
-    u8 local_c8[200];
-    s8 v1;
-    s8 v2;
-    if (a1 == 0) {
+    char out_name[200];
+    char out_name_2[200];
+    if (first == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return -1;
     }
-    v2 = *(s8 *)a1;
-    v1 = *(s8 *)a2;
-    if (v2 < 1 || v2 > 31) {
+    s8 attribute = *(s8 *)first;
+    s8 attribute_2 = *(s8 *)second;
+    if (attribute < 1 || attribute > 31) {
         return 1;
     }
-    if (v1 < 1 || v1 > 31) {
+    if (attribute_2 < 1 || attribute_2 > 31) {
         return -1;
     }
-    fn_005428a0(v2, (u32)local_c8, 200, 1);
-    fn_005428a0(v1, (u32)local_190, 200, 1);
-    return fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    get_attribute_name(attribute, out_name_2, 200, 1);
+    get_attribute_name(attribute_2, out_name, 200, 1);
+    return compare_text_folded(out_name_2, out_name, 1, 0);
 }

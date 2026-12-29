@@ -1,40 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_0068d040();
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-};
-
-void fn_00469da0()
+void free_club_page_data()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v4 = ((T *)(u32)g_00b74450)->fn_007ff010(2);
-    v3 = ((T *)(u32)g_00b74450)->fn_007ff010(3);
-    v2 = ((T *)(u32)g_00b74450)->fn_007ff010(13);
-    v1 = ((T *)(u32)g_00b74450)->fn_007ff010(21);
-    if (v4 != 0) {
-        fn_00944c94(v4);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
+    CompScreens *list;
+    char *second_item;
+    char *first_item;
+    first_item = (char *)screens.get_page_value(2);
+    second_item = (char *)screens.get_page_value(3);
+    list = (CompScreens *)screens.get_page_value(13);
+    s32 page_value = screens.get_page_value(21);
+    if (first_item != 0) {
+        delete_object((s32)first_item);
+        screens.set_page_value(2, 0, 0);
     }
-    if (v3 != 0) {
-        fn_00944c94(v3);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, 0, 0);
+    if (second_item != 0) {
+        delete_object((s32)second_item);
+        screens.set_page_value(3, 0, 0);
     }
-    if (v2 != 0) {
-        ((T *)v2)->fn_0068d040();
-        fn_00944c94(v2);
-        ((T *)(u32)g_00b74450)->fn_007ff270(13, 0, 0);
+    if (list != 0) {
+        list->delete_all_items();
+        delete_object((s32)list);
+        screens.set_page_value(13, 0, 0);
     }
-    if (v1 != 0) {
-        fn_009452ca(v1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(21, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(22, 0, 0);
+    if (page_value != 0) {
+        free_memory(page_value);
+        screens.set_page_value(21, 0, 0);
+        screens.set_page_value(22, 0, 0);
     }
 }

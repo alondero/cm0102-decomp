@@ -1,30 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090cfc0(s32);
-
-void fn_00547f90(s32 a1)
+void fade_personal_opinions(Person *person)
 {
-    s32 v1;
-    if (a1 != 0) {
-        v1 = *(s32 *)(a1 + 101);
-        if (v1 != 0) {
-            if (*(s32 *)(v1 + 28) != 0 && fn_0090cfc0(*(s8 *)(a1 + 89) + 15) == 0) {
-                *(s32 *)(*(s32 *)(a1 + 101) + 28) = 0;
+    Preferences *preferences_2;
+    if (person != 0) {
+        preferences_2 = person->preferences;
+        if (preferences_2 != 0) {
+            if (preferences_2->favourite_staff[0] != 0 && random_below(person->loyalty + 15) == 0) {
+                person->preferences->favourite_staff[0] = 0;
             }
-            if (*(s32 *)(*(s32 *)(a1 + 101) + 32) != 0 && fn_0090cfc0(*(s8 *)(a1 + 89) + 15) == 0) {
-                *(s32 *)(*(s32 *)(a1 + 101) + 32) = 0;
+            if (person->preferences->favourite_staff[1] != 0 && random_below(person->loyalty + 15) == 0) {
+                person->preferences->favourite_staff[1] = 0;
             }
-            if (*(s32 *)(*(s32 *)(a1 + 101) + 36) != 0 && fn_0090cfc0(*(s8 *)(a1 + 89) + 15) == 0) {
-                *(s32 *)(*(s32 *)(a1 + 101) + 36) = 0;
+            if (person->preferences->favourite_staff[2] != 0 && random_below(person->loyalty + 15) == 0) {
+                person->preferences->favourite_staff[2] = 0;
             }
-            if (*(s32 *)(*(s32 *)(a1 + 101) + 40) != 0 && fn_0090cfc0(-*(s8 *)(a1 + 93) + 35) == 0) {
-                *(s32 *)(*(s32 *)(a1 + 101) + 40) = 0;
+            if (person->preferences->disliked_staff[0] != 0 && random_below(-person->temperament + 35) == 0) {
+                person->preferences->disliked_staff[0] = 0;
             }
-            if (*(s32 *)(*(s32 *)(a1 + 101) + 44) != 0 && fn_0090cfc0(-*(s8 *)(a1 + 93) + 35) == 0) {
-                *(s32 *)(*(s32 *)(a1 + 101) + 44) = 0;
+            if (person->preferences->disliked_staff[1] != 0 && random_below(-person->temperament + 35) == 0) {
+                person->preferences->disliked_staff[1] = 0;
             }
-            if (*(s32 *)(*(s32 *)(a1 + 101) + 48) != 0 && fn_0090cfc0(-*(s8 *)(a1 + 93) + 35) == 0) {
-                *(s32 *)(*(s32 *)(a1 + 101) + 48) = 0;
+            if (person->preferences->disliked_staff[2] != 0 && random_below(-person->temperament + 35) == 0) {
+                person->preferences->disliked_staff[2] = 0;
             }
         }
     }

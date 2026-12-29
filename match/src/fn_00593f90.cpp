@@ -1,56 +1,29 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c818c[];
-extern "C" u8 g_009cf7e8[];
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00593f90();
-    void fn_00594080();
-    void fn_00594610();
-};
-struct V10_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual s8 call(s32, s32); };
-struct V94_1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void call(); };
+SLOT(4, V10_0, s8, (s32, s32));
+SLOT(37, V94_1, void, ());
 
-void T::fn_00593f90()
+void FinFirst::advance_stage()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)(self + 48);
-    if (v3 >= *(s32 *)(self + 44) - 1) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c818c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 718);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    s32 current_stage = this->current_stage;
+    if (current_stage >= this->field_2c - 1) {
+        REPORT_ERROR(fin_first_source, 718);
         return;
     }
-    if (v3 == 2) {
-        if (((V10_0 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf7e8 * 4))->call(0, 1) == 0) {
+    if (current_stage == 2) {
+        if (((V10_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7e8])->call(0, 1) == 0) {
             return;
         }
-        ((V94_1 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf7e8 * 4))->call();
+        ((V94_1 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7e8])->call();
     }
-    switch (++*(s32 *)(self + 48)) {
+    switch (++this->current_stage) {
     case 1:
-        ((T *)self)->fn_00594080();
+        create_playoff_groups();
         break;
     case 3:
-        ((T *)self)->fn_00594610();
+        create_playoff_final();
         break;
     }
 }

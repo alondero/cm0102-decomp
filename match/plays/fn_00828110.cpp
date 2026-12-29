@@ -4,78 +4,78 @@ void before() {}
 
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 g_00987dc4[];
 extern "C" u8 g_00987df4[];
 extern "C" u8 g_00987e00[];
-extern "C" u8 g_009899d4[];
-extern "C" u8 g_009b5348[];
+extern "C" u8 picture_file_extension[];  // g_009899d4
+extern "C" u8 extra_data_folder[];  // g_009b5348
 extern "C" s8 g_009b5981;
-extern "C" s8 g_009b5984;
+extern "C" s8 current_language;  // g_009b5984
 extern "C" u8 g_009cc2ac[];
 extern "C" s32 g_009cd1fc;
 extern "C" s32 g_009cf2e4;
 extern "C" s32 g_009cf31c;
 extern "C" s32 g_009cf86c;
 extern "C" s32 g_009cf870;
-extern "C" u8 g_00a801dc[];
+extern "C" u8 setup_source[];  // g_00a801dc
 extern "C" u8 g_00a80340[];
 extern "C" u8 g_00a81354[];
 extern "C" u8 g_00a81384[];
 extern "C" u8 g_00a81394[];
 extern "C" u8 g_00a813a0[];
-extern "C" u8 g_00a813ac[];
+extern "C" u8 temp_file_pattern[];  // g_00a813ac
 extern "C" u8 g_00a813b4[];
 extern "C" u8 g_00a813c4[];
 extern "C" u8 g_00a813d4[];
-extern "C" s32 g_00ad9c60;
-extern "C" u8 g_00ad9c64[];
+extern "C" s32 award_manager;  // g_00ad9c60
+extern "C" u8 empty_text[];  // g_00ad9c64
 extern "C" s32 g_00ad9c6c;
-extern "C" s32 g_00ad9da8;
-extern "C" s32 g_00ad9dac;
-extern "C" s32 g_00ae1000;
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae2364[];
+extern "C" s32 club_history;  // g_00ad9da8
+extern "C" s32 club_records;  // g_00ad9dac
+extern "C" s32 contract_manager;  // g_00ae1000
+extern "C" u8 contract_manager_2[];  // g_00ae1050
+extern "C" u8 club_count[];  // g_00ae235c
+extern "C" u8 person_count[];  // g_00ae2364
 extern "C" s32 g_00ae23a8;
-extern "C" u8 g_00ae23b4[];
+extern "C" u8 clubs[];  // g_00ae23b4
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
+extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" s32 g_00ae28f0;
-extern "C" s32 g_00ae2a30;
+extern "C" s32 dispute_manager;  // g_00ae2a30
 extern "C" s32 g_00ae2a38;
 extern "C" s32 g_00ae2a3c;
-extern "C" s32 g_00ae2a58;
-extern "C" s32 g_00ae2a60;
+extern "C" s32 fixture_manager;  // g_00ae2a58
+extern "C" s32 fog_of_war;  // g_00ae2a60
 extern "C" s32 g_00ae2c74;
-extern "C" u8 g_00ae2c90[];
-extern "C" s16 g_00ae2c92;
+extern "C" u8 game_date[];  // g_00ae2c90
+extern "C" s16 game_year;  // g_00ae2c92
 extern "C" u8 g_00ae2c98[];
-extern "C" s32 g_00ae2d0c;
-extern "C" s32 g_00ae2d10;
+extern "C" s32 person_contract_index;  // g_00ae2d0c
+extern "C" s32 person_contract_count;  // g_00ae2d10
 extern "C" s32 g_00ae2d14;
 extern "C" s32 g_00ae2d18;
-extern "C" s32 g_00ae2d1c;
-extern "C" s32 g_00ae3138;
-extern "C" s32 g_00b5e134;
+extern "C" s32 sorted_club_ids;  // g_00ae2d1c
+extern "C" s32 game_settings;  // g_00ae3138
+extern "C" s32 host_countries;  // g_00b5e134
 extern "C" s32 g_00b63c98;
 extern "C" s32 g_00b63d28;
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b67a44;
-extern "C" s32 g_00b6b7c0;
+extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" s32 manager_manager;  // g_00b67a44
+extern "C" s32 match_stats;  // g_00b6b7c0
 extern "C" s32 g_00b6b7c8;
-extern "C" s32 g_00b74318;
+extern "C" s32 competition_manager;  // g_00b74318
 extern "C" s32 g_00b7431c;
 extern "C" s32 g_00b7433c;
-extern "C" s32 g_00b74340;
+extern "C" s32 officials_2;  // g_00b74340
 extern "C" s8 g_00b74348;
-extern "C" s32 g_00b7434c;
-extern "C" s32 g_00b74350;
-extern "C" s32 g_00b74430;
-extern "C" s32 g_00b74434;
-extern "C" s32 g_00b74448;
-extern "C" u8 g_00b74450[];
+extern "C" s32 player_regen;  // g_00b7434c
+extern "C" s32 player_stats;  // g_00b74350
+extern "C" s32 pundit_manager;  // g_00b74430
+extern "C" s32 reserve_fixture_manager;  // g_00b74434
+extern "C" s32 scout_manager;  // g_00b74448
+extern "C" u8 screens[];  // g_00b74450
 extern "C" u8 g_00dd6ec8[];
 extern "C" s32 g_00dd6ecc;
 extern "C" s8 g_00dd7114;
@@ -83,58 +83,58 @@ extern "C" s32 g_00dd711c;
 extern "C" s32 g_00dd7130;
 extern "C" s32 g_00dd7134;
 extern "C" s32 g_00dd7138;
-extern "C" s32 g_00dd7140;
-extern "C" s32 g_00dd7144;
-extern "C" s32 g_00dd7ee4;
-extern "C" s32 g_00dd7ef0;
+extern "C" s32 total_play_time;  // g_00dd7140
+extern "C" s32 session_start_time;  // g_00dd7144
+extern "C" s32 simulated_stats;  // g_00dd7ee4
+extern "C" s32 squad_numbers;  // g_00dd7ef0
 extern "C" s32 g_00dd7ef4;
-extern "C" s32 g_00dd7f00;
-extern "C" s32 g_00de1d08;
-extern "C" s32 g_00de1f44;
+extern "C" s32 staff_records;  // g_00dd7f00
+extern "C" s32 tactics_manager;  // g_00de1d08
+extern "C" s32 training_manager;  // g_00de1f44
 extern "C" s32 g_00de1f54;
 extern "C" s32 g_00de1f58;
-extern "C" s32 g_00de2f70;
-extern "C" s32 g_00de2f74;
-void fn_0041bc20();
-s32 fn_004c0aa0(s32, s32, s32);
-void fn_004c0c10(s32);
-s32 fn_00524d50(s32, s32);
-void fn_00524d70(s32);
-void fn_005267c0(s32);
-void fn_00532e00();
-void fn_00535a80(s32);
-void fn_00539750();
-void fn_00539ae0();
-s32 fn_0053b900(s32);
-s32 fn_0053d980(s32, s32, s32);
-void fn_0053db40(s32);
-void fn_00541e60();
-void fn_00544970();
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005cc850();
-void fn_005e8290(s32, s32, s32);
-void fn_005f2840();
-s32 fn_00669140();
-s32 fn_00669180();
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_007a1710();
-s32 fn_007a1820(s32);
-void fn_007a30c0(s32, s32);
-void fn_00830520();
-s32 fn_008386f0();
-void fn_00839920(s32, s32);
-void fn_00905d40();
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090c120(s32);
-void fn_0090cd50(s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" s32 fn_00944cf1(s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" s32 virtual_staff;  // g_00de2f70
+extern "C" s32 match_weather;  // g_00de2f74
+void verify_picture_names();  // fn_0041bc20
+s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
+void close_file_search(s32);  // fn_004c0c10
+s32 load_database_unflagged(s32, s32);  // fn_00524d50
+void prepare_staff_table(s32);  // fn_00524d70
+void compact_club_table(s32);  // fn_005267c0
+void scramble_database_people();  // fn_00532e00
+void initialise_players(s32);  // fn_00535a80
+void build_nation_name_ranges();  // fn_00539750
+void compact_history_records();  // fn_00539ae0
+s32 fn_0053b900(s32);  // is_human_club
+s32 is_foreign_player(s32, s32, s32);  // fn_0053d980
+void sort_club_id_list(s32);  // fn_0053db40
+void link_reserve_clubs();  // fn_00541e60
+void merge_reserves_into_parents();  // fn_00544970
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void run_game_days_until_now();  // fn_005cc850
+void show_message(s32, s32, s32);  // fn_005e8290
+void verify_history_files();  // fn_005f2840
+s32 number_active_nations();  // fn_00669140
+s32 run_nation_set_up();  // fn_00669180
+void format_text(s32, s32, ...);  // fn_0066f4e0
+s32 get_total_memory_megabytes();  // fn_007a1710
+s32 get_free_disk_megabytes(s32);  // fn_007a1820
+void load_player_config(s32, s32);  // fn_007a30c0
+void set_start_date();  // fn_00830520
+s32 build_competition_index();  // fn_008386f0
+void set_division_team_count(s32, s32);  // fn_00839920
+void check_euro_config();  // fn_00905d40
+s32 build_file_path(s32, s32);  // fn_0090bde0
+s32 does_file_exist(s32);  // fn_0090c120
+void delete_matching_temp_files(s32);  // fn_0090cd50
+s32 random_below(s32);  // fn_0090cfc0
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" s32 allocate_object(s32);  // fn_00944cf1
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" s32 allocate(s32);  // fn_00944e46
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 fn_00945a60(s32, s32);
 extern "C" s32 fn_00946ebb(s32);
 extern "C" s32 fn_00946fa0(s32, s32, s32);
@@ -177,19 +177,19 @@ struct fn_00413180 { u8 body[0xe0]; fn_00413180(s32); };
 struct fn_007f6760 { u8 body[0xe8]; fn_007f6760(s32); };
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
-    s32 fn_00417c10(s32, s32);
-    void fn_004c7560();
+    s32 copy_date(s32, s32);  // fn_00417c10
+    void init_all_staff_contracts();  // fn_004c7560
     s32 fn_0054cab0(s32, s32);
-    s32 fn_0054cdb0(s32, s32);
-    void fn_0059cf50();
-    s32 fn_005a9cf0(s32, s32, s32);
-    void fn_005d8480();
-    void fn_007e61c0();
-    void fn_00802f80(s32, s32, s32, s32);
-    void fn_00859dc0();
+    s32 get_days_since(s32, s32);  // fn_0054cdb0
+    void recalculate_wage_budgets();  // fn_0059cf50
+    s32 init_fix_man(s32, s32, s32);  // fn_005a9cf0
+    void save_game_config();  // fn_005d8480
+    void create_competition_children();  // fn_007e61c0
+    void send_message_packet(s32, s32, s32, s32);  // fn_00802f80
+    void number_all_league_squads();  // fn_00859dc0
 };
 
-u32 fn_00828110(u32 a1)
+u32 fn_00828110(u32 silent)
 {
     u8 whole_frame[2864];
     u8 dates[16];
@@ -206,1244 +206,1237 @@ u32 fn_00828110(u32 a1)
 
 
 
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s8 v30;
-    s8 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    s32 v65;
-    s32 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s32 v70;
-    s32 v71;
-    s32 v72;
-    s32 v73;
-    s32 v74;
-    s32 v75;
-    s32 v76;
-    s32 v77;
-    s32 v78;
-    s32 v79;
-    s32 v80;
-    s32 v81;
-    s32 v82;
-    s32 v83;
-    s32 v84;
-    s32 v85;
-    s32 v86;
-    s32 v87;
-    s32 v88;
-    s32 v89;
-    s32 v90;
-    s32 v91;
-    s32 v92;
-    s32 v93;
-    s32 v94;
-    s32 v95;
-    s32 v96;
-    s32 v97;
-    s32 v98;
-    s32 v99;
-    s32 v100;
-    s32 v101;
-    s32 v102;
-    s32 v103;
-    s32 v104;
-    s32 v105;
-    s32 v106;
-    s32 v107;
-    s32 v108;
-    s32 v109;
-    s32 v110;
-    s32 v111;
-    s32 v112;
-    s32 v113;
-    s32 v114;
-    s32 v115;
-    s32 v116;
-    s32 v117;
-    s32 v118;
-    s32 v119;
-    s32 v120;
-    s32 v121;
-    u16 v122;
-    u16 v123;
-    s32 v124;
-    s8 v125;
-    s32 v126;
-    s8 v127;
-    s8 v128;
-    s32 v129;
-    s8 v130;
-    s32 v131;
-    s8 v132;
-    s32 v133;
-    s32 v134;
-    s8 v135;
-    s32 v136;
-    s32 v137;
-    s8 v138;
-    s32 v139;
-    v2 = 0;
-    if (fn_007a1820(0) >= 25) {
-        if (g_009cd1fc == 0 || fn_007a1710() >= 50) {
+    s32 first;
+    s32 drive_path;
+    s32 value;
+    s32 value_2;
+    s8 value_3;
+    s32 arguments;
+    s32 count;
+    s32 value_4;
+    s32 unused;
+    s32 seat;
+    s32 second;
+    s32 value_5;
+    s32 unused_2;
+    s32 value_6;
+    s32 unused_3;
+    s32 value_7;
+    s32 unused_4;
+    s32 value_8;
+    s32 unused_5;
+    s32 value_9;
+    s32 unused_6;
+    s32 value_10;
+    s32 unused_7;
+    s32 value_11;
+    s32 unused_8;
+    s32 value_12;
+    s32 unused_9;
+    s32 count_2;
+    s32 club;
+    s8 value_13;
+    s8 value_14;
+    s32 value_15;
+    s32 value_16;
+    s32 is_human_club;
+    s32 value_17;
+    s32 value_18;
+    s32 is_human_club_2;
+    s32 value_19;
+    s32 value_20;
+    s32 is_human_club_3;
+    s32 value_21;
+    s32 value_22;
+    s32 unused_10;
+    s32 value_23;
+    s32 unused_11;
+    s32 value_24;
+    s32 unused_12;
+    s32 value_25;
+    s32 unused_13;
+    s32 value_26;
+    s32 unused_14;
+    s32 result;
+    s32 object;
+    s32 value_27;
+    s32 unused_15;
+    s32 value_28;
+    s32 unused_16;
+    s32 value_29;
+    s32 unused_17;
+    s32 value_30;
+    s32 unused_18;
+    s32 value_31;
+    s32 unused_19;
+    s32 value_32;
+    s32 unused_20;
+    s32 value_33;
+    s32 unused_21;
+    s32 value_34;
+    s32 unused_22;
+    s32 value_35;
+    s32 unused_23;
+    s32 value_36;
+    s32 unused_24;
+    s32 value_37;
+    s32 unused_25;
+    s32 value_38;
+    s32 unused_26;
+    s32 value_39;
+    s32 unused_27;
+    s32 value_40;
+    s32 unused_28;
+    s32 value_41;
+    s32 unused_29;
+    s32 value_42;
+    s32 value_43;
+    s32 value_44;
+    s32 value_45;
+    s32 unused_30;
+    s32 seat_2;
+    s32 value_46;
+    s32 unused_31;
+    s32 value_47;
+    s32 unused_32;
+    s32 value_48;
+    s32 unused_33;
+    s32 value_49;
+    s32 unused_34;
+    s32 value_50;
+    s32 unused_35;
+    s32 value_51;
+    s32 unused_36;
+    s32 value_52;
+    s32 unused_37;
+    s32 value_53;
+    s32 count_3;
+    s32 left;
+    s32 unused_38;
+    s32 value_54;
+    s32 value_55;
+    s32 count_4;
+    s32 memory;
+    s32 value_56;
+    s32 i;
+    s32 left_2;
+    s32 value_57;
+    s32 memory_2;
+    s32 left_3;
+    s32 value_58;
+    s32 value_59;
+    s32 person;
+    s32 dates_2;
+    u16 value_60;
+    u16 value_61;
+    s32 value_62;
+    s8 value_63;
+    s32 days_since;
+    s8 result_2;
+    s8 limit;
+    s32 value_64;
+    s8 value_65;
+    s32 value_66;
+    s8 value_67;
+    s32 value_68;
+    s32 club_list;
+    s8 database_size;
+    s32 data_folder;
+    s32 value_69;
+    s8 value_70;
+    s32 drive;
+    drive_path = 0;
+    if (get_free_disk_megabytes(0) >= 25) {
+        if (g_009cd1fc == 0 || get_total_memory_megabytes() >= 50) {
             while (1) {
                 if (GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 732))) != 0) {
-                    v138 = 0;
+                    value_70 = 0;
                     if (*(s8 *)&(*(u8 (*)[200])(whole_frame + 732)) != 0) {
-                        v139 = (u32)(*(u8 (*)[200])(whole_frame + 732));
+                        drive = (u32)(*(u8 (*)[200])(whole_frame + 732));
                         do {
-                            if (GetDriveTypeA(v139) == 5) {
-                                fn_00944c9f((u32)(*(u8 (*)[260])(whole_frame + 1532)), (u32)g_00987e00, v139, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                                if (fn_004c0aa0((u32)(*(u8 (*)[260])(whole_frame + 1532)), (u32)(*(u8 (*)[276])(whole_frame + 2052)), 0) != 0) {
-                                    fn_004c0c10((u32)(*(u8 (*)[276])(whole_frame + 2052)));
+                            if (GetDriveTypeA(drive) == 5) {
+                                print_to_text((u32)(*(u8 (*)[260])(whole_frame + 1532)), (u32)g_00987e00, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                                if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 1532)), (u32)(*(u8 (*)[276])(whole_frame + 2052)), 0) != 0) {
+                                    close_file_search((u32)(*(u8 (*)[276])(whole_frame + 2052)));
                                 } else {
                                 L14_l:;
                                     ;
                                     if (g_00ae23a8 == 0) {
-                                        v136 = fn_0090bde0((u32)g_009b5348, (u32)g_00ad9c64);
-                                        strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 2328)), (s8 *)v136);
-                                        if (fn_00524d50((u32)(*(u8 (*)[260])(whole_frame + 2328)), 1) == 0) {
+                                        data_folder = build_file_path((u32)extra_data_folder, (u32)empty_text);
+                                        strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 2328)), (s8 *)data_folder);
+                                        if (load_database_unflagged((u32)(*(u8 (*)[260])(whole_frame + 2328)), 1) == 0) {
                                             {
-                                                fn_00944cff((u32)g_00a801dc, 0, 0, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1e3d);
-                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                                *(s32 *)g_00b67a34 = v2;
+                                                split_path((u32)setup_source, 0, 0, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1e3d);
+                                                show_message((u32)error_title, (u32)message_text, 0);
+                                                *(s32 *)left_button_down = drive_path;
                                             }
-                                            v1 = 0;
-                                            return v1;
+                                            first = 0;
+                                            return first;
                                         }
-                                        ((T *)g_00ae3138)->fn_005d8480();
+                                        ((T *)game_settings)->save_game_config();
                                     }
-                                    fn_00541e60();
-                                    if (fn_00945a60((u32)g_00ae2c98, (u32)g_009899d4) != 0) {
-                                        fn_0041bc20();
+                                    link_reserve_clubs();
+                                    if (fn_00945a60((u32)g_00ae2c98, (u32)picture_file_extension) != 0) {
+                                        verify_picture_names();
                                     }
                                     if (fn_00945a60((u32)g_00ae2c98, (u32)g_00a813d4) != 0) {
-                                        fn_005f2840();
+                                        verify_history_files();
                                     }
                                     if (fn_00945a60((u32)g_00ae2c98, (u32)g_00a813c4) != 0) {
-                                        fn_007a30c0(0x203b, 1);
+                                        load_player_config(0x203b, 1);
                                     }
                                     if (fn_00945a60((u32)g_00ae2c98, (u32)g_00a813b4) != 0) {
-                                        fn_00905d40();
+                                        check_euro_config();
                                     }
-                                    fn_00539750();
-                                    fn_00539ae0();
-                                    v135 = *(s32 *)(g_00ae3138 + 4) & 7;
-                                    g_00dd7114 = v135;
-                                    fn_00524d70(v135);
-                                    fn_005267c0(g_00dd7114);
+                                    build_nation_name_ranges();
+                                    compact_history_records();
+                                    database_size = *(s32 *)(game_settings + 4) & 7;
+                                    g_00dd7114 = database_size;
+                                    prepare_staff_table(database_size);
+                                    compact_club_table(g_00dd7114);
                                     if (*(s8 *)(g_00ae23a8 + g_009cf31c * 290 + 284) != 0) {
-                                        fn_00839920(g_009cf86c, 14);
-                                        fn_00839920(g_009cf870, 14);
+                                        set_division_team_count(g_009cf86c, 14);
+                                        set_division_team_count(g_009cf870, 14);
                                     }
-                                    fn_00544970();
-                                    v134 = fn_00944e46(*(s32 *)g_00ae235c * 4);
-                                    g_00ae2d1c = v134;
-                                    if (v134 == 0) {
+                                    merge_reserves_into_parents();
+                                    club_list = allocate(*(s32 *)club_count * 4);
+                                    sorted_club_ids = club_list;
+                                    if (club_list == 0) {
                                         {
-                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1ea0);
-                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                            *(s32 *)g_00b67a34 = 0;
+                                            split_path((u32)setup_source, 0, 0, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                            print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1ea0);
+                                            show_message((u32)error_title, (u32)message_text, 0);
+                                            *(s32 *)left_button_down = 0;
                                         }
-                                        fn_005cc7d0();
-                                        fn_005a8f60();
-                                        fn_00945934(-1);
+                                        shut_down_game();
+                                        do_nothing_finland_awards();
+                                        exit_program(-1);
                                     }
-                                    fn_0053db40(1);
-                                    fn_00830520();
-                                    ((T *)(u32)g_00dd6ec8)->fn_00417c10((u32)(dates + 8), ((T *)(u32)g_00dd6ec8)->fn_0054cab0((u32)dates, 4));
-                                    v133 = *(s32 *)g_00ae2364;
-                                    g_00ae2d10 = v133;
-                                    v116 = fn_00944e46(v133 * 79);
-                                    g_00ae2d0c = v116;
-                                    if (v116 == 0) {
+                                    sort_club_id_list(1);
+                                    set_start_date();
+                                    ((T *)(u32)g_00dd6ec8)->copy_date((u32)(dates + 8), ((T *)(u32)g_00dd6ec8)->fn_0054cab0((u32)dates, 4));
+                                    value_68 = *(s32 *)person_count;
+                                    person_contract_count = value_68;
+                                    memory_2 = allocate(value_68 * 79);
+                                    person_contract_index = memory_2;
+                                    if (memory_2 == 0) {
                                         {
-                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1eaf);
-                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                            *(s32 *)g_00b67a34 = 0;
+                                            split_path((u32)setup_source, 0, 0, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                            print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1eaf);
+                                            show_message((u32)error_title, (u32)message_text, 0);
+                                            *(s32 *)left_button_down = 0;
                                         }
-                                        fn_005cc7d0();
-                                        fn_005a8f60();
-                                        fn_00945934(-1);
+                                        shut_down_game();
+                                        do_nothing_finland_awards();
+                                        exit_program(-1);
                                     }
-                                    v120 = *(s32 *)g_00ae23bc;
-                                    v119 = v120;
-                                    for (v113 = 0; v113 < *(s32 *)g_00ae2364; v113 = v113 + 1, v119 = v119 + 110) {
-                                        *(s32 *)v116 = -1;
-                                        v132 = *(s8 *)(v116 + 11) & 128;
-                                        *(s32 *)(v116 + 4) = -1;
-                                        *(s8 *)(v116 + 8) = 0;
-                                        *(s8 *)(v116 + 11) = v132;
-                                        v131 = g_00dd6ecc;
+                                    person = *(s32 *)g_00ae23bc;
+                                    value_59 = person;
+                                    for (i = 0; i < *(s32 *)person_count; i = i + 1, value_59 = value_59 + 110) {
+                                        *(s32 *)memory_2 = -1;
+                                        value_67 = *(s8 *)(memory_2 + 11) & 128;
+                                        *(s32 *)(memory_2 + 4) = -1;
+                                        *(s8 *)(memory_2 + 8) = 0;
+                                        *(s8 *)(memory_2 + 11) = value_67;
+                                        value_66 = g_00dd6ecc;
                                         *(s32 *)(dates + 8) = *(s32 *)g_00dd6ec8;
-                                        *(s32 *)((u8 *)(dates + 8) + 4) = v131;
-                                        if (date_earlier((u32)(u8 *)(dates + 8), v119 + 43 + 19) != 0) {
-                                            ((T *)(v119 + 43 + 19))->fn_00417c10((u32)(whole_frame + 724), (u32)g_00dd6ec8);
+                                        *(s32 *)((u8 *)(dates + 8) + 4) = value_66;
+                                        if (date_earlier((u32)(u8 *)(dates + 8), value_59 + 43 + 19) != 0) {
+                                            ((T *)(value_59 + 43 + 19))->copy_date((u32)(whole_frame + 724), (u32)g_00dd6ec8);
                                         }
-                                        v126 = ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v119 + 43 + 19), *(s32 *)(v119 + 43 + 23));
-                                        if (*(s32 *)(v119 + 43 + 54) != 0 && *(s32 *)(v119 + 43 + 14) != 0) {
-                                            v129 = *(s8 *)(v119 + 43 + 43);
-                                            if (v126 < -(v129 * 10) + 415) {
-                                                v128 = (s32)((double)v129 * 0.5);
-                                                if (v126 < 215) {
-                                                    v127 = fn_0090cfc0(v128);
-                                                    v130 = 26;
+                                        days_since = ((T *)(u32)game_date)->get_days_since(*(s32 *)(value_59 + 43 + 19), *(s32 *)(value_59 + 43 + 23));
+                                        if (*(s32 *)(value_59 + 43 + 54) != 0 && *(s32 *)(value_59 + 43 + 14) != 0) {
+                                            value_64 = *(s8 *)(value_59 + 43 + 43);
+                                            if (days_since < -(value_64 * 10) + 415) {
+                                                limit = (s32)((double)value_64 * 0.5);
+                                                if (days_since < 215) {
+                                                    result_2 = random_below(limit);
+                                                    value_65 = 26;
                                                 } else {
-                                                    v127 = fn_0090cfc0(v128);
-                                                    v130 = 21;
+                                                    result_2 = random_below(limit);
+                                                    value_65 = 21;
                                                 }
-                                                *(s8 *)(v116 + 10) = v130 - v128 - v127;
-                                                if (*(s32 *)(v119 + 43 - 17) == 0) {
-                                                    *(s32 *)(v119 + 43 - 17) = g_00ae23a8 + g_009cf2e4 * 290;
+                                                *(s8 *)(memory_2 + 10) = value_65 - limit - result_2;
+                                                if (*(s32 *)(value_59 + 43 - 17) == 0) {
+                                                    *(s32 *)(value_59 + 43 - 17) = g_00ae23a8 + g_009cf2e4 * 290;
                                                 }
-                                                if (v126 < 275 && fn_0053d980(v120, *(s32 *)(v119 + 43 - 17), 1) != 0) {
-                                                    *(s8 *)(v116 + 10) += fn_0090cfc0(5) + 5;
+                                                if (days_since < 275 && is_foreign_player(person, *(s32 *)(value_59 + 43 - 17), 1) != 0) {
+                                                    *(s8 *)(memory_2 + 10) += random_below(5) + 5;
                                                 }
-                                                v125 = (s32)((double)*(s16 *)(*(s32 *)(v119 + 43 + 54) + 5) * 0.15);
-                                                if (*(u8 *)(v116 + 10) > v125) {
-                                                    *(s8 *)(v116 + 10) = v125;
-                                                    goto L52_l;
+                                                value_63 = (s32)((double)*(s16 *)(*(s32 *)(value_59 + 43 + 54) + 5) * 0.15);
+                                                if (*(u8 *)(memory_2 + 10) > value_63) {
+                                                    *(s8 *)(memory_2 + 10) = value_63;
                                                 }
                                                 goto L52_l;
                                             }
                                         }
-                                        *(s8 *)(v116 + 10) = 0;
+                                        *(s8 *)(memory_2 + 10) = 0;
                                     L52_l:;
                                         ;
-                                        v121 = *(s32 *)g_00dd6ec8;
-                                        v124 = g_00dd6ecc;
-                                        *(s32 *)dates = v121;
-                                        v123 = *(u16 *)((u8 *)dates + 2);
-                                        *(s32 *)((u8 *)dates + 4) = v124;
-                                        v122 = *(u16 *)(v119 + 43);
-                                        if (v123 < v122 || v123 <= v122 && (s16)v121 < *(s16 *)(v119 + 43 - 2)) {
-                                            ((T *)(v119 + 43 - 2))->fn_00417c10((u32)(whole_frame + 716), (u32)g_00dd6ec8);
+                                        dates_2 = *(s32 *)g_00dd6ec8;
+                                        value_62 = g_00dd6ecc;
+                                        *(s32 *)dates = dates_2;
+                                        value_61 = *(u16 *)((u8 *)dates + 2);
+                                        *(s32 *)((u8 *)dates + 4) = value_62;
+                                        value_60 = *(u16 *)(value_59 + 43);
+                                        if (value_61 < value_60 || value_61 <= value_60 && (s16)dates_2 < *(s16 *)(value_59 + 43 - 2)) {
+                                            ((T *)(value_59 + 43 - 2))->copy_date((u32)(whole_frame + 716), (u32)g_00dd6ec8);
                                         }
-                                        *(s8 *)(v116 + 13) = 0;
-                                        v117 = 5;
-                                        *(s8 *)(v116 + 12) = *(s8 *)(v116 + 12) & 253;
-                                        v118 = v116 + 18;
-                                        do {
-                                            *(s32 *)(v118 - 4) = -1;
-                                            *(s8 *)v118 = 0;
-                                            v118 = v118 + 5;
-                                            v117 = v117 - 1;
-                                        } while (v117 != 0);
-                                        v115 = v116 + 43;
-                                        v114 = 2;
-                                        do {
-                                            *(s32 *)(v115 + 8) = -1;
-                                            *(s32 *)v115 = -1;
-                                            *(s32 *)(v115 + 4) = -1;
-                                            *(s32 *)(v115 - 4) = -1;
-                                            *(s32 *)(v115 + 12) = -1;
-                                            v115 = v115 + 20;
-                                            v114 = v114 - 1;
-                                        } while (v114 != 0);
-                                        v120 = v120 + 110;
-                                        v116 = v116 + 79;
+                                        *(s8 *)(memory_2 + 13) = 0;
+                                        *(s8 *)(memory_2 + 12) = *(s8 *)(memory_2 + 12) & 253;
+                                        value_58 = memory_2 + 18;
+                                        for (left_3 = 5; left_3 != 0; left_3--) {
+                                            *(s32 *)(value_58 - 4) = -1;
+                                            *(s8 *)value_58 = 0;
+                                            value_58 += 5;
+                                        }
+                                        value_57 = memory_2 + 43;
+                                        for (left_2 = 2; left_2 != 0; left_2--) {
+                                            *(s32 *)(value_57 + 8) = -1;
+                                            *(s32 *)value_57 = -1;
+                                            *(s32 *)(value_57 + 4) = -1;
+                                            *(s32 *)(value_57 - 4) = -1;
+                                            *(s32 *)(value_57 + 12) = -1;
+                                            value_57 += 20;
+                                        }
+                                        person += 110;
+                                        memory_2 += 79;
                                     }
-                                    v112 = *(s32 *)g_00ae235c;
-                                    g_00ae2d18 = v112;
-                                    v111 = fn_00944e46(v112 * 6);
-                                    v2 = 0;
-                                    g_00ae2d14 = v111;
-                                    if (v111 == 0) {
+                                    value_56 = *(s32 *)club_count;
+                                    g_00ae2d18 = value_56;
+                                    memory = allocate(value_56 * 6);
+                                    drive_path = 0;
+                                    g_00ae2d14 = memory;
+                                    if (memory == 0) {
                                         {
-                                            fn_00944cff((u32)g_00a801dc, 0, 0, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1f0c);
-                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                                            *(s32 *)g_00b67a34 = 0;
+                                            split_path((u32)setup_source, 0, 0, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                            print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1f0c);
+                                            show_message((u32)error_title, (u32)message_text, 0);
+                                            *(s32 *)left_button_down = 0;
                                         }
-                                        fn_005cc7d0();
-                                        fn_005a8f60();
-                                        fn_00945934(-1);
+                                        shut_down_game();
+                                        do_nothing_finland_awards();
+                                        exit_program(-1);
                                     }
-                                    v110 = 0;
-                                    if (*(s32 *)g_00ae235c > 0) {
-                                        v89 = -1;
+                                    count_4 = 0;
+                                    if (*(s32 *)club_count > 0) {
+                                        seat_2 = -1;
                                         do {
-                                            *(s32 *)v111 = -1;
-                                            *(s8 *)(v111 + 4) = 0;
-                                            *(s8 *)(v111 + 5) = 0;
-                                            v110 = v110 + 1;
-                                            v111 = v111 + 6;
-                                        } while (v110 < *(s32 *)g_00ae235c);
+                                            *(s32 *)memory = -1;
+                                            *(s8 *)(memory + 4) = 0;
+                                            *(s8 *)(memory + 5) = 0;
+                                            count_4++;
+                                            memory += 6;
+                                        } while (count_4 < *(s32 *)club_count);
                                     } else {
-                                        v89 = -1;
+                                        seat_2 = -1;
                                     }
-                                    g_00dd7144 = fn_00946ebb((u32)&(*(s32 *)(whole_frame + 512)));
-                                    v105 = 0;
-                                    g_00dd7140 = 0;
-                                    if (*(s32 *)g_00ae235c > 0) {
+                                    session_start_time = fn_00946ebb((u32)&(*(s32 *)(whole_frame + 512)));
+                                    count_3 = 0;
+                                    total_play_time = 0;
+                                    if (*(s32 *)club_count > 0) {
                                         do {
-                                            *(s32 *)(v105 * 581 + *(s32 *)g_00ae23b4 + 475) = -1;
-                                            v106 = 50;
-                                            v109 = v105 * 581;
-                                            do {
-                                                v108 = *(s32 *)(v109 + *(s32 *)g_00ae23b4 + 215);
-                                                if (v108 != 0 && *(s32 *)(v108 + 57) == 0) {
-                                                    *(s32 *)(v108 + 57) = *(s32 *)g_00ae23b4 + v105 * 581;
+                                            *(s32 *)(count_3 * 581 + *(s32 *)clubs + 475) = -1;
+                                            value_55 = count_3 * 581;
+                                            for (left = 50; left != 0; left--) {
+                                                value_54 = *(s32 *)(value_55 + *(s32 *)clubs + 215);
+                                                if (value_54 != 0 && *(s32 *)(value_54 + 57) == 0) {
+                                                    *(s32 *)(value_54 + 57) = *(s32 *)clubs + count_3 * 581;
                                                 }
-                                                v109 = v109 + 4;
-                                                v106 = v106 - 1;
-                                            } while (v106 != 0);
-                                            v105 = v105 + 1;
-                                        } while (v105 < *(s32 *)g_00ae235c);
-                                        v89 = -1;
+                                                value_55 += 4;
+                                            }
+                                            count_3++;
+                                        } while (count_3 < *(s32 *)club_count);
+                                        seat_2 = -1;
                                     }
-                                    fn_00535a80((u32)g_00ae2c90);
+                                    initialise_players((u32)game_date);
                                     if (g_00b74348 != 0 || g_009b5981 == 0) {
-                                        fn_00532e00();
+                                        scramble_database_people();
                                     }
-                                    v1 = 1;
-                                    v11 = 1;
-                                    v104 = 2;
-                                    v7 = 1;
-                                    while (v7 <= 2) {
-                                        if (v7 == v104) {
-                                            fn_0066f4e0((u32)(*(u8 (*)[200])(whole_frame + 516)), (u32)g_009cc2ac);
-                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), v1, v11, v89);
-                                            fn_0090cd50((u32)g_00a813ac);
-                                            if (fn_007a1820(v2) >= 25) {
-                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                    first = 1;
+                                    second = 1;
+                                    value_53 = 2;
+                                    count = 1;
+                                    while (count <= 2) {
+                                        if (count == value_53) {
+                                            format_text((u32)(*(u8 (*)[200])(whole_frame + 516)), (u32)g_009cc2ac);
+                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), first, second, seat_2);
+                                            delete_matching_temp_files((u32)temp_file_pattern);
+                                            if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                     goto L427_l;
                                                 }
-                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 2, v11, v89);
-                                                if (fn_00669140() == 0) {
+                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 2, second, seat_2);
+                                                if (number_active_nations() == 0) {
                                                     {
-                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1f6d);
-                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                        *(s32 *)g_00b67a34 = v2;
+                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1f6d);
+                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                        *(s32 *)left_button_down = drive_path;
                                                     }
-                                                    v1 = 0;
-                                                    return v1;
+                                                    first = 0;
+                                                    return first;
                                                 }
-                                                if (fn_007a1820(v2) >= 25) {
-                                                    if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                    if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                         goto L427_l;
                                                     }
-                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 3, v11, v89);
-                                                    v102 = (u32)new fn_00893dc0(v2);
-                                                    g_00de1d08 = v102;
-                                                    if (v102 == v2) {
+                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 3, second, seat_2);
+                                                    value_52 = (u32)new fn_00893dc0(drive_path);
+                                                    tactics_manager = value_52;
+                                                    if (value_52 == drive_path) {
                                                         {
-                                                            fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1f82);
-                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                            *(s32 *)g_00b67a34 = v2;
+                                                            split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1f82);
+                                                            show_message((u32)error_title, (u32)message_text, drive_path);
+                                                            *(s32 *)left_button_down = drive_path;
                                                         }
-                                                        v1 = 0;
-                                                        return v1;
+                                                        first = 0;
+                                                        return first;
                                                     }
-                                                    if (fn_007a1820(v2) >= 25) {
-                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                    if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                             goto L427_l;
                                                         }
-                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 4, v11, v89);
-                                                        v100 = (u32)new fn_005fb430(v2);
-                                                        g_00b63c98 = v100;
-                                                        if (v100 == v2) {
+                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 4, second, seat_2);
+                                                        value_51 = (u32)new fn_005fb430(drive_path);
+                                                        g_00b63c98 = value_51;
+                                                        if (value_51 == drive_path) {
                                                             {
-                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1f97);
-                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                *(s32 *)g_00b67a34 = v2;
+                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1f97);
+                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                *(s32 *)left_button_down = drive_path;
                                                             }
-                                                            v1 = 0;
-                                                            return v1;
+                                                            first = 0;
+                                                            return first;
                                                         }
-                                                        if (fn_007a1820(v2) >= 25) {
-                                                            if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                        if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                            if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                 goto L427_l;
                                                             }
-                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 5, v11, v89);
-                                                            v98 = (u32)new fn_007f6760(v2);
-                                                            g_00b74448 = v98;
-                                                            if (v98 == v2) {
+                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 5, second, seat_2);
+                                                            value_50 = (u32)new fn_007f6760(drive_path);
+                                                            scout_manager = value_50;
+                                                            if (value_50 == drive_path) {
                                                                 {
-                                                                    fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1fac);
-                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                    *(s32 *)g_00b67a34 = v2;
+                                                                    split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1fac);
+                                                                    show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                    *(s32 *)left_button_down = drive_path;
                                                                 }
-                                                                v1 = 0;
-                                                                return v1;
+                                                                first = 0;
+                                                                return first;
                                                             }
-                                                            if (fn_007a1820(v2) >= 25) {
-                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                            if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                     goto L427_l;
                                                                 }
-                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 6, v11, v89);
-                                                                v96 = (u32)new fn_00785b20(v2);
-                                                                g_00b7431c = v96;
-                                                                if (v96 == v2) {
+                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 6, second, seat_2);
+                                                                value_49 = (u32)new fn_00785b20(drive_path);
+                                                                g_00b7431c = value_49;
+                                                                if (value_49 == drive_path) {
                                                                     {
-                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1fc1);
-                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1fc1);
+                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                        *(s32 *)left_button_down = drive_path;
                                                                     }
-                                                                    v1 = 0;
-                                                                    return v1;
+                                                                    first = 0;
+                                                                    return first;
                                                                 }
-                                                                if (fn_007a1820(v2) >= 25) {
-                                                                    if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                    if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                         goto L427_l;
                                                                     }
-                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 7, v11, v89);
-                                                                    v94 = (u32)new fn_005c1f80();
-                                                                    g_00ae2c74 = v94;
-                                                                    if (v94 == v2) {
+                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 7, second, seat_2);
+                                                                    value_48 = (u32)new fn_005c1f80();
+                                                                    g_00ae2c74 = value_48;
+                                                                    if (value_48 == drive_path) {
                                                                         {
-                                                                            fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1fd6);
-                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                            *(s32 *)g_00b67a34 = v2;
+                                                                            split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1fd6);
+                                                                            show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                            *(s32 *)left_button_down = drive_path;
                                                                         }
-                                                                        v1 = 0;
-                                                                        return v1;
+                                                                        first = 0;
+                                                                        return first;
                                                                     }
-                                                                    if (fn_007a1820(v2) >= 25) {
-                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                    if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                             goto L427_l;
                                                                         }
-                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 8, v11, v89);
-                                                                        v92 = (u32)new fn_00903360();
-                                                                        g_00de1f58 = v92;
-                                                                        if (v92 == v2) {
+                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 8, second, seat_2);
+                                                                        value_47 = (u32)new fn_00903360();
+                                                                        g_00de1f58 = value_47;
+                                                                        if (value_47 == drive_path) {
                                                                             {
-                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x1feb);
-                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x1feb);
+                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                *(s32 *)left_button_down = drive_path;
                                                                             }
-                                                                            v1 = 0;
-                                                                            return v1;
+                                                                            first = 0;
+                                                                            return first;
                                                                         }
-                                                                        if (fn_007a1820(v2) >= 25) {
-                                                                            if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                        if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                            if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                 goto L427_l;
                                                                             }
-                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 9, v11, v89);
-                                                                            v90 = (u32)new fn_004c5fe0();
-                                                                            g_00ae1000 = v90;
-                                                                            if (v90 == v2) {
+                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 9, second, seat_2);
+                                                                            value_46 = (u32)new fn_004c5fe0();
+                                                                            contract_manager = value_46;
+                                                                            if (value_46 == drive_path) {
                                                                                 {
-                                                                                    fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2000);
-                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                    *(s32 *)g_00b67a34 = v2;
+                                                                                    split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2000);
+                                                                                    show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                    *(s32 *)left_button_down = drive_path;
                                                                                 }
-                                                                                v1 = 0;
-                                                                                return v1;
+                                                                                first = 0;
+                                                                                return first;
                                                                             }
-                                                                            if (fn_007a1820(v2) >= 25) {
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                            if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L427_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 10, v11, v89);
-                                                                                v87 = (u32)new fn_00868390(v2);
-                                                                                g_00dd7f00 = v87;
-                                                                                if (v87 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 10, second, seat_2);
+                                                                                value_45 = (u32)new fn_00868390(drive_path);
+                                                                                staff_records = value_45;
+                                                                                if (value_45 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2015);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2015);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                v85 = *(s32 *)(g_00ae3138 + 4);
-                                                                                if ((v85 & 1024) != 0) {
-                                                                                    v84 = 0x1388;
+                                                                                value_43 = *(s32 *)(game_settings + 4);
+                                                                                if ((value_43 & 1024) != 0) {
+                                                                                    value_42 = 0x1388;
                                                                                 } else {
-                                                                                    v84 = (v85 & 2048) != 0 ? 0x4e20 : 0x2710;
+                                                                                    value_42 = (value_43 & 2048) != 0 ? 0x4e20 : 0x2710;
                                                                                 }
-                                                                                v86 = (u32)(v84 * 3450) >> 20;
-                                                                                if (v86 == 0) {
-                                                                                    v86 = 25;
+                                                                                value_44 = (u32)(value_42 * 3450) >> 20;
+                                                                                if (value_44 == 0) {
+                                                                                    value_44 = 25;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < v86) {
+                                                                                if (get_free_disk_megabytes(drive_path) < value_44) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 11, v11, -1);
-                                                                                v82 = (u32)new fn_00729000(v2, v84);
-                                                                                g_00b6b7c0 = v82;
-                                                                                if (v82 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 11, second, -1);
+                                                                                value_41 = (u32)new fn_00729000(drive_path, value_42);
+                                                                                match_stats = value_41;
+                                                                                if (value_41 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2037);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2037);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 12, v11, -1);
-                                                                                v80 = (u32)new fn_00444520(v2);
-                                                                                g_00ad9dac = v80;
-                                                                                if (v80 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 12, second, -1);
+                                                                                value_40 = (u32)new fn_00444520(drive_path);
+                                                                                club_records = value_40;
+                                                                                if (value_40 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x204c);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x204c);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 13, v11, -1);
-                                                                                v78 = (u32)new fn_007bfd50(v2);
-                                                                                g_00b74350 = v78;
-                                                                                if (v78 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 13, second, -1);
+                                                                                value_39 = (u32)new fn_007bfd50(drive_path);
+                                                                                player_stats = value_39;
+                                                                                if (value_39 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2061);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2061);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 14, v11, -1);
-                                                                                v76 = (u32)new fn_00442ab0(v2);
-                                                                                g_00ad9da8 = v76;
-                                                                                if (v76 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 14, second, -1);
+                                                                                value_38 = (u32)new fn_00442ab0(drive_path);
+                                                                                club_history = value_38;
+                                                                                if (value_38 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2076);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2076);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 15, v11, -1);
-                                                                                v74 = (u32)new fn_005f97c0();
-                                                                                g_00b5e134 = v74;
-                                                                                if (v74 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 15, second, -1);
+                                                                                value_37 = (u32)new fn_005f97c0();
+                                                                                host_countries = value_37;
+                                                                                if (value_37 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x208b);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x208b);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 16, v11, -1);
-                                                                                v72 = (u32)new fn_005554a0(v2);
-                                                                                g_00ae28f0 = v72;
-                                                                                if (v72 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 16, second, -1);
+                                                                                value_36 = (u32)new fn_005554a0(drive_path);
+                                                                                g_00ae28f0 = value_36;
+                                                                                if (value_36 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x20a0);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x20a0);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 17, v11, -1);
-                                                                                v70 = (u32)new fn_00413180(v2);
-                                                                                g_00ad9c60 = v70;
-                                                                                if (v70 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 17, second, -1);
+                                                                                value_35 = (u32)new fn_00413180(drive_path);
+                                                                                award_manager = value_35;
+                                                                                if (value_35 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x20b5);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x20b5);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 18, v11, -1);
-                                                                                v68 = (u32)new fn_005a4fc0(v2);
-                                                                                g_00ae2a3c = v68;
-                                                                                if (v68 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 18, second, -1);
+                                                                                value_34 = (u32)new fn_005a4fc0(drive_path);
+                                                                                g_00ae2a3c = value_34;
+                                                                                if (value_34 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x20c9);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x20c9);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 19, v11, -1);
-                                                                                v66 = (u32)new fn_00418440(v2);
-                                                                                g_00ad9c6c = v66;
-                                                                                if (v66 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 19, second, -1);
+                                                                                value_33 = (u32)new fn_00418440(drive_path);
+                                                                                g_00ad9c6c = value_33;
+                                                                                if (value_33 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x20dd);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x20dd);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 20, v11, -1);
-                                                                                v64 = (u32)new fn_005697e0(v2);
-                                                                                g_00ae2a30 = v64;
-                                                                                if (v64 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 20, second, -1);
+                                                                                value_32 = (u32)new fn_005697e0(drive_path);
+                                                                                dispute_manager = value_32;
+                                                                                if (value_32 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x20f1);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x20f1);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 21, v11, -1);
-                                                                                v62 = (u32)new fn_00794ad0(v2);
-                                                                                g_00b7433c = v62;
-                                                                                if (v62 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 21, second, -1);
+                                                                                value_31 = (u32)new fn_00794ad0(drive_path);
+                                                                                g_00b7433c = value_31;
+                                                                                if (value_31 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2104);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2104);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 22, v11, -1);
-                                                                                v60 = (u32)new fn_0062a680(v2);
-                                                                                g_00b63d28 = v60;
-                                                                                if (v60 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 22, second, -1);
+                                                                                value_30 = (u32)new fn_0062a680(drive_path);
+                                                                                g_00b63d28 = value_30;
+                                                                                if (value_30 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2119);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2119);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 23, v11, -1);
-                                                                                v58 = (u32)new fn_0076a4e0(v2);
-                                                                                g_00b74318 = v58;
-                                                                                if (v58 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 23, second, -1);
+                                                                                value_29 = (u32)new fn_0076a4e0(drive_path);
+                                                                                competition_manager = value_29;
+                                                                                if (value_29 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x212e);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x212e);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 24, v11, -1);
-                                                                                v56 = (u32)new fn_0090d140();
-                                                                                g_00de2f70 = v56;
-                                                                                if (v56 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 24, second, -1);
+                                                                                value_28 = (u32)new fn_0090d140();
+                                                                                virtual_staff = value_28;
+                                                                                if (value_28 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2143);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2143);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 25, v11, -1);
-                                                                                v54 = (u32)new fn_0085b670();
-                                                                                g_00dd7ef4 = v54;
-                                                                                if (v54 == v2) {
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 25, second, -1);
+                                                                                value_27 = (u32)new fn_0085b670();
+                                                                                g_00dd7ef4 = value_27;
+                                                                                if (value_27 == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2158);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2158);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                     goto L1_l;
                                                                                 }
-                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                     goto L4_l;
                                                                                 }
-                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 26, v11, -1);
-                                                                                v53 = fn_00944cf1(0x1184);
-                                                                                if (v53 != v2) {
-                                                                                    v3 = 1;
-                                                                                    v52 = ((T *)v53)->fn_005a9cf0(g_00ae2c92, v2, 1);
+                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 26, second, -1);
+                                                                                object = allocate_object(0x1184);
+                                                                                if (object != drive_path) {
+                                                                                    value = 1;
+                                                                                    result = ((T *)object)->init_fix_man(game_year, drive_path, 1);
                                                                                 } else {
-                                                                                    v52 = 0;
-                                                                                    v3 = 1;
+                                                                                    result = 0;
+                                                                                    value = 1;
                                                                                 }
-                                                                                g_00ae2a58 = v52;
-                                                                                if (v52 == v2) {
+                                                                                fixture_manager = result;
+                                                                                if (result == drive_path) {
                                                                                     {
-                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x216d);
-                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x216d);
+                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                     }
-                                                                                    v1 = 0;
-                                                                                    return v1;
+                                                                                    first = 0;
+                                                                                    return first;
                                                                                 }
-                                                                                if (fn_007a1820(v2) >= 25) {
-                                                                                    if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                    if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                         goto L454_l;
                                                                                     }
-                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 27, v11, -1);
-                                                                                    v50 = (u32)new fn_007e5fc0(v2);
-                                                                                    g_00b74434 = v50;
-                                                                                    if (v50 == v2) {
+                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 27, second, -1);
+                                                                                    value_26 = (u32)new fn_007e5fc0(drive_path);
+                                                                                    reserve_fixture_manager = value_26;
+                                                                                    if (value_26 == drive_path) {
                                                                                         {
-                                                                                            fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2182);
-                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                            *(s32 *)g_00b67a34 = v2;
+                                                                                            split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2182);
+                                                                                            show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                            *(s32 *)left_button_down = drive_path;
                                                                                         }
-                                                                                        v1 = 0;
-                                                                                        return v1;
+                                                                                        first = 0;
+                                                                                        return first;
                                                                                     }
-                                                                                    if (fn_007a1820(v2) >= 25) {
-                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                    if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                             goto L454_l;
                                                                                         }
-                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 27, v11, -1);
-                                                                                        if (fn_00669180() == 0) {
+                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 27, second, -1);
+                                                                                        if (run_nation_set_up() == 0) {
                                                                                             {
-                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2193);
-                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2193);
+                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                             }
-                                                                                            v1 = 0;
-                                                                                            return v1;
+                                                                                            first = 0;
+                                                                                            return first;
                                                                                         }
-                                                                                        if (fn_007a1820(v2) >= 25) {
-                                                                                            if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                        if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                            if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                 goto L454_l;
                                                                                             }
-                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 28, v11, -1);
-                                                                                            if (fn_008386f0() == 0) {
+                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 28, second, -1);
+                                                                                            if (build_competition_index() == 0) {
                                                                                                 {
-                                                                                                    fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x21a7);
-                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                    *(s32 *)g_00b67a34 = v2;
+                                                                                                    split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x21a7);
+                                                                                                    show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                    *(s32 *)left_button_down = drive_path;
                                                                                                 }
-                                                                                                v1 = 0;
-                                                                                                return v1;
+                                                                                                first = 0;
+                                                                                                return first;
                                                                                             }
-                                                                                            if (fn_007a1820(v2) >= 25) {
-                                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                            if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                     goto L454_l;
                                                                                                 }
-                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 29, v11, -1);
-                                                                                                v48 = (u32)new fn_00859aa0(v2);
-                                                                                                g_00dd7ef0 = v48;
-                                                                                                if (v48 == v2) {
+                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 29, second, -1);
+                                                                                                value_25 = (u32)new fn_00859aa0(drive_path);
+                                                                                                squad_numbers = value_25;
+                                                                                                if (value_25 == drive_path) {
                                                                                                     {
-                                                                                                        fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x21bc);
-                                                                                                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                        *(s32 *)g_00b67a34 = v2;
+                                                                                                        split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                        print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x21bc);
+                                                                                                        show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                        *(s32 *)left_button_down = drive_path;
                                                                                                     }
-                                                                                                    v1 = 0;
-                                                                                                    return v1;
+                                                                                                    first = 0;
+                                                                                                    return first;
                                                                                                 }
-                                                                                                if (fn_007a1820(v2) >= 25) {
-                                                                                                    if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                                    if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                         goto L454_l;
                                                                                                     }
-                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 30, v11, -1);
-                                                                                                    ((T *)g_00b74434)->fn_007e61c0();
-                                                                                                    if (fn_007a1820(v2) >= 25) {
-                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 30, second, -1);
+                                                                                                    ((T *)reserve_fixture_manager)->create_competition_children();
+                                                                                                    if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                             goto L454_l;
                                                                                                         }
-                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 31, v11, -1);
-                                                                                                        v46 = (u32)new fn_0059a370(v2);
-                                                                                                        g_00ae2a38 = v46;
-                                                                                                        if (v46 == v2) {
+                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 31, second, -1);
+                                                                                                        value_24 = (u32)new fn_0059a370(drive_path);
+                                                                                                        g_00ae2a38 = value_24;
+                                                                                                        if (value_24 == drive_path) {
                                                                                                             {
-                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x21e1);
-                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x21e1);
+                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                             }
-                                                                                                            v1 = 0;
-                                                                                                            return v1;
+                                                                                                            first = 0;
+                                                                                                            return first;
                                                                                                         }
-                                                                                                        if (fn_007a1820(v2) >= 25) {
-                                                                                                            if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                        if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                                            if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                 goto L454_l;
                                                                                                             }
-                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 32, v11, -1);
-                                                                                                            v44 = (u32)new fn_004c7040(v2);
-                                                                                                            *(s32 *)g_00ae1050 = v44;
-                                                                                                            if (v44 == v2) {
+                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 32, second, -1);
+                                                                                                            value_23 = (u32)new fn_004c7040(drive_path);
+                                                                                                            *(s32 *)contract_manager_2 = value_23;
+                                                                                                            if (value_23 == drive_path) {
                                                                                                                 {
-                                                                                                                    fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x21f6);
-                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                    *(s32 *)g_00b67a34 = v2;
+                                                                                                                    split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x21f6);
+                                                                                                                    show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                    *(s32 *)left_button_down = drive_path;
                                                                                                                 }
-                                                                                                                v1 = 0;
-                                                                                                                return v1;
+                                                                                                                first = 0;
+                                                                                                                return first;
                                                                                                             }
-                                                                                                            ((T *)v44)->fn_004c7560();
-                                                                                                            if (fn_007a1820(v2) >= 25) {
-                                                                                                                if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                            ((T *)value_23)->init_all_staff_contracts();
+                                                                                                            if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                                                if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                     goto L454_l;
                                                                                                                 }
-                                                                                                                ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 33, v11, -1);
-                                                                                                                ((T *)g_00ae2a38)->fn_0059cf50();
-                                                                                                                if (fn_007a1820(v2) >= 25) {
-                                                                                                                    if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 33, second, -1);
+                                                                                                                ((T *)g_00ae2a38)->recalculate_wage_budgets();
+                                                                                                                if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                                                    if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                         goto L454_l;
                                                                                                                     }
-                                                                                                                    ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 34, v11, -1);
-                                                                                                                    v42 = (u32)new fn_008bba30(v2);
-                                                                                                                    g_00de1f54 = v42;
-                                                                                                                    if (v42 == v2) {
+                                                                                                                    ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 34, second, -1);
+                                                                                                                    value_22 = (u32)new fn_008bba30(drive_path);
+                                                                                                                    g_00de1f54 = value_22;
+                                                                                                                    if (value_22 == drive_path) {
                                                                                                                         {
-                                                                                                                            fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x221e);
-                                                                                                                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                            *(s32 *)g_00b67a34 = v2;
+                                                                                                                            split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x221e);
+                                                                                                                            show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                            *(s32 *)left_button_down = drive_path;
                                                                                                                         }
-                                                                                                                        v1 = 0;
-                                                                                                                        return v1;
+                                                                                                                        first = 0;
+                                                                                                                        return first;
                                                                                                                     }
-                                                                                                                    if (fn_007a1820(v2) >= 25) {
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                    if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L454_l;
                                                                                                                         }
-                                                                                                                        v10 = -1;
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 35, v11, -1);
-                                                                                                                        v29 = *(s32 *)g_00ae23b4;
-                                                                                                                        v2 = 0;
-                                                                                                                        v28 = 0;
-                                                                                                                        if (*(s32 *)g_00ae235c > 0) {
+                                                                                                                        seat = -1;
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 35, second, -1);
+                                                                                                                        club = *(s32 *)clubs;
+                                                                                                                        drive_path = 0;
+                                                                                                                        count_2 = 0;
+                                                                                                                        if (*(s32 *)club_count > 0) {
                                                                                                                             do {
-                                                                                                                                v41 = v29 + 4;
-                                                                                                                                if (fn_00946fa0(v41, (u32)g_00a813a0, 6) != 0 && fn_00946fa0(v41, (u32)g_00a81394, 6) != 0) {
-                                                                                                                                    *(s8 *)(v29 + 109) = 1;
+                                                                                                                                value_21 = club + 4;
+                                                                                                                                if (fn_00946fa0(value_21, (u32)g_00a813a0, 6) != 0 && fn_00946fa0(value_21, (u32)g_00a81394, 6) != 0) {
+                                                                                                                                    *(s8 *)(club + 109) = 1;
                                                                                                                                 } else {
-                                                                                                                                    *(s8 *)(v29 + 109) = 0;
+                                                                                                                                    *(s8 *)(club + 109) = 0;
                                                                                                                                 }
-                                                                                                                                if (*(s16 *)(v29 + 128) <= 0) {
-                                                                                                                                    *(s16 *)(v29 + 128) = (s8)(fn_0090cfc0(4000) + 1);
+                                                                                                                                if (*(s16 *)(club + 128) <= 0) {
+                                                                                                                                    *(s16 *)(club + 128) = (s8)(random_below(4000) + 1);
                                                                                                                                 }
-                                                                                                                                if (*(s32 *)(v29 + 115) <= 0) {
-                                                                                                                                    v40 = fn_0053b900(v29);
-                                                                                                                                    v39 = *(s16 *)(v29 + 128);
-                                                                                                                                    if (v40 != 0) {
-                                                                                                                                        v38 = v39 * v39 / 1000;
-                                                                                                                                        if (v38 < 250) {
+                                                                                                                                if (*(s32 *)(club + 115) <= 0) {
+                                                                                                                                    is_human_club_3 = fn_0053b900(club);
+                                                                                                                                    value_20 = *(s16 *)(club + 128);
+                                                                                                                                    if (is_human_club_3 != 0) {
+                                                                                                                                        value_19 = value_20 * value_20 / 1000;
+                                                                                                                                        if (value_19 < 250) {
                                                                                                                                         } else {
                                                                                                                                             goto L324_l;
                                                                                                                                         }
                                                                                                                                     } else {
-                                                                                                                                        v38 = v39 * v39 / 2000;
-                                                                                                                                        if (v38 >= 250) {
+                                                                                                                                        value_19 = value_20 * value_20 / 2000;
+                                                                                                                                        if (value_19 >= 250) {
                                                                                                                                             goto L324_l;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    v38 = 250;
+                                                                                                                                    value_19 = 250;
                                                                                                                                 L324_l:;
                                                                                                                                     ;
-                                                                                                                                    *(s32 *)(v29 + 115) = v38;
+                                                                                                                                    *(s32 *)(club + 115) = value_19;
                                                                                                                                 }
-                                                                                                                                if (*(s32 *)(v29 + 119) <= 0) {
-                                                                                                                                    v37 = fn_0053b900(v29);
-                                                                                                                                    v36 = *(s16 *)(v29 + 128);
-                                                                                                                                    if (v37 != 0) {
-                                                                                                                                        v35 = v36 * v36 / 3350;
-                                                                                                                                        if (v35 < 750) {
-                                                                                                                                            v35 = 750;
+                                                                                                                                if (*(s32 *)(club + 119) <= 0) {
+                                                                                                                                    is_human_club_2 = fn_0053b900(club);
+                                                                                                                                    value_18 = *(s16 *)(club + 128);
+                                                                                                                                    if (is_human_club_2 != 0) {
+                                                                                                                                        value_17 = value_18 * value_18 / 3350;
+                                                                                                                                        if (value_17 < 750) {
+                                                                                                                                            value_17 = 750;
                                                                                                                                         }
                                                                                                                                     } else {
-                                                                                                                                        v35 = v36 * v36 / 0x2710;
-                                                                                                                                        if (v35 <= 75) {
-                                                                                                                                            v35 = 75;
+                                                                                                                                        value_17 = value_18 * value_18 / 0x2710;
+                                                                                                                                        if (value_17 <= 75) {
+                                                                                                                                            value_17 = 75;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    *(s32 *)(v29 + 119) = v35;
+                                                                                                                                    *(s32 *)(club + 119) = value_17;
                                                                                                                                 }
-                                                                                                                                if (*(s32 *)(v29 + 123) <= 0) {
-                                                                                                                                    v34 = fn_0053b900(v29);
-                                                                                                                                    v33 = *(s16 *)(v29 + 128);
-                                                                                                                                    if (v34 != 0) {
-                                                                                                                                        v32 = v33 * v33 / 500;
-                                                                                                                                        if (v32 < 3250) {
-                                                                                                                                            v32 = 3250;
+                                                                                                                                if (*(s32 *)(club + 123) <= 0) {
+                                                                                                                                    is_human_club = fn_0053b900(club);
+                                                                                                                                    value_16 = *(s16 *)(club + 128);
+                                                                                                                                    if (is_human_club != 0) {
+                                                                                                                                        value_15 = value_16 * value_16 / 500;
+                                                                                                                                        if (value_15 < 3250) {
+                                                                                                                                            value_15 = 3250;
                                                                                                                                         }
                                                                                                                                     } else {
-                                                                                                                                        v32 = v33 * v33 / 1000;
-                                                                                                                                        if (v32 < 0x30d4) {
-                                                                                                                                            v32 = 0x30d4;
+                                                                                                                                        value_15 = value_16 * value_16 / 1000;
+                                                                                                                                        if (value_15 < 0x30d4) {
+                                                                                                                                            value_15 = 0x30d4;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    *(s32 *)(v29 + 123) = fn_0090cfc0(0x1d4c) + v32;
+                                                                                                                                    *(s32 *)(club + 123) = random_below(0x1d4c) + value_15;
                                                                                                                                 }
-                                                                                                                                v31 = *(s8 *)(v29 + 127);
-                                                                                                                                if (v31 < 1 || v31 > 20) {
-                                                                                                                                    v30 = *(s16 *)(v29 + 128) / 500;
-                                                                                                                                    *(s8 *)(v29 + 127) = v30;
-                                                                                                                                    if (v30 < 1) {
-                                                                                                                                        *(s8 *)(v29 + 127) = 1;
-                                                                                                                                    } else if (*(s8 *)(v29 + 127) > 20) {
-                                                                                                                                        *(s8 *)(v29 + 127) = 20;
+                                                                                                                                value_14 = *(s8 *)(club + 127);
+                                                                                                                                if (value_14 < 1 || value_14 > 20) {
+                                                                                                                                    value_13 = *(s16 *)(club + 128) / 500;
+                                                                                                                                    *(s8 *)(club + 127) = value_13;
+                                                                                                                                    if (value_13 < 1) {
+                                                                                                                                        *(s8 *)(club + 127) = 1;
+                                                                                                                                    } else if (*(s8 *)(club + 127) > 20) {
+                                                                                                                                        *(s8 *)(club + 127) = 20;
                                                                                                                                     }
                                                                                                                                 }
-                                                                                                                                v28 = v28 + 1;
-                                                                                                                                v29 = v29 + 581;
-                                                                                                                            } while (v28 < *(s32 *)g_00ae235c);
-                                                                                                                            v2 = 0;
-                                                                                                                            v10 = -1;
+                                                                                                                                count_2++;
+                                                                                                                                club += 581;
+                                                                                                                            } while (count_2 < *(s32 *)club_count);
+                                                                                                                            drive_path = 0;
+                                                                                                                            seat = -1;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 36, v11, v10);
-                                                                                                                        v26 = (u32)new fn_007a5380(v2);
-                                                                                                                        g_00b7434c = v26;
-                                                                                                                        if (v26 == v2) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 36, second, seat);
+                                                                                                                        value_12 = (u32)new fn_007a5380(drive_path);
+                                                                                                                        player_regen = value_12;
+                                                                                                                        if (value_12 == drive_path) {
                                                                                                                             {
-                                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2243);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2243);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                                             }
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 37, v11, v10);
-                                                                                                                        v24 = (u32)new fn_0068dbf0(v2);
-                                                                                                                        g_00b67a44 = v24;
-                                                                                                                        if (v24 == v2) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 37, second, seat);
+                                                                                                                        value_11 = (u32)new fn_0068dbf0(drive_path);
+                                                                                                                        manager_manager = value_11;
+                                                                                                                        if (value_11 == drive_path) {
                                                                                                                             {
-                                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2258);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2258);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                                             }
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 38, v11, v10);
-                                                                                                                        v22 = (u32)new fn_0072b1d0(v2);
-                                                                                                                        g_00b6b7c8 = v22;
-                                                                                                                        if (v22 == v2) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 38, second, seat);
+                                                                                                                        value_10 = (u32)new fn_0072b1d0(drive_path);
+                                                                                                                        g_00b6b7c8 = value_10;
+                                                                                                                        if (value_10 == drive_path) {
                                                                                                                             {
-                                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x226d);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x226d);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                                             }
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 39, v11, v10);
-                                                                                                                        v20 = (u32)new fn_005af630(v2);
-                                                                                                                        g_00ae2a60 = v20;
-                                                                                                                        if (g_00b6b7c8 == v2) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 39, second, seat);
+                                                                                                                        value_9 = (u32)new fn_005af630(drive_path);
+                                                                                                                        fog_of_war = value_9;
+                                                                                                                        if (g_00b6b7c8 == drive_path) {
                                                                                                                             {
-                                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2282);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2282);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                                             }
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 40, v11, v10);
-                                                                                                                        v18 = (u32)new fn_0079b580(v2);
-                                                                                                                        g_00b74340 = v18;
-                                                                                                                        if (v18 == v2) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 40, second, seat);
+                                                                                                                        value_8 = (u32)new fn_0079b580(drive_path);
+                                                                                                                        officials_2 = value_8;
+                                                                                                                        if (value_8 == drive_path) {
                                                                                                                             {
-                                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x2297);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x2297);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                                             }
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 41, v11, v10);
-                                                                                                                        ((T *)g_00dd7ef0)->fn_00859dc0();
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 41, second, seat);
+                                                                                                                        ((T *)squad_numbers)->number_all_league_squads();
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 42, v11, v10);
-                                                                                                                        v16 = (u32)new fn_0084b940(v2);
-                                                                                                                        g_00dd7ee4 = v16;
-                                                                                                                        if (v16 == v2) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 42, second, seat);
+                                                                                                                        value_7 = (u32)new fn_0084b940(drive_path);
+                                                                                                                        simulated_stats = value_7;
+                                                                                                                        if (value_7 == drive_path) {
                                                                                                                             {
-                                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x22bc);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x22bc);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                                             }
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 43, v11, v10);
-                                                                                                                        v14 = (u32)new fn_009226c0();
-                                                                                                                        g_00de2f74 = v14;
-                                                                                                                        if (v14 == v2) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 43, second, seat);
+                                                                                                                        value_6 = (u32)new fn_009226c0();
+                                                                                                                        match_weather = value_6;
+                                                                                                                        if (value_6 == drive_path) {
                                                                                                                             {
-                                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x22d1);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x22d1);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                                             }
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) < 25) {
                                                                                                                             goto L1_l;
                                                                                                                         }
-                                                                                                                        if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                             goto L4_l;
                                                                                                                         }
-                                                                                                                        ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 44, v11, v10);
-                                                                                                                        v12 = (u32)new fn_008b0ec0(v2);
-                                                                                                                        g_00de1f44 = v12;
-                                                                                                                        if (v12 == v2) {
+                                                                                                                        ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 44, second, seat);
+                                                                                                                        value_5 = (u32)new fn_008b0ec0(drive_path);
+                                                                                                                        training_manager = value_5;
+                                                                                                                        if (value_5 == drive_path) {
                                                                                                                             {
-                                                                                                                                fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x22e6);
-                                                                                                                                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                *(s32 *)g_00b67a34 = v2;
+                                                                                                                                split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x22e6);
+                                                                                                                                show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                *(s32 *)left_button_down = drive_path;
                                                                                                                             }
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
-                                                                                                                        if (fn_007a1820(v2) >= 25) {
-                                                                                                                            if (g_009cd1fc != v2 && fn_007a1710() < 25) {
+                                                                                                                        if (get_free_disk_megabytes(drive_path) >= 25) {
+                                                                                                                            if (g_009cd1fc != drive_path && get_total_memory_megabytes() < 25) {
                                                                                                                                 g_00dd7138 = 1;
-                                                                                                                                v1 = 0;
-                                                                                                                                return v1;
+                                                                                                                                first = 0;
+                                                                                                                                return first;
                                                                                                                             }
-                                                                                                                            ((T *)(u32)g_00b74450)->fn_00802f80((u32)(*(u8 (*)[200])(whole_frame + 516)), 44, v11, v10);
-                                                                                                                            v8 = (u32)new fn_007da190(g_009b5984);
-                                                                                                                            g_00b74430 = v8;
-                                                                                                                            if (v8 == v2) {
+                                                                                                                            ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 44, second, seat);
+                                                                                                                            value_4 = (u32)new fn_007da190(current_language);
+                                                                                                                            pundit_manager = value_4;
+                                                                                                                            if (value_4 == drive_path) {
                                                                                                                                 {
-                                                                                                                                    fn_00944cff((u32)g_00a801dc, v2, v2, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
-                                                                                                                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (whole_frame + 0), (whole_frame + 256), 0x22f8);
-                                                                                                                                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v2);
-                                                                                                                                    *(s32 *)g_00b67a34 = v2;
+                                                                                                                                    split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
+                                                                                                                                    print_to_text((u32)message_text, (u32)error_format, version_text(), (whole_frame + 0), (whole_frame + 256), 0x22f8);
+                                                                                                                                    show_message((u32)error_title, (u32)message_text, drive_path);
+                                                                                                                                    *(s32 *)left_button_down = drive_path;
                                                                                                                                 }
-                                                                                                                                v1 = 0;
-                                                                                                                                return v1;
+                                                                                                                                first = 0;
+                                                                                                                                return first;
                                                                                                                             }
-                                                                                                                            v2 = 0;
-                                                                                                                            v89 = -1;
-                                                                                                                            v1 = 1;
+                                                                                                                            drive_path = 0;
+                                                                                                                            seat_2 = -1;
+                                                                                                                            first = 1;
                                                                                                                         } else {
                                                                                                                             g_00dd7134 = 1;
-                                                                                                                            v1 = 0;
-                                                                                                                            return v1;
+                                                                                                                            first = 0;
+                                                                                                                            return first;
                                                                                                                         }
                                                                                                                     } else {
                                                                                                                         goto L453_l;
@@ -1502,82 +1495,82 @@ u32 fn_00828110(u32 a1)
                                             } else {
                                                 goto L426_l;
                                             }
-                                        } else if (v7 == v1) {
-                                            v11 = 44;
+                                        } else if (count == first) {
+                                            second = 44;
                                         }
-                                        v7 = v7 + 1;
-                                        v104 = 2;
+                                        count++;
+                                        value_53 = 2;
                                     }
-                                    fn_005cc850();
-                                    g_00dd711c = v1;
+                                    run_game_days_until_now();
+                                    g_00dd711c = first;
                                     g_00dd7130 = 0;
-                                    if (fn_0090c120((u32)g_00a80340) == 0 && GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 932))) != 0) {
-                                        v5 = 0;
+                                    if (does_file_exist((u32)g_00a80340) == 0 && GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 932))) != 0) {
+                                        value_3 = 0;
                                         if (*(s8 *)&(*(u8 (*)[200])(whole_frame + 932)) != 0) {
-                                            v6 = (u32)(*(u8 (*)[200])(whole_frame + 932));
+                                            arguments = (u32)(*(u8 (*)[200])(whole_frame + 932));
                                             do {
-                                                if (GetDriveTypeA(v6) == 5) {
-                                                    fn_00944c9f((u32)(*(u8 (*)[260])(whole_frame + 1792)), (u32)g_00987e00, v6, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                                                    if (fn_004c0aa0((u32)(*(u8 (*)[260])(whole_frame + 1792)), (u32)(*(u8 (*)[276])(whole_frame + 2588)), 0) != 0) {
-                                                        fn_004c0c10((u32)(*(u8 (*)[276])(whole_frame + 2588)));
+                                                if (GetDriveTypeA(arguments) == 5) {
+                                                    print_to_text((u32)(*(u8 (*)[260])(whole_frame + 1792)), (u32)g_00987e00, arguments, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                                                    if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 1792)), (u32)(*(u8 (*)[276])(whole_frame + 2588)), 0) != 0) {
+                                                        close_file_search((u32)(*(u8 (*)[276])(whole_frame + 2588)));
                                                     } else {
-                                                        fn_0066f4e0((u32)(*(u8 (*)[200])(whole_frame + 1332)), (u32)g_00a81384);
-                                                        fn_0066f4e0((u32)(*(u8 (*)[200])(whole_frame + 1132)), (u32)g_00a81354);
-                                                        fn_005e8290((u32)(*(u8 (*)[200])(whole_frame + 1332)), (u32)(*(u8 (*)[200])(whole_frame + 1132)), 0);
+                                                        format_text((u32)(*(u8 (*)[200])(whole_frame + 1332)), (u32)g_00a81384);
+                                                        format_text((u32)(*(u8 (*)[200])(whole_frame + 1132)), (u32)g_00a81354);
+                                                        show_message((u32)(*(u8 (*)[200])(whole_frame + 1332)), (u32)(*(u8 (*)[200])(whole_frame + 1132)), 0);
                                                         break;
                                                     }
                                                 }
-                                                v5 = v5 + 4;
-                                                v4 = v5;
-                                                v6 = (u32)(*(u8 (*)[200])(whole_frame + 932)) + v4;
-                                            } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 932)) + v4) != 0);
-                                            v1 = 1;
+                                                value_3 += 4;
+                                                value_2 = value_3;
+                                                arguments = (u32)(*(u8 (*)[200])(whole_frame + 932)) + value_2;
+                                            } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 932)) + value_2) != 0);
+                                            first = 1;
                                         }
                                     }
-                                    return v1;
+                                    return first;
                                 L426_l:;
                                     ;
-                                    g_00dd7134 = v1;
-                                    v1 = 0;
-                                    return v1;
+                                    g_00dd7134 = first;
+                                    first = 0;
+                                    return first;
                                 L427_l:;
                                     ;
-                                    g_00dd7138 = v1;
-                                    v1 = 0;
-                                    return v1;
+                                    g_00dd7138 = first;
+                                    first = 0;
+                                    return first;
                                 L453_l:;
                                     ;
-                                    g_00dd7134 = v3;
-                                    v1 = 0;
-                                    return v1;
+                                    g_00dd7134 = value;
+                                    first = 0;
+                                    return first;
                                 L454_l:;
                                     ;
-                                    g_00dd7138 = v3;
-                                    v1 = 0;
-                                    return v1;
+                                    g_00dd7138 = value;
+                                    first = 0;
+                                    return first;
                                 }
                             }
-                            v138 = v138 + 4;
-                            v137 = v138;
-                            v139 = (u32)(*(u8 (*)[200])(whole_frame + 732)) + v137;
-                        } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 732)) + v137) != 0);
+                            value_70 += 4;
+                            value_69 = value_70;
+                            drive = (u32)(*(u8 (*)[200])(whole_frame + 732)) + value_69;
+                        } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 732)) + value_69) != 0);
                     }
                 }
-                fn_0066f4e0((u32)(*(u8 (*)[256])(whole_frame + 256)), (u32)g_00987df4);
-                fn_0066f4e0((u32)(*(u8 (*)[256])(whole_frame + 0)), (u32)g_00987dc4);
-                fn_005e8290((u32)(*(u8 (*)[256])(whole_frame + 256)), (u32)(*(u8 (*)[256])(whole_frame + 0)), 1);
+                format_text((u32)(*(u8 (*)[256])(whole_frame + 256)), (u32)g_00987df4);
+                format_text((u32)(*(u8 (*)[256])(whole_frame + 0)), (u32)g_00987dc4);
+                show_message((u32)(*(u8 (*)[256])(whole_frame + 256)), (u32)(*(u8 (*)[256])(whole_frame + 0)), 1);
             }
             goto L14_l;
         }
     L4_l:;
         ;
         g_00dd7138 = 1;
-        v1 = 0;
-        return v1;
+        first = 0;
+        return first;
     }
 L1_l:;
     ;
     g_00dd7134 = 1;
-    v1 = 0;
-    return v1;
+    first = 0;
+    return first;
 }

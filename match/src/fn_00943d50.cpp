@@ -1,13 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00943d50(u32 arg)
+u32 get_max_point_count(u32 arg)
 {
-    u32 pointer;
-    s16 first;
-    s16 second;
-    pointer = *(u32 *)(arg + 0x10u);
-    first = *(s16 *)(pointer + 0xau);
-    second = *(s16 *)(pointer + 0xeu);
+    s16 *pointer;
+    pointer = (s16 *)*(u32 *)(arg + 0x10u);
+    s16 first = pointer[5];
+    s16 second = pointer[7];
     return (u32)(s32)(first > second ? first : second);
 }

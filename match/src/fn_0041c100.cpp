@@ -1,76 +1,65 @@
-#include "match.h"
-
-extern "C" u8 g_00989858[];
-extern "C" u8 g_009899e0[];
-extern "C" u8 g_00989adc[];
-extern "C" u8 g_00b74450[];
-void fn_0041bfb0();
-u32 fn_0041c9d0(u32, u32);
-u32 fn_0041cad0(u32, u32);
-u32 fn_0041cdd0(u32, u32);
-s32 fn_0053b3d0(u32);
-u32 fn_0090bde0(u32, u32);
+#include "game.h"
 struct T {
-    u32 fn_007fee80();
     u32 fn_007feeb0(u32);
 };
-
+namespace here {
+    u32 fn_0090bde0(u32, u32);
+}
 static __forceinline u32 report(u32 obj, u32 r)
 {
     u32 p;
-    p = fn_0090bde0((u32)&*(u8 *)g_009899e0, r);
+    p = here::fn_0090bde0((u32)(&*(u8 *)((u8 *)&pictures_folder)), r);
     ((T *)obj)->fn_007feeb0(p);
     return 1u;
 }
 
-u32 fn_0041c100(u32 arg1, u32 arg2, u32 arg3)
+u32 set_nation_background(Nation *nation, s32 variant, s32 no_fallback)
 {
-    u32 obj;
-    u32 r;
-    u32 e;
-    obj = (u32)&*(u8 *)g_00b74450;
-    r = ((T *)obj)->fn_007fee80();
+    Scrman *obj;
+    Stadium *e;
+    obj = &screens;
+    u32 r = (u32)obj->get_page_caption();
     if (*(u8 *)r != 0x5cu) {
-        r = ((T *)obj)->fn_007fee80();
+        r = (u32)obj->get_page_caption();
         if (*(u8 *)r != 0u) {
             return 0u;
         }
     }
-    if (*(u32 *)g_00989858 == 0u) {
-        ((T *)obj)->fn_007feeb0((u32)&*(u8 *)g_00989adc);
+    if (*(u32 *)&g_00989858 == 0u) {
+        obj->set_page_caption(g_00989adc);
         return 1u;
     }
-    if (arg1 != 0u) {
-        r = fn_0041c9d0(arg1, arg2);
+    if ((u32)nation != 0u) {
+        r = (u32)find_nation_picture(nation, variant);
         if (r != 0u) {
-            return report(obj, r);
+            return report((u32)obj, r);
         }
-        if (arg3 != 0u) {
+        if (no_fallback != 0u) {
             return 0u;
         }
-        r = (u32)fn_0053b3d0(arg1);
+        r = (u32)get_national_team(nation);
         if (r != 0u) {
-            r = fn_0041cad0(r, arg2);
+            r = (u32)find_club_picture(r, variant);
             if (r != 0u) {
-                return report(obj, r);
+                return report((u32)obj, r);
             }
         }
-        e = *(u32 *)(arg1 + 0x80u);
-        if (e != 0u) {
-            r = fn_0041cdd0(e, arg2);
+        e = nation->national_stadium;
+        if ((u32)e != 0u) {
+            r = (u32)find_stadium_picture(e, variant);
             if (r != 0u) {
-                return report(obj, r);
+                return report((u32)obj, r);
             }
         }
     } else {
-        if (arg3 != 0u) {
+        if (no_fallback != 0u) {
             return 0u;
         }
     }
-    r = fn_0041c9d0(0u, arg2);
+    r = (u32)find_nation_picture((Nation *)0u, variant);
     if (r != 0u) {
-        return report(obj, r);
+        return report((u32)obj, r);
     }
-    fn_0041bfb0();
+    show_random_background();
     return 1u;
 }

@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_0098b140[];
-
-u8 fn_004415e0()
+u8 get_currency()
 {
-    return *(u8 *)g_0098b140;
+    return *(u8 *)&current_currency;
 }

@@ -1,99 +1,79 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009443a0(s32, s32);
-void fn_009445d0(s32, s32);
-
-u32 fn_009365d0(s32 a1, s32 a2, s16 a3, s32 a4)
+u32 create_hinter(Finance *memory, s32 max_points, s16 units_per_em, s32 out_hinter)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    v1 = fn_009443a0(a1, 1104);
-    if (v1 == 0) {
+    Finance *owner;
+    Club *flags;
+    s32 hinter = allocate_guarded_memory(memory, 1104);
+    if (hinter == 0) {
         return -1;
     }
-    *(s16 *)(v1 + 962) = 0;
-    *(s16 *)(v1 + 966) = 0;
-    v6 = a2 + 4;
-    *(s16 *)(v1 + 956) = 16;
-    *(s16 *)(v1 + 958) = 16;
-    *(s32 *)(v1 + 1092) = a1;
-    *(s32 *)v1 = -0x5a5f0a5b;
-    *(s32 *)(v1 + 1100) = 0xfa55af0;
-    *(s16 *)(v1 + 954) = 2;
-    *(s16 *)(v1 + 960) = 32;
-    *(s16 *)(v1 + 964) = 256;
-    *(s32 *)(v1 + 678) = 1;
-    *(s8 *)(v1 + 1090) = 0;
-    *(s8 *)(v1 + 1091) = 0;
-    *(s32 *)(v1 + 842) = v6;
-    *(s16 *)(v1 + 668) = a3;
-    *(s32 *)(v1 + 976) = fn_009443a0(a1, v6);
-    v9 = v6 * 8;
-    v19 = fn_009443a0(a1, v9);
-    v10 = v6 * 4;
-    *(s32 *)(v1 + 968) = v19;
-    *(s32 *)(v1 + 972) = v10 + v19;
-    v13 = v6 * 6;
-    v17 = fn_009443a0(a1, v13);
-    v5 = v6 * 2;
-    v16 = v10 + v17;
-    v18 = v5 + v17;
-    *(s32 *)(v1 + 28) = v17;
-    *(s32 *)(v1 + 32) = v18;
-    *(s32 *)(v1 + 36) = v16;
-    *(s32 *)(v1 + 40) = fn_009443a0(a1, v5);
-    v15 = fn_009443a0(a1, v10);
-    v14 = v5 + v15;
-    *(s32 *)(v1 + 44) = v15;
-    *(s32 *)(v1 + 48) = v14;
-    v12 = fn_009443a0(a1, v13);
-    *(s32 *)(v1 + 52) = v12;
-    v11 = v10 + v12;
-    *(s32 *)(v1 + 56) = v5 + v12;
-    *(s32 *)(v1 + 60) = v11;
-    v7 = fn_009443a0(a1, v6 * 16);
-    v8 = v9 + v7;
-    *(s32 *)(v1 + 68) = v10 + v7;
-    *(s32 *)(v1 + 64) = v7;
-    *(s32 *)(v1 + 72) = v8;
-    *(s32 *)(v1 + 76) = v7 + v6 * 12;
-    *(s32 *)(v1 + 84) = v5;
-    v4 = fn_009443a0(a1, v5 * 8);
-    v3 = *(s32 *)(v1 + 976);
-    *(s32 *)(v1 + 88) = v4;
-    if (v3 != 0 && *(s32 *)(v1 + 968) != 0 && *(s32 *)(v1 + 972) != 0 && *(s32 *)(v1 + 28) != 0 && *(s32 *)(v1 + 40) != 0 && *(s32 *)(v1 + 44) != 0 && *(s32 *)(v1 + 52) != 0 && *(s32 *)(v1 + 64) != 0 && v4 != 0) {
-        *(s32 *)a4 = v1;
+    *(s16 *)(hinter + 962) = 0;
+    *(s16 *)(hinter + 966) = 0;
+    s32 point_total = max_points + 4;
+    *(s16 *)(hinter + 956) = 16;
+    *(s16 *)(hinter + 958) = 16;
+    *(s32 *)(hinter + 1092) = (s32)memory;
+    *(s32 *)hinter = -0x5a5f0a5b;
+    *(s32 *)(hinter + 1100) = 0xfa55af0;
+    *(s16 *)(hinter + 954) = 2;
+    *(s16 *)(hinter + 960) = 32;
+    *(s16 *)(hinter + 964) = 256;
+    *(s32 *)(hinter + 678) = 1;
+    *(s8 *)(hinter + 1090) = 0;
+    *(s8 *)(hinter + 1091) = 0;
+    *(s32 *)(hinter + 842) = point_total;
+    *(s16 *)(hinter + 668) = units_per_em;
+    *(s32 *)(hinter + 976) = allocate_guarded_memory(memory, point_total);
+    s32 double_longs = point_total * 8;
+    s32 scaled_block = allocate_guarded_memory(memory, double_longs);
+    s32 long_bytes = point_total * 4;
+    *(s32 *)(hinter + 968) = scaled_block;
+    *(s32 *)(hinter + 972) = long_bytes + scaled_block;
+    s32 triple_words = point_total * 6;
+    s32 link_block = allocate_guarded_memory(memory, triple_words);
+    s32 word_bytes = point_total * 2;
+    s32 list_block = long_bytes + link_block;
+    s32 previous_block = word_bytes + link_block;
+    *(s32 *)(hinter + 28) = link_block;
+    *(s32 *)(hinter + 32) = previous_block;
+    *(s32 *)(hinter + 36) = list_block;
+    *(s32 *)(hinter + 40) = allocate_guarded_memory(memory, word_bytes);
+    s32 middle_block = allocate_guarded_memory(memory, long_bytes);
+    s32 middle_second = word_bytes + middle_block;
+    *(s32 *)(hinter + 44) = middle_block;
+    *(s32 *)(hinter + 48) = middle_second;
+    s32 partner_block = allocate_guarded_memory(memory, triple_words);
+    *(s32 *)(hinter + 52) = partner_block;
+    s32 partner_third = long_bytes + partner_block;
+    *(s32 *)(hinter + 56) = word_bytes + partner_block;
+    *(s32 *)(hinter + 60) = partner_third;
+    s32 vector_block = allocate_guarded_memory(memory, point_total * 16);
+    s32 vector_second = double_longs + vector_block;
+    *(s32 *)(hinter + 68) = long_bytes + vector_block;
+    *(s32 *)(hinter + 64) = vector_block;
+    *(s32 *)(hinter + 72) = vector_second;
+    *(s32 *)(hinter + 76) = vector_block + point_total * 12;
+    *(s32 *)(hinter + 84) = word_bytes;
+    s32 links = allocate_guarded_memory(memory, word_bytes * 8);
+    flags = (Club *)*(s32 *)(hinter + 976);
+    *(s32 *)(hinter + 88) = links;
+    if (flags != 0 && *(s32 *)(hinter + 968) != 0 && *(s32 *)(hinter + 972) != 0 && *(s32 *)(hinter + 28) != 0 && *(s32 *)(hinter + 40) != 0 && *(s32 *)(hinter + 44) != 0 && *(s32 *)(hinter + 52) != 0 && *(s32 *)(hinter + 64) != 0 && links != 0) {
+        *(s32 *)out_hinter = hinter;
         return 0;
     }
-    if (*(s32 *)v1 == -0x5a5f0a5b && *(s32 *)(v1 + 1100) == 0xfa55af0) {
-        v2 = *(s32 *)(v1 + 1092);
-        fn_009445d0(v2, v3);
-        fn_009445d0(v2, *(s32 *)(v1 + 968));
-        fn_009445d0(v2, *(s32 *)(v1 + 28));
-        fn_009445d0(v2, *(s32 *)(v1 + 40));
-        fn_009445d0(v2, *(s32 *)(v1 + 44));
-        fn_009445d0(v2, *(s32 *)(v1 + 52));
-        fn_009445d0(v2, *(s32 *)(v1 + 64));
-        fn_009445d0(v2, *(s32 *)(v1 + 88));
-        fn_009445d0(v2, v1);
+    if (*(s32 *)hinter == -0x5a5f0a5b && *(s32 *)(hinter + 1100) == 0xfa55af0) {
+        owner = (Finance *)*(s32 *)(hinter + 1092);
+        check_guarded_memory(owner, flags);
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 968));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 28));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 40));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 44));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 52));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 64));
+        check_guarded_memory(owner, (Club *)*(s32 *)(hinter + 88));
+        check_guarded_memory(owner, (Club *)hinter);
     }
-    *(s32 *)a4 = 0;
+    *(s32 *)out_hinter = 0;
     return -1;
 }

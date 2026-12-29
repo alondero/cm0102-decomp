@@ -1,59 +1,52 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_004c4610(s32, s8, u8, u8, u8);
-};
-
-s32 T::fn_004c4610(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+char *ConmebolMerc::set_club_status(Club *club, s8 stage_index, u8 first_value, u8 second_value, u8 third_value)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    u32 v2;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 7) {
-        if (a4 > 0) {
-            if (a4 > 3) {
-                if (a4 == 4) {
-                    a4 = 25;
+    char *record;
+    record = this->statistics->find_club_record(club);
+    if (stage_index < 7) {
+        if (second_value > 0) {
+            if (second_value > 3) {
+                if (second_value == 4) {
+                    second_value = 25;
                 }
             } else {
-                a4 = 17;
+                second_value = 17;
             }
         }
-        v2 = a5 - 1;
-        switch ((s32)v2) {
+        u32 value = third_value - 1;
+        switch ((s32)value) {
         case 0:
         case 1:
-            a5 = 9;
+            third_value = 9;
             break;
         case 2:
-            a5 = 17;
+            third_value = 17;
             break;
         case 3:
-            a5 = 25;
+            third_value = 25;
             break;
         default:
             break;
         }
-        if (a3 > 0) {
-            if (a3 > 3) {
-                if (a3 == 4) {
-                    *(s8 *)(v1 + 117) = a5;
-                    *(s8 *)(v1 + 115) = 25;
-                    *(s8 *)(v1 + 116) = a4;
-                    return v1;
+        if (first_value > 0) {
+            if (first_value > 3) {
+                if (first_value == 4) {
+                    record[117] = third_value;
+                    record[115] = 25;
+                    record[116] = second_value;
+                    return record;
                 }
             } else {
-                *(s8 *)(v1 + 117) = a5;
-                *(s8 *)(v1 + 115) = 17;
-                *(s8 *)(v1 + 116) = a4;
-                return v1;
+                record[117] = third_value;
+                record[115] = 17;
+                record[116] = second_value;
+                return record;
             }
         }
     }
-    *(s8 *)(v1 + 117) = a5;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 116) = a4;
-    return v1;
+    record[117] = third_value;
+    record[115] = first_value;
+    record[116] = second_value;
+    return record;
 }

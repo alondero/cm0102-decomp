@@ -1,21 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00939860(u8 *self)
+void flip_points(u8 *self)
 {
-    u32 owner;
-    s16 count;
-    u32 base;
-    u32 cursor;
-    u32 offset;
-    owner = *(u32 *)(self + 8);
-    count = *(s16 *)(self + 0x3e);
-    base = *(u32 *)(owner + 0x18);
-    cursor = *(u32 *)(self + 0x20);
+    u32 *cursor;
+    u32 owner = *(u32 *)(self + 8);
+    s16 count = *(s16 *)(self + 62);
+    u32 base = *(u32 *)(owner + 0x18);
+    cursor = (u32 *)*(u32 *)(self + 32);
     for (; count >= 0; count--) {
-        cursor -= 4;
-        offset = *(u32 *)cursor;
+        cursor--;
+        u32 offset = *cursor;
         *(u8 *)(base + offset) ^= 1;
     }
-    *(u16 *)(self + 0x3e) = 0;
-    *(u32 *)(self + 0x20) = cursor;
+    *(u16 *)(self + 62) = 0;
+    *(u32 *)(self + 32) = (u32)cursor;
 }

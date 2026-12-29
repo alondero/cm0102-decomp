@@ -1,39 +1,38 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00778ef0(s32 a1, s32 a2)
+s32 compare_by_club_squad(s32 left, s32 right)
 {
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = 0;
-    v3 = *(s32 *)a1;
-    v4 = 0;
-    v1 = *(s32 *)a2;
-    if (v3 != 0) {
-        v5 = *(s32 *)(v3 + 57);
+    Person *right_person;
+    s8 left_flags;
+    Person *left_person;
+    Club *right_club;
+    Club *left_club;
+    left_club = 0;
+    left_person = (Person *)*(s32 *)left;
+    right_club = 0;
+    right_person = (Person *)*(s32 *)right;
+    if (left_person != 0) {
+        left_club = left_person->club;
     }
-    if (v1 != 0) {
-        v4 = *(s32 *)(v1 + 57);
+    if (right_person != 0) {
+        right_club = right_person->club;
     }
-    if (v5 == 0) {
-        if (v4 != 0) {
+    if (left_club == 0) {
+        if (right_club != 0) {
             goto L16_l;
         }
     } else {
-        if (v4 == 0) {
+        if (right_club == 0) {
             return -1;
         }
-        if (v5 != v4) {
-            return *(s32 *)v5 - *(s32 *)v4;
+        if (left_club != right_club) {
+            return *(s32 *)left_club - *(s32 *)right_club;
         }
-        v2 = *(s8 *)(v3 + 94);
-        if ((s8)(v2 & 4) != 0 && (s8)(*(s8 *)(v1 + 94) & 8) != 0) {
+        left_flags = left_person->playing_squad;
+        if ((s8)(left_flags & 4) != 0 && (s8)(right_person->playing_squad & 8) != 0) {
             return -1;
         }
-        if ((s8)(v2 & 8) != 0 && (s8)(*(s8 *)(v1 + 94) & 4) != 0) {
+        if ((s8)(left_flags & 8) != 0 && (s8)(right_person->playing_squad & 4) != 0) {
             goto L16_l;
         }
     }

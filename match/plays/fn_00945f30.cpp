@@ -1,6 +1,6 @@
-#include "match.h"
-/* What a division of two whole numbers of 64 bits leaves; it has the sign of the first. */
+#include "game.h"
 extern "C" u64 __stdcall fn_0094dac0(u64, u64);
+/* What a division of two whole numbers of 64 bits leaves; it has the sign of the first. */
 
 extern "C" s64 __stdcall fn_00945f30(s64 a, s64 b)
 {

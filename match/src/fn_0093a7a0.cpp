@@ -1,7 +1,6 @@
-#include "match.h"
-
-
+#include "game.h"
 struct Ctx { s32 ip; u8 pad[28]; s32 *sp; };
+
 void fn_0093a7a0(Ctx *c)
 {
     s32 obj = *(s32 *)((u8 *)c + 40) + 88;

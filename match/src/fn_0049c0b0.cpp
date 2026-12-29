@@ -1,23 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_0049c120();
-void fn_0049c510();
-void fn_0049c6c0();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    s32 fn_007ff270(s32, s32, s32);
-};
-
-u32 fn_0049c0b0()
+u32 open_world_rankings_screen()
 {
-    s32 v1;
-    v1 = ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0049c120, (u32)fn_0049c510, 0, (u32)fn_0049c6c0, 0);
-    if (v1 != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, 1, 0);
-        v1 = ((T *)(u32)g_00b74450)->fn_007ff270(3, 1, 0);
+    s32 result = screens.open_page((u32)draw_world_rankings_screen, (char *)(u32)click_world_rankings_screen, 0, (char *)(u32)free_screen_list, 0);
+    if (result != 0) {
+        screens.set_page_value(0, 0, 0);
+        screens.set_page_value(1, 0, 0);
+        screens.set_page_value(2, 1, 0);
+        result = screens.set_page_value(3, 1, 0);
     }
-    return v1;
+    return result;
 }

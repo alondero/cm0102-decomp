@@ -1,35 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_006b6510(s32 a1, s32 a2)
+s32 compare_match_entries(s32 left, s32 right)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v6 = *(s32 *)(a1 + 4) - *(s32 *)(a2 + 4);
-    if (v6 == 0) {
-        v5 = *(s8 *)(a1 + 70) - *(s8 *)(a2 + 70);
-        if (v5 == 0) {
-            v4 = *(s16 *)(a1 + 54) - *(s16 *)(a2 + 54);
-            if (v4 == 0) {
-                v3 = *(s16 *)(a1 + 56) - *(s16 *)(a2 + 56);
-                if (v3 == 0) {
-                    v2 = *(s16 *)(a1 + 52) - *(s16 *)(a2 + 52);
-                    if (v2 == 0) {
-                        v1 = fn_0090c1d0(*(s32 *)(a1 + 32) + 56, *(s32 *)(a2 + 32) + 56, 1, 0);
-                        return v1;
+    s32 competition_order = *(s32 *)(left + 4) - *(s32 *)(right + 4);
+    if (competition_order == 0) {
+        s32 priority = *(s8 *)(left + 70) - *(s8 *)(right + 70);
+        if (priority == 0) {
+            s32 key_a = *(s16 *)(left + 54) - *(s16 *)(right + 54);
+            if (key_a == 0) {
+                s32 key_b = *(s16 *)(left + 56) - *(s16 *)(right + 56);
+                if (key_b == 0) {
+                    s32 key_c = *(s16 *)(left + 52) - *(s16 *)(right + 52);
+                    if (key_c == 0) {
+                        s32 name_order = compare_text_folded((char *)(*(s32 *)(left + 32) + 56), (char *)(*(s32 *)(right + 32) + 56), 1, 0);
+                        return name_order;
                     }
-                    return v2;
+                    return key_c;
                 }
-                return v3;
+                return key_b;
             }
-            return v4;
+            return key_a;
         }
-        return v5;
+        return priority;
     }
-    return v6;
+    return competition_order;
 }

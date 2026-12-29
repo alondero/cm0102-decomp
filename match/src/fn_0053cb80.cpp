@@ -1,40 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5ac8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_00540a50(s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-u32 fn_0053cb80(s32 a1)
+Person *get_assistant_manager(Club *club)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (a1 == 0) {
-        fn_00944cff((u32)g_009b5ac8, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x3973);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    Person *assistant_manager;
+    Club *linked_club;
+    Person *assistant;
+    if (club == 0) {
+        split_path(database_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x3973);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v3 = *(s32 *)(a1 + 211);
-    if (v3 == 0) {
-        v2 = fn_00540a50(a1, v3, 1);
-        if (v2 != 0) {
-            v1 = *(s32 *)(v2 + 211);
-            if (v1 != 0) {
-                return v1;
+    assistant = club->assistant_manager;
+    if (assistant == 0) {
+        linked_club = get_linked_club(club, assistant, 1);
+        if (linked_club != 0) {
+            assistant_manager = linked_club->assistant_manager;
+            if (assistant_manager != 0) {
+                return assistant_manager;
             }
         }
         return 0;
     }
-    return v3;
+    return assistant;
 }

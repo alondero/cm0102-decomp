@@ -1,50 +1,47 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009445d0(u32, u32);
-
-void fn_00942140(u32 param_1)
+void destroy_hinting_context(u32 context)
 {
-    u32 value;
-    u32 first;
-    u32 slot;
-    u32 k;
-    if (param_1 == 0) {
+    Club *value;
+    Finance *first;
+    Club **slot;
+    if (context == 0) {
         return;
     }
-    value = *(u32 *)(param_1 + 0xa4);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    value = *(u32 *)(param_1 + 0x18);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    value = *(u32 *)(param_1 + 0x1c);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    value = *(u32 *)(param_1 + 0x20);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    value = *(u32 *)(param_1 + 0xa8);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    value = *(u32 *)(param_1 + 0xac);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    slot = param_1 + 0xb4;
-    for (k = 0; k < 2; k++) {
-        value = *(u32 *)slot;
-        first = *(u32 *)(param_1 + 0);
-        fn_009445d0(first, value);
-        slot += 4;
+    value = (Club *)*(u32 *)(context + 0xa4);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    value = (Club *)*(u32 *)(context + 0x18);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    value = (Club *)*(u32 *)(context + 0x1c);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    value = (Club *)*(u32 *)(context + 0x20);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    value = (Club *)*(u32 *)(context + 0xa8);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    value = (Club *)*(u32 *)(context + 0xac);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    slot = (Club **)(context + 0xb4);
+    for (u32 k = 0; k < 2; k++) {
+        value = *slot;
+        first = (Finance *)*(u32 *)(context + 0);
+        check_guarded_memory(first, value);
+        slot++;
     }
-    value = *(u32 *)(param_1 + 0x14);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    value = *(u32 *)(param_1 + 0xc);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    value = *(u32 *)(param_1 + 0xf4);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, value);
-    first = *(u32 *)(param_1 + 0);
-    fn_009445d0(first, param_1);
+    value = (Club *)*(u32 *)(context + 0x14);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    value = (Club *)*(u32 *)(context + 0xc);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    value = (Club *)*(u32 *)(context + 0xf4);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, value);
+    first = (Finance *)*(u32 *)(context + 0);
+    check_guarded_memory(first, (Club *)context);
 }

@@ -1,76 +1,53 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_1 {
     u8 field : 1;
 };
-s32 fn_00944840(s32, s32);
-s32 fn_009448b0(s32, s32);
-void fn_00937e50();
-void fn_009380c0();
-void fn_00938250();
 
-s32 fn_009380f0(s32 a1)
+s32 set_dual_projection_to_line(s32 context)
 {
-    s32 v1;
-    s16 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    v20 = *(s32 *)(a1 + 12);
-    v9 = *(s32 *)(a1 + 32) - 4;
-    v19 = *(s32 *)(a1 + 16);
-    *(s32 *)(a1 + 32) = v9;
-    v8 = *(s32 *)v9;
-    v12 = v9 - 4;
-    *(s32 *)(a1 + 32) = v12;
-    v11 = *(s32 *)v12;
-    v18 = *(s32 *)(*(s32 *)(v20 + 4) + v11 * 4) * 1024 - *(s32 *)(*(s32 *)(v19 + 4) + v8 * 4) * 1024;
-    v21 = *(s32 *)(*(s32 *)v20 + v11 * 4) * 1024 - *(s32 *)(*(s32 *)v19 + v8 * 4) * 1024;
-    v17 = fn_009448b0(v21, v18);
-    v16 = fn_00944840(v21, v17);
-    v15 = fn_00944840(v18, v17);
-    *(s16 *)(a1 + 20) = v16 >> 2;
-    *(s16 *)(a1 + 22) = v15 >> 2;
-    v13 = *(s32 *)(a1 + 12);
-    v10 = *(s32 *)(a1 + 16);
-    v7 = *(s32 *)(*(s32 *)(v13 + 12) + v11 * 4) * 1024 - *(s32 *)(*(s32 *)(v10 + 12) + v8 * 4) * 1024;
-    v14 = *(s32 *)(*(s32 *)(v13 + 8) + v11 * 4) * 1024 - *(s32 *)(*(s32 *)(v10 + 8) + v8 * 4) * 1024;
-    v6 = fn_009448b0(v14, v7);
-    v5 = fn_00944840(v14, v6);
-    v4 = fn_00944840(v7, v6);
-    *(s16 *)(a1 + 28) = v5 >> 2;
-    *(s16 *)(a1 + 30) = v4 >> 2;
-    if (((Bits0_1 *)(a1 + 4))->field != 0) {
-        v3 = *(s16 *)(a1 + 22);
-        *(s16 *)(a1 + 22) = *(s16 *)(a1 + 20);
-        *(s16 *)(a1 + 20) = -v3;
-        v2 = -*(s16 *)(a1 + 30);
-        *(s16 *)(a1 + 30) = *(s16 *)(a1 + 28);
-        *(s16 *)(a1 + 28) = v2;
+    s32 *second_again;
+    s32 *first_again;
+    s32 *second_zone;
+    s32 *first_zone;
+    first_zone = (s32 *)*(s32 *)(context + 12);
+    s32 stack_top = *(s32 *)(context + 32) - 4;
+    second_zone = (s32 *)*(s32 *)(context + 16);
+    *(s32 *)(context + 32) = stack_top;
+    s32 second_point = *(s32 *)stack_top;
+    s32 stack_next = stack_top - 4;
+    *(s32 *)(context + 32) = stack_next;
+    s32 first_point = *(s32 *)stack_next;
+    s32 dy = ((s32 *)first_zone[1])[first_point] * 1024 - ((s32 *)second_zone[1])[second_point] * 1024;
+    s32 dx = ((s32 *)*first_zone)[first_point] * 1024 - ((s32 *)*second_zone)[second_point] * 1024;
+    s32 length = get_vector_length(dx, dy);
+    s32 unit_x = divide_fixed(dx, length);
+    s32 unit_y = divide_fixed(dy, length);
+    *(s16 *)(context + 20) = unit_x >> 2;
+    *(s16 *)(context + 22) = unit_y >> 2;
+    first_again = (s32 *)*(s32 *)(context + 12);
+    second_again = (s32 *)*(s32 *)(context + 16);
+    s32 original_dy = ((s32 *)first_again[3])[first_point] * 1024 - ((s32 *)second_again[3])[second_point] * 1024;
+    s32 original_dx = ((s32 *)first_again[2])[first_point] * 1024 - ((s32 *)second_again[2])[second_point] * 1024;
+    s32 original_length = get_vector_length(original_dx, original_dy);
+    s32 original_x = divide_fixed(original_dx, original_length);
+    s32 original_y = divide_fixed(original_dy, original_length);
+    *(s16 *)(context + 28) = original_x >> 2;
+    *(s16 *)(context + 30) = original_y >> 2;
+    if (((Bits0_1 *)(context + 4))->field != 0) {
+        s16 rotated = *(s16 *)(context + 22);
+        *(s16 *)(context + 22) = *(s16 *)(context + 20);
+        *(s16 *)(context + 20) = -rotated;
+        s16 rotated_original = -*(s16 *)(context + 30);
+        *(s16 *)(context + 30) = *(s16 *)(context + 28);
+        *(s16 *)(context + 28) = rotated_original;
     }
-    v1 = (*(s16 *)(a1 + 26) * *(s16 *)(a1 + 22) + 0x2000 >> 14) + (*(s16 *)(a1 + 24) * *(s16 *)(a1 + 20) + 0x2000 >> 14);
-    if ((s16)v1 > -1024 && (s16)v1 < 1024) {
-        v1 = (s16)v1 < 0 ? -0x4000 : 0x4000;
+    s32 dot = (*(s16 *)(context + 26) * *(s16 *)(context + 22) + 0x2000 >> 14) + (*(s16 *)(context + 24) * *(s16 *)(context + 20) + 0x2000 >> 14);
+    if ((s16)dot > -1024 && (s16)dot < 1024) {
+        dot = (s16)dot < 0 ? -0x4000 : 0x4000;
     }
-    *(s16 *)(a1 + 64) = v1;
-    *(s32 *)(a1 + 66) = (u32)fn_00937e50;
-    *(s32 *)(a1 + 70) = (u32)fn_009380c0;
-    *(s32 *)(a1 + 74) = (u32)fn_00938250;
-    return v1;
+    *(s16 *)(context + 64) = dot;
+    *(s32 *)(context + 66) = (u32)move_point_along_freedom;
+    *(s32 *)(context + 70) = (u32)project_vector;
+    *(s32 *)(context + 74) = (u32)project_dual_vector;
+    return dot;
 }

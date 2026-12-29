@@ -1,236 +1,232 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    void fn_006bb950(s32, s32);
-    s8 fn_006cfc60(s32, s32, s32, s32, s32, s32, s32);
-    void fn_006d6f70(s32, s32, s32, s32, s32, s32, s32);
-    void fn_006f46b0(s32, s32);
-    s8 fn_007164b0(s32, s32);
-    u8 fn_00716630(s32);
+    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    u8 apply_temperament_incident(s32);  // fn_00716630
 };
-
 #pragma optimize("p", on)
-u8 T::fn_00716630(s32 a1)
+#pragma pack(1)
+
+u8 T::apply_temperament_incident(s32 depth)
 {
-    u8 whole_frame[16];
+    struct Frame {
+        u8 unused[1];
+        s8 value;
+        s8 value_2;
+        char text[9];
+        u8 unused_2[4];
+    } frame;
     s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    double v18;
-    s32 v19;
-    double v20;
-    s32 v21;
-    u32 v22;
-    double v23;
-    s32 v24;
-    s32 v25;
-    s8 v26;
-    double v27;
-    s32 v28;
-    s32 v29;
-    s8 v30;
-    v16 = -1;
-    *&(*(s8 *)(whole_frame + 2)) = 0;
-    v1 = 0;
-    v5 = *(s32 *)(self + 414) + *(s8 *)(self + 259) * 90 + *(s8 *)(self + 258) * 1080 + 0x215e;
-    v3 = 0;
-    v4 = *(s8 *)(self + 39) == 0;
-    if (*(s8 *)(v4 + v5 + 88) > 0) {
+    MatchPl *culprit;
+    MatchPl *player;
+    s8 index;
+    s32 other_side;
+    s32 value_3;
+    s8 found_entry;
+    s8 i;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s32 left;
+    MatchPl *match_pl;
+    s32 value_8;
+    s8 position_slot;
+    s32 event_id;
+    MatchEng *match_eng;
+    double composure;
+    Person *person;
+    double composure_2;
+    Person *person_2;
+    u32 result;
+    double composure_3;
+    Person *person_3;
+    MatchEng *match_eng_2;
+    s8 team_side;
+    double composure_4;
+    Person *person_4;
+    MatchEng *match_eng_3;
+    s8 team_side_2;
+    event_id = -1;
+    frame.value_2 = 0;
+    culprit = 0;
+    value_3 = *(s32 *)(self + 414) + *(s8 *)(self + 259) * 90 + *(s8 *)(self + 258) * 1080 + 0x215e;
+    index = 0;
+    other_side = *(s8 *)(self + 39) == 0;
+    if (*(s8 *)(other_side + value_3 + 88) > 0) {
         do {
-            if ((s16)v16 != -1) {
+            if ((s16)event_id != -1) {
                 break;
             }
-            v2 = *(s32 *)(v5 + v4 * 44 + v3 * 4);
-            if (v2 != 0 && *(s32 *)(v2 + 105) != 0 && *(s32 *)(v2 + 109) != 0) {
-                if (((T *)self)->fn_007164b0(4, v2) != 0) {
-                    v30 = *(s8 *)(v2 + 39);
-                    v29 = *(s32 *)(self + 414);
-                    v16 = 0x20e3;
-                    *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5) = 49;
-                    ((T *)v29)->fn_006bb950(v30, 0x40100000);
-                    v28 = *(s32 *)(v2 + 105);
-                    v27 = (4.0 - (double)*(s8 *)(v28 + 93) * 0.16) * *(float *)(v2 + 418);
-                    *(float *)(v2 + 418) = v27;
-                    *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1) = (double)(-(*(s8 *)(v28 + 93) * 2) + 50);
-                    if (v27 <= *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1)) {
-                        v27 = *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1);
+            player = (MatchPl *)*(s32 *)(value_3 + other_side * 44 + index * 4);
+            if (player != 0 && player->person != 0 && player->player != 0) {
+                if (((MatchPl *)self)->roll_composure_check(4, player) != 0) {
+                    team_side_2 = player->team_side;
+                    match_eng_3 = (MatchEng *)*(s32 *)(self + 414);
+                    event_id = 0x20e3;
+                    frame.text[5] = 49;
+                    match_eng_3->adjust_team_ratings(team_side_2, 0x40100000);
+                    person_4 = player->person;
+                    composure_4 = (4.0 - (double)person_4->temperament * 0.16) * player->composure;
+                    player->composure = composure_4;
+                    *(float *)&frame.text[1] = (double)(-(person_4->temperament * 2) + 50);
+                    if (composure_4 <= *(float *)&frame.text[1]) {
+                        composure_4 = *(float *)&frame.text[1];
                     }
-                    *(float *)(v2 + 418) = v27;
-                    if (v27 > 100.0) {
-                        *(s32 *)(v2 + 418) = 0x42c80000;
+                    player->composure = composure_4;
+                    if (composure_4 > 100.0) {
+                        *(s32 *)&player->composure = 0x42c80000;
                     }
-                    v1 = v2;
-                } else if (((T *)self)->fn_007164b0(3, v2) != 0) {
-                    if (fn_0090cfc0((s8)(*(s8 *)(*(s32 *)(*(s32 *)(self + 105) + 26) + 119) - 8) != 0 ? 300 : 1000) < 10) {
-                        v26 = *(s8 *)(v2 + 39);
-                        v25 = *(s32 *)(self + 414);
-                        v16 = 0x2108;
-                        *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5) = 97;
-                        ((T *)v25)->fn_006bb950(v26, 0x40200000);
-                        v24 = *(s32 *)(v2 + 105);
-                        v23 = (4.0 - (double)*(s8 *)(v24 + 93) * 0.16) * *(float *)(v2 + 418);
-                        *(float *)(v2 + 418) = v23;
-                        *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1) = (double)(-(*(s8 *)(v24 + 93) * 2) + 50);
-                        if (v23 <= *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1)) {
-                            v23 = *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1);
+                    culprit = player;
+                } else if (((MatchPl *)self)->roll_composure_check(3, player) != 0) {
+                    if (random_below((s8)(*(s8 *)(*(s32 *)(*(s32 *)(self + 105) + 26) + 119) - 8) != 0 ? 300 : 1000) < 10) {
+                        team_side = player->team_side;
+                        match_eng_2 = (MatchEng *)*(s32 *)(self + 414);
+                        event_id = 0x2108;
+                        frame.text[5] = 97;
+                        match_eng_2->adjust_team_ratings(team_side, 0x40200000);
+                        person_3 = player->person;
+                        composure_3 = (4.0 - (double)person_3->temperament * 0.16) * player->composure;
+                        player->composure = composure_3;
+                        *(float *)&frame.text[1] = (double)(-(person_3->temperament * 2) + 50);
+                        if (composure_3 <= *(float *)&frame.text[1]) {
+                            composure_3 = *(float *)&frame.text[1];
                         }
-                        *(float *)(v2 + 418) = v23;
-                        if (v23 > 100.0) {
-                            *(s32 *)(v2 + 418) = 0x42c80000;
-                            v16 = 0x2108;
-                            v1 = v2;
+                        player->composure = composure_3;
+                        if (composure_3 > 100.0) {
+                            *(s32 *)&player->composure = 0x42c80000;
+                            event_id = 0x2108;
+                            culprit = player;
                             goto L37_l;
                         }
                     } else {
-                        v22 = fn_0090cfc0(10);
-                        switch ((s32)v22) {
+                        result = random_below(10);
+                        switch ((s32)result) {
                         case 0:
                         case 1:
                         case 2:
                         case 3:
-                            v16 = 0x20e4;
-                            *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5) = 50;
+                            event_id = 0x20e4;
+                            frame.text[5] = 50;
                             break;
                         case 4:
                         case 5:
                         case 6:
                         case 7:
                         case 8:
-                            v16 = 0x20e1;
-                            *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5) = 48;
+                            event_id = 0x20e1;
+                            frame.text[5] = 48;
                             break;
                         default:
-                            v16 = 0x20e5;
-                            *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5) = 47;
+                            event_id = 0x20e5;
+                            frame.text[5] = 47;
                             break;
                         }
-                        ((T *)*(s32 *)(self + 414))->fn_006bb950(*(s8 *)(v2 + 39), 0x40000000);
-                        v21 = *(s32 *)(v2 + 105);
-                        v20 = (4.0 - (double)*(s8 *)(v21 + 93) * 0.16) * *(float *)(v2 + 418);
-                        *(float *)(v2 + 418) = v20;
-                        *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1) = (double)(-(*(s8 *)(v21 + 93) * 2) + 50);
-                        if (v20 <= *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1)) {
-                            v20 = *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1);
+                        ((MatchEng *)*(s32 *)(self + 414))->adjust_team_ratings(player->team_side, 0x40000000);
+                        person_2 = player->person;
+                        composure_2 = (4.0 - (double)person_2->temperament * 0.16) * player->composure;
+                        player->composure = composure_2;
+                        *(float *)&frame.text[1] = (double)(-(person_2->temperament * 2) + 50);
+                        if (composure_2 <= *(float *)&frame.text[1]) {
+                            composure_2 = *(float *)&frame.text[1];
                         }
-                        *(float *)(v2 + 418) = v20;
-                        if (v20 > 100.0) {
-                            *(s32 *)(v2 + 418) = 0x42c80000;
+                        player->composure = composure_2;
+                        if (composure_2 > 100.0) {
+                            *(s32 *)&player->composure = 0x42c80000;
                         }
                     }
-                    v1 = v2;
-                } else if (((T *)self)->fn_007164b0(2, v2) != 0) {
-                    if (fn_0090cfc0(2) != 0) {
-                        v16 = 0x20e2;
-                        *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5) = 96;
+                    culprit = player;
+                } else if (((MatchPl *)self)->roll_composure_check(2, player) != 0) {
+                    if (random_below(2) != 0) {
+                        event_id = 0x20e2;
+                        frame.text[5] = 96;
                     } else if (*(s16 *)(self + 408) == 95) {
-                        v16 = 0x20e2;
-                        *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5) = 96;
+                        event_id = 0x20e2;
+                        frame.text[5] = 96;
                     } else {
-                        v16 = 0x210b;
-                        *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5) = 95;
+                        event_id = 0x210b;
+                        frame.text[5] = 95;
                     }
-                    ((T *)*(s32 *)(self + 414))->fn_006bb950(*(s8 *)(v2 + 39), 0x3f933333);
-                    v19 = *(s32 *)(v2 + 105);
-                    *(s32 *)((*(u8 (*)[9])(whole_frame + 3)) + 1) = *(s8 *)(v19 + 93);
-                    v18 = (3.1 - (double)*(s32 *)((*(u8 (*)[9])(whole_frame + 3)) + 1) * 0.1) * *(float *)(v2 + 418);
-                    *(float *)(v2 + 418) = v18;
-                    *(s32 *)((*(u8 (*)[9])(whole_frame + 3)) + 1) = -(*(s8 *)(v19 + 93) * 2) + 50;
-                    *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1) = (double)*(s32 *)((*(u8 (*)[9])(whole_frame + 3)) + 1);
-                    if (v18 <= *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1)) {
-                        v18 = *(float *)((*(u8 (*)[9])(whole_frame + 3)) + 1);
+                    ((MatchEng *)*(s32 *)(self + 414))->adjust_team_ratings(player->team_side, 0x3f933333);
+                    person = player->person;
+                    *(s32 *)&frame.text[1] = person->temperament;
+                    composure = (3.1 - (double)*(s32 *)&frame.text[1] * 0.1) * player->composure;
+                    player->composure = composure;
+                    *(s32 *)&frame.text[1] = -(person->temperament * 2) + 50;
+                    *(float *)&frame.text[1] = (double)*(s32 *)&frame.text[1];
+                    if (composure <= *(float *)&frame.text[1]) {
+                        composure = *(float *)&frame.text[1];
                     }
-                    *(float *)(v2 + 418) = v18;
-                    v1 = v2;
-                    if (v18 > 100.0) {
-                        *(s32 *)(v2 + 418) = 0x42c80000;
-                        v1 = v2;
+                    player->composure = composure;
+                    culprit = player;
+                    if (composure > 100.0) {
+                        *(s32 *)&player->composure = 0x42c80000;
+                        culprit = player;
                     }
                 }
             }
         L37_l:;
             ;
-            v3 = v3 + 1;
-            v4 = *(s8 *)(self + 39) == 0;
-        } while (v3 < *(s8 *)(v4 + v5 + 88));
-        if (v1 != 0) {
-            *(s16 *)(self + 408) = *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5);
-            if ((s8)a1 > 1 && fn_0090cfc0(5) != 0) {
-                v17 = *(s32 *)(self + 414);
-                if (*(s8 *)(v17 + 419) >= fn_0090cfc0(3) + 2) {
-                    ((T *)*(s32 *)(v17 + 0x8f7a))->fn_006d6f70(0x210c, v17, -1, *(s8 *)(self + 39), -1, -1, 0);
-                    a1 = 206;
+            index++;
+            other_side = *(s8 *)(self + 39) == 0;
+        } while (index < *(s8 *)(other_side + value_3 + 88));
+        if (culprit != 0) {
+            *(s16 *)(self + 408) = frame.text[5];
+            if ((s8)depth > 1 && random_below(5) != 0) {
+                match_eng = (MatchEng *)*(s32 *)(self + 414);
+                if (match_eng->field_1a3 >= random_below(3) + 2) {
+                    ((T *)match_eng->commentary)->add_match_event(0x210c, (s32)match_eng, -1, *(s8 *)(self + 39), -1, -1, 0);
+                    depth = 206;
                     goto L45_l;
                 }
             }
-            if ((s8)a1 >= 0) {
-                ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(v16, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), *(s8 *)(v1 + 46), *(s8 *)(v1 + 39), 0);
+            if ((s8)depth >= 0) {
+                ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->add_match_event(event_id, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), culprit->squad_index, culprit->team_side, 0);
             }
         L45_l:;
             ;
-            v14 = 0;
-            *(s32 *)((*(u8 (*)[9])(whole_frame + 3)) + 1) = 2;
+            value_8 = 0;
+            *(s32 *)&frame.text[1] = 2;
             do {
-                v13 = v14 + *(s32 *)(self + 414) + 0x4796;
-                v12 = 20;
-                do {
-                    v15 = *(s8 *)(v13 + 25);
-                    if (v15 >= 0 && v15 <= 10 && *(s8 *)(v13 + 43) < 2 && v13 != self && ((T *)v13)->fn_007164b0(1, 0) != 0) {
-                        ((T *)v13)->fn_006f46b0(*(s8 *)(self + 258), *(s8 *)(self + 259));
+                match_pl = (MatchPl *)(value_8 + *(s32 *)(self + 414) + 0x4796);
+                for (left = 20; left != 0; left--) {
+                    position_slot = match_pl->position_slot;
+                    if (position_slot >= 0 && position_slot <= 10 && match_pl->busy_ticks < 2 && (s32)match_pl != self && match_pl->roll_composure_check(1, 0) != 0) {
+                        match_pl->move_player_to_square(*(s8 *)(self + 258), *(s8 *)(self + 259));
                     }
-                    v13 = v13 + 446;
-                    v12 = v12 - 1;
-                } while (v12 != 0);
-                v14 = v14 + 0x22d8;
-                v11 = *(s32 *)((*(u8 (*)[9])(whole_frame + 3)) + 1) -= 1;
-            } while (v11 != 0);
-            if (((T *)*(s32 *)(self + 414))->fn_006cfc60(self, v1, *(s32 *)((*(u8 (*)[9])(whole_frame + 3)) + 5), -1, (u32)(*(u8 (*)[9])(whole_frame + 3)), (u32)&(*(s8 *)(whole_frame + 1)), (u32)&(*(s8 *)(whole_frame + 2))) != 0) {
-                v6 = -1;
-                v7 = 0;
+                    match_pl = (MatchPl *)&match_pl->field_1ae[4];
+                }
+                value_8 += 0x22d8;
+                value_7 = *(s32 *)&frame.text[1] -= 1;
+            } while (value_7 != 0);
+            if (((MatchEng *)*(s32 *)(self + 414))->check_tackle_foul((MatchPl *)self, culprit, *(s32 *)&frame.text[5], -1, (u32)frame.text, (u32)&frame.value, (u32)&frame.value_2) != 0) {
+                found_entry = -1;
+                i = 0;
                 if (*(s8 *)(*(s32 *)(self + 414) + 419) > 0) {
                     do {
-                        v10 = *(s32 *)(self + 414) + v7;
-                        v9 = v7 * 10 + v10;
-                        v8 = v9;
-                        if (*(s32 *)(v9 + 177) == self) {
-                            *(s8 *)(v8 + 185) += *&(*(s8 *)(whole_frame + 1));
-                            v6 = v7;
+                        value_6 = *(s32 *)(self + 414) + i;
+                        value_5 = i * 10 + value_6;
+                        value_4 = value_5;
+                        if (*(s32 *)(value_5 + 177) == self) {
+                            *(s8 *)(value_4 + 185) += frame.value;
+                            found_entry = i;
                         }
-                        v7 = v7 + 1;
-                    } while (v7 < *(s8 *)(*(s32 *)(self + 414) + 419));
-                    if (v6 != -1) {
+                        i++;
+                    } while (i < *(s8 *)(*(s32 *)(self + 414) + 419));
+                    if (found_entry != -1) {
                         goto L62_l;
                     }
                 }
                 *(s32 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 177) = self;
-                *(s32 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 181) = v1;
-                *(s8 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 187) = *(s8 *)(*(u8 (*)[9])(whole_frame + 3));
-                *(s8 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 186) = *(s8 *)((*(u8 (*)[9])(whole_frame + 3)) + 5);
-                *(s8 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 185) = *&(*(s8 *)(whole_frame + 1));
+                *(s32 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 181) = (s32)culprit;
+                *(s8 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 187) = frame.text[0];
+                *(s8 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 186) = frame.text[5];
+                *(s8 *)(*(s32 *)(self + 414) + *(s8 *)(*(s32 *)(self + 414) + 419) * 11 + 185) = frame.value;
                 *(s8 *)(*(s32 *)(self + 414) + 419) += 1;
             }
         L62_l:;
             ;
-            if (((s8)a1 < 10 && (s8)a1 >= 0 || (s8)a1 < -40) && *(s8 *)(*(s32 *)(self + 414) + 419) < 5) {
-                ((T *)v1)->fn_00716630((s8)(a1 + 1));
+            if (((s8)depth < 10 && (s8)depth >= 0 || (s8)depth < -40) && *(s8 *)(*(s32 *)(self + 414) + 419) < 5) {
+                ((T *)culprit)->apply_temperament_incident((s8)(depth + 1));
             }
             return 1;
         }

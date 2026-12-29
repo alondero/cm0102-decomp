@@ -1,74 +1,50 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b8e30[];
-extern "C" u8 g_009cf5b0[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s8 *, s8 *, s32);
-u32 fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, void *, void *);
-extern "C" u32 fn_00944e46(u32);
-struct T {
-    u32 fn_00552290();
-    u32 fn_00682f70(u32);
-    u32 fn_00687430(u8, u32, u8, u32);
-};
-
-u32 T::fn_00552290()
+u32 League::pick_division_clubs()
 {
     u32 self = (u32)this;
-    u8 scratch[512];
-    u8 selected;
-    u32 allocation;
-    u32 club;
-    u32 candidate;
-    u32 group;
-    u32 scanned;
-    s32 total;
-    u32 text;
-    u8 slot;
-    selected = 0;
+    char scratch[512];
+    char *allocation;
+    Club *club;
+    Competition *candidate;
+    Competition *group;
+    u8 selected = 0;
     *(u16 *)(self + 0x3e) = 0x10;
-    allocation = fn_00944e46(0x3b0);
-    scanned = 0;
-    *(u32 *)(self + 0xb1) = allocation;
+    allocation = (char *)allocate(0x3b0);
+    u32 scanned = 0;
+    *(u32 *)(self + 0xb1) = (u32)allocation;
     if (allocation == 0) {
-        fn_00944cff((u32)g_009b8e30, 0, 0, (void *)(scratch + 0x100), (void *)scratch);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), scratch + 0x100, scratch, 0x142);
-        fn_005e8290((s8 *)g_009870e0, (s8 *)g_00ae24d0, 0);
-        *(u32 *)g_00b67a34 = 0;
+        split_path(den_first_source, 0, 0, &scratch[256], scratch);
+        print_to_text(message_text, error_format, version_text(), &scratch[256], scratch, 0x142);
+        show_message(error_title, message_text, 0);
+        *(u32 *)&left_button_down = 0;
         return 0;
     }
-    total = *(s32 *)g_00ae235c;
-    club = *(u32 *)g_00ae23b4;
+    s32 total = club_count;
+    club = clubs;
     if (total > 0) {
         do {
-            candidate = *(u32 *)(club + 0x57);
+            candidate = club->division;
             if (candidate != 0) {
-                candidate = *(u32 *)candidate;
-                group = *(u32 *)g_009cf5b0;
+                candidate = (Competition *)*(u32 *)candidate;
+                group = (Competition *)*(u32 *)&g_009cf5b0;
                 if (candidate == group) {
-                    ((T *)self)->fn_00687430(selected++, club, 0, 0);
+                    ((League *)self)->set_table_entry(selected++, club, 0, 0);
                     if ((s16)(s8)selected == *(s16 *)(self + 0x3e)) {
                         break;
                     }
                 }
             }
-            total = *(s32 *)g_00ae235c;
+            total = club_count;
             ++scanned;
-            club += 0x245;
+            club++;
         } while ((s32)(s16)scanned < total);
     }
     if ((s16)(s8)selected != *(s16 *)(self + 0x3e)) {
         return 0;
     }
-    allocation = ((T *)self)->fn_00682f70(0x2710);
-    *(u32 *)(self + 0x28) = allocation;
+    allocation = ((League *)self)->get_prize_pool(0x2710);
+    *(u32 *)(self + 0x28) = (u32)allocation;
     *(u8 *)(self + 0xe1) = 1;
     return 1;
 }

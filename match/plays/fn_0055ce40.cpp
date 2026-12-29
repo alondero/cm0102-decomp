@@ -1,120 +1,91 @@
-#include "match.h"
+#include "game.h"
+SLOT(4, V10_0, void, (s32, s32, s32));
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b8f18[];
-extern "C" u8 g_009c3454[];
-extern "C" u8 g_009c3460[];
-extern "C" u8 g_009c346c[];
-extern "C" u8 g_009c3478[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s8 fn_0055ce40(s32, s32, s32, s32, s32);
-};
-struct V10_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void call(s32, s32, s32); };
-
-s8 T::fn_0055ce40(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s8 Discipline::describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s32 is_global, s32 style)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    u32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    v8 = 1;
-    if (a3 < 70) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009b8f18, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x1475);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    u32 value;
+    s8 *pointer;
+    s8 value_2;
+    s8 value_3;
+    s8 value_4;
+    s8 value_5;
+    s8 value_6;
+    s32 value_7;
+    s32 value_8;
+    value_7 = 1;
+    if (size < 70) {
+        REPORT_ERROR(discipline_source, 0x1475);
     } else {
-        v3 = *(s8 *)a1;
-        if (v3 != -1) {
-        } else {
-            v8 = 0;
-            v3 = -1;
+        value_2 = *(s8 *)scope_bodies;
+        if (value_2 == -1) {
+            value_7 = 0;
+            value_2 = -1;
         }
-        v4 = *(s8 *)(a1 + 1);
-        if (v4 != -1) {
-            if (v3 == -1) {
-                v3 = v4;
+        value_3 = *(s8 *)(scope_bodies + 1);
+        if (value_3 != -1) {
+            if (value_2 == -1) {
+                value_2 = value_3;
             }
         } else {
-            v8 = 0;
+            value_7 = 0;
         }
-        v5 = *(s8 *)(a1 + 2);
-        if (v5 != -1) {
-            if (v3 == -1) {
-                v3 = v5;
+        value_4 = *(s8 *)(scope_bodies + 2);
+        if (value_4 != -1) {
+            if (value_2 == -1) {
+                value_2 = value_4;
             }
-            v9 = 0;
+            value_8 = 0;
         } else {
-            v9 = v8;
-            v8 = 0;
+            value_8 = value_7;
+            value_7 = 0;
         }
-        v6 = *(s8 *)(a1 + 3);
-        if (v6 != -1) {
-            if (a4 != 0) {
-                fn_0066f4e0(a2, (u32)g_009c3478);
+        value_5 = *(s8 *)(scope_bodies + 3);
+        if (value_5 != -1) {
+            if (is_global != 0) {
+                format_text(out_text, g_009c3478);
                 return -1;
             }
-            if (v3 == -1) {
-                v3 = v6;
+            if (value_2 == -1) {
+                value_2 = value_5;
             }
-            if (v8 != 0) {
-                fn_0066f4e0(a2, (u32)g_009c346c);
+            if (value_7 != 0) {
+                format_text(out_text, g_009c346c);
                 goto L32_l;
             }
         } else {
-            if (v9 == 0) {
-                if (v8 == 0) {
+            if (value_8 == 0) {
+                if (value_7 == 0) {
                     goto L21_l;
                 }
-            } else if (v8 == 0) {
-                fn_0066f4e0(a2, (u32)g_009c3454);
+            } else if (value_7 == 0) {
+                format_text(out_text, g_009c3454);
                 goto L32_l;
             }
-            fn_0066f4e0(a2, (u32)g_009c3460);
+            format_text(out_text, g_009c3460);
             goto L32_l;
         }
     L21_l:;
         ;
-        ((V10_0 *)*(s32 *)(*(s32 *)self + v3 * 4))->call(a2, a3, a5);
+        ((V10_0 *)((s32 *)*(s32 *)this)[value_2])->call((s32)out_text, size, style);
     L32_l:;
         ;
-        v2 = *(s32 *)(*(s32 *)self + v3 * 4);
-        v7 = *(s8 *)(v2 + 4);
-        if (v7 == 1) {
+        pointer = (s8 *)((s32 *)*(s32 *)this)[value_2];
+        value_6 = pointer[4];
+        if (value_6 == 1) {
             return 9;
         }
-        if (v7 == 0) {
-            if ((s8)(*(s8 *)(v2 + 32) + 1) != 0) {
+        if (value_6 == 0) {
+            if ((s8)(pointer[32] + 1) != 0) {
                 return 8;
             }
             return 0;
         }
-        if (v7 == 3) {
+        if (value_6 == 3) {
             return 1;
         }
-        v1 = *(s8 *)(v2 + 5) - 1;
-        switch ((s32)v1) {
+        value = pointer[5] - 1;
+        switch ((s32)value) {
         case 0:
             return 2;
         case 1:

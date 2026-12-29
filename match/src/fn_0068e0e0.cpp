@@ -1,51 +1,43 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_0068d040();
-    void fn_0068e0e0();
-};
-
-void T::fn_0068e0e0()
+void ManagerManager::free_manager_data()
 {
     void *self = (void *)this;
     u8 *base;
-    u32 value;
     base = (u8 *)self;
-    value = *(u32 *)(base + 0x00);
+    u32 value = *(u32 *)base;
     if (value != 0) {
-        fn_009452ca(value);
-        *(u32 *)(base + 0x00) = 0;
+        free_memory(value);
+        *(u32 *)base = 0;
     }
-    value = *(u32 *)(base + 0x08);
+    value = *(u32 *)(base + 8);
     if (value != 0) {
-        ((T *)(s32)value)->fn_0068d040();
-        fn_00944c94((void *)value);
-        *(u32 *)(base + 0x08) = 0;
+        ((CompScreens *)(s32)value)->delete_all_items();
+        delete_object((s32)(void *)value);
+        *(u32 *)(base + 8) = 0;
     }
-    value = *(u32 *)(base + 0x04);
+    value = *(u32 *)(base + 4);
     if (value != 0) {
-        ((T *)(s32)value)->fn_0068d040();
-        fn_00944c94((void *)value);
-        *(u32 *)(base + 0x04) = 0;
+        ((CompScreens *)(s32)value)->delete_all_items();
+        delete_object((s32)(void *)value);
+        *(u32 *)(base + 4) = 0;
     }
-    value = *(u32 *)(base + 0x0c);
+    value = *(u32 *)(base + 12);
     if (value != 0) {
-        ((T *)(s32)value)->fn_0068d040();
-        fn_00944c94((void *)value);
-        *(u32 *)(base + 0x0c) = 0;
+        ((CompScreens *)(s32)value)->delete_all_items();
+        delete_object((s32)(void *)value);
+        *(u32 *)(base + 12) = 0;
     }
-    value = *(u32 *)(base + 0x10);
+    value = *(u32 *)(base + 16);
     if (value != 0) {
-        ((T *)(s32)value)->fn_0068d040();
-        fn_00944c94((void *)value);
-        *(u32 *)(base + 0x10) = 0;
+        ((CompScreens *)(s32)value)->delete_all_items();
+        delete_object((s32)(void *)value);
+        *(u32 *)(base + 16) = 0;
     }
-    value = *(u32 *)(base + 0x14);
+    value = *(u32 *)(base + 20);
     if (value != 0) {
-        ((T *)(s32)value)->fn_0068d040();
-        fn_00944c94((void *)value);
-        *(u32 *)(base + 0x14) = 0;
+        ((CompScreens *)(s32)value)->delete_all_items();
+        delete_object((s32)(void *)value);
+        *(u32 *)(base + 20) = 0;
     }
 }

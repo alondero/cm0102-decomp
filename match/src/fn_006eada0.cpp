@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_006eada0();
-};
-
-s32 T::fn_006eada0()
+MatchOfficial2 *MatchOfficial2::reset_match_player()
 {
     s32 self = (s32)this;
     *(s32 *)(self + 414) = 0;
@@ -67,5 +63,5 @@ s32 T::fn_006eada0()
     *(s8 *)(self + 27) = 6;
     *(s16 *)(self + 53) = 0x17d4;
     *(s8 *)(self + 253) = 0;
-    return self;
+    return (MatchOfficial2 *)self;
 }

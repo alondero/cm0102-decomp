@@ -1,56 +1,46 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2a38[];
-extern "C" u8 g_00de1f58[];
+#include "game.h"
 struct T {
-    void fn_0048e3e0(s32, s32, s32, s32, s32, s32, s32);
-    void fn_0051a150(s32, s32);
-    void fn_00583b10(s32, s32);
-    void fn_005999a0(s32);
-    s32 fn_005a0590(s32);
-    void fn_009058b0(s32, s32);
+    void send_big_gate_news(s32, s32, s32, s32, s32, s32, s32);  // fn_0048e3e0
 };
+extern "C" u8 g_00ae2a38[];
 
-void T::fn_00583b10(s32 a1, s32 a2)
+void Cup::record_match_result(s32 match, s32 flags)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    v2 = 0;
-    v5 = *(s8 *)(a1 + 71);
-    if (v5 != -1) {
-        v4 = *(s8 *)(a1 + 72);
+    Club *club;
+    Club *winner;
+    s8 away_goals;
+    winner = 0;
+    s8 home_goals = *(s8 *)(match + 71);
+    if (home_goals != -1) {
+        away_goals = *(s8 *)(match + 72);
     } else {
-        v5 = *(s8 *)(a1 + 67);
-        v4 = *(s8 *)(a1 + 68);
+        home_goals = *(s8 *)(match + 67);
+        away_goals = *(s8 *)(match + 68);
     }
-    if (v5 > v4) {
-        ((T *)*(s32 *)g_00de1f58)->fn_009058b0(*(s32 *)(*(s32 *)(a1 + 28) + 83), 2);
-        v2 = *(s32 *)(a1 + 28);
+    if (home_goals > away_goals) {
+        g_00de1f58->add_nation_points((Nation *)*(s32 *)(*(s32 *)(match + 28) + 83), 2);
+        winner = (Club *)*(s32 *)(match + 28);
     } else {
-        if (v5 < v4) {
-            ((T *)*(s32 *)g_00de1f58)->fn_009058b0(*(s32 *)(*(s32 *)(a1 + 32) + 83), 2);
-            v2 = *(s32 *)(a1 + 32);
+        if (home_goals < away_goals) {
+            g_00de1f58->add_nation_points((Nation *)*(s32 *)(*(s32 *)(match + 32) + 83), 2);
+            winner = (Club *)*(s32 *)(match + 32);
         } else {
-            ((T *)*(s32 *)g_00de1f58)->fn_009058b0(*(s32 *)(*(s32 *)(a1 + 28) + 83), 1);
-            ((T *)*(s32 *)g_00de1f58)->fn_009058b0(*(s32 *)(*(s32 *)(a1 + 32) + 83), 1);
+            g_00de1f58->add_nation_points((Nation *)*(s32 *)(*(s32 *)(match + 28) + 83), 1);
+            g_00de1f58->add_nation_points((Nation *)*(s32 *)(*(s32 *)(match + 32) + 83), 1);
         }
     }
-    v3 = *(s8 *)(a1 + 66);
-    if (v3 > -1 && v3 < 12) {
-        if (v2 != 0) {
-            ((T *)((T *)*(s32 *)g_00ae2a38)->fn_005a0590(v2))->fn_005999a0(0x30d40);
-            ((T *)self)->fn_0048e3e0(v2, 0x30d40, 0, -1, 0, a1, -2);
+    s8 group = *(s8 *)(match + 66);
+    if (group > -1 && group < 12) {
+        if (winner != 0) {
+            ((Finance2 *)((Finance *)*(s32 *)g_00ae2a38)->get_club_finances(winner))->add_other_income(0x30d40);
+            ((T *)this)->send_big_gate_news((s32)winner, 0x30d40, 0, -1, 0, match, -2);
         } else {
-            ((T *)((T *)*(s32 *)g_00ae2a38)->fn_005a0590(*(s32 *)(a1 + 28)))->fn_005999a0(0x186a0);
-            ((T *)((T *)*(s32 *)g_00ae2a38)->fn_005a0590(*(s32 *)(a1 + 32)))->fn_005999a0(0x186a0);
-            ((T *)self)->fn_0048e3e0(*(s32 *)(a1 + 28), 0x186a0, 0, -1, 0, a1, -2);
-            v1 = *(s32 *)(a1 + 32);
-            ((T *)self)->fn_0048e3e0(v1, 0x186a0, 0, -1, 0, a1, -2);
+            ((Finance2 *)((Finance *)*(s32 *)g_00ae2a38)->get_club_finances((Club *)*(s32 *)(match + 28)))->add_other_income(0x186a0);
+            ((Finance2 *)((Finance *)*(s32 *)g_00ae2a38)->get_club_finances((Club *)*(s32 *)(match + 32)))->add_other_income(0x186a0);
+            ((T *)this)->send_big_gate_news(*(s32 *)(match + 28), 0x186a0, 0, -1, 0, match, -2);
+            club = (Club *)*(s32 *)(match + 32);
+            ((T *)this)->send_big_gate_news((s32)club, 0x186a0, 0, -1, 0, match, -2);
         }
     }
-    ((T *)self)->fn_0051a150(a1, a2);
+    apply_match_result(match, flags);
 }

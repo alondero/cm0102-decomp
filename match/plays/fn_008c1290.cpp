@@ -1,99 +1,68 @@
-#include "match.h"
-
-extern "C" s32 g_00ad9c6c;
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23bc[];
-void fn_00547af0(s32, s32, s32);
-void fn_00547e70(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-extern "C" double pow(double, double);
+#include "game.h"
 struct T {
-    s8 fn_00418f60(s32, s32);
-    void fn_00419840(s32, s32, s32);
-    s32 fn_004cf5a0(s32);
-    s32 fn_004d0c60(s32, s32, s32, s32, s32);
-    s32 fn_004d1600(s32, s32, s32, s32, s32, s32);
-    double fn_00846920(s32, s32, s32, s32, s32, s32);
-    s8 fn_00849f00(s32, s32, s32);
-    s32 fn_00866f60();
-    void fn_00867700(s32, s32);
-    void fn_008c1290(s32);
-    s32 fn_008e7b50(s32, s32, s32, s32, s32);
+    s32 calculate_player_value(s32, s32, s32, s32, s32);  // fn_004d0c60
 };
-
+extern "C" s32 g_00ad9c6c;
+extern "C" u8 g_00ae23bc[];
+extern "C" double pow(double, double);
 #pragma optimize("p", on)
-void T::fn_008c1290(s32 a1)
+
+void TransferManager::react_to_broken_move(TransferOffer *offer)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    double v9;
-    double v10;
-    double v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s8 v18;
-    v1 = club_of(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110);
-    v15 = *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 8) * 581;
-    v4 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110;
-    if (*(s16 *)(v15 + 128) > fn_0090cfc0(0x1676) + 0x109a) {
-        *(s8 *)(a1 + 45) = 1;
+    Club *old_club;
+    Person *person;
+    s8 *contract;
+    Club *buying_club;
+    old_club = club_of((Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110));
+    buying_club = &clubs[(s32)offer->buying_club_id];
+    person = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
+    if (buying_club->reputation > random_below(0x1676) + 0x109a) {
+        offer->field_2d = 1;
     }
-    if (*(s8 *)(a1 + 45) == 1 && v1 != 0 && v15 != 0 && *(s32 *)(v4 + 97) != 0) {
-        v14 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v4);
-        v18 = ((T *)*(s32 *)(self + 2134))->fn_00849f00(v4, v15, 0);
-        v10 = ((T *)*(s32 *)(self + 2134))->fn_00846920(v4, v15, 1, 0, v18, 0);
-        v11 = pow(v10, 4.0);
-        v9 = v10 * 300.0;
-        if (v11 < v9) {
-            v9 = v11;
+    if (offer->field_2d == 1 && old_club != 0 && buying_club != 0 && person->player != 0) {
+        contract = (s8 *)contract_manager_2->find_contract(person);
+        s8 squad_status = this->player_search->get_planned_squad_status(person, buying_club, 0);
+        double interest = this->player_search->rate_player_interest(person, buying_club, 1, 0, squad_status, 0);
+        double interest_power = pow(interest, 4.0);
+        double interest_scale = interest * 300.0;
+        if (interest_power < interest_scale) {
+            interest_scale = interest_power;
         }
-        v8 = (s32)(pow((double)*(s8 *)(v4 + 93), 2.0) * 8.0 - 1600.0) - *(s16 *)(*(s32 *)(v4 + 97) + 11) / 40 - (s32)v9 - (s32)pow((double)*(s8 *)(v4 + 87), 2.0) + (s32)pow((double)*(s8 *)(v4 + 91), 3.0) + (s32)pow((double)*(s8 *)(v4 + 89), 3.0);
-        if (v14 != 0) {
-            if ((s8)(*(s8 *)(v14 + 78) & 8) != 0) {
-                v8 = v8 + (-2000 - fn_0090cfc0(0x1770));
+        s16 patience = (s32)(pow((double)person->temperament, 2.0) * 8.0 - 1600.0) - person->player->current_reputation / 40 - (s32)interest_scale - (s32)pow((double)person->ambition, 2.0) + (s32)pow((double)person->professionalism, 3.0) + (s32)pow((double)person->loyalty, 3.0);
+        if (contract != 0) {
+            if ((s8)(contract[78] & 8) != 0) {
+                patience += (-2000 - random_below(0x1770));
             }
-            if (v10 >= 5.5 && v8 < -fn_0090cfc0(700) && (v8 < -4000 || *(s8 *)(v4 + 91) + *(s8 *)(v4 + 89) < 15) && *(s16 *)(*(s32 *)(v4 + 97) + 11) > 3500) {
-                v5 = (s32)((double)((T *)*(s32 *)g_00ae1050)->fn_004d0c60(v4, v1, 0, -1, 0) * 1.5);
-                v6 = (s32)((double)((T *)*(s32 *)g_00ae1050)->fn_004d1600(v1, v15, v4, 0, 1, 1) * 0.8);
-                v7 = ((T *)a1)->fn_008e7b50(0, 0, 0, 1, 1);
-                v17 = v6;
-                if (v5 < v6) {
-                    v17 = v5;
+            if (interest >= 5.5 && patience < -random_below(700) && (patience < -4000 || person->professionalism + person->loyalty < 15) && person->player->current_reputation > 3500) {
+                s32 wage = (s32)((double)((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)old_club, 0, -1, 0) * 1.5);
+                s32 new_wage = (s32)((double)(s32)contract_manager_2->calculate_asking_price(old_club, buying_club, person, 0, 1, 1) * 0.8);
+                s32 offered_wage = offer->get_perceived_value(0, 0, 0, 1, 1);
+                s32 lower_wage = new_wage;
+                if (wage < new_wage) {
+                    lower_wage = wage;
                 }
-                if (v7 >= v17) {
-                    ((T *)v14)->fn_00867700(128, 0);
-                    if (*(s16 *)(*(s32 *)(v4 + 97) + 11) > 0x1482) {
-                        v16 = *(s8 *)(v4 + 24);
-                        if (v16 > 18 && v16 < 32 && v8 < -0x1f40 && ((T *)v14)->fn_00866f60() != 0 && *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)v4 * 8 + 1) == 0 && ((T *)g_00ad9c6c)->fn_00418f60(v4, 0) == 0) {
-                            ((T *)g_00ad9c6c)->fn_00419840(v4, v15, 1);
-                            v13 = *(s8 *)(v14 + 68);
-                            v12 = v13 - fn_0090cfc0(200);
-                            if (v12 + fn_0090cfc0(400) < -150) {
-                                fn_00547e70(v4, v1, 1);
+                if (offered_wage >= lower_wage) {
+                    ((StaffContracts *)contract)->add_complaint(128, 0);
+                    if (person->player->current_reputation > 0x1482) {
+                        s8 age = *(s8 *)&person->year_of_birth;
+                        if (age > 18 && age < 32 && patience < -0x1f40 && ((StaffContracts *)contract)->wants_to_leave() != 0 && *(s8 *)((s32)this->person_flags + *(s32 *)person * 8 + 1) == 0 && ((Awol *)(T *)g_00ad9c6c)->is_person_awol(person, 0) == 0) {
+                            ((Awol *)(T *)g_00ad9c6c)->send_person_awol(person, buying_club, 1);
+                            s8 personality = contract[68];
+                            s32 roll = personality - random_below(200);
+                            if (roll + random_below(400) < -150) {
+                                add_disliked_club(person, old_club, 1);
                             }
                         }
                     }
-                    if (v10 <= 10.0 && v8 >= -0x1388) {
-                        if (v5 >= v6) {
-                            v5 = v6;
+                    if (interest <= 10.0 && patience >= -0x1388) {
+                        if (wage >= new_wage) {
+                            wage = new_wage;
                         }
-                        if ((double)v7 * 0.75 <= (double)v5) {
+                        if ((double)offered_wage * 0.75 <= (double)wage) {
                             return;
                         }
                     }
-                    fn_00547af0(v4, *(s32 *)(v1 + 207), 1);
+                    add_disliked_person(person, old_club->manager, 1);
                 }
             }
         }

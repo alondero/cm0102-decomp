@@ -1,57 +1,56 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_00946aae(s32) throw();
+}
 
-void fn_00932c30(s32, s32, s32, s32);
-extern "C" s32 fn_00946a22(s32, s32, s32);
-extern "C" s32 fn_00946aae(s32);
-
-u32 fn_00933080(u32 a1, u32 a2, u32 a3)
+u32 seek_zip_entry(u32 zip, u32 offset, u32 origin)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v3 = *(s32 *)&a1;
-    v4 = 0;
-    if (v3 != 0 && *(s32 *)(v3 + 4) == 0) {
-        v7 = *(s32 *)((u8 *)&a1 + 8);
-        switch (v7) {
+    s32 position;
+    s32 base;
+    s32 handle;
+    s32 i;
+    NewsObject2 *entry;
+    Person *start;
+    s32 whence;
+    handle = *(s32 *)&zip;
+    i = 0;
+    if (handle != 0 && *(s32 *)(handle + 4) == 0) {
+        whence = *(s32 *)(&zip + 2);
+        switch (whence) {
         default:
-            v1 = 0;
+            position = 0;
             break;
         case 2:
-            v2 = *(s32 *)(v3 + *(s32 *)(v3 + 12) * 268 + 41) + *(s32 *)(v3 + *(s32 *)(v3 + 12) * 268 + 37);
-            v1 = v2 + *(s32 *)((u8 *)&a1 + 4);
+            base = *(s32 *)(handle + *(s32 *)(handle + 12) * 268 + 41) + *(s32 *)(handle + *(s32 *)(handle + 12) * 268 + 37);
+            position = base + *(s32 *)(&zip + 1);
             break;
         case 1:
-            v1 = fn_00946aae(*(s32 *)v3) + *(s32 *)((u8 *)&a1 + 4);
+            position = here::fn_00946aae(*(s32 *)handle) + *(s32 *)(&zip + 1);
             break;
         case 0:
-            v2 = *(s32 *)(v3 + *(s32 *)(v3 + 12) * 268 + 37);
-            v1 = v2 + *(s32 *)((u8 *)&a1 + 4);
+            base = *(s32 *)(handle + *(s32 *)(handle + 12) * 268 + 37);
+            position = base + *(s32 *)(&zip + 1);
             break;
         }
     L10_l:;
         ;
-        v5 = *(s32 *)(v3 + 12) * 268 + v3;
-        v6 = *(s32 *)(v5 + 37);
-        if (v1 < *(s32 *)(v5 + 41) + v6 && v1 >= v6) {
-            *(s32 *)(v3 + 8) = v1 - v6;
-            if (*(s32 *)(v3 + 25) == 4) {
-                fn_00946a22(*(s32 *)v3, *(s32 *)(v5 + 37), 0);
-                *(s32 *)(v3 + 20) = 0;
-                *(s32 *)(v3 + 16) = 0;
-                if (*(s32 *)(v3 + 8) > 0) {
+        entry = (NewsObject2 *)(*(s32 *)(handle + 12) * 268 + handle);
+        start = (Person *)entry->field_25;
+        if (position < (s32)entry->field_29 + (s32)start && position >= (s32)start) {
+            *(s32 *)(handle + 8) = position - (s32)start;
+            if (*(s32 *)(handle + 25) == 4) {
+                fn_00946a22(*(s32 *)handle, entry->field_25, 0);
+                *(s32 *)(handle + 20) = 0;
+                *(s32 *)(handle + 16) = 0;
+                if (*(s32 *)(handle + 8) > 0) {
                     do {
-                        fn_00932c30((u32)&a1, 1, 1, v3);
-                        v4 = v4 + 1;
-                    } while (v4 < *(s32 *)(v3 + 8));
+                        read_buffered((char *)&zip, 1, 1, (char *)handle);
+                        i++;
+                    } while (i < *(s32 *)(handle + 8));
                 }
                 return 0;
             }
-            return fn_00946a22(*(s32 *)v3, v1, 0);
+            return fn_00946a22(*(s32 *)handle, position, 0);
         }
     }
     return -1;

@@ -1,86 +1,58 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-struct Held10 { u8 gap[0x10]; Date date; Held10() {} ~Held10() {} };
+#include "game.h"
+struct T {
 
+};
+struct Held10 { u8 gap[0x10]; Date date; Held10() {} ~Held10() {} };
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00b7431c;
-extern "C" u8 g_00b74450[];
-void fn_007e52c0(s32, s32, s32);
-void fn_0055ea10();
-void fn_0055ed00();
-struct T {
-    s32 fn_00785830(s32);
-    void fn_00786b70(s32, s32, s32);
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
+void before() {}
 
-void fn_0055e620(s32 a1, s32 a2)
+void open_ban_news_page(Person *person, s32 news_index)
 {
-    u8 local_11e[18];
-    s32 v1;
-    s32 v2;
-    u16 v3;
-    u16 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    s8 v17;
-    s8 v18;
-    s8 v19;
-    s8 v20;
-    *(s8 *)local_11e = 0;
-    Message o_frame_18(0, 0);
-    Held10 o_frame_0;
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0055ea10, (u32)fn_0055ed00, 1, 0, 0) != 0) {
-        ((T *)g_00b7431c)->fn_00786b70(a1, a2, (u32)(u8 *)&o_frame_18);
-        *(s8 *)(local_11e + 11) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        v1 = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 9) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s32 *)(local_11e + 14) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        v4 = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        v3 = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 2) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 3) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 4) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 5) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 13) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 12) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        v2 = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 10) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)(local_11e + 1) = ((T *)(u32)(u8 *)&o_frame_18)->fn_00785830((*(s8 *)local_11e)++);
-        *(s8 *)local_11e += 2;
-        fn_007e52c0((u32)(u8 *)&o_frame_18, (u32)local_11e, (u32)(u8 *)&o_frame_0);
-        v5 = *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame_0 + 12) * 110;
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, *(s8 *)(local_11e + 11), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, *(s32 *)(*(s32 *)(v5 + 4) + 51), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, *(s32 *)(*(s32 *)(v5 + 8) + 51), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, *(s32 *)(*(s32 *)(v5 + 12) + 51), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, *(s32 *)v5, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, *(s8 *)(local_11e + 9), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, *(s16 *)(local_11e + 14), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(8, v4, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(9, v3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(10, *(s8 *)(local_11e + 2), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(11, *(s8 *)(local_11e + 3), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(12, *(s8 *)(local_11e + 4), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(13, *(s8 *)(local_11e + 5), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(14, *(s8 *)(local_11e + 13), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(15, *(s8 *)(local_11e + 12), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(16, v2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(17, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(18, *(s8 *)(local_11e + 10), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(19, *(s8 *)(local_11e + 1), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(20, v1, 0);
+    u8 text[18];
+    Person *person_2;
+    *(s8 *)text = 0;
+    Message message(0, 0);
+    Held10 held10;
+    if (screens.open_page((u32)draw_ban_appeal_confirm, (char *)(u32)handle_ban_appeal_confirm, 1, 0, 0) != 0) {
+        ((NewsObject *)(T *)g_00b7431c)->find_news(person, news_index, (NewsObject2 *)&message);
+        *(s8 *)&text[11] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        s32 value = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[9] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s32 *)&text[14] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        u16 value_2 = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        u16 value_3 = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[2] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[3] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[4] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[5] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[13] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[12] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        s32 value_4 = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[10] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)&text[1] = ((NewsObject *)&message)->get_value((*(s8 *)text)++);
+        *(s8 *)text += 2;
+        read_person_record((u32)&message, (u32)text, (u32)&held10);
+        person_2 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10 + 12) * 110);
+        screens.set_page_value(0, *(s8 *)&text[11], 0);
+        screens.set_page_value(1, person_2->first_name->id, 0);
+        screens.set_page_value(2, person_2->second_name->id, 0);
+        screens.set_page_value(3, person_2->common_name->id, 0);
+        screens.set_page_value(4, *(s32 *)person_2, 0);
+        screens.set_page_value(5, *(s8 *)&text[9], 0);
+        screens.set_page_value(6, *(s16 *)&text[14], 0);
+        screens.set_page_value(8, value_2, 0);
+        screens.set_page_value(9, value_3, 0);
+        screens.set_page_value(10, *(s8 *)&text[2], 0);
+        screens.set_page_value(11, *(s8 *)&text[3], 0);
+        screens.set_page_value(12, *(s8 *)&text[4], 0);
+        screens.set_page_value(13, *(s8 *)&text[5], 0);
+        screens.set_page_value(14, *(s8 *)&text[13], 0);
+        screens.set_page_value(15, *(s8 *)&text[12], 0);
+        screens.set_page_value(16, value_4, 0);
+        screens.set_page_value(17, news_index, 0);
+        screens.set_page_value(18, *(s8 *)&text[10], 0);
+        screens.set_page_value(19, *(s8 *)&text[1], 0);
+        screens.set_page_value(20, value, 0);
     }
 }

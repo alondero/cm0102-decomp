@@ -13,211 +13,209 @@ struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00ae2d0c;
-s32 fn_00600a50(s32, s32, s32, s32, s32);
+extern "C" u8 contract_manager_2[];  // g_00ae1050
+extern "C" u8 clubs[];  // g_00ae23b4
+extern "C" u8 game_date[];  // g_00ae2c90
+extern "C" s32 person_contract_index;  // g_00ae2d0c
+s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
 extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_00757ea0();
-void fn_00844740();
+void compare_interest_entries();  // fn_00757ea0
+void compare_by_club_then_person();  // fn_00844740
 struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); Plain fn_0054c8e0(s32); };
 struct T {
-    Date fn_00417c10(s32);
-    s32 fn_004cf5f0(s32, s32);
-    Date fn_0054c5b0(s32);
+    Date copy_date(s32);  // fn_00417c10
+    s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
+    Date fn_0054c5b0(s32);  // add_days_to_date
     Date fn_0054c8e0(s32);
-    s32 fn_0068d1b0();
-    void fn_0083f3a0(s32, s32, s32);
-    void fn_00842180(s32, s32, s32, s32, s32);
-    u32 fn_00843e10(s32, s32, s8, s8);
+    s32 next_item();  // fn_0068d1b0
+    void bid_for_slot_target(s32, s32, s32);  // fn_0083f3a0
+    void collect_person_interest(s32, s32, s32, s32, s32);  // fn_00842180
+    u32 update_shortlist_entry(s32, s32, s8, s8);  // fn_00843e10
 };
 
-u32 T::fn_00843e10(s32 a1, s32 a2, s8 a3, s8 a4)
+u32 T::update_shortlist_entry(s32 person, s32 club, s8 action, s8 list_kind)
 {
     s32 self = (s32)this;
-    u8 local_64[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    u32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s8 v26;
-    s32 v27;
+    u8 text[8];
+    s32 result;
+    s32 left;
+    s32 record;
+    s32 offset;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s32 contract;
+    s32 value_8;
+    s32 value_9;
+    u32 value_10;
+    s32 missing;
+    s32 index_2;
+    s32 match_2;
+    s32 value_11;
+    s32 index;
+    s32 match;
+    s32 value_12;
+    s32 value_13;
+    s32 entries;
+    s32 value_14;
+    s8 kind;
+    s32 item;
     {
-    List o_frame_40;
-    if (a2 == 0 || a2 == *(s32 *)(a1 + 57)) {
-        v26 = a3;
-        if (a3 == 4) {
-            ((T *)self)->fn_00842180(a1, (u32)(u8 *)&o_frame_40, 0, 3, 0);
-            *(s32 *)((u8 *)&o_frame_40 + 10) = *(s32 *)((u8 *)&o_frame_40 + 2);
-            v27 = ((T *)(u32)(u8 *)&o_frame_40)->fn_0068d1b0();
-            if (v27 != 0) {
+    List list;
+    if (club == 0 || club == *(s32 *)(person + 57)) {
+        kind = action;
+        if (action == 4) {
+            ((T *)self)->collect_person_interest(person, (u32)(u8 *)&list, 0, 3, 0);
+            *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
+            item = ((T *)(u32)(u8 *)&list)->next_item();
+            if (item != 0) {
                 do {
-                    ((T *)self)->fn_00843e10(a1, *(s32 *)g_00ae23b4 + *(s32 *)(v27 + 4) * 581, 1, 2);
-                    v27 = ((T *)(u32)(u8 *)&o_frame_40)->fn_0068d1b0();
-                } while (v27 != 0);
+                    ((T *)self)->update_shortlist_entry(person, *(s32 *)clubs + *(s32 *)(item + 4) * 581, 1, 2);
+                    item = ((T *)(u32)(u8 *)&list)->next_item();
+                } while (item != 0);
             }
         } else {
             goto L6_l;
         }
     }
-    v26 = a3;
+    kind = action;
 L6_l:;
     ;
-    if (a2 != 0) {
-        if (v26 == 5 || v26 != 4 && a2 != *(s32 *)(a1 + 57)) {
-            v24 = *(s32 *)self;
-            if (v24 == 0) {
-                v1 = 0;
-                return v1;
+    if (club != 0) {
+        if (kind == 5 || kind != 4 && club != *(s32 *)(person + 57)) {
+            entries = *(s32 *)self;
+            if (entries == 0) {
+                result = 0;
+                return result;
             }
             if (*(s32 *)(self + 4) == 0) {
-                v1 = 0;
-                return v1;
+                result = 0;
+                return result;
             }
-            v25 = *(s32 *)a2;
-            *(s32 *)local_64 = *(s32 *)a1;
-            v23 = *(s32 *)(self + 16);
-            *(s32 *)(local_64 + 4) = v25;
-            v21 = fn_00946464((u32)local_64, v24, v23, 8, (u32)fn_00757ea0);
-            if (v21 != 0) {
-                v20 = (u32)(v21 - *(s32 *)self) >> 3;
-                if (v20 < *(s32 *)(self + 16) - 1) {
+            value_14 = *(s32 *)club;
+            *(s32 *)text = *(s32 *)person;
+            value_13 = *(s32 *)(self + 16);
+            *(s32 *)(text + 4) = value_14;
+            match = fn_00946464((u32)text, entries, value_13, 8, (u32)compare_interest_entries);
+            if (match != 0) {
+                index = (u32)(match - *(s32 *)self) >> 3;
+                if (index < *(s32 *)(self + 16) - 1) {
                     do {
-                        v22 = *(s32 *)self;
-                        v20 = v20 + 1;
-                        *(s32 *)(v22 + v20 * 8 - 8) = *(s32 *)(v22 + v20 * 8);
-                        *(s32 *)(v22 + v20 * 8 - 4) = *(s32 *)(v22 + v20 * 8 + 4);
-                    } while (v20 < *(s32 *)(self + 16) - 1);
+                        value_12 = *(s32 *)self;
+                        index++;
+                        *(s32 *)(value_12 + index * 8 - 8) = *(s32 *)(value_12 + index * 8);
+                        *(s32 *)(value_12 + index * 8 - 4) = *(s32 *)(value_12 + index * 8 + 4);
+                    } while (index < *(s32 *)(self + 16) - 1);
                 }
                 *(s32 *)(*(s32 *)self + *(s32 *)(self + 16) * 8 - 4) = 0;
                 *(s32 *)(*(s32 *)self + *(s32 *)(self + 16) * 8 - 8) = 0;
                 *(s32 *)(self + 16) -= 1;
-                v16 = 0;
+                missing = 0;
             } else {
-                v16 = 1;
+                missing = 1;
             }
-            v18 = fn_00946464((u32)local_64, *(s32 *)(self + 4), *(s32 *)(self + 20), 8, (u32)fn_00844740);
-            if (v18 != 0) {
-                v17 = (u32)(v18 - *(s32 *)(self + 4)) >> 3;
-                if (v17 < *(s32 *)(self + 20) - 1) {
+            match_2 = fn_00946464((u32)text, *(s32 *)(self + 4), *(s32 *)(self + 20), 8, (u32)compare_by_club_then_person);
+            if (match_2 != 0) {
+                index_2 = (u32)(match_2 - *(s32 *)(self + 4)) >> 3;
+                if (index_2 < *(s32 *)(self + 20) - 1) {
                     do {
-                        v19 = *(s32 *)(self + 4);
-                        v17 = v17 + 1;
-                        *(s32 *)(v19 + v17 * 8 - 8) = *(s32 *)(v19 + v17 * 8);
-                        *(s32 *)(v19 + v17 * 8 - 4) = *(s32 *)(v19 + v17 * 8 + 4);
-                    } while (v17 < *(s32 *)(self + 20) - 1);
+                        value_11 = *(s32 *)(self + 4);
+                        index_2++;
+                        *(s32 *)(value_11 + index_2 * 8 - 8) = *(s32 *)(value_11 + index_2 * 8);
+                        *(s32 *)(value_11 + index_2 * 8 - 4) = *(s32 *)(value_11 + index_2 * 8 + 4);
+                    } while (index_2 < *(s32 *)(self + 20) - 1);
                 }
                 *(s32 *)(*(s32 *)(self + 4) + *(s32 *)(self + 20) * 8 - 4) = 0;
                 *(s32 *)(*(s32 *)(self + 4) + *(s32 *)(self + 20) * 8 - 8) = 0;
                 *(s32 *)(self + 20) -= 1;
             } else {
-                v16 = 1;
+                missing = 1;
             }
-            if (fn_00600a50(a2, 0, 1, 0, 0) == 0 && v16 == 0) {
-                ((Bits0_4 *)(*(s32 *)a1 * 79 + g_00ae2d0c + 11))->field = *(s8 *)(*(s32 *)a1 * 79 + g_00ae2d0c + 11) - 1;
+            if (is_managed_by_human(club, 0, 1, 0, 0) == 0 && missing == 0) {
+                ((Bits0_4 *)(*(s32 *)person * 79 + person_contract_index + 11))->field = *(s8 *)(*(s32 *)person * 79 + person_contract_index + 11) - 1;
             }
         }
-        v3 = *(s32 *)a2 * 9 + *(s32 *)(self + 220);
-        v12 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a1, a2);
-        v4 = 0;
-        v2 = 40;
-        while (v2 != 0) {
-            if (a4 == 1) {
-                if (*(s8 *)(v4 + *(s32 *)v3) != 11) {
+        record = *(s32 *)club * 9 + *(s32 *)(self + 220);
+        contract = ((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person, club);
+        offset = 0;
+        left = 40;
+        while (left != 0) {
+            if (list_kind == 1) {
+                if (*(s8 *)(offset + *(s32 *)record) != 11) {
                 } else {
                     goto L54_l;
                 }
-            } else if (a4 == 0 && *(s8 *)(v4 + *(s32 *)v3) != 11) {
+            } else if (list_kind == 0 && *(s8 *)(offset + *(s32 *)record) != 11) {
                 goto L54_l;
             }
-            v8 = *(s32 *)v3;
-            v7 = v4 + v8;
-            v9 = *(s32 *)a1;
-            if (*(s32 *)(v4 + v8 + 15) == v9 || a3 == 4 && *(s32 *)(v7 + 19) == v9) {
-                v15 = a3 - 1;
-                switch ((s32)v15) {
+            value_4 = *(s32 *)record;
+            value_3 = offset + value_4;
+            value_5 = *(s32 *)person;
+            if (*(s32 *)(offset + value_4 + 15) == value_5 || action == 4 && *(s32 *)(value_3 + 19) == value_5) {
+                value_10 = action - 1;
+                switch ((s32)value_10) {
                 case 0:
-                    *(s32 *)(v7 + 15) = -1;
-                    *(s32 *)(v4 + *(s32 *)v3 + 23) = -1;
-                    v14 = *(s32 *)v3;
-                    v13 = v4 + v14 + 19;
-                    if (*(s32 *)(v4 + v14 + 19) == *(s32 *)a1) {
-                        *(s32 *)v13 = -1;
+                    *(s32 *)(value_3 + 15) = -1;
+                    *(s32 *)(offset + *(s32 *)record + 23) = -1;
+                    value_9 = *(s32 *)record;
+                    value_8 = offset + value_9 + 19;
+                    if (*(s32 *)(offset + value_9 + 19) == *(s32 *)person) {
+                        *(s32 *)value_8 = -1;
                     }
-                    *(s8 *)(v4 + *(s32 *)v3 + 36) = *(s8 *)(v4 + *(s32 *)v3 + 36) & 254;
-                    ((T *)self)->fn_0083f3a0(v4 + *(s32 *)v3, a2, a1);
+                    *(s8 *)(offset + *(s32 *)record + 36) = *(s8 *)(offset + *(s32 *)record + 36) & 254;
+                    ((T *)self)->bid_for_slot_target(offset + *(s32 *)record, club, person);
                     goto L54_l;
                 case 1:
-                    ((T *)(v4 + *(s32 *)v3 + 27))->fn_00417c10((u32)&(((Plain *)(u32)g_00ae2c90)->fn_0054c5b0(120)));
+                    ((T *)(offset + *(s32 *)record + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(120)));
                     break;
                 case 4:
-                    ((T *)(v4 + *(s32 *)v3 + 27))->fn_00417c10((u32)&(((Plain *)(u32)g_00ae2c90)->fn_0054c5b0(14)));
+                    ((T *)(offset + *(s32 *)record + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(14)));
                     break;
                 case 2:
-                    *(s32 *)(v7 + 15) = -1;
-                    *(s32 *)(v4 + *(s32 *)v3 + 23) = -1;
-                    ((T *)(v4 + *(s32 *)v3 + 27))->fn_00417c10((u32)&(((Plain *)(u32)g_00ae2c90)->fn_0054c8e0(120)));
-                    v11 = *(s32 *)v3;
-                    v10 = v4 + v11 + 19;
-                    if (*(s32 *)(v4 + v11 + 19) == *(s32 *)a1) {
-                        *(s32 *)v10 = -1;
-                        goto L54_l;
+                    *(s32 *)(value_3 + 15) = -1;
+                    *(s32 *)(offset + *(s32 *)record + 23) = -1;
+                    ((T *)(offset + *(s32 *)record + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c8e0(120)));
+                    value_7 = *(s32 *)record;
+                    value_6 = offset + value_7 + 19;
+                    if (*(s32 *)(offset + value_7 + 19) == *(s32 *)person) {
+                        *(s32 *)value_6 = -1;
                     }
                     goto L54_l;
                 case 3:
-                    if (*(s32 *)(v7 + 19) == v9) {
-                        *(s32 *)(v7 + 19) = -1;
+                    if (*(s32 *)(value_3 + 19) == value_5) {
+                        *(s32 *)(value_3 + 19) = -1;
                     }
-                    v6 = *(s32 *)v3;
-                    v5 = v4 + v6 + 15;
-                    if (*(s32 *)(v4 + v6 + 15) == *(s32 *)a1) {
-                        *(s32 *)v5 = -1;
-                        *(s32 *)(v4 + *(s32 *)v3 + 23) = -1;
-                        ((T *)(v4 + *(s32 *)v3 + 27))->fn_00417c10((u32)&(((Plain *)(u32)g_00ae2c90)->fn_0054c8e0(120)));
-                        goto L54_l;
+                    value_2 = *(s32 *)record;
+                    value = offset + value_2 + 15;
+                    if (*(s32 *)(offset + value_2 + 15) == *(s32 *)person) {
+                        *(s32 *)value = -1;
+                        *(s32 *)(offset + *(s32 *)record + 23) = -1;
+                        ((T *)(offset + *(s32 *)record + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c8e0(120)));
                     }
                     goto L54_l;
                 default:
                     goto L54_l;
                 }
-                *(s32 *)(v4 + *(s32 *)v3 + 19) = *(s32 *)a1;
-                *(s32 *)(v4 + *(s32 *)v3 + 23) = -1;
-                *(s32 *)(v4 + *(s32 *)v3 + 11) = 0;
-                *(s32 *)(v4 + *(s32 *)v3 + 7) = 0;
-                if (v12 != 0) {
-                    ((Bits4_4 *)(v12 + 79))->field = ((Bits1_4 *)(v4 + *(s32 *)v3 + 36))->field;
+                *(s32 *)(offset + *(s32 *)record + 19) = *(s32 *)person;
+                *(s32 *)(offset + *(s32 *)record + 23) = -1;
+                *(s32 *)(offset + *(s32 *)record + 11) = 0;
+                *(s32 *)(offset + *(s32 *)record + 7) = 0;
+                if (contract != 0) {
+                    ((Bits4_4 *)(contract + 79))->field = ((Bits1_4 *)(offset + *(s32 *)record + 36))->field;
                 }
-                *(s8 *)(v3 + 8) = 100;
+                *(s8 *)(record + 8) = 100;
             }
         L54_l:;
             ;
-            v4 = v4 + 37;
-            v2 = v2 - 1;
+            offset += 37;
+            left--;
         }
     }
     }
-    v1 = 1;
-    return v1;
+    result = 1;
+    return result;
 }

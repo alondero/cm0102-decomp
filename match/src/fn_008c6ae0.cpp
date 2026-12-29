@@ -1,32 +1,21 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-struct T {
-    s32 fn_0068d1b0();
-    void fn_008c41c0(s32, s32, s32, s32);
-    void fn_008c47d0(s32);
-    void fn_008c6ae0(s32);
-};
 
-void T::fn_008c6ae0(s32 a1)
+void TransferManager::drop_offer_players(TransferOffer *offer)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    List o_frame;
-    ((T *)self)->fn_008c41c0(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110, a1, 0, 0);
-    v2 = *(s32 *)(a1 + 4);
-    if (v2 != 0) {
-        *(s32 *)(v2 + 10) = *(s32 *)(v2 + 2);
-        v1 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-        if (v1 != 0) {
+    LinkedList *exchange_players;
+    List unused;
+    remove_player_from_offers((Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110), offer, 0, 0);
+    exchange_players = offer->exchange_list;
+    if (exchange_players != 0) {
+        exchange_players->field_a = exchange_players->field_2;
+        s32 entry = offer->exchange_list->next_item();
+        if (entry != 0) {
             do {
-                ((T *)self)->fn_008c41c0(*(s32 *)g_00ae23bc + *(s32 *)v1 * 110, a1, 0, 0);
-                ((T *)self)->fn_008c47d0(*(s32 *)g_00ae23bc + *(s32 *)v1 * 110);
-                v1 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-            } while (v1 != 0);
+                remove_player_from_offers((Person *)(*(s32 *)g_00ae23bc + *(s32 *)entry * 110), offer, 0, 0);
+                withdraw_offers_by_club((Person *)(*(s32 *)g_00ae23bc + *(s32 *)entry * 110));
+                entry = offer->exchange_list->next_item();
+            } while (entry != 0);
         }
     }
 }

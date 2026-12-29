@@ -1,62 +1,51 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+    void fn_008e5710();
+};
+struct fn_008e5680 { u8 body[0x41]; fn_008e5680(); };
 void before() {}
 
-extern "C" void fn_00944c94(s32);
-struct fn_008e5680 { u8 body[0x41]; fn_008e5680(); };
-struct T {
-    u32 fn_008c8fd0(s32, s32, s32, s32, s32);
-    void fn_008e5710();
-    void fn_008e78f0(s32, s32, s32);
-};
-
-u32 T::fn_008c8fd0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+u32 TransferManager::build_youth_offer(Club *club, Person *person, s32 out_offer, s32 out_days, Club *other_club)
 {
-    s32 self = (s32)this;
     u8 frame[4];
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v8 = club_of(a2);
-    if (*(s16 *)(a1 + 128) - *(s16 *)(v8 + 128) > 3) {
-        v7 = *(s32 *)(a2 + 97);
-        if (v7 != 0 && *(s16 *)(v7 + 7) - *(s16 *)(v7 + 5) >= 25 && *(s8 *)(a2 + 24) <= 30) {
-            v5 = (u32)new fn_008e5680();
-            *(s32 *)a3 = v5;
-            ((T *)v5)->fn_008e78f0(a2, a1, a5);
-            *(s8 *)a4 = 50;
-            v3 = *(s16 *)(a1 + 128);
-            if (v3 < 15 && *(s16 *)(*(s32 *)(a2 + 97) + 11) / 500 - v3 > 2) {
-                *(s32 *)(*(s32 *)a3 + 27) = (s32)((float)*(s32 *)(*(s32 *)a3 + 27) * 0.8);
-                *(s8 *)(*(s32 *)a3 + 63) = 20;
-                *(s8 *)a4 = 80;
+    char *unused_offer;
+    Nation *nation;
+    TransferOffer *offer;
+    Player *abilities;
+    s32 seller = (s32)club_of(person);
+    if (club->reputation - *(s16 *)(seller + 128) > 3) {
+        abilities = person->player;
+        if (abilities != 0 && abilities->potential_ability - abilities->current_ability >= 25 && *(s8 *)&person->year_of_birth <= 30) {
+            offer = (TransferOffer *)(u32)(new fn_008e5680());
+            *(s32 *)out_offer = (s32)offer;
+            offer->set_up_fee_offer(person, club, other_club);
+            *(s8 *)out_days = 50;
+            s16 reputation = club->reputation;
+            if (reputation < 15 && person->player->current_reputation / 500 - reputation > 2) {
+                *(s32 *)(*(s32 *)out_offer + 27) = (s32)((float)*(s32 *)(*(s32 *)out_offer + 27) * 0.8);
+                *(s8 *)(*(s32 *)out_offer + 63) = 20;
+                *(s8 *)out_days = 80;
                 return 1;
             }
-            v4 = *(s32 *)(a2 + 26);
-            if (v4 != 0 && *(s16 *)(v4 + 142) > 0x1388 && *(s8 *)(a2 + 34) == 0) {
-                *(s32 *)(*(s32 *)a3 + 58) = (s32)((float)*(s32 *)(*(s32 *)a3 + 27) * 0.3);
-                *(s8 *)(*(s32 *)a3 + 62) = 10;
-                *(s32 *)(*(s32 *)a3 + 27) = (s32)((float)*(s32 *)(*(s32 *)a3 + 27) * 0.8);
-                *(s8 *)a4 = 70;
+            nation = person->nation;
+            if (nation != 0 && nation->reputation > 0x1388 && person->international_caps == 0) {
+                *(s32 *)(*(s32 *)out_offer + 58) = (s32)((float)*(s32 *)(*(s32 *)out_offer + 27) * 0.3);
+                *(s8 *)(*(s32 *)out_offer + 62) = 10;
+                *(s32 *)(*(s32 *)out_offer + 27) = (s32)((float)*(s32 *)(*(s32 *)out_offer + 27) * 0.8);
+                *(s8 *)out_days = 70;
                 return 1;
             }
-            if (*(s16 *)(*(s32 *)(a2 + 97) + 11) / 500 - v3 < -3) {
-                *(s32 *)(*(s32 *)a3 + 53) = (s32)((float)*(s32 *)(*(s32 *)a3 + 27) * 0.3);
-                *(s8 *)(*(s32 *)a3 + 57) = 20;
-                *(s32 *)(*(s32 *)a3 + 27) = (s32)((float)*(s32 *)(*(s32 *)a3 + 27) * 0.8);
-                *(s8 *)a4 = 60;
+            if (person->player->current_reputation / 500 - reputation < -3) {
+                *(s32 *)(*(s32 *)out_offer + 53) = (s32)((float)*(s32 *)(*(s32 *)out_offer + 27) * 0.3);
+                *(s8 *)(*(s32 *)out_offer + 57) = 20;
+                *(s32 *)(*(s32 *)out_offer + 27) = (s32)((float)*(s32 *)(*(s32 *)out_offer + 27) * 0.8);
+                *(s8 *)out_days = 60;
                 return 1;
             }
-            v2 = *(s32 *)a3;
-            if (v2 != 0) {
-                ((T *)v2)->fn_008e5710();
-                fn_00944c94(v2);
+            unused_offer = (char *)*(s32 *)out_offer;
+            if (unused_offer != 0) {
+                ((T *)unused_offer)->fn_008e5710();
+                delete_object((s32)unused_offer);
             }
         }
     }

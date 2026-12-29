@@ -1,24 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0054a3f0();
-};
-
-s32 T::fn_0054a3f0()
+s32 Date::weekday()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    { s32 y = *(u16 *)(self + 2) - 1600; v2 = y / 400 + y * 365 - y / 100 + y / 4 + *(s16 *)self; }
-    if (*(s32 *)(self + 4) != 0) {
-        v2 = v2 - 1;
+    s32 day_total;
+    { s32 y = *(u16 *)&this->year - 1600; day_total = y / 400 + y * 365 - y / 100 + y / 4 + (*this).day; }
+    if (this->leap != 0) {
+        day_total--;
     }
-    v1 = v2 % 7;
-    if ((s16)v1 > 0) {
-        return v1 - 1;
+    s32 weekday_index = day_total % 7;
+    if ((s16)weekday_index > 0) {
+        return weekday_index - 1;
     }
-    if ((s16)v1 == 0) {
+    if ((s16)weekday_index == 0) {
         return 6;
     }
-    return v1;
+    return weekday_index;
 }

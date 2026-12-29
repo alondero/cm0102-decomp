@@ -1,16 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00767ee0(s32, s32);
-    void fn_007683a0(s32, s32);
-};
-
-void T::fn_007683a0(s32 a1, s32 a2)
+void FinlandRules::add_match_ratings(s32 fixture, s32 match)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 10);
-    if (v1 != 0) {
-        ((T *)v1)->fn_00767ee0(a1, a2);
+    MonthRatings *ratings;
+    ratings = (MonthRatings *)this->field_a;
+    if (ratings != 0) {
+        ratings->add_match_ratings(fixture, match);
     }
 }

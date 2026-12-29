@@ -1,17 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_004b07d0(s32 a1, s32 a2)
+s32 compare_club_reputation_nulls_last(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    v1 = *(s32 *)a1;
-    v2 = *(s32 *)a2;
-    if (v1 == 0) {
-        return v2 != 0;
+    s32 value = *(s32 *)first;
+    s32 value_2 = *(s32 *)second;
+    if (value == 0) {
+        return value_2 != 0;
     }
-    if (v2 == 0) {
+    if (value_2 == 0) {
         return -1;
     }
-    return *(s16 *)(v2 + 128) - *(s16 *)(v1 + 128);
+    return *(s16 *)(value_2 + 128) - *(s16 *)(value + 128);
 }

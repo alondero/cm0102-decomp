@@ -1,9 +1,5 @@
-#include "match.h"
-/* Destroys the object that was thrown. An exception while it does so ends the program, unless `inside` says that one is wanted. */
-#include <excpt.h>
-extern "C" void __stdcall fn_00944f2c(u32, u32);        /* calls a member function */
-extern "C" void fn_0094a58c();                  /* terminate */
-
+#include "game.h"
+extern "C" void __stdcall fn_00944f2c(u32, u32);
 struct Exception {
     u32 code;
     u32 flags;
@@ -14,6 +10,9 @@ struct Exception {
     u32 object;
     u32 *type;
 };
+/* Destroys the object that was thrown. An exception while it does so ends the program, unless `inside` says that one is wanted. */
+/* calls a member function */
+/* terminate */
 
 extern "C" void fn_0094a4b6(Exception *e, s8 inside)
 {

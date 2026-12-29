@@ -1,13 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00867aa0(u32 arg, u32 selector)
+u32 is_valid_clean_sheet_bonus(Person *arg, u32 selector)
 {
-    u32 pointer;
-    u8 value;
-    pointer = *(u32 *)(arg + 0x61u);
+    Player *pointer;
+    pointer = arg->player;
     if (pointer != 0) {
-        value = *(u8 *)(pointer + 0x0fu);
+        u8 value = *(u8 *)&pointer->goalkeeper;
         if (value == 0x14u) {
             return (u8)selector == 2;
         }

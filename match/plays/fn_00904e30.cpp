@@ -1,163 +1,153 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf6f8;
-extern "C" void fn_009452ca(s32);
-struct T {
-    s32 fn_00903890();
-    void fn_00904e30(s32, s32);
-    s32 fn_009050d0(s32, s32, s32, s32, s32, s32);
-};
-
-void T::fn_00904e30(s32 a1, s32 a2)
+void UefaSeeding::fill_intertoto_places(char *list, s32 count)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    v5 = 0;
-    v1 = 0;
-    while (v1 < 60) {
-        if (v5 < 8) {
-            v13 = 1;
+    s16 entered;
+    s32 record;
+    s32 row_address;
+    s32 index;
+    s8 i;
+    s8 place;
+    s32 found_index;
+    s32 nation_count_2;
+    s32 value;
+    Nation *nation;
+    Club *club;
+    s32 value_2;
+    s32 seeding;
+    char *shortlist;
+    s32 j;
+    s32 unused;
+    s32 unused_2;
+    Club *extra_club;
+    s32 value_3;
+    s32 holder_index;
+    s32 nation_count_3;
+    s32 nation_2;
+    Club *first_club;
+    s32 value_4;
+    i = 0;
+    entered = 0;
+    while (entered < 60) {
+        if (i < 8) {
+            seeding = 1;
         } else {
-            v13 = v5 >= 12 ? 3 : 2;
+            seeding = i >= 12 ? 3 : 2;
         }
-        if (v5 == *(s8 *)(self + 1080)) {
-            v5 = 0;
+        if (i == this->nation_count) {
+            i = 0;
         }
-        v4 = v5;
-        v3 = v4 * 18 + self;
-        v2 = v3;
-        if (*(s32 *)v3 == g_009cf2e4) {
-            v23 = ((T *)self)->fn_00903890();
-            if (v23 == 0) {
-                v23 = ((T *)self)->fn_009050d0(a1, a2, *(s32 *)v2, 1, 1, 1);
-                if (v23 == 0) {
+        index = i;
+        row_address = index * 18 + (s32)this;
+        record = row_address;
+        if (*(s32 *)row_address == g_009cf2e4) {
+            first_club = pick_fair_play_club();
+            if (first_club == 0) {
+                first_club = find_nation_club(list, count, *(s32 *)record, 1, 1, 1);
+                if (first_club == 0) {
                     goto L19_l;
                 }
             }
-            if (*(s32 *)(v23 + 83) != 0 && *(s32 *)(v23 + 475) == -1) {
-                *(s32 *)(v23 + 475) = g_009cf6f8;
-                v1 = v1 + 1;
-                *(s8 *)(v23 + 479) = v13;
-                v20 = v4;
-                if (v4 == -1) {
-                    v21 = *(s8 *)(self + 1080);
-                    v20 = 0;
-                    if (v21 > 0) {
-                        v22 = *(s32 *)*(s32 *)(v23 + 83);
-                        v24 = self;
+            if (first_club->nation != 0 && first_club->euro_flag == -1) {
+                first_club->euro_flag = g_009cf6f8;
+                entered++;
+                first_club->euro_seeding = seeding;
+                holder_index = index;
+                if (index == -1) {
+                    nation_count_3 = this->nation_count;
+                    holder_index = 0;
+                    if (nation_count_3 > 0) {
+                        nation_2 = *(s32 *)first_club->nation;
+                        value_4 = (s32)this;
                         do {
-                            if (*(s32 *)v24 == v22) {
+                            if (*(s32 *)value_4 == nation_2) {
                                 goto L18_l;
                             }
-                            v20 = v20 + 1;
-                            v24 = v24 + 18;
-                        } while (v20 < v21);
-                        v20 = v4;
+                            holder_index++;
+                            value_4 += 18;
+                        } while (holder_index < nation_count_3);
+                        holder_index = index;
                     } else {
-                        v20 = v4;
+                        holder_index = index;
                     }
                 }
             L18_l:;
                 ;
-                *(s8 *)(self + v20 * 18 + 17) += 1;
+                *(s8 *)((s32)this + holder_index * 18 + 17) += 1;
             }
         L19_l:;
             ;
-            if (*(s8 *)(v2 + 14) == 2) {
-                v18 = ((T *)self)->fn_00903890();
-                if (v18 == 0) {
-                    v18 = ((T *)self)->fn_009050d0(a1, a2, *(s32 *)v2, 1, 1, 1);
-                    if (v18 == 0) {
+            if (*(s8 *)(record + 14) == 2) {
+                extra_club = pick_fair_play_club();
+                if (extra_club == 0) {
+                    extra_club = find_nation_club(list, count, *(s32 *)record, 1, 1, 1);
+                    if (extra_club == 0) {
                         goto L32_l;
                     }
                 }
-                if (*(s32 *)(v18 + 83) != 0 && *(s32 *)(v18 + 475) == -1) {
-                    *(s32 *)(v18 + 475) = g_009cf6f8;
-                    v1 = v1 + 1;
-                    *(s8 *)(v18 + 479) = v13 + 1;
-                    if (v4 == -1) {
-                        v19 = self;
-                        for (v15 = 0; v15 < *(s8 *)(self + 1080); v15 = v15 + 1) {
-                            if (*(s32 *)v19 == *(s32 *)*(s32 *)(v18 + 83)) {
-                                v4 = v15;
+                if (extra_club->nation != 0 && extra_club->euro_flag == -1) {
+                    extra_club->euro_flag = g_009cf6f8;
+                    entered++;
+                    extra_club->euro_seeding = seeding + 1;
+                    if (index == -1) {
+                        value_3 = (s32)this;
+                        for (j = 0; j < this->nation_count; j++) {
+                            if (*(s32 *)value_3 == *(s32 *)extra_club->nation) {
+                                index = j;
                                 break;
                             }
-                            v19 = v19 + 18;
+                            value_3 += 18;
                         }
                     }
-                    *(s8 *)(self + v4 * 18 + 17) += 1;
+                    *(s8 *)((s32)this + index * 18 + 17) += 1;
                 }
             }
         L32_l:;
             ;
-            v14 = *(s32 *)(self + 1083);
-            if (v14 != 0) {
-                fn_009452ca(v14);
-                *(s32 *)(self + 1083) = 0;
-                *(s8 *)(self + 1087) = 0;
+            shortlist = this->shortlist_clubs;
+            if (shortlist != 0) {
+                free_memory((s32)shortlist);
+                this->shortlist_clubs = 0;
+                this->shortlist_count = 0;
             }
         } else {
-            for (v6 = 0; v6 < *(s8 *)(v2 + 14); v6 = v6 + 1) {
-                if (v1 >= 60) {
+            for (place = 0; place < *(s8 *)(record + 14); place++) {
+                if (entered >= 60) {
                     break;
                 }
-                v11 = ((T *)self)->fn_009050d0(a1, a2, *(s32 *)v2, 1, 1, 0);
-                if (v11 != 0) {
-                    v10 = *(s32 *)(v11 + 83);
-                    if (v10 != 0 && *(s32 *)(v11 + 475) == -1) {
-                        *(s32 *)(v11 + 475) = g_009cf6f8;
-                        *(s8 *)(v11 + 479) = v6 + v13;
-                        v1 = v1 + 1;
-                        v7 = v4;
-                        if (v4 == -1) {
-                            v8 = *(s8 *)(self + 1080);
-                            v7 = 0;
-                            if (v8 > 0) {
-                                v9 = *(s32 *)v10;
-                                v12 = self;
+                club = find_nation_club(list, count, *(s32 *)record, 1, 1, 0);
+                if (club != 0) {
+                    nation = club->nation;
+                    if (nation != 0 && club->euro_flag == -1) {
+                        club->euro_flag = g_009cf6f8;
+                        club->euro_seeding = place + seeding;
+                        entered++;
+                        found_index = index;
+                        if (index == -1) {
+                            nation_count_2 = this->nation_count;
+                            found_index = 0;
+                            if (nation_count_2 > 0) {
+                                value = *(s32 *)nation;
+                                value_2 = (s32)this;
                                 do {
-                                    if (*(s32 *)v12 == v9) {
+                                    if (*(s32 *)value_2 == value) {
                                         goto L48_l;
                                     }
-                                    v7 = v7 + 1;
-                                    v12 = v12 + 18;
-                                } while (v7 < v8);
-                                v7 = v4;
+                                    found_index++;
+                                    value_2 += 18;
+                                } while (found_index < nation_count_2);
+                                found_index = index;
                             } else {
-                                v7 = v4;
+                                found_index = index;
                             }
                         }
                     L48_l:;
                         ;
-                        *(s8 *)(self + v7 * 18 + 17) += 1;
+                        *(s8 *)((s32)this + found_index * 18 + 17) += 1;
                     }
                 }
             }
         }
-        v5 = v5 + 1;
+        i++;
     }
 }

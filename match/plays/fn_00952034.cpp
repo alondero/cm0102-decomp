@@ -1,16 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-
-extern "C" u32 fn_00952034(s32 a1)
+extern "C" u32 fn_00952034(s32 result)
 {
-    s32 v1;
-    u32 v2;
-    u32 v3;
-    v3 = *(u32 *)(a1 + 8);
-    v2 = *(u32 *)(a1 + 4);
-    *(s32 *)(a1 + 4) = v2 >> 1 | -(v3 * 0x80000000u);
-    v1 = *(u32 *)a1 >> 1 | -(v2 * 0x80000000u);
-    *(s32 *)(a1 + 8) = v3 >> 1;
-    *(s32 *)a1 = v1;
-    return a1;
+    u32 value = *(u32 *)(result + 8);
+    u32 value_2 = *(u32 *)(result + 4);
+    *(s32 *)(result + 4) = value_2 >> 1 | -(value * 0x80000000u);
+    s32 value_3 = *(u32 *)result >> 1 | -(value_2 * 0x80000000u);
+    *(s32 *)(result + 8) = value >> 1;
+    *(s32 *)result = value_3;
+    return result;
 }

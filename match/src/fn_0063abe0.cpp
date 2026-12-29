@@ -1,38 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae23b4[];
-struct T {
-    void fn_0063abe0(s32, s8);
-};
-
-void T::fn_0063abe0(s32 a1, s8 a2)
+void IreSuperCup::set_club_qualify_code(s32 club_ref, s8 code)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    v3 = *(s32 *)a1;
-    v4 = 0;
-    while (v4 < 10) {
-        if (*(s32 *)(v4 * 5 + self + 238) == v3) {
-            *(s8 *)(v4 * 5 + self + 242) = a2;
+    League *league;
+    char *entry_list;
+    Club *clubs_2;
+    entry_list = (char *)*(s32 *)club_ref;
+    s8 index = 0;
+    while (index < 10) {
+        if (*(s32 *)(index * 5 + (s32)this + 238) == (s32)entry_list) {
+            *(s8 *)(index * 5 + (s32)this + 242) = code;
             return;
         }
-        v4 = v4 + 1;
+        index++;
     }
-    v6 = *(s32 *)g_00ae23b4;
-    v2 = 0;
-    while (v2 < 10) {
-        v5 = *(s32 *)(v2 * 5 + self + 238);
-        if (v5 == -1 || *(s32 *)(v5 * 581 + v6 + 87) != *(s32 *)(self + 4)) {
-            v1 = v2 * 5 + self;
-            *(s32 *)(v1 + 238) = v3;
-            *(s8 *)(v1 + 242) = a2;
+    clubs_2 = clubs;
+    s8 slot = 0;
+    while (slot < 10) {
+        s32 value = *(s32 *)(slot * 5 + (s32)this + 238);
+        if (value == -1 || clubs_2[value].division != this->competition) {
+            league = (League *)(slot * 5 + (s32)this);
+            league->entry_list = entry_list;
+            *(s8 *)&league->entrant_count = code;
             return;
         }
-        v2 = v2 + 1;
+        slot++;
     }
 }

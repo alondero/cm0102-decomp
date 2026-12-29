@@ -1,26 +1,20 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-extern "C" u8 g_00ad6d58[];
-
-extern "C" u32 fn_009498eb(s32 a1, s32 a2, s32 a3)
+extern "C" u32 fn_009498eb(s32 value, s32 value_2, s32 value_3)
 {
-    s32 v1;
-    s32 v2;
-    v2 = (u32)g_00ad6d58;
-    while (a1 <= *(u32 *)(v2 + 16) || a1 >= *(u32 *)(v2 + 20)) {
-        v2 = *(s32 *)v2;
-        if (v2 == (u32)g_00ad6d58) {
-            goto L8_l;
+    s32 small_heap_list_2 = (u32)small_heap_list;
+    while (value <= *(u32 *)(small_heap_list_2 + 16) || value >= *(u32 *)(small_heap_list_2 + 20)) {
+        small_heap_list_2 = *(s32 *)small_heap_list_2;
+        if (small_heap_list_2 == (u32)small_heap_list) {
+            return 0;
         }
     }
-    if ((s8)(a1 & 15) == 0 && (u32)(a1 & 4095) >= 256) {
-        *(s32 *)a2 = v2;
-        v1 = a1 & 0xfffff000u;
-        *(s32 *)a3 = v1;
-        return (a1 - v1 - 256 >> 4) + v1 + 8;
+    if ((s8)(value & 15) == 0 && (u32)(value & 4095) >= 256) {
+        *(s32 *)value_2 = small_heap_list_2;
+        s32 value_4 = value & 0xfffff000u;
+        *(s32 *)value_3 = value_4;
+        return (value - value_4 - 256 >> 4) + value_4 + 8;
     }
-L8_l:;
-    ;
     return 0;
 }

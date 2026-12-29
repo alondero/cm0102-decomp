@@ -6,12 +6,12 @@ struct R { E e[5]; u8 pad[4]; };
 struct T {
     u8 p[20];
     R *rows;
-    void fn_0055cb20(s32 a1, s8 a2, s8 a3, s32 a4);
+    void set_ban_slot(s32 a1, s8 a2, s8 a3, s32 a4);  // fn_0055cb20
 };
 #pragma pack(pop)
 
-void T::fn_0055cb20(s32 a1, s8 a2, s8 a3, s32 a4)
+void T::set_ban_slot(s32 person_index, s8 slot, s8 body_index, s32 value)
 {
-    rows[a1].e[a2].a = a3;
-    rows[a1].e[a2].b = a4;
+    rows[person_index].e[slot].a = body_index;
+    rows[person_index].e[slot].b = value;
 }

@@ -1,90 +1,71 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+    Date add_days_to_date(s32);  // fn_0054c5b0
+};
+struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
 void before() {}
 
-extern "C" s32 g_009cf78c;
-extern "C" s32 g_009cf790;
-extern "C" u8 g_009cf79c[];
-extern "C" s32 g_009cf7a0;
-extern "C" s32 g_009cf7a4;
-extern "C" s32 g_009cf7a8;
-extern "C" s32 g_009cf7ac;
-extern "C" s32 g_009cf8a0;
-extern "C" s32 g_009cf964;
-extern "C" s32 g_00ae2a58;
-s32 fn_0053b4f0(s32);
-s32 fn_005409b0(s32);
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct T {
-    Date fn_0054c5b0(s32);
-    void fn_005acbe0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_0068d0d0(s32, s32);
-    s32 fn_0068d1b0();
-    u32 fn_0076d560(s32, u32);
-};
-
-u32 T::fn_0076d560(s32 a1, u32 a2)
+LinkedList *NationalTeams::find_nearby_opponents(Club *club, u32 fixture)
 {
-    s32 self = (s32)this;
-    s32 local_100008;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    List o_frame_18;
-    v1 = 0;
-    v1 = (u32)new fn_0068d020();
-    v6 = *(s32 *)&a2;
-    v7 = v6 + 28;
-    if (*(s32 *)(*(s32 *)(v6 + 28) + 83) == *(s32 *)(a1 + 83)) {
-        if (fn_005409b0(a1) != 0) {
-            *(s32 *)&a2 = fn_0053b4f0(*(s32 *)(*(s32 *)(v6 + 32) + 83));
-            ((T *)v1)->fn_0068d0d0((u32)&a2, 4);
-            *(s8 *)&a2 = *(s8 *)(v6 + 64);
+    s32 unused;
+    LinkedList *opponents;
+    Preferences *other_fixture;
+    s32 competition_id;
+    Club *competition;
+    Date *date_pointer;
+    s32 match;
+    s32 home_slot;
+    s32 unused_2;
+    List fixtures;
+    opponents = 0;
+    opponents = (LinkedList *)(u32)(new fn_0068d020());
+    match = *(s32 *)&fixture;
+    home_slot = match + 28;
+    if (*(s32 *)(*(s32 *)(match + 28) + 83) == (s32)club->nation) {
+        if (is_youth_national_team(club) != 0) {
+            *(s32 *)&fixture = (s32)get_national_team_database((Nation *)*(s32 *)(*(s32 *)(match + 32) + 83));
+            opponents->append_item((u32)&fixture, 4);
+            *(s8 *)&fixture = *(s8 *)(match + 64);
         } else {
-            ((T *)v1)->fn_0068d0d0(v6 + 32, 4);
-            *(s8 *)&a2 = *(s8 *)(v6 + 64);
+            opponents->append_item(match + 32, 4);
+            *(s8 *)&fixture = *(s8 *)(match + 64);
         }
     } else {
-        if (fn_005409b0(a1) != 0) {
-            *(s32 *)&a2 = fn_0053b4f0(*(s32 *)(*(s32 *)v7 + 83));
-            ((T *)v1)->fn_0068d0d0((u32)&a2, 4);
+        if (is_youth_national_team(club) != 0) {
+            *(s32 *)&fixture = (s32)get_national_team_database((Nation *)*(s32 *)(*(s32 *)home_slot + 83));
+            opponents->append_item((u32)&fixture, 4);
         } else {
-            ((T *)v1)->fn_0068d0d0(v7, 4);
+            opponents->append_item(home_slot, 4);
         }
-        *(s8 *)&a2 = *(s8 *)(v6 + 64);
+        *(s8 *)&fixture = *(s8 *)(match + 64);
     }
     {
-    Date o_frame_0(*(s16 *)(v6 + 42), *(s16 *)(v6 + 40));
-    v5 = (u32)&o_frame_0;
-    Date o_frame_8 = ((T *)v5)->fn_0054c5b0(1);
-    Date o_frame_10 = ((T *)(u32)(u8 *)&o_frame_8)->fn_0054c5b0(13);
-    ((T *)g_00ae2a58)->fn_005acbe0(*(s32 *)&o_frame_8, *(s32 *)((u8 *)&o_frame_8 + 2), *(s32 *)&o_frame_10, *(s32 *)((u8 *)&o_frame_10 + 2), *(s32 *)a1, (u32)(u8 *)&o_frame_18, -1, -2, *(s32 *)&a2);
+    Date match_date(*(s16 *)(match + 42), *(s16 *)(match + 40));
+    date_pointer = &match_date;
+    Date first_date = ((T *)date_pointer)->add_days_to_date(1);
+    Date last_date = ((T *)&first_date)->add_days_to_date(13);
+    fixture_manager->collect_club_fixtures(*(s32 *)&first_date, *(s32 *)&first_date.year, *(s32 *)&last_date, *(s32 *)&last_date.year, *(s32 *)club, (LinkedList *)&fixtures, -1, -2, *(s32 *)&fixture);
     }
-    *(s32 *)((u8 *)&o_frame_18 + 10) = *(s32 *)((u8 *)&o_frame_18 + 2);
-    v2 = ((T *)(u32)(u8 *)&o_frame_18)->fn_0068d1b0();
-    if (v2 != 0) {
+    *(s32 *)((u8 *)&fixtures + 10) = *(s32 *)((u8 *)&fixtures + 2);
+    other_fixture = (Preferences *)((LinkedList *)&fixtures)->next_item();
+    if (other_fixture != 0) {
         do {
-            v4 = *(s32 *)(v2 + 20);
-            if (v4 != 0) {
-                v3 = *(s32 *)v4;
-                if (v3 == *(s32 *)g_009cf79c || v3 == g_009cf7a0 || v3 == g_009cf7a4 || v3 == g_009cf7a8 || v3 == g_009cf7ac || v3 == g_009cf790 || v3 == g_009cf8a0 || v3 == g_009cf78c || v3 == g_009cf964) {
+            competition = other_fixture->disliked_clubs[1];
+            if (competition != 0) {
+                competition_id = *(s32 *)competition;
+                if (competition_id == g_009cf79c || competition_id == g_009cf7a0 || competition_id == g_009cf7a4 || competition_id == g_009cf7a8 || competition_id == g_009cf7ac || competition_id == g_009cf790 || competition_id == g_009cf8a0 || competition_id == g_009cf78c || competition_id == g_009cf964) {
                     goto L30_l;
                 }
             }
-            if (*(s32 *)(*(s32 *)(v2 + 28) + 83) == *(s32 *)(a1 + 83)) {
-                ((T *)v1)->fn_0068d0d0(v2 + 32, 4);
+            if (*(s32 *)((s32)other_fixture->favourite_staff[0] + 83) == (s32)club->nation) {
+                opponents->append_item((s32)&other_fixture->favourite_staff[1], 4);
             } else {
-                ((T *)v1)->fn_0068d0d0(v2 + 28, 4);
+                opponents->append_item((s32)other_fixture->favourite_staff, 4);
             }
         L30_l:;
             ;
-            v2 = ((T *)(u32)(u8 *)&o_frame_18)->fn_0068d1b0();
-        } while (v2 != 0);
+            other_fixture = (Preferences *)((LinkedList *)&fixtures)->next_item();
+        } while (other_fixture != 0);
     }
-    return v1;
+    return opponents;
 }

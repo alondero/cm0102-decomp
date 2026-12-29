@@ -1,29 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_006869a0(s32, s32, s32, s8, s8);
-};
-
-void T::fn_006869a0(s32 a1, s32 a2, s32 a3, s8 a4, s8 a5)
+void League::add_head_to_head(s32 table, s32 row, s32 opponent_slot, s8 goals_for, s8 goals_against)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (a2 >= 0) {
-        if (a3 >= 0) {
-            *(s8 *)(a3 * 14 + *(s32 *)(a1 + a2 * 59 + 5) + 4) += 1;
-            if (a4 > a5) {
-                *(s8 *)(a3 * 14 + *(s32 *)(a1 + a2 * 59 + 5) + 5) += 1;
-                *(s16 *)(a3 * 14 + *(s32 *)(a1 + a2 * 59 + 5) + 12) += *(s8 *)(self + 194);
+    if (row >= 0) {
+        if (opponent_slot >= 0) {
+            *(s8 *)(opponent_slot * 14 + *(s32 *)(table + row * 59 + 5) + 4) += 1;
+            if (goals_for > goals_against) {
+                *(s8 *)(opponent_slot * 14 + *(s32 *)(table + row * 59 + 5) + 5) += 1;
+                *(s16 *)(opponent_slot * 14 + *(s32 *)(table + row * 59 + 5) + 12) += this->points_for_win;
             } else {
-                if (a4 == a5) {
-                    *(s8 *)(a3 * 14 + *(s32 *)(a1 + a2 * 59 + 5) + 6) += 1;
-                    *(s16 *)(a3 * 14 + *(s32 *)(a1 + a2 * 59 + 5) + 12) += *(s8 *)(self + 195);
+                if (goals_for == goals_against) {
+                    *(s8 *)(opponent_slot * 14 + *(s32 *)(table + row * 59 + 5) + 6) += 1;
+                    *(s16 *)(opponent_slot * 14 + *(s32 *)(table + row * 59 + 5) + 12) += this->points_for_draw;
                 } else {
-                    *(s8 *)(a3 * 14 + *(s32 *)(a1 + a2 * 59 + 5) + 7) += 1;
+                    *(s8 *)(opponent_slot * 14 + *(s32 *)(table + row * 59 + 5) + 7) += 1;
                 }
             }
-            *(s16 *)(a3 * 14 + *(s32 *)(a1 + a2 * 59 + 5) + 8) += a4;
-            *(s16 *)(a3 * 14 + *(s32 *)(a1 + a2 * 59 + 5) + 10) += a5;
+            *(s16 *)(opponent_slot * 14 + *(s32 *)(table + row * 59 + 5) + 8) += goals_for;
+            *(s16 *)(opponent_slot * 14 + *(s32 *)(table + row * 59 + 5) + 10) += goals_against;
             return;
         }
     }

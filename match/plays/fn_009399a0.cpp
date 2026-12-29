@@ -1,34 +1,26 @@
 #include "match.h"
 
 
-s8 fn_009399a0(s32 a1)
+s8 fn_009399a0(s32 context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    v6 = *(s32 *)(a1 + 40);
-    v3 = *(s32 *)(a1 + 32) -= 4;
-    v2 = *(s32 *)v3;
-    v5 = v3 - 4;
-    *(s32 *)(a1 + 32) = v5;
-    v7 = *(s8 *)(v6 + 200);
-    v4 = *(s32 *)v5;
-    if (v7 != 0) {
-        if (v2 == 1) {
-            v8 = (*(s32 *)(v6 + 104) ^ v4) & v2;
-            *(s32 *)(v6 + 104) = *(s32 *)(v6 + 104) ^ v8;
-            return v8;
+    s32 graphics = *(s32 *)(context + 40);
+    s32 value = *(s32 *)(context + 32) -= 4;
+    s32 selector = *(s32 *)value;
+    s32 value_2 = value - 4;
+    *(s32 *)(context + 32) = value_2;
+    s8 allowed = *(s8 *)(graphics + 200);
+    s32 value_3 = *(s32 *)value_2;
+    if (allowed != 0) {
+        if (selector == 1) {
+            s32 change_one = (*(s32 *)(graphics + 104) ^ value_3) & selector;
+            *(s32 *)(graphics + 104) = *(s32 *)(graphics + 104) ^ change_one;
+            return change_one;
         }
-        if (v2 == 2) {
-            v1 = (*(s32 *)(v6 + 104) ^ v4) & v2;
-            *(s32 *)(v6 + 104) = *(s32 *)(v6 + 104) ^ v1;
-            return v1;
+        if (selector == 2) {
+            s32 change_two = (*(s32 *)(graphics + 104) ^ value_3) & selector;
+            *(s32 *)(graphics + 104) = *(s32 *)(graphics + 104) ^ change_two;
+            return change_two;
         }
     }
-    return v7;
+    return allowed;
 }

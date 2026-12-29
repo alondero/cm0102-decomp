@@ -1,177 +1,122 @@
-#include "match.h"
+#include "game.h"
+SLOT(4, V10_0, s8, (s32, s32));
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099b80c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_004b01d0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_0048cec0();
-    s32 fn_0048d200(s32);
-};
-struct V10_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual s8 call(s32, s32); };
-
-s32 T::fn_0048cec0()
+Comp *Comp::find_current_stage()
 {
     u8 whole_frame[1024];
-    s32 self = (s32)this;
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    v2 = -1;
-    if (*(s32 *)(self + 48) >= -1) {
+    Comp *stage;
+    s32 stage_index;
+    s32 found_index;
+    s32 value;
+    s32 group_id;
+    s32 count;
+    Comp *stage_2;
+    s32 value_2;
+    s32 last_group_id;
+    s32 count_2;
+    Comp *stage_3;
+    s32 last_stage_index;
+    stage_index = -1;
+    if (this->last_stage_index >= -1) {
         do {
-            v12 = *(s32 *)(self + 48);
-            if (v2 >= -1 && v2 <= v12) {
-                if (v2 == -1) {
-                    v1 = self;
+            last_stage_index = this->last_stage_index;
+            if (stage_index >= -1 && stage_index <= last_stage_index) {
+                if (stage_index == -1) {
+                    stage = this;
                 } else {
-                    v1 = *(s32 *)(*(s32 *)(self + 12) + v2 * 4);
+                    stage = (Comp *)((s32 *)this->stages)[stage_index];
                 }
             } else {
-                v1 = 0;
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_0099b80c, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 878);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+                stage = 0;
+                REPORT_ERROR(comp_source, 878);
             }
-            if (((V10_0 *)v1)->call(0, 1) == 0) {
-                if (v1 == 0) {
+            if (((V10_0 *)(s32)stage)->call(0, 1) == 0) {
+                if (stage == 0) {
                     break;
                 }
-                if (*(s8 *)(v1 + 67) == 1 && *(s8 *)(v1 + 171) == 0 && v2 > -1) {
-                    v3 = v2 - 1;
-                    if (v3 < -1 || v3 > *(s32 *)(self + 48)) {
-                        {
-                            u8 file_name_1[256];
-                            u8 file_type_2[256];
-                            fn_00944cff((u32)g_0099b80c, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 878);
-                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                            *(s32 *)g_00b67a34 = 0;
-                        }
-                        v7 = 0;
-                    } else if (v3 == -1) {
-                        v7 = self;
+                if (stage->stage_kind == 1 && stage->field_ab == 0 && stage_index > -1) {
+                    found_index = stage_index - 1;
+                    if (found_index < -1 || found_index > this->last_stage_index) {
+                        REPORT_ERROR(comp_source, 878);
+                        stage_2 = 0;
+                    } else if (found_index == -1) {
+                        stage_2 = this;
                     } else {
-                        v7 = *(s32 *)(*(s32 *)(self + 12) + v3 * 4);
+                        stage_2 = (Comp *)((s32 *)this->stages)[found_index];
                     }
-                    v5 = fn_004b01d0(*(s16 *)(v7 + 58));
-                    if (v5 > -1) {
-                        v4 = -1;
-                        if (v3 > -1) {
-                            v6 = v3 - 1;
+                    group_id = get_stage_group_name_id(stage_2->competition_name_id);
+                    if (group_id > -1) {
+                        value = -1;
+                        if (found_index > -1) {
+                            count = found_index - 1;
                             do {
-                                if (fn_004b01d0(*(s16 *)(((T *)self)->fn_0048d200(v6) + 58)) != v5) {
+                                if (get_stage_group_name_id(*(s16 *)(get_stage(count) + 58)) != group_id) {
                                     break;
                                 }
-                                v3 = v3 - 1;
-                                v6 = v6 - 1;
-                            } while (v3 > -1);
+                                found_index--;
+                                count--;
+                            } while (found_index > -1);
                         } else {
                             goto L45_l;
                         }
                     }
-                    v4 = -1;
+                    value = -1;
                 L45_l:;
                     ;
-                    if (v3 < v4 || v3 > *(s32 *)(self + 48)) {
-                        {
-                            u8 file_name_3[256];
-                            u8 file_type_4[256];
-                            fn_00944cff((u32)g_0099b80c, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 878);
-                            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                            *(s32 *)g_00b67a34 = 0;
-                        }
-                        return self;
+                    if (found_index < value || found_index > this->last_stage_index) {
+                        REPORT_ERROR(comp_source, 878);
+                        return this;
                     }
                     goto L24_l;
                 }
                 goto L26_l;
             }
-            v2 = v2 + 1;
-        } while (v2 <= *(s32 *)(self + 48));
+            stage_index++;
+        } while (stage_index <= this->last_stage_index);
     }
-    v3 = *(s32 *)(self + 48);
-    if (v3 < -1) {
-        {
-            u8 file_name_5[256];
-            u8 file_type_6[256];
-            fn_00944cff((u32)g_0099b80c, 0, 0, (s32)file_name_5, (s32)file_type_6);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 878);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        v11 = 0;
-    } else if (v3 == -1) {
-        v11 = self;
+    found_index = this->last_stage_index;
+    if (found_index < -1) {
+        REPORT_ERROR(comp_source, 878);
+        stage_3 = 0;
+    } else if (found_index == -1) {
+        stage_3 = this;
     } else {
-        v11 = *(s32 *)(*(s32 *)(self + 12) + v3 * 4);
+        stage_3 = (Comp *)((s32 *)this->stages)[found_index];
     }
-    v9 = fn_004b01d0(*(s16 *)(v11 + 58));
-    if (v9 > -1) {
-        v8 = -1;
-        if (v3 > -1) {
-            v10 = v3 - 1;
+    last_group_id = get_stage_group_name_id(stage_3->competition_name_id);
+    if (last_group_id > -1) {
+        value_2 = -1;
+        if (found_index > -1) {
+            count_2 = found_index - 1;
             do {
-                if (fn_004b01d0(*(s16 *)(((T *)self)->fn_0048d200(v10) + 58)) != v9) {
+                if (get_stage_group_name_id(*(s16 *)(get_stage(count_2) + 58)) != last_group_id) {
                     break;
                 }
-                v3 = v3 - 1;
-                v10 = v10 - 1;
-            } while (v3 > -1);
+                found_index--;
+                count_2--;
+            } while (found_index > -1);
         } else {
             goto L22_l;
         }
     }
-    v8 = -1;
+    value_2 = -1;
 L22_l:;
     ;
-    if (v3 < v8 || v3 > *(s32 *)(self + 48)) {
-        {
-            u8 file_name_7[256];
-            u8 file_type_8[256];
-            fn_00944cff((u32)g_0099b80c, 0, 0, (s32)file_name_7, (s32)file_type_8);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_7, file_type_8, 878);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        return self;
+    if (found_index < value_2 || found_index > this->last_stage_index) {
+        REPORT_ERROR(comp_source, 878);
+        return this;
     }
 L24_l:;
     ;
-    if (v3 == -1) {
-        v1 = self;
+    if (found_index == -1) {
+        stage = this;
     } else {
-        v1 = *(s32 *)(*(s32 *)(self + 12) + v3 * 4);
+        stage = (Comp *)((s32 *)this->stages)[found_index];
     }
 L26_l:;
     ;
-    if (v1 == 0) {
-        return self;
+    if (stage == 0) {
+        return this;
     }
-    return v1;
+    return stage;
 }

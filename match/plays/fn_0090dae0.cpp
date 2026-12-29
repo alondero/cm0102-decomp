@@ -1,110 +1,93 @@
-#include "match.h"
-
-extern "C" s32 g_009cf36c;
-extern "C" s32 g_009cf65c;
-extern "C" s32 g_009cf670;
-extern "C" s32 g_009cf674;
-extern "C" s32 g_009cf678;
-extern "C" s32 g_009cf768;
-extern "C" s32 g_009d00a4;
-extern "C" s32 g_009d00a8;
+#include "game.h"
+struct T {
+    void create_virtual_player(s32, s32, s32, s32, s32, s32, s32);  // fn_0090e0a0
+};
 extern "C" s32 g_00adadfc;
 extern "C" s32 g_00b63c98;
-extern "C" s32 g_00b74318;
-s32 fn_0053b3d0(s32);
-s32 fn_0053b900(s32);
-s32 fn_005409b0(s32);
-s32 fn_00542740(s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0090cfc0(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_009469fa(s32);
-struct T {
-    s32 fn_005fd6b0(s32, s32);
-    u8 fn_007754c0(s32, s32);
-    u8 fn_00775520(s32, s32);
-    s32 fn_0090d8f0(s32, s32, s32, s32, s32, s32, s32);
-    void fn_0090dae0(s32, s32, s32, s32, s32);
-    void fn_0090e0a0(s32, s32, s32, s32, s32, s32, s32);
-};
+#pragma pack(1)
 
-void T::fn_0090dae0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 first_player_id, s32 fixture, s32 competition)
 {
-    u8 whole_frame[48];
-    s32 self = (s32)this;
-
-
-
-
-
-
-    s32 v1;
-    s8 v2;
-    u8 v3;
-    u8 v4;
-    s32 v5;
+    struct Frame {
+        u8 unused[4];
+        s8 count;
+        s8 max_squad_size_2;
+        u8 unused_2[3];
+        s8 value;
+        u8 unused_3[2];
+        s32 part_c;
+        u8 unused_4[12];
+        s32 value_2;
+        u8 unused_5[8];
+        s32 values[2];
+    } frame;
+    s32 saved_seed;
+    s8 value_3;
+    u8 max_squad_size;
+    u8 max_squad_size_3;
+    s32 value_4;
     s32 next;
-    s8 v7;
-    s32 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    u8 v17;
-    s32 v18;
-    s32 v19;
-    s8 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    *&(*(s32 *)(whole_frame + 12)) = 0;
-    *&(*(s8 *)(whole_frame + 5)) = 0;
-    *&(*(s8 *)(whole_frame + 9)) = 0;
-    *&(*(s8 *)(whole_frame + 4)) = 0;
-    v20 = 0;
-    v9 = 51;
-    v1 = fn_0090cfc0(0x7530) + 1;
-    if (*(s32 *)(a1 + 83) != 0) {
-        v26 = *(s32 *)a1;
-        if (v26 != g_009d00a8 && v26 != g_009d00a4) {
-            if (((T *)self)->fn_0090d8f0(a1, a5, a4, (u32)&(*(s32 *)(whole_frame + 12)), (u32)&(*(s8 *)(whole_frame + 5)), (u32)&(*(s8 *)(whole_frame + 9)), (u32)&(*(s8 *)(whole_frame + 4))) == 0) {
-                v25 = *&(*(s32 *)(whole_frame + 12));
-                if (v25 != 0) {
-                    fn_009452ca(v25);
+    s8 seed_value;
+    s32 seed_slot;
+    s8 squad_number;
+    s8 value_5;
+    s8 unused_6;
+    s32 is_weaker;
+    s32 has_internal_reserves_2;
+    s32 value_6;
+    Competition *division;
+    s32 value_7;
+    u8 max_squad_size_2_2;
+    s32 value_8;
+    s32 is_full;
+    s8 added;
+    s32 division_id;
+    Competition *spare_division;
+    Nation *nation;
+    Competition *division_2;
+    s32 counts;
+    s32 club_id;
+    frame.part_c = 0;
+    frame.max_squad_size_2 = 0;
+    frame.value = 0;
+    frame.count = 0;
+    added = 0;
+    squad_number = 51;
+    saved_seed = random_below(0x7530) + 1;
+    if (club->nation != 0) {
+        club_id = *(s32 *)club;
+        if (club_id != g_009d00a8 && club_id != g_009d00a4) {
+            if (count_available_players(club, competition, fixture, (u32)&frame.part_c, (u32)&frame.max_squad_size_2, (u32)&frame.value, (u32)&frame.count) == 0) {
+                counts = frame.part_c;
+                if (counts != 0) {
+                    free_memory(counts);
                     return;
                 }
             } else {
-                *(s32 *)(*(u8 (*)[8])(whole_frame + 40)) = 0;
-                *(s32 *)((*(u8 (*)[8])(whole_frame + 40)) + 4) = 0;
-                if (fn_0053b900(a1) != 0) {
-                    if (fn_005409b0(a1) != 0) {
-                        v12 = 1;
-                        v19 = 0;
+                frame.values[0] = 0;
+                frame.values[1] = 0;
+                if (is_human_club(club) != 0) {
+                    if (is_youth_national_team(club) != 0) {
+                        is_weaker = 1;
+                        is_full = 0;
                     } else {
-                        v12 = 0;
-                        v19 = 1;
+                        is_weaker = 0;
+                        is_full = 1;
                     }
                 } else {
-                    v23 = *(s32 *)(a1 + 83);
-                    if (v23 != 0) {
-                        if (*(s8 *)(v23 + 284) != 0) {
-                            v24 = *(s32 *)(a1 + 87);
-                            if (v24 != 0 && *(s32 *)(g_00adadfc + *(s32 *)v24 * 4) != 0) {
+                    nation = club->nation;
+                    if (nation != 0) {
+                        if (nation->league_selected != 0) {
+                            division_2 = club->division;
+                            if (division_2 != 0 && *(s32 *)(g_00adadfc + *(s32 *)division_2 * 4) != 0) {
                                 goto L22_l;
                             }
                         }
-                        if (v23 != 0 && *(s32 *)v23 == g_009cf36c) {
-                            v22 = *(s32 *)(a1 + 87);
-                            if (v22 != 0) {
-                                v21 = *(s32 *)v22;
-                                if (v21 == g_009cf678 || v21 == g_009cf674 || v21 == g_009cf670 || v21 == g_009cf768 || v21 == g_009cf65c) {
+                        if (nation != 0 && *(s32 *)nation == g_009cf36c) {
+                            spare_division = club->division;
+                            if (spare_division != 0) {
+                                division_id = *(s32 *)spare_division;
+                                if (division_id == g_009cf678 || division_id == g_009cf674 || division_id == g_009cf670 || division_id == g_009cf768 || division_id == g_009cf65c) {
                                     goto L23_l;
                                 }
                             } else {
@@ -115,142 +98,141 @@ void T::fn_0090dae0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
                         }
                     L22_l:;
                         ;
-                        v12 = 1;
-                        v19 = 0;
+                        is_weaker = 1;
+                        is_full = 0;
                         goto L24_l;
                     }
                 L23_l:;
                     ;
-                    v12 = 0;
-                    v19 = 0;
+                    is_weaker = 0;
+                    is_full = 0;
                 }
             L24_l:;
                 ;
-                if (fn_0053b900(a1) != 0) {
-                    if (fn_00600a50(a1, 1, 1, 0, 0) == 0) {
-                        v3 = ((T *)g_00b74318)->fn_007754c0(a1, 0);
-                        v18 = v3;
-                        v4 = ((T *)g_00b74318)->fn_007754c0(a1, 1);
-                        v16 = v4;
-                        v2 = v4 + v3;
-                        if (fn_005409b0(a1) == 0) {
-                            v17 = ((T *)g_00b74318)->fn_00775520(a1, 1);
-                            v14 = 255;
-                            if (v17 == 0) {
-                                v16 = v17;
-                                v14 = 255;
-                                v2 = v3;
+                if (is_human_club(club) != 0) {
+                    if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
+                        max_squad_size = competition_manager->get_max_squad_size(club, 0);
+                        value_8 = max_squad_size;
+                        max_squad_size_3 = competition_manager->get_max_squad_size(club, 1);
+                        value_7 = max_squad_size_3;
+                        value_3 = max_squad_size_3 + max_squad_size;
+                        if (is_youth_national_team(club) == 0) {
+                            max_squad_size_2_2 = competition_manager->get_max_squad_size_2(club, 1);
+                            value_6 = 255;
+                            if (max_squad_size_2_2 == 0) {
+                                value_7 = max_squad_size_2_2;
+                                value_6 = 255;
+                                value_3 = max_squad_size;
                             }
                         } else {
-                            if (fn_00600a50(fn_0053b3d0(*(s32 *)(a1 + 83)), 0, 1, 0, 0) != 0 && (((T *)g_00b63c98)->fn_005fd6b0(0, (u32)&(*(s32 *)(whole_frame + 28))) != 0 || *&(*(s32 *)(whole_frame + 28)) == 0 || a5 == 0 && fn_005409b0(a1) == 0)) {
+                            if (is_managed_by_human(get_national_team(club->nation), 0, 1, 0, 0) != 0 && (((HumanManager *)(T *)g_00b63c98)->is_second_option_set(0, (u32)&frame.value_2) != 0 || frame.value_2 == 0 || competition == 0 && is_youth_national_team(club) == 0)) {
                                 return;
                             }
-                            if (((T *)g_00b74318)->fn_00775520(a1, 0) != 0) {
-                                v14 = 255;
-                                if (*&(*(s8 *)(whole_frame + 5)) <= (s8)((T *)g_00b74318)->fn_00775520(a1, 0)) {
+                            if (competition_manager->get_max_squad_size_2(club, 0) != 0) {
+                                value_6 = 255;
+                                if (frame.max_squad_size_2 <= (s8)competition_manager->get_max_squad_size_2(club, 0)) {
                                     goto L40_l;
                                 }
                             }
-                            v14 = 255;
-                            if (*(s32 *)(*(s32 *)(a1 + 83) + 136) > 500) {
-                                v18 = 0;
-                                v16 = 0;
-                                v2 = 0;
-                                v14 = 255;
+                            value_6 = 255;
+                            if (club->nation->number_of_staff > 500) {
+                                value_8 = 0;
+                                value_7 = 0;
+                                value_3 = 0;
+                                value_6 = 255;
                             }
                         }
                     } else {
                         return;
                     }
                 } else {
-                    v2 = 50;
-                    v14 = 255;
-                    v16 = 255;
-                    v18 = 255;
-                    if (fn_00600a50(a1, 1, 1, 0, 0) == 0) {
-                        v14 = 20;
-                        v2 = 50;
-                        v16 = 255;
-                        v18 = 255;
+                    value_3 = 50;
+                    value_6 = 255;
+                    value_7 = 255;
+                    value_8 = 255;
+                    if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
+                        value_6 = 20;
+                        value_3 = 50;
+                        value_7 = 255;
+                        value_8 = 255;
                     }
                 }
             L40_l:;
                 ;
-                v13 = fn_00542740(a1);
-                next = a3;
-                if (*&(*(s8 *)(whole_frame + 9)) < v2) {
+                has_internal_reserves_2 = has_internal_reserves(club);
+                next = first_player_id;
+                if (frame.value < value_3) {
                     do {
-                        if (v20 >= 25) {
+                        if (added >= 25) {
                             break;
                         }
-                        *(s8 *)&a3 = 0;
-                        v5 = 0;
-                        while (*(s8 *)&a3 < 8) {
-                            if (*&(*(s8 *)(whole_frame + 9)) >= 50 || v20 >= 25) {
+                        *(s8 *)&first_player_id = 0;
+                        value_4 = 0;
+                        while (*(s8 *)&first_player_id < 8) {
+                            if (frame.value >= 50 || added >= 25) {
                                 break;
                             }
-                            if (*(s8 *)(*(s8 *)&a3 + *&(*(s32 *)(whole_frame + 12))) < *(s8 *)(*(s8 *)&a3 + (s8)v19 * 8 + self)) {
-                                if (*(s8 *)&a3 != 0 && *&(*(s8 *)(whole_frame + 5)) > 20 && v13 == 0) {
-                                    v13 = 1;
+                            if (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s8)is_full * 8 + (s32)this)) {
+                                if (*(s8 *)&first_player_id != 0 && frame.max_squad_size_2 > 20 && has_internal_reserves_2 == 0) {
+                                    has_internal_reserves_2 = 1;
                                 }
-                                v8 = (u32)(*(u8 (*)[8])(whole_frame + 40)) + *(s8 *)&a3;
-                                v7 = *(s8 *)v8;
-                                fn_009469fa((v7 + 0x2710) * (*(s32 *)a1 + 1) * (*(s8 *)&a3 + 1000));
-                                if (fn_0053b900(a1) != 0) {
-                                    if ((s8)v18 > *&(*(s8 *)(whole_frame + 4))) {
-                                        v10 = v9 + 1;
-                                        ((T *)self)->fn_0090e0a0(a1, a3, a2, next, v12, 0, v9);
+                                seed_slot = (u32)frame.values + *(s8 *)&first_player_id;
+                                seed_value = *(s8 *)seed_slot;
+                                fn_009469fa((seed_value + 0x2710) * (*(s32 *)club + 1) * (*(s8 *)&first_player_id + 1000));
+                                if (is_human_club(club) != 0) {
+                                    if ((s8)value_8 > frame.count) {
+                                        value_5 = squad_number + 1;
+                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                     } else {
-                                        if (fn_005409b0(a1) == 0 && (s8)v16 != 0 && (s8)v16 > *&(*(s8 *)(whole_frame + 5)) - *&(*(s8 *)(whole_frame + 4))) {
-                                            ((T *)self)->fn_0090e0a0(a1, a3, a2, next, v12, 1, v9++);
-                                            if (*&(*(s8 *)(whole_frame + 5)) - *&(*(s8 *)(whole_frame + 4)) <= 20) {
-                                                goto L74_l;
+                                        if (is_youth_national_team(club) == 0 && (s8)value_7 != 0 && (s8)value_7 > frame.max_squad_size_2 - frame.count) {
+                                            ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 1, squad_number++);
+                                            if (!(frame.max_squad_size_2 - frame.count <= 20)) {
+                                                goto L78_l;
                                             }
-                                            goto L78_l;
                                         }
                                         goto L74_l;
                                     }
                                 } else {
-                                    v15 = *(s32 *)(a1 + 87);
-                                    if (v15 != 0 && *(s32 *)(g_00adadfc + *(s32 *)v15 * 4) != 0) {
-                                    } else if (*(s8 *)(*(s8 *)&a3 + *&(*(s32 *)(whole_frame + 12))) >= *(s8 *)(*(s8 *)&a3 + self + 16) && *&(*(s8 *)(whole_frame + 4)) >= 20) {
-                                    } else {
+                                    division = club->division;
+                                    if (division == 0 || *(s32 *)(g_00adadfc + *(s32 *)division * 4) == 0) {
+                                        if (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s32)this + 16) || frame.count < 20) {
                                         goto L70_l;
                                     }
-                                    if ((s8)v14 == -1 || *&(*(s8 *)(whole_frame + 5)) >= (s8)v14) {
-                                        if (v13 != 0) {
-                                            ((T *)self)->fn_0090e0a0(a1, a3, a2, next, v12, v13, v9++);
+                                    }
+                                    if ((s8)value_6 == -1 || frame.max_squad_size_2 >= (s8)value_6) {
+                                        if (has_internal_reserves_2 != 0) {
+                                            ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, has_internal_reserves_2, squad_number++);
                                             goto L74_l;
                                         }
-                                        if (*&(*(s8 *)(whole_frame + 4)) >= 20) {
+                                        if (frame.count >= 20) {
                                             goto L74_l;
                                         }
                                     }
                                 L70_l:;
                                     ;
-                                    v10 = v9 + 1;
-                                    ((T *)self)->fn_0090e0a0(a1, a3, a2, next, v12, 0, v9);
+                                    value_5 = squad_number + 1;
+                                    ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                 }
-                                *&(*(s8 *)(whole_frame + 4)) += 1;
-                                v9 = v10;
+                                frame.count++;
+                                squad_number = value_5;
                             L74_l:;
                                 ;
-                                v5 = 1;
-                                a2 = a2 + 1;
-                                *(s8 *)(*(s8 *)&a3 + *&(*(s32 *)(whole_frame + 12))) += 1;
-                                next = next + 1;
-                                *&(*(s8 *)(whole_frame + 5)) += 1;
-                                v20 = v20 + 1;
-                                *(s8 *)v8 = v7 + 1;
+                                value_4 = 1;
+                                first_person_id++;
+                                *(s8 *)(*(s8 *)&first_player_id + frame.part_c) += 1;
+                                next++;
+                                frame.max_squad_size_2++;
+                                added++;
+                                *(s8 *)seed_slot = seed_value + 1;
                             }
-                            *(s8 *)&a3 += 1;
+                            *(s8 *)&first_player_id += 1;
                         }
-                    } while (v5 != 0 && *&(*(s8 *)(whole_frame + 9)) < v2);
+                    } while (value_4 != 0 && frame.value < value_3);
                 }
             L78_l:;
                 ;
-                fn_009452ca(*&(*(s32 *)(whole_frame + 12)));
-                fn_009469fa(v1);
+                free_memory(frame.part_c);
+                fn_009469fa(saved_seed);
             }
         }
     }

@@ -1,8 +1,8 @@
-#include "match.h"
-/* gethostname of Windows */
+#include "game.h"
 extern "C" u32 (__stdcall *g_00967214)(u32, u32);
+/* gethostname of Windows */
 
-extern "C" u32 __stdcall fn_00944c28(u32 a1, u32 a2)
+extern "C" u32 __stdcall fn_00944c28(u32 first, u32 second)
 {
-    return g_00967214(a1, a2);
+    return g_00967214(first, second);
 }
