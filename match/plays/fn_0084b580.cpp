@@ -27,13 +27,13 @@ void ShortlistManager::flag_interested_club_slots(Person *person, Club *excluded
                     if (offer_item != 0) {
                         do {
                             offer = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)offer_item);
-                            if (offer != 0 && *(s32 *)(*(s32 *)offer + 8) == *(s32 *)(item + 4)) {
+                            if (offer != 0 && *(s32 *)(offer->id + 8) == *(s32 *)(item + 4)) {
                                 goto L14_l;
                             }
                             offer_item = offers->next_item();
                         } while (offer_item != 0);
                     }
-                    slot = find_shortlist_slot(club, person, *(s8 *)(*(s32 *)offer + 17) != 11, 0);
+                    slot = find_shortlist_slot(club, person, *(s8 *)(offer->id + 17) != 11, 0);
                     if (slot == 0) {
                         break;
                     }

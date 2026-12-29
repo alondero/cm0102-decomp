@@ -11,7 +11,7 @@ u32 ClubRecords::update_best_rating(Club *club)
         REPORT_ERROR(club_records_source, 0x16f2);
         return 0;
     }
-    s32 value = (s32)this->club_records + *(s32 *)club * 106;
+    s32 value = (s32)this->club_records + club->id * 106;
     if (*(s8 *)(value + 16) == 0) {
         return 0;
     }
@@ -26,7 +26,7 @@ u32 ClubRecords::update_best_rating(Club *club)
         person = club->squad[index];
         if (person != 0) {
             player = person->player;
-            if (player != 0 && *(s32 *)person < person_count && (person->club == club_2 || person->club == get_linked_club(club_2, 0, 1))) {
+            if (player != 0 && person->id < person_count && (person->club == club_2 || person->club == get_linked_club(club_2, 0, 1))) {
                 s32 area_stats = ((PlayerStats2 *)player_stats)->get_area_stats(player, 6);
                 if (area_stats != 0) {
                     u8 stat_value = (s32)((PlayerStats2 *)player_stats)->get_stat_value(area_stats, 1, 6.5f);

@@ -6,10 +6,10 @@ namespace here {
 u32 TransferManager::find_work_permit(Person *person)
 {
     s32 values[4];
-    if (person != 0 && *(s32 *)person >= person_count) {
+    if (person != 0 && person->id >= person_count) {
         return 0;
     }
-    s32 person_id = *(s32 *)person;
+    s32 person_id = person->id;
     if ((s8)(*(s8 *)((s32)this->person_flags + person_id * 8) & 32) == 0) {
         return 0;
     }

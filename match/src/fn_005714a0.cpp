@@ -44,13 +44,13 @@ void EngFaTrophy::start_new_season_2()
         REPORT_ERROR(eng_fa_trophy_source, 435);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(eng_fa_trophy_source, 442);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(eng_fa_trophy_source, 449);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
 }

@@ -13,13 +13,13 @@ u32 open_message_box_copy(char *first, char *second, s32 third, s32 fourth, s32 
     char scratch__4[256];
     u32 result;
     if (first == 0 || second == 0 || third == 0) {
-        split_path(source_file_path, 0, 0, (char *)(u8 *)&scratch__104, (char *)(u8 *)&scratch__4);
+        split_path(source_file_path, 0, 0, (char *)&scratch__104, (char *)&scratch__4);
         print_to_text(message_text, error_format, version_text(), (u8 *)&scratch__104, (u8 *)&scratch__4, 0x611);
         result = show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
         return result;
     }
-    u32 object = (u32)(new fn_004ae5c0(third));
+    CompText *object = (CompText *)new fn_004ae5c0(third);
     result = screens.open_page((u32)draw_message_box, (char *)(u32)handle_message_box, 1, 0, 0);
     if (result != 0) {
         screens.set_page_value(0, (s32)first, 1);
@@ -28,7 +28,7 @@ u32 open_message_box_copy(char *first, char *second, s32 third, s32 fourth, s32 
         screens.set_page_value(3, fourth, 0);
         screens.set_page_value(4, (u32)(s32)(s16)fifth, 0);
         screens.set_page_value(5, (u32)(s32)(s16)sixth, 0);
-        screens.set_page_value(6, object, 0);
+        screens.set_page_value(6, (s32)object, 0);
         result = screens.set_page_value(7, seventh, 0);
     }
     return result;

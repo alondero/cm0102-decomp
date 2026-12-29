@@ -10,11 +10,11 @@ void post_manager_backing_news(Person *person, Club *club)
         stadium = club->stadium;
         if (stadium != 0 && stadium->city != 0 && club->manager != 0) {
             Message message(3042, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&message)->set_value(0, person->id);
             ((NewsObject *)&message)->set_value(1, person->first_name->id);
             ((NewsObject *)&message)->set_value(2, person->second_name->id);
             ((NewsObject *)&message)->set_value(3, person->common_name->id);
-            ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+            ((NewsObject *)&message)->set_value(4, club->id);
             if (person->player->current_reputation > 0x1c52) {
                 variant = 2;
             } else {
@@ -22,7 +22,7 @@ void post_manager_backing_news(Person *person, Club *club)
             }
             ((NewsObject *)&message)->set_value(5, variant);
             manager = club->manager;
-            ((NewsObject *)&message)->set_value(6, *(s32 *)manager);
+            ((NewsObject *)&message)->set_value(6, manager->id);
             ((NewsObject *)&message)->set_value(7, manager->first_name->id);
             ((NewsObject *)&message)->set_value(8, manager->second_name->id);
             ((NewsObject *)&message)->set_value(9, manager->common_name->id);

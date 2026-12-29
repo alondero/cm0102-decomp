@@ -50,7 +50,7 @@ Club *TransferManager::post_signing_news(TransferOffer *offer)
     result = (Club *)((T *)this)->collect_interested_clubs((s32)offer, 95, (u32)frame.text_ec, 30);
     if ((s8)(s32)result != 0) {
         Message news(4008, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
@@ -68,10 +68,10 @@ Club *TransferManager::post_signing_news(TransferOffer *offer)
         ((NewsObject *)&news)->set_value(12, offer->job);
         ((NewsObject *)&news)->set_value(13, ((TransferOffer2 *)offer)->get_add_on_fees());
         if (offer->field_2f != 0) {
-            if (club_unless_5(person) != 0 && ((Bits0_4 *)(s32)&offer->completion_timing)->field == 3) {
+            if (club_unless_5(person) != 0 && ((Bits0_4 *)&offer->completion_timing)->field == 3) {
                 contract = (s32)contract_manager_2->find_contract(person);
                 if (contract != 0) {
-                    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&game_date;
+                    *(Words2 *)(s32)frame.text = *(Words2 *)&game_date;
                     if (date_earlier((u32)frame.text, contract + 45) != 0) {
                         ((NewsObject *)&news)->set_value(10, *(s16 *)(contract + 45));
                         ((NewsObject *)&news)->set_value(11, *(u16 *)(contract + 47));
@@ -94,7 +94,7 @@ Club *TransferManager::post_signing_news(TransferOffer *offer)
                 do {
                     exchange_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110);
                     if (exchange_count < 3) {
-                        ((NewsObject *)&news)->set_value(value_index, *(s32 *)exchange_person);
+                        ((NewsObject *)&news)->set_value(value_index, exchange_person->id);
                         ((NewsObject *)&news)->set_value((s8)(value_index + 1), exchange_person->first_name->id);
                         ((NewsObject *)&news)->set_value((s8)(value_index + 2), exchange_person->second_name->id);
                         value_3 = value_index + 4;

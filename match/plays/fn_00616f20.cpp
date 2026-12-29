@@ -23,7 +23,7 @@ u32 get_region_name(s8 region, s32 out, s16 size, s32 form)
                 current_language_4 = get_current_language();
                 if (current_language_4 == 5) {
                     value_3 = here::fn_00545a60(form, current_language_4);
-                    strcpy((char *)(s8 *)out, (char *)(s8 *)*(s32 *)((u32)g_009d06d4 + (region * 20 + value_3 * 4)));
+                    strcpy((char *)out, (char *)*(s32 *)((u32)g_009d06d4 + (region * 20 + value_3 * 4)));
                     return 1;
                 }
                 current_language_3 = get_current_language();
@@ -33,7 +33,7 @@ u32 get_region_name(s8 region, s32 out, s16 size, s32 form)
                     goto L12_l;
                 }
             }
-            strcpy((char *)(s8 *)out, text);
+            strcpy((char *)out, text);
             return 1;
         }
     L12_l:;

@@ -57,7 +57,7 @@ void draw_latest_scores(s32 top, s32 bottom)
         value_9 = 110;
         value_3 = 780;
         top_2 = *(s32 *)top;
-        value_11 = *(s32 *)competition;
+        value_11 = competition->id;
         bottom_4 = top_2 + 35;
         if (value_11 == FRIENDLY && page_data[2] > page_data[1]) {
             format_text(text_buffer, g_00a16b28, empty_text);
@@ -75,7 +75,7 @@ void draw_latest_scores(s32 top, s32 bottom)
         }
         *(s32 *)top += 40;
     } else {
-        value_10 = *(s32 *)competition;
+        value_10 = competition->id;
         value_9 = 100;
         value_3 = 790;
         top_2 = *(s32 *)top;
@@ -116,7 +116,7 @@ void draw_latest_scores(s32 top, s32 bottom)
                             if (value_8 != 3 && value_8 != 4 && value_8 != 5 && value_8 != 7 && value_8 != 6) {
                                 value_7 = *(s32 *)((u32)nation_season_table + value_8 * 72);
                                 if (value_7 != 0) {
-                                    strcpy(text_buffer, (char *)(s8 *)(value_7 + 4));
+                                    strcpy(text_buffer, (char *)(value_7 + 4));
                                     goto L44_l;
                                 }
                             }
@@ -140,7 +140,7 @@ void draw_latest_scores(s32 top, s32 bottom)
                                 } else if (value_6 == RESERVE && param_c[2] > param_c[1]) {
                                     format_text(text_buffer, g_00a16310);
                                 } else {
-                                    strcpy(text_buffer, (char *)(s8 *)(value_4 + 56));
+                                    strcpy(text_buffer, (char *)(value_4 + 56));
                                 }
                                 ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 5, (s32)param_c, result_2);
                             }

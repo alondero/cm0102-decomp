@@ -8,7 +8,7 @@ s32 matches_nation_group(Nation *nation, char *group_name)
     if (here::fn_00945a60((s32)group_name, (u32)g_00a82514) == 0) {
         if (here::fn_00945a60((s32)group_name, (u32)g_00a82508) == 0 && here::fn_00945a60((s32)group_name, (u32)g_00a82500) == 0 && here::fn_00945a60((s32)group_name, (u32)g_009d6814) != (s32)group_name) {
             if (here::fn_00945a60((s32)group_name, (u32)g_00a824f0) != 0) {
-                s32 value = *(s32 *)nation;
+                s32 value = nation->id;
                 if (value != RUSSIA) {
                     if (value != CROATIA) {
                         if (value != POLAND) {
@@ -19,7 +19,7 @@ s32 matches_nation_group(Nation *nation, char *group_name)
                 return 1;
             }
             if (here::fn_00945a60((s32)group_name, (u32)g_00a824e4) != 0) {
-                s32 value_2 = *(s32 *)nation;
+                s32 value_2 = nation->id;
                 if (value_2 != SWEDEN) {
                     if (value_2 != NORWAY) {
                         if (value_2 != FINLAND) {
@@ -32,7 +32,7 @@ s32 matches_nation_group(Nation *nation, char *group_name)
                 return 1;
             }
             if (here::fn_00945a60((s32)group_name, (u32)g_00a824d8) != 0) {
-                s32 value_3 = *(s32 *)nation;
+                s32 value_3 = nation->id;
                 if (value_3 != BRAZIL) {
                     if (value_3 != ARGENTINA) {
                         if (value_3 != UNITED_STATES) {
@@ -43,7 +43,7 @@ s32 matches_nation_group(Nation *nation, char *group_name)
                 return 1;
             }
             if (here::fn_00945a60((s32)group_name, (u32)g_009d681c) != 0) {
-                s32 value_4 = *(s32 *)nation;
+                s32 value_4 = nation->id;
                 if (value_4 != AUSTRALIA) {
                     if (value_4 != JAPAN) {
                         return 0;
@@ -53,7 +53,7 @@ s32 matches_nation_group(Nation *nation, char *group_name)
             }
             return 0;
         }
-        s32 value_5 = *(s32 *)nation;
+        s32 value_5 = nation->id;
         if (value_5 != ENGLAND) {
             if (value_5 != SCOTLAND) {
                 if (value_5 != NORTHERN_IRELAND) {

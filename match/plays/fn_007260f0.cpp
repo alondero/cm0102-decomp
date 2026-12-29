@@ -127,7 +127,7 @@ void draw_team_confirm_screen()
                 if (competition_manager->get_international_duty_team(player, &game_date, club, 0, 0) != 0) {
                     frame.values_4[count_10++] = (s32)player;
                 }
-                if (contract_manager_2->find_second_contract(player) != 0 && contract_manager_2->find_contract(player) != 0 && (s32)contract_manager_2->find_contract(player)->first_name == *(s32 *)club && is_human_club(club) == 0) {
+                if (contract_manager_2->find_second_contract(player) != 0 && contract_manager_2->find_contract(player) != 0 && (s32)contract_manager_2->find_contract(player)->first_name == club->id && is_human_club(club) == 0) {
                     frame.values[count_9++] = (s32)player;
                 }
                 result_2 = ((TransferManager *)(T *)g_00de1f54)->check_signing_rules(player, (Preferences *)match);
@@ -180,7 +180,7 @@ void draw_team_confirm_screen()
                 ;
                 if (((TransferManager *)(T *)g_00de1f54)->is_work_permit_needed(player, club, 0) != 0) {
                     competition = (Competition *)*(s32 *)(match + 20);
-                    if (*(s32 *)competition != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0) {
+                    if (competition->id != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0) {
                         frame.values_5[count_4++] = (s32)player;
                     }
                 }

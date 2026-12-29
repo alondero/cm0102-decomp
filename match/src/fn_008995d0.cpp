@@ -133,7 +133,7 @@ u32 Tactics::save_tactics(char *path)
         flush_buffered((u32)&value);
         return 0;
     }
-    if (write_buffered((char *)*(s32 *)this, 40, *(s32 *)row_count, (char *)value) != *(s32 *)row_count) {
+    if (write_buffered(this->field_0, 40, *(s32 *)row_count, (char *)value) != *(s32 *)row_count) {
         {
             char file_name_10[256];
             {

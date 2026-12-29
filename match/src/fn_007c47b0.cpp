@@ -9,7 +9,7 @@ float PlayerStats::get_season_figure(Player *player, s8 which)
         REPORT_ERROR(player_stats_source, 3311);
         return 0.0f;
     }
-    record = (s16 *)(*(s32 *)player * 39 + (s32)this->season_records);
+    record = (s16 *)(player->id * 39 + (s32)this->season_records);
     switch (which) {
     default:
         REPORT_ERROR(player_stats_source, 3335);

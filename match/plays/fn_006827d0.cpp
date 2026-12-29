@@ -6,12 +6,12 @@ namespace here {
 
 u32 League::clear_table(NewsObject2 *teams)
 {
-    s32 self = (s32)this;
+    League *self = this;
     char text[60];
     s8 i;
     s32 value;
     s32 value_2;
-    s32 value_3;
+    NewsObject2 *value_3;
     s8 value_4;
     NewsObject2 *news_object2;
     s16 value_5;
@@ -50,52 +50,52 @@ u32 League::clear_table(NewsObject2 *teams)
     s16 value_31;
     value_29 = 0;
     if (teams == 0) {
-        teams = (NewsObject2 *)*(s32 *)(self + 177);
+        teams = (NewsObject2 *)self->table_entries;
     }
-    if (*(s16 *)(self + 167) == -1) {
-        value_31 = *(s16 *)(self + 62);
-        if (value_31 > 0 && *(s32 *)(self + 69) != 0) {
-            *(s16 *)(self + 167) = (value_31 - 1) * *(s16 *)(self + 60);
+    if (self->matches_per_team == -1) {
+        value_31 = self->team_count;
+        if (value_31 > 0 && self->is_stage_created != 0) {
+            self->matches_per_team = (value_31 - 1) * self->times_played;
         }
     }
     if (teams != 0) {
-        sorting_league = (League *)self;
-        news_object2 = (NewsObject2 *)*(s32 *)(self + 173);
+        sorting_league = self;
+        news_object2 = self->split_phase;
         count_3 = 0;
         while (count_3 < 4) {
-            if (news_object2 == 0 && *(s8 *)(count_3 + self + 197) == 6) {
-                value_3 = (s32)teams;
+            if (news_object2 == 0 && *(s8 *)(count_3 + (s32)self + 197) == 6) {
+                value_3 = teams;
                 if (news_object2 == 0) {
-                    here::fn_00945333((s32)teams, *(s16 *)(self + 62), 59, (u32)compare_table_rows);
+                    here::fn_00945333((s32)teams, self->team_count, 59, (u32)compare_table_rows);
                     goto L57_l;
                 }
                 goto L58_l;
             }
-            value_30 = *(s8 *)(count_3 + self + 197);
+            value_30 = *(s8 *)(count_3 + (s32)self + 197);
             if (value_30 == 0) {
                 break;
             }
-            if (value_30 == 4 && *(s16 *)(self + 62) != 0 && teams->field_5 != 0) {
+            if (value_30 == 4 && self->team_count != 0 && teams->field_5 != 0) {
                 value_29 = 0;
                 if (count_3 == 0) {
                     value_29 = 1;
                 }
-                ((League *)self)->rank_head_to_head((char *)teams);
+                self->rank_head_to_head((char *)teams);
                 break;
             }
             count_3++;
         }
-        custom_row_compare = *(s32 *)(self + 163);
+        custom_row_compare = self->field_a3;
         if (value_29 != 0) {
-            here::fn_00945333((s32)teams, *(s16 *)(self + 62), 59, (u32)compare_table_rows_by_name);
-            value_3 = (s32)teams;
+            here::fn_00945333((s32)teams, self->team_count, 59, (u32)compare_table_rows_by_name);
+            value_3 = teams;
             while (1) {
                 value_10 = 0;
                 value_22 = 0;
                 count_2 = 0;
-                if (*(s16 *)(self + 62) - 1 > 0) {
+                if (self->team_count - 1 > 0) {
                     do {
-                        text_2 = (char *)*(s32 *)(self + 177);
+                        text_2 = self->table_entries;
                         value_9 = value_10 * 59;
                         value_8 = value_9 + (s32)text_2;
                         value_18 = value_10 * 59 + 59;
@@ -162,22 +162,22 @@ u32 League::clear_table(NewsObject2 *teams)
                         }
                     L31_l:;
                         ;
-                        if (compare_table_rows(value_9 + *(s32 *)(self + 177), value_18 + *(s32 *)(self + 177)) > 0) {
-                            text_3 = (char *)*(s32 *)(self + 177);
+                        if (compare_table_rows(value_9 + (s32)self->table_entries, value_18 + (s32)self->table_entries) > 0) {
+                            text_3 = self->table_entries;
                             value_23 = value_9 + (s32)text_3;
                             memcpy((s32 *)text, (s32 *)value_23, 59);
                             memcpy((s32 *)value_23, (s32 *)((s32)text_3 + value_18), 59);
                             value_22 = 1;
-                            memcpy((s32 *)(value_18 + *(s32 *)(self + 177)), (s32 *)text, 59);
+                            memcpy((s32 *)(value_18 + (s32)self->table_entries), (s32 *)text, 59);
                         }
                     L33_l:;
                         ;
                         count_2++;
                         value_10 = count_2;
-                    } while (value_10 < *(s16 *)(self + 62) - 1);
-                    value_3 = (s32)teams;
+                    } while (value_10 < self->team_count - 1);
+                    value_3 = teams;
                     if (value_22 == 0) {
-                        value_3 = (s32)teams;
+                        value_3 = teams;
                         break;
                     }
                 } else {
@@ -186,20 +186,20 @@ u32 League::clear_table(NewsObject2 *teams)
             }
             goto L58_l;
         }
-        here::fn_00945333((s32)teams, *(s16 *)(self + 62), 59, (u32)compare_table_rows);
+        here::fn_00945333((s32)teams, self->team_count, 59, (u32)compare_table_rows);
     L57_l:;
         ;
-        value_3 = (s32)teams;
+        value_3 = teams;
     L58_l:;
         ;
-        if (*(s8 *)(self + 68) != -2 && *(s32 *)(self + 173) == 0) {
-            for (i = 0; i < *(s16 *)(self + 62); i++) {
-                value_2 = i * 59 + value_3;
+        if (self->group_index != -2 && self->split_phase == 0) {
+            for (i = 0; i < self->team_count; i++) {
+                value_2 = i * 59 + (s32)value_3;
                 *(s8 *)(value_2 + 4) = i;
                 value = *(s32 *)(value_2 + 9);
                 if (value != 0) {
                     value_4 = *(s8 *)(value_2 + 17);
-                    if (value_4 > 0 && value_4 <= *(s16 *)(self + 167)) {
+                    if (value_4 > 0 && value_4 <= self->matches_per_team) {
                         *(s8 *)(value_4 + value - 1) = i;
                     }
                 }

@@ -46,9 +46,9 @@ u32 Finance::clear_club_debt(Club *club, Finance *account)
             if (random_below(non_player->interference) == 0) {
                 number_4 = (double)club->reputation * number_2;
                 if ((double)random_below((s32)(15000.0 / number_3)) < number_4) {
-                    amount_2 = club->reputation * 1000 - *(s32 *)account + 0xf4240;
+                    amount_2 = club->reputation * 1000 - account->field_0 + 0xf4240;
                     if (amount_2 > 0x2625a00 && club->reputation < random_below(2500) + 2000) {
-                        amount_2 = -*(s32 *)account;
+                        amount_2 = -account->field_0;
                     }
                     account->cash_balance += amount_2;
                     account->field_154 += amount_2;
@@ -84,9 +84,9 @@ u32 Finance::clear_club_debt(Club *club, Finance *account)
     if (random_below(20) == 0) {
         number = (double)club->reputation * number_2;
         if ((double)random_below((s32)(15000.0 / number_3)) < number) {
-            amount = club->reputation * 1000 - *(s32 *)account + 0xf4240;
+            amount = club->reputation * 1000 - account->field_0 + 0xf4240;
             if (amount > 0x2625a00 && club->reputation < random_below(2500) + 2000) {
-                amount = -*(s32 *)account;
+                amount = -account->field_0;
             }
             account->cash_balance += amount;
             account->field_154 += amount;

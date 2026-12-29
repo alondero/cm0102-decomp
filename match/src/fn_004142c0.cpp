@@ -5,8 +5,8 @@ struct T {
 
 u32 AwardManager::get_year_award(char *first, u32 second, u32 third)
 {
-    u32 self = (u32)this;
+    AwardManager *self = this;
     FileLlist *receiver;
-    receiver = (FileLlist *)*(u32 *)self;
+    receiver = (FileLlist *)self->field_0;
     return ((T *)receiver)->append_file_record(second, third, (u32)first);
 }

@@ -19,8 +19,8 @@ u32 BraNatSecond::set_league_rules()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 4;
-    *(u32 *)(base + 28) = *(u32 *)&BRAZILIAN_NATIONAL_FIRST_DIVISION;
-    *(u32 *)(base + 32) = *(u32 *)&BRAZILIAN_NATIONAL_THIRD_DIVISION;
+    *(u32 *)(base + 28) = BRAZILIAN_NATIONAL_FIRST_DIVISION;
+    *(u32 *)(base + 32) = BRAZILIAN_NATIONAL_THIRD_DIVISION;
     *(u16 *)(base + 217) = 2;
     base[0x52] = 2;
     base[0x4a] = 3;

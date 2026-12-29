@@ -15,6 +15,6 @@ void HostCountry::save_host_countries()
     }
     s32 value = (s32)&this->host_count;
     write_file(value, 2, 1, file);
-    write_file(*(s32 *)this, 34, *(s16 *)value, file);
+    write_file((s32)this->field_0, 34, *(s16 *)value, file);
     close_file((s32)file);
 }

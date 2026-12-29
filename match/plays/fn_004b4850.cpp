@@ -30,7 +30,7 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
     u32 value_22;
     u32 value_23;
     u32 value_24;
-    strcpy((char *)(s8 *)out, empty_text);
+    strcpy((char *)out, empty_text);
     if (out_size < 30) {
         REPORT_ERROR(comp_util_source, 0x110f);
         return out;

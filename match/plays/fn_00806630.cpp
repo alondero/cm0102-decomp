@@ -103,13 +103,13 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                     if (club != 0) {
                                         nation = club->nation;
                                         if (nation != 0) {
-                                            *(s32 *)(self + 30) = *(s32 *)nation;
+                                            *(s32 *)(self + 30) = nation->id;
                                             goto L273_l;
                                         }
                                     }
                                     own_nation = manager->nation;
                                     if (own_nation != 0) {
-                                        *(s32 *)(self + 30) = *(s32 *)own_nation;
+                                        *(s32 *)(self + 30) = own_nation->id;
                                         goto L273_l;
                                     }
                                 }
@@ -218,13 +218,13 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                     if (club_3 != 0) {
                                         nation_5 = club_3->nation;
                                         if (nation_5 != 0) {
-                                            *(s32 *)(self + 24) = *(s32 *)nation_5;
+                                            *(s32 *)(self + 24) = nation_5->id;
                                             goto L273_l;
                                         }
                                     }
                                     nation_4 = person_2->nation;
                                     if (nation_4 != 0) {
-                                        *(s32 *)(self + 24) = *(s32 *)nation_4;
+                                        *(s32 *)(self + 24) = nation_4->id;
                                         goto L273_l;
                                     }
                                 }

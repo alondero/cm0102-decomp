@@ -21,17 +21,17 @@ u32 GerSecond::set_up_rules_2()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 4;
-    *(u32 *)(base + 28) = *(u32 *)&GERMAN_FIRST_DIVISION;
-    first = (u8 *)(*(u8 **)(s32)(base + 4));
-    second = (u8 *)(*(u8 **)(s32)(first + 93));
+    *(u32 *)(base + 28) = GERMAN_FIRST_DIVISION;
+    first = *(u8 **)(base + 4);
+    second = *(u8 **)(first + 93);
     if ((second[0x11c] & 4) != 0) {
-        *(u32 *)(base + 32) = *(u32 *)&GERMAN_REGIONAL;
+        *(u32 *)(base + 32) = GERMAN_REGIONAL;
     } else {
         *(u32 *)(base + 32) = 0xffffffffu;
     }
     base[0x52] = 2;
     base[0x4a] = 3;
-    vtable = (u8 *)(*(u8 **)base);
+    vtable = *(u8 **)base;
     base[0x49] = 6;
     *(u32 *)(base + 186) = ((V3c_0 *)self)->call(-1, (void *)(base + 169), (void *)(base + 58), 0);
     return 1;

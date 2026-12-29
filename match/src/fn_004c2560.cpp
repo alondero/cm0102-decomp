@@ -37,7 +37,7 @@ u32 League::pick_competition_entrants()
             if (is_human_club(club_6) == 0) {
                 nation = club_6->nation;
                 if (nation != 0) {
-                    s32 value = *(s32 *)nation;
+                    s32 value = nation->id;
                     if (value == MEXICO) {
                         if (count_2 < 30) {
                             club_3[count_2] = club_6;
@@ -61,7 +61,7 @@ u32 League::pick_competition_entrants()
                                     }
                                 } else {
                                     division = club_6->division;
-                                    if (division != 0 && *(s32 *)division == AMERICAN_MAJOR_LEAGUE && count < 12) {
+                                    if (division != 0 && division->id == AMERICAN_MAJOR_LEAGUE && count < 12) {
                                         club[count++] = club_6;
                                     }
                                 }

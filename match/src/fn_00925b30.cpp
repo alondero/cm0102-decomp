@@ -20,7 +20,7 @@ u32 League::setup_league_table_wel_first()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == WELSH_PREMIER_DIVISION) {
+            if (division != 0 && division->id == WELSH_PREMIER_DIVISION) {
                 set_table_entry(added++, club, 0, 0);
                 if (added == this->team_count) {
                     break;

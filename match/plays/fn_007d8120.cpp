@@ -79,7 +79,7 @@ u32 print_league_tables(Competition *competition, char *file)
     s32 stage;
     s8 index;
     Comp *child;
-    comp = (Comp *)*(s32 *)(g_00adadfc + *(s32 *)competition * 4);
+    comp = (Comp *)*(s32 *)(g_00adadfc + competition->id * 4);
     if (comp == 0) {
         REPORT_ERROR(printouts_source, 1155);
         return 0;
@@ -143,7 +143,7 @@ u32 print_league_tables(Competition *competition, char *file)
                 draw_day = *(s16 *)(table + 182);
                 if (draw_day != -1) {
                     draw_year = *(s16 *)(table + 184) + *(s16 *)(table + 64);
-                    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&game_date;
+                    *(Words2 *)(s32)frame.text = *(Words2 *)&game_date;
                     if (date_earlier((u32)frame.text, ((T *)frame.text_2)->init_year_day(draw_day, draw_year)) != 0) {
                         format_text(print_line, g_00a78f2c);
                         print_to_file((s32)file, print_line);
@@ -242,7 +242,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, text_17);
                     strcat(print_line, g_009f1308);
-                    strcpy(frame.out, (char *)(s8 *)(value_4 + 56));
+                    strcpy(frame.out, (char *)(value_4 + 56));
                     if ((u32)frame.out != 0) {
                         count_14 = strlen(frame.out);
                         if (count_14 < 25) {
@@ -265,7 +265,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     if (comp->field_42 == 2) {
                         value_3 = *(s32 *)(value_4 + 83);
                         if (value_3 != 0) {
-                            strcpy(frame.out, (char *)(s8 *)(value_3 + 83));
+                            strcpy(frame.out, (char *)(value_3 + 83));
                             goto L94_l;
                         }
                     }

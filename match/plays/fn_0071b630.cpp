@@ -55,7 +55,7 @@ void draw_past_match_screen()
         screens.set_page_value(31, fixture, 0);
     }
     if (stats == 0) {
-        stats = (char *)(u32)(new New0);
+        stats = (char *)new New0;
         if (((MatchStats *)match_stats)->read_match_record_2(club, (s32)stats) == 0) {
             REPORT_ERROR(match_screens_source, 2330);
             if (stats != 0) {
@@ -76,7 +76,7 @@ void draw_past_match_screen()
         }
     }
     here::fn_0053b640(*(s32 *)(fixture + 28), stats[338], (u32)&frame.part_c, (u32)&frame.colour);
-    print_to_text(text_buffer, text_format, *(s32 *)(fixture + 28) + 56);
+    print_to_text(text_buffer, text_format, (s32)((Club *)*(s32 *)(fixture + 28))->short_name);
     screens.draw_label(100, 10, 444, 70, 48, frame.colour, 1, 7, frame.part_c, text_buffer, 1);
     screens.draw_button(100, 10, 444, 70, 1, 0, 1, 7, 0, 0, 2, *(s32 *)(fixture + 28));
     home_goals = *(u8 *)(stats + 287);
@@ -87,7 +87,7 @@ void draw_past_match_screen()
     }
     screens.draw_label(399, 15, 439, 65, 48, light_grey_colour, 12, 6, black_colour, text_buffer, 1);
     here::fn_0053b640(*(s32 *)(fixture + 32), stats[1911], (u32)&frame.part_c, (u32)&frame.colour);
-    print_to_text(text_buffer, text_format, *(s32 *)(fixture + 32) + 56);
+    print_to_text(text_buffer, text_format, (s32)((Club *)*(s32 *)(fixture + 32))->short_name);
     screens.draw_label(446, 10, 790, 70, 48, frame.colour, 1, 7, frame.part_c, text_buffer, 1);
     screens.draw_button(446, 10, 790, 70, 1, 0, 1, 7, 0, 0, 2, *(s32 *)(fixture + 32));
     if (stats[287] == -3) {
@@ -102,30 +102,30 @@ void draw_past_match_screen()
         screens.draw_label(451, 55, 740, 65, 1, 0, 64, 1, frame.part_c, text_buffer, 1);
     }
     draw_menubar(4, 0);
-    format_text((char *)(u32)((u8 *)&values + 4), g_00a163a8);
+    format_text((char *)((u8 *)&values + 4), g_00a163a8);
     *(s32 *)((u8 *)&values + 204) = 1;
     *(s32 *)((u8 *)&values + 208) = 1;
-    format_text((char *)(u32)((u8 *)&values + 216), g_00a1639c);
+    format_text((char *)((u8 *)&values + 216), g_00a1639c);
     *(s32 *)((u8 *)&values + 416) = 1;
     *(s32 *)((u8 *)&values + 420) = 2;
-    format_text((char *)(u32)((u8 *)&values + 428), g_00a1638c);
+    format_text((char *)((u8 *)&values + 428), g_00a1638c);
     *(s32 *)((u8 *)&values + 628) = 1;
     *(s32 *)((u8 *)&values + 632) = 3;
-    format_text((char *)(u32)((u8 *)&values + 640), g_00a1637c);
+    format_text((char *)((u8 *)&values + 640), g_00a1637c);
     *(s32 *)((u8 *)&values + 840) = 1;
     *(s32 *)((u8 *)&values + 844) = 4;
-    format_text((char *)(u32)((u8 *)&values + 852), club_name_format, *(s8 *)(*(s32 *)(fixture + 28) + 82), *(s8 *)(*(s32 *)(fixture + 28) + 82), *(s32 *)(fixture + 28) + 56);
+    format_text((char *)((u8 *)&values + 852), club_name_format, ((Club *)*(s32 *)(fixture + 28))->short_name_gender, ((Club *)*(s32 *)(fixture + 28))->short_name_gender, (s32)((Club *)*(s32 *)(fixture + 28))->short_name);
     *(s32 *)((u8 *)&values + 1052) = 1;
     *(s32 *)((u8 *)&values + 1056) = 5;
-    format_text((char *)(u32)((u8 *)&values + 1064), g_00a16354);
+    format_text((char *)((u8 *)&values + 1064), g_00a16354);
     *(s32 *)((u8 *)&values + 1264) = 1;
     *(s32 *)((u8 *)&values + 1268) = 6;
-    format_text((char *)(u32)((u8 *)&values + 1276), club_name_format, *(s8 *)(*(s32 *)(fixture + 32) + 82), *(s8 *)(*(s32 *)(fixture + 32) + 82), *(s32 *)(fixture + 32) + 56);
+    format_text((char *)((u8 *)&values + 1276), club_name_format, ((Club *)*(s32 *)(fixture + 32))->short_name_gender, ((Club *)*(s32 *)(fixture + 32))->short_name_gender, (s32)((Club *)*(s32 *)(fixture + 32))->short_name);
     *(s32 *)((u8 *)&values + 1476) = 1;
     *(s32 *)((u8 *)&values + 1480) = 7;
     frame.value = 80;
     *(s32 *)frame.bottom = 545;
-    here::fn_005ed780((u32)(u8 *)&values, 7, tab, (u32)&frame.value, (u32)frame.bottom, 1);
+    here::fn_005ed780((u32)&values, 7, tab, (u32)&frame.value, (u32)frame.bottom, 1);
     is_newest_page_2 = screens.is_newest_page();
     add_back_next_buttons(screens.is_first_page(0) == 0, is_newest_page_2 == 0);
     value_2 = tab - 1;

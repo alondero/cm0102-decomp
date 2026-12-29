@@ -18,8 +18,8 @@ void TransferManager::update_work_permit(Person *person, Club *club)
     Nation *permit_nation;
     if (club != 0) {
         if (is_work_permit_needed(person, club, 1) != 0) {
-            if (person == 0 || *(s32 *)person < *(s32 *)(u8 *)&person_count) {
-                s32 person_id = *(s32 *)person;
+            if (person == 0 || person->id < person_count) {
+                s32 person_id = person->id;
                 if ((s8)(*(s8 *)((s32)this->person_flags + person_id * 8) & 32) != 0) {
                     s32 count = this->work_permit_count;
                     values[0] = person_id;
@@ -36,12 +36,12 @@ void TransferManager::update_work_permit(Person *person, Club *club)
                         }
                         *(s16 *)(permit + 4) = 0;
                         *(s16 *)(permit + 6) = 0;
-                        *(s32 *)(permit + 10) = *(s32 *)club->nation;
+                        *(s32 *)(permit + 10) = club->nation->id;
                         return;
                     }
                 }
             }
-            Date unused = ((T *)(u8 *)&game_date)->fn_0054c770(52);
+            Date unused = ((T *)&game_date)->fn_0054c770(52);
             ((T *)this)->add_work_permit((s32)person, (s32)club->nation, game_year, 0, 1);
             return;
         }
@@ -49,14 +49,14 @@ void TransferManager::update_work_permit(Person *person, Club *club)
             return;
         }
     }
-    if (person == 0 || *(s32 *)person < *(s32 *)(u8 *)&person_count) {
-        s32 id = *(s32 *)person;
+    if (person == 0 || person->id < person_count) {
+        s32 id = person->id;
         if ((s8)(*(s8 *)((s32)this->person_flags + id * 8) & 32) != 0) {
             s32 total = this->work_permit_count;
             values_2[0] = id;
             s32 record = here::fn_00946464((u32)values_2, (s32)this->work_permits, total, 14, (u32)compare_ids_empty_last);
             if (record != 0) {
-                *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) & 223;
+                *(s8 *)((s32)this->person_flags + person->id * 8) = *(s8 *)((s32)this->person_flags + person->id * 8) & 223;
                 s32 last = (s32)this->work_permits + this->work_permit_count * 14 - 14;
                 *(s32 *)record = *(s32 *)last;
                 *(s32 *)(record + 4) = *(s32 *)(last + 4);

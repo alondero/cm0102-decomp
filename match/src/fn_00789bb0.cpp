@@ -23,7 +23,7 @@ s32 on_message_page_click(s32 widget)
     }
         if (row_first_or_usual((u32)&screens, (s16)widget) == 8) {
             Message message(0x1388, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)manager);
+            ((NewsObject *)&message)->set_value(0, manager->id);
             if (recipient != 0) {
                 ((NewsObject *)&message)->set_value(1, 1);
             } else {

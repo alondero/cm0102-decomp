@@ -22,13 +22,13 @@ s32 compare_by_contract_expiry(s32 first, s32 second)
     if (person_3 == 0) {
         return -1;
     }
-    s32 contract = (s32)contract_manager_2->find_contract(person_4);
-    if (contract != 0 && *(s32 *)(contract + 4) != *(s32 *)sort_contract_club && is_human_club(sort_club) == 0) {
-        contract = contract_manager_2->find_second_contract(person_4);
+    StaffContracts *contract = (StaffContracts *)contract_manager_2->find_contract(person_4);
+    if (contract != 0 && (s32)contract->club_index != sort_contract_club->id && is_human_club(sort_club) == 0) {
+        contract = (StaffContracts *)contract_manager_2->find_second_contract(person_4);
     }
-    s32 contract_2 = (s32)contract_manager_2->find_contract(person_3);
-    if (contract_2 != 0 && *(s32 *)(contract_2 + 4) != *(s32 *)sort_contract_club && is_human_club(sort_club) == 0) {
-        contract_2 = contract_manager_2->find_second_contract(person_3);
+    StaffContracts *contract_2 = (StaffContracts *)contract_manager_2->find_contract(person_3);
+    if (contract_2 != 0 && (s32)contract_2->club_index != sort_contract_club->id && is_human_club(sort_club) == 0) {
+        contract_2 = (StaffContracts *)contract_manager_2->find_second_contract(person_3);
     }
     if (contract == 0) {
         return 1;
@@ -36,16 +36,16 @@ s32 compare_by_contract_expiry(s32 first, s32 second)
     if (contract_2 == 0) {
         return -1;
     }
-    if (((StaffContracts *)contract_2)->is_expired() != 0) {
+    if (contract_2->is_expired() != 0) {
         return 1;
     }
-    if (((StaffContracts *)contract)->is_expired() != 0) {
+    if (contract->is_expired() != 0) {
         return -1;
     }
-    if (((StaffContracts *)contract_2)->is_rolling() != 0) {
+    if (contract_2->is_rolling() != 0) {
         return 1;
     }
-    if (((StaffContracts *)contract)->is_rolling() != 0) {
+    if (contract->is_rolling() != 0) {
         return -1;
     }
     s32 result = ((T *)contract)->get_days_until_expiry() - ((T *)contract_2)->get_days_until_expiry();

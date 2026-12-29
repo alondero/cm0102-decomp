@@ -55,11 +55,11 @@ char *TransferManager::compose_transfer_news(NewsObject2 *news, s32 full_text, C
     if (manager != 0 && state != 14 && state != 3 && state != 16 && state != 2 && state != 18 && state != 17 && state != 255) {
         value_13 = ((NewsObject *)news)->get_value(6);
         value_21 = (Person *)((NewsObject *)news)->get_value(7);
-        transfer_manager = (TransferManager *)(g_00de1f54);
+        transfer_manager = (TransferManager *)g_00de1f54;
         if (value_13 < transfer_manager->offer_total) {
-            value_12 = *(s32 *)transfer_manager + value_13 * 4;
+            value_12 = (s32)transfer_manager->field_0 + value_13 * 4;
         } else {
-            value_12 = *(s32 *)transfer_manager;
+            value_12 = (s32)transfer_manager->field_0;
         }
         offer = (TransferOffer *)*(s32 *)value_12;
         if (offer != 0 && offer->field_24 == value_21) {

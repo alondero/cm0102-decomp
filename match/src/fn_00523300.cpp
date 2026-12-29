@@ -2,31 +2,31 @@
 
 void Cup2::destruct_cup_stage()
 {
-    u32 self = (u32)this;
+    Cup2 *self = this;
     char *value;
-    value = (char *)*(u32 *)(self + 0xa7);
-    *(u32 *)(self + 0x00) = (u32)g_00969468;
+    value = self->entry_records;
+    self->field_0 = g_00969468;
     if (value != 0) {
         free_memory((s32)value);
     }
-    value = (char *)*(u32 *)(self + 0xa3);
+    value = self->field_a3;
     if (value != 0) {
         free_memory((s32)value);
     }
-    value = (char *)*(u32 *)(self + 0xad);
+    value = self->round_ties;
     if (value != 0) {
         s32 index = 0;
-        if ((s16)*(u16 *)(self + 0x3c) > 0) {
+        if ((s16)self->field_3c > 0) {
             do {
-                u32 element = ((u32 *)*(u32 *)(self + 0xad))[(u32)index];
+                u32 element = ((u32 *)self->round_ties)[(u32)index];
                 if (element != 0) {
                     free_memory(element);
                 }
                 index++;
-            } while (index < (s32)(s16)*(u16 *)(self + 0x3c));
+            } while (index < (s32)(s16)self->field_3c);
         }
-        value = (char *)*(u32 *)(self + 0xad);
+        value = self->round_ties;
         free_memory((s32)value);
     }
-    ((Cup2 *)(void *)self)->destruct_cup();
+    self->destruct_cup();
 }

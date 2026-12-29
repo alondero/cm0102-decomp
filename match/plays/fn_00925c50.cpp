@@ -22,6 +22,6 @@ u32 WelFirst::set_up_rules_3()
     this->field_1c = -1;
     this->field_20 = -1;
     this->field_49 = 5;
-    this->rounds = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
+    this->rounds = ((V3c_0 *)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
     return 1;
 }

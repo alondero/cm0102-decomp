@@ -29,7 +29,7 @@ u32 JapJ2::set_up_rules_2()
     u32 global_value = (u32)JAPANESE_J_LEAGUE_1;
     *(u32 *)(p + 28) = global_value;
     p[0x4a] = (u8)three;
-    vtable = (u8 *)(*(u8 **)p);
+    vtable = *(u8 **)p;
     *(u32 *)(p + 32) = 0xffffffffu;
     p[0x49] = 5;
     slot = *(u32 (__fastcall **)(void *, u32, u32, u32, u32))(s32)(vtable + 60);

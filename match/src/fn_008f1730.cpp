@@ -24,8 +24,8 @@ u32 open_news_offer_review(Person *first, u32 second)
     other = (Person *)((NewsObject *)&o_scratch)->get_value(7);
     receiver = *(u32 *)g_00de1f54;
     pointer = ((TransferManager *)receiver)->get_offer_slot(value);
-    record = (TransferOffer *)*(u32 *)pointer;
-    if (record->field_24 == other && *(u8 *)&record->status != 3) {
+    record = (TransferOffer *)pointer->id;
+    if (record->field_24 == other && (u8)record->status != 3) {
         eax = here::fn_008e9550((u32)pointer, 1);
     } else {
         eax = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0);

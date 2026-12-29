@@ -16,7 +16,7 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
         char text[8];
         s32 values[2];
     } frame;
-    s32 self = (s32)this;
+    MatchEng *self = (MatchEng *)this;
     s8 count;
     s32 culprit;
     MatchPl *player_2;
@@ -73,7 +73,7 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
         *(s8 *)((u8 *)&frame.severity + 1) = random_below(random_below(76));
     }
     if (player != 0) {
-        current_injury_2 = ((Injury *)(T *)g_00b63d28)->get_current_injury((Person *)*(s32 *)(player + 105));
+        current_injury_2 = ((Injury *)(T *)g_00b63d28)->get_current_injury(((MatchPl *)player)->person);
         if (current_injury_2 != 0) {
             value_16 = *(s8 *)current_injury_2;
             *(s32 *)frame.text = 0x40c00000;
@@ -82,11 +82,11 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
                 *(s8 *)&frame.severity = result_5 * 2;
             }
         }
-        number_16 = *(float *)(player + 77) * 0.5 + 5000.0;
+        number_16 = ((MatchPl *)player)->condition * 0.5 + 5000.0;
         if (number_16 <= 1000.0) {
             number_16 = 1000.0;
         }
-        value_14 = *(s8 *)(*(s32 *)(player + 109) + 45);
+        value_14 = ((MatchPl *)player)->player->injury_proneness;
         number_15 = 10000.0 / number_16 * *(float *)frame.text;
         if (value_14 > 10) {
             number_14 = (double)value_14 * number_15 * 0.10000000149011612;
@@ -94,8 +94,8 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
             number_14 = ((double)(value_14 - 10) * 0.10000000149011612 + 1.0) * number_15;
         }
         *(float *)frame.text = number_14;
-        if (((Injury *)(T *)g_00b63d28)->get_recurring_level((Person *)*(s32 *)(player + 105)) != 0) {
-            number_13 = (double)((Injury *)(T *)g_00b63d28)->get_recurring_level((Person *)*(s32 *)(player + 105)) * 0.5 + 1.5;
+        if (((Injury *)(T *)g_00b63d28)->get_recurring_level(((MatchPl *)player)->person) != 0) {
+            number_13 = (double)((Injury *)(T *)g_00b63d28)->get_recurring_level(((MatchPl *)player)->person) * 0.5 + 1.5;
             if (number_13 > 3.0) {
                 number_13 = 3.0;
             }
@@ -107,7 +107,7 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
         current_injury = ((Injury *)(T *)g_00b63d28)->get_current_injury((Person *)*(s32 *)(value_11 + 105));
         if (current_injury != 0) {
             value_13 = *(s8 *)current_injury;
-            injury = (Injury *)(g_00b63d28);
+            injury = (Injury *)g_00b63d28;
             *(s32 *)&frame.text[4] = 0x40c00000;
             *(s8 *)((u8 *)&frame.value_4 + 1) = injury->get_injury_category(value_13);
             if (random_below(25) != 0) {
@@ -119,7 +119,7 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
             number_12 = 1000.0;
         }
         number_11 = 10000.0 / number_12 * *(float *)&frame.text[4];
-        if (*(s8 *)(*(s32 *)(player + 109) + 45) > 10) {
+        if (((MatchPl *)player)->player->injury_proneness > 10) {
             number_10 = (double)*(s8 *)(*(s32 *)(value_11 + 109) + 45) * number_11 * 0.10000000149011612;
         } else {
             number_10 = ((double)(*(s8 *)(*(s32 *)(value_11 + 109) + 45) - 10) * 0.10000000149011612 + 1.0) * number_11;
@@ -133,7 +133,7 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
             *(float *)&frame.text[4] = number_9 * *(float *)&frame.text[4];
         }
     }
-    if (player != 0 && *(float *)(player + 77) < 4000.0) {
+    if (player != 0 && ((MatchPl *)player)->condition < 4000.0) {
         ((T *)self)->fn_006d0980(-1, 0, player, 0);
         return;
     }
@@ -203,7 +203,7 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
         while (count < 2) {
             player_2 = (MatchPl *)frame.values[count];
             if (player_2 != 0) {
-                if ((s32)player_2 == *(s32 *)(self + 0xf582)) {
+                if (player_2 == self->ball_carrier) {
                     value_9 = frame.values[count == 0];
                     if (value_9 != 0) {
                         value_10 = ((s16 *)&value)[count == 0] - 1;
@@ -299,7 +299,7 @@ void T::check_for_injuries(s32 player, u32 value, u32 other_player, u32 value_2,
                             return;
                         }
                     } else {
-                        if (*(s8 *)(self + 0x8ea9) == 4) {
+                        if (self->field_8ea9 == 4) {
                             culprit_2 = frame.values[count == 0];
                             if (culprit_2 != 0) {
                                 ((T *)self)->fn_006d0980(11, *(s8 *)((u32)&frame.severity + count), (s32)player_2, culprit_2);

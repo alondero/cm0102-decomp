@@ -27,7 +27,7 @@ void League::promote_lower_clubs()
             break;
         }
         nation = club_3->nation;
-        if (nation != 0 && club_3->division == 0 && *(s32 *)nation == BRAZIL) {
+        if (nation != 0 && club_3->division == 0 && nation->id == BRAZIL) {
             ((s32 *)candidates)[(s16)count++] = (s32)club_3;
         }
     }
@@ -53,7 +53,7 @@ void League::promote_lower_clubs()
         }
         for (s32 j = 0; j < stage->team_count; j++) {
             if (*(s8 *)(stage->get_team_entry(j) + 55) == 3) {
-                *(s32 *)(*(s32 *)stage->get_team_entry(j) + 87) = 0;
+                ((Club *)*(s32 *)stage->get_team_entry(j))->division = 0;
                 if (is_in_running_competition((Club *)*(s32 *)stage->get_team_entry(j)) == 0 && is_managed_by_human((Club *)*(s32 *)stage->get_team_entry(j), 1, 1, 0, 0) != 0) {
                     manager_manager->remove_manager((Club *)*(s32 *)stage->get_team_entry(j), 1, 7, 0);
                 }

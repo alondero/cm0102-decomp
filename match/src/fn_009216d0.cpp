@@ -6,7 +6,7 @@ SLOT(23, V5c_0, void, ());
 
 u32 League::add_preset_fixtures_wc_south_american_league()
 {
-    ((V5c_0 *)(s32)this)->call();
+    ((V5c_0 *)this)->call();
     this->is_stage_created = (NewsObject2 *)1;
     ((T *)this)->add_preset_match(-1, 28, 2, 2000, COLOMBIA, 0, BRAZIL, 0);
     ((T *)this)->add_preset_match(-1, 29, 2, 2000, ECUADOR, 2, VENEZUELA, 0);

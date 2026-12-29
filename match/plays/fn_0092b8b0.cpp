@@ -11,7 +11,7 @@ u32 WorldClubCup::setup_entrants()
         s32 values[1000];
     } frame;
     Club *alternate;
-    s32 alternate_continent;
+    Continent *alternate_continent;
     Nation *alternate_nation;
     s32 count;
     Continent *second_continent;
@@ -49,7 +49,7 @@ u32 WorldClubCup::setup_entrants()
                     nation = club->nation;
                     if (nation != 0) {
                         continent = nation->continent;
-                        if (continent != 0 && *(s32 *)continent == EUROPE) {
+                        if (continent != 0 && continent->id == EUROPE) {
                             *slot = club;
                             count++;
                             slot++;
@@ -104,7 +104,7 @@ L15_l:;
                     other_nation = other_club->nation;
                     if (other_nation != 0) {
                         other_continent = other_nation->continent;
-                        if (other_continent != 0 && *(s32 *)other_continent == SOUTH_AMERICA) {
+                        if (other_continent != 0 && other_continent->id == SOUTH_AMERICA) {
                             *other_slot = other_club;
                             count++;
                             other_slot++;
@@ -139,12 +139,12 @@ L15_l:;
         second_nation = (Nation *)*(s32 *)(second_club + 83);
         if ((s32)second_nation != count) {
             second_continent = second_nation->continent;
-            if ((s32)second_continent != count && *(s32 *)second_continent == SOUTH_AMERICA) {
+            if ((s32)second_continent != count && second_continent->id == SOUTH_AMERICA) {
                 alternate = get_latest_placed_club(&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES], 1);
                 alternate_nation = alternate->nation;
                 if ((s32)alternate_nation != count) {
-                    alternate_continent = (s32)alternate_nation->continent;
-                    if (alternate_continent != count && *(s32 *)alternate_continent == SOUTH_AMERICA) {
+                    alternate_continent = alternate_nation->continent;
+                    if ((s32)alternate_continent != count && alternate_continent->id == SOUTH_AMERICA) {
                         *(s32 *)(this->entry_records + 6) = (s32)alternate;
                     }
                 }

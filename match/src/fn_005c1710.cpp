@@ -21,7 +21,7 @@ void FranceRules::reset_nation_transfer_counts(s32 record)
         clubs_2 = clubs;
         for (s32 i = 0; i < club_count; i = i + 1, clubs_2 = clubs_2 + 1) {
             if (clubs_2->nation == this->field_a) {
-                pointer = (s8 *)(*(s32 *)clubs_2 * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332));
+                pointer = (s8 *)(clubs_2->id * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332));
                 *pointer = 0;
                 pointer[1] = 0;
             }

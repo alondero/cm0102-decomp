@@ -197,7 +197,7 @@ void write_scouting_report_news(s32 news_item, s32 part, CompText *comp_text)
                 }
                 comp_text->set_text(text_buffer);
                 value_11 = *(s32 *)((u8 *)&held10 + 12);
-                if (value_11 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_11 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)(u32)((u8 *)&held10 + 16)) != 0) {
+                if (value_11 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_11 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)((u8 *)&held10 + 16)) != 0) {
                     comp_text->add_replacement(arguments, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10 + 12) * 110);
                     scout_search_3 = ((ScoutManager *)*(s32 *)&scout_manager)->get_scout_search(text_2[1], 0);
                     scout_index_4 = scout_search_3->scout_index;
@@ -258,7 +258,7 @@ void write_scouting_report_news(s32 news_item, s32 part, CompText *comp_text)
                     }
                     comp_text->set_text(text_buffer);
                     value_10 = *(s32 *)((u8 *)&held10 + 12);
-                    if (value_10 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_10 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)(u32)((u8 *)&held10 + 16)) != 0) {
+                    if (value_10 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_10 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)((u8 *)&held10 + 16)) != 0) {
                         comp_text->add_replacement(arguments, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10 + 12) * 110);
                         report = ((ScoutManager *)*(s32 *)&scout_manager)->get_scout_search(text_2[1], 0);
                         goto L143_l;
@@ -319,7 +319,7 @@ void write_scouting_report_news(s32 news_item, s32 part, CompText *comp_text)
                         } while (value_7 != 0);
                     }
                     value_6 = *(s32 *)((u8 *)&held10 + 12);
-                    if (value_6 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_6 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)(u32)((u8 *)&held10 + 16)) != 0) {
+                    if (value_6 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_6 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)((u8 *)&held10 + 16)) != 0) {
                         comp_text->add_replacement(arguments, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10 + 12) * 110);
                         scout_search = ((ScoutManager *)*(s32 *)&scout_manager)->get_scout_search(text_2[1], 0);
                         scout_index_2 = scout_search->scout_index;
@@ -334,7 +334,7 @@ void write_scouting_report_news(s32 news_item, s32 part, CompText *comp_text)
             }
             comp_text->set_text(text_buffer);
             value_9 = *(s32 *)((u8 *)&held10 + 12);
-            if (value_9 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_9 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)(u32)((u8 *)&held10 + 16)) != 0) {
+            if (value_9 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_9 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)((u8 *)&held10 + 16)) != 0) {
                 comp_text->add_replacement(arguments, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10 + 12) * 110);
                 scout_search_2 = ((ScoutManager *)*(s32 *)&scout_manager)->get_scout_search(text_2[1], 0);
                 scout_index_3 = scout_search_2->scout_index;
@@ -356,7 +356,7 @@ void write_scouting_report_news(s32 news_item, s32 part, CompText *comp_text)
             }
             comp_text->set_text(text_buffer);
             value_4 = *(s32 *)((u8 *)&held10 + 12);
-            if (value_4 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_4 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)(u32)((u8 *)&held10 + 16)) != 0) {
+            if (value_4 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_4 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)((u8 *)&held10 + 16)) != 0) {
                 owner_report = ((ScoutManager *)*(s32 *)&scout_manager)->get_scout_search(text_2[1], 0);
             } else {
                 return;
@@ -370,7 +370,7 @@ void write_scouting_report_news(s32 news_item, s32 part, CompText *comp_text)
             }
             comp_text->set_text(text_buffer);
             value_3 = *(s32 *)((u8 *)&held10 + 12);
-            if (value_3 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_3 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)(u32)((u8 *)&held10 + 16)) != 0) {
+            if (value_3 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_3 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)((u8 *)&held10 + 16)) != 0) {
                 owner_report = ((ScoutManager *)*(s32 *)&scout_manager)->get_scout_search(text_2[1], 0);
             } else {
                 return;
@@ -387,7 +387,7 @@ void write_scouting_report_news(s32 news_item, s32 part, CompText *comp_text)
                 }
                 comp_text->set_text(text_buffer);
                 value_2 = *(s32 *)((u8 *)&held10 + 12);
-                if (value_2 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_2 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)(u32)((u8 *)&held10 + 16)) != 0) {
+                if (value_2 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_2 * 110), (Club *)*(s32 *)&held10, (Club *)*(s32 *)((u8 *)&held10 + 4), (char *)*(s32 *)((u8 *)&held10 + 8), (CompStats *)((u8 *)&held10 + 16)) != 0) {
                     report = ((ScoutManager *)*(s32 *)&scout_manager)->get_scout_search(text_2[1], 0);
                     goto L143_l;
                 }

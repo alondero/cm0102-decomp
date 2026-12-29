@@ -51,7 +51,7 @@ void draw_nation_league_list(s32 top, s32 bottom)
         club_2 = &clubs[i];
         if (is_human_club(club_2) == 0 && club_2->nation == nation) {
             division_2 = club_2->division;
-            if (division_2 != 0 && ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)division_2] != 0) {
+            if (division_2 != 0 && ((s32 *)*(s32 *)g_00adadfc)[division_2->id] != 0) {
                 ((s32 *)club_list)[found++] = (s32)club_2;
             }
         }
@@ -73,7 +73,7 @@ void draw_nation_league_list(s32 top, s32 bottom)
         ((T *)&screens)->add_button(list, column + 1, row, 1, 0, 12, 2, yellow_colour, (s32)club->nation->code, 2005, (s32)get_national_team(club->nation));
         division = club->division;
         if (division != 0) {
-            if (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)division] != 0) {
+            if (((s32 *)*(s32 *)g_00adadfc)[division->id] != 0) {
                 ((T *)&screens)->add_button(list, column + 2, row, 1, 0, 12, 2, orange_colour, (s32)division->code, 2000, (s32)division);
             } else {
                 ((T *)&screens)->add_label(list, column + 2, row, 1, 0, 12, 2, orange_colour, (s32)division->code);

@@ -18,7 +18,7 @@ char *Injury::free_injuries()
     u32 object = self[3];
     if (object != 0) {
         ((FileLlist *)object)->destroy_file_list();
-        delete_object((s32)(void *)object);
+        delete_object((s32)object);
     }
     value = (char *)self[4];
     if (value != 0) {
@@ -27,7 +27,7 @@ char *Injury::free_injuries()
     object = self[10];
     if (object != 0) {
         ((CompScreens *)object)->delete_all_items();
-        value = delete_object((s32)(void *)object);
+        value = delete_object((s32)object);
     }
     object = self[7];
     if (object != 0) {

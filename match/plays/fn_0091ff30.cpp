@@ -35,7 +35,7 @@ u32 WcOceaniaLeague::rank_entrants()
     }
     memcpy((s32 *)sorted, (s32 *)this->entrants, this->entrant_count * 4);
     here::fn_00945333((s32)sorted, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    this->statistics->add_club_result((Club *)*(s32 *)sorted, 1);
+    this->statistics->add_club_result((Club *)sorted->id, 1);
     this->statistics->add_club_result(sorted->favourite_clubs[0], 2);
     this->statistics->add_club_result(sorted->favourite_clubs[1], 3);
     this->statistics->add_club_result(sorted->favourite_clubs[2], 3);

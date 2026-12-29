@@ -31,7 +31,7 @@ void Media::add_match_incident_news(Person *person, Club *club, Preferences *fix
         player = person->player;
         if (player != 0 && club != 0 && player->current_reputation >= 3500) {
             Message news(3019, 0);
-            ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&news)->set_value(0, person->id);
             ((NewsObject *)&news)->set_value(1, person->first_name->id);
             ((NewsObject *)&news)->set_value(2, person->second_name->id);
             common_name = person->common_name;
@@ -40,7 +40,7 @@ void Media::add_match_incident_news(Person *person, Club *club, Preferences *fix
             } else {
                 ((NewsObject *)&news)->set_value(3, -1);
             }
-            ((NewsObject *)&news)->set_value(4, *(s32 *)club);
+            ((NewsObject *)&news)->set_value(4, club->id);
             ((NewsObject *)&news)->set_value(5, random_below(2));
             fill_match_record(fixture, club, (u32)&held0t20);
             frame.count = 6;
@@ -72,7 +72,7 @@ void Media::add_match_incident_news(Person *person, Club *club, Preferences *fix
             }
         L22_l:;
             ;
-            transfer_manager = (TransferManager *)(g_00de1f54);
+            transfer_manager = (TransferManager *)g_00de1f54;
             if (transfer_manager != 0) {
                 result = transfer_manager->collect_clubs_for_person(person, 218, (u32)frame.out_clubs, 30);
             } else {

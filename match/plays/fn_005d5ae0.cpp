@@ -42,7 +42,7 @@ void run_daily_season_updates()
             step_total += 4;
         }
         pointer += 36;
-    } while ((s32)pointer < (s32)(u32)g_00b6474d);
+    } while ((s32)pointer < (s32)g_00b6474d);
     s32 step = 0;
     if (step_total >= 10 && g_00dd7118 != 0) {
         format_text(frame.out, g_009a820c);
@@ -102,7 +102,7 @@ void run_daily_season_updates()
                             simulated_stats_3->free_groups();
                             delete_object((s32)simulated_stats_3);
                         }
-                        simulated_stats_2 = (char *)(u32)(new fn_0084b940(0));
+                        simulated_stats_2 = (char *)new fn_0084b940(0);
                         simulated_stats = (s32)simulated_stats_2;
                         ((ClubRecords2 *)&g_00ae2c80)->copy_date(&game_date);
                     }

@@ -9,14 +9,14 @@ struct fn_0077bbe0 { u8 body[0xdf]; fn_0077bbe0(s32, s32); };
 
 void League::send_group_draw_news()
 {
-    s32 news = 0;
+    NewsObject *news = 0;
     if (this->team_count <= 8) {
         s8 count = 0;
         if (this->team_count > 0) {
             do {
                 if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(*(s32 *)((s32)this->table_entries + count * 59)) != 0) {
                     if (news == 0) {
-                        news = (u32)(new fn_0077bbe0(21, news));
+                        news = (NewsObject *)new fn_0077bbe0(21, (s32)news);
                         Date date(*(s16 *)this->fixture_list, (s16)(*(s16 *)(this->fixture_list + 2) + this->year));
                         Date date_2;
                         Date date_3;
@@ -32,17 +32,17 @@ void League::send_group_draw_news()
                             }
                             count_2++;
                         }
-                        ((T *)news)->set_value(0, *(s32 *)this->competition);
+                        ((T *)news)->set_value(0, this->competition->id);
                         ((T *)news)->set_value(1, this->competition_name_id);
                         ((T *)news)->set_value(3, date_2.day);
                         ((T *)news)->set_value(4, (u16)*(s32 *)&date_2.year);
                         ((T *)news)->set_value(5, this->team_count - 1);
                     }
-                    ((T *)news)->set_value(2, *(s32 *)*(s32 *)((s32)this->table_entries + count * 59));
+                    ((T *)news)->set_value(2, ((Club *)*(s32 *)((s32)this->table_entries + count * 59))->id);
                     s8 count_3 = 6;
                     for (s8 i = 0; i < this->team_count; i++) {
                         if (i != count) {
-                            ((T *)news)->set_value(count_3++, *(s32 *)*(s32 *)(i * 59 + (s32)this->table_entries));
+                            ((T *)news)->set_value(count_3++, ((Club *)*(s32 *)(i * 59 + (s32)this->table_entries))->id);
                         }
                     }
                     ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)news, (Club *)*(s32 *)((s32)this->table_entries + count * 59));
@@ -50,7 +50,7 @@ void League::send_group_draw_news()
                 count++;
             } while (count < this->team_count);
             if (news != 0) {
-                delete_object(news);
+                delete_object((s32)news);
             }
         }
     }

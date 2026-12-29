@@ -216,13 +216,13 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
     *(s8 *)out = 0;
     if (nation != 0 && out != 0 && size >= 50) {
         if ((s8)form == 0) {
-            strcpy((char *)(s8 *)out, (char *)(s8 *)(nation + 87));
+            strcpy((char *)out, ((Nation *)nation)->nationality);
             return 1;
         }
         current_language_7 = get_current_language();
         if (current_language_7 == 9) {
             attribute_highlight_colour_5 = get_attribute_highlight_colour(form, current_language_7);
-            value_27 = *(s32 *)nation;
+            value_27 = ((Nation *)nation)->id;
             if (value_27 == ALGERIA) {
                 if (attribute_highlight_colour_5 == 0) {
                     text_170 = g_009e7acc;
@@ -2364,10 +2364,10 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
         L1038_l:;
             ;
-            strcpy((char *)(s8 *)out, text_170);
+            strcpy((char *)out, text_170);
         L1039_l:;
             ;
-            value_26 = *(s32 *)nation;
+            value_26 = ((Nation *)nation)->id;
             if (value_26 == MOLDOVA) {
                 if (attribute_highlight_colour_5 == 0) {
                     value_23 = strlen(g_009e68d8) + 1;
@@ -3388,7 +3388,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         L1392_l:;
             ;
             if (*(s8 *)out == 0) {
-                text = (char *)(nation + 87);
+                text = ((Nation *)nation)->nationality;
             } else {
                 goto L6969_l;
             }
@@ -3397,7 +3397,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         current_language_6 = get_current_language();
         if (current_language_6 == 4) {
             attribute_highlight_colour_4 = get_attribute_highlight_colour(form, current_language_6);
-            value_22 = *(s32 *)nation;
+            value_22 = ((Nation *)nation)->id;
             if (value_22 == ALGERIA) {
                 if (attribute_highlight_colour_4 == 0) {
                     text_168 = g_009e6254;
@@ -5067,23 +5067,23 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
         L2428_l:;
             ;
-            strcpy((char *)(s8 *)out, text_168);
+            strcpy((char *)out, text_168);
         L2429_l:;
             ;
-            value_21 = *(s32 *)nation;
+            value_21 = ((Nation *)nation)->id;
             if (value_21 == SAINT_LUCIA) {
                 if (attribute_highlight_colour_4 == 0) {
                     text = g_009e51bc;
                 } else {
                     if (attribute_highlight_colour_4 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e51ac);
+                        strcpy((char *)out, g_009e51ac);
                         return 1;
                     }
                     if (attribute_highlight_colour_4 == 2) {
                         text = g_009e519c;
                     } else {
                         if (attribute_highlight_colour_4 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e518c);
+                            strcpy((char *)out, g_009e518c);
                             return 1;
                         }
                         goto L6969_l;
@@ -5094,14 +5094,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e5180;
                 } else {
                     if (attribute_highlight_colour_4 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e5174);
+                        strcpy((char *)out, g_009e5174);
                         return 1;
                     }
                     if (attribute_highlight_colour_4 == 2) {
                         text = g_009e5168;
                     } else {
                         if (attribute_highlight_colour_4 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e515c);
+                            strcpy((char *)out, g_009e515c);
                             return 1;
                         }
                         goto L6969_l;
@@ -5112,14 +5112,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e5150;
                 } else {
                     if (attribute_highlight_colour_4 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e5144);
+                        strcpy((char *)out, g_009e5144);
                         return 1;
                     }
                     if (attribute_highlight_colour_4 == 2) {
                         text = g_009e5138;
                     } else {
                         if (attribute_highlight_colour_4 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e512c);
+                            strcpy((char *)out, g_009e512c);
                             return 1;
                         }
                         goto L6969_l;
@@ -5130,14 +5130,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e5120;
                 } else {
                     if (attribute_highlight_colour_4 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e5114);
+                        strcpy((char *)out, g_009e5114);
                         return 1;
                     }
                     if (attribute_highlight_colour_4 == 2) {
                         text = g_009e5120;
                     } else {
                         if (attribute_highlight_colour_4 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e5114);
+                            strcpy((char *)out, g_009e5114);
                             return 1;
                         }
                         goto L6969_l;
@@ -5148,14 +5148,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e5108;
                 } else {
                     if (attribute_highlight_colour_4 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e50fc);
+                        strcpy((char *)out, g_009e50fc);
                         return 1;
                     }
                     if (attribute_highlight_colour_4 == 2) {
                         text = g_009e5108;
                     } else {
                         if (attribute_highlight_colour_4 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e50fc);
+                            strcpy((char *)out, g_009e50fc);
                             return 1;
                         }
                         goto L6969_l;
@@ -5166,14 +5166,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e50ec;
                 } else {
                     if (attribute_highlight_colour_4 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e50dc);
+                        strcpy((char *)out, g_009e50dc);
                         return 1;
                     }
                     if (attribute_highlight_colour_4 == 2) {
                         text = g_009e50ec;
                     } else {
                         if (attribute_highlight_colour_4 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e50dc);
+                            strcpy((char *)out, g_009e50dc);
                             return 1;
                         }
                         goto L6969_l;
@@ -5184,14 +5184,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e50d0;
                 } else {
                     if (attribute_highlight_colour_4 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e50c4);
+                        strcpy((char *)out, g_009e50c4);
                         return 1;
                     }
                     if (attribute_highlight_colour_4 == 2) {
                         text = g_009e50b8;
                     } else {
                         if (attribute_highlight_colour_4 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e50ac);
+                            strcpy((char *)out, g_009e50ac);
                             return 1;
                         }
                         goto L6969_l;
@@ -5203,14 +5203,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e509c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e509c);
+                            strcpy((char *)out, g_009e509c);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e509c;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e509c);
+                                strcpy((char *)out, g_009e509c);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5223,14 +5223,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e508c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e507c);
+                            strcpy((char *)out, g_009e507c);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e506c;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e505c);
+                                strcpy((char *)out, g_009e505c);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5243,14 +5243,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e5048;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e5034);
+                            strcpy((char *)out, g_009e5034);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e5020;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e500c);
+                                strcpy((char *)out, g_009e500c);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5263,14 +5263,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e5000;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4ff4);
+                            strcpy((char *)out, g_009e4ff4);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4fe8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4fdc);
+                                strcpy((char *)out, g_009e4fdc);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5283,14 +5283,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4fc8;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4fc8);
+                            strcpy((char *)out, g_009e4fc8);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4fc8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4fc8);
+                                strcpy((char *)out, g_009e4fc8);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5303,14 +5303,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4fbc;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4fb0);
+                            strcpy((char *)out, g_009e4fb0);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4fbc;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4fb0);
+                                strcpy((char *)out, g_009e4fb0);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5323,14 +5323,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4fa4;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4f98);
+                            strcpy((char *)out, g_009e4f98);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4f8c;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4f80);
+                                strcpy((char *)out, g_009e4f80);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5343,14 +5343,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4f78;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4f70);
+                            strcpy((char *)out, g_009e4f70);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4f68;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4f60);
+                                strcpy((char *)out, g_009e4f60);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5363,14 +5363,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4f54;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4f48);
+                            strcpy((char *)out, g_009e4f48);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4f3c;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4f30);
+                                strcpy((char *)out, g_009e4f30);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5383,14 +5383,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4f20;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4f10);
+                            strcpy((char *)out, g_009e4f10);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4f00;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4ef0);
+                                strcpy((char *)out, g_009e4ef0);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5403,14 +5403,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4ee8;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4ee0);
+                            strcpy((char *)out, g_009e4ee0);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4ee8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4ed8);
+                                strcpy((char *)out, g_009e4ed8);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5423,14 +5423,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4ecc;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4ec0);
+                            strcpy((char *)out, g_009e4ec0);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4eb4;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4ea8);
+                                strcpy((char *)out, g_009e4ea8);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5443,14 +5443,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4e9c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4e90);
+                            strcpy((char *)out, g_009e4e90);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4e84;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4e78);
+                                strcpy((char *)out, g_009e4e78);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5463,14 +5463,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4e70;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4e68);
+                            strcpy((char *)out, g_009e4e68);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4e60;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4e58);
+                                strcpy((char *)out, g_009e4e58);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5483,14 +5483,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4e50;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4e48);
+                            strcpy((char *)out, g_009e4e48);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4e40;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4e38);
+                                strcpy((char *)out, g_009e4e38);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5503,14 +5503,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4e2c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4e20);
+                            strcpy((char *)out, g_009e4e20);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4e2c;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4e14);
+                                strcpy((char *)out, g_009e4e14);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5523,14 +5523,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4e0c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4e04);
+                            strcpy((char *)out, g_009e4e04);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4dfc;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4df4);
+                                strcpy((char *)out, g_009e4df4);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5543,14 +5543,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4dec;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4de4);
+                            strcpy((char *)out, g_009e4de4);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4dec;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4de4);
+                                strcpy((char *)out, g_009e4de4);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5563,14 +5563,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4ddc;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4dd4);
+                            strcpy((char *)out, g_009e4dd4);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4ddc;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4dd4);
+                                strcpy((char *)out, g_009e4dd4);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5583,14 +5583,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4dcc;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4dc4);
+                            strcpy((char *)out, g_009e4dc4);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4dcc;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4dc4);
+                                strcpy((char *)out, g_009e4dc4);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5603,14 +5603,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4dbc;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4db4);
+                            strcpy((char *)out, g_009e4db4);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4dbc;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4db4);
+                                strcpy((char *)out, g_009e4db4);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5623,14 +5623,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4da8;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4d9c);
+                            strcpy((char *)out, g_009e4d9c);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4da8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4d9c);
+                                strcpy((char *)out, g_009e4d9c);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5643,14 +5643,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4d90;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4d84);
+                            strcpy((char *)out, g_009e4d84);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4d90;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4d84);
+                                strcpy((char *)out, g_009e4d84);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5663,14 +5663,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4d78;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4d6c);
+                            strcpy((char *)out, g_009e4d6c);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4d60;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4d54);
+                                strcpy((char *)out, g_009e4d54);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5683,14 +5683,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4d4c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4d40);
+                            strcpy((char *)out, g_009e4d40);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4d38;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4d2c);
+                                strcpy((char *)out, g_009e4d2c);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5703,14 +5703,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4d24;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4d1c);
+                            strcpy((char *)out, g_009e4d1c);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4d14;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4d0c);
+                                strcpy((char *)out, g_009e4d0c);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5723,14 +5723,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4d00;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4cf4);
+                            strcpy((char *)out, g_009e4cf4);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4d00;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4cf4);
+                                strcpy((char *)out, g_009e4cf4);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5743,14 +5743,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4ce8;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4cdc);
+                            strcpy((char *)out, g_009e4cdc);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4ce8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4cdc);
+                                strcpy((char *)out, g_009e4cdc);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5763,14 +5763,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4cd0;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4cc4);
+                            strcpy((char *)out, g_009e4cc4);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4cb8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4cac);
+                                strcpy((char *)out, g_009e4cac);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5783,14 +5783,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4ca0;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4c94);
+                            strcpy((char *)out, g_009e4c94);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4c88;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4c7c);
+                                strcpy((char *)out, g_009e4c7c);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5803,14 +5803,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4c74;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4c6c);
+                            strcpy((char *)out, g_009e4c6c);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4c74;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4c6c);
+                                strcpy((char *)out, g_009e4c6c);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5823,14 +5823,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4c58;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4c58);
+                            strcpy((char *)out, g_009e4c58);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4c58;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4c58);
+                                strcpy((char *)out, g_009e4c58);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5843,14 +5843,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4c50;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4c48);
+                            strcpy((char *)out, g_009e4c48);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4c40;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4c38);
+                                strcpy((char *)out, g_009e4c38);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5863,14 +5863,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4c28;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4c18);
+                            strcpy((char *)out, g_009e4c18);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4c28;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4c18);
+                                strcpy((char *)out, g_009e4c18);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5883,14 +5883,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4c0c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4c00);
+                            strcpy((char *)out, g_009e4c00);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4c0c;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4c00);
+                                strcpy((char *)out, g_009e4c00);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5903,14 +5903,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4bf8;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4bf0);
+                            strcpy((char *)out, g_009e4bf0);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4bf8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4bf0);
+                                strcpy((char *)out, g_009e4bf0);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5923,14 +5923,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4be8;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4be0);
+                            strcpy((char *)out, g_009e4be0);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4bd8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4bd0);
+                                strcpy((char *)out, g_009e4bd0);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5943,14 +5943,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4bc4;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4bb8);
+                            strcpy((char *)out, g_009e4bb8);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4bc4;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4bb8);
+                                strcpy((char *)out, g_009e4bb8);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5963,14 +5963,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4ba8;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4b98);
+                            strcpy((char *)out, g_009e4b98);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4ba8;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4b98);
+                                strcpy((char *)out, g_009e4b98);
                                 return 1;
                             }
                             goto L6969_l;
@@ -5983,14 +5983,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4b8c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4b80);
+                            strcpy((char *)out, g_009e4b80);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4b8c;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4b80);
+                                strcpy((char *)out, g_009e4b80);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6003,14 +6003,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4b78;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4b6c);
+                            strcpy((char *)out, g_009e4b6c);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4b64;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4b58);
+                                strcpy((char *)out, g_009e4b58);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6023,14 +6023,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4b4c;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4b40);
+                            strcpy((char *)out, g_009e4b40);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4b4c;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4b40);
+                                strcpy((char *)out, g_009e4b40);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6043,14 +6043,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4b34;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4b28);
+                            strcpy((char *)out, g_009e4b28);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4b34;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4b28);
+                                strcpy((char *)out, g_009e4b28);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6063,14 +6063,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4b20;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4b18);
+                            strcpy((char *)out, g_009e4b18);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4b10;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4b08);
+                                strcpy((char *)out, g_009e4b08);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6083,14 +6083,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4b00;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4af8);
+                            strcpy((char *)out, g_009e4af8);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4af0;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4ae8);
+                                strcpy((char *)out, g_009e4ae8);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6103,14 +6103,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4adc;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4ad0);
+                            strcpy((char *)out, g_009e4ad0);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4adc;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4ad0);
+                                strcpy((char *)out, g_009e4ad0);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6123,14 +6123,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4ac4;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4ab8);
+                            strcpy((char *)out, g_009e4ab8);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4ac4;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4ab8);
+                                strcpy((char *)out, g_009e4ab8);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6143,14 +6143,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4aac;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4aa0);
+                            strcpy((char *)out, g_009e4aa0);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4a94;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4a88);
+                                strcpy((char *)out, g_009e4a88);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6163,14 +6163,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e4a80;
                     } else {
                         if (attribute_highlight_colour_4 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e4a78);
+                            strcpy((char *)out, g_009e4a78);
                             return 1;
                         }
                         if (attribute_highlight_colour_4 == 2) {
                             text = g_009e4a70;
                         } else {
                             if (attribute_highlight_colour_4 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e4a68);
+                                strcpy((char *)out, g_009e4a68);
                                 return 1;
                             }
                             goto L6969_l;
@@ -6182,14 +6182,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e4a5c;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4a50);
+                                strcpy((char *)out, g_009e4a50);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4a44;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e4a38);
+                                    strcpy((char *)out, g_009e4a38);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6202,14 +6202,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e4a30;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4a28);
+                                strcpy((char *)out, g_009e4a28);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4a30;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e4a28);
+                                    strcpy((char *)out, g_009e4a28);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6222,14 +6222,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e4a1c;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4a10);
+                                strcpy((char *)out, g_009e4a10);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4a04;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e49f8);
+                                    strcpy((char *)out, g_009e49f8);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6242,14 +6242,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e49f0;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e49e8);
+                                strcpy((char *)out, g_009e49e8);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e49e0;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e49d8);
+                                    strcpy((char *)out, g_009e49d8);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6262,14 +6262,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e49d0;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e49c8);
+                                strcpy((char *)out, g_009e49c8);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e49c0;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e49b8);
+                                    strcpy((char *)out, g_009e49b8);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6282,14 +6282,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e49b0;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e49a8);
+                                strcpy((char *)out, g_009e49a8);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e49b0;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e49a8);
+                                    strcpy((char *)out, g_009e49a8);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6302,14 +6302,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e499c;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4990);
+                                strcpy((char *)out, g_009e4990);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4984;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e4978);
+                                    strcpy((char *)out, g_009e4978);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6322,14 +6322,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e496c;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4960);
+                                strcpy((char *)out, g_009e4960);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4954;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e4948);
+                                    strcpy((char *)out, g_009e4948);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6342,14 +6342,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e493c;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4930);
+                                strcpy((char *)out, g_009e4930);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4924;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e4918);
+                                    strcpy((char *)out, g_009e4918);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6362,14 +6362,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e4910;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4908);
+                                strcpy((char *)out, g_009e4908);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4900;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e48f8);
+                                    strcpy((char *)out, g_009e48f8);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6382,14 +6382,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e48e8;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e48d8);
+                                strcpy((char *)out, g_009e48d8);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e48e8;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e48d8);
+                                    strcpy((char *)out, g_009e48d8);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6402,14 +6402,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e48d0;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e48c8);
+                                strcpy((char *)out, g_009e48c8);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e48c0;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e48b8);
+                                    strcpy((char *)out, g_009e48b8);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6422,14 +6422,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e48ac;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e48a0);
+                                strcpy((char *)out, g_009e48a0);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e48ac;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e48a0);
+                                    strcpy((char *)out, g_009e48a0);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6442,14 +6442,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e4894;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4888);
+                                strcpy((char *)out, g_009e4888);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e487c;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e4870);
+                                    strcpy((char *)out, g_009e4870);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6462,14 +6462,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e4868;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4860);
+                                strcpy((char *)out, g_009e4860);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4858;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e4850);
+                                    strcpy((char *)out, g_009e4850);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6482,14 +6482,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             text = g_009e4848;
                         } else {
                             if (attribute_highlight_colour_4 == 1) {
-                                strcpy((char *)(s8 *)out, g_009e4848);
+                                strcpy((char *)out, g_009e4848);
                                 return 1;
                             }
                             if (attribute_highlight_colour_4 == 2) {
                                 text = g_009e4848;
                             } else {
                                 if (attribute_highlight_colour_4 == 3) {
-                                    strcpy((char *)(s8 *)out, g_009e4848);
+                                    strcpy((char *)out, g_009e4848);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -6501,14 +6501,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 text = g_009e4840;
                             } else {
                                 if (attribute_highlight_colour_4 == 1) {
-                                    strcpy((char *)(s8 *)out, g_009e4838);
+                                    strcpy((char *)out, g_009e4838);
                                     return 1;
                                 }
                                 if (attribute_highlight_colour_4 == 2) {
                                     text = g_009e4830;
                                 } else {
                                     if (attribute_highlight_colour_4 == 3) {
-                                        strcpy((char *)(s8 *)out, g_009e4828);
+                                        strcpy((char *)out, g_009e4828);
                                         return 1;
                                     }
                                     goto L6969_l;
@@ -6520,14 +6520,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     text = g_009e481c;
                                 } else {
                                     if (attribute_highlight_colour_4 == 1) {
-                                        strcpy((char *)(s8 *)out, g_009e4810);
+                                        strcpy((char *)out, g_009e4810);
                                         return 1;
                                     }
                                     if (attribute_highlight_colour_4 == 2) {
                                         text = g_009e4804;
                                     } else {
                                         if (attribute_highlight_colour_4 == 3) {
-                                            strcpy((char *)(s8 *)out, g_009e47f8);
+                                            strcpy((char *)out, g_009e47f8);
                                             return 1;
                                         }
                                         goto L6969_l;
@@ -6539,14 +6539,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         text = g_009e47ec;
                                     } else {
                                         if (attribute_highlight_colour_4 == 1) {
-                                            strcpy((char *)(s8 *)out, g_009e47e0);
+                                            strcpy((char *)out, g_009e47e0);
                                             return 1;
                                         }
                                         if (attribute_highlight_colour_4 == 2) {
                                             text = g_009e47d4;
                                         } else {
                                             if (attribute_highlight_colour_4 == 3) {
-                                                strcpy((char *)(s8 *)out, g_009e47c8);
+                                                strcpy((char *)out, g_009e47c8);
                                                 return 1;
                                             }
                                             goto L6969_l;
@@ -6558,14 +6558,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             text = g_009e47bc;
                                         } else {
                                             if (attribute_highlight_colour_4 == 1) {
-                                                strcpy((char *)(s8 *)out, g_009e47b0);
+                                                strcpy((char *)out, g_009e47b0);
                                                 return 1;
                                             }
                                             if (attribute_highlight_colour_4 == 2) {
                                                 text = g_009e47a4;
                                             } else {
                                                 if (attribute_highlight_colour_4 == 3) {
-                                                    strcpy((char *)(s8 *)out, g_009e4798);
+                                                    strcpy((char *)out, g_009e4798);
                                                     return 1;
                                                 }
                                                 goto L6969_l;
@@ -6577,14 +6577,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 text = g_009e4790;
                                             } else {
                                                 if (attribute_highlight_colour_4 == 1) {
-                                                    strcpy((char *)(s8 *)out, g_009e4788);
+                                                    strcpy((char *)out, g_009e4788);
                                                     return 1;
                                                 }
                                                 if (attribute_highlight_colour_4 == 2) {
                                                     text = g_009e4780;
                                                 } else {
                                                     if (attribute_highlight_colour_4 == 3) {
-                                                        strcpy((char *)(s8 *)out, g_009e4778);
+                                                        strcpy((char *)out, g_009e4778);
                                                         return 1;
                                                     }
                                                     goto L6969_l;
@@ -6596,14 +6596,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     text = g_009e476c;
                                                 } else {
                                                     if (attribute_highlight_colour_4 == 1) {
-                                                        strcpy((char *)(s8 *)out, g_009e4760);
+                                                        strcpy((char *)out, g_009e4760);
                                                         return 1;
                                                     }
                                                     if (attribute_highlight_colour_4 == 2) {
                                                         text = g_009e4754;
                                                     } else {
                                                         if (attribute_highlight_colour_4 == 3) {
-                                                            strcpy((char *)(s8 *)out, g_009e4748);
+                                                            strcpy((char *)out, g_009e4748);
                                                             return 1;
                                                         }
                                                         goto L6969_l;
@@ -6615,14 +6615,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         text = g_009e473c;
                                                     } else {
                                                         if (attribute_highlight_colour_4 == 1) {
-                                                            strcpy((char *)(s8 *)out, g_009e4730);
+                                                            strcpy((char *)out, g_009e4730);
                                                             return 1;
                                                         }
                                                         if (attribute_highlight_colour_4 == 2) {
                                                             text = g_009e4724;
                                                         } else {
                                                             if (attribute_highlight_colour_4 == 3) {
-                                                                strcpy((char *)(s8 *)out, g_009e4718);
+                                                                strcpy((char *)out, g_009e4718);
                                                                 return 1;
                                                             }
                                                             goto L6969_l;
@@ -6634,14 +6634,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             text = g_009e470c;
                                                         } else {
                                                             if (attribute_highlight_colour_4 == 1) {
-                                                                strcpy((char *)(s8 *)out, g_009e4700);
+                                                                strcpy((char *)out, g_009e4700);
                                                                 return 1;
                                                             }
                                                             if (attribute_highlight_colour_4 == 2) {
                                                                 text = g_009e46f4;
                                                             } else {
                                                                 if (attribute_highlight_colour_4 == 3) {
-                                                                    strcpy((char *)(s8 *)out, g_009e46e8);
+                                                                    strcpy((char *)out, g_009e46e8);
                                                                     return 1;
                                                                 }
                                                                 goto L6969_l;
@@ -6653,14 +6653,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 text = g_009e46dc;
                                                             } else {
                                                                 if (attribute_highlight_colour_4 == 1) {
-                                                                    strcpy((char *)(s8 *)out, g_009e46d0);
+                                                                    strcpy((char *)out, g_009e46d0);
                                                                     return 1;
                                                                 }
                                                                 if (attribute_highlight_colour_4 == 2) {
                                                                     text = g_009e46c4;
                                                                 } else {
                                                                     if (attribute_highlight_colour_4 == 3) {
-                                                                        strcpy((char *)(s8 *)out, g_009e46b8);
+                                                                        strcpy((char *)out, g_009e46b8);
                                                                         return 1;
                                                                     }
                                                                     goto L6969_l;
@@ -6672,14 +6672,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     text = g_009e46ac;
                                                                 } else {
                                                                     if (attribute_highlight_colour_4 == 1) {
-                                                                        strcpy((char *)(s8 *)out, g_009e46a0);
+                                                                        strcpy((char *)out, g_009e46a0);
                                                                         return 1;
                                                                     }
                                                                     if (attribute_highlight_colour_4 == 2) {
                                                                         text = g_009e4694;
                                                                     } else {
                                                                         if (attribute_highlight_colour_4 == 3) {
-                                                                            strcpy((char *)(s8 *)out, g_009e4688);
+                                                                            strcpy((char *)out, g_009e4688);
                                                                             return 1;
                                                                         }
                                                                         goto L6969_l;
@@ -6691,14 +6691,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         text = g_009e6334;
                                                                     } else {
                                                                         if (attribute_highlight_colour_4 == 1) {
-                                                                            strcpy((char *)(s8 *)out, g_009e467c);
+                                                                            strcpy((char *)out, g_009e467c);
                                                                             return 1;
                                                                         }
                                                                         if (attribute_highlight_colour_4 == 2) {
                                                                             text = g_009e6328;
                                                                         } else {
                                                                             if (attribute_highlight_colour_4 == 3) {
-                                                                                strcpy((char *)(s8 *)out, g_009e4670);
+                                                                                strcpy((char *)out, g_009e4670);
                                                                                 return 1;
                                                                             }
                                                                             goto L6969_l;
@@ -6710,14 +6710,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                             text = g_009e4664;
                                                                         } else {
                                                                             if (attribute_highlight_colour_4 == 1) {
-                                                                                strcpy((char *)(s8 *)out, g_009e4658);
+                                                                                strcpy((char *)out, g_009e4658);
                                                                                 return 1;
                                                                             }
                                                                             if (attribute_highlight_colour_4 == 2) {
                                                                                 text = g_009e4664;
                                                                             } else {
                                                                                 if (attribute_highlight_colour_4 == 3) {
-                                                                                    strcpy((char *)(s8 *)out, g_009e4658);
+                                                                                    strcpy((char *)out, g_009e4658);
                                                                                     return 1;
                                                                                 }
                                                                                 goto L6969_l;
@@ -6729,14 +6729,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 text = g_009e464c;
                                                                             } else {
                                                                                 if (attribute_highlight_colour_4 == 1) {
-                                                                                    strcpy((char *)(s8 *)out, g_009e464c);
+                                                                                    strcpy((char *)out, g_009e464c);
                                                                                     return 1;
                                                                                 }
                                                                                 if (attribute_highlight_colour_4 == 2) {
                                                                                     text = g_009e464c;
                                                                                 } else {
                                                                                     if (attribute_highlight_colour_4 == 3) {
-                                                                                        strcpy((char *)(s8 *)out, g_009e464c);
+                                                                                        strcpy((char *)out, g_009e464c);
                                                                                         return 1;
                                                                                     }
                                                                                     goto L6969_l;
@@ -6748,14 +6748,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                     text = g_009e4640;
                                                                                 } else {
                                                                                     if (attribute_highlight_colour_4 == 1) {
-                                                                                        strcpy((char *)(s8 *)out, g_009e4634);
+                                                                                        strcpy((char *)out, g_009e4634);
                                                                                         return 1;
                                                                                     }
                                                                                     if (attribute_highlight_colour_4 == 2) {
                                                                                         text = g_009e4640;
                                                                                     } else {
                                                                                         if (attribute_highlight_colour_4 == 3) {
-                                                                                            strcpy((char *)(s8 *)out, g_009e4634);
+                                                                                            strcpy((char *)out, g_009e4634);
                                                                                             return 1;
                                                                                         }
                                                                                         goto L6969_l;
@@ -6767,14 +6767,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         text = g_009e4628;
                                                                                     } else {
                                                                                         if (attribute_highlight_colour_4 == 1) {
-                                                                                            strcpy((char *)(s8 *)out, g_009e4628);
+                                                                                            strcpy((char *)out, g_009e4628);
                                                                                             return 1;
                                                                                         }
                                                                                         if (attribute_highlight_colour_4 == 2) {
                                                                                             text = g_009e4628;
                                                                                         } else {
                                                                                             if (attribute_highlight_colour_4 == 3) {
-                                                                                                strcpy((char *)(s8 *)out, g_009e4628);
+                                                                                                strcpy((char *)out, g_009e4628);
                                                                                                 return 1;
                                                                                             }
                                                                                             goto L6969_l;
@@ -6788,14 +6788,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         text = g_009e4620;
                                                                                     } else {
                                                                                         if (attribute_highlight_colour_4 == 1) {
-                                                                                            strcpy((char *)(s8 *)out, g_009e4618);
+                                                                                            strcpy((char *)out, g_009e4618);
                                                                                             return 1;
                                                                                         }
                                                                                         if (attribute_highlight_colour_4 == 2) {
                                                                                             text = g_009e4610;
                                                                                         } else {
                                                                                             if (attribute_highlight_colour_4 == 3) {
-                                                                                                strcpy((char *)(s8 *)out, g_009e4608);
+                                                                                                strcpy((char *)out, g_009e4608);
                                                                                                 return 1;
                                                                                             }
                                                                                             goto L6969_l;
@@ -6834,10 +6834,10 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             current_language_4 = get_current_language();
             if (current_language_4 == 10) {
                 attribute_highlight_colour_2 = get_attribute_highlight_colour(form, current_language_4);
-                value_18 = *(s32 *)nation;
+                value_18 = ((Nation *)nation)->id;
                 if (value_18 == ALGERIA) {
                     if (attribute_highlight_colour_2 == 0) {
-                        empty_text_4 = (char *)(nation + 87);
+                        empty_text_4 = ((Nation *)nation)->nationality;
                     } else {
                         value_15 = strlen(g_009e2e4c) + 1;
                         memcpy((s32 *)out, (s32 *)g_009e2e4c, (value_15 >> 2) * 4);
@@ -6848,7 +6848,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     if (value_18 == ANGOLA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_166 = (char *)(nation + 87);
+                            text_166 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_166) + 1;
                             memcpy((s32 *)out, (s32 *)text_166, (value_15 >> 2) * 4);
                             value_16 = (s32)text_166 + (value_15 >> 2) * 4;
@@ -6860,7 +6860,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == BENIN) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_165 = (char *)(nation + 87);
+                            text_165 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_165) + 1;
                             memcpy((s32 *)out, (s32 *)text_165, (value_15 >> 2) * 4);
                             value_16 = (s32)text_165 + (value_15 >> 2) * 4;
@@ -6872,7 +6872,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == BURKINO_FASO) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_164 = (char *)(nation + 87);
+                            text_164 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_164) + 1;
                             memcpy((s32 *)out, (s32 *)text_164, (value_15 >> 2) * 4);
                             value_16 = (s32)text_164 + (value_15 >> 2) * 4;
@@ -6884,7 +6884,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == DJIBOUTI) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_163 = (char *)(nation + 87);
+                            text_163 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_163) + 1;
                             memcpy((s32 *)out, (s32 *)text_163, (value_15 >> 2) * 4);
                             value_16 = (s32)text_163 + (value_15 >> 2) * 4;
@@ -6896,7 +6896,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == BURUNDI) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_162 = (char *)(nation + 87);
+                            text_162 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_162) + 1;
                             memcpy((s32 *)out, (s32 *)text_162, (value_15 >> 2) * 4);
                             value_16 = (s32)text_162 + (value_15 >> 2) * 4;
@@ -6908,7 +6908,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == LESOTHO) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_161 = (char *)(nation + 87);
+                            text_161 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_161) + 1;
                             memcpy((s32 *)out, (s32 *)text_161, (value_15 >> 2) * 4);
                             value_16 = (s32)text_161 + (value_15 >> 2) * 4;
@@ -6920,7 +6920,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == MALAWI) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_160 = (char *)(nation + 87);
+                            text_160 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_160) + 1;
                             memcpy((s32 *)out, (s32 *)text_160, (value_15 >> 2) * 4);
                             value_16 = (s32)text_160 + (value_15 >> 2) * 4;
@@ -6932,7 +6932,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == MAURITANIA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_159 = (char *)(nation + 87);
+                            text_159 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_159) + 1;
                             memcpy((s32 *)out, (s32 *)text_159, (value_15 >> 2) * 4);
                             value_16 = (s32)text_159 + (value_15 >> 2) * 4;
@@ -6944,7 +6944,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == NIGER) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_158 = (char *)(nation + 87);
+                            text_158 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_158) + 1;
                             memcpy((s32 *)out, (s32 *)text_158, (value_15 >> 2) * 4);
                             value_16 = (s32)text_158 + (value_15 >> 2) * 4;
@@ -6956,7 +6956,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SEYCHELLES) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_157 = (char *)(nation + 87);
+                            text_157 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_157) + 1;
                             memcpy((s32 *)out, (s32 *)text_157, (value_15 >> 2) * 4);
                             value_16 = (s32)text_157 + (value_15 >> 2) * 4;
@@ -6968,7 +6968,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SIERRA_LEONE) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_156 = (char *)(nation + 87);
+                            text_156 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_156) + 1;
                             memcpy((s32 *)out, (s32 *)text_156, (value_15 >> 2) * 4);
                             value_16 = (s32)text_156 + (value_15 >> 2) * 4;
@@ -6980,7 +6980,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SUDAN) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_155 = (char *)(nation + 87);
+                            text_155 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_155) + 1;
                             memcpy((s32 *)out, (s32 *)text_155, (value_15 >> 2) * 4);
                             value_16 = (s32)text_155 + (value_15 >> 2) * 4;
@@ -6992,7 +6992,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SWAZILAND) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_154 = (char *)(nation + 87);
+                            text_154 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_154) + 1;
                             memcpy((s32 *)out, (s32 *)text_154, (value_15 >> 2) * 4);
                             value_16 = (s32)text_154 + (value_15 >> 2) * 4;
@@ -7004,7 +7004,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == CHAD) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_153 = (char *)(nation + 87);
+                            text_153 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_153) + 1;
                             memcpy((s32 *)out, (s32 *)text_153, (value_15 >> 2) * 4);
                             value_16 = (s32)text_153 + (value_15 >> 2) * 4;
@@ -7016,7 +7016,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == ZIMBABWE) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_152 = (char *)(nation + 87);
+                            text_152 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_152) + 1;
                             memcpy((s32 *)out, (s32 *)text_152, (value_15 >> 2) * 4);
                             value_16 = (s32)text_152 + (value_15 >> 2) * 4;
@@ -7028,7 +7028,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == AZERBAIJAN) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_151 = (char *)(nation + 87);
+                            text_151 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_151) + 1;
                             memcpy((s32 *)out, (s32 *)text_151, (value_15 >> 2) * 4);
                             value_16 = (s32)text_151 + (value_15 >> 2) * 4;
@@ -7040,7 +7040,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == FAROE_ISLANDS) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_150 = (char *)(nation + 87);
+                            text_150 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_150) + 1;
                             memcpy((s32 *)out, (s32 *)text_150, (value_15 >> 2) * 4);
                             value_16 = (s32)text_150 + (value_15 >> 2) * 4;
@@ -7052,7 +7052,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == LIECHTENSTEIN) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_149 = (char *)(nation + 87);
+                            text_149 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_149) + 1;
                             memcpy((s32 *)out, (s32 *)text_149, (value_15 >> 2) * 4);
                             value_16 = (s32)text_149 + (value_15 >> 2) * 4;
@@ -7064,7 +7064,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SAN_MARINO) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_148 = (char *)(nation + 87);
+                            text_148 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_148) + 1;
                             memcpy((s32 *)out, (s32 *)text_148, (value_15 >> 2) * 4);
                             value_16 = (s32)text_148 + (value_15 >> 2) * 4;
@@ -7076,7 +7076,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == BANGLADESH) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_147 = (char *)(nation + 87);
+                            text_147 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_147) + 1;
                             memcpy((s32 *)out, (s32 *)text_147, (value_15 >> 2) * 4);
                             value_16 = (s32)text_147 + (value_15 >> 2) * 4;
@@ -7088,7 +7088,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == BRUNEI_DARUSSALAM) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_146 = (char *)(nation + 87);
+                            text_146 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_146) + 1;
                             memcpy((s32 *)out, (s32 *)text_146, (value_15 >> 2) * 4);
                             value_16 = (s32)text_146 + (value_15 >> 2) * 4;
@@ -7100,7 +7100,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == LAOS) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_145 = (char *)(nation + 87);
+                            text_145 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_145) + 1;
                             memcpy((s32 *)out, (s32 *)text_145, (value_15 >> 2) * 4);
                             value_16 = (s32)text_145 + (value_15 >> 2) * 4;
@@ -7112,7 +7112,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == MALDIVES) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_144 = (char *)(nation + 87);
+                            text_144 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_144) + 1;
                             memcpy((s32 *)out, (s32 *)text_144, (value_15 >> 2) * 4);
                             value_16 = (s32)text_144 + (value_15 >> 2) * 4;
@@ -7124,7 +7124,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == PAKISTAN) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_143 = (char *)(nation + 87);
+                            text_143 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_143) + 1;
                             memcpy((s32 *)out, (s32 *)text_143, (value_15 >> 2) * 4);
                             value_16 = (s32)text_143 + (value_15 >> 2) * 4;
@@ -7136,7 +7136,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == QATAR) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_142 = (char *)(nation + 87);
+                            text_142 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_142) + 1;
                             memcpy((s32 *)out, (s32 *)text_142, (value_15 >> 2) * 4);
                             value_16 = (s32)text_142 + (value_15 >> 2) * 4;
@@ -7148,7 +7148,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SAUDI_ARABIA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_141 = (char *)(nation + 87);
+                            text_141 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_141) + 1;
                             memcpy((s32 *)out, (s32 *)text_141, (value_15 >> 2) * 4);
                             value_16 = (s32)text_141 + (value_15 >> 2) * 4;
@@ -7160,7 +7160,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SINGAPORE) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_140 = (char *)(nation + 87);
+                            text_140 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_140) + 1;
                             memcpy((s32 *)out, (s32 *)text_140, (value_15 >> 2) * 4);
                             value_16 = (s32)text_140 + (value_15 >> 2) * 4;
@@ -7172,7 +7172,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SRI_LANKA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_139 = (char *)(nation + 87);
+                            text_139 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_139) + 1;
                             memcpy((s32 *)out, (s32 *)text_139, (value_15 >> 2) * 4);
                             value_16 = (s32)text_139 + (value_15 >> 2) * 4;
@@ -7184,7 +7184,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == YEMEN) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_138 = (char *)(nation + 87);
+                            text_138 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_138) + 1;
                             memcpy((s32 *)out, (s32 *)text_138, (value_15 >> 2) * 4);
                             value_16 = (s32)text_138 + (value_15 >> 2) * 4;
@@ -7196,7 +7196,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == THE_BAHAMAS) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_137 = (char *)(nation + 87);
+                            text_137 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_137) + 1;
                             memcpy((s32 *)out, (s32 *)text_137, (value_15 >> 2) * 4);
                             value_16 = (s32)text_137 + (value_15 >> 2) * 4;
@@ -7208,7 +7208,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == BARBADOS) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_136 = (char *)(nation + 87);
+                            text_136 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_136) + 1;
                             memcpy((s32 *)out, (s32 *)text_136, (value_15 >> 2) * 4);
                             value_16 = (s32)text_136 + (value_15 >> 2) * 4;
@@ -7220,7 +7220,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == BELIZE) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_135 = (char *)(nation + 87);
+                            text_135 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_135) + 1;
                             memcpy((s32 *)out, (s32 *)text_135, (value_15 >> 2) * 4);
                             value_16 = (s32)text_135 + (value_15 >> 2) * 4;
@@ -7232,7 +7232,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == GRENADA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_134 = (char *)(nation + 87);
+                            text_134 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_134) + 1;
                             memcpy((s32 *)out, (s32 *)text_134, (value_15 >> 2) * 4);
                             value_16 = (s32)text_134 + (value_15 >> 2) * 4;
@@ -7244,7 +7244,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == SURINAM) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_133 = (char *)(nation + 87);
+                            text_133 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_133) + 1;
                             memcpy((s32 *)out, (s32 *)text_133, (value_15 >> 2) * 4);
                             value_16 = (s32)text_133 + (value_15 >> 2) * 4;
@@ -7256,7 +7256,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == TRINIDAD_TOBAGO) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_132 = (char *)(nation + 87);
+                            text_132 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_132) + 1;
                             memcpy((s32 *)out, (s32 *)text_132, (value_15 >> 2) * 4);
                             value_16 = (s32)text_132 + (value_15 >> 2) * 4;
@@ -7268,7 +7268,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == FIJI) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_131 = (char *)(nation + 87);
+                            text_131 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_131) + 1;
                             memcpy((s32 *)out, (s32 *)text_131, (value_15 >> 2) * 4);
                             value_16 = (s32)text_131 + (value_15 >> 2) * 4;
@@ -7280,7 +7280,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == TONGA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_130 = (char *)(nation + 87);
+                            text_130 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_130) + 1;
                             memcpy((s32 *)out, (s32 *)text_130, (value_15 >> 2) * 4);
                             value_16 = (s32)text_130 + (value_15 >> 2) * 4;
@@ -7292,7 +7292,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == BOTSWANA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_129 = (char *)(nation + 87);
+                            text_129 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_129) + 1;
                             memcpy((s32 *)out, (s32 *)text_129, (value_15 >> 2) * 4);
                             value_16 = (s32)text_129 + (value_15 >> 2) * 4;
@@ -7304,7 +7304,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == CAMEROON) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_128 = (char *)(nation + 87);
+                            text_128 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_128) + 1;
                             memcpy((s32 *)out, (s32 *)text_128, (value_15 >> 2) * 4);
                             value_16 = (s32)text_128 + (value_15 >> 2) * 4;
@@ -7316,7 +7316,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == CAPE_VERDE_ISLANDS) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_127 = (char *)(nation + 87);
+                            text_127 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_127) + 1;
                             memcpy((s32 *)out, (s32 *)text_127, (value_15 >> 2) * 4);
                             value_16 = (s32)text_127 + (value_15 >> 2) * 4;
@@ -7328,7 +7328,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == CENTRAL_AFRICAN_REPUBLIC) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_126 = (char *)(nation + 87);
+                            text_126 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_126) + 1;
                             memcpy((s32 *)out, (s32 *)text_126, (value_15 >> 2) * 4);
                             value_16 = (s32)text_126 + (value_15 >> 2) * 4;
@@ -7340,7 +7340,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == EGYPT) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_125 = (char *)(nation + 87);
+                            text_125 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_125) + 1;
                             memcpy((s32 *)out, (s32 *)text_125, (value_15 >> 2) * 4);
                             value_16 = (s32)text_125 + (value_15 >> 2) * 4;
@@ -7352,7 +7352,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == EQUATORIAL_GUINEA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_124 = (char *)(nation + 87);
+                            text_124 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_124) + 1;
                             memcpy((s32 *)out, (s32 *)text_124, (value_15 >> 2) * 4);
                             value_16 = (s32)text_124 + (value_15 >> 2) * 4;
@@ -7364,7 +7364,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == ETHIOPIA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_123 = (char *)(nation + 87);
+                            text_123 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_123) + 1;
                             memcpy((s32 *)out, (s32 *)text_123, (value_15 >> 2) * 4);
                             value_16 = (s32)text_123 + (value_15 >> 2) * 4;
@@ -7376,7 +7376,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == GABON) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_122 = (char *)(nation + 87);
+                            text_122 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_122) + 1;
                             memcpy((s32 *)out, (s32 *)text_122, (value_15 >> 2) * 4);
                             value_16 = (s32)text_122 + (value_15 >> 2) * 4;
@@ -7388,7 +7388,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == THE_GAMBIA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_121 = (char *)(nation + 87);
+                            text_121 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_121) + 1;
                             memcpy((s32 *)out, (s32 *)text_121, (value_15 >> 2) * 4);
                             value_16 = (s32)text_121 + (value_15 >> 2) * 4;
@@ -7400,7 +7400,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == GHANA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_120 = (char *)(nation + 87);
+                            text_120 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_120) + 1;
                             memcpy((s32 *)out, (s32 *)text_120, (value_15 >> 2) * 4);
                             value_16 = (s32)text_120 + (value_15 >> 2) * 4;
@@ -7412,7 +7412,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                     if (value_18 == GUINEA) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_119 = (char *)(nation + 87);
+                            text_119 = ((Nation *)nation)->nationality;
                             value_15 = strlen(text_119) + 1;
                             memcpy((s32 *)out, (s32 *)text_119, (value_15 >> 2) * 4);
                             value_16 = (s32)text_119 + (value_15 >> 2) * 4;
@@ -7425,7 +7425,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     if (value_18 != GUINEA_BISSAU) {
                         if (value_18 == IVORY_COAST) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_118 = (char *)(nation + 87);
+                                text_118 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_118) + 1;
                                 memcpy((s32 *)out, (s32 *)text_118, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_118 + (value_15 >> 2) * 4;
@@ -7437,7 +7437,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == KENYA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_117 = (char *)(nation + 87);
+                                text_117 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_117) + 1;
                                 memcpy((s32 *)out, (s32 *)text_117, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_117 + (value_15 >> 2) * 4;
@@ -7449,7 +7449,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == LIBERIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_116 = (char *)(nation + 87);
+                                text_116 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_116) + 1;
                                 memcpy((s32 *)out, (s32 *)text_116, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_116 + (value_15 >> 2) * 4;
@@ -7461,7 +7461,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == LIBYA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_115 = (char *)(nation + 87);
+                                text_115 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_115) + 1;
                                 memcpy((s32 *)out, (s32 *)text_115, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_115 + (value_15 >> 2) * 4;
@@ -7473,7 +7473,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == MADAGASCAR) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_114 = (char *)(nation + 87);
+                                text_114 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_114) + 1;
                                 memcpy((s32 *)out, (s32 *)text_114, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_114 + (value_15 >> 2) * 4;
@@ -7485,7 +7485,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == MALI) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_113 = (char *)(nation + 87);
+                                text_113 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_113) + 1;
                                 memcpy((s32 *)out, (s32 *)text_113, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_113 + (value_15 >> 2) * 4;
@@ -7497,7 +7497,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == MAURITIUS) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_112 = (char *)(nation + 87);
+                                text_112 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_112) + 1;
                                 memcpy((s32 *)out, (s32 *)text_112, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_112 + (value_15 >> 2) * 4;
@@ -7509,7 +7509,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == MOROCCO) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_111 = (char *)(nation + 87);
+                                text_111 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_111) + 1;
                                 memcpy((s32 *)out, (s32 *)text_111, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_111 + (value_15 >> 2) * 4;
@@ -7521,7 +7521,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == MOZAMBIQUE) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_110 = (char *)(nation + 87);
+                                text_110 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_110) + 1;
                                 memcpy((s32 *)out, (s32 *)text_110, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_110 + (value_15 >> 2) * 4;
@@ -7533,7 +7533,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == NAMIBIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_109 = (char *)(nation + 87);
+                                text_109 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_109) + 1;
                                 memcpy((s32 *)out, (s32 *)text_109, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_109 + (value_15 >> 2) * 4;
@@ -7545,7 +7545,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == NIGERIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_108 = (char *)(nation + 87);
+                                text_108 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_108) + 1;
                                 memcpy((s32 *)out, (s32 *)text_108, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_108 + (value_15 >> 2) * 4;
@@ -7557,7 +7557,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == RWANDA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_107 = (char *)(nation + 87);
+                                text_107 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_107) + 1;
                                 memcpy((s32 *)out, (s32 *)text_107, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_107 + (value_15 >> 2) * 4;
@@ -7569,7 +7569,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == SAO_TOME_PRINCIPE) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_106 = (char *)(nation + 87);
+                                text_106 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_106) + 1;
                                 memcpy((s32 *)out, (s32 *)text_106, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_106 + (value_15 >> 2) * 4;
@@ -7580,7 +7580,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == SENEGAL) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_105 = (char *)(nation + 87);
+                                text_105 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_105) + 1;
                                 memcpy((s32 *)out, (s32 *)text_105, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_105 + (value_15 >> 2) * 4;
@@ -7592,7 +7592,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == SOMALIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_104 = (char *)(nation + 87);
+                                text_104 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_104) + 1;
                                 memcpy((s32 *)out, (s32 *)text_104, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_104 + (value_15 >> 2) * 4;
@@ -7604,7 +7604,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == SOUTH_AFRICA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_103 = (char *)(nation + 87);
+                                text_103 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_103) + 1;
                                 memcpy((s32 *)out, (s32 *)text_103, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_103 + (value_15 >> 2) * 4;
@@ -7616,7 +7616,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == TANZANIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_102 = (char *)(nation + 87);
+                                text_102 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_102) + 1;
                                 memcpy((s32 *)out, (s32 *)text_102, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_102 + (value_15 >> 2) * 4;
@@ -7628,7 +7628,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == THE_CONGO) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_101 = (char *)(nation + 87);
+                                text_101 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_101) + 1;
                                 memcpy((s32 *)out, (s32 *)text_101, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_101 + (value_15 >> 2) * 4;
@@ -7640,7 +7640,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == TOGO) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_100 = (char *)(nation + 87);
+                                text_100 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_100) + 1;
                                 memcpy((s32 *)out, (s32 *)text_100, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_100 + (value_15 >> 2) * 4;
@@ -7652,7 +7652,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == TUNISIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_99 = (char *)(nation + 87);
+                                text_99 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_99) + 1;
                                 memcpy((s32 *)out, (s32 *)text_99, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_99 + (value_15 >> 2) * 4;
@@ -7664,7 +7664,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_18 == UGANDA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_98 = (char *)(nation + 87);
+                                text_98 = ((Nation *)nation)->nationality;
                                 value_15 = strlen(text_98) + 1;
                                 memcpy((s32 *)out, (s32 *)text_98, (value_15 >> 2) * 4);
                                 value_16 = (s32)text_98 + (value_15 >> 2) * 4;
@@ -7677,7 +7677,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         if (value_18 != DEMOCRATIC_REPUBLIC_OF_CONGO) {
                             if (value_18 == ZAMBIA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_96 = (char *)(nation + 87);
+                                    text_96 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_96) + 1;
                                     memcpy((s32 *)out, (s32 *)text_96, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_96 + (value_15 >> 2) * 4;
@@ -7689,7 +7689,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == AFGHANISTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_95 = (char *)(nation + 87);
+                                    text_95 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_95) + 1;
                                     memcpy((s32 *)out, (s32 *)text_95, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_95 + (value_15 >> 2) * 4;
@@ -7701,7 +7701,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == CHINA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_94 = (char *)(nation + 87);
+                                    text_94 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_94) + 1;
                                     memcpy((s32 *)out, (s32 *)text_94, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_94 + (value_15 >> 2) * 4;
@@ -7713,7 +7713,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == INDIA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_93 = (char *)(nation + 87);
+                                    text_93 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_93) + 1;
                                     memcpy((s32 *)out, (s32 *)text_93, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_93 + (value_15 >> 2) * 4;
@@ -7725,7 +7725,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == INDONESIA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_92 = (char *)(nation + 87);
+                                    text_92 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_92) + 1;
                                     memcpy((s32 *)out, (s32 *)text_92, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_92 + (value_15 >> 2) * 4;
@@ -7737,7 +7737,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == IRAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_91 = (char *)(nation + 87);
+                                    text_91 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_91) + 1;
                                     memcpy((s32 *)out, (s32 *)text_91, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_91 + (value_15 >> 2) * 4;
@@ -7749,7 +7749,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == IRAQ) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_90 = (char *)(nation + 87);
+                                    text_90 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_90) + 1;
                                     memcpy((s32 *)out, (s32 *)text_90, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_90 + (value_15 >> 2) * 4;
@@ -7761,7 +7761,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == JAPAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_89 = (char *)(nation + 87);
+                                    text_89 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_89) + 1;
                                     memcpy((s32 *)out, (s32 *)text_89, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_89 + (value_15 >> 2) * 4;
@@ -7773,7 +7773,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == JORDAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_88 = (char *)(nation + 87);
+                                    text_88 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_88) + 1;
                                     memcpy((s32 *)out, (s32 *)text_88, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_88 + (value_15 >> 2) * 4;
@@ -7785,7 +7785,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == KAMPUCHEA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_87 = (char *)(nation + 87);
+                                    text_87 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_87) + 1;
                                     memcpy((s32 *)out, (s32 *)text_87, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_87 + (value_15 >> 2) * 4;
@@ -7797,7 +7797,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == KAZAKHSTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_86 = (char *)(nation + 87);
+                                    text_86 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_86) + 1;
                                     memcpy((s32 *)out, (s32 *)text_86, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_86 + (value_15 >> 2) * 4;
@@ -7809,7 +7809,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == KUWAIT) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_85 = (char *)(nation + 87);
+                                    text_85 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_85) + 1;
                                     memcpy((s32 *)out, (s32 *)text_85, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_85 + (value_15 >> 2) * 4;
@@ -7821,7 +7821,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == KYRGYZSTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_84 = (char *)(nation + 87);
+                                    text_84 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_84) + 1;
                                     memcpy((s32 *)out, (s32 *)text_84, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_84 + (value_15 >> 2) * 4;
@@ -7833,7 +7833,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == LEBANON) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_83 = (char *)(nation + 87);
+                                    text_83 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_83) + 1;
                                     memcpy((s32 *)out, (s32 *)text_83, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_83 + (value_15 >> 2) * 4;
@@ -7845,7 +7845,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == MACAU) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_82 = (char *)(nation + 87);
+                                    text_82 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_82) + 1;
                                     memcpy((s32 *)out, (s32 *)text_82, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_82 + (value_15 >> 2) * 4;
@@ -7857,7 +7857,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == MALAYSIA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_81 = (char *)(nation + 87);
+                                    text_81 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_81) + 1;
                                     memcpy((s32 *)out, (s32 *)text_81, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_81 + (value_15 >> 2) * 4;
@@ -7869,7 +7869,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == NEPAL) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_80 = (char *)(nation + 87);
+                                    text_80 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_80) + 1;
                                     memcpy((s32 *)out, (s32 *)text_80, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_80 + (value_15 >> 2) * 4;
@@ -7881,7 +7881,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == NORTH_KOREA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_79 = (char *)(nation + 87);
+                                    text_79 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_79) + 1;
                                     memcpy((s32 *)out, (s32 *)text_79, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_79 + (value_15 >> 2) * 4;
@@ -7893,7 +7893,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == OMAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_78 = (char *)(nation + 87);
+                                    text_78 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_78) + 1;
                                     memcpy((s32 *)out, (s32 *)text_78, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_78 + (value_15 >> 2) * 4;
@@ -7905,7 +7905,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == SOUTH_KOREA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_77 = (char *)(nation + 87);
+                                    text_77 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_77) + 1;
                                     memcpy((s32 *)out, (s32 *)text_77, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_77 + (value_15 >> 2) * 4;
@@ -7917,7 +7917,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == SYRIA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_76 = (char *)(nation + 87);
+                                    text_76 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_76) + 1;
                                     memcpy((s32 *)out, (s32 *)text_76, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_76 + (value_15 >> 2) * 4;
@@ -7929,7 +7929,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == TAIWAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_75 = (char *)(nation + 87);
+                                    text_75 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_75) + 1;
                                     memcpy((s32 *)out, (s32 *)text_75, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_75 + (value_15 >> 2) * 4;
@@ -7941,7 +7941,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == TAJIKISTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_74 = (char *)(nation + 87);
+                                    text_74 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_74) + 1;
                                     memcpy((s32 *)out, (s32 *)text_74, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_74 + (value_15 >> 2) * 4;
@@ -7953,7 +7953,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == THAILAND) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_73 = (char *)(nation + 87);
+                                    text_73 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_73) + 1;
                                     memcpy((s32 *)out, (s32 *)text_73, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_73 + (value_15 >> 2) * 4;
@@ -7965,7 +7965,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == THE_PHILIPPINES) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_72 = (char *)(nation + 87);
+                                    text_72 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_72) + 1;
                                     memcpy((s32 *)out, (s32 *)text_72, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_72 + (value_15 >> 2) * 4;
@@ -7977,7 +7977,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == TURKMENISTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_71 = (char *)(nation + 87);
+                                    text_71 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_71) + 1;
                                     memcpy((s32 *)out, (s32 *)text_71, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_71 + (value_15 >> 2) * 4;
@@ -7989,7 +7989,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == UNITED_ARAB_EMIRATES) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_70 = (char *)(nation + 87);
+                                    text_70 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_70) + 1;
                                     memcpy((s32 *)out, (s32 *)text_70, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_70 + (value_15 >> 2) * 4;
@@ -8001,7 +8001,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == UZBEKISTAN) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_69 = (char *)(nation + 87);
+                                    text_69 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_69) + 1;
                                     memcpy((s32 *)out, (s32 *)text_69, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_69 + (value_15 >> 2) * 4;
@@ -8013,7 +8013,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_18 == VIETNAM) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_68 = (char *)(nation + 87);
+                                    text_68 = ((Nation *)nation)->nationality;
                                     value_15 = strlen(text_68) + 1;
                                     memcpy((s32 *)out, (s32 *)text_68, (value_15 >> 2) * 4);
                                     value_16 = (s32)text_68 + (value_15 >> 2) * 4;
@@ -8027,7 +8027,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                     }
                     if (attribute_highlight_colour_2 == 0) {
-                        text_97 = (char *)(nation + 87);
+                        text_97 = ((Nation *)nation)->nationality;
                         value_15 = strlen(text_97) + 1;
                         memcpy((s32 *)out, (s32 *)text_97, (value_15 >> 2) * 4);
                         value_16 = (s32)text_97 + (value_15 >> 2) * 4;
@@ -8055,72 +8055,72 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 memcpy((s32 *)value_17, (s32 *)value_16, value_15 & 3);
             L5858_l:;
                 ;
-                value_14 = *(s32 *)nation;
+                value_14 = ((Nation *)nation)->id;
                 if (value_14 == CANADA) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e2a1c;
                     }
                 } else if (value_14 == COSTA_RICA) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e2a10;
                     }
                 } else if (value_14 == CUBA) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e2a08;
                     }
                 } else if (value_14 == DOMINICA) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e29fc;
                     }
                 } else if (value_14 == DOMINICAN_REPUBLIC) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e29f0;
                     }
                 } else if (value_14 == EL_SALVADOR) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e29e4;
                     }
                 } else if (value_14 == GUATEMALA) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e29d8;
                     }
                 } else if (value_14 == GUYANA) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e29d0;
                     }
                 } else if (value_14 == HAITI) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_67 = (char *)(nation + 87);
+                        text_67 = ((Nation *)nation)->nationality;
                     } else {
                         text_67 = g_009e29c8;
                     }
                 } else {
                     if (value_14 == HONDURAS) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_67 = (char *)(nation + 87);
+                            text_67 = ((Nation *)nation)->nationality;
                         } else {
                             text_67 = g_009e29bc;
                         }
                     } else {
                         if (value_14 == JAMAICA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e29b0;
                             }
@@ -8128,7 +8128,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == MEXICO) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e29a8;
                             }
@@ -8136,7 +8136,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == NICARAGUA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e299c;
                             }
@@ -8144,7 +8144,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == PANAMA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2994;
                             }
@@ -8152,7 +8152,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == PUERTO_RICO) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2988;
                             }
@@ -8160,7 +8160,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == UNITED_STATES) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e297c;
                             }
@@ -8168,7 +8168,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == CZECHOSLOVAKIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e296c;
                             }
@@ -8176,7 +8176,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == SOVIET_UNION) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2964;
                             }
@@ -8184,7 +8184,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == ALBANIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e295c;
                             }
@@ -8192,7 +8192,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == ANDORRA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2950;
                             }
@@ -8200,7 +8200,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == ARMENIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2944;
                             }
@@ -8208,7 +8208,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == AUSTRIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2938;
                             }
@@ -8216,7 +8216,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == BELGIUM) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2930;
                             }
@@ -8224,7 +8224,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == BELARUS) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2928;
                             }
@@ -8232,7 +8232,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == BOSNIA_HERZEGOVINA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2920;
                             }
@@ -8240,7 +8240,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == BULGARIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2918;
                             }
@@ -8248,7 +8248,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == CROATIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2910;
                             }
@@ -8256,126 +8256,126 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_14 == CYPRUS) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_67 = (char *)(nation + 87);
+                                text_67 = ((Nation *)nation)->nationality;
                             } else {
                                 text_67 = g_009e2908;
                             }
                         } else {
                             if (value_14 == CZECH_REPUBLIC) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_67 = (char *)(nation + 87);
+                                    text_67 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_67 = g_009e2900;
                                 }
                             } else {
                                 if (value_14 == DENMARK) {
                                     if (attribute_highlight_colour_2 == 0) {
-                                        text_67 = (char *)(nation + 87);
+                                        text_67 = ((Nation *)nation)->nationality;
                                     } else {
                                         text_67 = g_009e28f8;
                                     }
                                 } else {
                                     if (value_14 == ENGLAND) {
                                         if (attribute_highlight_colour_2 == 0) {
-                                            text_67 = (char *)(nation + 87);
+                                            text_67 = ((Nation *)nation)->nationality;
                                         } else {
                                             text_67 = g_009e28ec;
                                         }
                                     } else {
                                         if (value_14 == ESTONIA) {
                                             if (attribute_highlight_colour_2 == 0) {
-                                                text_67 = (char *)(nation + 87);
+                                                text_67 = ((Nation *)nation)->nationality;
                                             } else {
                                                 text_67 = g_009e28e8;
                                             }
                                         } else {
                                             if (value_14 == FINLAND) {
                                                 if (attribute_highlight_colour_2 == 0) {
-                                                    text_67 = (char *)(nation + 87);
+                                                    text_67 = ((Nation *)nation)->nationality;
                                                 } else {
                                                     text_67 = g_009e28dc;
                                                 }
                                             } else {
                                                 if (value_14 == FRANCE) {
                                                     if (attribute_highlight_colour_2 == 0) {
-                                                        text_67 = (char *)(nation + 87);
+                                                        text_67 = ((Nation *)nation)->nationality;
                                                     } else {
                                                         text_67 = g_009e28d0;
                                                     }
                                                 } else {
                                                     if (value_14 == GEORGIA) {
                                                         if (attribute_highlight_colour_2 == 0) {
-                                                            text_67 = (char *)(nation + 87);
+                                                            text_67 = ((Nation *)nation)->nationality;
                                                         } else {
                                                             text_67 = g_009e28c4;
                                                         }
                                                     } else {
                                                         if (value_14 == GERMANY) {
                                                             if (attribute_highlight_colour_2 == 0) {
-                                                                text_67 = (char *)(nation + 87);
+                                                                text_67 = ((Nation *)nation)->nationality;
                                                             } else {
                                                                 text_67 = g_009e28bc;
                                                             }
                                                         } else {
                                                             if (value_14 == GREECE) {
                                                                 if (attribute_highlight_colour_2 == 0) {
-                                                                    text_67 = (char *)(nation + 87);
+                                                                    text_67 = ((Nation *)nation)->nationality;
                                                                 } else {
                                                                     text_67 = g_009e28b4;
                                                                 }
                                                             } else {
                                                                 if (value_14 == HUNGARY) {
                                                                     if (attribute_highlight_colour_2 == 0) {
-                                                                        text_67 = (char *)(nation + 87);
+                                                                        text_67 = ((Nation *)nation)->nationality;
                                                                     } else {
                                                                         text_67 = g_009e28ac;
                                                                     }
                                                                 } else {
                                                                     if (value_14 == ICELAND) {
                                                                         if (attribute_highlight_colour_2 == 0) {
-                                                                            text_67 = (char *)(nation + 87);
+                                                                            text_67 = ((Nation *)nation)->nationality;
                                                                         } else {
                                                                             text_67 = g_009e28a0;
                                                                         }
                                                                     } else {
                                                                         if (value_14 == ISRAEL) {
                                                                             if (attribute_highlight_colour_2 == 0) {
-                                                                                text_67 = (char *)(nation + 87);
+                                                                                text_67 = ((Nation *)nation)->nationality;
                                                                             } else {
                                                                                 text_67 = g_009e2894;
                                                                             }
                                                                         } else {
                                                                             if (value_14 == ITALY) {
                                                                                 if (attribute_highlight_colour_2 == 0) {
-                                                                                    text_67 = (char *)(nation + 87);
+                                                                                    text_67 = ((Nation *)nation)->nationality;
                                                                                 } else {
                                                                                     text_67 = g_009e2888;
                                                                                 }
                                                                             } else {
                                                                                 if (value_14 == LATVIA) {
                                                                                     if (attribute_highlight_colour_2 == 0) {
-                                                                                        text_67 = (char *)(nation + 87);
+                                                                                        text_67 = ((Nation *)nation)->nationality;
                                                                                     } else {
                                                                                         text_67 = g_009e2880;
                                                                                     }
                                                                                 } else {
                                                                                     if (value_14 == LITHUANIA) {
                                                                                         if (attribute_highlight_colour_2 == 0) {
-                                                                                            text_67 = (char *)(nation + 87);
+                                                                                            text_67 = ((Nation *)nation)->nationality;
                                                                                         } else {
                                                                                             text_67 = g_009e2874;
                                                                                         }
                                                                                     } else {
                                                                                         if (value_14 == LUXEMBOURG) {
                                                                                             if (attribute_highlight_colour_2 == 0) {
-                                                                                                text_67 = (char *)(nation + 87);
+                                                                                                text_67 = ((Nation *)nation)->nationality;
                                                                                             } else {
                                                                                                 text_67 = g_009e2864;
                                                                                             }
                                                                                         } else {
                                                                                             if (value_14 == FYR_OF_MACEDONIA) {
                                                                                                 if (attribute_highlight_colour_2 == 0) {
-                                                                                                    text_67 = (char *)(nation + 87);
+                                                                                                    text_67 = ((Nation *)nation)->nationality;
                                                                                                 } else {
                                                                                                     text_67 = g_009e2858;
                                                                                                 }
@@ -8383,7 +8383,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 if (value_14 != MALTA) {
                                                                                                     goto L6042_l;
                                                                                                 }
-                                                                                                text_67 = (char *)(nation + 87);
+                                                                                                text_67 = ((Nation *)nation)->nationality;
                                                                                                 if (attribute_highlight_colour_2 != 0) {
                                                                                                     text_67 = g_009e2850;
                                                                                                 }
@@ -8409,13 +8409,13 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 behind_14_l:;
                     ;
                 }
-                strcpy((char *)(s8 *)out, text_67);
+                strcpy((char *)out, text_67);
             L6042_l:;
                 ;
-                value_13 = *(s32 *)nation;
+                value_13 = ((Nation *)nation)->id;
                 if (value_13 == MOLDOVA) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_66 = (char *)(nation + 87);
+                        text_66 = ((Nation *)nation)->nationality;
                         value_10 = strlen(text_66) + 1;
                         memcpy((s32 *)out, (s32 *)text_66, (value_10 >> 2) * 4);
                         value_11 = (s32)text_66 + (value_10 >> 2) * 4;
@@ -8425,7 +8425,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     empty_text_3 = g_009e2844;
                 } else if (value_13 == HOLLAND) {
                     if (attribute_highlight_colour_2 == 0) {
-                        text_65 = (char *)(nation + 87);
+                        text_65 = ((Nation *)nation)->nationality;
                         value_10 = strlen(text_65) + 1;
                         memcpy((s32 *)out, (s32 *)text_65, (value_10 >> 2) * 4);
                         value_11 = (s32)text_65 + (value_10 >> 2) * 4;
@@ -8436,7 +8436,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     if (value_13 == NORTHERN_IRELAND) {
                         if (attribute_highlight_colour_2 == 0) {
-                            text_64 = (char *)(nation + 87);
+                            text_64 = ((Nation *)nation)->nationality;
                             value_10 = strlen(text_64) + 1;
                             memcpy((s32 *)out, (s32 *)text_64, (value_10 >> 2) * 4);
                             value_11 = (s32)text_64 + (value_10 >> 2) * 4;
@@ -8447,7 +8447,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     } else {
                         if (value_13 == NORWAY) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_63 = (char *)(nation + 87);
+                                text_63 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_63) + 1;
                                 memcpy((s32 *)out, (s32 *)text_63, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_63 + (value_10 >> 2) * 4;
@@ -8459,7 +8459,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == POLAND) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_62 = (char *)(nation + 87);
+                                text_62 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_62) + 1;
                                 memcpy((s32 *)out, (s32 *)text_62, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_62 + (value_10 >> 2) * 4;
@@ -8471,7 +8471,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == PORTUGAL) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_61 = (char *)(nation + 87);
+                                text_61 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_61) + 1;
                                 memcpy((s32 *)out, (s32 *)text_61, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_61 + (value_10 >> 2) * 4;
@@ -8483,7 +8483,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == REPUBLIC_OF_IRELAND) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_60 = (char *)(nation + 87);
+                                text_60 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_60) + 1;
                                 memcpy((s32 *)out, (s32 *)text_60, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_60 + (value_10 >> 2) * 4;
@@ -8495,7 +8495,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == ROMANIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_59 = (char *)(nation + 87);
+                                text_59 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_59) + 1;
                                 memcpy((s32 *)out, (s32 *)text_59, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_59 + (value_10 >> 2) * 4;
@@ -8507,7 +8507,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == RUSSIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_58 = (char *)(nation + 87);
+                                text_58 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_58) + 1;
                                 memcpy((s32 *)out, (s32 *)text_58, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_58 + (value_10 >> 2) * 4;
@@ -8519,7 +8519,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == SCOTLAND) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_57 = (char *)(nation + 87);
+                                text_57 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_57) + 1;
                                 memcpy((s32 *)out, (s32 *)text_57, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_57 + (value_10 >> 2) * 4;
@@ -8531,7 +8531,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == SLOVAKIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_56 = (char *)(nation + 87);
+                                text_56 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_56) + 1;
                                 memcpy((s32 *)out, (s32 *)text_56, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_56 + (value_10 >> 2) * 4;
@@ -8543,7 +8543,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == SLOVENIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_55 = (char *)(nation + 87);
+                                text_55 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_55) + 1;
                                 memcpy((s32 *)out, (s32 *)text_55, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_55 + (value_10 >> 2) * 4;
@@ -8555,7 +8555,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == SPAIN) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_54 = (char *)(nation + 87);
+                                text_54 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_54) + 1;
                                 memcpy((s32 *)out, (s32 *)text_54, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_54 + (value_10 >> 2) * 4;
@@ -8567,7 +8567,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == SWEDEN) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_53 = (char *)(nation + 87);
+                                text_53 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_53) + 1;
                                 memcpy((s32 *)out, (s32 *)text_53, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_53 + (value_10 >> 2) * 4;
@@ -8579,7 +8579,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == SWITZERLAND) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_52 = (char *)(nation + 87);
+                                text_52 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_52) + 1;
                                 memcpy((s32 *)out, (s32 *)text_52, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_52 + (value_10 >> 2) * 4;
@@ -8591,7 +8591,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == TURKEY) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_51 = (char *)(nation + 87);
+                                text_51 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_51) + 1;
                                 memcpy((s32 *)out, (s32 *)text_51, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_51 + (value_10 >> 2) * 4;
@@ -8603,7 +8603,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == UKRAINE) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_50 = (char *)(nation + 87);
+                                text_50 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_50) + 1;
                                 memcpy((s32 *)out, (s32 *)text_50, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_50 + (value_10 >> 2) * 4;
@@ -8615,7 +8615,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == WALES) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_49 = (char *)(nation + 87);
+                                text_49 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_49) + 1;
                                 memcpy((s32 *)out, (s32 *)text_49, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_49 + (value_10 >> 2) * 4;
@@ -8627,7 +8627,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == YUGOSLAVIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_48 = (char *)(nation + 87);
+                                text_48 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_48) + 1;
                                 memcpy((s32 *)out, (s32 *)text_48, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_48 + (value_10 >> 2) * 4;
@@ -8639,7 +8639,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == AUSTRALIA) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_47 = (char *)(nation + 87);
+                                text_47 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_47) + 1;
                                 memcpy((s32 *)out, (s32 *)text_47, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_47 + (value_10 >> 2) * 4;
@@ -8651,7 +8651,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_13 == NEW_ZEALAND) {
                             if (attribute_highlight_colour_2 == 0) {
-                                text_46 = (char *)(nation + 87);
+                                text_46 = ((Nation *)nation)->nationality;
                                 value_10 = strlen(text_46) + 1;
                                 memcpy((s32 *)out, (s32 *)text_46, (value_10 >> 2) * 4);
                                 value_11 = (s32)text_46 + (value_10 >> 2) * 4;
@@ -8662,7 +8662,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         } else {
                             if (value_13 == PAPUA_NEW_GUINEA) {
                                 if (attribute_highlight_colour_2 == 0) {
-                                    text_45 = (char *)(nation + 87);
+                                    text_45 = ((Nation *)nation)->nationality;
                                     value_10 = strlen(text_45) + 1;
                                     memcpy((s32 *)out, (s32 *)text_45, (value_10 >> 2) * 4);
                                     value_11 = (s32)text_45 + (value_10 >> 2) * 4;
@@ -8673,7 +8673,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             } else {
                                 if (value_13 == TAHITI) {
                                     if (attribute_highlight_colour_2 == 0) {
-                                        text_44 = (char *)(nation + 87);
+                                        text_44 = ((Nation *)nation)->nationality;
                                         value_10 = strlen(text_44) + 1;
                                         memcpy((s32 *)out, (s32 *)text_44, (value_10 >> 2) * 4);
                                         value_11 = (s32)text_44 + (value_10 >> 2) * 4;
@@ -8684,7 +8684,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 } else {
                                     if (value_13 == WESTERN_SAMOA) {
                                         if (attribute_highlight_colour_2 == 0) {
-                                            text_43 = (char *)(nation + 87);
+                                            text_43 = ((Nation *)nation)->nationality;
                                             value_10 = strlen(text_43) + 1;
                                             memcpy((s32 *)out, (s32 *)text_43, (value_10 >> 2) * 4);
                                             value_11 = (s32)text_43 + (value_10 >> 2) * 4;
@@ -8695,7 +8695,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     } else {
                                         if (value_13 == ARGENTINA) {
                                             if (attribute_highlight_colour_2 == 0) {
-                                                text_42 = (char *)(nation + 87);
+                                                text_42 = ((Nation *)nation)->nationality;
                                                 value_10 = strlen(text_42) + 1;
                                                 memcpy((s32 *)out, (s32 *)text_42, (value_10 >> 2) * 4);
                                                 value_11 = (s32)text_42 + (value_10 >> 2) * 4;
@@ -8706,7 +8706,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         } else {
                                             if (value_13 == BOLIVIA) {
                                                 if (attribute_highlight_colour_2 == 0) {
-                                                    text_41 = (char *)(nation + 87);
+                                                    text_41 = ((Nation *)nation)->nationality;
                                                     value_10 = strlen(text_41) + 1;
                                                     memcpy((s32 *)out, (s32 *)text_41, (value_10 >> 2) * 4);
                                                     value_11 = (s32)text_41 + (value_10 >> 2) * 4;
@@ -8717,7 +8717,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             } else {
                                                 if (value_13 == BRAZIL) {
                                                     if (attribute_highlight_colour_2 == 0) {
-                                                        text_40 = (char *)(nation + 87);
+                                                        text_40 = ((Nation *)nation)->nationality;
                                                         value_10 = strlen(text_40) + 1;
                                                         memcpy((s32 *)out, (s32 *)text_40, (value_10 >> 2) * 4);
                                                         value_11 = (s32)text_40 + (value_10 >> 2) * 4;
@@ -8728,7 +8728,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 } else {
                                                     if (value_13 == CHILE) {
                                                         if (attribute_highlight_colour_2 == 0) {
-                                                            text_39 = (char *)(nation + 87);
+                                                            text_39 = ((Nation *)nation)->nationality;
                                                             value_10 = strlen(text_39) + 1;
                                                             memcpy((s32 *)out, (s32 *)text_39, (value_10 >> 2) * 4);
                                                             value_11 = (s32)text_39 + (value_10 >> 2) * 4;
@@ -8739,7 +8739,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     } else {
                                                         if (value_13 == COLOMBIA) {
                                                             if (attribute_highlight_colour_2 == 0) {
-                                                                text_38 = (char *)(nation + 87);
+                                                                text_38 = ((Nation *)nation)->nationality;
                                                                 value_10 = strlen(text_38) + 1;
                                                                 memcpy((s32 *)out, (s32 *)text_38, (value_10 >> 2) * 4);
                                                                 value_11 = (s32)text_38 + (value_10 >> 2) * 4;
@@ -8750,7 +8750,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         } else {
                                                             if (value_13 == ECUADOR) {
                                                                 if (attribute_highlight_colour_2 == 0) {
-                                                                    text_37 = (char *)(nation + 87);
+                                                                    text_37 = ((Nation *)nation)->nationality;
                                                                     value_10 = strlen(text_37) + 1;
                                                                     memcpy((s32 *)out, (s32 *)text_37, (value_10 >> 2) * 4);
                                                                     value_11 = (s32)text_37 + (value_10 >> 2) * 4;
@@ -8761,7 +8761,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             } else {
                                                                 if (value_13 == PARAGUAY) {
                                                                     if (attribute_highlight_colour_2 == 0) {
-                                                                        text_36 = (char *)(nation + 87);
+                                                                        text_36 = ((Nation *)nation)->nationality;
                                                                         value_10 = strlen(text_36) + 1;
                                                                         memcpy((s32 *)out, (s32 *)text_36, (value_10 >> 2) * 4);
                                                                         value_11 = (s32)text_36 + (value_10 >> 2) * 4;
@@ -8772,7 +8772,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 } else {
                                                                     if (value_13 == PERU) {
                                                                         if (attribute_highlight_colour_2 == 0) {
-                                                                            text_35 = (char *)(nation + 87);
+                                                                            text_35 = ((Nation *)nation)->nationality;
                                                                             value_10 = strlen(text_35) + 1;
                                                                             memcpy((s32 *)out, (s32 *)text_35, (value_10 >> 2) * 4);
                                                                             value_11 = (s32)text_35 + (value_10 >> 2) * 4;
@@ -8783,7 +8783,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     } else {
                                                                         if (value_13 == URUGUAY) {
                                                                             if (attribute_highlight_colour_2 == 0) {
-                                                                                text_34 = (char *)(nation + 87);
+                                                                                text_34 = ((Nation *)nation)->nationality;
                                                                                 value_10 = strlen(text_34) + 1;
                                                                                 memcpy((s32 *)out, (s32 *)text_34, (value_10 >> 2) * 4);
                                                                                 value_11 = (s32)text_34 + (value_10 >> 2) * 4;
@@ -8794,7 +8794,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         } else {
                                                                             if (value_13 == VENEZUELA) {
                                                                                 if (attribute_highlight_colour_2 == 0) {
-                                                                                    text_33 = (char *)(nation + 87);
+                                                                                    text_33 = ((Nation *)nation)->nationality;
                                                                                     value_10 = strlen(text_33) + 1;
                                                                                     memcpy((s32 *)out, (s32 *)text_33, (value_10 >> 2) * 4);
                                                                                     value_11 = (s32)text_33 + (value_10 >> 2) * 4;
@@ -8805,7 +8805,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                             } else {
                                                                                 if (value_13 == PALESTINE) {
                                                                                     if (attribute_highlight_colour_2 == 0) {
-                                                                                        text_32 = (char *)(nation + 87);
+                                                                                        text_32 = ((Nation *)nation)->nationality;
                                                                                         value_10 = strlen(text_32) + 1;
                                                                                         memcpy((s32 *)out, (s32 *)text_32, (value_10 >> 2) * 4);
                                                                                         value_11 = (s32)text_32 + (value_10 >> 2) * 4;
@@ -8816,7 +8816,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 } else {
                                                                                     if (value_13 == g_009cf270) {
                                                                                         if (attribute_highlight_colour_2 == 0) {
-                                                                                            text_31 = (char *)(nation + 87);
+                                                                                            text_31 = ((Nation *)nation)->nationality;
                                                                                             value_10 = strlen(text_31) + 1;
                                                                                             memcpy((s32 *)out, (s32 *)text_31, (value_10 >> 2) * 4);
                                                                                             value_11 = (s32)text_31 + (value_10 >> 2) * 4;
@@ -8827,7 +8827,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                     } else {
                                                                                         if (value_13 == TIMOR) {
                                                                                             if (attribute_highlight_colour_2 == 0) {
-                                                                                                text_30 = (char *)(nation + 87);
+                                                                                                text_30 = ((Nation *)nation)->nationality;
                                                                                                 value_10 = strlen(text_30) + 1;
                                                                                                 memcpy((s32 *)out, (s32 *)text_30, (value_10 >> 2) * 4);
                                                                                                 value_11 = (s32)text_30 + (value_10 >> 2) * 4;
@@ -8838,7 +8838,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         } else {
                                                                                             if (value_13 == ZAIRE) {
                                                                                                 if (attribute_highlight_colour_2 == 0) {
-                                                                                                    text_29 = (char *)(nation + 87);
+                                                                                                    text_29 = ((Nation *)nation)->nationality;
                                                                                                     value_10 = strlen(text_29) + 1;
                                                                                                     memcpy((s32 *)out, (s32 *)text_29, (value_10 >> 2) * 4);
                                                                                                     value_11 = (s32)text_29 + (value_10 >> 2) * 4;
@@ -8851,7 +8851,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                     goto L6200_l;
                                                                                                 }
                                                                                                 if (attribute_highlight_colour_2 == 0) {
-                                                                                                    text_28 = (char *)(nation + 87);
+                                                                                                    text_28 = ((Nation *)nation)->nationality;
                                                                                                     value_10 = strlen(text_28) + 1;
                                                                                                     memcpy((s32 *)out, (s32 *)text_28, (value_10 >> 2) * 4);
                                                                                                     value_11 = (s32)text_28 + (value_10 >> 2) * 4;
@@ -8891,7 +8891,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             L6200_l:;
                 ;
                 if (*(s8 *)out == 0) {
-                    text = (char *)(nation + 87);
+                    text = ((Nation *)nation)->nationality;
                 } else {
                     goto L6969_l;
                 }
@@ -8899,10 +8899,10 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 current_language_3 = get_current_language();
                 if (current_language_3 == 6) {
                     attribute_highlight_colour = get_attribute_highlight_colour(form, current_language_3);
-                    value_9 = *(s32 *)nation;
+                    value_9 = ((Nation *)nation)->id;
                     if (value_9 == ALGERIA) {
                         if (attribute_highlight_colour == 0) {
-                            text_27 = (char *)(nation + 87);
+                            text_27 = ((Nation *)nation)->nationality;
                             value_6 = strlen(text_27) + 1;
                             memcpy((s32 *)out, (s32 *)text_27, (value_6 >> 2) * 4);
                             value_7 = (s32)text_27 + (value_6 >> 2) * 4;
@@ -8912,7 +8912,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text_6 = g_009e2e4c;
                     } else if (value_9 == ANGOLA) {
                         if (attribute_highlight_colour == 0) {
-                            text_26 = (char *)(nation + 87);
+                            text_26 = ((Nation *)nation)->nationality;
                             value_6 = strlen(text_26) + 1;
                             memcpy((s32 *)out, (s32 *)text_26, (value_6 >> 2) * 4);
                             value_7 = (s32)text_26 + (value_6 >> 2) * 4;
@@ -8923,7 +8923,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     } else {
                         if (value_9 == BENIN) {
                             if (attribute_highlight_colour == 0) {
-                                text_25 = (char *)(nation + 87);
+                                text_25 = ((Nation *)nation)->nationality;
                                 value_6 = strlen(text_25) + 1;
                                 memcpy((s32 *)out, (s32 *)text_25, (value_6 >> 2) * 4);
                                 value_7 = (s32)text_25 + (value_6 >> 2) * 4;
@@ -8934,7 +8934,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         } else {
                             if (value_9 == BURKINO_FASO) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_24 = (char *)(nation + 87);
+                                    text_24 = ((Nation *)nation)->nationality;
                                     value_6 = strlen(text_24) + 1;
                                     memcpy((s32 *)out, (s32 *)text_24, (value_6 >> 2) * 4);
                                     value_7 = (s32)text_24 + (value_6 >> 2) * 4;
@@ -8945,7 +8945,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             } else {
                                 if (value_9 == DJIBOUTI) {
                                     if (attribute_highlight_colour == 0) {
-                                        text_23 = (char *)(nation + 87);
+                                        text_23 = ((Nation *)nation)->nationality;
                                         value_6 = strlen(text_23) + 1;
                                         memcpy((s32 *)out, (s32 *)text_23, (value_6 >> 2) * 4);
                                         value_7 = (s32)text_23 + (value_6 >> 2) * 4;
@@ -8956,7 +8956,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 } else {
                                     if (value_9 == BURUNDI) {
                                         if (attribute_highlight_colour == 0) {
-                                            text_22 = (char *)(nation + 87);
+                                            text_22 = ((Nation *)nation)->nationality;
                                             value_6 = strlen(text_22) + 1;
                                             memcpy((s32 *)out, (s32 *)text_22, (value_6 >> 2) * 4);
                                             value_7 = (s32)text_22 + (value_6 >> 2) * 4;
@@ -8967,7 +8967,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                     } else {
                                         if (value_9 == LESOTHO) {
                                             if (attribute_highlight_colour == 0) {
-                                                text_21 = (char *)(nation + 87);
+                                                text_21 = ((Nation *)nation)->nationality;
                                                 value_6 = strlen(text_21) + 1;
                                                 memcpy((s32 *)out, (s32 *)text_21, (value_6 >> 2) * 4);
                                                 value_7 = (s32)text_21 + (value_6 >> 2) * 4;
@@ -8978,7 +8978,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         } else {
                                             if (value_9 == MALAWI) {
                                                 if (attribute_highlight_colour == 0) {
-                                                    text_20 = (char *)(nation + 87);
+                                                    text_20 = ((Nation *)nation)->nationality;
                                                     value_6 = strlen(text_20) + 1;
                                                     memcpy((s32 *)out, (s32 *)text_20, (value_6 >> 2) * 4);
                                                     value_7 = (s32)text_20 + (value_6 >> 2) * 4;
@@ -8989,7 +8989,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                             } else {
                                                 if (value_9 == MAURITANIA) {
                                                     if (attribute_highlight_colour == 0) {
-                                                        text_19 = (char *)(nation + 87);
+                                                        text_19 = ((Nation *)nation)->nationality;
                                                         value_6 = strlen(text_19) + 1;
                                                         memcpy((s32 *)out, (s32 *)text_19, (value_6 >> 2) * 4);
                                                         value_7 = (s32)text_19 + (value_6 >> 2) * 4;
@@ -9000,7 +9000,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 } else {
                                                     if (value_9 == NIGER) {
                                                         if (attribute_highlight_colour == 0) {
-                                                            text_18 = (char *)(nation + 87);
+                                                            text_18 = ((Nation *)nation)->nationality;
                                                             value_6 = strlen(text_18) + 1;
                                                             memcpy((s32 *)out, (s32 *)text_18, (value_6 >> 2) * 4);
                                                             value_7 = (s32)text_18 + (value_6 >> 2) * 4;
@@ -9011,7 +9011,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                     } else {
                                                         if (value_9 == SEYCHELLES) {
                                                             if (attribute_highlight_colour == 0) {
-                                                                text_17 = (char *)(nation + 87);
+                                                                text_17 = ((Nation *)nation)->nationality;
                                                                 value_6 = strlen(text_17) + 1;
                                                                 memcpy((s32 *)out, (s32 *)text_17, (value_6 >> 2) * 4);
                                                                 value_7 = (s32)text_17 + (value_6 >> 2) * 4;
@@ -9022,7 +9022,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         } else {
                                                             if (value_9 == SIERRA_LEONE) {
                                                                 if (attribute_highlight_colour == 0) {
-                                                                    text_16 = (char *)(nation + 87);
+                                                                    text_16 = ((Nation *)nation)->nationality;
                                                                     value_6 = strlen(text_16) + 1;
                                                                     memcpy((s32 *)out, (s32 *)text_16, (value_6 >> 2) * 4);
                                                                     value_7 = (s32)text_16 + (value_6 >> 2) * 4;
@@ -9033,7 +9033,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                             } else {
                                                                 if (value_9 == SUDAN) {
                                                                     if (attribute_highlight_colour == 0) {
-                                                                        text_15 = (char *)(nation + 87);
+                                                                        text_15 = ((Nation *)nation)->nationality;
                                                                         value_6 = strlen(text_15) + 1;
                                                                         memcpy((s32 *)out, (s32 *)text_15, (value_6 >> 2) * 4);
                                                                         value_7 = (s32)text_15 + (value_6 >> 2) * 4;
@@ -9044,7 +9044,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 } else {
                                                                     if (value_9 == SWAZILAND) {
                                                                         if (attribute_highlight_colour == 0) {
-                                                                            text_14 = (char *)(nation + 87);
+                                                                            text_14 = ((Nation *)nation)->nationality;
                                                                             value_6 = strlen(text_14) + 1;
                                                                             memcpy((s32 *)out, (s32 *)text_14, (value_6 >> 2) * 4);
                                                                             value_7 = (s32)text_14 + (value_6 >> 2) * 4;
@@ -9055,7 +9055,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                     } else {
                                                                         if (value_9 == CHAD) {
                                                                             if (attribute_highlight_colour == 0) {
-                                                                                text_13 = (char *)(nation + 87);
+                                                                                text_13 = ((Nation *)nation)->nationality;
                                                                                 value_6 = strlen(text_13) + 1;
                                                                                 memcpy((s32 *)out, (s32 *)text_13, (value_6 >> 2) * 4);
                                                                                 value_7 = (s32)text_13 + (value_6 >> 2) * 4;
@@ -9066,7 +9066,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         } else {
                                                                             if (value_9 == ZIMBABWE) {
                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                    text_12 = (char *)(nation + 87);
+                                                                                    text_12 = ((Nation *)nation)->nationality;
                                                                                     value_6 = strlen(text_12) + 1;
                                                                                     memcpy((s32 *)out, (s32 *)text_12, (value_6 >> 2) * 4);
                                                                                     value_7 = (s32)text_12 + (value_6 >> 2) * 4;
@@ -9077,7 +9077,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                             } else {
                                                                                 if (value_9 == AZERBAIJAN) {
                                                                                     if (attribute_highlight_colour == 0) {
-                                                                                        text_11 = (char *)(nation + 87);
+                                                                                        text_11 = ((Nation *)nation)->nationality;
                                                                                         value_6 = strlen(text_11) + 1;
                                                                                         memcpy((s32 *)out, (s32 *)text_11, (value_6 >> 2) * 4);
                                                                                         value_7 = (s32)text_11 + (value_6 >> 2) * 4;
@@ -9088,7 +9088,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 } else {
                                                                                     if (value_9 == FAROE_ISLANDS) {
                                                                                         if (attribute_highlight_colour == 0) {
-                                                                                            text_10 = (char *)(nation + 87);
+                                                                                            text_10 = ((Nation *)nation)->nationality;
                                                                                             value_6 = strlen(text_10) + 1;
                                                                                             memcpy((s32 *)out, (s32 *)text_10, (value_6 >> 2) * 4);
                                                                                             value_7 = (s32)text_10 + (value_6 >> 2) * 4;
@@ -9099,7 +9099,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                     } else {
                                                                                         if (value_9 == LIECHTENSTEIN) {
                                                                                             if (attribute_highlight_colour == 0) {
-                                                                                                text_9 = (char *)(nation + 87);
+                                                                                                text_9 = ((Nation *)nation)->nationality;
                                                                                                 value_6 = strlen(text_9) + 1;
                                                                                                 memcpy((s32 *)out, (s32 *)text_9, (value_6 >> 2) * 4);
                                                                                                 value_7 = (s32)text_9 + (value_6 >> 2) * 4;
@@ -9110,7 +9110,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                         } else {
                                                                                             if (value_9 == SAN_MARINO) {
                                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                                    text_8 = (char *)(nation + 87);
+                                                                                                    text_8 = ((Nation *)nation)->nationality;
                                                                                                     value_6 = strlen(text_8) + 1;
                                                                                                     memcpy((s32 *)out, (s32 *)text_8, (value_6 >> 2) * 4);
                                                                                                     value_7 = (s32)text_8 + (value_6 >> 2) * 4;
@@ -9123,7 +9123,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                     goto L6289_l;
                                                                                                 }
                                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                                    text_7 = (char *)(nation + 87);
+                                                                                                    text_7 = ((Nation *)nation)->nationality;
                                                                                                     value_6 = strlen(text_7) + 1;
                                                                                                     memcpy((s32 *)out, (s32 *)text_7, (value_6 >> 2) * 4);
                                                                                                     value_7 = (s32)text_7 + (value_6 >> 2) * 4;
@@ -9159,17 +9159,17 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     memcpy((s32 *)value_8, (s32 *)value_7, value_6 & 3);
                 L6289_l:;
                     ;
-                    value_5 = *(s32 *)nation;
+                    value_5 = ((Nation *)nation)->id;
                     if (value_5 == BRUNEI_DARUSSALAM) {
                         if (attribute_highlight_colour == 0) {
-                            empty_text_2 = (char *)(nation + 87);
+                            empty_text_2 = ((Nation *)nation)->nationality;
                         } else {
                             empty_text_2 = g_009e2d4c;
                         }
                     } else {
                         if (value_5 == LAOS) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e264c;
                             }
@@ -9177,7 +9177,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == MALDIVES) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2640;
                             }
@@ -9185,7 +9185,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == PAKISTAN) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2634;
                             }
@@ -9193,7 +9193,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == QATAR) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e262c;
                             }
@@ -9201,7 +9201,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == SAUDI_ARABIA) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2620;
                             }
@@ -9209,7 +9209,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == SINGAPORE) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2610;
                             }
@@ -9217,7 +9217,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == SRI_LANKA) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2604;
                             }
@@ -9225,7 +9225,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == YEMEN) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2cf4;
                             }
@@ -9233,7 +9233,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == THE_BAHAMAS) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2cec;
                             }
@@ -9241,7 +9241,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == BARBADOS) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e25f8;
                             }
@@ -9249,7 +9249,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == BELIZE) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e25f0;
                             }
@@ -9257,7 +9257,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == GRENADA) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e25e4;
                             }
@@ -9265,7 +9265,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == SURINAM) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e25d8;
                             }
@@ -9273,7 +9273,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == TRINIDAD_TOBAGO) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e25cc;
                             }
@@ -9281,7 +9281,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == FIJI) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2ca8;
                             }
@@ -9289,7 +9289,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == TONGA) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e2ca0;
                             }
@@ -9297,7 +9297,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == BOTSWANA) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e25c0;
                             }
@@ -9305,126 +9305,126 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         }
                         if (value_5 == CAMEROON) {
                             if (attribute_highlight_colour == 0) {
-                                empty_text_2 = (char *)(nation + 87);
+                                empty_text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 empty_text_2 = g_009e25b4;
                             }
                         } else {
                             if (value_5 == CAPE_VERDE_ISLANDS) {
                                 if (attribute_highlight_colour == 0) {
-                                    empty_text_2 = (char *)(nation + 87);
+                                    empty_text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     empty_text_2 = g_009e25a8;
                                 }
                             } else {
                                 if (value_5 == CENTRAL_AFRICAN_REPUBLIC) {
                                     if (attribute_highlight_colour == 0) {
-                                        empty_text_2 = (char *)(nation + 87);
+                                        empty_text_2 = ((Nation *)nation)->nationality;
                                     } else {
                                         empty_text_2 = g_009e2594;
                                     }
                                 } else {
                                     if (value_5 == EGYPT) {
                                         if (attribute_highlight_colour == 0) {
-                                            empty_text_2 = (char *)(nation + 87);
+                                            empty_text_2 = ((Nation *)nation)->nationality;
                                         } else {
                                             empty_text_2 = g_009e258c;
                                         }
                                     } else {
                                         if (value_5 == EQUATORIAL_GUINEA) {
                                             if (attribute_highlight_colour == 0) {
-                                                empty_text_2 = (char *)(nation + 87);
+                                                empty_text_2 = ((Nation *)nation)->nationality;
                                             } else {
                                                 empty_text_2 = g_009e2c4c;
                                             }
                                         } else {
                                             if (value_5 == ETHIOPIA) {
                                                 if (attribute_highlight_colour == 0) {
-                                                    empty_text_2 = (char *)(nation + 87);
+                                                    empty_text_2 = ((Nation *)nation)->nationality;
                                                 } else {
                                                     empty_text_2 = g_009e2c40;
                                                 }
                                             } else {
                                                 if (value_5 == GABON) {
                                                     if (attribute_highlight_colour == 0) {
-                                                        empty_text_2 = (char *)(nation + 87);
+                                                        empty_text_2 = ((Nation *)nation)->nationality;
                                                     } else {
                                                         empty_text_2 = g_009e2584;
                                                     }
                                                 } else {
                                                     if (value_5 == THE_GAMBIA) {
                                                         if (attribute_highlight_colour == 0) {
-                                                            empty_text_2 = (char *)(nation + 87);
+                                                            empty_text_2 = ((Nation *)nation)->nationality;
                                                         } else {
                                                             empty_text_2 = g_009e2c30;
                                                         }
                                                     } else {
                                                         if (value_5 == GHANA) {
                                                             if (attribute_highlight_colour == 0) {
-                                                                empty_text_2 = (char *)(nation + 87);
+                                                                empty_text_2 = ((Nation *)nation)->nationality;
                                                             } else {
                                                                 empty_text_2 = g_009e257c;
                                                             }
                                                         } else {
                                                             if (value_5 == GUINEA) {
                                                                 if (attribute_highlight_colour == 0) {
-                                                                    empty_text_2 = (char *)(nation + 87);
+                                                                    empty_text_2 = ((Nation *)nation)->nationality;
                                                                 } else {
                                                                     empty_text_2 = g_009e2570;
                                                                 }
                                                             } else {
                                                                 if (value_5 == GUINEA_BISSAU) {
                                                                     if (attribute_highlight_colour == 0) {
-                                                                        empty_text_2 = (char *)(nation + 87);
+                                                                        empty_text_2 = ((Nation *)nation)->nationality;
                                                                     } else {
                                                                         empty_text_2 = empty_text;
                                                                     }
                                                                 } else {
                                                                     if (value_5 == IVORY_COAST) {
                                                                         if (attribute_highlight_colour == 0) {
-                                                                            empty_text_2 = (char *)(nation + 87);
+                                                                            empty_text_2 = ((Nation *)nation)->nationality;
                                                                         } else {
                                                                             empty_text_2 = g_009e255c;
                                                                         }
                                                                     } else {
                                                                         if (value_5 == KENYA) {
                                                                             if (attribute_highlight_colour == 0) {
-                                                                                empty_text_2 = (char *)(nation + 87);
+                                                                                empty_text_2 = ((Nation *)nation)->nationality;
                                                                             } else {
                                                                                 empty_text_2 = g_009e2550;
                                                                             }
                                                                         } else {
                                                                             if (value_5 == LIBERIA) {
                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                    empty_text_2 = (char *)(nation + 87);
+                                                                                    empty_text_2 = ((Nation *)nation)->nationality;
                                                                                 } else {
                                                                                     empty_text_2 = g_009e2544;
                                                                                 }
                                                                             } else {
                                                                                 if (value_5 == LIBYA) {
                                                                                     if (attribute_highlight_colour == 0) {
-                                                                                        empty_text_2 = (char *)(nation + 87);
+                                                                                        empty_text_2 = ((Nation *)nation)->nationality;
                                                                                     } else {
                                                                                         empty_text_2 = g_009e2bf4;
                                                                                     }
                                                                                 } else {
                                                                                     if (value_5 == MADAGASCAR) {
                                                                                         if (attribute_highlight_colour == 0) {
-                                                                                            empty_text_2 = (char *)(nation + 87);
+                                                                                            empty_text_2 = ((Nation *)nation)->nationality;
                                                                                         } else {
                                                                                             empty_text_2 = g_009e2534;
                                                                                         }
                                                                                     } else {
                                                                                         if (value_5 == MALI) {
                                                                                             if (attribute_highlight_colour == 0) {
-                                                                                                empty_text_2 = (char *)(nation + 87);
+                                                                                                empty_text_2 = ((Nation *)nation)->nationality;
                                                                                             } else {
                                                                                                 empty_text_2 = g_009e2be0;
                                                                                             }
                                                                                         } else {
                                                                                             if (value_5 == MAURITANIA) {
                                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                                    empty_text_2 = (char *)(nation + 87);
+                                                                                                    empty_text_2 = ((Nation *)nation)->nationality;
                                                                                                 } else {
                                                                                                     empty_text_2 = g_009e2528;
                                                                                                 }
@@ -9432,7 +9432,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 if (value_5 != MAURITIUS) {
                                                                                                     goto L6437_l;
                                                                                                 }
-                                                                                                empty_text_2 = (char *)(nation + 87);
+                                                                                                empty_text_2 = ((Nation *)nation)->nationality;
                                                                                                 if (attribute_highlight_colour != 0) {
                                                                                                     empty_text_2 = g_009e2bd4;
                                                                                                 }
@@ -9457,81 +9457,81 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     }
                 behind_10_l:;
                     ;
-                    strcpy((char *)(s8 *)out, empty_text_2);
+                    strcpy((char *)out, empty_text_2);
                 L6437_l:;
                     ;
-                    value_4 = *(s32 *)nation;
+                    value_4 = ((Nation *)nation)->id;
                     if (value_4 == MOROCCO) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e251c;
                         }
                     } else if (value_4 == MOZAMBIQUE) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e250c;
                         }
                     } else if (value_4 == NAMIBIA) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e2500;
                         }
                     } else if (value_4 == NIGERIA) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e24f4;
                         }
                     } else if (value_4 == RWANDA) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e2b98;
                         }
                     } else if (value_4 == SAO_TOME_PRINCIPE) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e24e8;
                         }
                     } else if (value_4 == SENEGAL) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e24dc;
                         }
                     } else if (value_4 == SOMALIA) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e2b80;
                         }
                     } else if (value_4 == SOUTH_AFRICA) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e24cc;
                         }
                     } else if (value_4 == SUDAN) {
                         if (attribute_highlight_colour == 0) {
-                            text_5 = (char *)(nation + 87);
+                            text_5 = ((Nation *)nation)->nationality;
                         } else {
                             text_5 = g_009e2698;
                         }
                     } else {
                         if (value_4 == TANZANIA) {
                             if (attribute_highlight_colour == 0) {
-                                text_5 = (char *)(nation + 87);
+                                text_5 = ((Nation *)nation)->nationality;
                             } else {
                                 text_5 = g_009e2b68;
                             }
                         } else {
                             if (value_4 == THE_CONGO) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e24c0;
                                 }
@@ -9539,7 +9539,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == TOGO) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e24b4;
                                 }
@@ -9547,7 +9547,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == TUNISIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2b48;
                                 }
@@ -9555,7 +9555,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == UGANDA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2b3c;
                                 }
@@ -9563,7 +9563,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == DEMOCRATIC_REPUBLIC_OF_CONGO) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e24ac;
                                 }
@@ -9571,7 +9571,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == ZAMBIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2b34;
                                 }
@@ -9579,7 +9579,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == AFGHANISTAN) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2b2c;
                                 }
@@ -9587,7 +9587,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == CHINA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e24a4;
                                 }
@@ -9595,7 +9595,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == INDIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2b1c;
                                 }
@@ -9603,7 +9603,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == INDONESIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e249c;
                                 }
@@ -9611,7 +9611,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == IRAN) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2494;
                                 }
@@ -9619,7 +9619,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == IRAQ) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e248c;
                                 }
@@ -9627,7 +9627,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == JAPAN) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2484;
                                 }
@@ -9635,7 +9635,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == JORDAN) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2478;
                                 }
@@ -9643,7 +9643,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == KAMPUCHEA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2aec;
                                 }
@@ -9651,7 +9651,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == KAZAKHSTAN) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e246c;
                                 }
@@ -9659,7 +9659,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == KUWAIT) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2460;
                                 }
@@ -9667,126 +9667,126 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value_4 == KYRGYZSTAN) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_5 = (char *)(nation + 87);
+                                    text_5 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_5 = g_009e2ad0;
                                 }
                             } else {
                                 if (value_4 == LEBANON) {
                                     if (attribute_highlight_colour == 0) {
-                                        text_5 = (char *)(nation + 87);
+                                        text_5 = ((Nation *)nation)->nationality;
                                     } else {
                                         text_5 = g_009e2454;
                                     }
                                 } else {
                                     if (value_4 == MACAU) {
                                         if (attribute_highlight_colour == 0) {
-                                            text_5 = (char *)(nation + 87);
+                                            text_5 = ((Nation *)nation)->nationality;
                                         } else {
                                             text_5 = g_009e244c;
                                         }
                                     } else {
                                         if (value_4 == MALAYSIA) {
                                             if (attribute_highlight_colour == 0) {
-                                                text_5 = (char *)(nation + 87);
+                                                text_5 = ((Nation *)nation)->nationality;
                                             } else {
                                                 text_5 = g_009e2440;
                                             }
                                         } else {
                                             if (value_4 == NEPAL) {
                                                 if (attribute_highlight_colour == 0) {
-                                                    text_5 = (char *)(nation + 87);
+                                                    text_5 = ((Nation *)nation)->nationality;
                                                 } else {
                                                     text_5 = g_009e2438;
                                                 }
                                             } else {
                                                 if (value_4 == NORTH_KOREA) {
                                                     if (attribute_highlight_colour == 0) {
-                                                        text_5 = (char *)(nation + 87);
+                                                        text_5 = ((Nation *)nation)->nationality;
                                                     } else {
                                                         text_5 = g_009e2428;
                                                     }
                                                 } else {
                                                     if (value_4 == OMAN) {
                                                         if (attribute_highlight_colour == 0) {
-                                                            text_5 = (char *)(nation + 87);
+                                                            text_5 = ((Nation *)nation)->nationality;
                                                         } else {
                                                             text_5 = g_009e2a94;
                                                         }
                                                     } else {
                                                         if (value_4 == PAKISTAN) {
                                                             if (attribute_highlight_colour == 0) {
-                                                                text_5 = (char *)(nation + 87);
+                                                                text_5 = ((Nation *)nation)->nationality;
                                                             } else {
                                                                 text_5 = g_009d9908;
                                                             }
                                                         } else {
                                                             if (value_4 == SAUDI_ARABIA) {
                                                                 if (attribute_highlight_colour == 0) {
-                                                                    text_5 = (char *)(nation + 87);
+                                                                    text_5 = ((Nation *)nation)->nationality;
                                                                 } else {
                                                                     text_5 = g_009e2620;
                                                                 }
                                                             } else {
                                                                 if (value_4 == SOUTH_KOREA) {
                                                                     if (attribute_highlight_colour == 0) {
-                                                                        text_5 = (char *)(nation + 87);
+                                                                        text_5 = ((Nation *)nation)->nationality;
                                                                     } else {
                                                                         text_5 = g_009e241c;
                                                                     }
                                                                 } else {
                                                                     if (value_4 == SYRIA) {
                                                                         if (attribute_highlight_colour == 0) {
-                                                                            text_5 = (char *)(nation + 87);
+                                                                            text_5 = ((Nation *)nation)->nationality;
                                                                         } else {
                                                                             text_5 = g_009e2a80;
                                                                         }
                                                                     } else {
                                                                         if (value_4 == TAIWAN) {
                                                                             if (attribute_highlight_colour == 0) {
-                                                                                text_5 = (char *)(nation + 87);
+                                                                                text_5 = ((Nation *)nation)->nationality;
                                                                             } else {
                                                                                 text_5 = g_009d974c;
                                                                             }
                                                                         } else {
                                                                             if (value_4 == TAJIKISTAN) {
                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                    text_5 = (char *)(nation + 87);
+                                                                                    text_5 = ((Nation *)nation)->nationality;
                                                                                 } else {
                                                                                     text_5 = g_009e2a6c;
                                                                                 }
                                                                             } else {
                                                                                 if (value_4 == THAILAND) {
                                                                                     if (attribute_highlight_colour == 0) {
-                                                                                        text_5 = (char *)(nation + 87);
+                                                                                        text_5 = ((Nation *)nation)->nationality;
                                                                                     } else {
                                                                                         text_5 = g_009e2410;
                                                                                     }
                                                                                 } else {
                                                                                     if (value_4 == THE_PHILIPPINES) {
                                                                                         if (attribute_highlight_colour == 0) {
-                                                                                            text_5 = (char *)(nation + 87);
+                                                                                            text_5 = ((Nation *)nation)->nationality;
                                                                                         } else {
                                                                                             text_5 = g_009e2404;
                                                                                         }
                                                                                     } else {
                                                                                         if (value_4 == TURKMENISTAN) {
                                                                                             if (attribute_highlight_colour == 0) {
-                                                                                                text_5 = (char *)(nation + 87);
+                                                                                                text_5 = ((Nation *)nation)->nationality;
                                                                                             } else {
                                                                                                 text_5 = g_009e2a4c;
                                                                                             }
                                                                                         } else {
                                                                                             if (value_4 == UNITED_ARAB_EMIRATES) {
                                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                                    text_5 = (char *)(nation + 87);
+                                                                                                    text_5 = ((Nation *)nation)->nationality;
                                                                                                 } else {
                                                                                                     text_5 = g_009e23f8;
                                                                                                 }
                                                                                             } else {
                                                                                                 if (value_4 == UZBEKISTAN) {
                                                                                                     if (attribute_highlight_colour == 0) {
-                                                                                                        text_5 = (char *)(nation + 87);
+                                                                                                        text_5 = ((Nation *)nation)->nationality;
                                                                                                     } else {
                                                                                                         text_5 = g_009e2a34;
                                                                                                     }
@@ -9794,7 +9794,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                     if (value_4 != VIETNAM) {
                                                                                                         goto L6625_l;
                                                                                                     }
-                                                                                                    text_5 = (char *)(nation + 87);
+                                                                                                    text_5 = ((Nation *)nation)->nationality;
                                                                                                     if (attribute_highlight_colour != 0) {
                                                                                                         text_5 = g_009e23ec;
                                                                                                     }
@@ -9820,175 +9820,175 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     behind_7_l:;
                         ;
                     }
-                    strcpy((char *)(s8 *)out, text_5);
+                    strcpy((char *)out, text_5);
                 L6625_l:;
                     ;
-                    value_3 = *(s32 *)nation;
+                    value_3 = ((Nation *)nation)->id;
                     if (value_3 == CANADA) {
                         if (attribute_highlight_colour == 0) {
-                            text_4 = (char *)(nation + 87);
+                            text_4 = ((Nation *)nation)->nationality;
                         } else {
                             text_4 = g_009e23e0;
                         }
                     } else if (value_3 == COSTA_RICA) {
                         if (attribute_highlight_colour == 0) {
-                            text_4 = (char *)(nation + 87);
+                            text_4 = ((Nation *)nation)->nationality;
                         } else {
                             text_4 = g_009e23d0;
                         }
                     } else if (value_3 == CUBA) {
                         if (attribute_highlight_colour == 0) {
-                            text_4 = (char *)(nation + 87);
+                            text_4 = ((Nation *)nation)->nationality;
                         } else {
                             text_4 = g_009e23c8;
                         }
                     } else if (value_3 == DOMINICA) {
                         if (attribute_highlight_colour == 0) {
-                            text_4 = (char *)(nation + 87);
+                            text_4 = ((Nation *)nation)->nationality;
                         } else {
                             text_4 = g_009e29fc;
                         }
                     } else if (value_3 == DOMINICAN_REPUBLIC) {
                         if (attribute_highlight_colour == 0) {
-                            text_4 = (char *)(nation + 87);
+                            text_4 = ((Nation *)nation)->nationality;
                         } else {
                             text_4 = g_009e29f0;
                         }
                     } else if (value_3 == EL_SALVADOR) {
                         if (attribute_highlight_colour == 0) {
-                            text_4 = (char *)(nation + 87);
+                            text_4 = ((Nation *)nation)->nationality;
                         } else {
                             text_4 = g_009e23b8;
                         }
                     } else if (value_3 == GUATEMALA) {
                         if (attribute_highlight_colour == 0) {
-                            text_4 = (char *)(nation + 87);
+                            text_4 = ((Nation *)nation)->nationality;
                         } else {
                             text_4 = g_009e29d8;
                         }
                     } else {
                         if (value_3 == GUYANA) {
                             if (attribute_highlight_colour == 0) {
-                                text_4 = (char *)(nation + 87);
+                                text_4 = ((Nation *)nation)->nationality;
                             } else {
                                 text_4 = g_009e29d0;
                             }
                         } else {
                             if (value_3 == HAITI) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_4 = (char *)(nation + 87);
+                                    text_4 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_4 = g_009e29c8;
                                 }
                             } else {
                                 if (value_3 == HONDURAS) {
                                     if (attribute_highlight_colour == 0) {
-                                        text_4 = (char *)(nation + 87);
+                                        text_4 = ((Nation *)nation)->nationality;
                                     } else {
                                         text_4 = g_009e29bc;
                                     }
                                 } else {
                                     if (value_3 == JAMAICA) {
                                         if (attribute_highlight_colour == 0) {
-                                            text_4 = (char *)(nation + 87);
+                                            text_4 = ((Nation *)nation)->nationality;
                                         } else {
                                             text_4 = g_009e23ac;
                                         }
                                     } else {
                                         if (value_3 == MEXICO) {
                                             if (attribute_highlight_colour == 0) {
-                                                text_4 = (char *)(nation + 87);
+                                                text_4 = ((Nation *)nation)->nationality;
                                             } else {
                                                 text_4 = g_009e29a8;
                                             }
                                         } else {
                                             if (value_3 == NICARAGUA) {
                                                 if (attribute_highlight_colour == 0) {
-                                                    text_4 = (char *)(nation + 87);
+                                                    text_4 = ((Nation *)nation)->nationality;
                                                 } else {
                                                     text_4 = g_009e299c;
                                                 }
                                             } else {
                                                 if (value_3 == PANAMA) {
                                                     if (attribute_highlight_colour == 0) {
-                                                        text_4 = (char *)(nation + 87);
+                                                        text_4 = ((Nation *)nation)->nationality;
                                                     } else {
                                                         text_4 = g_009e2994;
                                                     }
                                                 } else {
                                                     if (value_3 == PUERTO_RICO) {
                                                         if (attribute_highlight_colour == 0) {
-                                                            text_4 = (char *)(nation + 87);
+                                                            text_4 = ((Nation *)nation)->nationality;
                                                         } else {
                                                             text_4 = g_009e2398;
                                                         }
                                                     } else {
                                                         if (value_3 == UNITED_STATES) {
                                                             if (attribute_highlight_colour == 0) {
-                                                                text_4 = (char *)(nation + 87);
+                                                                text_4 = ((Nation *)nation)->nationality;
                                                             } else {
                                                                 text_4 = g_009e238c;
                                                             }
                                                         } else {
                                                             if (value_3 == CZECHOSLOVAKIA) {
                                                                 if (attribute_highlight_colour == 0) {
-                                                                    text_4 = (char *)(nation + 87);
+                                                                    text_4 = ((Nation *)nation)->nationality;
                                                                 } else {
                                                                     text_4 = g_009e27e8;
                                                                 }
                                                             } else {
                                                                 if (value_3 == SOVIET_UNION) {
                                                                     if (attribute_highlight_colour == 0) {
-                                                                        text_4 = (char *)(nation + 87);
+                                                                        text_4 = ((Nation *)nation)->nationality;
                                                                     } else {
                                                                         text_4 = g_009e2384;
                                                                     }
                                                                 } else {
                                                                     if (value_3 == ALBANIA) {
                                                                         if (attribute_highlight_colour == 0) {
-                                                                            text_4 = (char *)(nation + 87);
+                                                                            text_4 = ((Nation *)nation)->nationality;
                                                                         } else {
                                                                             text_4 = g_009e2378;
                                                                         }
                                                                     } else {
                                                                         if (value_3 == ANDORRA) {
                                                                             if (attribute_highlight_colour == 0) {
-                                                                                text_4 = (char *)(nation + 87);
+                                                                                text_4 = ((Nation *)nation)->nationality;
                                                                             } else {
                                                                                 text_4 = g_009e236c;
                                                                             }
                                                                         } else {
                                                                             if (value_3 == ARMENIA) {
                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                    text_4 = (char *)(nation + 87);
+                                                                                    text_4 = ((Nation *)nation)->nationality;
                                                                                 } else {
                                                                                     text_4 = g_009e2944;
                                                                                 }
                                                                             } else {
                                                                                 if (value_3 == AUSTRIA) {
                                                                                     if (attribute_highlight_colour == 0) {
-                                                                                        text_4 = (char *)(nation + 87);
+                                                                                        text_4 = ((Nation *)nation)->nationality;
                                                                                     } else {
                                                                                         text_4 = g_009e2360;
                                                                                     }
                                                                                 } else {
                                                                                     if (value_3 == BELGIUM) {
                                                                                         if (attribute_highlight_colour == 0) {
-                                                                                            text_4 = (char *)(nation + 87);
+                                                                                            text_4 = ((Nation *)nation)->nationality;
                                                                                         } else {
                                                                                             text_4 = g_009e2358;
                                                                                         }
                                                                                     } else {
                                                                                         if (value_3 == BELARUS) {
                                                                                             if (attribute_highlight_colour == 0) {
-                                                                                                text_4 = (char *)(nation + 87);
+                                                                                                text_4 = ((Nation *)nation)->nationality;
                                                                                             } else {
                                                                                                 text_4 = g_009e234c;
                                                                                             }
                                                                                         } else {
                                                                                             if (value_3 == BOSNIA_HERZEGOVINA) {
                                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                                    text_4 = (char *)(nation + 87);
+                                                                                                    text_4 = ((Nation *)nation)->nationality;
                                                                                                 } else {
                                                                                                     text_4 = g_009e2920;
                                                                                                 }
@@ -9996,7 +9996,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 if (value_3 != BULGARIA) {
                                                                                                     goto L6729_l;
                                                                                                 }
-                                                                                                text_4 = (char *)(nation + 87);
+                                                                                                text_4 = ((Nation *)nation)->nationality;
                                                                                                 if (attribute_highlight_colour != 0) {
                                                                                                     text_4 = g_009e2918;
                                                                                                 }
@@ -10019,139 +10019,139 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                         }
                     }
-                    strcpy((char *)(s8 *)out, text_4);
+                    strcpy((char *)out, text_4);
                 L6729_l:;
                     ;
-                    value_2 = *(s32 *)nation;
+                    value_2 = ((Nation *)nation)->id;
                     if (value_2 == CROATIA) {
                         if (attribute_highlight_colour == 0) {
-                            text_3 = (char *)(nation + 87);
+                            text_3 = ((Nation *)nation)->nationality;
                         } else {
                             text_3 = g_009e2910;
                         }
                     } else {
                         if (value_2 == CYPRUS) {
                             if (attribute_highlight_colour == 0) {
-                                text_3 = (char *)(nation + 87);
+                                text_3 = ((Nation *)nation)->nationality;
                             } else {
                                 text_3 = g_009e2908;
                             }
                         } else {
                             if (value_2 == CZECH_REPUBLIC) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_3 = (char *)(nation + 87);
+                                    text_3 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_3 = g_009e2344;
                                 }
                             } else {
                                 if (value_2 == DENMARK) {
                                     if (attribute_highlight_colour == 0) {
-                                        text_3 = (char *)(nation + 87);
+                                        text_3 = ((Nation *)nation)->nationality;
                                     } else {
                                         text_3 = g_009e233c;
                                     }
                                 } else {
                                     if (value_2 == ENGLAND) {
                                         if (attribute_highlight_colour == 0) {
-                                            text_3 = (char *)(nation + 87);
+                                            text_3 = ((Nation *)nation)->nationality;
                                         } else {
                                             text_3 = g_009e2330;
                                         }
                                     } else {
                                         if (value_2 == ESTONIA) {
                                             if (attribute_highlight_colour == 0) {
-                                                text_3 = (char *)(nation + 87);
+                                                text_3 = ((Nation *)nation)->nationality;
                                             } else {
                                                 text_3 = g_009e2324;
                                             }
                                         } else {
                                             if (value_2 == FINLAND) {
                                                 if (attribute_highlight_colour == 0) {
-                                                    text_3 = (char *)(nation + 87);
+                                                    text_3 = ((Nation *)nation)->nationality;
                                                 } else {
                                                     text_3 = g_009e231c;
                                                 }
                                             } else {
                                                 if (value_2 == FRANCE) {
                                                     if (attribute_highlight_colour == 0) {
-                                                        text_3 = (char *)(nation + 87);
+                                                        text_3 = ((Nation *)nation)->nationality;
                                                     } else {
                                                         text_3 = g_009e2310;
                                                     }
                                                 } else {
                                                     if (value_2 == GEORGIA) {
                                                         if (attribute_highlight_colour == 0) {
-                                                            text_3 = (char *)(nation + 87);
+                                                            text_3 = ((Nation *)nation)->nationality;
                                                         } else {
                                                             text_3 = g_009e28c4;
                                                         }
                                                     } else {
                                                         if (value_2 == GERMANY) {
                                                             if (attribute_highlight_colour == 0) {
-                                                                text_3 = (char *)(nation + 87);
+                                                                text_3 = ((Nation *)nation)->nationality;
                                                             } else {
                                                                 text_3 = g_009e2308;
                                                             }
                                                         } else {
                                                             if (value_2 == GREECE) {
                                                                 if (attribute_highlight_colour == 0) {
-                                                                    text_3 = (char *)(nation + 87);
+                                                                    text_3 = ((Nation *)nation)->nationality;
                                                                 } else {
                                                                     text_3 = g_009e2300;
                                                                 }
                                                             } else {
                                                                 if (value_2 == HUNGARY) {
                                                                     if (attribute_highlight_colour == 0) {
-                                                                        text_3 = (char *)(nation + 87);
+                                                                        text_3 = ((Nation *)nation)->nationality;
                                                                     } else {
                                                                         text_3 = g_009e22f8;
                                                                     }
                                                                 } else {
                                                                     if (value_2 == ICELAND) {
                                                                         if (attribute_highlight_colour == 0) {
-                                                                            text_3 = (char *)(nation + 87);
+                                                                            text_3 = ((Nation *)nation)->nationality;
                                                                         } else {
                                                                             text_3 = g_009e22ec;
                                                                         }
                                                                     } else {
                                                                         if (value_2 == ISRAEL) {
                                                                             if (attribute_highlight_colour == 0) {
-                                                                                text_3 = (char *)(nation + 87);
+                                                                                text_3 = ((Nation *)nation)->nationality;
                                                                             } else {
                                                                                 text_3 = g_009e22e0;
                                                                             }
                                                                         } else {
                                                                             if (value_2 == ITALY) {
                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                    text_3 = (char *)(nation + 87);
+                                                                                    text_3 = ((Nation *)nation)->nationality;
                                                                                 } else {
                                                                                     text_3 = g_009e22d4;
                                                                                 }
                                                                             } else {
                                                                                 if (value_2 == LATVIA) {
                                                                                     if (attribute_highlight_colour == 0) {
-                                                                                        text_3 = (char *)(nation + 87);
+                                                                                        text_3 = ((Nation *)nation)->nationality;
                                                                                     } else {
                                                                                         text_3 = g_009e22c8;
                                                                                     }
                                                                                 } else {
                                                                                     if (value_2 == LITHUANIA) {
                                                                                         if (attribute_highlight_colour == 0) {
-                                                                                            text_3 = (char *)(nation + 87);
+                                                                                            text_3 = ((Nation *)nation)->nationality;
                                                                                         } else {
                                                                                             text_3 = g_009e22bc;
                                                                                         }
                                                                                     } else {
                                                                                         if (value_2 == LUXEMBOURG) {
                                                                                             if (attribute_highlight_colour == 0) {
-                                                                                                text_3 = (char *)(nation + 87);
+                                                                                                text_3 = ((Nation *)nation)->nationality;
                                                                                             } else {
                                                                                                 text_3 = g_009e22ac;
                                                                                             }
                                                                                         } else {
                                                                                             if (value_2 == FYR_OF_MACEDONIA) {
                                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                                    text_3 = (char *)(nation + 87);
+                                                                                                    text_3 = ((Nation *)nation)->nationality;
                                                                                                 } else {
                                                                                                     text_3 = g_009e2858;
                                                                                                 }
@@ -10159,7 +10159,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                 if (value_2 != MALTA) {
                                                                                                     goto L6809_l;
                                                                                                 }
-                                                                                                text_3 = (char *)(nation + 87);
+                                                                                                text_3 = ((Nation *)nation)->nationality;
                                                                                                 if (attribute_highlight_colour != 0) {
                                                                                                     text_3 = g_009e22a0;
                                                                                                 }
@@ -10182,33 +10182,33 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                         }
                     }
-                    strcpy((char *)(s8 *)out, text_3);
+                    strcpy((char *)out, text_3);
                 L6809_l:;
                     ;
-                    value = *(s32 *)nation;
+                    value = ((Nation *)nation)->id;
                     if (value == MOLDOVA) {
                         if (attribute_highlight_colour == 0) {
-                            text_2 = (char *)(nation + 87);
+                            text_2 = ((Nation *)nation)->nationality;
                         } else {
                             text_2 = g_009e2294;
                         }
                     } else if (value == HOLLAND) {
                         if (attribute_highlight_colour == 0) {
-                            text_2 = (char *)(nation + 87);
+                            text_2 = ((Nation *)nation)->nationality;
                         } else {
                             text_2 = g_009e2288;
                         }
                     } else {
                         if (value == NORTHERN_IRELAND) {
                             if (attribute_highlight_colour == 0) {
-                                text_2 = (char *)(nation + 87);
+                                text_2 = ((Nation *)nation)->nationality;
                             } else {
                                 text_2 = g_009e2280;
                             }
                         } else {
                             if (value == NORWAY) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2274;
                                 }
@@ -10216,7 +10216,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == POLAND) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e226c;
                                 }
@@ -10224,7 +10224,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == PORTUGAL) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2260;
                                 }
@@ -10232,7 +10232,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == REPUBLIC_OF_IRELAND) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2254;
                                 }
@@ -10240,7 +10240,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == ROMANIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2248;
                                 }
@@ -10248,7 +10248,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == RUSSIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2384;
                                 }
@@ -10256,7 +10256,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == SCOTLAND) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e27f0;
                                 }
@@ -10264,7 +10264,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == SLOVAKIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e27e8;
                                 }
@@ -10272,7 +10272,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == SLOVENIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e223c;
                                 }
@@ -10280,7 +10280,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == SPAIN) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2234;
                                 }
@@ -10288,7 +10288,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == SWEDEN) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2228;
                                 }
@@ -10296,7 +10296,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == SWITZERLAND) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e221c;
                                 }
@@ -10304,7 +10304,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == TURKEY) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2214;
                                 }
@@ -10312,7 +10312,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == UKRAINE) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2208;
                                 }
@@ -10320,7 +10320,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == WALES) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2200;
                                 }
@@ -10328,7 +10328,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == YUGOSLAVIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e2798;
                                 }
@@ -10336,7 +10336,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == AUSTRALIA) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e21f4;
                                 }
@@ -10344,126 +10344,126 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                             }
                             if (value == NEW_ZEALAND) {
                                 if (attribute_highlight_colour == 0) {
-                                    text_2 = (char *)(nation + 87);
+                                    text_2 = ((Nation *)nation)->nationality;
                                 } else {
                                     text_2 = g_009e21e4;
                                 }
                             } else {
                                 if (value == PAPUA_NEW_GUINEA) {
                                     if (attribute_highlight_colour == 0) {
-                                        text_2 = (char *)(nation + 87);
+                                        text_2 = ((Nation *)nation)->nationality;
                                     } else {
                                         text_2 = g_009e2770;
                                     }
                                 } else {
                                     if (value == TAHITI) {
                                         if (attribute_highlight_colour == 0) {
-                                            text_2 = (char *)(nation + 87);
+                                            text_2 = ((Nation *)nation)->nationality;
                                         } else {
                                             text_2 = g_009e2764;
                                         }
                                     } else {
                                         if (value == WESTERN_SAMOA) {
                                             if (attribute_highlight_colour == 0) {
-                                                text_2 = (char *)(nation + 87);
+                                                text_2 = ((Nation *)nation)->nationality;
                                             } else {
                                                 text_2 = g_009e21d4;
                                             }
                                         } else {
                                             if (value == ARGENTINA) {
                                                 if (attribute_highlight_colour == 0) {
-                                                    text_2 = (char *)(nation + 87);
+                                                    text_2 = ((Nation *)nation)->nationality;
                                                 } else {
                                                     text_2 = g_009e21c8;
                                                 }
                                             } else {
                                                 if (value == BOLIVIA) {
                                                     if (attribute_highlight_colour == 0) {
-                                                        text_2 = (char *)(nation + 87);
+                                                        text_2 = ((Nation *)nation)->nationality;
                                                     } else {
                                                         text_2 = g_009e21bc;
                                                     }
                                                 } else {
                                                     if (value == BRAZIL) {
                                                         if (attribute_highlight_colour == 0) {
-                                                            text_2 = (char *)(nation + 87);
+                                                            text_2 = ((Nation *)nation)->nationality;
                                                         } else {
                                                             text_2 = g_009e21b0;
                                                         }
                                                     } else {
                                                         if (value == CHILE) {
                                                             if (attribute_highlight_colour == 0) {
-                                                                text_2 = (char *)(nation + 87);
+                                                                text_2 = ((Nation *)nation)->nationality;
                                                             } else {
                                                                 text_2 = g_009e21a4;
                                                             }
                                                         } else {
                                                             if (value == COLOMBIA) {
                                                                 if (attribute_highlight_colour == 0) {
-                                                                    text_2 = (char *)(nation + 87);
+                                                                    text_2 = ((Nation *)nation)->nationality;
                                                                 } else {
                                                                     text_2 = g_009e2198;
                                                                 }
                                                             } else {
                                                                 if (value == ECUADOR) {
                                                                     if (attribute_highlight_colour == 0) {
-                                                                        text_2 = (char *)(nation + 87);
+                                                                        text_2 = ((Nation *)nation)->nationality;
                                                                     } else {
                                                                         text_2 = g_009e2188;
                                                                     }
                                                                 } else {
                                                                     if (value == PARAGUAY) {
                                                                         if (attribute_highlight_colour == 0) {
-                                                                            text_2 = (char *)(nation + 87);
+                                                                            text_2 = ((Nation *)nation)->nationality;
                                                                         } else {
                                                                             text_2 = g_009e2178;
                                                                         }
                                                                     } else {
                                                                         if (value == PERU) {
                                                                             if (attribute_highlight_colour == 0) {
-                                                                                text_2 = (char *)(nation + 87);
+                                                                                text_2 = ((Nation *)nation)->nationality;
                                                                             } else {
                                                                                 text_2 = g_009e216c;
                                                                             }
                                                                         } else {
                                                                             if (value == URUGUAY) {
                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                    text_2 = (char *)(nation + 87);
+                                                                                    text_2 = ((Nation *)nation)->nationality;
                                                                                 } else {
                                                                                     text_2 = g_009e2160;
                                                                                 }
                                                                             } else {
                                                                                 if (value == VENEZUELA) {
                                                                                     if (attribute_highlight_colour == 0) {
-                                                                                        text_2 = (char *)(nation + 87);
+                                                                                        text_2 = ((Nation *)nation)->nationality;
                                                                                     } else {
                                                                                         text_2 = g_009e2150;
                                                                                     }
                                                                                 } else {
                                                                                     if (value == PALESTINE) {
                                                                                         if (attribute_highlight_colour == 0) {
-                                                                                            text_2 = (char *)(nation + 87);
+                                                                                            text_2 = ((Nation *)nation)->nationality;
                                                                                         } else {
                                                                                             text_2 = g_009e2144;
                                                                                         }
                                                                                     } else {
                                                                                         if (value == g_009cf270) {
                                                                                             if (attribute_highlight_colour == 0) {
-                                                                                                text_2 = (char *)(nation + 87);
+                                                                                                text_2 = ((Nation *)nation)->nationality;
                                                                                             } else {
                                                                                                 text_2 = g_009e213c;
                                                                                             }
                                                                                         } else {
                                                                                             if (value == TIMOR) {
                                                                                                 if (attribute_highlight_colour == 0) {
-                                                                                                    text_2 = (char *)(nation + 87);
+                                                                                                    text_2 = ((Nation *)nation)->nationality;
                                                                                                 } else {
                                                                                                     text_2 = g_009e26c4;
                                                                                                 }
                                                                                             } else {
                                                                                                 if (value == ZAIRE) {
                                                                                                     if (attribute_highlight_colour == 0) {
-                                                                                                        text_2 = (char *)(nation + 87);
+                                                                                                        text_2 = ((Nation *)nation)->nationality;
                                                                                                     } else {
                                                                                                         text_2 = g_009e2130;
                                                                                                     }
@@ -10471,7 +10471,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                                     if (value != PAYS_BASQUE) {
                                                                                                         goto L6965_l;
                                                                                                     }
-                                                                                                    text_2 = (char *)(nation + 87);
+                                                                                                    text_2 = ((Nation *)nation)->nationality;
                                                                                                     if (attribute_highlight_colour != 0) {
                                                                                                         text_2 = g_009e2128;
                                                                                                     }
@@ -10497,22 +10497,22 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     behind_3_l:;
                         ;
                     }
-                    strcpy((char *)(s8 *)out, text_2);
+                    strcpy((char *)out, text_2);
                 L6965_l:;
                     ;
                     if (*(s8 *)out == 0) {
-                        text = (char *)(nation + 87);
+                        text = ((Nation *)nation)->nationality;
                     } else {
                         goto L6969_l;
                     }
                 } else {
-                    text = (char *)(nation + 87);
+                    text = ((Nation *)nation)->nationality;
                 }
             }
             goto behind_30_l;
         }
         attribute_highlight_colour_3 = get_attribute_highlight_colour(form, current_language_5);
-        value_20 = *(s32 *)nation;
+        value_20 = ((Nation *)nation)->id;
         if (value_20 == ALGERIA) {
             if (attribute_highlight_colour_3 == 0) {
                 text_167 = g_009e7acc;
@@ -12312,23 +12312,23 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         behind_29_l:;
             ;
         }
-        strcpy((char *)(s8 *)out, text_167);
+        strcpy((char *)out, text_167);
     L4465_l:;
         ;
-        value_19 = *(s32 *)nation;
+        value_19 = ((Nation *)nation)->id;
         if (value_19 == PANAMA) {
             if (attribute_highlight_colour_3 == 0) {
                 text = g_009e37d4;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e37d4);
+                    strcpy((char *)out, g_009e37d4);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e37c8;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e37bc);
+                        strcpy((char *)out, g_009e37bc);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12342,21 +12342,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == PUERTO_RICO) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e37a0);
+                strcpy((char *)out, g_009e37a0);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e37a0;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e3790);
+                    strcpy((char *)out, g_009e3790);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3780;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3770);
+                        strcpy((char *)out, g_009e3770);
                         return 1;
                     }
                     goto L6969_l;
@@ -12369,14 +12369,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3760;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3760);
+                    strcpy((char *)out, g_009e3760);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3760;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3750);
+                        strcpy((char *)out, g_009e3750);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12390,21 +12390,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == ST_KITTS_NEVIS) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3738);
+                strcpy((char *)out, g_009e3738);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3738;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e3738);
+                    strcpy((char *)out, g_009e3738);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3738;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3738);
+                        strcpy((char *)out, g_009e3738);
                         return 1;
                     }
                     goto L6969_l;
@@ -12417,14 +12417,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3728;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3728);
+                    strcpy((char *)out, g_009e3728);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3718;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3708);
+                        strcpy((char *)out, g_009e3708);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12438,21 +12438,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == SURINAM) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e36ec);
+                strcpy((char *)out, g_009e36ec);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e36ec;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e36e0);
+                    strcpy((char *)out, g_009e36e0);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e36d4;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e36c8);
+                        strcpy((char *)out, g_009e36c8);
                         return 1;
                     }
                     goto L6969_l;
@@ -12465,14 +12465,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e36bc;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e36bc);
+                    strcpy((char *)out, g_009e36bc);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e36b0;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e36a4);
+                        strcpy((char *)out, g_009e36a4);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12486,21 +12486,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == TRINIDAD_TOBAGO) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e368c);
+                strcpy((char *)out, g_009e368c);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e368c;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e368c);
+                    strcpy((char *)out, g_009e368c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3680;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3680);
+                        strcpy((char *)out, g_009e3680);
                         return 1;
                     }
                     goto L6969_l;
@@ -12513,14 +12513,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3670;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3670);
+                    strcpy((char *)out, g_009e3670);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3670;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3660);
+                        strcpy((char *)out, g_009e3660);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12534,21 +12534,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == COMMONWEALTH_OF_SOVIET_STATES) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3650);
+                strcpy((char *)out, g_009e3650);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3650;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e3650);
+                    strcpy((char *)out, g_009e3650);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3650;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3650);
+                        strcpy((char *)out, g_009e3650);
                         return 1;
                     }
                     goto L6969_l;
@@ -12561,14 +12561,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e6d98;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e6d98);
+                    strcpy((char *)out, g_009e6d98);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e6d88;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e6d78);
+                        strcpy((char *)out, g_009e6d78);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12582,21 +12582,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == EAST_GERMANY) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3640);
+                strcpy((char *)out, g_009e3640);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3640;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e362c);
+                    strcpy((char *)out, g_009e362c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3618;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3604);
+                        strcpy((char *)out, g_009e3604);
                         return 1;
                     }
                     goto L6969_l;
@@ -12609,14 +12609,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e6d5c;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e6d5c);
+                    strcpy((char *)out, g_009e6d5c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e6d50;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e6d44);
+                        strcpy((char *)out, g_009e6d44);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12630,21 +12630,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == WEST_GERMANY) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e35f0);
+                strcpy((char *)out, g_009e35f0);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e35f0;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e35dc);
+                    strcpy((char *)out, g_009e35dc);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e35c4;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e35ac);
+                        strcpy((char *)out, g_009e35ac);
                         return 1;
                     }
                     goto L6969_l;
@@ -12657,14 +12657,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e35a4;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e35a4);
+                    strcpy((char *)out, g_009e35a4);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3598;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e358c);
+                        strcpy((char *)out, g_009e358c);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12678,21 +12678,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == ANDORRA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e6d00);
+                strcpy((char *)out, g_009e6d00);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e6d00;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6cf4);
+                    strcpy((char *)out, g_009e6cf4);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6ce8;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6cdc);
+                        strcpy((char *)out, g_009e6cdc);
                         return 1;
                     }
                     goto L6969_l;
@@ -12705,14 +12705,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3578;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3578);
+                    strcpy((char *)out, g_009e3578);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009d9df4;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e356c);
+                        strcpy((char *)out, g_009e356c);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12726,21 +12726,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == AUSTRIA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e6ca8);
+                strcpy((char *)out, g_009e6ca8);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e6ca8;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6c9c);
+                    strcpy((char *)out, g_009e6c9c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6c90;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6c84);
+                        strcpy((char *)out, g_009e6c84);
                         return 1;
                     }
                     goto L6969_l;
@@ -12753,14 +12753,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3558;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3558);
+                    strcpy((char *)out, g_009e3558);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3558;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3550);
+                        strcpy((char *)out, g_009e3550);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12774,21 +12774,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == BELGIUM) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e6c6c);
+                strcpy((char *)out, g_009e6c6c);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e6c6c;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6c6c);
+                    strcpy((char *)out, g_009e6c6c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6c64;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6c64);
+                        strcpy((char *)out, g_009e6c64);
                         return 1;
                     }
                     goto L6969_l;
@@ -12801,14 +12801,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3544;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3544);
+                    strcpy((char *)out, g_009e3544);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3538;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e352c);
+                        strcpy((char *)out, g_009e352c);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12822,21 +12822,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == BOSNIA_HERZEGOVINA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3518);
+                strcpy((char *)out, g_009e3518);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3518;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e3510);
+                    strcpy((char *)out, g_009e3510);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3508;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3500);
+                        strcpy((char *)out, g_009e3500);
                         return 1;
                     }
                     goto L6969_l;
@@ -12849,14 +12849,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e6c0c;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e6c0c);
+                    strcpy((char *)out, g_009e6c0c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e6c04;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e6bf8);
+                        strcpy((char *)out, g_009e6bf8);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12870,21 +12870,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == CROATIA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e6be4);
+                strcpy((char *)out, g_009e6be4);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e6be4;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6be4);
+                    strcpy((char *)out, g_009e6be4);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6bdc;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6bdc);
+                        strcpy((char *)out, g_009e6bdc);
                         return 1;
                     }
                     goto L6969_l;
@@ -12897,14 +12897,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e34f4;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e34f4);
+                    strcpy((char *)out, g_009e34f4);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e34f4;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e34e8);
+                        strcpy((char *)out, g_009e34e8);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12918,21 +12918,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == CZECH_REPUBLIC) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e6bbc);
+                strcpy((char *)out, g_009e6bbc);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e6bbc;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6bb4);
+                    strcpy((char *)out, g_009e6bb4);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6bac;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6ba4);
+                        strcpy((char *)out, g_009e6ba4);
                         return 1;
                     }
                     goto L6969_l;
@@ -12945,14 +12945,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e34e0;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e34e0);
+                    strcpy((char *)out, g_009e34e0);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e34d8;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e34d0);
+                        strcpy((char *)out, g_009e34d0);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -12966,21 +12966,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == ENGLAND) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e34c0);
+                strcpy((char *)out, g_009e34c0);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e34c0;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6b58);
+                    strcpy((char *)out, g_009e6b58);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6b4c;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6b40);
+                        strcpy((char *)out, g_009e6b40);
                         return 1;
                     }
                     goto L6969_l;
@@ -12993,14 +12993,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e34b8;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e34b8);
+                    strcpy((char *)out, g_009e34b8);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009d9ba8;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e34ac);
+                        strcpy((char *)out, g_009e34ac);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13014,21 +13014,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == FAROE_ISLANDS) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3498);
+                strcpy((char *)out, g_009e3498);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3498;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e3490);
+                    strcpy((char *)out, g_009e3490);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3484;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3478);
+                        strcpy((char *)out, g_009e3478);
                         return 1;
                     }
                     goto L6969_l;
@@ -13041,14 +13041,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e346c;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e346c);
+                    strcpy((char *)out, g_009e346c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3460;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3454);
+                        strcpy((char *)out, g_009e3454);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13062,21 +13062,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == FRANCE) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3440);
+                strcpy((char *)out, g_009e3440);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3440;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6ae0);
+                    strcpy((char *)out, g_009e6ae0);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6ad4;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6ac8);
+                        strcpy((char *)out, g_009e6ac8);
                         return 1;
                     }
                     goto L6969_l;
@@ -13089,14 +13089,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e6abc;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e6abc);
+                    strcpy((char *)out, g_009e6abc);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e6ab0;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e6aa4);
+                        strcpy((char *)out, g_009e6aa4);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13110,21 +13110,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == GERMANY) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3438);
+                strcpy((char *)out, g_009e3438);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3438;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e3430);
+                    strcpy((char *)out, g_009e3430);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3424;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3418);
+                        strcpy((char *)out, g_009e3418);
                         return 1;
                     }
                     goto L6969_l;
@@ -13137,14 +13137,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3410;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3410);
+                    strcpy((char *)out, g_009e3410);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3408;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3400);
+                        strcpy((char *)out, g_009e3400);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13158,21 +13158,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == HUNGARY) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e6a50);
+                strcpy((char *)out, g_009e6a50);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e6a50;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6a48);
+                    strcpy((char *)out, g_009e6a48);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6a3c;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6a30);
+                        strcpy((char *)out, g_009e6a30);
                         return 1;
                     }
                     goto L6969_l;
@@ -13185,14 +13185,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e33ec;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e33ec);
+                    strcpy((char *)out, g_009e33ec);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e33e0;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e33d4);
+                        strcpy((char *)out, g_009e33d4);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13206,21 +13206,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == ISRAEL) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e33c0);
+                strcpy((char *)out, g_009e33c0);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e33c0;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e33c0);
+                    strcpy((char *)out, g_009e33c0);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e33b4;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e33b4);
+                        strcpy((char *)out, g_009e33b4);
                         return 1;
                     }
                     goto L6969_l;
@@ -13233,14 +13233,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e69dc;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e69dc);
+                    strcpy((char *)out, g_009e69dc);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e69d0;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e69c4);
+                        strcpy((char *)out, g_009e69c4);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13254,21 +13254,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == LATVIA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e33ac);
+                strcpy((char *)out, g_009e33ac);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e33ac;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e33a4);
+                    strcpy((char *)out, g_009e33a4);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e339c;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3394);
+                        strcpy((char *)out, g_009e3394);
                         return 1;
                     }
                     goto L6969_l;
@@ -13281,14 +13281,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3384;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3384);
+                    strcpy((char *)out, g_009e3384);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3384;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3370);
+                        strcpy((char *)out, g_009e3370);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13302,21 +13302,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == LITHUANIA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e6998);
+                strcpy((char *)out, g_009e6998);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e6998;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6990);
+                    strcpy((char *)out, g_009e6990);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e6984;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e6978);
+                        strcpy((char *)out, g_009e6978);
                         return 1;
                     }
                     goto L6969_l;
@@ -13329,14 +13329,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3360;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3360);
+                    strcpy((char *)out, g_009e3360);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3350;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3340);
+                        strcpy((char *)out, g_009e3340);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13350,21 +13350,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == FYR_OF_MACEDONIA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3324);
+                strcpy((char *)out, g_009e3324);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3324;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e3318);
+                    strcpy((char *)out, g_009e3318);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e330c;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3300);
+                        strcpy((char *)out, g_009e3300);
                         return 1;
                     }
                     goto L6969_l;
@@ -13377,14 +13377,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e32f8;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e32f8);
+                    strcpy((char *)out, g_009e32f8);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e32f0;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e32e4);
+                        strcpy((char *)out, g_009e32e4);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13398,21 +13398,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == MOLDOVA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e68d8);
+                strcpy((char *)out, g_009e68d8);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e68d8;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e68d0);
+                    strcpy((char *)out, g_009e68d0);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e68c4;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e68b8);
+                        strcpy((char *)out, g_009e68b8);
                         return 1;
                     }
                     goto L6969_l;
@@ -13425,14 +13425,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e32cc;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e32cc);
+                    strcpy((char *)out, g_009e32cc);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e68a0;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e6894);
+                        strcpy((char *)out, g_009e6894);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13446,21 +13446,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == NORTHERN_IRELAND) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e32c0);
+                strcpy((char *)out, g_009e32c0);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e32c0;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e32b0);
+                    strcpy((char *)out, g_009e32b0);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e32a0;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3290);
+                        strcpy((char *)out, g_009e3290);
                         return 1;
                     }
                     goto L6969_l;
@@ -13473,14 +13473,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3288;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3288);
+                    strcpy((char *)out, g_009e3288);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e3280;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3274);
+                        strcpy((char *)out, g_009e3274);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13494,21 +13494,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == POLAND) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e6808);
+                strcpy((char *)out, g_009e6808);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e6808;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e6800);
+                    strcpy((char *)out, g_009e6800);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e67f8;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e67f0);
+                        strcpy((char *)out, g_009e67f0);
                         return 1;
                     }
                     goto L6969_l;
@@ -13521,14 +13521,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e325c;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e325c);
+                    strcpy((char *)out, g_009e325c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e67d8;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e67cc);
+                        strcpy((char *)out, g_009e67cc);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13542,21 +13542,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == REPUBLIC_OF_IRELAND) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3250);
+                strcpy((char *)out, g_009e3250);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3250;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e3244);
+                    strcpy((char *)out, g_009e3244);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3238;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e322c);
+                        strcpy((char *)out, g_009e322c);
                         return 1;
                     }
                     goto L6969_l;
@@ -13569,14 +13569,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e3224;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e3224);
+                    strcpy((char *)out, g_009e3224);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e321c;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e3214);
+                        strcpy((char *)out, g_009e3214);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13590,21 +13590,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == RUSSIA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e3204);
+                strcpy((char *)out, g_009e3204);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e3204;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e31fc);
+                    strcpy((char *)out, g_009e31fc);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e31f4;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e31ec);
+                        strcpy((char *)out, g_009e31ec);
                         return 1;
                     }
                     goto L6969_l;
@@ -13617,14 +13617,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e31e0;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e31e0);
+                    strcpy((char *)out, g_009e31e0);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e31d4;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e31c4);
+                        strcpy((char *)out, g_009e31c4);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13638,21 +13638,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == SCOTLAND) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e31ac);
+                strcpy((char *)out, g_009e31ac);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e31ac;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e31a0);
+                    strcpy((char *)out, g_009e31a0);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e3194;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e3188);
+                        strcpy((char *)out, g_009e3188);
                         return 1;
                     }
                     goto L6969_l;
@@ -13665,14 +13665,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 text = g_009e6718;
             } else {
                 if (attribute_highlight_colour_3 == 1) {
-                    strcpy((char *)(s8 *)out, g_009e6718);
+                    strcpy((char *)out, g_009e6718);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 2) {
                     text = g_009e670c;
                 } else {
                     if (attribute_highlight_colour_3 == 3) {
-                        strcpy((char *)(s8 *)out, g_009e6700);
+                        strcpy((char *)out, g_009e6700);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 4) {
@@ -13686,21 +13686,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         }
         if (value_19 == SLOVENIA) {
             if (attribute_highlight_colour_3 == 0) {
-                strcpy((char *)(s8 *)out, g_009e66e8);
+                strcpy((char *)out, g_009e66e8);
                 return 1;
             }
             if (attribute_highlight_colour_3 == 1) {
                 text = g_009e66e8;
             } else {
                 if (attribute_highlight_colour_3 == 2) {
-                    strcpy((char *)(s8 *)out, g_009e66dc);
+                    strcpy((char *)out, g_009e66dc);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 3) {
                     text = g_009e66d0;
                 } else {
                     if (attribute_highlight_colour_3 == 4) {
-                        strcpy((char *)(s8 *)out, g_009e66c4);
+                        strcpy((char *)out, g_009e66c4);
                         return 1;
                     }
                     goto L6969_l;
@@ -13712,14 +13712,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e3180;
                 } else {
                     if (attribute_highlight_colour_3 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e3180);
+                        strcpy((char *)out, g_009e3180);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 2) {
                         text = g_009e3174;
                     } else {
                         if (attribute_highlight_colour_3 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e3168);
+                            strcpy((char *)out, g_009e3168);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 4) {
@@ -13733,21 +13733,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             if (value_19 == SWEDEN) {
                 if (attribute_highlight_colour_3 == 0) {
-                    strcpy((char *)(s8 *)out, g_009e668c);
+                    strcpy((char *)out, g_009e668c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 1) {
                     text = g_009e668c;
                 } else {
                     if (attribute_highlight_colour_3 == 2) {
-                        strcpy((char *)(s8 *)out, g_009e6684);
+                        strcpy((char *)out, g_009e6684);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 3) {
                         text = g_009e667c;
                     } else {
                         if (attribute_highlight_colour_3 == 4) {
-                            strcpy((char *)(s8 *)out, g_009e6674);
+                            strcpy((char *)out, g_009e6674);
                             return 1;
                         }
                         goto L6969_l;
@@ -13760,14 +13760,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e3154;
                 } else {
                     if (attribute_highlight_colour_3 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e3154);
+                        strcpy((char *)out, g_009e3154);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 2) {
                         text = g_009e314c;
                     } else {
                         if (attribute_highlight_colour_3 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e3144);
+                            strcpy((char *)out, g_009e3144);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 4) {
@@ -13781,21 +13781,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             if (value_19 == TURKEY) {
                 if (attribute_highlight_colour_3 == 0) {
-                    strcpy((char *)(s8 *)out, g_009e664c);
+                    strcpy((char *)out, g_009e664c);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 1) {
                     text = g_009e664c;
                 } else {
                     if (attribute_highlight_colour_3 == 2) {
-                        strcpy((char *)(s8 *)out, g_009e6644);
+                        strcpy((char *)out, g_009e6644);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 3) {
                         text = g_009e663c;
                     } else {
                         if (attribute_highlight_colour_3 == 4) {
-                            strcpy((char *)(s8 *)out, g_009e6634);
+                            strcpy((char *)out, g_009e6634);
                             return 1;
                         }
                         goto L6969_l;
@@ -13808,14 +13808,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e6628;
                 } else {
                     if (attribute_highlight_colour_3 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e6628);
+                        strcpy((char *)out, g_009e6628);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 2) {
                         text = g_009e661c;
                     } else {
                         if (attribute_highlight_colour_3 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e6610);
+                            strcpy((char *)out, g_009e6610);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 4) {
@@ -13829,21 +13829,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             if (value_19 == WALES) {
                 if (attribute_highlight_colour_3 == 0) {
-                    strcpy((char *)(s8 *)out, g_009e3134);
+                    strcpy((char *)out, g_009e3134);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 1) {
                     text = g_009e3134;
                 } else {
                     if (attribute_highlight_colour_3 == 2) {
-                        strcpy((char *)(s8 *)out, g_009e312c);
+                        strcpy((char *)out, g_009e312c);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 3) {
                         text = g_009e3124;
                     } else {
                         if (attribute_highlight_colour_3 == 4) {
-                            strcpy((char *)(s8 *)out, g_009e311c);
+                            strcpy((char *)out, g_009e311c);
                             return 1;
                         }
                         goto L6969_l;
@@ -13856,14 +13856,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e3110;
                 } else {
                     if (attribute_highlight_colour_3 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e3110);
+                        strcpy((char *)out, g_009e3110);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 2) {
                         text = g_009e3104;
                     } else {
                         if (attribute_highlight_colour_3 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e30f8);
+                            strcpy((char *)out, g_009e30f8);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 4) {
@@ -13877,21 +13877,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             if (value_19 == AUSTRALIA) {
                 if (attribute_highlight_colour_3 == 0) {
-                    strcpy((char *)(s8 *)out, g_009e65a8);
+                    strcpy((char *)out, g_009e65a8);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 1) {
                     text = g_009e65a8;
                 } else {
                     if (attribute_highlight_colour_3 == 2) {
-                        strcpy((char *)(s8 *)out, g_009e659c);
+                        strcpy((char *)out, g_009e659c);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 3) {
                         text = g_009e658c;
                     } else {
                         if (attribute_highlight_colour_3 == 4) {
-                            strcpy((char *)(s8 *)out, g_009e657c);
+                            strcpy((char *)out, g_009e657c);
                             return 1;
                         }
                         goto L6969_l;
@@ -13904,14 +13904,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e30dc;
                 } else {
                     if (attribute_highlight_colour_3 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e30dc);
+                        strcpy((char *)out, g_009e30dc);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 2) {
                         text = g_009e30dc;
                     } else {
                         if (attribute_highlight_colour_3 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e30dc);
+                            strcpy((char *)out, g_009e30dc);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 4) {
@@ -13925,21 +13925,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             if (value_19 == FIJI) {
                 if (attribute_highlight_colour_3 == 0) {
-                    strcpy((char *)(s8 *)out, g_009e30d4);
+                    strcpy((char *)out, g_009e30d4);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 1) {
                     text = g_009e30d4;
                 } else {
                     if (attribute_highlight_colour_3 == 2) {
-                        strcpy((char *)(s8 *)out, g_009e30cc);
+                        strcpy((char *)out, g_009e30cc);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 3) {
                         text = g_009e30c0;
                     } else {
                         if (attribute_highlight_colour_3 == 4) {
-                            strcpy((char *)(s8 *)out, g_009e30b4);
+                            strcpy((char *)out, g_009e30b4);
                             return 1;
                         }
                         goto L6969_l;
@@ -13952,14 +13952,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e30a8;
                 } else {
                     if (attribute_highlight_colour_3 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e30a8);
+                        strcpy((char *)out, g_009e30a8);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 2) {
                         text = g_009e3098;
                     } else {
                         if (attribute_highlight_colour_3 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e3088);
+                            strcpy((char *)out, g_009e3088);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 4) {
@@ -13973,21 +13973,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             if (value_19 == PAPUA_NEW_GUINEA) {
                 if (attribute_highlight_colour_3 == 0) {
-                    strcpy((char *)(s8 *)out, g_009e3070);
+                    strcpy((char *)out, g_009e3070);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 1) {
                     text = g_009e3070;
                 } else {
                     if (attribute_highlight_colour_3 == 2) {
-                        strcpy((char *)(s8 *)out, g_009e3068);
+                        strcpy((char *)out, g_009e3068);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 3) {
                         text = g_009e3060;
                     } else {
                         if (attribute_highlight_colour_3 == 4) {
-                            strcpy((char *)(s8 *)out, g_009e3058);
+                            strcpy((char *)out, g_009e3058);
                             return 1;
                         }
                         goto L6969_l;
@@ -14000,14 +14000,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e3040;
                 } else {
                     if (attribute_highlight_colour_3 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e3040);
+                        strcpy((char *)out, g_009e3040);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 2) {
                         text = g_009e3040;
                     } else {
                         if (attribute_highlight_colour_3 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e3040);
+                            strcpy((char *)out, g_009e3040);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 4) {
@@ -14021,21 +14021,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             if (value_19 == TAHITI) {
                 if (attribute_highlight_colour_3 == 0) {
-                    strcpy((char *)(s8 *)out, g_009e6528);
+                    strcpy((char *)out, g_009e6528);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 1) {
                     text = g_009e6528;
                 } else {
                     if (attribute_highlight_colour_3 == 2) {
-                        strcpy((char *)(s8 *)out, g_009e651c);
+                        strcpy((char *)out, g_009e651c);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 3) {
                         text = g_009e6510;
                     } else {
                         if (attribute_highlight_colour_3 == 4) {
-                            strcpy((char *)(s8 *)out, g_009e6504);
+                            strcpy((char *)out, g_009e6504);
                             return 1;
                         }
                         goto L6969_l;
@@ -14048,14 +14048,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                     text = g_009e3038;
                 } else {
                     if (attribute_highlight_colour_3 == 1) {
-                        strcpy((char *)(s8 *)out, g_009e3038);
+                        strcpy((char *)out, g_009e3038);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 2) {
                         text = g_009e302c;
                     } else {
                         if (attribute_highlight_colour_3 == 3) {
-                            strcpy((char *)(s8 *)out, g_009e3020);
+                            strcpy((char *)out, g_009e3020);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 4) {
@@ -14069,21 +14069,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
             }
             if (value_19 == VANUATU) {
                 if (attribute_highlight_colour_3 == 0) {
-                    strcpy((char *)(s8 *)out, g_009e3008);
+                    strcpy((char *)out, g_009e3008);
                     return 1;
                 }
                 if (attribute_highlight_colour_3 == 1) {
                     text = g_009e3008;
                 } else {
                     if (attribute_highlight_colour_3 == 2) {
-                        strcpy((char *)(s8 *)out, g_009e3008);
+                        strcpy((char *)out, g_009e3008);
                         return 1;
                     }
                     if (attribute_highlight_colour_3 == 3) {
                         text = g_009e2ff8;
                     } else {
                         if (attribute_highlight_colour_3 == 4) {
-                            strcpy((char *)(s8 *)out, g_009e2fe8);
+                            strcpy((char *)out, g_009e2fe8);
                             return 1;
                         }
                         goto L6969_l;
@@ -14095,14 +14095,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         text = g_009e64fc;
                     } else {
                         if (attribute_highlight_colour_3 == 1) {
-                            strcpy((char *)(s8 *)out, g_009e64fc);
+                            strcpy((char *)out, g_009e64fc);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 2) {
                             text = g_009e64f4;
                         } else {
                             if (attribute_highlight_colour_3 == 3) {
-                                strcpy((char *)(s8 *)out, g_009e64e8);
+                                strcpy((char *)out, g_009e64e8);
                                 return 1;
                             }
                             if (attribute_highlight_colour_3 == 4) {
@@ -14115,21 +14115,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                 } else {
                     if (value_19 == ARGENTINA) {
                         if (attribute_highlight_colour_3 == 0) {
-                            strcpy((char *)(s8 *)out, g_009e64d0);
+                            strcpy((char *)out, g_009e64d0);
                             return 1;
                         }
                         if (attribute_highlight_colour_3 == 1) {
                             text = g_009e64d0;
                         } else {
                             if (attribute_highlight_colour_3 == 2) {
-                                strcpy((char *)(s8 *)out, g_009b1698);
+                                strcpy((char *)out, g_009b1698);
                                 return 1;
                             }
                             if (attribute_highlight_colour_3 == 3) {
                                 text = g_009e64c4;
                             } else {
                                 if (attribute_highlight_colour_3 == 4) {
-                                    strcpy((char *)(s8 *)out, g_009e64b8);
+                                    strcpy((char *)out, g_009e64b8);
                                     return 1;
                                 }
                                 goto L6969_l;
@@ -14141,14 +14141,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 text = g_009e64ac;
                             } else {
                                 if (attribute_highlight_colour_3 == 1) {
-                                    strcpy((char *)(s8 *)out, g_009e64ac);
+                                    strcpy((char *)out, g_009e64ac);
                                     return 1;
                                 }
                                 if (attribute_highlight_colour_3 == 2) {
                                     text = g_009e64a0;
                                 } else {
                                     if (attribute_highlight_colour_3 == 3) {
-                                        strcpy((char *)(s8 *)out, g_009e6494);
+                                        strcpy((char *)out, g_009e6494);
                                         return 1;
                                     }
                                     if (attribute_highlight_colour_3 == 4) {
@@ -14161,21 +14161,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                         } else {
                             if (value_19 == BRAZIL) {
                                 if (attribute_highlight_colour_3 == 0) {
-                                    strcpy((char *)(s8 *)out, g_009e2fdc);
+                                    strcpy((char *)out, g_009e2fdc);
                                     return 1;
                                 }
                                 if (attribute_highlight_colour_3 == 1) {
                                     text = g_009e2fdc;
                                 } else {
                                     if (attribute_highlight_colour_3 == 2) {
-                                        strcpy((char *)(s8 *)out, g_009e2fd0);
+                                        strcpy((char *)out, g_009e2fd0);
                                         return 1;
                                     }
                                     if (attribute_highlight_colour_3 == 3) {
                                         text = g_009e2fc4;
                                     } else {
                                         if (attribute_highlight_colour_3 == 4) {
-                                            strcpy((char *)(s8 *)out, g_009e2fb8);
+                                            strcpy((char *)out, g_009e2fb8);
                                             return 1;
                                         }
                                         goto L6969_l;
@@ -14187,14 +14187,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         text = g_009e6450;
                                     } else {
                                         if (attribute_highlight_colour_3 == 1) {
-                                            strcpy((char *)(s8 *)out, g_009e6450);
+                                            strcpy((char *)out, g_009e6450);
                                             return 1;
                                         }
                                         if (attribute_highlight_colour_3 == 2) {
                                             text = g_009e6448;
                                         } else {
                                             if (attribute_highlight_colour_3 == 3) {
-                                                strcpy((char *)(s8 *)out, g_009e643c);
+                                                strcpy((char *)out, g_009e643c);
                                                 return 1;
                                             }
                                             if (attribute_highlight_colour_3 == 4) {
@@ -14207,21 +14207,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                 } else {
                                     if (value_19 == COLOMBIA) {
                                         if (attribute_highlight_colour_3 == 0) {
-                                            strcpy((char *)(s8 *)out, g_009e6424);
+                                            strcpy((char *)out, g_009e6424);
                                             return 1;
                                         }
                                         if (attribute_highlight_colour_3 == 1) {
                                             text = g_009e6424;
                                         } else {
                                             if (attribute_highlight_colour_3 == 2) {
-                                                strcpy((char *)(s8 *)out, g_009e2fac);
+                                                strcpy((char *)out, g_009e2fac);
                                                 return 1;
                                             }
                                             if (attribute_highlight_colour_3 == 3) {
                                                 text = g_009e2fa0;
                                             } else {
                                                 if (attribute_highlight_colour_3 == 4) {
-                                                    strcpy((char *)(s8 *)out, g_009e2f94);
+                                                    strcpy((char *)out, g_009e2f94);
                                                     return 1;
                                                 }
                                                 goto L6969_l;
@@ -14233,14 +14233,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 text = g_009e2f88;
                                             } else {
                                                 if (attribute_highlight_colour_3 == 1) {
-                                                    strcpy((char *)(s8 *)out, g_009e2f88);
+                                                    strcpy((char *)out, g_009e2f88);
                                                     return 1;
                                                 }
                                                 if (attribute_highlight_colour_3 == 2) {
                                                     text = g_009e2f7c;
                                                 } else {
                                                     if (attribute_highlight_colour_3 == 3) {
-                                                        strcpy((char *)(s8 *)out, g_009e2f6c);
+                                                        strcpy((char *)out, g_009e2f6c);
                                                         return 1;
                                                     }
                                                     if (attribute_highlight_colour_3 == 4) {
@@ -14253,21 +14253,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                         } else {
                                             if (value_19 == PARAGUAY) {
                                                 if (attribute_highlight_colour_3 == 0) {
-                                                    strcpy((char *)(s8 *)out, g_009e2f50);
+                                                    strcpy((char *)out, g_009e2f50);
                                                     return 1;
                                                 }
                                                 if (attribute_highlight_colour_3 == 1) {
                                                     text = g_009e2f50;
                                                 } else {
                                                     if (attribute_highlight_colour_3 == 2) {
-                                                        strcpy((char *)(s8 *)out, g_009e2f44);
+                                                        strcpy((char *)out, g_009e2f44);
                                                         return 1;
                                                     }
                                                     if (attribute_highlight_colour_3 == 3) {
                                                         text = g_009e2f38;
                                                     } else {
                                                         if (attribute_highlight_colour_3 == 4) {
-                                                            strcpy((char *)(s8 *)out, g_009e2f2c);
+                                                            strcpy((char *)out, g_009e2f2c);
                                                             return 1;
                                                         }
                                                         goto L6969_l;
@@ -14279,14 +14279,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         text = g_009e6390;
                                                     } else {
                                                         if (attribute_highlight_colour_3 == 1) {
-                                                            strcpy((char *)(s8 *)out, g_009e6390);
+                                                            strcpy((char *)out, g_009e6390);
                                                             return 1;
                                                         }
                                                         if (attribute_highlight_colour_3 == 2) {
                                                             text = g_009e6388;
                                                         } else {
                                                             if (attribute_highlight_colour_3 == 3) {
-                                                                strcpy((char *)(s8 *)out, g_009e637c);
+                                                                strcpy((char *)out, g_009e637c);
                                                                 return 1;
                                                             }
                                                             if (attribute_highlight_colour_3 == 4) {
@@ -14299,21 +14299,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                 } else {
                                                     if (value_19 == URUGUAY) {
                                                         if (attribute_highlight_colour_3 == 0) {
-                                                            strcpy((char *)(s8 *)out, g_009e2f20);
+                                                            strcpy((char *)out, g_009e2f20);
                                                             return 1;
                                                         }
                                                         if (attribute_highlight_colour_3 == 1) {
                                                             text = g_009e2f20;
                                                         } else {
                                                             if (attribute_highlight_colour_3 == 2) {
-                                                                strcpy((char *)(s8 *)out, g_009e2f14);
+                                                                strcpy((char *)out, g_009e2f14);
                                                                 return 1;
                                                             }
                                                             if (attribute_highlight_colour_3 == 3) {
                                                                 text = g_009e2f08;
                                                             } else {
                                                                 if (attribute_highlight_colour_3 == 4) {
-                                                                    strcpy((char *)(s8 *)out, g_009e2efc);
+                                                                    strcpy((char *)out, g_009e2efc);
                                                                     return 1;
                                                                 }
                                                                 goto L6969_l;
@@ -14325,14 +14325,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 text = g_009e2ef0;
                                                             } else {
                                                                 if (attribute_highlight_colour_3 == 1) {
-                                                                    strcpy((char *)(s8 *)out, g_009e2ef0);
+                                                                    strcpy((char *)out, g_009e2ef0);
                                                                     return 1;
                                                                 }
                                                                 if (attribute_highlight_colour_3 == 2) {
                                                                     text = g_009e2ee4;
                                                                 } else {
                                                                     if (attribute_highlight_colour_3 == 3) {
-                                                                        strcpy((char *)(s8 *)out, g_009e2ed8);
+                                                                        strcpy((char *)out, g_009e2ed8);
                                                                         return 1;
                                                                     }
                                                                     if (attribute_highlight_colour_3 == 4) {
@@ -14345,21 +14345,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                         } else {
                                                             if (value_19 == PALESTINE) {
                                                                 if (attribute_highlight_colour_3 == 0) {
-                                                                    strcpy((char *)(s8 *)out, g_009e62fc);
+                                                                    strcpy((char *)out, g_009e62fc);
                                                                     return 1;
                                                                 }
                                                                 if (attribute_highlight_colour_3 == 1) {
                                                                     text = g_009e62fc;
                                                                 } else {
                                                                     if (attribute_highlight_colour_3 == 2) {
-                                                                        strcpy((char *)(s8 *)out, g_009e62f0);
+                                                                        strcpy((char *)out, g_009e62f0);
                                                                         return 1;
                                                                     }
                                                                     if (attribute_highlight_colour_3 == 3) {
                                                                         text = g_009e62e4;
                                                                     } else {
                                                                         if (attribute_highlight_colour_3 == 4) {
-                                                                            strcpy((char *)(s8 *)out, g_009e62d8);
+                                                                            strcpy((char *)out, g_009e62d8);
                                                                             return 1;
                                                                         }
                                                                         goto L6969_l;
@@ -14371,14 +14371,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                         text = g_009e2ec4;
                                                                     } else {
                                                                         if (attribute_highlight_colour_3 == 1) {
-                                                                            strcpy((char *)(s8 *)out, g_009e2ec4);
+                                                                            strcpy((char *)out, g_009e2ec4);
                                                                             return 1;
                                                                         }
                                                                         if (attribute_highlight_colour_3 == 2) {
                                                                             text = g_009e2ebc;
                                                                         } else {
                                                                             if (attribute_highlight_colour_3 == 3) {
-                                                                                strcpy((char *)(s8 *)out, g_009e2eb0);
+                                                                                strcpy((char *)out, g_009e2eb0);
                                                                                 return 1;
                                                                             }
                                                                             if (attribute_highlight_colour_3 == 4) {
@@ -14391,21 +14391,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                 } else {
                                                                     if (value_19 == TIMOR) {
                                                                         if (attribute_highlight_colour_3 == 0) {
-                                                                            strcpy((char *)(s8 *)out, g_009e2e98);
+                                                                            strcpy((char *)out, g_009e2e98);
                                                                             return 1;
                                                                         }
                                                                         if (attribute_highlight_colour_3 == 1) {
                                                                             text = g_009e2e98;
                                                                         } else {
                                                                             if (attribute_highlight_colour_3 == 2) {
-                                                                                strcpy((char *)(s8 *)out, g_009e2e98);
+                                                                                strcpy((char *)out, g_009e2e98);
                                                                                 return 1;
                                                                             }
                                                                             if (attribute_highlight_colour_3 == 3) {
                                                                                 text = g_009e2e98;
                                                                             } else {
                                                                                 if (attribute_highlight_colour_3 == 4) {
-                                                                                    strcpy((char *)(s8 *)out, g_009e2e98);
+                                                                                    strcpy((char *)out, g_009e2e98);
                                                                                     return 1;
                                                                                 }
                                                                                 goto L6969_l;
@@ -14417,14 +14417,14 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 text = g_009e2e90;
                                                                             } else {
                                                                                 if (attribute_highlight_colour_3 == 1) {
-                                                                                    strcpy((char *)(s8 *)out, g_009e2e90);
+                                                                                    strcpy((char *)out, g_009e2e90);
                                                                                     return 1;
                                                                                 }
                                                                                 if (attribute_highlight_colour_3 == 2) {
                                                                                     text = g_009e2e88;
                                                                                 } else {
                                                                                     if (attribute_highlight_colour_3 == 3) {
-                                                                                        strcpy((char *)(s8 *)out, g_009e2e7c);
+                                                                                        strcpy((char *)out, g_009e2e7c);
                                                                                         return 1;
                                                                                     }
                                                                                     if (attribute_highlight_colour_3 == 4) {
@@ -14439,21 +14439,21 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
                                                                                 goto L6969_l;
                                                                             }
                                                                             if (attribute_highlight_colour_3 == 0) {
-                                                                                strcpy((char *)(s8 *)out, g_009e2e68);
+                                                                                strcpy((char *)out, g_009e2e68);
                                                                                 return 1;
                                                                             }
                                                                             if (attribute_highlight_colour_3 == 1) {
                                                                                 text = g_009e2e68;
                                                                             } else {
                                                                                 if (attribute_highlight_colour_3 == 2) {
-                                                                                    strcpy((char *)(s8 *)out, g_009e2e60);
+                                                                                    strcpy((char *)out, g_009e2e60);
                                                                                     return 1;
                                                                                 }
                                                                                 if (attribute_highlight_colour_3 == 3) {
                                                                                     text = g_009e2e58;
                                                                                 } else {
                                                                                     if (attribute_highlight_colour_3 == 4) {
-                                                                                        strcpy((char *)(s8 *)out, g_009e2e58);
+                                                                                        strcpy((char *)out, g_009e2e58);
                                                                                         return 1;
                                                                                     }
                                                                                     goto L6969_l;
@@ -14490,7 +14490,7 @@ s32 get_nation_adjective(s32 nation, s32 out, s16 size, s32 form)
         ;
     behind_45_l:;
         ;
-        strcpy((char *)(s8 *)out, text);
+        strcpy((char *)out, text);
     L6969_l:;
         ;
         return 1;

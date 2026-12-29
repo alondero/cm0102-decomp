@@ -15,7 +15,7 @@ extern "C" void *fn_009467ce(char *spec, FI *info)
 {
     FD fd;
     void *h;
-    h = (void *)(g_0096717c(spec, &fd));
+    h = (void *)g_0096717c(spec, &fd);
     if (h == (void *)-1) {
         switch (g_009670e8()) {
         case 2:

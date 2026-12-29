@@ -18,7 +18,7 @@ void League::start_new_season_euro_champ_qual()
         this->fixture_list = 0;
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 group = ((s32 *)this->child_stages)[index];
+        League *group = (League *)((s32 *)this->child_stages)[index];
         if (group != 0) {
             ((V0_0 *)group)->call(1);
         }
@@ -34,10 +34,10 @@ void League::start_new_season_euro_champ_qual()
         this->entry_list = 0;
         this->entrant_count = 0;
     }
-    if (this->year < *(u16 *)&game_year) {
+    if (this->year < (u16)game_year) {
         do {
             this->year += 4;
-        } while (this->year < *(u16 *)&game_year);
+        } while (this->year < (u16)game_year);
     }
     stats = this->stats;
     this->is_stage_created = 0;
@@ -46,5 +46,5 @@ void League::start_new_season_euro_champ_qual()
     if (stats != 0) {
         stats->close_stats_season(1);
     }
-    if (((V8c_1 *)(s32)this)->call() == 0) REPORT_ERROR(euro_champ_qual_source, 888);
+    if (((V8c_1 *)this)->call() == 0) REPORT_ERROR(euro_champ_qual_source, 888);
 }

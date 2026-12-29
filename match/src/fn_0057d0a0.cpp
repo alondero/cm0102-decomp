@@ -23,32 +23,32 @@ fn_0057d0a0::~fn_0057d0a0()
     ((League *)self)->free_table((NewsObject2 *)0u);
     value = (char *)*(u32 *)(self + 186);
     if (value != 0) {
-        free_memory((s32)(void *)value);
+        free_memory((s32)value);
         *(u32 *)(self + 186) = 0;
     }
     for (s32 index = 0; index <= *(s32 *)(self + 48); ++index) {
         u32 element = ((u32 *)*(u32 *)(self + 12))[index];
         if (element != 0) {
-            ((V0_0 *)(void *)element)->call(1u);
+            ((V0_0 *)element)->call(1u);
         }
     }
     text = (char *)*(u32 *)(self + 12);
     if (text != 0) {
-        free_memory((s32)(void *)text);
+        free_memory((s32)text);
         *(u32 *)(self + 12) = 0;
     }
-    u32 value_6 = *(u32 *)(self + 16);
+    CompScreens *value_6 = (CompScreens *)*(u32 *)(self + 16);
     if (value_6 != 0) {
-        ((CompScreens *)(void *)value_6)->delete_all_items();
-        delete_object((s32)(void *)value_6);
+        value_6->delete_all_items();
+        delete_object((s32)value_6);
     }
     comp_stats = (CompStats *)*(u32 *)(self + 8);
     if (comp_stats != 0) {
         ((T *)comp_stats)->fn_0049f450();
-        delete_object((s32)(void *)comp_stats);
+        delete_object((s32)comp_stats);
     }
     text_2 = (char *)*(u32 *)(self + 238);
     if (text_2 != 0) {
-        free_memory((s32)(void *)text_2);
+        free_memory((s32)text_2);
     }
 }

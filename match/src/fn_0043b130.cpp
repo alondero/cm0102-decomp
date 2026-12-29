@@ -30,8 +30,8 @@ fn_0043b130_0043b370::fn_0043b130_0043b370(s16 year, s32 competition)
                     if (((League *)self)->clear_table(0) == 0) {
                         REPORT_ERROR(bra_reg_santa_source, 100);
                     } else {
-                        s32 new_stats = (u32)(new fn_0049ee70(self));
-                        *(s32 *)(self + 8) = new_stats;
+                        CompStats *new_stats = (CompStats *)new fn_0049ee70(self);
+                        *(s32 *)(self + 8) = (s32)new_stats;
                         if (new_stats == 0) {
                             REPORT_ERROR(bra_reg_santa_source, 107);
                         } else {

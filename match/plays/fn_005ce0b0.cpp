@@ -33,8 +33,8 @@ void drift_ai_squad_players()
                 weighted_total = 0;
                 slot = squad;
                 for (left = 50; left != 0; left--) {
-                    person = (Person *)*(s32 *)slot;
-                    if (person != 0 && *(s32 *)person < person_count && person->club == club && person->player != 0) {
+                    person = (Person *)slot->id;
+                    if (person != 0 && person->id < person_count && person->club == club && person->player != 0) {
                         contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
                         if (contract != 0) {
                             leadership = person->player->leadership;
@@ -54,8 +54,8 @@ void drift_ai_squad_players()
                     if (leader_total == 0) {
                         break;
                     }
-                    player = (Person *)*(s32 *)next_slot;
-                    if (player != 0 && *(s32 *)player < person_count && player->club == club && player->player != 0) {
+                    player = (Person *)next_slot->id;
+                    if (player != 0 && player->id < person_count && player->club == club && player->player != 0) {
                         player_contract = (Club *)contract_manager_2->find_contract_with_club(player, club);
                         if (player_contract == 0) {
                             wage_value = (s32)player_contract;

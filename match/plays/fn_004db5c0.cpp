@@ -206,7 +206,7 @@ void ContractManager2::load_contracts(char *folder_path)
                     }
                     value_32 = 0;
                     if (count > 0) {
-                        value_34 = o_local_2a8__own + 8;
+                        value_34 = (s32)&((Person *)o_local_2a8__own)->second_name;
                         value_35 = 0;
                         do {
                             text_3 = (char *)*self;
@@ -343,13 +343,13 @@ void ContractManager2::load_contracts(char *folder_path)
                 if (read_buffered((char *)(self + 6), 4, 1, (char *)frame.result) != 1) {
                     split_path(contract_manager_source, 0, 0, frame.file_name, frame.file_type);
                     print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x315e, g_009af4c0);
-                } else if (read_buffered((char *)(u8 *)&frame__0, 2, 1, (char *)frame.result) != 1) {
+                } else if (read_buffered((char *)&frame__0, 2, 1, (char *)frame.result) != 1) {
                     split_path(contract_manager_source, 0, 0, frame.file_name, frame.file_type);
                     print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x3165, g_009af480);
                 } else {
                     if (*(s16 *)&frame__0 != 0) {
                         Record_236 record_236;
-                        linked_list_3 = (LinkedList *)(u32)(new fn_0068d020());
+                        linked_list_3 = (LinkedList *)new fn_0068d020();
                         value_19 = 0;
                         frame__0_2 = *(s16 *)&frame__0;
                         self[13] = (s32)linked_list_3;
@@ -365,13 +365,13 @@ void ContractManager2::load_contracts(char *folder_path)
                             } while (value_19 < *(s16 *)&frame__0);
                         }
                     }
-                    if (read_buffered((char *)(u8 *)&frame__0, 2, 1, (char *)frame.result) != 1) {
+                    if (read_buffered((char *)&frame__0, 2, 1, (char *)frame.result) != 1) {
                         split_path(contract_manager_source, 0, 0, frame.file_name, frame.file_type);
                         print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x3183, g_009af480);
                     } else {
                         if (*(s16 *)&frame__0 != 0) {
                             Record_2a5 o_frame_2a5;
-                            linked_list_2 = (LinkedList *)(u32)(new fn_0068d020());
+                            linked_list_2 = (LinkedList *)new fn_0068d020();
                             self[14] = (s32)linked_list_2;
                             if (linked_list_2 == 0) {
                                 split_path(contract_manager_source, 0, 0, frame.file_name, frame.file_type);
@@ -387,14 +387,14 @@ void ContractManager2::load_contracts(char *folder_path)
                                 ((LinkedList *)self[14])->append_item((u32)&o_frame_2a5, 111);
                             }
                         }
-                        if (read_buffered((char *)(u32)((u8 *)&frame__1a + 3), 1, 1, (char *)frame.result) == 0) {
+                        if (read_buffered((char *)((u8 *)&frame__1a + 3), 1, 1, (char *)frame.result) == 0) {
                             linked_list = (LinkedList *)self[13];
                             if (linked_list != 0) {
                                 linked_list->field_a = linked_list->field_2;
                                 item = ((LinkedList *)self[13])->next_item();
                                 if (item != 0) {
                                     do {
-                                        if (strcmp((char *)(s8 *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110 + 8), g_009af3f0) == 0) {
+                                        if (strcmp((char *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110 + 8), g_009af3f0) == 0) {
                                             ((ClubRecords2 *)(item + 45))->copy_date((Date *)(u32)&Date(1, 5, 2004, -1));
                                         } else if (*(u16 *)(item + 47) < 2000) {
                                             ((ClubRecords2 *)(item + 45))->copy_date((Date *)(u32)&Date(1, 5, 2002, -1));
@@ -412,7 +412,7 @@ void ContractManager2::load_contracts(char *folder_path)
                                 person_3 = (Person *)(value_3 + *(s32 *)g_00ae23bc);
                                 o_local_2a8__own = (s32)person_3;
                                 if (person_3 != 0) {
-                                    value_8 = *(s32 *)person_3;
+                                    value_8 = person_3->id;
                                     if (value_8 < person_count) {
                                         person_contract_index_2 = person_contract_index;
                                         value_11 = value_8 * 79;
@@ -431,7 +431,7 @@ void ContractManager2::load_contracts(char *folder_path)
                                                         value_16 = *(s32 *)(value_17 + 49);
                                                         *(s32 *)&frame__345 = *(s32 *)(value_17 + 45);
                                                         *(s32 *)((u8 *)&frame__345 + 4) = value_16;
-                                                        if (date_earlier((u32)(u8 *)&frame__345, value_14 + 45) != 0) {
+                                                        if (date_earlier((u32)&frame__345, value_14 + 45) != 0) {
                                                             value_13 = *pointer;
                                                             if (value_13 < 0) {
                                                                 value_12 = 0;
@@ -483,10 +483,10 @@ void ContractManager2::load_contracts(char *folder_path)
                                                         o_local_2a8__own += 1;
                                                     } while (o_local_2a8__own < club_count - nation_count_2 * 2);
                                                 }
-                                                value_5 = *(s32 *)(*(s32 *)o_local_2a8__own_2 * 79 + (s32)person_contract_index + 4);
+                                                value_5 = *(s32 *)(o_local_2a8__own_2->id * 79 + (s32)person_contract_index + 4);
                                                 if (value_5 != -1) {
                                                     *(s32 *)(value_5 * 80 + *self) = -1;
-                                                    *(s32 *)(*(s32 *)o_local_2a8__own_2 * 79 + (s32)person_contract_index + 4) = -1;
+                                                    *(s32 *)(o_local_2a8__own_2->id * 79 + (s32)person_contract_index + 4) = -1;
                                                 }
                                             }
                                         }

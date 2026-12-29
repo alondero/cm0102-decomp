@@ -30,7 +30,7 @@ void AsiaCupWinner::create_knockout_stage()
             if (count_2 >= 4) {
                 break;
             }
-            s32 value_2 = *(s32 *)(*(s32 *)this->stages + 167) + j * 6;
+            s32 value_2 = (s32)((Cup *)*(s32 *)this->stages)->entrants + j * 6;
             if (*(s8 *)(value_2 + 5) == 1) {
                 qualifiers[count_2++] = *(s32 *)value_2;
             }
@@ -38,9 +38,9 @@ void AsiaCupWinner::create_knockout_stage()
         s32 value_3 = qualifiers[2];
         qualifiers[2] = qualifiers[1];
         qualifiers[1] = value_3;
-        s32 fixtures = ((V3c_0 *)(s32)this)->call(1, (u32)whole_frame, (u32)&whole_frame[1], 0);
-        s32 value_4 = (u32)(new fn_00522e00((s32)this, 4, (s32)qualifiers, *whole_frame, (s32)this->competition, fixtures, this->year, 1, 2, whole_frame[1], 20, 0, 0, 0, 0));
-        *(s32 *)(this->stages + 4) = value_4;
+        s32 fixtures = ((V3c_0 *)this)->call(1, (u32)whole_frame, (u32)&whole_frame[1], 0);
+        Cup *value_4 = (Cup *)new fn_00522e00((s32)this, 4, (s32)qualifiers, *whole_frame, (s32)this->competition, fixtures, this->year, 1, 2, whole_frame[1], 20, 0, 0, 0, 0);
+        *(s32 *)(this->stages + 4) = (s32)value_4;
         free_memory(fixtures);
         cup = (Cup *)*(s32 *)(this->stages + 4);
         if (cup == 0) {

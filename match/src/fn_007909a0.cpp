@@ -17,7 +17,7 @@ u32 League::add_nor_first_teams()
     }
     club = clubs;
     for (s16 i = 0; i < club_count; i = i + 1, club = club + 1) {
-        if (club->division != 0 && *(s32 *)club->division == NORWEGIAN_FIRST_DIVISION) {
+        if (club->division != 0 && club->division->id == NORWEGIAN_FIRST_DIVISION) {
             division_count++;
         }
     }
@@ -31,7 +31,7 @@ u32 League::add_nor_first_teams()
     s8 team_count = 0;
     team_count = 0;
     for (; j < club_count; j = j + 1, other_club = other_club + 1) {
-        if (other_club->division != 0 && *(s32 *)other_club->division == NORWEGIAN_FIRST_DIVISION) {
+        if (other_club->division != 0 && other_club->division->id == NORWEGIAN_FIRST_DIVISION) {
             set_table_entry(team_count++, other_club, 0, 0);
             if (team_count == this->team_count) {
                 break;

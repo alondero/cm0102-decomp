@@ -24,8 +24,8 @@ void ManagerManager::post_derby_reaction_news(Club *club, Club *other_club, Pref
         person_ids[1] = -1;
         person_ids[2] = -1;
         ((T *)&message)->set_value(value_count++, date_value);
-        ((T *)&message)->set_value(value_count++, *(s32 *)club);
-        ((T *)&message)->set_value(value_count++, *(s32 *)other_club);
+        ((T *)&message)->set_value(value_count++, club->id);
+        ((T *)&message)->set_value(value_count++, other_club->id);
         ((T *)&message)->set_value(value_count++, goals_for);
         ((T *)&message)->set_value(value_count++, goals_against);
         ((T *)&message)->set_value(value_count++, extra_a);

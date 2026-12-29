@@ -53,7 +53,7 @@ void write_manager_bid_comment_news(s32 news, s32 full, CompText *comp_text)
                 comp_text->set_text(out_3);
             }
             s32 value_15 = value_10;
-            if (matches_person_identity((Person *)(s32)&(*(R110 **)g_00ae23bc)[value_15], value_6, value_5, value_4, 0) != 0) {
+            if (matches_person_identity((Person *)&(*(R110 **)g_00ae23bc)[value_15], value_6, value_5, value_4, 0) != 0) {
                 comp_text->add_replacement(text_2, 2010, (s32)&(*(R110 **)g_00ae23bc)[value_15]);
             }
         }

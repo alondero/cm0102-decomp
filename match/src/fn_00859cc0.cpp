@@ -3,7 +3,7 @@
 s32 SquadManager::save(char *path)
 {
     char *file;
-    s32 value = *(u16 *)this;
+    s32 value = (u16)this->field_0;
     file = open_zip_entry(path, g_00a82bc0, 1, 22, 4);
     s32 value_2 = (s32)file;
     if (file == 0) {

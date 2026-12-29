@@ -2,20 +2,20 @@
 
 char *Area::free_saved_images()
 {
-    u32 self = (u32)this;
+    Area *self = this;
     char *value;
-    value = (char *)*(u32 *)(self + 0xba6u);
+    value = self->field_ba6;
     if (value) {
         free_image(value);
-        *(u32 *)(self + 0xba6u) = 0;
+        self->field_ba6 = 0;
     }
-    value = (char *)*(u32 *)(self + 0x200u);
+    value = self->saved_image;
     if (value) {
         free_image(value);
-        *(u32 *)(self + 0x200u) = 0;
+        self->saved_image = 0;
     }
     value = saved_images;
-    if (self + 0xb7au == (u32)value) {
+    if ((s32)&self->bar_left == (u32)value) {
         saved_images = 0;
     }
     return value;

@@ -18,7 +18,7 @@ u32 League::fill_entrant_clubs()
     club = clubs;
     for (s16 index = 0; index < club_count; index = index + 1, club = club + 1) {
         division = club->division;
-        if (division != 0 && *(s32 *)division == BRAZILIAN_NATIONAL_FIRST_DIVISION) {
+        if (division != 0 && division->id == BRAZILIAN_NATIONAL_FIRST_DIVISION) {
             set_table_entry(count++, club, 0, 0);
             if (count == this->team_count) {
                 break;

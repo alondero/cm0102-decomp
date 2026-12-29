@@ -17,6 +17,6 @@ fn_005eceb0::fn_005eceb0(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 v
     : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
 {
     u32 self = (u32)this;
-    ((GreeceRules *)(u8 *)self)->set_transfer_windows();
+    ((GreeceRules *)self)->set_transfer_windows();
     *(u8 *)(self + 0x14u) = 6;
 }

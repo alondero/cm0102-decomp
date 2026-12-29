@@ -43,7 +43,7 @@ u32 InterAmerCup::choose_entrant_clubs()
                     nation_2 = club_2->nation;
                     if (nation_2 != 0) {
                         continent_2 = nation_2->continent;
-                        if (continent_2 != 0 && *(s32 *)continent_2 == NORTH_AMERICA) {
+                        if (continent_2 != 0 && continent_2->id == NORTH_AMERICA) {
                             *club_3 = club_2;
                             count++;
                             club_3++;
@@ -98,7 +98,7 @@ L15_l:;
                     nation = clubs_2->nation;
                     if (nation != 0) {
                         continent = nation->continent;
-                        if (continent != 0 && *(s32 *)continent == SOUTH_AMERICA) {
+                        if (continent != 0 && continent->id == SOUTH_AMERICA) {
                             *club = clubs_2;
                             count++;
                             club++;

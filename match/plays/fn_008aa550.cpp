@@ -15,7 +15,7 @@ u32 T::format_shirt_player_name(s8 shirt, s32 out, s32 out_size, s32 names_only,
         char out_2[200];
         u8 unused_3[512];
     } frame;
-    s32 self = (s32)this;
+    TacticsScreens *self = (TacticsScreens *)this;
     s32 tried_linked;
     Club *club;
     s8 i;
@@ -30,15 +30,15 @@ u32 T::format_shirt_player_name(s8 shirt, s32 out, s32 out_size, s32 names_only,
         REPORT_ERROR(tactics_screens_source, 0x1af7);
     } else {
         *(s8 *)out = 0;
-        if (opponent == 0 || *(s32 *)(self + 3557) != 0) {
+        if (opponent == 0 || self->opponent_club != 0) {
             person = (Person *)((T *)self)->get_shirt_person(shirt, opponent);
-            if (*(s32 *)(self + 16) > -1) {
+            if ((s32)self->field_10 > -1) {
                 if (opponent != 0) {
-                    value_2 = *(s8 *)(self + 3562);
-                    value_3 = self + value_2 * 1572;
+                    value_2 = self->field_dea;
+                    value_3 = (s32)self + value_2 * 1572;
                 } else {
-                    value_2 = *(s8 *)(self + 3561);
-                    value_3 = self + value_2 * 1572;
+                    value_2 = self->team_side;
+                    value_3 = (s32)self + value_2 * 1572;
                 }
                 value = value_3 + value_2;
                 value_4 = shirt * 73;
@@ -62,16 +62,16 @@ u32 T::format_shirt_player_name(s8 shirt, s32 out, s32 out_size, s32 names_only,
                 position_found = ((T *)self)->get_shirt_position(shirt, (u32)&frame.slot, opponent);
             }
             if (position_found != 0) {
-                return describe_position_mask(((Formation *)(self + 3652))->get_slot_player(frame.slot, 0), (char *)out, out_size, 1);
+                return describe_position_mask(((Formation *)((s32)self + 3652))->get_slot_player(frame.slot, 0), (char *)out, out_size, 1);
             }
             goto L34_l;
         L20_l:;
             ;
             if ((s8)style == 5) {
                 if (opponent != 0) {
-                    club = (Club *)*(s32 *)(self + 3557);
+                    club = self->opponent_club;
                 } else {
-                    club = (Club *)*(s32 *)self;
+                    club = self->field_0;
                 }
                 tried_linked = 0;
                 while (1) {

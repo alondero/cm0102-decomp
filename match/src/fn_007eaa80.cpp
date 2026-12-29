@@ -32,7 +32,7 @@ fn_007eaa80_007eacc0::fn_007eaa80_007eacc0(s16 year, s32 competition)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(rus_prm_source, 103);
                     } else {
-                        stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        stats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = stats;
                         if (stats == 0) {
                             REPORT_ERROR(rus_prm_source, 110);

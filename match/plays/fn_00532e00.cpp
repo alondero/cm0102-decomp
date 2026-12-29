@@ -30,11 +30,11 @@ void scramble_database_people()
         nation = person->nation;
         if (nation != 0) {
             first = pick_first_name(nation);
-            if (first != 0 && *(s8 *)first != 0) {
+            if (first != 0 && first->name[0] != 0) {
                 person->first_name = first;
             }
             second = pick_second_name(person->nation);
-            if (second != 0 && *(s8 *)second != 0) {
+            if (second != 0 && second->name[0] != 0) {
                 person->second_name = second;
             }
             result_3 = g_009b59b4;
@@ -45,7 +45,7 @@ void scramble_database_people()
                     common_names_2 = common_names;
                     person_name = common_names_2;
                     do {
-                        if (*(s8 *)person_name == 0) {
+                        if (person_name->name[0] == 0) {
                             g_009b59b4 = count;
                             if (count == -1) {
                                 break;
@@ -84,10 +84,10 @@ void scramble_database_people()
                         other_person->international_caps = 0;
                         goto L45_l;
                     }
-                    if (get_age_on_date(other_person, (u32)&game_date) < 25 && *(u8 *)&other_person->international_caps > 10) {
+                    if (get_age_on_date(other_person, (u32)&game_date) < 25 && (u8)other_person->international_caps > 10) {
                         result = random_below(5);
                     } else {
-                        result_2 = random_below(*(u8 *)&other_person->international_caps);
+                        result_2 = random_below((u8)other_person->international_caps);
                         other_person->international_caps -= result_2;
                         goto L45_l;
                     }
@@ -99,9 +99,9 @@ void scramble_database_people()
                 other_person->international_caps = result;
             L45_l:;
                 ;
-                international_goals = *(u8 *)&other_person->international_goals;
+                international_goals = other_person->international_goals;
                 if (international_goals != 0) {
-                    international_caps = *(u8 *)&other_person->international_caps;
+                    international_caps = other_person->international_caps;
                     if (international_caps == 0) {
                         other_person->international_goals = international_caps;
                     } else {
@@ -116,10 +116,10 @@ void scramble_database_people()
                             if (other_person->player->attacker != 20) {
                                 other_person->international_goals = 0;
                             } else {
-                                other_person->international_goals = random_below(*(u8 *)&other_person->international_caps);
+                                other_person->international_goals = random_below((u8)other_person->international_caps);
                             }
                         } else if (random_below(3) != 0) {
-                            other_person->international_goals += -1 - random_below(*(u8 *)&other_person->international_goals);
+                            other_person->international_goals += -1 - random_below((u8)other_person->international_goals);
                         } else {
                             other_person->international_goals += random_below(3) + 1;
                         }

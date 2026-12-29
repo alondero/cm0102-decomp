@@ -11,21 +11,21 @@ void draw_search_form_page()
     s8 tab = screens.get_page_value(0);
     screens.draw_title_bar(here::fn_00839590(0), here::fn_00839590(1), get_game_title());
     draw_menubar(4, 0);
-    format_text((char *)(u32)((u8 *)&values + 4), g_009ca010);
+    format_text((char *)((u8 *)&values + 4), g_009ca010);
     *(s32 *)((u8 *)&values + 204) = 1;
     *(s32 *)((u8 *)&values + 208) = 1;
-    format_text((char *)(u32)((u8 *)&values + 216), g_009ca08c);
+    format_text((char *)((u8 *)&values + 216), g_009ca08c);
     *(s32 *)((u8 *)&values + 416) = 1;
     *(s32 *)((u8 *)&values + 420) = 2;
-    format_text((char *)(u32)((u8 *)&values + 428), g_009ca080);
+    format_text((char *)((u8 *)&values + 428), g_009ca080);
     *(s32 *)((u8 *)&values + 628) = 1;
     *(s32 *)((u8 *)&values + 632) = 3;
-    format_text((char *)(u32)((u8 *)&values + 640), g_009ca078);
+    format_text((char *)((u8 *)&values + 640), g_009ca078);
     *(s32 *)((u8 *)&values + 840) = 1;
     *(s32 *)((u8 *)&values + 844) = 4;
     s32 top = 80;
     s32 bottom = 545;
-    here::fn_005ed780((u32)(u8 *)&values, 4, tab, (u32)&top, (u32)&bottom, 1);
+    here::fn_005ed780((u32)&values, 4, tab, (u32)&top, (u32)&bottom, 1);
     u32 value = tab - 1;
     switch ((s32)value) {
     case 0:

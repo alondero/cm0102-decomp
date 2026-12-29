@@ -15,7 +15,7 @@ u8 Weather::get_pitch_condition(s32 weather, Preferences *match)
     if (match != 0) {
         ground = (s32)match->disliked_clubs[2];
         if (ground != 0 && *(s8 *)(ground + 76) == 0) {
-            roll = (*(u16 *)((s32)match + 42) + (s32)match->disliked_clubs[0] + (s32)match->favourite_clubs[2] + *(s32 *)match) % 20;
+            roll = (*(u16 *)((s32)match + 42) + (s32)match->disliked_clubs[0] + (s32)match->favourite_clubs[2] + match->id) % 20;
             if (*(s8 *)(weather + 1) == 5) {
                 temperature = *(s8 *)(weather + 2);
                 if (temperature >= 1 && temperature < 29) {

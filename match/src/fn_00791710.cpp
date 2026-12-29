@@ -2,10 +2,10 @@
 
 NorPrm *NorPrm::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((NorPrm *)self)->destroy_simple_league();
+    NorPrm *self = this;
+    self->destroy_simple_league();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (NorPrm *)self;
+    return self;
 }

@@ -83,7 +83,7 @@ u32 MatchOfficial::judge_booking(MatchPl *player, s32 decision, s8 offence, s8 i
         if (position_slot_2 >= 0) {
             if (is_delayed == 0) {
                 double number = 1.0;
-                s16 value_2 = *(s16 *)(*(s32 *)this + 0x8ed0) / 11;
+                s16 value_2 = this->field_0->match_clock / 11;
                 if (value_2 > 45) {
                     number = 45.0 / (double)value_2;
                 }

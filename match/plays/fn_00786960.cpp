@@ -14,7 +14,7 @@ NewsObject2 *NewsObject::collect_person_news(Person *person, s32 found_count, s8
         REPORT_ERROR(news_source, 0x21fa);
         return 0;
     }
-    s32 human_index = *(s32 *)person - person_count + 16;
+    s32 human_index = person->id - person_count + 16;
     if (human_index < 0) {
         REPORT_ERROR(news_source, 0x2205);
         return 0;
@@ -31,7 +31,7 @@ NewsObject2 *NewsObject::collect_person_news(Person *person, s32 found_count, s8
         if (slot < first_slot) {
             slot = first_slot + 99;
         }
-        items = (char *)*(s32 *)this;
+        items = this->field_0;
         s32 offset = slot * 223;
         item = (NewsObject2 *)(offset + (s32)items);
         if (*(s32 *)(offset + (s32)items + 214) != 0) {
@@ -45,9 +45,9 @@ NewsObject2 *NewsObject::collect_person_news(Person *person, s32 found_count, s8
                     *(s32 *)found_count = 0;
                 }
                 s32 count = *(s32 *)found_count;
-                copy = (NewsObject2 *)(count * 223 + (s32)found);
+                copy = &found[count];
                 *(s32 *)found_count = count + 1;
-                copy->copy_from((NewsObject2 *)(offset + *(s32 *)this));
+                copy->copy_from((NewsObject2 *)(offset + (s32)this->field_0));
             }
             slot--;
             if (slot == entry[1] - 1) {

@@ -110,7 +110,7 @@ double Media::rate_player_for_comment(Person *person, Club *club, Club *contract
             }
             score = score / ((double)value_4 / (double)value_3);
         }
-        value_8 = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field;
+        value_8 = (s8)((Bits4_4 *)&contract->short_name[23])->field;
         switch (value_8) {
         case 3:
             break;
@@ -123,7 +123,7 @@ double Media::rate_player_for_comment(Person *person, Club *club, Club *contract
         }
         break;
     case 0:
-        value_7 = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field;
+        value_7 = (s8)((Bits4_4 *)&contract->short_name[23])->field;
         switch (value_7) {
         case 3:
             break;
@@ -136,7 +136,7 @@ double Media::rate_player_for_comment(Person *person, Club *club, Club *contract
         }
         break;
     case 35:
-        value_6 = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field;
+        value_6 = (s8)((Bits4_4 *)&contract->short_name[23])->field;
         switch ((s32)value_6) {
         case 1:
             goto L50_l;
@@ -161,7 +161,7 @@ double Media::rate_player_for_comment(Person *person, Club *club, Club *contract
         break;
     case 3:
         score = (double)score + wide_2;
-        value_5 = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field;
+        value_5 = (s8)((Bits4_4 *)&contract->short_name[23])->field;
         switch (value_5) {
         case 1:
             goto L50_l;

@@ -14,7 +14,7 @@ void T::award_top_three_scorers(s32 date, s32 award, s32 ratings, s32 first_filt
         char text[76];
         u8 unused_2[512];
     } frame;
-    s32 self = (s32)this;
+    NationAwards *self = (NationAwards *)this;
     Person *chosen;
     Person *candidate;
     Person *person_table;
@@ -30,11 +30,11 @@ void T::award_top_three_scorers(s32 date, s32 award, s32 ratings, s32 first_filt
     Person *person;
     Person *people;
     Person *winner;
-    s32 shortlist = *(s32 *)(award + 31);
+    AwardShortlist2 *shortlist = (AwardShortlist2 *)((YearAward *)award)->shortlist;
     s32 wanted = 3;
     s32 wanted_default = 3;
     if (shortlist != 0) {
-        wanted_default = *(u16 *)(shortlist + 6);
+        wanted_default = *(u16 *)&shortlist->nominee_limit;
         wanted = wanted_default;
     }
     s32 left = (s16)wanted;
@@ -49,7 +49,7 @@ void T::award_top_three_scorers(s32 date, s32 award, s32 ratings, s32 first_filt
     }
     if (((T *)ratings)->pick_top_players(found, wanted, first_filter, second_filter, third_filter, fourth_filter, fifth_filter, stat_kind, sixth_filter) >= (s16)wanted) {
         if (shortlist != 0) {
-            ((AwardShortlist2 *)shortlist)->clear_nominees();
+            shortlist->clear_nominees();
             if ((s16)wanted > 0) {
                 entry = (s32 *)found;
                 do {
@@ -67,15 +67,15 @@ void T::award_top_three_scorers(s32 date, s32 award, s32 ratings, s32 first_filt
                     } else {
                         score = (double)(*(s16 *)(stats + 17) + *(s16 *)(stats + 15) * 2) / (double)*(s8 *)(stats + 14);
                     }
-                    ((AwardShortlist2 *)shortlist)->add_nominee(winner, *(s32 *)club_slot, score);
+                    shortlist->add_nominee(winner, *(s32 *)club_slot, score);
                     entry++;
                     left--;
                 } while (left != 0);
             }
-            ((AwardShortlist2 *)shortlist)->announce_shortlist((Date *)date, *(s32 *)(self + 19), *(s32 *)(award + 17));
+            shortlist->announce_shortlist((Date *)date, self->field_13, ((YearAward *)award)->field_11);
         } else {
             s8 i = 0;
-            *(s16 *)frame.text = *(s16 *)(date + 2);
+            *(s16 *)frame.text = ((Date *)date)->year;
             if ((s16)wanted > 0) {
                 person_table = (Person *)*(s32 *)g_00ae23bc;
                 do {
@@ -84,7 +84,7 @@ void T::award_top_three_scorers(s32 date, s32 award, s32 ratings, s32 first_filt
                     club = candidate->club;
                     chosen = candidate;
                     if (club != 0) {
-                        club_id = *(s32 *)club;
+                        club_id = club->id;
                     }
                     forename = chosen->first_name;
                     if (forename != 0) {
@@ -109,19 +109,19 @@ void T::award_top_three_scorers(s32 date, s32 award, s32 ratings, s32 first_filt
                         *(s32 *)&frame.text[6] = surname_id;
                         *(s32 *)&frame.text[10] = nickname_id;
                         *(s32 *)&frame.text[22] = club_id;
-                        *(s32 *)&frame.text[14] = *(s32 *)chosen;
+                        *(s32 *)&frame.text[14] = chosen->id;
                     } else if (i == 1) {
                         *(s32 *)&frame.text[26] = forename_id;
                         *(s32 *)&frame.text[30] = surname_id;
                         *(s32 *)&frame.text[34] = nickname_id;
                         *(s32 *)&frame.text[46] = club_id;
-                        *(s32 *)&frame.text[38] = *(s32 *)chosen;
+                        *(s32 *)&frame.text[38] = chosen->id;
                     } else {
                         *(s32 *)&frame.text[50] = forename_id;
                         *(s32 *)&frame.text[54] = surname_id;
                         *(s32 *)&frame.text[58] = nickname_id;
                         *(s32 *)&frame.text[70] = club_id;
-                        *(s32 *)&frame.text[62] = *(s32 *)chosen;
+                        *(s32 *)&frame.text[62] = chosen->id;
                     }
                     i++;
                 } while (i < (s16)wanted_default);

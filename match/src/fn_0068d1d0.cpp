@@ -2,15 +2,15 @@
 
 Date *LinkedList::previous_item()
 {
-    u32 self = (u32)this;
+    LinkedList *self = this;
     ListNode *node;
     Date *value;
     ListNode *next;
-    node = (ListNode *)*(u32 *)(self + 10u);
+    node = self->field_a;
     if (node != 0) {
-        value = (Date *)*(u32 *)node;
+        value = (Date *)node->field_0;
         next = node->field_a;
-        *(u32 *)(self + 10u) = (u32)next;
+        self->field_a = next;
         return value;
     }
     return 0;

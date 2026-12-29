@@ -2,9 +2,9 @@
 
 u32 Formation::draw_text_line(s32 bounds, s32 value, s32 value_2, s32 flags, s32 font_size, u32 colour, s32 value_3, s32 clip_fn)
 {
-    s32 self = (s32)this;
+    Formation *self = this;
     s32 *pointer;
-    s32 value_4;
+    FileLlist *value_4;
     Discipline *glyph;
     s16 value_5;
     s16 value_6;
@@ -27,15 +27,15 @@ u32 Formation::draw_text_line(s32 bounds, s32 value, s32 value_2, s32 flags, s32
     s16 value_23;
     u8 value_24;
     u8 value_25;
-    pointer = (s32 *)*(s32 *)self;
+    pointer = (s32 *)self->field_0;
     if (*pointer == 0) {
         return 0;
     }
     if ((s8)(flags & 128) != 0) {
         flags = flags & 0xff7f;
-        ((Formation *)self)->draw_text_line(bounds, value, value_2, flags | 80, font_size, 0, value_3, 0);
+        self->draw_text_line(bounds, value, value_2, flags | 80, font_size, 0, value_3, 0);
     } else {
-        ((Formation *)self)->update_text_style(flags, font_size);
+        self->update_text_style(flags, font_size);
     }
     s32 value_26 = (s16)value_2 * 0x10000;
     s32 value_27 = *(s32 *)(pointer[5] + 56) + *(s32 *)(pointer[5] + 48) + value_26;
@@ -61,9 +61,9 @@ u32 Formation::draw_text_line(s32 bounds, s32 value, s32 value_2, s32 flags, s32
                 if ((flags & 512) != 0 && (s16)char_code == 124) {
                     char_code = 32;
                 }
-                glyph = ((Formation *)self)->get_glyph_record(flags, font_size, char_code);
+                glyph = self->get_glyph_record(flags, font_size, char_code);
                 if (clip_fn == 0 || ((s32 (*)(s32, s32, s32, s32))clip_fn)(value_28 + 0x8000 >> 16, *(s32 *)(pointer[5] + 56) + value_26 + 0x8000 >> 16, glyph->field_18 + value_28 + 0x8000 >> 16, *(s32 *)(pointer[5] + 48) + value_26 + 0x8000 >> 16) == 0) {
-                    s16 value_30 = *(s32 *)glyph * 1024 + value_28 + 0x8000 >> 16;
+                    s16 value_30 = (s32)glyph->field_0 * 1024 + value_28 + 0x8000 >> 16;
                     s16 value_31 = *(s16 *)(bounds + 8);
                     s16 value_32 = value_27 - (s32)glyph->ban_records * 1024 + 0x8000 >> 16;
                     s16 value_33 = glyph->ban_capacity + value_30 - 1;
@@ -269,11 +269,11 @@ u32 Formation::draw_text_line(s32 bounds, s32 value, s32 value_2, s32 flags, s32
             }
             count++;
             if (glyph != 0) {
-                value_4 = glyph->field_18;
+                value_4 = (FileLlist *)glyph->field_18;
             } else {
                 value_4 = 0;
             }
-            value_28 += value_4;
+            value_28 += (s32)value_4;
             value_5 = ((s16 *)value_3)[count];
             char_code = (u16)value_5;
         } while (value_5 != 0);

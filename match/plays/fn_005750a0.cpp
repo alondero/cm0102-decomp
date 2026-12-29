@@ -19,7 +19,7 @@ void League::replace_relegated_with_non_league()
     Club *clubs_2;
     Nation *nation;
     Competition *division_3;
-    s32 conference = *(s32 *)(g_00adadfc + ENGLISH_CONFERENCE * 4);
+    WcAsiaLeague *conference = (WcAsiaLeague *)*(s32 *)(g_00adadfc + ENGLISH_CONFERENCE * 4);
     s32 count = 0;
     s32 value = club_count * 4;
     s32 count_2 = 0;
@@ -40,8 +40,8 @@ void League::replace_relegated_with_non_league()
             if (division_3 != 0) {
                 nation = clubs_2->nation;
                 if (nation != 0) {
-                    s32 value_2 = *(s32 *)division_3;
-                    if (value_2 != A_LOWER_DIVISION && value_2 != ENGLISH_PREMIER_DIVISION && value_2 != ENGLISH_FIRST_DIVISION && value_2 != ENGLISH_SECOND_DIVISION && value_2 != ENGLISH_THIRD_DIVISION && value_2 != ENGLISH_CONFERENCE && *(s32 *)nation == ENGLAND) {
+                    s32 value_2 = division_3->id;
+                    if (value_2 != A_LOWER_DIVISION && value_2 != ENGLISH_PREMIER_DIVISION && value_2 != ENGLISH_FIRST_DIVISION && value_2 != ENGLISH_SECOND_DIVISION && value_2 != ENGLISH_THIRD_DIVISION && value_2 != ENGLISH_CONFERENCE && nation->id == ENGLAND) {
                         ((s32 *)candidates)[(s16)count_2++] = (s32)clubs_2;
                         if (division_2 == 0) {
                             division_2 = clubs_2->division;
@@ -86,14 +86,14 @@ void League::replace_relegated_with_non_league()
                 } while (count < value_3);
             }
             s8 count_6 = 0;
-            for (s32 i = 0; i < *(s16 *)(conference + 62); i++) {
+            for (s32 i = 0; i < conference->team_count; i++) {
                 if (count_6 >= 3) {
                     break;
                 }
-                if (*(s8 *)(((WcAsiaLeague *)conference)->get_team_entry(i) + 55) == 3) {
+                if (*(s8 *)(conference->get_team_entry(i) + 55) == 3) {
                     competition = (Competition *)frame.values[count_6];
                     count_6++;
-                    relegate_club((Club *)*(s32 *)((WcAsiaLeague *)conference)->get_team_entry(i), competition, 1);
+                    relegate_club((Club *)*(s32 *)conference->get_team_entry(i), competition, 1);
                 }
             }
             free_memory(candidates);

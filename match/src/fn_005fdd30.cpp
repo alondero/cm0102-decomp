@@ -18,9 +18,9 @@ u32 HumanManager::set_manager_stored_value(s32 value, Person *person)
             return 0;
         }
     }
-    s32 value_2 = *(s32 *)person - person_count + 16;
+    s32 value_2 = person->id - person_count + 16;
     if (value_2 >= 0 && value_2 <= this->manager_count - 1) {
-        *(s32 *)(value_2 * 0xa6ef + *(s32 *)this + 0x9a65) = value;
+        *(s32 *)(value_2 * 0xa6ef + this->field_0 + 0x9a65) = value;
         return 1;
     }
     {

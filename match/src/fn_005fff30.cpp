@@ -16,13 +16,13 @@ void HumanManager::remove_note_from_all_managers(Person *player)
     Store_ *store;
     if (player != 0) {
         for (s8 i = 0; i < this->manager_count; i++) {
-            store = (Store_ *)((Store_ *)(i * 0xa6ef + *(s32 *)this));
+            store = (Store_ *)(i * 0xa6ef + this->field_0);
             if (store != 0) {
                 if (store->rows == 0) {
                     return;
                 }
                 key.flag = 0;
-                key.id = *(s32 *)player;
+                key.id = player->id;
                 s32 found = here::fn_00946464((u32)&key, (s32)store->rows, store->count, 30, (u32)compare_indexed_records);
                 if (found != 0) {
                     s32 at = (u32)(found - (s32)store->rows) / 30;

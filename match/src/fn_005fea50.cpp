@@ -18,9 +18,9 @@ s8 HumanManager::get_match_option(s8 index, Person *person)
             return 0;
         }
     }
-    s32 value = *(s32 *)person - person_count + 16;
+    s32 value = person->id - person_count + 16;
     if (value >= 0 && value <= this->manager_count - 1) {
-        return *(s8 *)(value * 0xa6ef + index + *(s32 *)this + 0x9b23);
+        return *(s8 *)(value * 0xa6ef + index + this->field_0 + 0x9b23);
     }
     {
         char file_name_2[256];

@@ -4,7 +4,7 @@ s8 get_colour_group(Colour *colour)
 {
     char file_type[256];
     char file_name[256];
-    s32 value = *(s32 *)colour;
+    s32 value = colour->id;
     if (value != COLOUR_BROWN_1 && value != COLOUR_BROWN_2) {
         if (value != COLOUR_BLACK && value != COLOUR_BLUE_5) {
             if (value == COLOUR_WHITE) {

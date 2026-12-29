@@ -3,7 +3,7 @@ extern "C" u8 g_00ae23bc[];
 
 char *Media::format_player_quoted_news(s32 news, s32 full, CompText *comp_text)
 {
-    s32 self = (s32)this;
+    Media *self = this;
     struct { u8 first[120]; u8 second[120]; u8 third[120]; u8 fourth[120]; } texts;
     char *result;
     s32 value;

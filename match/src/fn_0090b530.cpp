@@ -5,7 +5,7 @@ namespace here {
 
 u32 UsaOpenCup::gather_usa_cup_entrants()
 {
-    s32 self = (s32)this;
+    UsaOpenCup *self = this;
     Club *club[50];
     Club *club_2[50];
     char unused[256];
@@ -17,7 +17,7 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
     Competition *second_division;
     Competition *division;
     Competition *first_division;
-    *(s16 *)(self + 62) = 32;
+    self->team_count = 32;
     club_3 = clubs;
     first_division = &competitions[AMERICAN_A_LEAGUE];
     second_division = &competitions[AMERICAN_USISL];
@@ -41,8 +41,8 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
     }
     here::fn_004afbd0((u32)club, first_count, 10);
     here::fn_004afbd0((u32)club_2, second_count, 10);
-    entrants = (char *)allocate_zeroed(*(s16 *)(self + 62), 6);
-    *(s32 *)(self + 167) = (s32)entrants;
+    entrants = (char *)allocate_zeroed(self->team_count, 6);
+    self->field_a7 = entrants;
     if (entrants == 0) {
         REPORT_ERROR(usa_open_cup_source, 312);
         return -1;
@@ -54,9 +54,9 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
         s32 value_3 = entrant_count * 6;
         entrant_count++;
         count--;
-        *(s32 *)(value_3 + *(s32 *)(self + 167)) = *(s32 *)value;
-        *(s8 *)(value_3 + *(s32 *)(self + 167) + 4) = 2;
-        *(s8 *)(value_3 + *(s32 *)(self + 167) + 5) = 0;
+        *(s32 *)(value_3 + (s32)self->field_a7) = *(s32 *)value;
+        *(s8 *)(value_3 + (s32)self->field_a7 + 4) = 2;
+        *(s8 *)(value_3 + (s32)self->field_a7 + 5) = 0;
         value = value_2;
     } while (count != 0);
     s32 count_2 = 10;
@@ -66,20 +66,20 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
         s32 value_6 = entrant_count * 6;
         entrant_count++;
         count_2--;
-        *(s32 *)(value_6 + *(s32 *)(self + 167)) = *(s32 *)value_4;
-        *(s8 *)(value_6 + *(s32 *)(self + 167) + 4) = 2;
-        *(s8 *)(value_6 + *(s32 *)(self + 167) + 5) = 0;
+        *(s32 *)(value_6 + (s32)self->field_a7) = *(s32 *)value_4;
+        *(s8 *)(value_6 + (s32)self->field_a7 + 4) = 2;
+        *(s8 *)(value_6 + (s32)self->field_a7 + 5) = 0;
         value_4 = value_5;
     } while (count_2 != 0);
     spare_club = clubs;
     for (s32 j = 0; j < club_count; j = j + 1, spare_club = spare_club + 1) {
         spare_division = spare_club->division;
-        if (spare_division != 0 && *(s32 *)spare_division == AMERICAN_MAJOR_LEAGUE) {
+        if (spare_division != 0 && spare_division->id == AMERICAN_MAJOR_LEAGUE) {
             s32 entry_offset = entrant_count * 6;
             entrant_count++;
-            *(s32 *)(entry_offset + *(s32 *)(self + 167)) = (s32)spare_club;
-            *(s8 *)(entry_offset + *(s32 *)(self + 167) + 4) = 1;
-            *(s8 *)(entry_offset + *(s32 *)(self + 167) + 5) = 0;
+            *(s32 *)(entry_offset + (s32)self->field_a7) = (s32)spare_club;
+            *(s8 *)(entry_offset + (s32)self->field_a7 + 4) = 1;
+            *(s8 *)(entry_offset + (s32)self->field_a7 + 5) = 0;
         }
     }
     return 1;

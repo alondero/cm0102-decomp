@@ -122,7 +122,7 @@ u32 MatchEng::process_pending_injuries()
             value_2 = value_3 + (s32)this;
             if (person != 0) {
                 person_count_2 = person_count;
-                value_4 = *(s32 *)person;
+                value_4 = person->id;
                 if (value_4 >= person_count_2 - 16 && value_4 < person_count_2 && person->classification != 0 && ((HumanManager *)(T *)g_00b63c98)->get_holiday_value(person) == 0) {
                     value = *(s8 *)(value_2 + 0x904b);
                     left = (u8)value;

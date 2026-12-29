@@ -37,14 +37,14 @@ fn_008916f0_008919a0::fn_008916f0_008919a0(s16 year, s32 competition)
         self->field_1c = SWEDISH_FIRST_DIVISION;
         self->field_20 = -1;
         self->field_d9 = 66;
-        self->fixture_list = (char *)(((V3c_0 *)(s32)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0));
+        self->fixture_list = (char *)((V3c_0 *)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
         if (self->build_swe_second_entries() == 0) {
             REPORT_ERROR(swe_second_source, 80);
         } else {
             if (self->clear_table(0) == 0) {
                 REPORT_ERROR(swe_second_source, 87);
             } else {
-                stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                stats = (CompStats *)new fn_0049ee70((s32)self);
                 self->stats = stats;
                 if (stats == 0) {
                     REPORT_ERROR(swe_second_source, 95);

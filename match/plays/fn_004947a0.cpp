@@ -74,7 +74,7 @@ void draw_schedule_view(Comp *stage, s32 top, s32 bottom)
                         }
                     }
                     if (name_id == 0 && round_id_2 == 0) {
-                        if (has_club_league_table(*(s32 *)stage->competition) != 0) {
+                        if (has_club_league_table(stage->competition->id) != 0) {
                             format_text(frame.out, g_0099c400, *(s32 *)(entry - 10) + 1);
                         } else {
                             strcpy(frame.out, stage->competition->short_name);

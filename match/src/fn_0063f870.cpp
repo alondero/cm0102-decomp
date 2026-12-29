@@ -69,8 +69,8 @@ void ItaCup::create_knockout_stage()
             }
         }
     }
-    s32 value_3 = ((V3c_0 *)(s32)this)->call(7, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(this->stages + 28) = (s32)(u32)(new fn_00522e00((s32)this, 24, (s32)qualifiers, value_2, (s32)this->competition, value_3, this->year, 7, 1, value, 20, 0, 0, 0, (u32)seed_levels));
+    s32 value_3 = ((V3c_0 *)this)->call(7, (u32)&value_2, (u32)&value, 0);
+    *(s32 *)(this->stages + 28) = (s32)new fn_00522e00((s32)this, 24, (s32)qualifiers, value_2, (s32)this->competition, value_3, this->year, 7, 1, value, 20, 0, 0, 0, (u32)seed_levels);
     free_memory((s32)qualifiers);
     free_memory(value_3);
     cup = (Cup *)*(s32 *)(this->stages + 28);

@@ -27,14 +27,14 @@ void PlayerRegen::turn_player_into_staff(Person *person)
     NonPlayer *non_player_3;
     NonPlayer *non_player_4;
     NonPlayer *non_player_5;
-    *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 207;
+    *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) & 207;
     person->classification = 1;
     staff_records->delete_person_history(person);
     person->international_caps = 0;
     person->international_goals = 0;
-    *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 240;
-    *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 8) = 0;
-    *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 9) = -100;
+    *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) & 240;
+    *(s8 *)(person->id * 79 + (s32)person_contract_index + 8) = 0;
+    *(s8 *)(person->id * 79 + (s32)person_contract_index + 9) = -100;
     person->first_name = pick_first_name(person->nation);
     person->second_name = pick_second_name(person->nation);
     person->common_name = pick_common_name(person->nation);

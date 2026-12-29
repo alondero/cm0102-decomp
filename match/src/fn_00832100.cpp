@@ -34,8 +34,8 @@ s32 create_argentine_comps(s32 nation)
             show_message(message_title, message_body, 0);
             result = 0;
         } else {
-            *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_00404250(Yr(year), (s32)&competitions[ARGENTINE_PREMIER_DIVISION]));
-            *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_00406bf0(Yr(year), (s32)&competitions[ARGENTINE_SECOND_DIVISION]));
+            *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_00404250(Yr(year), (s32)&competitions[ARGENTINE_PREMIER_DIVISION]);
+            *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_00406bf0(Yr(year), (s32)&competitions[ARGENTINE_SECOND_DIVISION]);
             Date date(1, 7, 2001, -1);
             *(s16 *)(nation + 21) = date.day;
             *(s16 *)(nation + 27) = year;

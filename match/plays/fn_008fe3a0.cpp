@@ -20,7 +20,7 @@ void League::move_reserve_league_clubs()
     club = clubs;
     for (s32 i = 0; i < club_count; i = i + 1, club = club + 1) {
         division = club->division;
-        if (division != 0 && club->nation != 0 && *(s32 *)division == TURKISH_LOWER_DIVISION) {
+        if (division != 0 && club->nation != 0 && division->id == TURKISH_LOWER_DIVISION) {
             ((s32 *)list)[(s16)count++] = (s32)club;
         }
     }
@@ -36,7 +36,7 @@ void League::move_reserve_league_clubs()
         s8 group = -1;
         s32 value = 255;
         do {
-            text = (char *)(g_00adadfc);
+            text = (char *)g_00adadfc;
             s32 value_2 = TURKISH_2_DIVISION_CATEGORY_B;
             if (group != -1) {
                 s32 value_3 = group;

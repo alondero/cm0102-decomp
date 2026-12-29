@@ -20,7 +20,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
         char out[500];
         u8 unused_2[12];
     } frame;
-    s32 self = (s32)this;
+    ShortlistManager *self = this;
     double number;
     double rating;
     double number_2;
@@ -220,7 +220,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
     *(s32 *)&frame.text[24] = 0;
     *(s32 *)&frame.text[28] = 0x3ff00000;
     if (reasons != 0) {
-        *(s32 *)reasons = 0;
+        reasons->id = 0;
     }
     if (person->non_player != 0 && club->nation != 0 && person->nation != 0) {
         if (person != 0) {
@@ -245,7 +245,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
             national_job_2 = person->national_job;
             if (national_job_2 != 17) {
                 wanted_job = job;
-                if (wanted_job == 5 || *(s32 *)person < person_count - 16) {
+                if (wanted_job == 5 || person->id < person_count - 16) {
                     national_job_nation_2 = person->national_job_nation;
                     if (national_job_nation_2 == 0 || national_job_2 != 5) {
                         if (wanted_job != 0) {
@@ -380,13 +380,13 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         if (is_disliked_club(person, club) != 0) {
                             rating = rating * 0.33;
                             if (reasons != 0) {
-                                *(s32 *)reasons = *(s32 *)reasons | 2;
+                                reasons->id = reasons->id | 2;
                             }
                         }
                         if (is_disliked_club(person, current_club) != 0) {
                             rating += rating;
                             if (reasons != 0) {
-                                *(s32 *)reasons = *(s32 *)reasons | 4;
+                                reasons->id = reasons->id | 4;
                             }
                         }
                         if (is_favourite_club(person, current_club) != 0) {
@@ -397,12 +397,12 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             }
                             rating = number_6;
                             if (reasons != 0 && contract != 0 && contract->short_name[17] == 0) {
-                                *(s32 *)reasons = *(s32 *)reasons | 8;
+                                reasons->id = reasons->id | 8;
                             }
                         }
                         if (is_favourite_club(person, club) != 0) {
                             if (reasons != 0) {
-                                *(s32 *)reasons = *(s32 *)reasons | 16;
+                                reasons->id = reasons->id | 16;
                             }
                             rating = rating * 3.0;
                         }
@@ -416,17 +416,17 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                         goto L153_l;
                                     }
                                 }
-                                value_53 = *(s32 *)club;
+                                value_53 = club->id;
                                 value_52 = GLASGOW_CELTIC;
                                 value_50 = GLASGOW_RANGERS;
                                 if (value_53 == value_52 || value_53 == value_50) {
-                                    value_51 = *(s32 *)current_club;
+                                    value_51 = current_club->id;
                                     if (value_51 == value_52 || value_51 == value_50) {
                                         number_4 = 0.5 - (double)person->loyalty * 0.025;
                                         goto L150_l;
                                     }
                                 }
-                                if (*(s32 *)club->nation == ITALY) {
+                                if (club->nation->id == ITALY) {
                                     number_4 = 1.0 - (double)person->loyalty * 0.016666666666666666;
                                 } else if ((club == current_club->rivals[0] || club == current_club->rivals[1] || club == current_club->rivals[2]) && club->division == current_club->division) {
                                     if (abs(club->reputation - current_club->reputation) < 1250) {
@@ -443,7 +443,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                 if (reasons != 0) {
                                     number = rating;
                                     if (number_4 < 0.7) {
-                                        *(s32 *)reasons = *(s32 *)reasons | 32;
+                                        reasons->id = reasons->id | 32;
                                         number = rating;
                                     }
                                     goto L159_l;
@@ -454,23 +454,23 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         L153_l:;
                             ;
                             nation_7 = CROATIA;
-                            nation_8 = *(s32 *)club->nation;
+                            nation_8 = club->nation->id;
                             nation_6 = YUGOSLAVIA;
                             if (nation_8 == nation_6) {
-                                if (*(s32 *)current_club->nation == nation_7 && *(s32 *)person->nation == nation_7) {
+                                if (current_club->nation->id == nation_7 && person->nation->id == nation_7) {
                                     rating = number * 0.05;
                                     if (reasons != 0) {
-                                        *(s32 *)reasons = *(s32 *)reasons | 2;
+                                        reasons->id = reasons->id | 2;
                                     }
                                     number = rating;
                                     goto L159_l;
                                 }
                             }
-                            if (nation_8 == nation_7 && *(s32 *)current_club->nation == nation_6 && *(s32 *)person->nation == nation_6) {
+                            if (nation_8 == nation_7 && current_club->nation->id == nation_6 && person->nation->id == nation_6) {
                                 rating = number * 0.1;
                                 number = rating;
                                 if (reasons != 0) {
-                                    *(s32 *)reasons = *(s32 *)reasons | 2;
+                                    reasons->id = reasons->id | 2;
                                     number = rating;
                                 }
                             }
@@ -482,7 +482,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             if (is_favourite_person_of(club->manager, person) != 0) {
                                 rating += rating;
                                 if (reasons != 0) {
-                                    *(s32 *)reasons = *(s32 *)reasons | 64;
+                                    reasons->id = reasons->id | 64;
                                 }
                             }
                             value_39 = job;
@@ -491,7 +491,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                 if (is_disliked_person_of(club->manager, person) != 0) {
                                     rating = rating * 0.33;
                                     if (reasons != 0) {
-                                        *(s32 *)reasons = *(s32 *)reasons | 128;
+                                        reasons->id = reasons->id | 128;
                                     }
                                 }
                                 value_39 = job;
@@ -502,13 +502,13 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             if (is_disliked_person_of(current_club->manager, person) != 0) {
                                 rating += rating;
                                 if (reasons != 0) {
-                                    *(s32 *)reasons = *(s32 *)reasons | 256;
+                                    reasons->id = reasons->id | 256;
                                 }
                             }
                             if (is_favourite_person_of(current_club->manager, person) != 0) {
                                 rating = rating * 0.5;
                                 if (reasons != 0) {
-                                    *(s32 *)reasons = *(s32 *)reasons | 512;
+                                    reasons->id = reasons->id | 512;
                                 }
                             }
                             value_39 = job;
@@ -517,7 +517,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         if (person->player != 0) {
                             if (((TransferManager *)(T *)g_00de1f54)->get_agreed_future_move(person, 0) != 0) {
                                 if (reasons != 0) {
-                                    *(s32 *)reasons = *(s32 *)reasons | 0x10000000;
+                                    reasons->id = reasons->id | 0x10000000;
                                 }
                                 goto L578_l;
                             }
@@ -540,9 +540,9 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                 number = number * number_7;
                                 if (reasons != 0 && (s8)(contract->short_name[22] & 8) == 0) {
                                     if (number_7 > 1.5) {
-                                        *(s32 *)reasons = *(s32 *)reasons | 1024;
+                                        reasons->id = reasons->id | 1024;
                                     } else if (number_7 < 0.5) {
-                                        *(s32 *)reasons = *(s32 *)reasons | 2048;
+                                        reasons->id = reasons->id | 2048;
                                     }
                                 }
                             }
@@ -564,7 +564,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             if (current_club != 0) {
                                 number = number * 0.45;
                                 if (reasons != 0) {
-                                    value_48 = *(s32 *)reasons | 0x4000000;
+                                    value_48 = reasons->id | 0x4000000;
                                     goto L242_l;
                                 }
                                 goto L243_l;
@@ -649,10 +649,10 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         goto L243_l;
                     L241_l:;
                         ;
-                        value_48 = *(s32 *)reasons | 0x8000000;
+                        value_48 = reasons->id | 0x8000000;
                     L242_l:;
                         ;
-                        *(s32 *)reasons = value_48;
+                        reasons->id = value_48;
                     L243_l:;
                         ;
                         switch (value_39) {
@@ -734,7 +734,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         ;
                         if (current_club != 0 && (current_job == 5 || current_job == 12)) {
                             manager_manager_4 = manager_manager;
-                            if (manager_manager_4 != 0 && *(s16 *)(*(s32 *)current_club * 73 + *(s32 *)manager_manager_4 + 8) + person->loyalty * 500 + person->determination * 500 + *(s16 *)(*(s32 *)current_club * 73 + *(s32 *)manager_manager_4 + 6) < 0x1f40) {
+                            if (manager_manager_4 != 0 && *(s16 *)(current_club->id * 73 + (s32)manager_manager_4->club_records + 8) + person->loyalty * 500 + person->determination * 500 + *(s16 *)(current_club->id * 73 + (s32)manager_manager_4->club_records + 6) < 0x1f40) {
                                 rating = rating * 1.4;
                             }
                         }
@@ -794,7 +794,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         }
                         euro_flag = club->euro_flag;
                         if (euro_flag <= -1) {
-                            euro_flag = *(s32 *)((s32)g_00ae2d14 + *(s32 *)club * 6);
+                            euro_flag = *(s32 *)((s32)g_00ae2d14 + club->id * 6);
                             if (euro_flag <= -1) {
                                 goto L298_l;
                             }
@@ -827,7 +827,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                     value_7 = 0;
                                     value_6 = 0;
                                 } else {
-                                    pointer = (s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_2);
+                                    pointer = (s16 *)(club->id * 73 + (s32)manager_manager_2->club_records);
                                     value_7 = pointer[3];
                                     value_6 = pointer[4];
                                 }
@@ -887,7 +887,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         if (is_human_club(club) != 0 && is_youth_national_team(club) == 0) {
                             number_17 = (double)reputation * 1.45;
                         } else {
-                            number_17 = (double)*(s16 *)(*(s32 *)club * 9 + *(s32 *)(self + 220) + 5) * 0.4 + (double)reputation * 0.6;
+                            number_17 = (double)*(s16 *)(club->id * 9 + (s32)self->club_budgets + 5) * 0.4 + (double)reputation * 0.6;
                         }
                         value_2 = (s32)((((((double)(s16)value_13 * number_16 + (double)reputation_2 * number_15) + (double)reputation_seen_by * *(float *)&frame.text[16]) + (double)value_3 * number_14) + (double)(s16)(s32)number_17) / personality);
                         if (is_human_club(club) != 0 && club->nation == person->nation) {
@@ -897,7 +897,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             professional_status_2 = club->professional_status;
                             if (professional_status_2 != 1) {
                                 value_17 = (s16)value_2;
-                                value_16 = value_17 - *(u8 *)&person->international_caps * *(u8 *)&person->international_caps * 5 - 2000;
+                                value_16 = value_17 - (u8)person->international_caps * (u8)person->international_caps * 5 - 2000;
                                 value_2 = value_17 / 2;
                                 if (value_2 >= value_16) {
                                     value_2 = value_16;
@@ -929,7 +929,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             number_10 = number_11 + 0.2;
                             rating = number_10 * rating;
                             if (reasons != 0 && number_10 < 0.6) {
-                                *(s32 *)reasons = *(s32 *)reasons | 0x10000;
+                                reasons->id = reasons->id | 0x10000;
                             }
                         }
                         number = rating;
@@ -1042,7 +1042,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             goto L388_l;
                         }
                         loyalty = person->loyalty;
-                        value_44 = *(u16 *)&game_year * 365 + game_date.day - *(u16 *)&person->joined_club.year * 365 - person->joined_club.day;
+                        value_44 = (u16)game_year * 365 + game_date.day - (u16)person->joined_club.year * 365 - person->joined_club.day;
                         if (value_44 >= loyalty * 15 + 120) {
                             value_43 = value_44 * value_44;
                             value_42 = loyalty + 6;
@@ -1129,7 +1129,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             }
                             euro_flag_2 = current_club->euro_flag;
                             if (euro_flag_2 <= -1 || euro_flag_2 == INTER_TOTO_CUP && reputation_4 >= 0x1388) {
-                                euro_flag_2 = *(s32 *)((s32)g_00ae2d14 + *(s32 *)current_club * 6);
+                                euro_flag_2 = *(s32 *)((s32)g_00ae2d14 + current_club->id * 6);
                                 if (euro_flag_2 <= -1) {
                                     goto L420_l;
                                 }
@@ -1160,7 +1160,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                     manager_manager_3 = manager_manager;
                                     current_reputation = non_player->current_reputation;
                                     if (manager_manager_3 != 0 && (s8)job != 5) {
-                                        value_34 = (s32)((double)*(s16 *)(*(s32 *)current_club * 73 + *(s32 *)manager_manager_3 + 6) * 0.67 + (double)*(s16 *)(*(s32 *)current_club * 73 + *(s32 *)manager_manager_3 + 8) * 0.33);
+                                        value_34 = (s32)((double)*(s16 *)(current_club->id * 73 + (s32)manager_manager_3->club_records + 6) * 0.67 + (double)*(s16 *)(current_club->id * 73 + (s32)manager_manager_3->club_records + 8) * 0.33);
                                         if (value_34 < 0x1388) {
                                             number_43 = 5.0 - (double)value_34 * 0.0008;
                                             number_44 = (double)current_reputation;
@@ -1220,14 +1220,14 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             if (is_human_club(current_club) != 0 && is_youth_national_team(current_club) == 0) {
                                 number_34 = (double)reputation_4 * 1.35;
                             } else {
-                                number_34 = (double)*(s16 *)(*(s32 *)current_club * 9 + *(s32 *)(self + 220) + 5) * 0.4 + (double)reputation_4 * 0.6;
+                                number_34 = (double)*(s16 *)(current_club->id * 9 + (s32)self->club_budgets + 5) * 0.4 + (double)reputation_4 * 0.6;
                             }
                             value_28 = (s32)((((((double)(s16)value_35 * number_16 + (double)value_3 * number_15) + (double)current_reputation * *(float *)&frame.text[16]) + (double)(s16)value_33 * number_14) + (double)(s16)(s32)number_34) / personality);
                             if (is_human_club(current_club) == 0) {
                                 professional_status = current_club->professional_status;
                                 if (professional_status != 1) {
                                     value_32 = (s16)value_28;
-                                    value_31 = value_32 - *(u8 *)&person->international_caps * *(u8 *)&person->international_caps * 5 - 2000;
+                                    value_31 = value_32 - (u8)person->international_caps * (u8)person->international_caps * 5 - 2000;
                                     value_28 = value_32 / 2;
                                     if (value_28 >= value_31) {
                                         value_28 = value_31;
@@ -1281,7 +1281,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                         ;
                         if (club != current_club) {
                             division_3 = club->division;
-                            if (division_3 == 0 || *(s32 *)division_3 == A_LOWER_DIVISION) {
+                            if (division_3 == 0 || division_3->id == A_LOWER_DIVISION) {
                                 number = number * 0.1;
                             }
                             number_29 = (double)(club->reputation - (person->non_player->world_reputation + person->non_player->current_reputation + person->non_player->home_reputation) / 3) * 0.000125 + 1.0;
@@ -1305,7 +1305,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                 number = number * number_51;
                                 if (reasons != 0) {
                                     if (number_51 < 0.6) {
-                                        *(s32 *)reasons = *(s32 *)reasons | 0x100000;
+                                        reasons->id = reasons->id | 0x100000;
                                     }
                                 }
                             }
@@ -1337,16 +1337,16 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             if (reasons != 0) {
                                 if (number_32 < 0.6) {
                                     if (number_16 > 1.2 && *(s32 *)&frame.text[12] != 0 && *(s32 *)&frame.text[20] == 0 && number_30 > 1.25 && (current_job == 5 || current_job == 12) && (contract == 0 || contract->short_name[17] == 0)) {
-                                        value_37 = *(s32 *)reasons | 0x400000;
+                                        value_37 = reasons->id | 0x400000;
                                     } else {
-                                        value_37 = *(s32 *)reasons | 0x800000;
+                                        value_37 = reasons->id | 0x800000;
                                     }
                                 } else if (number_32 > 1.5 && number_16 > 1.2 && *(s32 *)&frame.text[12] == 0 && *(s32 *)&frame.text[20] != 0 && (value_38 == 5 || value_38 == 12) && (contract == 0 || contract->short_name[17] == 0)) {
-                                    value_37 = *(s32 *)reasons | 0x200000;
+                                    value_37 = reasons->id | 0x200000;
                                 } else {
                                     goto L531_l;
                                 }
-                                *(s32 *)reasons = value_37;
+                                reasons->id = value_37;
                             }
                         L531_l:;
                             ;
@@ -1377,9 +1377,9 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                     continent_2 = person->nation->continent;
                                     if (continent_2 != 0) {
                                         value_36 = EUROPE;
-                                        if (*(s32 *)continent_2 == value_36) {
+                                        if (continent_2->id == value_36) {
                                             continent = club->nation->continent;
-                                            if (continent != 0 && *(s32 *)continent != value_36 && continent != current_club->nation->continent) {
+                                            if (continent != 0 && continent->id != value_36 && continent != current_club->nation->continent) {
                                                 number_30 = number_30 * 0.4;
                                             } else {
                                                 goto L552_l;
@@ -1392,7 +1392,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                                     }
                                 }
                                 if (reasons != 0) {
-                                    *(s32 *)reasons = *(s32 *)reasons | 0x2000000;
+                                    reasons->id = reasons->id | 0x2000000;
                                 }
                             }
                         L552_l:;
@@ -1402,7 +1402,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
                             if (reasons != 0) {
                                 rating = number;
                                 if (number_29 < 0.6) {
-                                    *(s32 *)reasons = *(s32 *)reasons | 0x800000;
+                                    reasons->id = reasons->id | 0x800000;
                                     rating = number;
                                 }
                             }

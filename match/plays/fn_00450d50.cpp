@@ -97,7 +97,7 @@ u32 ClubRecords::collect_record_history(Club *club, s32 out_count)
         clear_club_record(*(s32 *)out_count * 909 + entries + 2);
     }
     *(s32 *)out_count += 1;
-    s32 file_records = (s32)((FileLlist2 *)*(s32 *)this)->read_file_records((Club *)*(s32 *)((s32)this->club_records + *(s32 *)club * 106 + 8), (Club *)*(s32 *)((s32)this->club_records + *(s32 *)club * 106 + 12));
+    s32 file_records = (s32)((FileLlist2 *)this->field_0)->read_file_records((Club *)*(s32 *)((s32)this->club_records + club->id * 106 + 8), (Club *)*(s32 *)((s32)this->club_records + club->id * 106 + 12));
     if (file_records != 0) {
         *(s32 *)(file_records + 10) = *(s32 *)(file_records + 6);
         result = ((LinkedList *)file_records)->previous_item();

@@ -31,7 +31,7 @@ u32 League::choose_entrant_clubs()
         s32 value = GREEK_LOWER_DIVISION;
         do {
             division_3 = clubs_4->division;
-            if (division_3 != 0 && *(s32 *)division_3 == value && club_total < 100) {
+            if (division_3 != 0 && division_3->id == value && club_total < 100) {
                 club[club_total++] = clubs_4;
             }
             count++;
@@ -47,7 +47,7 @@ u32 League::choose_entrant_clubs()
     if (club_count > 0) {
         do {
             division_2 = clubs_3->division;
-            if (division_2 != 0 && *(s32 *)division_2 == GREEK_SECOND_DIVISION && i < (s32)this->entrant_count) {
+            if (division_2 != 0 && division_2->id == GREEK_SECOND_DIVISION && i < (s32)this->entrant_count) {
                 i++;
                 ((s32 *)this->entry_list)[i - 1] = (s32)clubs_3;
             }
@@ -60,7 +60,7 @@ u32 League::choose_entrant_clubs()
     if (club_count > 0) {
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == GREEK_PREMIER_DIVISION && i < (s32)this->entrant_count) {
+            if (division != 0 && division->id == GREEK_PREMIER_DIVISION && i < (s32)this->entrant_count) {
                 i++;
                 ((s32 *)this->entry_list)[i - 1] = (s32)clubs_2;
             }

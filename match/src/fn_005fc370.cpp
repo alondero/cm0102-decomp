@@ -20,7 +20,7 @@ u32 HumanManager::get_current_team_selection_4(s32 person)
     }
     s32 value = *(s32 *)person - person_count + 16;
     if (value >= 0 && value <= this->manager_count - 1) {
-        return *(s32 *)this + *(s8 *)(*(s32 *)this + value * 0xa6ef + 0x9a69) * 0x1ecd + value * 0xa6ef + 0x18ec;
+        return this->field_0 + *(s8 *)(this->field_0 + value * 0xa6ef + 0x9a69) * 0x1ecd + value * 0xa6ef + 0x18ec;
     }
     {
         char file_name_2[256];

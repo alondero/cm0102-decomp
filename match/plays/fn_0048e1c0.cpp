@@ -10,10 +10,10 @@ s16 Comp::collect_entered_clubs(s32 out_list, s32 value)
     s32 value_2;
     Comp *stage;
     s16 count_2;
-    s32 value_3;
+    Club *value_3;
     s16 i;
     s16 team_index;
-    s32 value_4;
+    Club *value_4;
     s16 index;
     count = 0;
     result = 0;
@@ -36,15 +36,15 @@ s16 Comp::collect_entered_clubs(s32 out_list, s32 value)
                 team_index = 0;
                 if (stage->team_count > 0) {
                     do {
-                        value_4 = *(s32 *)(team_index * 59 + stage->table);
+                        value_4 = (Club *)*(s32 *)(team_index * 59 + stage->table);
                         if (value_4 != 0) {
                             for (index = 0; index < count; index++) {
-                                if (((s32 *)clubs_found)[index] == value_4) {
+                                if (((s32 *)clubs_found)[index] == (s32)value_4) {
                                     goto L15_l;
                                 }
                             }
                             if (count < 200) {
-                                ((s32 *)clubs_found)[count++] = value_4;
+                                ((s32 *)clubs_found)[count++] = (s32)value_4;
                             }
                         }
                     L15_l:;
@@ -58,15 +58,15 @@ s16 Comp::collect_entered_clubs(s32 out_list, s32 value)
                 count_2 = 0;
                 if (stage->team_count > 0) {
                     do {
-                        value_3 = *(s32 *)(stage->matches_per_team + count_2 * 6);
+                        value_3 = (Club *)*(s32 *)(stage->matches_per_team + count_2 * 6);
                         if (value_3 != 0) {
                             for (i = 0; i < count; i++) {
-                                if (((s32 *)clubs_found)[i] == value_3) {
+                                if (((s32 *)clubs_found)[i] == (s32)value_3) {
                                     goto L24_l;
                                 }
                             }
                             if (count < 200) {
-                                ((s32 *)clubs_found)[count++] = value_3;
+                                ((s32 *)clubs_found)[count++] = (s32)value_3;
                             }
                         }
                     L24_l:;

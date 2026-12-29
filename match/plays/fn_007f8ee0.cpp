@@ -32,9 +32,9 @@ void ScoutManager::remove_interest(Person *person, Club *club)
         }
     }
     if (person != 0) {
-        frame.list_c[1] = *(s32 *)person;
+        frame.list_c[1] = person->id;
         if (club != 0) {
-            frame.list_c[0] = *(s32 *)club;
+            frame.list_c[0] = club->id;
         } else {
             frame.list_c[0] = -1;
         }

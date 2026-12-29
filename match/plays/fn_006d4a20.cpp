@@ -20,7 +20,7 @@ void MatchEng::record_referee_rating()
         if (fixture != 0) {
             disliked_club = fixture->disliked_clubs[1];
             if (disliked_club != 0) {
-                friendly = (Friendly *)(g_00ae2c74);
+                friendly = (Friendly *)g_00ae2c74;
                 if (friendly == 0 || friendly->is_friendly_club_valid((s32)disliked_club) == 0) {
                     yellow_cards = this->field_f601 + this->field_f5cb;
                     fouls = this->field_f602 + this->field_f5cc;

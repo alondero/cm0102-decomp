@@ -44,7 +44,7 @@ u32 MatchDay::apply_match_result(s32 match)
                         s32 value = *(s32 *)is_managed_by_human_2;
                         is_managed_by_human_2 = *(s32 *)fixture_2;
                         if (value == is_managed_by_human_2) {
-                            text_2 = (char *)(g_00adadfc);
+                            text_2 = (char *)g_00adadfc;
                             is_managed_by_human_2 = ((s32 *)text_2)[*(s32 *)*(s32 *)(fixture_2 + 20)];
                             if (is_managed_by_human_2 != 0 && *(s32 *)(is_managed_by_human_2 + 8) != 0) {
                                 is_managed_by_human_2 = (s32)((CompStats *)*(s32 *)(((s32 *)text_2)[value] + 8))->find_club_record(club);
@@ -92,7 +92,7 @@ u32 MatchDay::apply_match_result(s32 match)
     ((Injury *)(T *)g_00b63d28)->apply_match_fatigue(fixture_2, match_record);
     if (*(s8 *)(match + 71) != -3) {
         if (*(s32 *)fixture_2 != RESERVE) {
-            ((V4_0 *)(s32)reserve_fixture_manager)->call(fixture_2, (s32)match_record);
+            ((V4_0 *)reserve_fixture_manager)->call(fixture_2, (s32)match_record);
         }
         ((PlayerStats2 *)player_stats)->record_match_stats(fixture_2, match_record);
         ((TransferManager *)(T *)g_00de1f54)->record_match_appearances(fixture_2, match_record);

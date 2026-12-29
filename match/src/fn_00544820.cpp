@@ -9,7 +9,7 @@ s8 is_in_running_competition(Club *club)
     if (club_2 != 0) {
         nation = club_2->nation;
         if (nation != 0) {
-            s32 value = *(s32 *)club_2;
+            s32 value = club_2->id;
             if (value >= club_count - nation_count * 2) {
                 if (value < club_count - nation_count && nation->number_of_staff > 150) {
                     return 1;
@@ -17,7 +17,7 @@ s8 is_in_running_competition(Club *club)
             } else {
                 if (club_2->division != 0 && (get_linked_club(club_2, (Person *)&club, 1) == 0 || club != 0)) {
                     text = (char *)*(s32 *)g_00adadfc;
-                    if (text != 0 && ((s32 *)text)[*(s32 *)club_2->division] != 0 && (s8)(club_2->nation->league_selected & 2) != 0) {
+                    if (text != 0 && ((s32 *)text)[club_2->division->id] != 0 && (s8)(club_2->nation->league_selected & 2) != 0) {
                         return 1;
                     }
                 }

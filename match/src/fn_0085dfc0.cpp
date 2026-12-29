@@ -37,7 +37,7 @@ u32 StadiumObject::build_stadium_list()
                 if (stadium->city != 0 && nation != 0 && nation->continent != 0) {
                     if (strcmp(stadium->name, g_00a835ec) != 0 && (nation->league_selected == 0 || stadium->capacity >= 0x1388)) {
                         for (s8 j = 0; j < excluded_count; j++) {
-                            if (*(s32 *)nation == (&excluded_nations)[j] && stadium->capacity < 0x1388) {
+                            if (nation->id == (&excluded_nations)[j] && stadium->capacity < 0x1388) {
                                 break;
                             }
                         }
@@ -74,8 +74,8 @@ u32 StadiumObject::build_stadium_list()
                                 this->entry_capacity += 30;
                             }
                         }
-                        *(s32 *)(this->entry_count * 16 + (s32)this->stadium_entries) = *(s32 *)nation;
-                        *(s32 *)(this->entry_count * 16 + (s32)this->stadium_entries + 4) = *(s32 *)nation->continent;
+                        *(s32 *)(this->entry_count * 16 + (s32)this->stadium_entries) = nation->id;
+                        *(s32 *)(this->entry_count * 16 + (s32)this->stadium_entries + 4) = nation->continent->id;
                         *(s32 *)(this->entry_count * 16 + (s32)this->stadium_entries + 12) = (s32)stadium;
                         *(s32 *)(this->entry_count * 16 + (s32)this->stadium_entries + 8) = nation->national_stadium == stadium;
                         this->entry_count++;

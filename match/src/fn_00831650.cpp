@@ -34,8 +34,8 @@ s32 create_north_american_club_comps(s32 continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            *(s32 *)*(s32 *)(continent + 16) = (s32)(new fn_004c0c40(year, (s32)&competitions[CONCACAF_CHAMPIONS_CUP]));
-            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(new fn_004c16f0(year, (s32)&competitions[CONCACAF_MERCONORTE_CUP]));
+            *(s32 *)*(s32 *)(continent + 16) = (s32)new fn_004c0c40(year, (s32)&competitions[CONCACAF_CHAMPIONS_CUP]);
+            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)new fn_004c16f0(year, (s32)&competitions[CONCACAF_MERCONORTE_CUP]);
         } else {
             *(s32 *)(continent + 12) = 0;
             *(s32 *)(continent + 16) = 0;

@@ -116,7 +116,7 @@ void League::reorganise_swedish_regions()
             break;
         }
         division_2 = scan_club->division;
-        if (division_2 != 0 && *(s32 *)division_2 == SWEDISH_SECOND_DIVISION) {
+        if (division_2 != 0 && division_2->id == SWEDISH_SECOND_DIVISION) {
             frame.values_7[count++] = (s32)scan_club;
             stadium = scan_club->stadium;
             if (stadium != 0 && stadium->city != 0) {
@@ -130,7 +130,7 @@ void League::reorganise_swedish_regions()
             for (j = 0; j < total; j++) {
                 if (club_2 != 0) {
                     other_division = club_2->division;
-                    if (other_division != 0 && *(s32 *)other_division == SWEDISH_LOWER_DIVISION) {
+                    if (other_division != 0 && other_division->id == SWEDISH_LOWER_DIVISION) {
                         division = club_2->division;
                         frame.values_7[71] = (s32)club_2;
                         club_2->last_division = division;

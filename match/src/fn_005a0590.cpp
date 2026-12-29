@@ -17,5 +17,5 @@ u32 Finance::get_club_finances(Club *club)
     if (linked_club != 0 && flag == 0) {
         club = linked_club;
     }
-    return *(s32 *)club * 359 + *(s32 *)this;
+    return club->id * 359 + this->field_0;
 }

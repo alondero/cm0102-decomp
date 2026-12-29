@@ -36,7 +36,7 @@ u32 get_glyph_index(Finance *font, s32 code)
     s32 table_count;
     s32 *entry;
     if (font->field_28 == 0) {
-        directory = *(s32 *)font;
+        directory = font->field_0;
         i = 0;
         table_count = *(s16 *)(directory + 8);
         if (table_count > 0) {

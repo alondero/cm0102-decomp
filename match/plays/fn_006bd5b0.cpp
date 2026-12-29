@@ -15,9 +15,9 @@ u8 T::is_path_ahead_clear(s32 player, s8 ignore_cell)
     s8 direction;
     direction = ((MatchPl *)player)->get_team_index();
     side = ((MatchPl *)player)->get_team_index();
-    if (ignore_cell != 0 || *(s8 *)((s32)this + (side == 0) + *(s8 *)(player + 259) * 90 + *(s8 *)(player + 258) * 1080 + 0x21b6) == 0) {
-        row = *(s8 *)(player + 259);
-        column = *(s8 *)(player + 258);
+    if (ignore_cell != 0 || *(s8 *)((s32)this + (side == 0) + ((MatchPl *)player)->pitch_row * 90 + ((MatchPl *)player)->pitch_column * 1080 + 0x21b6) == 0) {
+        row = ((MatchPl *)player)->pitch_row;
+        column = ((MatchPl *)player)->pitch_column;
         opponent = (s8 *)((s32)this + (side == 0) * 0x22d8 + 0x4796);
         i = 0;
         while (1) {

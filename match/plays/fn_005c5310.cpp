@@ -11,7 +11,7 @@ void Friendly::add_friendly_news_club(Club *club)
     Club *entry;
     LinkedList *linked_list;
     if (this->match_list == 0) {
-        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+        linked_list = (LinkedList *)new fn_0068d020();
         this->match_list = linked_list;
         if (linked_list == 0) {
             REPORT_ERROR(friendly_source, 2372);
@@ -28,8 +28,8 @@ void Friendly::add_friendly_news_club(Club *club)
             if (entry != 0 && club->name[index + 33] == 1 && ((T *)g_00b7431c)->fn_007875e0((s32)entry) != 0) {
                 club->name[index + 33] = 2;
                 Message message(9, 0);
-                ((NewsObject *)&message)->set_value(0, *(s32 *)*(s32 *)club);
-                ((NewsObject *)&message)->set_value(1, *(s32 *)*(s32 *)((s32)club + index * 4 + 21));
+                ((NewsObject *)&message)->set_value(0, *(s32 *)club->id);
+                ((NewsObject *)&message)->set_value(1, ((Club *)*(s32 *)((s32)club + index * 4 + 21))->id);
                 ((NewsObject *)&message)->set_value(2, club->professional_status);
                 ((NewsObject *)&message)->set_value(3, club->name[index + 33]);
                 ((NewsObject *)&message)->set_value(5, *(s16 *)club->name);

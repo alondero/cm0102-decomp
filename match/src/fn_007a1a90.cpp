@@ -20,11 +20,11 @@ void Physio::send_physio_report(Person *physio, Person *player)
         get_personality_flags(player, physio, (u32)&p[1], (u32)&p[0]);
         judge_player_fitness(physio, player, (u32)&local_ee, (u32)&value);
         Message message(0x1392, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)physio);
+        ((NewsObject *)&message)->set_value(0, physio->id);
         ((NewsObject *)&message)->set_value(1, physio->first_name->id);
         ((NewsObject *)&message)->set_value(2, physio->second_name->id);
         ((NewsObject *)&message)->set_value(3, physio->common_name->id);
-        ((NewsObject *)&message)->set_value(4, *(s32 *)player);
+        ((NewsObject *)&message)->set_value(4, player->id);
         ((NewsObject *)&message)->set_value(5, player->first_name->id);
         ((NewsObject *)&message)->set_value(6, player->second_name->id);
         ((NewsObject *)&message)->set_value(7, player->common_name->id);

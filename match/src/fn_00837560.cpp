@@ -38,15 +38,15 @@ s32 create_spanish_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0084e130(year, (s32)&competitions[SPANISH_FIRST_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_008539a0(year, (s32)&competitions[SPANISH_SECOND_DIVISION]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_0084e130(year, (s32)&competitions[SPANISH_FIRST_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_008539a0(year, (s32)&competitions[SPANISH_SECOND_DIVISION]);
     if (*(s32 *)(nation + 12) == 5) {
-        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_00855f40(year, (s32)&competitions[SPANISH_SECOND_DIVISION_B]));
-        *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_0084cf50(year, (s32)&competitions[SPANISH_CUP]));
-        *(s32 *)(*(s32 *)(nation + 16) + 16) = (u32)(new fn_008586b0(year, (s32)&competitions[SPANISH_SUPER_CUP]));
+        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_00855f40(year, (s32)&competitions[SPANISH_SECOND_DIVISION_B]);
+        *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)new fn_0084cf50(year, (s32)&competitions[SPANISH_CUP]);
+        *(s32 *)(*(s32 *)(nation + 16) + 16) = (u32)new fn_008586b0(year, (s32)&competitions[SPANISH_SUPER_CUP]);
     } else {
-        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_0084cf50(year, (s32)&competitions[SPANISH_CUP]));
-        *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_008586b0(year, (s32)&competitions[SPANISH_SUPER_CUP]));
+        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_0084cf50(year, (s32)&competitions[SPANISH_CUP]);
+        *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)new fn_008586b0(year, (s32)&competitions[SPANISH_SUPER_CUP]);
     }
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;

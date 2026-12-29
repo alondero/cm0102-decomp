@@ -33,9 +33,9 @@ s32 create_russian_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_007eaa80(year, (s32)&competitions[RUSSIAN_PREMIER_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_007e9f30(year, (s32)&competitions[RUSSIAN_FIRST_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_007e9210(next_year, (s32)&competitions[RUSSIAN_CUP]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_007eaa80(year, (s32)&competitions[RUSSIAN_PREMIER_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_007e9f30(year, (s32)&competitions[RUSSIAN_FIRST_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_007e9210(next_year, (s32)&competitions[RUSSIAN_CUP]);
     Date date(27, 11, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

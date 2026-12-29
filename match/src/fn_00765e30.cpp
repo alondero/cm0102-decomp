@@ -12,7 +12,7 @@ struct fn_00765e30_00765ea0 : fn_00518640_00518690 { u8 gap_4[0xae]; Date m_b2; 
 fn_00765e30_00765ea0::fn_00765e30_00765ea0(u32 argument)
     : fn_00518640_00518690()
 {
-    u32 self = (u32)this;
-    *(u32 *)(self + 4u) = argument;
-    ((Cup2 *)self)->load_from_disk(1);
+    Cup2 *self = (Cup2 *)this;
+    self->competition = argument;
+    self->load_from_disk(1);
 }

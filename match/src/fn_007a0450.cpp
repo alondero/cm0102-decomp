@@ -20,7 +20,7 @@ void League::start_new_season_olympics()
         stats->close_stats_season(1);
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 stage = ((s32 *)this->child_stages)[index];
+        League *stage = (League *)((s32 *)this->child_stages)[index];
         if (stage != 0) {
             ((V0_0 *)stage)->call(1);
         }
@@ -28,5 +28,5 @@ void League::start_new_season_olympics()
     this->year += 4;
     this->is_stage_created = 0;
     this->current_stage = (Club *)-1;
-    if (((V8c_1 *)(s32)this)->call() == 0) REPORT_ERROR(olympics_source, 657);
+    if (((V8c_1 *)this)->call() == 0) REPORT_ERROR(olympics_source, 657);
 }

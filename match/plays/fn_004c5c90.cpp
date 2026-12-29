@@ -17,15 +17,15 @@ s8 League::update_for_date_conmebol_merc(Date *today, NewsObject2 *draw_news)
         u8 unused[512];
     } frame;
     s32 result = ((T *)frame.text_2)->set_date(1, 5, today->year, -1);
-    u16 year = *(u16 *)&today->year;
+    u16 year = today->year;
     *(Words2 *)(s32)frame.text = *(Words2 *)result;
     s32 day = *(s32 *)frame.text;
     if (*(s16 *)&frame.text[2] == (s16)year && (s16)day == (*today).day && this->year != year) {
-        ((V8_0 *)(s32)this)->call();
+        ((V8_0 *)this)->call();
     }
     if (this->is_stage_created == 0 && draw_news != 0) {
         *(Words2 *)(s32)frame.text = *(Words2 *)&Date(this->draw_day, (s16)(this->draw_year_offset + this->year));
-        if (*(Date *)(s32)frame.text == *(Date *)(s32)today) {
+        if (*(Date *)(s32)frame.text == *today) {
             pick_competition_entrants_conmebol_merc();
             if (create_table_entries_conmebol_merc() == 0) {
                 REPORT_ERROR(conmebol_merc_source, 918);
@@ -39,7 +39,7 @@ s8 League::update_for_date_conmebol_merc(Date *today, NewsObject2 *draw_news)
             for (s32 i = 0; i < 4; i++) {
                 create_group_stage_conmebol_merc(i);
             }
-            ((V5c_1 *)(s32)this)->call();
+            ((V5c_1 *)this)->call();
             free_memory((s32)this->entry_list);
             this->entry_list = 0;
             this->is_stage_created = (NewsObject2 *)1;

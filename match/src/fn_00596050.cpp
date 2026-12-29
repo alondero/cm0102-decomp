@@ -18,7 +18,7 @@ void League::split_reserve_divisions()
         if (found >= 20) {
             break;
         }
-        if (clubs_2->division != 0 && *(s32 *)clubs_2->division == FINNISH_FIRST_DIVISION) {
+        if (clubs_2->division != 0 && clubs_2->division->id == FINNISH_FIRST_DIVISION) {
             club[found++] = clubs_2;
         }
     }

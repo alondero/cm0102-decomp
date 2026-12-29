@@ -15,7 +15,7 @@ u32 format_club_season(u16 year, s32 club, s32 out, s32 size)
         return 0;
     }
     if (club != 0 && is_human_club((Club *)club) == 0) {
-        R *p = &((R *)(s32)nation_season_table)[here::fn_00669360(club)];
+        R *p = &((R *)nation_season_table)[here::fn_00669360(club)];
         if (p->v != 0) {
             if (year == 0) {
                 year = game_year;

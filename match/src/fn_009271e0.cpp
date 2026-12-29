@@ -21,7 +21,7 @@ s32 WelLgeCup::reward_club_for_fate(Club *club, s8 fate, s8 stage_index, s32 val
                 return 0;
             }
             if (fate == 0) {
-                staff_records->record_individual_award(club, this->competition, *(s16 *)(match + 50), *(s16 *)(*(s32 *)(*(s32 *)(this->field_c + 20) + 163) + *(s16 *)(match + 52) * 104 + 111), (s8)here::fn_004bf850(50, 100, *(s16 *)(match + 52), 5));
+                staff_records->record_individual_award(club, this->competition, *(s16 *)(match + 50), *(s16 *)(((Cup *)*(s32 *)(this->field_c + 20))->round_table + *(s16 *)(match + 52) * 104 + 111), (s8)here::fn_004bf850(50, 100, *(s16 *)(match + 52), 5));
                 return 0;
             }
             if (fate == 1) {

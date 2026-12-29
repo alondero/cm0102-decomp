@@ -6,10 +6,10 @@ void StaffRecords::reset_person_record(Person *arg)
     Person *dest_2;
     char *table;
     s32 dest;
-    if ((s32)*(u32 *)arg >= (s32)(*(u32 *)&person_count - 0x10u) && (s32)*(u32 *)arg < (s32)*(u32 *)&person_count) {
-        u32 origin = *(u32 *)&non_player_count;
+    if ((s32)arg->id >= (s32)((u32)person_count - 0x10u) && (s32)arg->id < (s32)person_count) {
+        u32 origin = non_player_count;
         table = this->staff_records;
-        dest = (s32)table + (*(u32 *)arg - *(u32 *)&person_count + origin + 0x10u) * 210u;
+        dest = (s32)table + ((u32)arg->id - (u32)person_count + origin + 0x10u) * 210u;
     } else {
         dest_2 = arg;
     }

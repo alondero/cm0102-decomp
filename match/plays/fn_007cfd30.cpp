@@ -31,8 +31,8 @@ void League::relegate_to_lower_leagues()
         if (division != 0) {
             nation = club->nation;
             if (nation != 0) {
-                s32 division_id = *(s32 *)division;
-                if ((division_id == PORTUGUESE_SECOND_DIVISION_B_NORTH || division_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL || division_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) && *(s32 *)nation == PORTUGAL) {
+                s32 division_id = division->id;
+                if ((division_id == PORTUGUESE_SECOND_DIVISION_B_NORTH || division_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL || division_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) && nation->id == PORTUGAL) {
                     ((s32 *)clubs_list)[(s16)count++] = (s32)club;
                 }
             }
@@ -43,7 +43,7 @@ void League::relegate_to_lower_leagues()
         parent = get_linked_club(team, (Person *)&out_info, 1);
         if (parent != 0 && out_info == 0) {
             parent_division = parent->division;
-            if (parent_division != 0 && *(s32 *)parent_division == PORTUGUESE_SECOND_DIVISION && *(s32 *)team->division != PORTUGUESE_PREMIER_DIVISION) {
+            if (parent_division != 0 && parent_division->id == PORTUGUESE_SECOND_DIVISION && team->division->id != PORTUGUESE_PREMIER_DIVISION) {
                 *(s8 *)(((WcAsiaLeague *)league)->get_team_entry(j) + 55) = 3;
                 ((Comp *)league)->send_promotion_news(this->competition, team, (u32)parent, 1);
             }

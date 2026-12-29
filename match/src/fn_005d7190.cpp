@@ -13,7 +13,7 @@ void complain_about_disliked_staff(Club *club)
     for (s32 left = 50; left != 0; left--) {
         person = *squad;
         if (person != 0) {
-            s32 contract = contract_manager_2->find_contract_with_club(person, club);
+            StaffContracts *contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
             if (contract != 0) {
                 player = *squad;
                 if (player->preferences != 0) {
@@ -25,19 +25,19 @@ void complain_about_disliked_staff(Club *club)
                             target = club->squad[index];
                             if (target != 0) {
                                 complainer = *squad;
-                                if (game_date.day % 14 + *(s32 *)complainer == 0) {
+                                if (game_date.day % 14 + complainer->id == 0) {
                                     if (target == club->manager) {
                                         post_friction_news(complainer, target, 0);
-                                        ((StaffContracts *)contract)->add_complaint(0x2000, 0);
+                                        contract->add_complaint(0x2000, 0);
                                         break;
                                     }
                                     if (target == club->assistant_manager) {
                                         post_friction_news(complainer, target, 1);
-                                        ((StaffContracts *)contract)->add_complaint(0x1000, 0);
+                                        contract->add_complaint(0x1000, 0);
                                         break;
                                     }
                                     post_friction_news(complainer, target, 2);
-                                    ((StaffContracts *)contract)->add_complaint(2048, 0);
+                                    contract->add_complaint(2048, 0);
                                 }
                             }
                             break;

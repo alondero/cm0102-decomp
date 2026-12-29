@@ -7,7 +7,7 @@ void before() {}
 void Media::format_press_question_news(s32 a1, s32 a2, CompText *a3)
 {
     u8 whole_frame[12120];
-    s32 self = (s32)this;
+    Media *self = this;
     s32 v1;
     s32 v2;
     Club *v3;
@@ -301,7 +301,7 @@ void Media::format_press_question_news(s32 a1, s32 a2, CompText *a3)
             if ((s32)v224->club->nation == *(s32 *)((s32)v226 + v2 * 5 + v225 * 64 + 83)) {
                 v49 = 1;
                 v222 = 0;
-                if (*(s32 *)v224->club->nation == ENGLAND) {
+                if (v224->club->nation->id == ENGLAND) {
                     v222 = 1;
                     v49 = 1;
                 }
@@ -313,7 +313,7 @@ void Media::format_press_question_news(s32 a1, s32 a2, CompText *a3)
             if (*(s32 *)((s32)v226 + v2 * 5 + v225 * 64 + 83) == (s32)v223) {
                 v49 = 1;
                 v222 = 0;
-                if (*(s32 *)v223 == ENGLAND) {
+                if (v223->id == ENGLAND) {
                     v222 = 1;
                     v49 = 1;
                 }
@@ -907,7 +907,7 @@ L62_l:;
                             v173 = v2 * 9;
                             if (v34 != 0) {
                                 v172 = (Club *)((s32)clubs + v2 * 5 + v173 * 64);
-                                v186 = *(s32 *)v172->nation;
+                                v186 = v172->nation->id;
                                 if (v169 != v186 && v170 != v186) {
                                     format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[1608], g_00a4eb10, v172->short_name_gender, v172->short_name_gender, competitions[v20].name_gender, competitions[v20].name_gender, v167, v167, v172->short_name_gender, v172->short_name_gender, v172->short_name, competitions[v20].name, (u32)*(u8 (*)[200])(s32)&whole_frame[1088], v172->short_name);
                                     goto L870_l;
@@ -916,7 +916,7 @@ L62_l:;
                                 goto L353_l;
                             }
                             v183 = (Club *)((s32)clubs + v2 * 5 + v173 * 64);
-                            v185 = *(s32 *)v183->nation;
+                            v185 = v183->nation->id;
                             if (v169 != v185 && v170 != v185) {
                                 v184 = v183->short_name;
                                 if (v170 > -1) {
@@ -1836,7 +1836,7 @@ L62_l:;
                         }
                     L627_l:;
                         ;
-                        strcat((char *)(s8 *)*(u8 (*)[5000])(s32)&whole_frame[1608], (char *)(s8 *)(u32)*(u8 (*)[500])(s32)&whole_frame[536]);
+                        strcat((char *)(s8 *)*(u8 (*)[5000])(s32)&whole_frame[1608], (char *)(u32)*(u8 (*)[500])(s32)&whole_frame[536]);
                         goto L870_l;
                     }
                 L320_l:;

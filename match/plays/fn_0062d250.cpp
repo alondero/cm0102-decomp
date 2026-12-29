@@ -89,7 +89,7 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
         REPORT_ERROR(injury_source, 2185);
         return -1;
     }
-    if (*(s32 *)player < person_count) {
+    if (player->id < person_count) {
         if (player->player == 0) {
             REPORT_ERROR(injury_source, 2198);
             return -1;
@@ -105,22 +105,22 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
                     value_20 = recurring_level;
                     if (recurring_level < 0) {
                         if (random_below(recurring_level / 10) == 0) {
-                            *(s8 *)(*(s32 *)player * 31 + *self + 18) = type;
-                            *(s8 *)(*(s32 *)player * 31 + *self + 19) = 1;
+                            *(s8 *)(player->id * 31 + *self + 18) = type;
+                            *(s8 *)(player->id * 31 + *self + 19) = 1;
                             return -1;
                         }
                         value_20 = recurring_level;
                     }
                     if (value_20 > 0) {
-                        *(s8 *)(*(s32 *)player * 31 + *self + 18) = type;
-                        *(s8 *)(*(s32 *)player * 31 + *self + 19) = recurring_level;
+                        *(s8 *)(player->id * 31 + *self + 18) = type;
+                        *(s8 *)(player->id * 31 + *self + 19) = recurring_level;
                         return -1;
                     }
                 }
                 return -1;
             }
             text_7 = (char *)*self;
-            value_18 = *(s32 *)player * 31;
+            value_18 = player->id * 31;
             value_19 = value_18 + (s32)text_7;
             value_17 = *(s32 *)(value_18 + (s32)text_7 + 14);
             if (value_17 != -1) {
@@ -134,9 +134,9 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
                 ((FileLlist *)self[3])->append_file_record(first_offset, last_offset, (char *)record);
                 *(s8 *)record = -1;
                 text_6 = 0;
-                *(s32 *)(*(s32 *)player * 31 + *self + 14) = -1;
+                *(s32 *)(player->id * 31 + *self + 14) = -1;
             }
-            *(s8 *)(*(s32 *)player * 31 + *self + 29) = type;
+            *(s8 *)(player->id * 31 + *self + 29) = type;
             text_4 = (char *)self[1];
             if (text_4 != text_6) {
                 text_5 = text_4;
@@ -254,11 +254,11 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
             limit_6 = value_5;
             *(s32 *)frame.text = (u16)value_5;
             for (j = 0; j < limit_6; j++) {
-                if (*(u8 *)(*(s32 *)player * 79 + (s32)person_contract_index + 10) >= 100) {
+                if (*(u8 *)(player->id * 79 + (s32)person_contract_index + 10) >= 100) {
                     break;
                 }
                 if (random_below(player->player->natural_fitness * 5 + 12) == 0) {
-                    *(s8 *)(*(s32 *)player * 79 + (s32)person_contract_index + 10) += 1;
+                    *(s8 *)(player->id * 79 + (s32)person_contract_index + 10) += 1;
                 }
             }
             if (is_starting == 0) {
@@ -266,14 +266,14 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
                 if (club_2 != 0) {
                     is_managed_by_human_2 = (Club *)is_managed_by_human(club_2, 0, 1, 0, 0);
                     if (is_managed_by_human_2 == 0 && value_5 >= 100 && has_first_contract_flag(player, is_managed_by_human_2) == 0) {
-                        transfer_manager_2 = (TransferManager *)(g_00de1f54);
+                        transfer_manager_2 = (TransferManager *)g_00de1f54;
                         if (transfer_manager_2 != 0) {
-                            *(s8 *)((s32)transfer_manager_2->player_search->club_budgets + *(s32 *)player->club * 9 + 8) = 100;
+                            *(s8 *)((s32)transfer_manager_2->player_search->club_budgets + player->club->id * 9 + 8) = 100;
                         }
                     }
                 }
                 if (limit_6 >= random_below(50) + 30) {
-                    transfer_manager = (TransferManager *)(g_00de1f54);
+                    transfer_manager = (TransferManager *)g_00de1f54;
                     if (transfer_manager != 0) {
                         player_search = transfer_manager->player_search;
                         if (player_search != 0) {
@@ -302,7 +302,7 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
             }
             ((Injury *)self)->update_player_fitness(player);
             ((Injury *)self)->send_injury_news(player, self[1] + value, competition_id);
-            *(s32 *)(*(s32 *)player * 31 + *self + 14) = i;
+            *(s32 *)(player->id * 31 + *self + 14) = i;
             value_2 = recurring_level;
             if (recurring_level != 0) {
                 value_2 = recurring_level;
@@ -310,9 +310,9 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
                     value_2 = recurring_level;
                     if (recurring_level < 0) {
                         if (random_below(recurring_level / 10) == 0) {
-                            *(s8 *)(*(s32 *)player * 31 + *self + 18) = type;
+                            *(s8 *)(player->id * 31 + *self + 18) = type;
                             if (random_below(recurring_level) == 0) {
-                                *(s8 *)(*(s32 *)player * 31 + *self + 19) = 1;
+                                *(s8 *)(player->id * 31 + *self + 19) = 1;
                             }
                             value_2 = recurring_level;
                             goto L97_l;
@@ -320,8 +320,8 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
                         value_2 = recurring_level;
                     }
                     if (value_2 > 0) {
-                        *(s8 *)(*(s32 *)player * 31 + *self + 18) = type;
-                        *(s8 *)(*(s32 *)player * 31 + *self + 19) = value_2;
+                        *(s8 *)(player->id * 31 + *self + 18) = type;
+                        *(s8 *)(player->id * 31 + *self + 19) = value_2;
                     }
                 }
             }
@@ -333,12 +333,12 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
                     ((T *)competition_manager_2)->replace_injured_player((s32)player, *(s16 *)(self[1] + value + 40));
                 }
             }
-            *(s8 *)(*(s32 *)player * 31 + *self + 28) = 0;
-            ((Injury *)self)->inflict_recurring_injury(*(s32 *)player * 31 + *self, self[1] + value);
-            pointer = (s8 *)(*self + *(s32 *)player * 31);
+            *(s8 *)(player->id * 31 + *self + 28) = 0;
+            ((Injury *)self)->inflict_recurring_injury(player->id * 31 + *self, self[1] + value);
+            pointer = (s8 *)(*self + player->id * 31);
             if (pointer[18] == type && value_2 >= 0) {
                 pointer[19]++;
-                limit_5 = *(s8 *)(*(s32 *)player * 31 + *self + 19);
+                limit_5 = *(s8 *)(player->id * 31 + *self + 19);
                 if (limit_5 > 1) {
                     limit_4 = -*(s16 *)((u32)g_009e7adb + value_3) + 200;
                     if (limit_4 <= 5) {
@@ -402,7 +402,7 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, Preferences 
             if (notify != 0 && (type == 1 || type == 0 || type == 2)) {
                 club = player->club;
                 if (club != 0) {
-                    ((T *)self)->add_injury_outbreak((u32)&game_date, type, *(s32 *)club, 0);
+                    ((T *)self)->add_injury_outbreak((u32)&game_date, type, club->id, 0);
                 }
             }
             return i;

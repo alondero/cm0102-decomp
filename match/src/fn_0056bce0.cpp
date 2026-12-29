@@ -31,13 +31,13 @@ u32 EngAutoCup::create_final()
         }
     }
     for (s32 j = 0; j < this->team_count; j++) {
-        if (*(s8 *)(*(s32 *)(*(s32 *)this->stages + 167) + j * 6 + 5) == 1) {
-            finalists[1] = *(s32 *)(*(s32 *)(*(s32 *)this->stages + 167) + j * 6);
+        if (*(s8 *)((s32)((Cup *)*(s32 *)this->stages)->entrants + j * 6 + 5) == 1) {
+            finalists[1] = *(s32 *)((s32)((Cup *)*(s32 *)this->stages)->entrants + j * 6);
             break;
         }
     }
-    s32 value = ((V3c_0 *)(s32)this)->call(1, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
-    *(s32 *)(this->stages + 4) = (s32)(u32)(new fn_00522e00((s32)this, 2, (s32)finalists, *(s32 *)&frame__0, (s32)this->competition, value, this->year, 1, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
+    s32 value = ((V3c_0 *)this)->call(1, (u32)&frame__0, (u32)&frame__4, 0);
+    *(s32 *)(this->stages + 4) = (s32)new fn_00522e00((s32)this, 2, (s32)finalists, *(s32 *)&frame__0, (s32)this->competition, value, this->year, 1, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     here::fn_009452ca(value);
     if (*(s32 *)(this->stages + 4) == 0) {
         {

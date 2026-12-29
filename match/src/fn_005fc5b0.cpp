@@ -18,13 +18,13 @@ char *HumanManager::get_manager_folder(char *person, s8 kind)
         return 0;
     }
     if (kind == 1) {
-        return (char *)(*(s32 *)this + i * 0xa6ef + *(s8 *)(*(s32 *)this + i * 0xa6ef + 0x9a69) * 0x1ecd + 0x18f1);
+        return (char *)(this->field_0 + i * 0xa6ef + *(s8 *)(this->field_0 + i * 0xa6ef + 0x9a69) * 0x1ecd + 0x18f1);
     }
     if (kind == 3) {
-        return (char *)(*(s32 *)this + i * 0xa6ef + 0xa0bc);
+        return (char *)(this->field_0 + i * 0xa6ef + 0xa0bc);
     }
     if (kind == 2) {
-        return (char *)(*(s32 *)this + i * 0xa6ef + 0x9ba8);
+        return (char *)(this->field_0 + i * 0xa6ef + 0x9ba8);
     }
-    return (char *)(*(s32 *)this + i * 0xa6ef + 0xa5d0);
+    return (char *)(this->field_0 + i * 0xa6ef + 0xa5d0);
 }

@@ -8,7 +8,7 @@ void before() {}
 
 u32 T::set_option(u32 flag)
 {
-    s32 self = (s32)this;
+    GameConfig *self = (GameConfig *)this;
     char unused[260];
     u8 frame[4];
     s32 result;
@@ -27,16 +27,16 @@ u32 T::set_option(u32 flag)
                     switch ((s32)value_3) {
                     case 7:
                     case 15:
-                        value = *(s32 *)(self + 4) & 0xffffffe7u;
+                        value = self->options & 0xffffffe7u;
                         goto L60_l;
                     case 31:
                     case 63:
-                        *(s32 *)(self + 4) = *(s32 *)(self + 4) & 0xffffff9fu | flag;
+                        self->options = self->options & 0xffffff9fu | flag;
                         goto L61_l;
                     case 0:
                     case 1:
                     case 3:
-                        value = *(s32 *)(self + 4) & 0xfffffff8u;
+                        value = self->options & 0xfffffff8u;
                         goto L60_l;
                     case 127:
                         break;
@@ -44,11 +44,11 @@ u32 T::set_option(u32 flag)
                         goto L58_l;
                     }
                 }
-                value_2 = *(s32 *)(self + 4) & 0xfffffe7fu | flag;
-                *(s32 *)(self + 4) = value_2;
+                value_2 = self->options & 0xfffffe7fu | flag;
+                self->options = value_2;
                 sound_manager_3 = sound_manager;
                 if ((s8)(value_2 & 128) != 0 && sound_manager_3 == 0) {
-                    sound_manager_4 = (u32)(new fn_0084ca80());
+                    sound_manager_4 = (u32)new fn_0084ca80();
                     sound_manager = (SpaCup *)sound_manager_4;
                     if (sound_manager_4 != 0 && *(s32 *)(sound_manager_4 + 44) != 0) {
                         sound_manager->play_sound_file(2, build_file_path(media_folder, g_009cd25c), 0);
@@ -81,7 +81,7 @@ u32 T::set_option(u32 flag)
                     if (flag != 512 && flag != 1024 && flag != 2048) {
                         goto L58_l;
                     }
-                    *(s32 *)(self + 4) = *(s32 *)(self + 4) & 0xfffff1ffu | flag;
+                    self->options = self->options & 0xfffff1ffu | flag;
                     goto L61_l;
                 }
             } else if (flag != 0x2000) {
@@ -90,12 +90,12 @@ u32 T::set_option(u32 flag)
                 }
                 goto L34_l;
             }
-            value = *(s32 *)(self + 4) & 0xffffcfffu;
+            value = self->options & 0xffffcfffu;
             goto L60_l;
         }
     L34_l:;
         ;
-        *(s32 *)(self + 4) = *(s32 *)(self + 4) & 0xffff3fffu | flag;
+        self->options = self->options & 0xffff3fffu | flag;
         goto L61_l;
     }
     if (flag <= 0x400000) {
@@ -107,7 +107,7 @@ u32 T::set_option(u32 flag)
                             goto L58_l;
                         }
                     } else {
-                        value = *(s32 *)(self + 4) & 0xfffcffffu;
+                        value = self->options & 0xfffcffffu;
                         goto L60_l;
                     }
                 }
@@ -117,7 +117,7 @@ u32 T::set_option(u32 flag)
                 }
                 goto L54_l;
             }
-            *(s32 *)(self + 4) = *(s32 *)(self + 4) & 0xffe3ffffu | flag;
+            self->options = self->options & 0xffe3ffffu | flag;
             goto L61_l;
         }
     } else {
@@ -131,18 +131,18 @@ u32 T::set_option(u32 flag)
                     goto L54_l;
                 }
             }
-            *(s32 *)(self + 4) = *(s32 *)(self + 4) & 0xf8ffffffu | flag;
+            self->options = self->options & 0xf8ffffffu | flag;
             goto L61_l;
         }
         if (flag != 0x20000000 && flag != 0x40000000) {
             goto L58_l;
         }
-        value = *(s32 *)(self + 4) & 0x9fffffffu;
+        value = self->options & 0x9fffffffu;
         goto L60_l;
     }
 L54_l:;
     ;
-    value = *(s32 *)(self + 4) & 0xff1fffffu;
+    value = self->options & 0xff1fffffu;
     goto L60_l;
 L58_l:;
     ;
@@ -151,7 +151,7 @@ L58_l:;
     return result;
 L60_l:;
     ;
-    *(s32 *)(self + 4) = value | flag;
+    self->options = value | flag;
 L61_l:;
     ;
     result = 1;

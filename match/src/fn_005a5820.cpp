@@ -9,19 +9,19 @@ void FinlandAwards::expire_awards()
 {
     s32 entry;
     Person *person;
-    *(s32 *)(*(s32 *)this + 10) = *(s32 *)(*(s32 *)this + 2);
-    for (s32 index = 0; index < *(s16 *)*(s32 *)this; index++) {
-        entry = ((LinkedList *)*(s32 *)this)->next_item();
+    this->field_0->field_a = this->field_0->field_2;
+    for (s32 index = 0; index < this->field_0->field_0; index++) {
+        entry = this->field_0->next_item();
         if (entry == 0) {
             return;
         }
         if (((T *)&game_date)->fn_00456740(*(s32 *)(entry + 6), *(s32 *)(entry + 10)) != 0) {
-            ((LinkedList *)*(s32 *)this)->remove_matching_item((char *)entry);
+            this->field_0->remove_matching_item((char *)entry);
             break;
         }
     }
     this->awards->field_a = this->awards->field_2;
-    for (s32 index_b = 0; index_b < *(s16 *)this->awards; index_b++) {
+    for (s32 index_b = 0; index_b < this->awards->field_0; index_b++) {
         s32 entry_b = this->awards->next_item();
         if (entry_b == 0) {
             break;

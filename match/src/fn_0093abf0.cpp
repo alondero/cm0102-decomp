@@ -6,7 +6,7 @@ void fn_0093abf0(Ctx *c)
 {
     u8 *o = c->obj;
     s32 n = *--c->sp;
-    E *e = *(E **)(s32)(o + 144) + n;
+    E *e = *(E **)(o + 144) + n;
     u8 *s = *(u8 **)((s32)(o + 156) + e->idx * 4) + e->off;
     ((void (*)(Ctx *, u8 *, u8 *))*(s32 *)((u8 *)c + 78))(c, s, s + e->len);
 }

@@ -8,8 +8,8 @@ struct fn_006b7e50 { u8 gap_0[0x4796]; fn_006eada0_006ebd60 m_4796[40]; u8 gap_8
 
 fn_006b7e50::fn_006b7e50()
 {
-    s32 self = (s32)this;
+    MatchEng *self = (MatchEng *)this;
     u8 frame[4];
-    ((MatchOfficial *)(self + 0xf5b2))->construct_match_official();
-    *(s32 *)(self + 0x478e) = 0;
+    ((MatchOfficial *)((s32)self + 0xf5b2))->construct_match_official();
+    self->field_478e = 0;
 }

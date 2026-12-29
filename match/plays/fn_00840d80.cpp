@@ -173,7 +173,7 @@ u32 ShortlistManager::calculate_transfer_offer(Club *club, Person *person, Perso
     } else {
         search_flags = 0x5882;
         flags = 0x5882;
-        if (*(s32 *)((s32)slot + 15) == *(s32 *)person) {
+        if (*(s32 *)((s32)slot + 15) == person->id) {
             search_flags = 0x5882;
             flags = 0x5882;
             if (person->club == club) {
@@ -209,7 +209,7 @@ u32 ShortlistManager::calculate_transfer_offer(Club *club, Person *person, Perso
     search_flags = flags;
 L28_l:;
     ;
-    if (((Bits0_1 *)(s32)&slot->national_job_nation)->field != 0) {
+    if (((Bits0_1 *)&slot->national_job_nation)->field != 0) {
         value_33 = (u8)(has_contract_status_flags_database(person, 0) != 0 ? 16 : 6);
     }
     if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
@@ -352,8 +352,8 @@ L81_l:;
     ;
     value_31 = *(s32 *)asking_price;
     if (value_31 >= 0 && value_31 >= budget - 0x2710) {
-        if (((Bits0_1 *)(s32)&slot->national_job_nation)->field == 0) {
-            value_32 = ((Bits0_4 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11))->field;
+        if (((Bits0_1 *)&slot->national_job_nation)->field == 0) {
+            value_32 = ((Bits0_4 *)(person->id * 79 + (s32)person_contract_index + 11))->field;
             if (value_32 != 0) {
                 number_32 = (double)(value_31 + 0x1388);
                 number_31 = (pow((double)value_32, 2.0) * 0.01 + 1.0) * (double)value_31;
@@ -477,7 +477,7 @@ L81_l:;
                                 } else {
                                     value_2 = reputation;
                                 }
-                                number_8 = (double)*(s16 *)(*(s32 *)club * 9 + (s32)this->club_budgets + 5) / (double)value_2;
+                                number_8 = (double)*(s16 *)(club->id * 9 + (s32)this->club_budgets + 5) / (double)value_2;
                                 if (number_8 < 1.0) {
                                     number_8 = 1.0;
                                 } else if (number_8 > 1.2) {
@@ -540,7 +540,7 @@ L81_l:;
                                 } else {
                                     value_4 = reputation_2;
                                 }
-                                number_12 = (double)*(s16 *)(*(s32 *)club * 9 + (s32)this->club_budgets + 5) / (double)value_4;
+                                number_12 = (double)*(s16 *)(club->id * 9 + (s32)this->club_budgets + 5) / (double)value_4;
                                 if (number_12 < 1.0) {
                                     number_12 = 1.0;
                                 } else if (number_12 > 1.2) {
@@ -785,7 +785,7 @@ L81_l:;
                     }
                 }
             }
-            nation = *(s32 *)club->nation;
+            nation = club->nation->id;
             if (nation == PORTUGAL) {
                 if (number_3 < 6000000.0) {
                     { double k = number_3 * 1.6666666666666668e-07; number_3 = number_3 * (k * 0.6 + 0.3); }
@@ -804,7 +804,7 @@ L81_l:;
             }
             return (s32)number_3;
         }
-    } else if (((Bits0_1 *)(s32)&slot->national_job_nation)->field == 0) {
+    } else if (((Bits0_1 *)&slot->national_job_nation)->field == 0) {
         return 0;
     }
     if (has_contract_status_flags_database(person, 0) != 0) {

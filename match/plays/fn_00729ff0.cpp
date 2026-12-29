@@ -116,7 +116,7 @@ u32 MatchStats::build_match_record(MatchEng *match, char *record, s32 events)
     if (value_24 > -1) {
         player = (Player *)*(s32 *)(*(s32 *)g_00ae23bc + value_24 * 110 + 97);
         if (player != 0) {
-            *(s32 *)(record + 60) = *(s32 *)player;
+            *(s32 *)(record + 60) = player->id;
             goto L15_l;
         }
     }
@@ -136,7 +136,7 @@ L15_l:;
     *(s16 *)(record + 77) = match->match_clock / 11;
     *(s16 *)(record + 79) = match->period_end_clock;
     *(s16 *)(record + 81) = match->field_8ed2;
-    record[76] = *(s8 *)match;
+    record[76] = match->field_0;
     match_period = match->match_period;
     if (match_period != 1 && match_period != 4) {
         *(s32 *)(record + 83) = 0;
@@ -418,7 +418,7 @@ L68_l:;
             ;
             person_2 = (Person *)*(s32 *)value;
             if (person_2 != 0) {
-                value_6 = *(s32 *)person_2;
+                value_6 = person_2->id;
             } else {
                 value_6 = -1;
             }

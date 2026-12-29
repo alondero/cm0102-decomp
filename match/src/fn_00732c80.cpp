@@ -23,7 +23,7 @@ void Media::add_player_response_news(Person *person, Club *club, s32 topic, s8 r
         contract = contract_manager_2->find_contract_with_club(person, club);
         if (contract != 0) {
             Message message(3034, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&message)->set_value(0, person->id);
             ((NewsObject *)&message)->set_value(1, person->first_name->id);
             ((NewsObject *)&message)->set_value(2, person->second_name->id);
             common_name = person->common_name;
@@ -32,12 +32,12 @@ void Media::add_player_response_news(Person *person, Club *club, s32 topic, s8 r
             } else {
                 ((NewsObject *)&message)->set_value(3, -1);
             }
-            ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+            ((NewsObject *)&message)->set_value(4, club->id);
             entry_count = this->entry_count;
             count = 0;
             if (entry_count > 0) {
-                value_4 = *(s32 *)person;
-                value_3 = *(s32 *)this + 16;
+                value_4 = person->id;
+                value_3 = (s32)this->field_0 + 16;
                 do {
                     if (*(s32 *)(value_3 - 8) == value_4 && *(s8 *)value_3 == 2) {
                         goto L18_l;
@@ -109,14 +109,14 @@ void Media::add_player_response_news(Person *person, Club *club, s32 topic, s8 r
                 break;
             }
             ((NewsObject *)&message)->set_value(7, variant);
-            ((NewsObject *)&message)->set_value(8, *(s32 *)club->manager);
+            ((NewsObject *)&message)->set_value(8, club->manager->id);
             ((NewsObject *)&message)->set_value(9, club->manager->first_name->id);
             ((NewsObject *)&message)->set_value(10, club->manager->second_name->id);
             ((NewsObject *)&message)->set_value(11, club->manager->common_name->id);
             ((NewsObject *)&message)->set_value(12, 0x420e9);
             assistant_manager = club->assistant_manager;
             if (assistant_manager != 0) {
-                ((NewsObject *)&message)->set_value(13, *(s32 *)assistant_manager);
+                ((NewsObject *)&message)->set_value(13, assistant_manager->id);
                 ((NewsObject *)&message)->set_value(14, club->assistant_manager->first_name->id);
                 ((NewsObject *)&message)->set_value(15, club->assistant_manager->second_name->id);
                 ((NewsObject *)&message)->set_value(16, club->assistant_manager->common_name->id);

@@ -40,7 +40,7 @@ fn_0042d2c0_0042d540::fn_0042d2c0_0042d540(s16 year, s32 competition)
                         REPORT_ERROR(bra_nat_third_source, 97);
                         return;
                     } else {
-                        new_stats = (CompStats *)(u32)(new fn_0049ee70(self));
+                        new_stats = (CompStats *)new fn_0049ee70(self);
                         *(s32 *)(self + 8) = (s32)new_stats;
                         if (new_stats == 0) {
                             REPORT_ERROR(bra_nat_third_source, 104);

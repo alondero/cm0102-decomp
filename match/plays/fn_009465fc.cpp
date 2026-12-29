@@ -12,12 +12,12 @@ extern "C" u32 fn_009465fc(u32 value)
     s32 value_5;
     s32 value_6;
     if (g_00de3048 == 0) {
-        result = *(s32 *)&value;
+        result = value;
         if (result >= 65 && result <= 90) {
             result += 32;
         }
     } else {
-        result = *(s32 *)&value;
+        result = value;
         if (result < 256) {
             if (max_char_bytes > 1) {
                 value_6 = fn_0094c322(result, 1);

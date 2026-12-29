@@ -11,7 +11,7 @@ void League::create_period_group(s8 period)
     s32 value;
     s16 count;
     s32 value_2;
-    s32 child_stage;
+    League *child_stage;
     s32 unused;
     s32 value_3;
     s32 value_4;
@@ -50,8 +50,8 @@ void League::create_period_group(s8 period)
         value_3 = 8;
     L12_l:;
         ;
-        child_stage = (u32)(new fn_0068b100((s32)this, this->team_count, teams, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)text, this->year, period, value_4, 0, 1, 0, 34, (s8)value_3, 0, 2));
-        ((s32 *)this->child_stages)[period] = child_stage;
+        child_stage = (League *)new fn_0068b100((s32)this, this->team_count, teams, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)text, this->year, period, value_4, 0, 1, 0, 34, (s8)value_3, 0, 2);
+        ((s32 *)this->child_stages)[period] = (s32)child_stage;
         team_count = this->team_count;
         value = 0;
         *(s32 *)&text[4] = 0;

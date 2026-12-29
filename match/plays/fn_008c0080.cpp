@@ -56,15 +56,15 @@ void TransferManager::accept_offer(Person *offer_ref, s32 mark_read)
     s32 value_5;
     news_count = 0;
     Search search;
-    record = (s32 *)*(s32 *)offer_ref;
+    record = (s32 *)offer_ref->id;
     person_2 = (Person *)(*(s32 *)g_00ae23bc + record[3] * 110);
     buying_club = &clubs[record[2]];
     selling_club = club_unless_5(person_2);
-    offer = (TransferOffer *)*(s32 *)offer_ref;
+    offer = (TransferOffer *)offer_ref->id;
     offer->refusal_count = 0;
     if (mark_read != 0) {
         offer->field_2d = 1;
-        this->player_search->flag_interested_club_slots(person_2, buying_club, (LinkedList *)*(s32 *)*(s32 *)offer_ref);
+        this->player_search->flag_interested_club_slots(person_2, buying_club, (LinkedList *)*(s32 *)offer_ref->id);
     }
     value_5 = (s32)&offer->buying_club_id;
     offer->refusal_count = 0;
@@ -122,21 +122,21 @@ void TransferManager::accept_offer(Person *offer_ref, s32 mark_read)
             }
         L29_l:;
             ;
-            if (*(u8 *)&offer->refusal_count < 3) {
+            if ((u8)offer->refusal_count < 3) {
                 goto L36_l;
             }
         L30_l:;
             ;
-            linked_list = (LinkedList *)*(s32 *)offer;
+            linked_list = offer->field_0;
             if (linked_list != 0) {
                 linked_list->field_a = linked_list->field_2;
-                item_3 = ((LinkedList *)*(s32 *)offer)->next_item();
+                item_3 = offer->field_0->next_item();
                 if (item_3 != 0) {
                     do {
-                        if (((T *)this)->fn_008d0d90(((s32 *)*(s32 *)this)[*(s32 *)item_3]) == 0) {
+                        if (((T *)this)->fn_008d0d90(((s32 *)this->field_0)[*(s32 *)item_3]) == 0) {
                             goto L36_l;
                         }
-                        item_3 = ((LinkedList *)*(s32 *)offer)->next_item();
+                        item_3 = offer->field_0->next_item();
                     } while (item_3 != 0);
                 }
             }
@@ -173,7 +173,7 @@ void TransferManager::accept_offer(Person *offer_ref, s32 mark_read)
                     club = (Club *)(contract_manager_2->calculate_player_value(exchange_person, buying_club, 0, -1, 0) + (s32)offer->fee);
                     post_player_removed_news(offer, exchange_person, club);
                     offer->exchange_list->remove_matching_item(item_2);
-                    *(s8 *)((s32)this->person_flags + *(s32 *)exchange_person * 8 + 2) -= 1;
+                    *(s8 *)((s32)this->person_flags + exchange_person->id * 8 + 2) -= 1;
                     offer->fee = club;
                     if (selling_club != 0 && is_managed_by_human(selling_club, 0, 1, 0, 0) == 0) {
                         player_decides_on_offers(offer_ref, 1);
@@ -192,7 +192,7 @@ void TransferManager::accept_offer(Person *offer_ref, s32 mark_read)
                         }
                     L52_l:;
                         ;
-                        if (*(u8 *)&offer->refusal_count >= 3) {
+                        if ((u8)offer->refusal_count >= 3) {
                             goto L55_l;
                         }
                     }

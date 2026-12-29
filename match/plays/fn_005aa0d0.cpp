@@ -3,21 +3,21 @@
 void FixMan::clear_fixture_days()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    FixMan *self = this;
     FixMan *fix_man;
     s32 *pointer;
     CompScreens *comp_screens;
     CompScreens *comp_screens_2;
     CompScreens *comp_screens_3;
-    s32 value = *(s32 *)(self + 0x1128);
+    CompScreens *value = (CompScreens *)self->news_list;
     if (value != 0) {
-        ((CompScreens *)value)->delete_all_items();
-        delete_object(value);
+        value->delete_all_items();
+        delete_object((s32)value);
     }
-    if (((FixMan *)self)->save_fixture_file(0) == 0) {
+    if (self->save_fixture_file(0) == 0) {
         REPORT_ERROR(fix_man_source, 227);
     }
-    pointer = (s32 *)(self + 8);
+    pointer = (s32 *)((s32)self + 8);
     for (s32 left = 366; left != 0; left--) {
         s16 count = 0;
         if (active_nation_count > 0) {
@@ -62,12 +62,12 @@ void FixMan::clear_fixture_days()
         free_memory(*pointer);
         pointer += 3;
     }
-    if (*(s8 *)(self + 0x1183) != 0) {
-        fix_man = (FixMan *)*(s32 *)(self + 0x112c);
+    if (self->field_1183 != 0) {
+        fix_man = self->other_year_fixtures;
         if (fix_man != 0) {
             fix_man->clear_fixture_days();
             delete_object((s32)fix_man);
-            *(s32 *)(self + 0x112c) = 0;
+            self->other_year_fixtures = 0;
         }
         free_memory((s32)club_dates);
         club_dates = 0;

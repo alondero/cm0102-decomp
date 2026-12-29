@@ -17,14 +17,14 @@ fn_0091e200::~fn_0091e200()
 {
     void *self = (void *)this;
     char *pointer;
-    ((League *)self)->free_table((NewsObject2 *)(void *)0);
+    ((League *)self)->free_table((NewsObject2 *)0);
     pointer = (char *)*(u32 *)((u32)self + 0xbau);
-    if ((u32)pointer != 0u) {
+    if (pointer != 0u) {
         free_memory((s32)pointer);
         *(u32 *)((u32)self + 0xbau) = 0u;
     }
     pointer = (char *)*(u32 *)((u32)self + 0xefu);
-    if ((u32)pointer != 0u) {
+    if (pointer != 0u) {
         free_memory((s32)pointer);
     }
     u32 count = *(u32 *)((u32)self + 0x30u);
@@ -33,21 +33,21 @@ fn_0091e200::~fn_0091e200()
         do {
             pointer = (char *)*(u32 *)((u32)self + 0x0cu);
             pointer = (char *)((u32 *)pointer)[index];
-            if ((u32)pointer != 0u) {
-                ((V0_0 *)(u32)pointer)->call(1u);
+            if (pointer != 0u) {
+                ((V0_0 *)pointer)->call(1u);
             }
             count = *(u32 *)((u32)self + 0x30u);
             ++index;
         } while ((s32)index <= (s32)count);
     }
     pointer = (char *)*(u32 *)((u32)self + 0x0cu);
-    if ((u32)pointer != 0u) {
+    if (pointer != 0u) {
         free_memory((s32)pointer);
         *(u32 *)((u32)self + 0x0cu) = 0u;
     }
     pointer = (char *)*(u32 *)((u32)self + 8u);
-    if ((u32)pointer != 0u) {
+    if (pointer != 0u) {
         ((T *)pointer)->fn_0049f450();
-        delete_object((s32)(void *)pointer);
+        delete_object((s32)pointer);
     }
 }

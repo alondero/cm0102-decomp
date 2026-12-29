@@ -28,7 +28,7 @@ u32 TransferManager::read_offer(s32 idx)
             }
             return result;
         } else {
-            offer = (s8 *)((s32 *)*(s32 *)this)[idx];
+            offer = (s8 *)((s32 *)this->field_0)[idx];
             if (offer != 0) {
                 if (offer[31] != 1) {
                     offer[44] = offer[44] == 6 ? 8 : 7;

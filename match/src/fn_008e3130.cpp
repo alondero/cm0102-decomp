@@ -12,11 +12,11 @@ void TransferManager::post_permit_granted_news(Person *person, Club *club, Trans
     s8 club_count_2 = collect_interested_clubs(offer, 3, (u32)clubs_2, 30);
     if (club_count_2 != 0) {
         Message news(4026, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
-        ((NewsObject *)&news)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&news)->set_value(4, club->id);
         if (club_unless_5(person) != 0) {
             own_club_id = *(s32 *)club_unless_5(person);
         } else {

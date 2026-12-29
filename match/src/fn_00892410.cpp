@@ -21,14 +21,14 @@ void League::start_new_season_swe_second()
         stats->close_stats_season(1);
     }
     for (s32 i = 0; i <= (s32)this->current_stage; i++) {
-        s32 group = ((s32 *)this->child_stages)[i];
+        League *group = (League *)((s32 *)this->child_stages)[i];
         if (group != 0) {
             ((V0_0 *)group)->call(1);
         }
     }
     this->year++;
     this->current_stage = (Club *)-1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(swe_second_source, 524);
         return;
     }
@@ -47,6 +47,6 @@ void League::start_new_season_swe_second()
     for (s32 j = 0; j < 5; j++) {
         build_swe_second_group(j);
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
     officials_2->refresh_competition_officials(this->competition);
 }

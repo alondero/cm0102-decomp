@@ -19,15 +19,15 @@ u32 ItalyRules::can_register_signing(Club *club, Person *person, Club *other_clu
     other_count = 0;
     eu_count = 0;
     non_eu_count = 0;
-    if (*(s32 *)club->nation == TURKEY && (club->division == 0 || *(s32 *)club->division != TURKISH_PREMIER_DIVISION)) {
+    if (club->nation->id == TURKEY && (club->division == 0 || club->division->id != TURKISH_PREMIER_DIVISION)) {
         foreign_limit = 0;
-    } else if (*(s32 *)club->nation == SPAIN) {
-        if (club->division != 0 && *(s32 *)club->division == SPANISH_FIRST_DIVISION) {
+    } else if (club->nation->id == SPAIN) {
+        if (club->division != 0 && club->division->id == SPANISH_FIRST_DIVISION) {
             non_eu_limit = 4;
         } else {
             if (club->division != 0) {
                 non_eu_limit = 3;
-                if (*(s32 *)club->division == SPANISH_SECOND_DIVISION) {
+                if (club->division->id == SPANISH_SECOND_DIVISION) {
                     goto L11_l;
                 }
             }
@@ -67,7 +67,7 @@ L11_l:;
     }
 L27_l:;
     ;
-    if (this->nation != 0 && this->nation->continent != 0 && *(s32 *)this->nation->continent == EUROPE && person != 0 && is_foreign_player(person, club->nation, 1) != 0 && is_eu_person(person, club->nation) == 0 && non_eu_limit != -1) {
+    if (this->nation != 0 && this->nation->continent != 0 && this->nation->continent->id == EUROPE && person != 0 && is_foreign_player(person, club->nation, 1) != 0 && is_eu_person(person, club->nation) == 0 && non_eu_limit != -1) {
         count = 0;
         squad_entry = club->squad;
         while (count < 50) {

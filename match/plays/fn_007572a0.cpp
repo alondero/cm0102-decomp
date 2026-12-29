@@ -6,7 +6,7 @@ void before() {}
 void Media::format_match_incident_news(s32 news, s32 full, CompText *comp_text)
 {
     u8 whole_frame[1288];
-    s32 self = (s32)this;
+    Media *self = this;
     s32 value;
     s32 person_index;
     s32 value_2;
@@ -117,7 +117,7 @@ void Media::format_match_incident_news(s32 news, s32 full, CompText *comp_text)
         format_text((char *)(u32)*(u8 (*)[400])(s32)&whole_frame[76], g_00a21dc0, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
     L33_l:;
         ;
-        strcat(text_buffer, (char *)(s8 *)(u32)*(u8 (*)[400])(s32)&whole_frame[76]);
+        strcat(text_buffer, (char *)(u32)*(u8 (*)[400])(s32)&whole_frame[76]);
     L40_l:;
         ;
         value_7 = club_index * 581;

@@ -26,7 +26,7 @@ s32 compare_by_club_squad(s32 left, s32 right)
             return -1;
         }
         if (left_club != right_club) {
-            return *(s32 *)left_club - *(s32 *)right_club;
+            return left_club->id - right_club->id;
         }
         left_flags = left_person->playing_squad;
         if ((s8)(left_flags & 4) != 0 && (s8)(right_person->playing_squad & 8) != 0) {

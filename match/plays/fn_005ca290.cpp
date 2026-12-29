@@ -17,7 +17,7 @@ u32 Friendly::check_friendly_competition_date(Club *club, s32 record, char *out,
     } else {
         if (record != 0) {
             date = (Date *)(record + 4);
-            *(Words2 *)(s32)frame.text = *(Words2 *)(s32)game_date.add_days_to_date((u32)frame.text_2, 2);
+            *(Words2 *)(s32)frame.text = *(Words2 *)game_date.add_days_to_date((u32)frame.text_2, 2);
             if (date_later((u32)frame.text, (s32)date) == 0) {
                 if (can_play_friendly_on_date(date, club, *(s8 *)(record + 12)) == 0) {
                     if (out != 0) {

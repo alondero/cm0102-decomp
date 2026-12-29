@@ -15,7 +15,7 @@ u32 League::select_entrants()
         REPORT_ERROR(fifa_confed_source, 863);
         return 0;
     }
-    if (host_countries->get_host_nations(*(s32 *)this->competition, this->year, (u32)&result, (u32)&value, 1) == 0) {
+    if (host_countries->get_host_nations(this->competition->id, this->year, (u32)&result, (u32)&value, 1) == 0) {
         REPORT_ERROR(fifa_confed_source, 870);
         result = random_below(nation_count);
     }

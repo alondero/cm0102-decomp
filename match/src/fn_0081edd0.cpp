@@ -24,6 +24,6 @@ void draw_network_menu()
     *(s32 *)((u8 *)&menu_entries + 628) = 18;
     here::fn_0066f4e0((u32)((u8 *)&menu_entries + 640), (u32)g_00a804c0);
     *(s32 *)((u8 *)&menu_entries + 840) = 19;
-    draw_sorted_button_grid(110, 145, 780, 535, 2, 6, 3, 4, (u32)(u8 *)&menu_entries, 0, 0);
+    draw_sorted_button_grid(110, 145, 780, 535, 2, 6, 3, 4, (u32)&menu_entries, 0, 0);
     add_back_next_buttons(screens.is_first_page(0) == 0, 0);
 }

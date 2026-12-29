@@ -108,7 +108,7 @@ L31_l:;
         squad_size = count_club_squad(club, 0, 0);
         if (squad_size < 16) {
             division_4 = club->division;
-            if (division_4 == 0 || *(s32 *)(g_00adadfc + *(s32 *)division_4 * 4) == 0) {
+            if (division_4 == 0 || *(s32 *)(g_00adadfc + division_4->id * 4) == 0) {
                 goto L36_l;
             }
         } else {
@@ -122,7 +122,7 @@ L31_l:;
         ;
         if (squad_size < 20) {
             division_3 = club->division;
-            if (division_3 != 0 && *(s32 *)(g_00adadfc + *(s32 *)division_3 * 4) != 0) {
+            if (division_3 != 0 && *(s32 *)(g_00adadfc + division_3->id * 4) != 0) {
                 balance = (Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances(club);
                 if (balance != 0) {
                     finance_state = ((T *)balance)->get_wealth_rating();
@@ -142,7 +142,7 @@ L31_l:;
         value_5 = result;
         if (division_2 != 0) {
             value_5 = result;
-            if (*(s32 *)(g_00adadfc + *(s32 *)division_2 * 4) != 0) {
+            if (*(s32 *)(g_00adadfc + division_2->id * 4) != 0) {
                 value_4 = squad_size - (s32)((double)division_2->reputation * 1.35 + 20.0);
                 value_5 = result;
                 if (value_4 < 0) {

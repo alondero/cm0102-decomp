@@ -51,7 +51,7 @@ L4_l:;
             format_text(text_buffer, g_009aef20, arguments);
         }
         comp_text->set_text(text_buffer);
-        if (matches_person_identity((Person *)(s32)&(*(R110 **)g_00ae23bc)[person_index], value_3, value_2, value, 0) != 0) {
+        if (matches_person_identity((Person *)&(*(R110 **)g_00ae23bc)[person_index], value_3, value_2, value, 0) != 0) {
             comp_text->add_replacement(arguments, 2010, (s32)&(*(R110 **)g_00ae23bc)[person_index]);
         }
         if (club_index != -1) {
@@ -75,7 +75,7 @@ L4_l:;
             format_text(text_buffer, g_009aec58, 100, arguments);
         }
         comp_text->set_text(text_buffer);
-                if (matches_person_identity((Person *)(s32)&(*(R110 **)g_00ae23bc)[person_index], value_3, value_2, value, 0) != 0) {
+                if (matches_person_identity((Person *)&(*(R110 **)g_00ae23bc)[person_index], value_3, value_2, value, 0) != 0) {
             comp_text->add_replacement(arguments, 2010, (s32)&(*(R110 **)g_00ae23bc)[person_index]);
         }
         if (other_club_index != -1) {

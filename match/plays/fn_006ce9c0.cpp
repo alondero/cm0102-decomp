@@ -4,7 +4,7 @@
 u32 MatchEng::calculate_territory_percentages(u8 value)
 {
     s8 *team_ptr;
-    *(s8 *)&value = *(s8 *)&value;
+    value = value;
     s32 result = 3;
     *(s8 *)(&value + 1) = 3;
     *(s8 *)(&value + 2) = 4;

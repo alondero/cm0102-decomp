@@ -9,16 +9,16 @@ void FifaRankings::save_fifa_rankings(char *save_name)
         REPORT_ERROR(fifa_rankings_source, 665);
         return;
     }
-    if (write_buffered((char *)*(s32 *)this, 44, nation_count, (char *)file) != nation_count) {
+    if (write_buffered(this->field_0, 44, nation_count, (char *)file) != nation_count) {
         REPORT_ERROR(fifa_rankings_source, 672);
         return;
     }
     for (s32 index = 0; index < nation_count; index++) {
-        if (write_buffered((char *)(index * 44 + *(s32 *)this + 10), 2, 1, (char *)file) != 1) {
+        if (write_buffered((char *)(index * 44 + (s32)this->field_0 + 10), 2, 1, (char *)file) != 1) {
             REPORT_ERROR(fifa_rankings_source, 682);
             return;
         }
-        if (write_buffered((char *)*(s32 *)(index * 44 + *(s32 *)this + 4), 5, *(s16 *)(index * 44 + *(s32 *)this + 10), (char *)file) != *(s16 *)(index * 44 + *(s32 *)this + 10)) {
+        if (write_buffered((char *)*(s32 *)(index * 44 + (s32)this->field_0 + 4), 5, *(s16 *)(index * 44 + (s32)this->field_0 + 10), (char *)file) != *(s16 *)(index * 44 + (s32)this->field_0 + 10)) {
             REPORT_ERROR(fifa_rankings_source, 689);
             return;
         }

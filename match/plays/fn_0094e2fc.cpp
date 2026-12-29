@@ -29,7 +29,7 @@ extern "C" s32 fn_0094e2fc(s32 value, s32 value_2, s32 value_3)
                             goto L21_l;
                         }
                     }
-                    max_char_bytes_2 = *(u32 *)&max_char_bytes;
+                    max_char_bytes_2 = max_char_bytes;
                     if ((u32)value_3 >= max_char_bytes_2 && *(s8 *)(value_2 + 1) != 0) {
                         return max_char_bytes_2;
                     }

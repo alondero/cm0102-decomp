@@ -19,7 +19,7 @@ u32 T::get_past_transfers(s8 first_month, s32 first_year, s8 last_month, u16 las
         char file_name[256];
         u8 unused_3[12];
     } frame;
-    s32 self = (s32)this;
+    TransferManager *self = (TransferManager *)this;
     s32 result;
     s32 years_left;
     s16 value;
@@ -89,20 +89,20 @@ u32 T::get_past_transfers(s8 first_month, s32 first_year, s8 last_month, u16 las
     }
 L10_l:;
     ;
-    total = *(s32 *)(self + 2154);
+    total = self->past_transfer_count;
     *(s32 *)frame.text = 0;
     if (total > 0) {
         out_offset = 0;
         source_offset = 0;
         count = 0;
         do {
-            records_base = (char *)*(s32 *)(self + 2146);
+            records_base = self->past_transfers;
             record_year = *(u16 *)(source_offset + (s32)records_base + 31);
             record = source_offset + (s32)records_base;
             if (record_year > last_year || record_year == last_year && ((DbFiles *)(record + 29))->month_index() > last_month) {
                 break;
             }
-            base = (char *)*(s32 *)(self + 2146);
+            base = self->past_transfers;
             source_record = source_offset + (s32)base;
             source_year = *(u16 *)(source_offset + (s32)base + 31);
             if (source_year > (u16)first_year || source_year == (u16)first_year && ((DbFiles *)(source_record + 29))->month_index() >= first_month) {
@@ -125,7 +125,7 @@ L10_l:;
                         show_message(message_title, message_body, 0);
                     }
                 }
-                source = source_offset + *(s32 *)(self + 2146);
+                source = source_offset + (s32)self->past_transfers;
                 target = out_offset + *(s32 *)records;
                 count++;
                 source_date = source + 29;
@@ -140,7 +140,7 @@ L10_l:;
                 out_offset += 37;
                 ((ClubRecords2 *)(target + 29))->copy_date((Date *)source_date);
             }
-            total_now = *(s32 *)(self + 2154);
+            total_now = self->past_transfer_count;
             next = *(s32 *)frame.text + 1;
             source_offset += 37;
             *(s32 *)frame.text = next;
@@ -164,11 +164,11 @@ L10_l:;
                             break;
                         }
                         if (file_year == last_year) {
-                            if (((DbFiles *)(u32)((u8 *)&held1d + 29))->month_index() > last_month) {
+                            if (((DbFiles *)((u8 *)&held1d + 29))->month_index() > last_month) {
                                 break;
                             }
                         }
-                        if (*(u16 *)((u8 *)&held1d + 31) > (u16)first_year || *(s16 *)((u8 *)&held1d + 31) == (s16)first_year && ((DbFiles *)(u32)((u8 *)&held1d + 29))->month_index() >= first_month) {
+                        if (*(u16 *)((u8 *)&held1d + 31) > (u16)first_year || *(s16 *)((u8 *)&held1d + 31) == (s16)first_year && ((DbFiles *)((u8 *)&held1d + 29))->month_index() >= first_month) {
                             room = *(s32 *)capacity;
                             if (count == room) {
                                 new_room = room + 100;
@@ -199,7 +199,7 @@ L10_l:;
                             *(s32 *)(out_record + 20) = *(s32 *)((u8 *)&held1d + 20);
                             *(s32 *)(out_record + 24) = *(s32 *)((u8 *)&held1d + 24);
                             *(s8 *)(out_record + 28) = *(s8 *)((u8 *)&held1d + 28);
-                            ((ClubRecords2 *)(out_record + 29))->copy_date((Date *)(u32)((u8 *)&held1d + 29));
+                            ((ClubRecords2 *)(out_record + 29))->copy_date((Date *)((u8 *)&held1d + 29));
                         }
                     } while (read_file((u32)&held1d, 37, 1, file) == 1);
                 }

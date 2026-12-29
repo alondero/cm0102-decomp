@@ -15,7 +15,7 @@ void Scrman::run_network_client()
         char text[8];
         u8 unused_2[1536];
     } frame;
-    s32 self = (s32)this;
+    Scrman *self = this;
     Display *local_display;
     Display *packet;
     char *left_button_down_2;
@@ -41,19 +41,19 @@ void Scrman::run_network_client()
     Display *display;
     s8 progress_value;
     char *packet_cursor_2;
-    s32 progress;
+    SpaCup *progress;
     left_button_down_2 = 0;
     last_widget = -1;
-    if (*(s32 *)(self + 0x3840) == 0) {
+    if (self->connection == 0) {
         REPORT_ERROR(scrman_source_2, 977);
         return;
     }
-    *(s16 *)(self + 0x382a) = 0;
-    *(s32 *)(self + 2044) = self + 0x132ea5;
+    self->current_seat = 0;
+    self->field_7fc = (Display *)((s32)self + 0x132ea5);
     while (1) {
-        progress = (s32)sound_manager;
-        if (progress != (s32)left_button_down_2) {
-            progress_value = ((SpaCup *)progress)->find_free_sound_slot();
+        progress = sound_manager;
+        if ((s32)progress != (s32)left_button_down_2) {
+            progress_value = progress->find_free_sound_slot();
             frame.text[4] = progress_value;
             if (progress_value != -1) {
                 sound_manager->release_sound(*(s32 *)&frame.text[4]);
@@ -71,56 +71,56 @@ void Scrman::run_network_client()
                     *(s8 *)((s32)packet_cursor_2 + *(s32 *)&network_packet) = progress_value;
                     packet_cursor++;
                 }
-                if (((T *)*(s32 *)(self + 0x3840))->send_packet(*(s32 *)&network_packet, (s32)packet_cursor, remote_player) == 0) REPORT_ERROR(scrman_source_2, 1006);
+                if (((T *)self->connection)->send_packet(*(s32 *)&network_packet, (s32)packet_cursor, remote_player) == 0) REPORT_ERROR(scrman_source_2, 1006);
             }
         }
-        display = (Display *)(self + 0x37fe);
-        sender = self + 0x382e;
-        if (((Tcpip *)*(s32 *)(self + 0x3840))->receive_packet(*(s32 *)(self + 0x37fe), sender) != 0) {
-            if (*(s8 *)*(s32 *)display == 0) {
+        display = (Display *)&self->packet_buffer;
+        sender = (s32)&self->field_382e;
+        if (((Tcpip *)self->connection)->receive_packet(self->packet_buffer, sender) != 0) {
+            if (*(s8 *)display->field_0 == 0) {
                 g_00dd6bf8 = 1;
             }
-            if (((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->receive_screen_message(*(s32 *)(self + 0x3840), *(s16 *)sender, (s32)display) == -2 == (s32)left_button_down_2) {
+            if (((T *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->receive_screen_message((s32)self->connection, *(s16 *)sender, (s32)display) == -2 == (s32)left_button_down_2) {
                 fn_00946ebb((u32)&frame.value);
             } else {
                 break;
             }
         }
         pump_messages();
-        if (*(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + 0x12f551) != (s32)left_button_down_2) {
+        if (((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->field_12f551 != (s32)left_button_down_2) {
             g_00dd6bf8 = (s32)left_button_down_2;
-            widget = ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->poll_input();
+            widget = ((T *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->poll_input();
             if ((s16)widget != -1 && (s16)widget != (s16)last_widget) {
-                callback = (char *)*(s32 *)(self + 0x37ee);
+                callback = self->field_37ee;
                 if (callback != left_button_down_2) {
                     widget_offset = (s16)widget * 396;
-                    value_2 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + widget_offset + 0xba966);
+                    value_2 = *(s32 *)(*(s32 *)(self->current_seat * 768 + (s32)self + 2044) + widget_offset + 0xba966);
                     widget_key = value_2;
                     if ((s16)value_2 == (s16)(s32)left_button_down_2) {
-                        widget_key = *(s16 *)(self + 0x26278e);
+                        widget_key = self->field_26278e;
                     }
-                    if (*(s32 *)(self + 0x37f2) == widget_key) {
+                    if (self->field_37f2 == widget_key) {
                         ((void (*)(s32))(s32)callback)(1);
                         while (1) {
                             reply = 0;
-                            ((Display *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->reset_screen(1);
-                            *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + 0x12f53d) = 1;
-                            ((void (*)())*(s32 *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018))();
-                            *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + 0x12f53d) = (s32)left_button_down_2;
-                            *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + 0x12f4fa) = (s32)left_button_down_2;
-                            ((Display *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->draw_screen(-1, -1, -1, -1);
+                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->reset_screen(1);
+                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->field_12f53d = 1;
+                            ((void (*)())*(s32 *)*(s32 *)(self->current_seat * 768 + (s32)self + 2018))();
+                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->field_12f53d = (s32)left_button_down_2;
+                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->field_12f4fa = (s32)left_button_down_2;
+                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->draw_screen(-1, -1, -1, -1);
                             while (reply != -11) {
                                 pump_messages();
-                                reply = ((s32 (*)(s32))*(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 8))(((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->poll_input());
+                                reply = ((s32 (*)(s32))*(s32 *)(*(s32 *)(self->current_seat * 768 + (s32)self + 2018) + 8))(((T *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->poll_input());
                                 if (reply == -9) {
                                 L29_l:;
                                     ;
-                                    page_slot = *(s16 *)(self + 0x382a) * 768 + self;
+                                    page_slot = self->current_seat * 768 + (s32)self;
                                     left = 60;
                                     page = *(s32 *)(page_slot + 2014);
                                     *(s32 *)(page_slot + 2018) = *(s32 *)(page + 500);
-                                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2014) = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-                                    *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2014) + 504) = (s32)left_button_down_2;
+                                    *(s32 *)(self->current_seat * 768 + (s32)self + 2014) = *(s32 *)(self->current_seat * 768 + (s32)self + 2018);
+                                    *(s32 *)(*(s32 *)(self->current_seat * 768 + (s32)self + 2014) + 504) = (s32)left_button_down_2;
                                     text_slot = (char **)(page + 20);
                                     do {
                                         text_entry = *text_slot;
@@ -131,9 +131,9 @@ void Scrman::run_network_client()
                                         left--;
                                     } while (left != 0);
                                     delete_object(page);
-                                    *(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2024) -= 1;
+                                    *(s16 *)(self->current_seat * 768 + (s32)self + 2024) -= 1;
                                     left_button_down_2 = 0;
-                                    *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + widget_offset + 0xba966) = *(s32 *)(self + 0x37f6);
+                                    *(s32 *)(*(s32 *)(self->current_seat * 768 + (s32)self + 2044) + widget_offset + 0xba966) = self->field_37f6;
                                     goto L35_l;
                                 }
                             }
@@ -143,13 +143,13 @@ void Scrman::run_network_client()
                 }
             L35_l:;
                 ;
-                if (*(s32 *)(self + 0x3838) != (s32)left_button_down_2) {
+                if (self->field_3838 != left_button_down_2) {
                     draw_box(10, 550, 80, 590, 16, black_colour);
                     format_text(text_buffer, g_00a7de44);
                     draw_text_in_box(10, 550, 80, 590, 12, 1, yellow_colour, text_buffer, -1);
                     present_screen_area(10, 550, 80, 590);
                 }
-                if (((Display *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->send_widget_update((NewTransferRuleScreens *)*(s32 *)(self + 0x3840), widget) == 0) {
+                if (((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->send_widget_update(self->connection, widget) == 0) {
                     goto L44_l;
                 }
             }
@@ -159,16 +159,16 @@ void Scrman::run_network_client()
             last_time = frame.value;
             time_now = *(s32 *)frame.text;
             if (time_now > last_time + 30 || time_now < last_time) {
-                ((Display *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->send_screen_done((NewTransferRuleScreens *)*(s32 *)(self + 0x3840));
+                ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->send_screen_done(self->connection);
                 fn_00946ebb((u32)&frame.value);
             }
         }
     }
-    ((T *)*(s32 *)(self + 0x3840))->disconnect_client(*(s16 *)sender);
+    ((T *)self->connection)->disconnect_client(*(s16 *)sender);
 L44_l:;
     ;
-    packet = (Display *)(self + 0x37fe);
-    *(s32 *)(self + 0x3802) = (s32)left_button_down_2;
+    packet = (Display *)&self->packet_buffer;
+    self->field_3802 = left_button_down_2;
     buffer_position_4 = packet->buffer_position;
     if ((u32)(buffer_position_4 + 1) > packet->buffer_size) {
         {
@@ -180,7 +180,7 @@ L44_l:;
             left_button_down = (s32)left_button_down_2;
         }
     } else {
-        *(s8 *)(buffer_position_4 + *(s32 *)packet) = 19;
+        *(s8 *)(buffer_position_4 + packet->field_0) = 19;
         packet->buffer_position++;
     }
     buffer_position_3 = packet->buffer_position;
@@ -194,12 +194,12 @@ L44_l:;
             left_button_down = (s32)left_button_down_2;
         }
     } else {
-        *(s16 *)(buffer_position_3 + *(s32 *)packet) = -1;
+        *(s16 *)(buffer_position_3 + packet->field_0) = -1;
         packet->buffer_position += 2;
     }
-    local_display = (Display *)(self + 0x132ea5);
-    ((T *)local_display)->receive_screen_message(*(s32 *)(self + 0x3840), (s32)left_button_down_2, (s32)packet);
-    *(s32 *)(self + 0x3802) = (s32)left_button_down_2;
+    local_display = (Display *)((s32)self + 0x132ea5);
+    ((T *)local_display)->receive_screen_message((s32)self->connection, (s32)left_button_down_2, (s32)packet);
+    self->field_3802 = left_button_down_2;
     buffer_position_2 = packet->buffer_position;
     if ((u32)(buffer_position_2 + 1) > packet->buffer_size) {
         {
@@ -211,7 +211,7 @@ L44_l:;
             left_button_down = (s32)left_button_down_2;
         }
     } else {
-        *(s8 *)(buffer_position_2 + *(s32 *)packet) = 20;
+        *(s8 *)(buffer_position_2 + packet->field_0) = 20;
         packet->buffer_position++;
     }
     buffer_position = packet->buffer_position;
@@ -225,9 +225,9 @@ L44_l:;
             left_button_down = (s32)left_button_down_2;
         }
     } else {
-        *(s16 *)(buffer_position + *(s32 *)packet) = -1;
+        *(s16 *)(buffer_position + packet->field_0) = -1;
         packet->buffer_position += 2;
     }
-    ((T *)local_display)->receive_screen_message(*(s32 *)(self + 0x3840), (s32)left_button_down_2, (s32)packet);
-    *(s32 *)(self + 2044) = self + 0x3844;
+    ((T *)local_display)->receive_screen_message((s32)self->connection, (s32)left_button_down_2, (s32)packet);
+    self->field_7fc = (Display *)((s32)self + 0x3844);
 }

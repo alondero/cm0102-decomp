@@ -10,7 +10,7 @@ struct Bits4_4 {
 void MatchEng::set_up_goal_kick()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    MatchEng *self = this;
     MatchPl *keeper;
     s32 count;
     s32 count_2;
@@ -21,23 +21,23 @@ void MatchEng::set_up_goal_kick()
     s8 pitch_row;
     s8 position_slot;
     MatchPl *match_pl_2;
-    team = *(s8 *)(self + 0x8eae);
+    team = self->restart_team;
     if (team != 0) {
-        keeper = (MatchPl *)*(s32 *)(self + 0xf5a2);
+        keeper = self->field_f5a2;
         if (team == 1) {
-            *(s8 *)(self + 0x8ea7) = 4;
-            *(s8 *)(self + 0x8ea8) = 11;
+            self->ball_column = 4;
+            self->ball_row = 11;
         }
     } else {
-        keeper = (MatchPl *)*(s32 *)(self + 0xf59e);
-        *(s8 *)(self + 0x8ea7) = 4;
-        *(s8 *)(self + 0x8ea8) = 0;
+        keeper = self->field_f59e;
+        self->ball_column = 4;
+        self->ball_row = 0;
     }
-    match_pl_2 = (MatchPl *)*(s32 *)(self + 0xf582);
+    match_pl_2 = self->ball_carrier;
     if (match_pl_2 != 0) {
         match_pl_2->release_ball();
     }
-    player = (MatchPl *)(self + 0x4796);
+    player = (MatchPl *)((s32)self + 0x4796);
     count = 0;
     do {
         count_2 = 20;
@@ -45,14 +45,14 @@ void MatchEng::set_up_goal_kick()
         while (count_2 != 0) {
             position_slot = match_pl->position_slot;
             if (position_slot >= 0) {
-                match_pl->move_player_to_square(((Bits0_4 *)(*(s32 *)(self + (match_pl->team_side == 1) * 4 + 0xf56e) + position_slot * 216 + 162))->field, ((Bits4_4 *)(*(s32 *)(self + (match_pl->team_side == 1) * 4 + 0xf56e) + position_slot * 216 + 162))->field);
-                ((MatchEng *)self)->update_offside_lines();
+                match_pl->move_player_to_square(((Bits0_4 *)(*(s32 *)((s32)self + (match_pl->team_side == 1) * 4 + 0xf56e) + position_slot * 216 + 162))->field, ((Bits4_4 *)(*(s32 *)((s32)self + (match_pl->team_side == 1) * 4 + 0xf56e) + position_slot * 216 + 162))->field);
+                self->update_offside_lines();
                 pitch_row = match_pl->pitch_row;
-                if ((s32)match_pl != *(s32 *)(self + 0xf582)) {
+                if (match_pl != self->ball_carrier) {
                     if (match_pl->get_team_index() == 1) {
-                        value = *(s8 *)(self + 0x8eb0) - pitch_row;
+                        value = self->field_8eb0 - pitch_row;
                     } else {
-                        value = pitch_row - *(s8 *)(self + 0x8eaf);
+                        value = pitch_row - self->field_8eaf;
                     }
                     if (value < 0) {
                         goto L16_l;
@@ -73,13 +73,13 @@ void MatchEng::set_up_goal_kick()
     } while (count < 2);
     if (keeper == 0) {
         REPORT_ERROR(match_eng_source, 0x2621);
-        *(s8 *)self = 1;
+        self->field_0 = 1;
     } else {
-        *(s8 *)(self + 0x8ea9) = 0;
-        keeper->move_player_to_square(*(s8 *)(self + 0x8ea7), *(s8 *)(self + 0x8ea8));
+        self->field_8ea9 = 0;
+        keeper->move_player_to_square(self->ball_column, self->ball_row);
         keeper->take_ball_possession();
         keeper->field_19c = 200;
-        keeper->facing_direction = *(s8 *)(self + 0x8ea8) != 0 ? 180 : 0;
+        keeper->facing_direction = self->ball_row != 0 ? 180 : 0;
         return;
     }
 }

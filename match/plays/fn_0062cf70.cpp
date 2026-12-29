@@ -13,14 +13,14 @@ void Injury::create_injury_records()
         char text[8];
         u8 unused[512];
     } frame;
-    s32 self = (s32)this;
+    Injury *self = this;
     s32 starting_count;
     s32 recurring_count;
     Person *person;
     Player *player;
     player = 0;
     s32 allocate_2 = allocate(person_count * 31);
-    *(s32 *)self = allocate_2;
+    self->field_0 = (char *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(injury_source, 2000);
         return;

@@ -38,7 +38,7 @@ s8 Injury::inflict_recurring_injury(s32 record, s32 type)
                 *(s8 *)(record + 19) = result_2;
                 *(s8 *)(record + 18) = value_7;
                 person_count_2 = person_count;
-                text = (char *)*(s32 *)this;
+                text = this->field_0;
                 if (person_count_2 > 0) {
                     result = 0;
                     person_2 = 0;
@@ -74,9 +74,9 @@ s8 Injury::inflict_recurring_injury(s32 record, s32 type)
                         if (person->player != 0) {
                             club = person->club;
                             if (club != 0 && club->reputation > 0x109a && is_managed_by_human(club, 0, 1, 0, 0) == 0 && random_below(3) == 0 && person != 0) {
-                                value_3 = *(s32 *)person;
+                                value_3 = person->id;
                                 if (value_3 < person_count && person->player != 0) {
-                                    value_2 = *(s8 *)(value_3 * 31 + *(s32 *)this + 18);
+                                    value_2 = *(s8 *)(value_3 * 31 + (s32)this->field_0 + 18);
                                 } else {
                                     value_2 = -1;
                                 }

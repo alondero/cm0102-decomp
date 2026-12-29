@@ -35,7 +35,7 @@ fn_007988b0_00798aa0::fn_007988b0_00798aa0(s16 year, s32 competition)
         if (((OceaniaNations *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(oceania_nations_source, 87);
         } else {
-            stats = (CompStats *)(u32)(new fn_0049ee70(self));
+            stats = (CompStats *)new fn_0049ee70(self);
             *(s32 *)(self + 8) = (s32)stats;
             if (stats == 0) REPORT_ERROR(oceania_nations_source, 94);
         }

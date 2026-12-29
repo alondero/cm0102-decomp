@@ -12,19 +12,19 @@ s32 Tactics::get_tactics_slot(Club *club, s32 reserve)
         manager = club->manager;
         if (manager == 0) {
             REPORT_ERROR(tactics_source, 1858);
-            return *(s32 *)club;
+            return club->id;
         }
         if (is_human_club(club) != 0) {
-            slot = person_count + club_count - *(s32 *)manager + 15;
+            slot = person_count + club_count - manager->id + 15;
         } else {
-            slot = person_count + club_count - *(s32 *)manager - 1;
+            slot = person_count + club_count - manager->id - 1;
         }
         s32 total_clubs = club_count;
         if (slot < 0 || slot >= total_clubs + 32) {
             REPORT_ERROR(tactics_source, 1877);
-            return *(s32 *)club;
+            return club->id;
         }
         return slot;
     }
-    return *(s32 *)club;
+    return club->id;
 }

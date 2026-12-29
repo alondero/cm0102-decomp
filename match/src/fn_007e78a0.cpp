@@ -48,5 +48,5 @@ s32 RbArgentina::load_rule_book(s32 file)
             this->field_7->append_item((u32)&held4n14t70, 112);
         }
     }
-    if (((V18_0 *)(s32)this)->call(file) == 0) return 0; return 1;
+    if (((V18_0 *)this)->call(file) == 0) return 0; return 1;
 }

@@ -27,8 +27,8 @@ s8 Fine::load_fines(char *path)
     if (path != 0) {
         file = (s32)open_zip_entry(path, g_009ca1d4, 0, 22, 4);
         if (file != 0) {
-            if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)file) == 1) {
-                linked_list_2 = (LinkedList *)(u32)(new fn_0068d020());
+            if (read_buffered((char *)&frame__0, 4, 1, (char *)file) == 1) {
+                linked_list_2 = (LinkedList *)new fn_0068d020();
                 *self = (s32)linked_list_2;
                 record_count = *(s32 *)&frame__0;
                 if (record_count != 0) {
@@ -43,17 +43,17 @@ s8 Fine::load_fines(char *path)
                         } while (index < *(s32 *)&frame__0);
                     }
                 }
-                if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)file) == 1) {
+                if (read_buffered((char *)&frame__0, 4, 1, (char *)file) == 1) {
                     allocate_2 = (char *)allocate(*(s32 *)&frame__0);
                     text_2 = (char *)file;
                     frame__0_2 = *(s32 *)&frame__0;
                     self[2] = (s32)allocate_2;
                     read_count = read_buffered(allocate_2, 1, frame__0_2, text_2);
                     if (read_count == *(s32 *)&frame__0) {
-                        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                        linked_list = (LinkedList *)new fn_0068d020();
                         text = (char *)file;
                         self[1] = (s32)linked_list;
-                        if (read_buffered((char *)(u32)((u8 *)&frame__0 + 4), 4, 1, text) == 1) {
+                        if (read_buffered((char *)((u8 *)&frame__0 + 4), 4, 1, text) == 1) {
                             value = *(s32 *)((u8 *)&frame__0 + 4);
                             if (value != 0) {
                                 count = 0;

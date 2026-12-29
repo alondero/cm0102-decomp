@@ -18,12 +18,12 @@ void League::check_period_winners()
         }
     }
     if ((s32)this->current_stage >= period - 1 && *(s8 *)(*(s32 *)(((s32 *)this->child_stages)[period - 1] + 177) + 55) == 1) {
-        s32 winner = *(s32 *)*(s32 *)(((s32 *)this->child_stages)[period - 1] + 177);
+        Club *winner = (Club *)*(s32 *)*(s32 *)(((s32 *)this->child_stages)[period - 1] + 177);
         for (s32 index = 0; index < this->team_count; index++) {
-            if (*(s32 *)(index * 59 + (s32)this->table_entries) == winner && *(s8 *)(index * 59 + (s32)this->table_entries + 55) == -1) {
+            if (*(s32 *)(index * 59 + (s32)this->table_entries) == (s32)winner && *(s8 *)(index * 59 + (s32)this->table_entries + 55) == -1) {
                 *(s8 *)(index * 59 + (s32)this->table_entries + 55) = 1;
                 post_period_winner_news((u32 *)*(s32 *)(index * 59 + (s32)this->table_entries), period);
-                ((V68_0 *)(s32)this)->call(*(s32 *)(index * 59 + (s32)this->table_entries), this->group_index, 2, 2, 7);
+                ((V68_0 *)this)->call(*(s32 *)(index * 59 + (s32)this->table_entries), this->group_index, 2, 2, 7);
             }
         }
         if (this->host_count == 0) {

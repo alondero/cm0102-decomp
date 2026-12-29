@@ -24,7 +24,7 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
     {
     List list_2;
     nation = person->nation;
-    if (nation != 0 && *(s32 *)nation == SAUDI_ARABIA) {
+    if (nation != 0 && nation->id == SAUDI_ARABIA) {
         own_club = person->club;
         if ((own_club == 0 || own_club->nation == nation) && club != 0 && club->nation != nation) {
             if (out_reason != 0) {
@@ -34,10 +34,10 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
             return result;
         }
     }
-    person_id = *(s32 *)person;
+    person_id = person->id;
     if ((s8)(*(s8 *)((s32)this->person_flags + person_id * 8) & 64) != 0) {
         if (contract_manager_2->find_agreed_offer((char *)person_id) == 0) {
-            *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) & 191;
+            *(s8 *)((s32)this->person_flags + person->id * 8) = *(s8 *)((s32)this->person_flags + person->id * 8) & 191;
         } else {
             if (out_reason != 0) {
                 *(s16 *)out_reason = 33;
@@ -61,7 +61,7 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
     entry = list->next_item();
     if (entry != 0) {
         do {
-            if (*(s32 *)person == *(s32 *)entry) {
+            if (person->id == *(s32 *)entry) {
                 if (out_reason != 0) {
                     *(s16 *)out_reason = 1;
                 }
@@ -79,9 +79,9 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
             while (1) {
                 offer_index = *(s32 *)offer_entry;
                 if (offer_index < this->offer_total) {
-                    slot = *(s32 *)this + offer_index * 4;
+                    slot = (s32)this->field_0 + offer_index * 4;
                 } else {
-                    slot = *(s32 *)this;
+                    slot = (s32)this->field_0;
                 }
                 offer = (s8 *)*(s32 *)slot;
                 stage = offer[44];
@@ -120,9 +120,9 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
             }
         } else {
             club_nation = club->nation;
-            if (club_nation != 0 && *(s32 *)club_nation == TURKEY) {
+            if (club_nation != 0 && club_nation->id == TURKEY) {
                 division = club->division;
-                if (division == 0 || *(s32 *)division != TURKISH_PREMIER_DIVISION) {
+                if (division == 0 || division->id != TURKISH_PREMIER_DIVISION) {
                     if (is_foreign_player(person, club_nation, 1) != 0) {
                         if (out_reason != 0) {
                             *(s16 *)out_reason = 40;
@@ -133,12 +133,12 @@ u32 TransferManager::can_person_be_approached(Person *person, Club *club, s32 ou
                     goto L70_l;
                 }
             }
-            club_id = *(s32 *)club;
+            club_id = club->id;
             if (club_id == REAL_SOCIEDAD_C_F || club_id == REAL_SOCIEDAD_C_F_B) {
                 home_nation = person->nation;
-                if (home_nation == 0 || *(s32 *)home_nation == SPAIN) {
+                if (home_nation == 0 || home_nation->id == SPAIN) {
                     other_nation = person->second_nation;
-                    if (other_nation == 0 || *(s32 *)other_nation != PAYS_BASQUE) {
+                    if (other_nation == 0 || other_nation->id != PAYS_BASQUE) {
                         if (out_reason != 0) {
                             *(s16 *)out_reason = 26;
                         }

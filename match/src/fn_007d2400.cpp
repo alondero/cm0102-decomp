@@ -18,7 +18,7 @@ u32 League::enter_top_group_clubs()
         for (s32 i = 0; i < club_count - nation_count * 2; i = i + 1, club = club + 1) {
             division = club->division;
             if (division != 0) {
-                s32 division_id = *(s32 *)division;
+                s32 division_id = division->id;
                 if (division_id == PORTUGUESE_SECOND_DIVISION_B_NORTH || division_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL || division_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
                     club->reserve_division = club->division;
                     club->division = this->competition;
@@ -38,7 +38,7 @@ u32 League::enter_top_group_clubs()
         current = other_club->division;
         if (current != 0) {
             reserve = other_club->reserve_division;
-            if (reserve != 0 && *(s32 *)reserve == PORTUGUESE_SECOND_DIVISION_B_NORTH && *(s32 *)current == PORTUGUESE_SECOND_DIVISION_B) {
+            if (reserve != 0 && reserve->id == PORTUGUESE_SECOND_DIVISION_B_NORTH && current->id == PORTUGUESE_SECOND_DIVISION_B) {
                 if (added >= this->team_count) {
                     REPORT_ERROR(por_second_b_source, 419);
                     other_club->division = 0;

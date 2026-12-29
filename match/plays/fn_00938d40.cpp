@@ -16,7 +16,7 @@ s32 move_point_to_control_value(s32 context)
     s32 stack_top = *(s32 *)(context + 32) - 4;
     zone = (s32 *)*(s32 *)(context + 8);
     *(s32 *)(context + 32) = stack_top;
-    distance = (TeamAward *)(((s32 (*)(s32, s32))*(s32 *)(context + 82))(context, *(s32 *)stack_top));
+    distance = (TeamAward *)((s32 (*)(s32, s32))*(s32 *)(context + 82))(context, *(s32 *)stack_top);
     s32 next_top = *(s32 *)(context + 32) -= 4;
     s32 point = *(s32 *)next_top;
     *(s32 *)(context + 52) = point;
@@ -27,7 +27,7 @@ s32 move_point_to_control_value(s32 context)
         ((s32 *)zone[3])[point] = here::fn_009447e0((s32)distance, *(s16 *)(context + 22));
         ((s32 *)zone[1])[point] = ((s32 *)zone[3])[point];
     }
-    current = (TeamAward *)(((s32 (*)(s32, s32, s32))*(s32 *)(context + 70))(context, ((s32 *)*zone)[point], ((s32 *)zone[1])[point]));
+    current = (TeamAward *)((s32 (*)(s32, s32, s32))*(s32 *)(context + 70))(context, ((s32 *)*zone)[point], ((s32 *)zone[1])[point]);
     if (((Bits0_1 *)(context + 4))->field != 0) {
         s32 difference = (s32)distance - (s32)current;
         if (difference < 0) {
@@ -36,7 +36,7 @@ s32 move_point_to_control_value(s32 context)
         if (difference > *graphics) {
             distance = current;
         }
-        distance = (TeamAward *)(((s32 (*)(s32, s32, s32))graphics[6])(context, (s32)distance, 0));
+        distance = (TeamAward *)((s32 (*)(s32, s32, s32))graphics[6])(context, (s32)distance, 0);
     }
     return ((s32 (*)(s32, s32, s32, s32))*(s32 *)(context + 66))(context, (s32)zone, point, (s32)distance - (s32)current);
 }

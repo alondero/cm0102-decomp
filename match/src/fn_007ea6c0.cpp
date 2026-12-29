@@ -25,7 +25,7 @@ u32 League::pick_russian_first_clubs()
             s32 division_id = RUSSIAN_FIRST_DIVISION;
             do {
                 division = club_2->division;
-                if (division != 0 && *(s32 *)division == division_id && count < 18) {
+                if (division != 0 && division->id == division_id && count < 18) {
                     club[count++] = club_2;
                 }
                 i++;

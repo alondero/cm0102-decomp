@@ -44,13 +44,13 @@ void PolLgeCup::start_new_season_2()
         REPORT_ERROR(pol_lge_cup_source, 499);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(pol_lge_cup_source, 506);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(pol_lge_cup_source, 513);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
 }

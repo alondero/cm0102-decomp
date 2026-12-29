@@ -40,7 +40,7 @@ s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club)
     }
     contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
     if (contract != 0) {
-        value = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field;
+        value = (s8)((Bits4_4 *)&contract->short_name[23])->field;
         number_2 = (float)contract->short_name[12] / 75.0 + 0.5;
         switch ((s32)value) {
         case 0:

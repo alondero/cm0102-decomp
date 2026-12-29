@@ -8,7 +8,7 @@ char *WelPrmCup::delete_this(u8 value)
     char *result = (char *)this;
     ((T *)result)->fn_00927a50();
     if ((value & 1) != 0) {
-        delete_object((s32)(void *)result);
+        delete_object((s32)result);
     }
     return result;
 }

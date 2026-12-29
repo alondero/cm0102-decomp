@@ -30,7 +30,7 @@ void T::pick_starting_eleven(s8 keep_first)
         s32 value_2;
         u8 unused[668];
     } frame;
-    s32 self = (s32)this;
+    MatchMan *self = (MatchMan *)this;
     s8 shirt;
     s8 count;
     s16 value_3;
@@ -50,10 +50,10 @@ void T::pick_starting_eleven(s8 keep_first)
     s8 squad_index_3;
     s8 squad_index_4;
     MatchPl *match_pl_4;
-    s32 value_5;
+    MatchPl *value_5;
     s32 result_2;
     s32 result_3;
-    s32 value_6;
+    MatchPl *value_6;
     s32 count_4;
     s8 total;
     s8 wanted;
@@ -103,12 +103,12 @@ void T::pick_starting_eleven(s8 keep_first)
     MatchPl *match_pl_6;
     s8 position_slot_2;
     count_3 = 0;
-    wanted = *(s8 *)(self + 23);
+    wanted = self->field_17;
     count_6 = 0;
     if (wanted != 0) {
         count_5 = 0;
         memset(frame.values, 0, 80);
-        match_pl_6 = (MatchPl *)*(s32 *)(self + 35);
+        match_pl_6 = self->field_23;
         for (left = 20; left != 0; left--) {
             position_slot_2 = match_pl_6->position_slot;
             if (position_slot_2 >= 0 || position_slot_2 == -2 && match_pl_6->field_1e == 0) {
@@ -147,13 +147,13 @@ void T::pick_starting_eleven(s8 keep_first)
                 }
             }
             value_18 = *(s8 *)((u32)frame.text + i);
-            value_19 = ((T *)*(s32 *)(self + 43))->fn_005b5270(value_18);
-            formation = (Formation *)*(s32 *)(self + 43);
+            value_19 = ((T *)self->field_2b)->fn_005b5270(value_18);
+            formation = self->field_2b;
             ((s64 *)&frame.value_2)[i] = value_19;
             *(s8 *)((u32)frame.text_2 + i) = formation->get_man_status(value_18);
         }
-        value_17 = *(s32 *)(self + 55);
-        pointer = (s8 *)(*(s32 *)(self + 35) + 0x132a);
+        value_17 = (s32)self->field_37;
+        pointer = (s8 *)((s32)self->field_23 + 0x132a);
         count_10 = 11;
         if ((u8)(*(s8 *)(value_17 + 77) & 15) + 11 > 11) {
             total = wanted;
@@ -177,27 +177,27 @@ void T::pick_starting_eleven(s8 keep_first)
                 value_15 = value_16;
             } while (count_9 != 0);
         }
-        value_11 = is_human_club((Club *)*(s32 *)(self + 47)) != 0 ? 0x208a09d : 0x8a0cb;
-        if (*(s8 *)(self + 25) != 0) {
+        value_11 = is_human_club(self->club) != 0 ? 0x208a09d : 0x8a0cb;
+        if (self->field_19 != 0) {
             value_12 = value_11 | 0x20100;
         } else {
-            value_14 = *(s8 *)(*(s32 *)(self + 55) + 58);
+            value_14 = *(s8 *)((s32)self->field_37 + 58);
             if (value_14 == 1 || value_14 == 9) {
                 result_4 = random_below(2000);
-                if (*(s16 *)(*(s32 *)(self + 47) + 128) - *(s16 *)(*(s32 *)(self + 51) + 128) > result_4 + random_below(-4000)) {
+                if (self->club->reputation - self->field_33->reputation > result_4 + random_below(-4000)) {
                     value_11 = value_11 | 256;
                     goto L54_l;
                 }
             }
-            club = (Club *)*(s32 *)(self + 47);
-            if (club->reputation - *(s16 *)(*(s32 *)(self + 51) + 128) > random_below(3000) + 3000) {
+            club = self->club;
+            if (club->reputation - self->field_33->reputation > random_below(3000) + 3000) {
                 value_11 = value_11 | 256;
                 is_human_club_2 = is_human_club(club);
             } else {
-                if (*(s8 *)(self + 26) == 3) {
-                    value_13 = *(s32 *)*(s32 *)(self + 55);
+                if (self->field_1a == 3) {
+                    value_13 = self->field_37->id;
                     if (value_13 <= -1 || ((Comp2 *)*(s32 *)(g_00adadfc + value_13 * 4))->is_club_still_competing(club) != 0) {
-                        is_human_club_2 = is_human_club((Club *)*(s32 *)(self + 47));
+                        is_human_club_2 = is_human_club(self->club);
                         goto L50_l;
                     }
                 }
@@ -216,21 +216,21 @@ void T::pick_starting_eleven(s8 keep_first)
         value_11 = value_12 ^ 0x80000;
     L54_l:;
         ;
-        if (*(s8 *)(self + 22) != 0) {
+        if (self->field_16 != 0) {
             value_11 = value_11 | 0x800000;
         }
-        if (is_managed_by_human((Club *)*(s32 *)(self + 47), 1, 1, 0, 0) != 0 && *(s8 *)(self + 25) == 0) {
-            person_3 = (Person *)*(s32 *)(*(s32 *)(self + 47) + 207);
-            if (person_3 != 0 && ((HumanManager *)(T *)g_00b63c98)->get_holiday_value(person_3) != 0 && ((HumanManager *)(T *)g_00b63c98)->get_match_option(3, (Person *)*(s32 *)(*(s32 *)(self + 47) + 207)) != 0) {
+        if (is_managed_by_human(self->club, 1, 1, 0, 0) != 0 && self->field_19 == 0) {
+            person_3 = self->club->manager;
+            if (person_3 != 0 && ((HumanManager *)(T *)g_00b63c98)->get_holiday_value(person_3) != 0 && ((HumanManager *)(T *)g_00b63c98)->get_match_option(3, self->club->manager) != 0) {
                 value_11 = value_11 | 0x400000;
             }
         }
-        assign_players_to_positions((u32)frame.text_3, total, (u32)frame.values_3, wanted, 0, (u32)frame.values_6, value_11, (Club *)*(s32 *)(self + 47), (MatchMan *)self, (Person *)*(s32 *)(self + 27), 0, (char *)&frame.value_2, frame.text_2, *(s32 *)(*(s32 *)(self + 43) + 1412), (char *)frame.values_2);
+        assign_players_to_positions((u32)frame.text_3, total, (u32)frame.values_3, wanted, 0, (u32)frame.values_6, value_11, self->club, self, self->field_1b, 0, (char *)&frame.value_2, frame.text_2, self->field_2b->tactic_flags, (char *)frame.values_2);
         if (total > 0) {
             count_4 = total;
             person_2 = (Person **)frame.text_3;
             do {
-                match_pl_5 = (MatchPl *)*(s32 *)(self + 35);
+                match_pl_5 = self->field_23;
                 person = *person_2;
                 count_8 = 0;
                 while (count_8 < 20) {
@@ -256,11 +256,11 @@ void T::pick_starting_eleven(s8 keep_first)
                             ;
                             if (value_8 > value_10) {
                                 if (match_pl_5->position_slot == -1) {
-                                    *(s8 *)(self + 23) -= 1;
-                                    ((MatchEng *)*(s32 *)(self + 18))->add_player_to_square(match_pl_5);
-                                    minute_came_on_2 = *(s16 *)(*(s32 *)(self + 18) + 0x8ed0) / 11;
+                                    self->field_17 -= 1;
+                                    self->field_12->add_player_to_square(match_pl_5);
+                                    minute_came_on_2 = self->field_12->match_clock / 11;
                                     match_pl_5->minute_came_on = minute_came_on_2;
-                                    value_9 = *(s16 *)(*(s32 *)(self + 18) + 0x8ed4);
+                                    value_9 = self->field_12->period_end_clock;
                                     if (value_9 <= 1155) {
                                         if (value_9 != 1155) {
                                             if (value_9 != 495) {
@@ -306,12 +306,12 @@ void T::pick_starting_eleven(s8 keep_first)
                             }
                         }
                         if (match_pl_5->position_slot != -1) {
-                            ((MatchEng *)*(s32 *)(self + 18))->take_player_off_square(match_pl_5, -1);
+                            self->field_12->take_player_off_square(match_pl_5, -1);
                             match_pl_5->position_slot = -4;
                             match_pl_5->field_1e = 1;
-                            minute_went_off_5 = *(s16 *)(*(s32 *)(self + 18) + 0x8ed0) / 11;
+                            minute_went_off_5 = self->field_12->match_clock / 11;
                             match_pl_5->minute_went_off = minute_went_off_5;
-                            value_7 = *(s16 *)(*(s32 *)(self + 18) + 0x8ed4);
+                            value_7 = self->field_12->period_end_clock;
                             if (value_7 <= 1155) {
                                 if (value_7 != 1155) {
                                     if (value_7 != 495) {
@@ -363,14 +363,14 @@ void T::pick_starting_eleven(s8 keep_first)
                 count_4--;
             } while (count_4 != 0);
         }
-        ((MatchEng *)*(s32 *)(self + 18))->clear_set_piece_keeper(*(s8 *)(self + 24));
-        ((MatchEng *)*(s32 *)(self + 18))->get_goalkeeper(*(s8 *)(self + 24));
+        self->field_12->clear_set_piece_keeper(self->field_18);
+        self->field_12->get_goalkeeper(self->field_18);
         if (count_3 > 2) {
-            ((T *)*(s32 *)(*(s32 *)(self + 18) + 0x8f7a))->add_match_event(0x1f59, *(s32 *)(self + 18), -1, *(s8 *)(self + 24), -1, -1, 0);
+            ((T *)self->field_12->commentary)->add_match_event(0x1f59, (s32)self->field_12, -1, self->field_18, -1, -1, 0);
         } else if (count_3 == 2) {
-            ((T *)*(s32 *)(*(s32 *)(self + 18) + 0x8f7a))->add_match_event(0x1f5c, *(s32 *)(self + 18), -1, *(s8 *)(self + 24), -1, -1, 0);
+            ((T *)self->field_12->commentary)->add_match_event(0x1f5c, (s32)self->field_12, -1, self->field_18, -1, -1, 0);
         } else if (count_3 != 0) {
-            ((T *)*(s32 *)(*(s32 *)(self + 18) + 0x8f7a))->add_match_event(0x1f5a, *(s32 *)(self + 18), -1, *(s8 *)(self + 24), -1, -1, 0);
+            ((T *)self->field_12->commentary)->add_match_event(0x1f5a, (s32)self->field_12, -1, self->field_18, -1, -1, 0);
         } else {
             return;
         }
@@ -378,15 +378,15 @@ void T::pick_starting_eleven(s8 keep_first)
             count_2 = count_3;
             value_4 = 0;
             do {
-                if (*(s8 *)(*(s32 *)(self + 18) + 0x8ebb) != 0) {
-                    value_6 = *(s32 *)((u32)frame.values_5 + value_4);
-                    if (random_below(*(s16 *)(value_6 + 49)) < -10) {
+                if (self->field_12->field_8ebb != 0) {
+                    value_6 = (MatchPl *)*(s32 *)((u32)frame.values_5 + value_4);
+                    if (random_below(value_6->match_mood) < -10) {
                         goto L128_l;
                     }
                 }
-                if (*(s8 *)(*(s32 *)(self + 18) + 0x8ebb) != 0) {
-                    value_6 = *(s32 *)((u32)frame.values_4 + value_4);
-                    if (random_below(*(s16 *)(value_6 + 49)) >= -10) {
+                if (self->field_12->field_8ebb != 0) {
+                    value_6 = (MatchPl *)*(s32 *)((u32)frame.values_4 + value_4);
+                    if (random_below(value_6->match_mood) >= -10) {
                         goto L129_l;
                     }
                 } else {
@@ -394,19 +394,19 @@ void T::pick_starting_eleven(s8 keep_first)
                 }
             L128_l:;
                 ;
-                ((T *)*(s32 *)(*(s32 *)(self + 18) + 0x8f7a))->add_match_event(0x211d, *(s32 *)(self + 18), -1, (s8)(*(s8 *)(value_6 + 39) == 0), -1, -1, 0);
+                ((T *)self->field_12->commentary)->add_match_event(0x211d, (s32)self->field_12, -1, (s8)(value_6->team_side == 0), -1, -1, 0);
             L129_l:;
                 ;
-                if (*(s8 *)(*(s32 *)(self + 18) + 0x8ebb) != 0) {
-                    value_5 = *(s32 *)((u32)frame.values_5 + value_4);
-                    result_3 = random_below(*(s16 *)(value_5 + 53) / 30 + *(s16 *)(value_5 + 51) - 233);
+                if (self->field_12->field_8ebb != 0) {
+                    value_5 = (MatchPl *)*(s32 *)((u32)frame.values_5 + value_4);
+                    result_3 = random_below(value_5->rating_points / 30 + value_5->field_33 - 233);
                     if (result_3 > random_below(30)) {
                         goto L133_l;
                     }
                 }
-                if (*(s8 *)(*(s32 *)(self + 18) + 0x8ebb) != 0) {
-                    value_5 = *(s32 *)((u32)frame.values_4 + value_4);
-                    result_2 = random_below(*(s16 *)(value_5 + 51));
+                if (self->field_12->field_8ebb != 0) {
+                    value_5 = (MatchPl *)*(s32 *)((u32)frame.values_4 + value_4);
+                    result_2 = random_below(value_5->field_33);
                     if (result_2 <= random_below(30)) {
                         goto L134_l;
                     }
@@ -415,7 +415,7 @@ void T::pick_starting_eleven(s8 keep_first)
                 }
             L133_l:;
                 ;
-                ((T *)*(s32 *)(*(s32 *)(self + 18) + 0x8f7a))->add_match_event(0x211e, *(s32 *)(self + 18), -1, *(s8 *)(value_5 + 39), -1, -1, 0);
+                ((T *)self->field_12->commentary)->add_match_event(0x211e, (s32)self->field_12, -1, value_5->team_side, -1, -1, 0);
             L134_l:;
                 ;
                 match_pl_2 = (MatchPl *)*(s32 *)((u32)frame.values_5 + value_4);
@@ -423,28 +423,28 @@ void T::pick_starting_eleven(s8 keep_first)
                     squad_index_3 = match_pl_2->squad_index;
                     match_pl_4 = (MatchPl *)*(s32 *)((u32)frame.values_4 + value_4);
                     squad_index_4 = match_pl_4->squad_index;
-                    match_eng2_2 = (MatchEng2 *)*(s32 *)(*(s32 *)(self + 18) + 0x8f7a);
+                    match_eng2_2 = self->field_12->commentary;
                     team_index_2 = match_pl_2->get_team_index();
-                    ((T *)match_eng2_2)->add_match_event(0x20d7, *(s32 *)(self + 18), squad_index_4, match_pl_4->get_team_index(), squad_index_3, team_index_2, 0);
+                    ((T *)match_eng2_2)->add_match_event(0x20d7, (s32)self->field_12, squad_index_4, match_pl_4->get_team_index(), squad_index_3, team_index_2, 0);
                 } else {
                     squad_index = match_pl_2->squad_index;
                     match_pl_3 = (MatchPl *)*(s32 *)((u32)frame.values_4 + value_4);
                     squad_index_2 = match_pl_3->squad_index;
-                    match_eng2 = (MatchEng2 *)*(s32 *)(*(s32 *)(self + 18) + 0x8f7a);
+                    match_eng2 = self->field_12->commentary;
                     team_index = match_pl_2->get_team_index();
-                    ((T *)match_eng2)->add_match_event(0x1f5b, *(s32 *)(self + 18), squad_index_2, match_pl_3->get_team_index(), squad_index, team_index, 0);
+                    ((T *)match_eng2)->add_match_event(0x1f5b, (s32)self->field_12, squad_index_2, match_pl_3->get_team_index(), squad_index, team_index, 0);
                 }
                 value_4 += 4;
                 count_2--;
             } while (count_2 != 0);
         }
-        match_pl = (MatchPl *)*(s32 *)(self + 35);
+        match_pl = self->field_23;
         value_3 = 0;
         shirt = -1;
         count = 0;
         do {
             if (match_pl->position_slot >= 0) {
-                result = rate_captain_suitability(0, match_pl, (Club *)*(s32 *)(self + 47));
+                result = rate_captain_suitability(0, match_pl, self->club);
                 if (shirt == -1 || result > value_3) {
                     value_3 = result;
                     shirt = count;
@@ -453,7 +453,7 @@ void T::pick_starting_eleven(s8 keep_first)
             count++;
             match_pl = (MatchPl *)&match_pl->field_1ae[4];
         } while (count < 20);
-        ((T *)tactics_manager)->set_captain_from_shirt(*(s32 *)(self + 47), shirt, *(s8 *)(self + 25));
-        ((MatchMan *)self)->reorder_starting_eleven();
+        ((T *)tactics_manager)->set_captain_from_shirt((s32)self->club, shirt, self->field_19);
+        self->reorder_starting_eleven();
     }
 }

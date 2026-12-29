@@ -59,9 +59,9 @@ void MatchPl::discipline_after_incident()
                 }
             }
         }
-        ((MatchEng2 *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x2109, (MatchEng *)this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+        ((MatchEng *)this->match_engine)->commentary->add_match_event(0x2109, (MatchEng *)this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
     }
-    ((MatchEng2 *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(event_id, (MatchEng *)this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+    ((MatchEng *)this->match_engine)->commentary->add_match_event(event_id, (MatchEng *)this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
     outcome = decision;
 L19_l:;
     ;

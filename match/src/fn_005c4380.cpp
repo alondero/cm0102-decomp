@@ -23,7 +23,7 @@ u32 Friendly::schedule_friendly_match(s32 match, s32 club_a, s32 club_b)
     if (earliest_day >= latest_day) {
         return 0;
     } else {
-        Date result_2 = ((T *)((s32)this + 167))->add_days_to_date((((((((earliest_day += random_below(latest_day - earliest_day))))))), ((((((found = 0)))))), earliest_day));
+        Date result_2 = ((T *)((s32)this + 167))->add_days_to_date((earliest_day += random_below(latest_day - earliest_day), found = 0, earliest_day));
         while (found == 0) {
             if (attempts == 5) {
                 if (found == 0) {
@@ -39,19 +39,19 @@ u32 Friendly::schedule_friendly_match(s32 match, s32 club_a, s32 club_b)
         }
         add_friendly_entry(match, club_a, club_b, &result_2);
         if (*(s32 *)(club_a + 18) == 0) {
-            *(s32 *)(club_a + 18) = (s32)(u32)(new fn_0068d020());
+            *(s32 *)(club_a + 18) = (s32)new fn_0068d020();
         }
         if (*(s32 *)(club_b + 18) == 0) {
-            *(s32 *)(club_b + 18) = (s32)(u32)(new fn_0068d020());
+            *(s32 *)(club_b + 18) = (s32)new fn_0068d020();
         }
         ((LinkedList *)*(s32 *)(club_a + 18))->append_item((u32)&result_2, 8);
         ((LinkedList *)*(s32 *)(club_b + 18))->append_item((u32)&result_2, 8);
         if (*(s32 *)(club_a + 10) == 0) {
-            *(s32 *)(club_a + 10) = (s32)(u32)(new fn_0068d020());
+            *(s32 *)(club_a + 10) = (s32)new fn_0068d020();
         }
         ((LinkedList *)*(s32 *)(club_a + 10))->append_item(club_b, 4);
         if (*(s32 *)(club_b + 10) == 0) {
-            *(s32 *)(club_b + 10) = (s32)(u32)(new fn_0068d020());
+            *(s32 *)(club_b + 10) = (s32)new fn_0068d020();
         }
         ((LinkedList *)*(s32 *)(club_b + 10))->append_item(club_a, 4);
         *(s8 *)(club_a + 4) += 1;

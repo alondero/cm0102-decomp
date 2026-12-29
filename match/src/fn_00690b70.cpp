@@ -2,7 +2,7 @@
 
 u8 ManagerManager::get_confidence_band(Club *club)
 {
-    s16 value = *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6);
+    s16 value = *(s16 *)(club->id * 73 + (s32)this->club_records + 6);
     s32 unused = (u16)value;
     if (value < 3000) {
         return 0;

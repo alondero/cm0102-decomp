@@ -7,7 +7,7 @@ void Media::add_player_comment_news(Person *person, Club *club, s16 topic)
     PersonName *common_name;
     if (person != 0 && person->player != 0 && club != 0) {
         Message message(3035, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&message)->set_value(0, person->id);
         ((NewsObject *)&message)->set_value(1, person->first_name->id);
         ((NewsObject *)&message)->set_value(2, person->second_name->id);
         common_name = person->common_name;
@@ -16,7 +16,7 @@ void Media::add_player_comment_news(Person *person, Club *club, s16 topic)
         } else {
             ((NewsObject *)&message)->set_value(3, -1);
         }
-        ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&message)->set_value(4, club->id);
         ((NewsObject *)&message)->set_value(5, topic);
         ((NewsObject *)&message)->set_value(6, 0);
         switch (topic) {

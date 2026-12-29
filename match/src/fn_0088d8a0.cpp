@@ -9,10 +9,10 @@ void Cup::update_for_date_swe_cup(s32 date, s32 news)
 {
     char text[8];
     char unused[8];
-    if (news != 0 && ((Vc_0 *)(s32)this)->call() != 0) {
-        *(Words2 *)(s32)text = *(Words2 *)&Date(1, 6, year_of((Date *)date), -1);
-        if (*(Date *)(s32)text == *(Date *)date) {
-            ((V8_1 *)(s32)this)->call();
+    if (news != 0 && ((Vc_0 *)this)->call() != 0) {
+        *(Words2 *)text = *(Words2 *)&Date(1, 6, year_of((Date *)date), -1);
+        if (*(Date *)text == *(Date *)date) {
+            ((V8_1 *)this)->call();
         }
     }
     update_on_date(date, news);

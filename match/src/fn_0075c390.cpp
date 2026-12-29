@@ -14,18 +14,18 @@ void Media::add_trophy_win_news(Club *club, Competition *competition, s8 kind)
         s32 is_human_club_2 = is_human_club(club);
         if (is_human_club_2 == 0) {
             Message message(46, is_human_club_2);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)club->manager);
+            ((NewsObject *)&message)->set_value(0, club->manager->id);
             ((NewsObject *)&message)->set_value(1, club->manager->first_name->id);
             ((NewsObject *)&message)->set_value(2, club->manager->second_name->id);
             ((NewsObject *)&message)->set_value(3, club->manager->common_name->id);
-            ((NewsObject *)&message)->set_value(4, *(s32 *)club);
-            ((NewsObject *)&message)->set_value(5, *(s32 *)competition);
+            ((NewsObject *)&message)->set_value(4, club->id);
+            ((NewsObject *)&message)->set_value(5, competition->id);
             ((NewsObject *)&message)->set_value(6, random_below(2));
             s32 club_media_source = pick_club_media_source(club);
             ((NewsObject *)&message)->set_value(7, club_media_source);
             nation = club->nation;
             if (nation != 0) {
-                pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, club_media_source, *(s32 *)nation);
+                pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, club_media_source, nation->id);
             } else {
                 pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, club_media_source, -1);
             }
@@ -34,7 +34,7 @@ void Media::add_trophy_win_news(Club *club, Competition *competition, s8 kind)
             manager_manager_2 = manager_manager;
             s32 board_confidence = 0x1388;
             if (manager_manager_2 != 0) {
-                board_confidence = *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_2 + 6);
+                board_confidence = *(s16 *)(club->id * 73 + (s32)manager_manager_2->club_records + 6);
             }
             ((NewsObject *)&message)->set_value(10, board_confidence);
             s32 value = 0;
@@ -42,7 +42,7 @@ void Media::add_trophy_win_news(Club *club, Competition *competition, s8 kind)
                 value = 1;
             }
             ((NewsObject *)&message)->set_value(11, value);
-            s32 days_managed = ((T *)&game_date)->get_days_since(*(P2 *)(s32)&club->manager->joined_club);
+            s32 days_managed = ((T *)&game_date)->get_days_since(*(P2 *)&club->manager->joined_club);
             ((NewsObject *)&message)->set_value(12, days_managed);
             if (days_managed >= 180) {
                 ((NewsObject *)&message)->set_value(13, club->reputation);

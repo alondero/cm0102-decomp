@@ -59,7 +59,7 @@ u32 fill_person_record(Person *person, s32 record)
         common_id = -1;
     }
     *(s32 *)(record + 8) = common_id;
-    *(s32 *)(record + 12) = *(s32 *)person;
+    *(s32 *)(record + 12) = person->id;
     ((T *)(record + 16))->copy_date((u32)text, (s32)&person->date_of_birth);
     return 1;
 }

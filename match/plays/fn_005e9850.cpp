@@ -40,9 +40,9 @@ void GreCup::create_knockout_round()
             value_2 = value_2 + 1;
         } while (value_2 < 10);
         shuffle_pointers((char *)(teams + 44), (s16)(team_count - 11));
-        s32 value_3 = ((V3c_0 *)(s32)this)->call(10, (u32)&whole_frame[1], (u32)whole_frame, 0);
-        s32 value_4 = (u32)(new fn_00522e00((s32)this, 22, teams, whole_frame[1], (s32)this->competition, value_3, this->year, 10, 1, *whole_frame, 20, 0, 0, 0, 0));
-        *(s32 *)(this->stages + 40) = value_4;
+        s32 value_3 = ((V3c_0 *)this)->call(10, (u32)&whole_frame[1], (u32)whole_frame, 0);
+        Cup *value_4 = (Cup *)new fn_00522e00((s32)this, 22, teams, whole_frame[1], (s32)this->competition, value_3, this->year, 10, 1, *whole_frame, 20, 0, 0, 0, 0);
+        *(s32 *)(this->stages + 40) = (s32)value_4;
         free_memory(teams);
         free_memory(value_3);
         cup = (Cup *)*(s32 *)(this->stages + 40);

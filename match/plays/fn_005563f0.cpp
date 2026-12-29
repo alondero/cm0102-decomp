@@ -12,7 +12,7 @@ void Discipline::park_irrelevant_bans(Person *person)
     s32 value_2;
     s32 value_3;
     s32 value_4;
-    s32 value_5;
+    RuleBook *value_5;
     s8 value_6;
     Continent *continent;
     Nation *nation;
@@ -25,29 +25,29 @@ void Discipline::park_irrelevant_bans(Person *person)
     } else {
         second_contract = contract_manager_2->find_second_contract(person);
         club = &clubs[*(s32 *)(second_contract + 4)];
-        value = *(s32 *)person * 29 + (s32)this->person_records;
+        value = person->id * 29 + (s32)this->person_records;
         slot = 0;
         value_2 = value;
         while (slot < 4) {
             if (slot != 3) {
                 value_6 = *(s8 *)value_2;
                 if (value_6 != -1) {
-                    value_5 = ((s32 *)*(s32 *)this)[value_6];
-                    value_7 = *(s32 *)(value_5 + 23);
+                    value_5 = (RuleBook *)((s32 *)this->field_0)[value_6];
+                    value_7 = value_5->field_17;
                     if (value_7 != -1) {
                         nation_2 = club->nation;
                         if (nation_2 != 0) {
-                            if (*(s32 *)nation_2 == value_7) {
+                            if (nation_2->id == value_7) {
                                 goto L13_l;
                             }
                         }
                     } else {
-                        value_4 = *(s32 *)(value_5 + 27);
+                        value_4 = value_5->field_1b;
                         if (value_4 != -1) {
                             nation = club->nation;
                             if (nation != 0) {
                                 continent = nation->continent;
-                                if (continent != 0 && *(s32 *)continent == value_4) {
+                                if (continent != 0 && continent->id == value_4) {
                                     goto L13_l;
                                 }
                             }
@@ -57,7 +57,7 @@ void Discipline::park_irrelevant_bans(Person *person)
                     }
                     frame.text[4] = slot;
                     value_3 = *(s32 *)value_2;
-                    *(s32 *)frame.text = *(s32 *)person;
+                    *(s32 *)frame.text = person->id;
                     *(s32 *)&frame.text[5] = value_3;
                     frame.text[9] = *(s8 *)(value_2 + 4);
                     ((LinkedList *)&this->field_1c)->append_item((u32)frame.text, 10);

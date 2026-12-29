@@ -75,7 +75,7 @@ void PlayerRegen::remove_from_jobs(Person *person)
         case 4:
             manager_2 = club_5->manager;
             if (manager_2 == person) {
-                if (*(s32 *)manager_2 >= person_count - 16) {
+                if (manager_2->id >= person_count - 16) {
                     ((TransferManager *)(T *)g_00de1f54)->cancel_club_offers(club_5);
                 }
             } else {
@@ -186,7 +186,7 @@ void PlayerRegen::remove_from_jobs(Person *person)
         case 4:
             manager = nation_team->manager;
             if (manager == person) {
-                if (*(s32 *)manager >= person_count - 16) {
+                if (manager->id >= person_count - 16) {
                     ((TransferManager *)(T *)g_00de1f54)->cancel_club_offers(nation_team);
                 }
             } else {

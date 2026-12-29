@@ -10,10 +10,10 @@ void League::link_divisions_eng_second(s32 flag)
 {
     char *text;
     WcAsiaLeague *conference;
-    text = (char *)(g_00adadfc);
+    text = (char *)g_00adadfc;
     conference = (WcAsiaLeague *)((s32 *)text)[ENGLISH_CONFERENCE];
     s32 value = ((s32 *)text)[ENGLISH_THIRD_DIVISION];
-    ((Va4_0 *)(s32)this)->call();
+    ((Va4_0 *)this)->call();
     ((Va4_0 *)*(s32 *)(g_00adadfc + ENGLISH_FIRST_DIVISION * 4))->call();
     ((Va4_0 *)*(s32 *)(g_00adadfc + ENGLISH_SECOND_DIVISION * 4))->call();
     ((Va4_0 *)*(s32 *)(g_00adadfc + ENGLISH_THIRD_DIVISION * 4))->call();

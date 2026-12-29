@@ -46,7 +46,7 @@ void ManagerManager::rate_transfer_reaction(TransferOffer *offer, s32 buyer_flag
             }
             total_value = ((TransferOffer2 *)offer)->get_total_value(0, 0, 0, 1);
             if (club_2 != 0) {
-                *(double *)(*(s32 *)club_2 * 73 + *(s32 *)this + 56) = (double)player_value_2 + *(double *)(*(s32 *)club_2 * 73 + *(s32 *)this + 56);
+                *(double *)(club_2->id * 73 + (s32)this->club_records + 56) = (double)player_value_2 + *(double *)(club_2->id * 73 + (s32)this->club_records + 56);
                 number_4 = (double)club_2->reputation * 0.2;
                 if (player_value_2 == 0) {
                     number_3 = 0.5;
@@ -111,7 +111,7 @@ void ManagerManager::rate_transfer_reaction(TransferOffer *offer, s32 buyer_flag
                 } else {
                     player_value = contract_manager_2->calculate_player_value(person, club, 0, -1, 0);
                 }
-                *(double *)(*(s32 *)club * 73 + *(s32 *)this + 56) = *(double *)(*(s32 *)club * 73 + *(s32 *)this + 56) - (double)player_value;
+                *(double *)(club->id * 73 + (s32)this->club_records + 56) = *(double *)(club->id * 73 + (s32)this->club_records + 56) - (double)player_value;
                 number_2 = (double)club->reputation * 0.2;
                 if (player_value == 0) {
                     number = 0.5;

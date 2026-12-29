@@ -19,13 +19,13 @@ void open_transfer_offer_screen(Person *person, Person *offer)
     offer_serial = -1;
     offer_serial = -1;
     if (offer != 0) {
-        value_3 = *(s32 *)offer;
+        value_3 = offer->id;
         if (value_3 != 0) {
             offer_serial = *(s32 *)(value_3 + 36);
         }
     }
     if (screens.open_page((u32)draw_transfer_offer_screen, (char *)(u32)here::fn_008ec420, 1, (char *)(u32)end_if, 0) != 0) {
-        screens.set_page_value(0, *(s32 *)person, 0);
+        screens.set_page_value(0, person->id, 0);
         screens.set_page_value(1, (s32)offer, 0);
         screens.set_page_value(2, 0, 0);
         screens.set_page_value(3, offer_serial, 0);
@@ -41,7 +41,7 @@ void open_transfer_offer_screen(Person *person, Person *offer)
             screens.set_page_value(9, 0, 0);
         }
         if (offer != 0) {
-            value_2 = *(s32 *)offer;
+            value_2 = offer->id;
             if (value_2 != 0) {
                 value = *(s8 *)(value_2 + 44);
                 if (value >= 5 && value != 16) {

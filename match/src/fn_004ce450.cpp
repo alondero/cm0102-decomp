@@ -8,7 +8,7 @@ struct seh_registration {
 
 s32 ContractManager::get_minimum_wage_demand(Person *first, Club *second)
 {
-    u32 unused_this = (u32)this;
+    ContractManager *unused_this = this;
     Search o_scratch;
     s32 minimum = 10000000;
     s32 first_value = ((StaffContracts *)&o_scratch)->set_offer_terms(first, second, 0xffffffffu, 1u, 0xbu, (Person *)0u, 0u);

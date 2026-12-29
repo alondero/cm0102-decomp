@@ -33,11 +33,11 @@ void draw_nickname_dialog()
     if (strlen(nickname) != 0) {
         ((T *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 53, 0);
     } else {
-        ((T *)&screens)->add_label(button_bar, 1, 0, 48, grey_colour, 44, 3, *(u16 *)&light_grey_colour, (u32)text_buffer);
+        ((T *)&screens)->add_label(button_bar, 1, 0, 48, grey_colour, 44, 3, (u16)light_grey_colour, (u32)text_buffer);
     }
     format_text(text_buffer, g_00990f7c);
     if (strlen(nickname) != 0) {
-        ((T *)&screens)->add_button(button_bar, 2, 0, 48, *(u16 *)&grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 51, 0);
+        ((T *)&screens)->add_button(button_bar, 2, 0, 48, (u16)grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 51, 0);
         return;
     }
     ((T *)&screens)->add_label(button_bar, 2, 0, 48, grey_colour, 44, 3, light_grey_colour, (u32)text_buffer);

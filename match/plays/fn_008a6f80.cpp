@@ -26,7 +26,7 @@ s32 on_player_instructions_click(s32 click)
     }
     s32 cancel_code = row_first_or_usual((u32)&screens, (s16)click);
     if (cancel_code == 2) {
-        *(s32 *)state = *(s32 *)saved_state;
+        state->field_0 = saved_state->field_0;
         state->match_engine = saved_state->match_engine;
         state->field_8 = saved_state->field_8;
         state->field_c = saved_state->field_c;

@@ -17,17 +17,17 @@ char *find_person_picture(Person *person, s32 second_list)
             if (g_00989896 > 0) {
                 date_of_birth = (DbFiles *)&person->date_of_birth;
                 do {
-                    s32 second_name = (s32)person->second_name;
+                    PersonName *second_name = person->second_name;
                     if (second_name == 0) {
-                        second_name = (u32)g_00989ad8;
+                        second_name = (PersonName *)g_00989ad8;
                     }
-                    s32 first_name = (s32)person->first_name;
+                    PersonName *first_name = person->first_name;
                     if (first_name == 0) {
-                        first_name = (u32)g_00989ad8;
+                        first_name = (PersonName *)g_00989ad8;
                     }
-                    u16 year = *(u16 *)&person->date_of_birth.year;
+                    u16 year = person->date_of_birth.year;
                     s32 value = date_of_birth->month_index() + 1;
-                    print_to_text(out, g_00989ac8, first_name, second_name, date_of_birth->day_of_month(), value, year);
+                    print_to_text(out, g_00989ac8, (s32)first_name, (s32)second_name, date_of_birth->day_of_month(), value, year);
                     if (string_length_checked((char *)*(s32 *)((s16)index * 16 + person_pictures), out) == 0) {
                         match_index = index;
                     }

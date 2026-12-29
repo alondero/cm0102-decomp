@@ -8,14 +8,14 @@ u32 ShortlistManager::can_afford_to_approach(s32 slot, Person *contract, Club *c
     if (contract != 0 && slot != 0 && *(s8 *)((s32)contract + 73) == 0) {
         s32 expiring = contract->is_recently_joined(club, 0, 0);
         if (expiring == 0) {
-            s32 price_now = ((TransferManager *)*(s32 *)g_00de1f54)->get_compensation_amount((Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110), club, expiring);
+            s32 price_now = ((TransferManager *)*(s32 *)g_00de1f54)->get_compensation_amount((Person *)(*(s32 *)g_00ae23bc + contract->id * 110), club, expiring);
             *(s32 *)price = price_now;
-            return price_now < *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110 + 82);
+            return price_now < *(s32 *)(*(s32 *)g_00ae23bc + contract->id * 110 + 82);
         }
-        if (((TransferManager *)*(s32 *)g_00de1f54)->get_contract_nation_status((Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110)) != 0) {
-            s32 price_free = ((TransferManager *)*(s32 *)g_00de1f54)->get_compensation_amount((Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110), club, 1);
+        if (((TransferManager *)*(s32 *)g_00de1f54)->get_contract_nation_status((Person *)(*(s32 *)g_00ae23bc + contract->id * 110)) != 0) {
+            s32 price_free = ((TransferManager *)*(s32 *)g_00de1f54)->get_compensation_amount((Person *)(*(s32 *)g_00ae23bc + contract->id * 110), club, 1);
             *(s32 *)price = price_free;
-            if (price_free <= *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110 + 82)) {
+            if (price_free <= *(s32 *)(*(s32 *)g_00ae23bc + contract->id * 110 + 82)) {
                 s8 status = ((StaffContracts *)contract)->get_expiry_urgency();
                 switch (status) {
                 case 0:

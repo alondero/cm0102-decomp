@@ -62,7 +62,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
         game_year_2 = *(u16 *)&game_year;
         year_of_birth = *(s8 *)&person->year_of_birth;
         day = game_date.day;
-        days_at_club = game_year_2 * 365 + day - *(u16 *)&person->joined_club.year * 365 - person->joined_club.day;
+        days_at_club = game_year_2 * 365 + day - (u16)person->joined_club.year * 365 - person->joined_club.day;
         if (days_at_club < 0) {
             days_at_club = 0;
         } else if (days_at_club > 400) {
@@ -78,7 +78,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
         if (days_on_contract > 400 && year_of_birth > 23 && year_of_birth < 32) {
             expectation = (expectation + (double)(person->ambition * 250)) + 5000.0;
         } else {
-            international_caps = *(u8 *)&person->international_caps;
+            international_caps = person->international_caps;
             if (international_caps != 0 && person->nation->reputation > 3500 && year_of_birth < 32) {
                 number_2 = expectation + ((double)(person->ambition * 250) + (double)(international_caps * 25));
             } else {
@@ -121,10 +121,10 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
         divisor = 0.1 > divisor ? 0.1 : 10.0 < divisor ? 10.0 : divisor;
         drop = (s32)((double)(*(s8 *)(contract + 62) + 4) / divisor + 0.5);
         if (((Injury *)(T *)g_00b63d28)->get_injury_state(person) == 0) {
-            value_13 = *(s32 *)person;
+            value_13 = person->id;
             if (value_13 < person_count) {
                 value_12 = *(s32 *)(value_13 * 79 + (s32)person_contract_index + 4);
-                if (value_12 >= 0 && value_12 * 80 + *(s32 *)contract_manager_2 != 0) {
+                if (value_12 >= 0 && value_12 * 80 + (s32)contract_manager_2->field_0 != 0) {
                     goto L118_l;
                 }
             }
@@ -133,7 +133,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
                     if (year_of_birth > 21) {
                         current_reputation_2 = person->player->current_reputation;
                         if (current_reputation_2 > club->reputation && current_reputation_2 > 2250) {
-                            value_11 = *(s32 *)person;
+                            value_11 = person->id;
                             person_count_3 = person_count;
                             contract_manager_2_3 = contract_manager_2;
                             person_contract_index_3 = person_contract_index;
@@ -144,7 +144,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
                                 if (value_10 < 0) {
                                     person_5 = 0;
                                 } else {
-                                    person_5 = (Person *)(value_10 * 80 + *(s32 *)contract_manager_2_3);
+                                    person_5 = (Person *)(value_10 * 80 + (s32)contract_manager_2_3->field_0);
                                 }
                             }
                             clubs_3 = clubs;
@@ -155,7 +155,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
                                 club_3 = 0;
                             }
                             if (club_3->nation != 0) {
-                                value_9 = *(s32 *)person;
+                                value_9 = person->id;
                                 if (value_9 >= person_count_3) {
                                     person_4 = 0;
                                 } else {
@@ -163,7 +163,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
                                     if (value_8 < 0) {
                                         person_4 = 0;
                                     } else {
-                                        person_4 = (Person *)(value_8 * 80 + *(s32 *)contract_manager_2_3);
+                                        person_4 = (Person *)(value_8 * 80 + (s32)contract_manager_2_3->field_0);
                                     }
                                 }
                                 found_contract = person_4;
@@ -196,7 +196,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
                             }
                             world_reputation = person->player->world_reputation;
                             if (world_reputation > club->reputation - 1500 && world_reputation > 500 && random_below(person->ambition) != 0 && *(s8 *)(contract + 61) < 0) {
-                                value_7 = *(s32 *)person;
+                                value_7 = person->id;
                                 person_count_2 = person_count;
                                 contract_manager_2_2 = contract_manager_2;
                                 person_contract_index_2 = person_contract_index;
@@ -207,7 +207,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
                                     if (value_6 < 0) {
                                         person_3 = 0;
                                     } else {
-                                        person_3 = (Person *)(value_6 * 80 + *(s32 *)contract_manager_2_2);
+                                        person_3 = (Person *)(value_6 * 80 + (s32)contract_manager_2_2->field_0);
                                     }
                                 }
                                 clubs_2 = clubs;
@@ -218,7 +218,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
                                     club_2 = 0;
                                 }
                                 if (club_2->nation != 0) {
-                                    value_5 = *(s32 *)person;
+                                    value_5 = person->id;
                                     if (value_5 >= person_count_2) {
                                         person_2 = 0;
                                     } else {
@@ -226,7 +226,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, s32 c
                                         if (value_4 < 0) {
                                             person_2 = 0;
                                         } else {
-                                            person_2 = (Person *)(value_4 * 80 + *(s32 *)contract_manager_2_2);
+                                            person_2 = (Person *)(value_4 * 80 + (s32)contract_manager_2_2->field_0);
                                         }
                                     }
                                     found_contract = person_2;

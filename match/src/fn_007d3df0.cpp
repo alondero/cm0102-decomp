@@ -20,10 +20,10 @@ s32 PortugalRules::set_transfer_windows()
         }
         return result;
     }
-    (*(Ev **)(s32)&this->transfer_windows)[0].set(19, 0, -1, 1, 5, 1);
-    (*(Ev **)(s32)&this->transfer_windows)[1].set(19, 0, -1, 1, 8, 0);
-    (*(Ev **)(s32)&this->transfer_windows)[2].set(19, 1, -1, 15, 11, 1);
-    Ev *last = &(*(Ev **)(s32)&this->transfer_windows)[3];
+    (*(Ev **)&this->transfer_windows)[0].set(19, 0, -1, 1, 5, 1);
+    (*(Ev **)&this->transfer_windows)[1].set(19, 0, -1, 1, 8, 0);
+    (*(Ev **)&this->transfer_windows)[2].set(19, 1, -1, 15, 11, 1);
+    Ev *last = &(*(Ev **)&this->transfer_windows)[3];
     last->e = 0;
     last->f = 0;
     last->a = 19;

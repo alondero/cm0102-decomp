@@ -53,7 +53,7 @@ u32 TacticsScreens::pick_penalty_takers()
             ;
             shirt++;
         }
-        tactics_manager->set_position_shirt((Club *)*(s32 *)this, choice, best_shirt, this->field_8);
+        tactics_manager->set_position_shirt(this->field_0, choice, best_shirt, this->field_8);
         if (best_shirt > -1) {
             values[best_shirt] = 1;
         }

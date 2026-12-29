@@ -2,10 +2,10 @@
 
 ScoLgeCup *ScoLgeCup::delete_this(u8 flags)
 {
-    u32 self = (u32)this;
-    ((ScoLgeCup *)self)->free_cup_data();
+    ScoLgeCup *self = this;
+    self->free_cup_data();
     if (flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (ScoLgeCup *)self;
+    return self;
 }

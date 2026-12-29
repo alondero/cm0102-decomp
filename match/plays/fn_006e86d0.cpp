@@ -17,7 +17,7 @@ u32 estimate_player_ability(Person *judge, Person *person, Club *club, s8 want_c
     Person *manager;
     non_player = 0;
     s32 value_3 = 1;
-    s32 value_4 = *(s32 *)person + random_seed;
+    s32 value_4 = person->id + random_seed;
     if (known_percent > -1) {
         knowledge = known_percent / 50;
     } else {
@@ -39,7 +39,7 @@ u32 estimate_player_ability(Person *judge, Person *person, Club *club, s8 want_c
     }
     if (judge != 0) {
         non_player = judge->non_player;
-        value_4 += *(s32 *)judge;
+        value_4 += judge->id;
         if (non_player != 0 && want_current == 2 && knowledge > 50) {
             s8 value_5 = here::fn_00544410((s32)non_player, non_player->judgement);
             if (knowledge + value_5 * 10 - 100 > value_4 % 200) {

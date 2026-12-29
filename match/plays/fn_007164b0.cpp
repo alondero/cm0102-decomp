@@ -7,7 +7,7 @@ extern "C" double pow(double, double);
 
 u8 T::roll_composure_check(s8 difficulty, s32 opponent)
 {
-    s32 self = (s32)this;
+    MatchPl *self = (MatchPl *)this;
     s8 weight;
     s32 result;
     double limit;
@@ -15,18 +15,18 @@ u8 T::roll_composure_check(s8 difficulty, s32 opponent)
     u32 value_2;
     if (opponent != 0) {
         weight = 8;
-        if (opponent == *(s32 *)(self + 422)) {
+        if (opponent == (s32)self->field_1a6) {
             goto L3_l;
         }
     }
     weight = 1;
 L3_l:;
     ;
-    value = (s32)pow(*(float *)(self + 418), 2.0);
+    value = (s32)pow(self->composure, 2.0);
     value_2 = difficulty - 1;
     switch ((s32)value_2) {
     case 0:
-        result = random_below(-(s8)(s32)*(float *)(self + 418) + 110);
+        result = random_below(-(s8)(s32)self->composure + 110);
         goto L14_l;
     case 1:
         if (random_below((s32)(400000.0 / (double)value)) < weight) {

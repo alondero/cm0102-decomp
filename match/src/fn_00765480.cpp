@@ -10,8 +10,8 @@ Menubar *get_menubar(Person *input)
             return 0;
         }
     }
-    u32 value = *(u32 *)input;
-    u32 limit = *(u32 *)&person_count;
+    u32 value = input->id;
+    u32 limit = person_count;
     index = value - limit + 16;
     if ((s32)index < 0 || (s32)index >= 16) {
         return 0;

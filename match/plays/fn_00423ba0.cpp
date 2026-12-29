@@ -42,7 +42,7 @@ void BelThird::create_final_round()
             if (clubs_2->nation != 0) {
                 division = clubs_2->division;
                 if (division != 0) {
-                    s32 value_2 = *(s32 *)division;
+                    s32 value_2 = division->id;
                     if (value_2 == BELGIAN_FOURTH_DIVISION_A || value_2 == BELGIAN_FOURTH_DIVISION_B || value_2 == BELGIAN_FOURTH_DIVISION_C || value_2 == BELGIAN_FOURTH_DIVISION_D) {
                         *(s32 *)((u32)*(u8 (*)[16])(s32)&whole_frame[21] + (s16)entrant_count++ * 4) = (s32)clubs_2;
                         if ((s16)entrant_count == 100) {
@@ -89,9 +89,9 @@ void BelThird::create_final_round()
                     whole_frame[19] = whole_frame_3;
                     whole_frame[20] = whole_frame_2;
                     value_6 = 0;
-                    s32 value_10 = ((V3c_0 *)(s32)this)->call(9, (u32)&whole_frame[6], (u32)whole_frame, 0);
-                    s32 value_11 = (u32)(new fn_00522e00((s32)this, 14, (u32)*(u8 (*)[48])(s32)&whole_frame[7], whole_frame[6], (s32)this->competition, value_10, this->year, 9, 1, *whole_frame, 20, 0, 0, 0, (u32)*(u8 (*)[20])(s32)&whole_frame[1]));
-                    *(s32 *)(this->stages + 36) = value_11;
+                    s32 value_10 = ((V3c_0 *)this)->call(9, (u32)&whole_frame[6], (u32)whole_frame, 0);
+                    Cup *value_11 = (Cup *)new fn_00522e00((s32)this, 14, (u32)*(u8 (*)[48])(s32)&whole_frame[7], whole_frame[6], (s32)this->competition, value_10, this->year, 9, 1, *whole_frame, 20, 0, 0, 0, (u32)*(u8 (*)[20])(s32)&whole_frame[1]);
+                    *(s32 *)(this->stages + 36) = (s32)value_11;
                     cup = (Cup *)*(s32 *)(this->stages + 36);
                     if (cup == 0) {
                         REPORT_ERROR(bel_third_source, 1656);

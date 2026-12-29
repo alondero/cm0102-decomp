@@ -11,7 +11,7 @@ u32 T::format_wage(s32 out, s8 style, s8 flags)
     char frame__4[12];
     s32 result;
     s8 period;
-    s32 wage = *(s32 *)((s32)this + 12);
+    s32 wage = ((StaffContracts *)this)->wage;
     *(s32 *)((u8 *)&frame__4 + 4) = wage;
     s32 options = game_settings->options;
     if ((options & 0x200000) != 0) {
@@ -26,7 +26,7 @@ u32 T::format_wage(s32 out, s8 style, s8 flags)
     }
     *(s8 *)&frame__4 = period | flags;
     s32 money_flags = *(s32 *)&frame__4;
-    format_money_amount(amount, 200, ((Cash *)(u8 *)&o_frame_plain)->get_converted_amount(money_flags), money_flags);
+    format_money_amount(amount, 200, ((Cash *)&o_frame_plain)->get_converted_amount(money_flags), money_flags);
     if (style == 0) {
         result = print_to_text((char *)out, string_format, amount);
     } else if (style == 2) {

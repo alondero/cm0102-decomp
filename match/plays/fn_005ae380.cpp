@@ -14,8 +14,8 @@ u32 FixMan::resolve_fixture_clash(Preferences *fixture, LinkedList *list)
     } frame;
     s32 result;
     s16 *item;
-    s32 result_2;
-    s32 result_3;
+    CompScreens *result_2;
+    CompScreens *result_3;
     s16 value_2;
     s16 value_3;
     s32 weekday_wanted;
@@ -66,10 +66,10 @@ u32 FixMan::resolve_fixture_clash(Preferences *fixture, LinkedList *list)
             schedule_fixture(fixture, 0);
             *(s16 *)&frame.fixture_2[42] = date_2.day;
             *(s16 *)&frame.fixture_2[40] = date_2.year;
-            result_3 = (s32)check_fixture_conflicts((u32)frame.fixture_2, (u32)&frame.value, 0);
+            result_3 = (CompScreens *)check_fixture_conflicts((u32)frame.fixture_2, (u32)&frame.value, 0);
             if (result_3 != 0) {
-                ((CompScreens *)result_3)->delete_all_items();
-                delete_object(result_3);
+                result_3->delete_all_items();
+                delete_object((s32)result_3);
                 if (frame.fixture_2[58] != 1) {
                     reschedule_fixture((Preferences *)frame.fixture_2);
                 } else {
@@ -82,10 +82,10 @@ u32 FixMan::resolve_fixture_clash(Preferences *fixture, LinkedList *list)
         }
         *(s16 *)&frame.fixture_3[42] = date_2.day;
         *(s16 *)&frame.fixture_3[40] = date_2.year;
-        result_2 = (s32)check_fixture_conflicts((u32)frame.fixture_3, (u32)&frame.value, 0);
+        result_2 = (CompScreens *)check_fixture_conflicts((u32)frame.fixture_3, (u32)&frame.value, 0);
         if (result_2 != 0) {
-            ((CompScreens *)result_2)->delete_all_items();
-            delete_object(result_2);
+            result_2->delete_all_items();
+            delete_object((s32)result_2);
             if (frame.fixture_3[58] != 1) {
                 reschedule_fixture((Preferences *)frame.fixture_3);
             } else {

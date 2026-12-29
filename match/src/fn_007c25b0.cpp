@@ -13,15 +13,15 @@ u32 T::format_player_stat(s32 player, s8 area, s8 column, s32 out_text, s32 size
         return 0;
     }
     if (column != 17) {
-        strcpy((char *)(s8 *)out_text, g_0098ba0c);
+        strcpy((char *)out_text, g_0098ba0c);
     } else {
-        strcpy((char *)(s8 *)out_text, empty_stat_text);
+        strcpy((char *)out_text, empty_stat_text);
     }
     if (player == 0) {
         REPORT_ERROR(player_stats_source, 2007);
         return 0;
     }
-    if (*(s32 *)player >= player_count) {
+    if (((Player *)player)->id >= player_count) {
         return 1;
     }
     s32 stats = ((PlayerStats2 *)this)->get_area_stats((Player *)player, area);

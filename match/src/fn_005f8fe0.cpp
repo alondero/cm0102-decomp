@@ -15,7 +15,7 @@ fn_005f8fe0::fn_005f8fe0(u32 save_file)
 {
     u32 self = (u32)this;
     Nation *field_value;
-    field_value = (Nation *)(*(u32 *)g_00ae23a8 + *(u32 *)&HOLLAND * 0x122u);
+    field_value = (Nation *)(*(u32 *)g_00ae23a8 + (u32)HOLLAND * 0x122u);
     *(u32 *)(self + 0x13u) = 0x0bu;
     *(u8 *)(self + 0x12u) = 1;
     *(u32 *)(self + 0x0eu) = (u32)field_value;

@@ -6,24 +6,24 @@ extern "C" u8 g_00ae23bc[];
 
 void StaffContracts::reset_morale(Person *player, Club *club)
 {
-    u32 self = (u32)this;
+    StaffContracts *self = this;
     Nation *nested;
-    u32 index = *(u32 *)self;
-    *(u8 *)(self + 0x44u) = 0;
-    *(u8 *)(self + 0x4eu) = 0;
-    *(u32 *)(self + 0x45u) = 0;
+    u32 index = (u32)self->field_0;
+    self->mood = 0;
+    self->flags = 0;
+    self->field_45 = 0;
     clear_person_links((Person *)(*(u32 *)g_00ae23bc + index * 110u));
-    *(u32 *)(self + 0x40u) = 0;
-    *(u8 *)(self + 0x4eu) = 4;
-    *(u8 *)(self + 0x3fu) = 0;
-    *(u8 *)(self + 0x3eu) = 0;
+    self->concerns = 0;
+    self->flags = 4;
+    self->field_3f = 0;
+    self->field_3e = 0;
     if (club == 0) {
         return;
     }
     nested = club->nation;
     if (nested != 0) {
-        s8 result = (s8)((T *)*(u32 *)&player_stats)->get_language_level((u32)player, (u32)club, *(u8 *)&nested->first_language, 0);
+        s8 result = (s8)((T *)player_stats)->get_language_level((u32)player, (u32)club, (u8)nested->first_language, 0);
         s32 low = (u8)(result > 10 ? 10 : result);
-        *(u8 *)(self + 0x4fu) = (u8)(*(u8 *)(self + 0x4fu) ^ (*(u8 *)(self + 0x4fu) ^ low) & 0x0fu);
+        self->squad_status = (u8)((u8)self->squad_status ^ ((u8)self->squad_status ^ low) & 0x0fu);
     }
 }

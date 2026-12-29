@@ -43,11 +43,11 @@ u32 TransferManager::release_player(Person *person, Club *club, s32 reason, s32 
         s32 club_id = -1;
         *(s32 *)(record + 16) = -1;
         if (club != 0) {
-            club_id = *(s32 *)club;
+            club_id = club->id;
         }
         *(s32 *)(record + 20) = club_id;
         ((T *)(record + 29))->copy_date((u32)text, (u32)&game_date);
-        *(s32 *)record = *(s32 *)person;
+        *(s32 *)record = person->id;
         *(s32 *)(record + 4) = person->first_name->id;
         *(s32 *)(record + 8) = person->second_name->id;
         *(s32 *)(record + 12) = person->common_name->id;

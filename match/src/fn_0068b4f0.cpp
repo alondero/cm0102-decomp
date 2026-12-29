@@ -12,10 +12,10 @@ struct fn_0068b4f0_0068b6a0 : fn_00682200_00682300 { fn_0068b4f0_0068b6a0(u32, s
 fn_0068b4f0_0068b6a0::fn_0068b4f0_0068b6a0(u32 count, s16 rounds)
     : fn_00682200_00682300()
 {
-    u32 self = (u32)this;
+    League *self = (League *)this;
     count = (u32)(s32)(s16)count;
     u32 allocated = allocate(count * 59u);
-    *(u32 *)(self + 0xb1) = allocated;
+    self->table_entries = (char *)allocated;
     if (allocated == 0) {
         {
             char file_name[256];
@@ -23,13 +23,13 @@ fn_0068b4f0_0068b6a0::fn_0068b4f0_0068b6a0(u32 count, s16 rounds)
             split_path(league_stage_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0xa6);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
     if (rounds > 0) {
         allocated = allocate((u32)(s32)rounds * 65u);
-        *(u32 *)(self + 0xba) = allocated;
+        self->fixture_list = (char *)allocated;
         if (allocated == 0) {
             {
                 char file_name_1[256];
@@ -37,7 +37,7 @@ fn_0068b4f0_0068b6a0::fn_0068b4f0_0068b6a0(u32 count, s16 rounds)
                 split_path(league_stage_source, 0, 0, file_name_1, file_type_2);
                 print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0xaf);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return;
         } else {
@@ -45,7 +45,7 @@ fn_0068b4f0_0068b6a0::fn_0068b4f0_0068b6a0(u32 count, s16 rounds)
         }
     }
     allocated = allocate(65);
-    *(u32 *)(self + 0xba) = allocated;
+    self->fixture_list = (char *)allocated;
     if (allocated == 0) {
         {
             char file_name_3[256];
@@ -53,13 +53,13 @@ fn_0068b4f0_0068b6a0::fn_0068b4f0_0068b6a0(u32 count, s16 rounds)
             split_path(league_stage_source, 0, 0, file_name_3, file_type_4);
             print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0xba);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
     *(u16 *)allocated = (u16)(u32)*(u16 *)&game_date;
-    u32 value = *(u16 *)&game_year;
-    value = (u16)(value - (u32)*(u16 *)(self + 0x40));
-    *(u16 *)(*(u32 *)(self + 0xba) + 2) = (u16)value;
-    *(u8 *)(*(u32 *)(self + 0xba) + 4) = 0;
+    u32 value = (u16)game_year;
+    value = (u16)(value - (u32)self->year);
+    *(u16 *)((u32)self->fixture_list + 2) = (u16)value;
+    *(u8 *)((u32)self->fixture_list + 4) = 0;
 }

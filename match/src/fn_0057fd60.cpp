@@ -8,7 +8,7 @@ u8 League::update_for_date_euro_champ_qual(s32 date, NewsObject2 *allow_setup)
 {
     s32 value;
     s32 unused = *(s32 *)(date + 4);
-    Date date_2 = *(Date *)(s32 *)date;
+    Date date_2 = *(Date *)date;
     Date date_3(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 year = date_3.year;
     *(Words2 *)&value = *(Words2 *)date;
@@ -38,12 +38,12 @@ u8 League::update_for_date_euro_champ_qual(s32 date, NewsObject2 *allow_setup)
         free_memory((s32)this->group_slots);
         this->group_slots = 0;
         create_runners_up_table();
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         free_memory((s32)this->entry_list);
         this->entry_list = 0;
         this->entrant_count = 0;
         this->is_stage_created = (NewsObject2 *)1;
-    } else if (fixture_manager->has_fixture_on_date((u32)&date_2, *(s32 *)this->competition) != 0) {
+    } else if (fixture_manager->has_fixture_on_date((u32)&date_2, this->competition->id) != 0) {
         rank_runners_up();
     }
     return update_for_date_2((Date *)date, allow_setup);

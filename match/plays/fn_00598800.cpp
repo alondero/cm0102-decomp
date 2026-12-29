@@ -152,7 +152,7 @@ s64 Finance3::get_transfer_funds(Person *person, s32 include_squad_value, s32 is
     s32 left;
     s64 value_80;
     value_3 = *(s32 *)this;
-    value_80 = *(s64 *)this;
+    value_80 = this->field_0;
     value_28 = 0;
     value_27 = 0;
     club = &clubs[this->field_8];
@@ -165,7 +165,7 @@ s64 Finance3::get_transfer_funds(Person *person, s32 include_squad_value, s32 is
         squad = club->squad;
         for (left = 50; left != 0; left--) {
             person_2 = *squad;
-            if (person_2 != 0 && *(s32 *)person_2 < person_count && has_first_contract_flag(person_2, 0) != 0) {
+            if (person_2 != 0 && person_2->id < person_count && has_first_contract_flag(person_2, 0) != 0) {
                 value_5 = person_2->value;
                 value_4 = value_3 + value_5;
                 *(s32 *)&frame.out_list[12] = *(s32 *)&frame.out_list[12] + (value_5 >> 31) + (value_4 < value_3);
@@ -219,7 +219,7 @@ s64 Finance3::get_transfer_funds(Person *person, s32 include_squad_value, s32 is
                             }
                             value_3 = *(s32 *)&frame.out_list[8];
                         }
-                    } else if (person == 0 || *(s32 *)(count_4 * 27 + frame.value_2 + 8) != *(s32 *)person) {
+                    } else if (person == 0 || *(s32 *)(count_4 * 27 + frame.value_2 + 8) != person->id) {
                         value_32 += *(s32 *)(count_4 * 27 + frame.value_2 + 20);
                     }
                     count_4++;
@@ -272,7 +272,7 @@ s64 Finance3::get_transfer_funds(Person *person, s32 include_squad_value, s32 is
 L54_l:;
     ;
     division = club->division;
-    if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+    if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
         chairman = club->chairman;
         if (chairman != 0) {
             non_player_3 = chairman->non_player;
@@ -289,7 +289,7 @@ L54_l:;
     L61_l:;
         ;
         nation_3 = club->nation;
-        if (nation_3 != 0 && *(s32 *)nation_3 == GERMANY) {
+        if (nation_3 != 0 && nation_3->id == GERMANY) {
             value_54 += 5;
         }
         number_13 = (double)value_54;
@@ -368,7 +368,7 @@ L54_l:;
         value_46 = FRANCE;
         *(s32 *)&frame.out_list[12] = value_51;
         if (nation_3 != 0) {
-            value_50 = *(s32 *)nation_3;
+            value_50 = nation_3->id;
             if (value_50 != value_48 && value_50 != value_47 && value_50 != SPAIN) {
                 if (value_50 != GERMANY && value_50 != value_46) {
                     value_49 = division->reputation * division->reputation * 750;
@@ -391,7 +391,7 @@ L54_l:;
         if (club->euro_flag != -1 && club->professional_status == 1) {
             value_44 = reputation_4 * 300;
             if (nation_3 != 0) {
-                value_45 = *(s32 *)nation_3;
+                value_45 = nation_3->id;
                 if (value_45 != value_48 && value_45 != GERMANY && value_45 != value_47 && value_45 != value_46 && value_45 != SCOTLAND && value_45 != SPAIN) {
                     if (value_45 != HOLLAND && value_45 != SWEDEN && value_45 != BELGIUM && value_45 != PORTUGAL && value_45 != TURKEY) {
                         if (value_45 != DENMARK && value_45 != NORWAY) {
@@ -432,7 +432,7 @@ L54_l:;
         value_35 = (value_26 >> 31) + (value_20 >> 31) + (value_19 < (u32)value_26);
         value_42 = *(s64 *)&frame.out_list[8] -= (s32)value_19;
         if (value_42 > 0) {
-            value_38 = *(s64 *)this;
+            value_38 = this->field_0;
             *(s64 *)&frame.out_list[16] = value_38;
             number_10 = (double)*(s64 *)&frame.out_list[16] * 0.1;
             if ((double)*(s64 *)&frame.out_list[8] < number_10) {
@@ -458,7 +458,7 @@ L54_l:;
                 }
                 value_37 = 0;
                 if (club->is_plc == 0 && nation_3 != 0) {
-                    value_41 = *(s32 *)nation_3;
+                    value_41 = nation_3->id;
                     if (value_41 != SWEDEN && value_41 != NORWAY && value_41 != UNITED_STATES && value_41 != PORTUGAL && value_41 != DENMARK && value_41 != FINLAND && value_41 != SCOTLAND && value_41 != TURKEY && value_41 != GERMANY) {
                         goto L156_l;
                     }
@@ -466,7 +466,7 @@ L54_l:;
                 value_37 = 1;
             L156_l:;
                 ;
-                if (nation_3 != 0 && *(s32 *)nation_3 != GERMANY) {
+                if (nation_3 != 0 && nation_3->id != GERMANY) {
                     if (value_18 < value_38 - 0x989680i64) {
                         value_18 = *(s32 *)this - 10000000;
                     }
@@ -515,7 +515,7 @@ L54_l:;
                 result = *(s64 *)&frame.out_list[8];
                 value_6 = *(s32 *)&frame.out_list[8];
             } else {
-                value_13 = *(s32 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_2 + 40);
+                value_13 = *(s32 *)(club->id * 73 + (s32)manager_manager_2->club_records + 40);
                 value_6 = *(s32 *)&frame.out_list[8] + value_13;
                 result = *(s64 *)&frame.out_list[8] + value_13;
             }
@@ -554,7 +554,7 @@ L54_l:;
             value_6 = 0;
         }
         if (nation_3 != 0) {
-            value_16 = *(s32 *)nation_3;
+            value_16 = nation_3->id;
             if (value_16 != SWEDEN && value_16 != NORWAY && value_16 != DENMARK && value_16 != WALES && value_16 != UNITED_STATES && value_16 != FINLAND && value_16 != REPUBLIC_OF_IRELAND && value_16 != NORTHERN_IRELAND && value_16 != ARGENTINA) {
                 if (value_16 != BELGIUM && value_16 != PORTUGAL) {
                     if (value_16 == BRAZIL) {
@@ -661,7 +661,7 @@ L54_l:;
                     }
                     value_8 = (s32)((double)value_8 * number_2);
                 }
-                if (*(s64 *)this < 0) {
+                if (this->field_0 < 0) {
                     reputation_5 = club->reputation;
                     if (reputation_5 != 0) {
                         player = person->player;

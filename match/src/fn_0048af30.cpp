@@ -2,12 +2,12 @@
 
 u8 Coach::get_player_age_stage(u8 *self)
 {
-    u32 unused_this = (u32)this;
+    Coach *unused_this = this;
     u8 *record;
     s8 code;
-    if ((u32)self != 0) {
-        record = (u8 *)(*(u8 **)(s32)(self + 97));
-        if ((u32)record != 0) {
+    if (self != 0) {
+        record = *(u8 **)(self + 97);
+        if (record != 0) {
             s8 age = (s8)self[0x18];
             if (record[0x0f] == 0x14) {
                 code = 0x21;

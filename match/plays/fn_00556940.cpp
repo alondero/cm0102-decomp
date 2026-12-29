@@ -40,7 +40,7 @@ void Discipline::add_ban(char *person_index, s32 new_ban)
     while (count_2 < 4) {
         value_12 = *(s8 *)(count_2 + new_ban + 12);
         if (value_12 != -1) {
-            player_record = ((RuleBook *)((s32 *)*(s32 *)this)[value_12])->get_player_record(person_index, 0);
+            player_record = ((RuleBook *)((s32 *)this->field_0)[value_12])->get_player_record(person_index, 0);
             if (player_record != 0 && *(s16 *)(player_record + 6) > -1) {
                 ban_records_3 = this->ban_records;
                 value_9 = *(s16 *)(player_record + 6) * 20 + (s32)ban_records_3;
@@ -130,7 +130,7 @@ L19_l:;
     for (left = 4; left != 0; left--) {
         value_6 = *count;
         if (value_6 != -1) {
-            ((RuleBook *)((s32 *)*(s32 *)this)[value_6])->move_player_ban(person_index, ban_index);
+            ((RuleBook *)((s32 *)this->field_0)[value_6])->move_player_ban(person_index, ban_index);
         }
         count++;
     }

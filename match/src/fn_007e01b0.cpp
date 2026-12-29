@@ -2,19 +2,19 @@
 
 RbArgentina *RbArgentina::construct_japan_cup_rules(u32 input)
 {
-    u32 self = (u32)this;
-    ((RbArgentina *)self)->construct_rule_book(input);
-    *(u32 *)self = (u32)g_0096ecb4;
-    *(u8 *)(self + 4) = 1;
-    *(u8 *)(self + 5) = 0x14;
-    *(u8 *)(self + 6) = 0xa;
-    u32 value = *(u32 *)&JAPAN;
-    *(u32 *)(self + 0x17) = value;
-    value = *(u32 *)&ASIA;
-    *(u32 *)(self + 0x1b) = value;
-    *(u8 *)(self + 0x20) = 0x14;
-    *(u8 *)(self + 0x1f) = 0x13;
-    *(u8 *)(self + 0x21) = 0xff;
-    *(u8 *)(self + 0x22) = 0;
-    return (RbArgentina *)self;
+    RbArgentina *self = this;
+    self->construct_rule_book(input);
+    self->field_0 = g_0096ecb4;
+    self->field_4 = 1;
+    self->field_5 = 0x14;
+    self->field_6 = 0xa;
+    u32 value = JAPAN;
+    self->field_17 = value;
+    value = ASIA;
+    self->field_1b = value;
+    self->field_20 = 0x14;
+    self->field_1f = 0x13;
+    self->field_21 = 0xff;
+    self->field_22 = 0;
+    return self;
 }

@@ -4,7 +4,7 @@ s16 ShortlistManager::get_club_spending_reputation(Club *club)
 {
     Person *chairman;
     Person *manager;
-    s32 record = *(s32 *)club * 9 + (s32)this->club_budgets;
+    s32 record = club->id * 9 + (s32)this->club_budgets;
     *(s16 *)(record + 5) = club->attendance / 10 + 0x1194;
     if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
         manager = club->manager;

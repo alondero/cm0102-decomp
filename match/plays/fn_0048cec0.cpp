@@ -30,7 +30,7 @@ Comp *Comp::find_current_stage()
                 stage = 0;
                 REPORT_ERROR(comp_source, 878);
             }
-            if (((V10_0 *)(s32)stage)->call(0, 1) == 0) {
+            if (((V10_0 *)stage)->call(0, 1) == 0) {
                 if (stage == 0) {
                     break;
                 }
@@ -50,7 +50,7 @@ Comp *Comp::find_current_stage()
                         if (found_index > -1) {
                             count = found_index - 1;
                             do {
-                                if (get_stage_group_name_id(*(s16 *)(get_stage(count) + 58)) != group_id) {
+                                if (get_stage_group_name_id(((Comp *)get_stage(count))->competition_name_id) != group_id) {
                                     break;
                                 }
                                 found_index--;
@@ -89,7 +89,7 @@ Comp *Comp::find_current_stage()
         if (found_index > -1) {
             count_2 = found_index - 1;
             do {
-                if (get_stage_group_name_id(*(s16 *)(get_stage(count_2) + 58)) != last_group_id) {
+                if (get_stage_group_name_id(((Comp *)get_stage(count_2))->competition_name_id) != last_group_id) {
                     break;
                 }
                 found_index--;

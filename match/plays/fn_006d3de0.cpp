@@ -14,7 +14,7 @@ u32 update_club_reputation(MatchEng *engine, s8 team, float rating, s8 is_league
     s16 value_2;
     s16 value_3;
     s8 importance;
-    s32 value_4;
+    Club *value_4;
     s16 value_5;
     s8 value_6;
     s8 value_7;
@@ -39,16 +39,16 @@ u32 update_club_reputation(MatchEng *engine, s8 team, float rating, s8 is_league
     fixture = (s32)engine->fixture;
     if (team != 0) {
         club = (Club *)*(s32 *)(fixture + 32);
-        value_4 = *(s32 *)(fixture + 28);
+        value_4 = (Club *)*(s32 *)(fixture + 28);
     } else {
         club = (Club *)*(s32 *)(fixture + 28);
-        value_4 = *(s32 *)(fixture + 32);
+        value_4 = (Club *)*(s32 *)(fixture + 32);
     }
     if (*(s32 *)fixture == -2) {
         importance = 5;
     } else {
         if (*(s8 *)(fixture + 64) != 0) {
-            importance = (*(s16 *)(value_4 + 128) / 500 + *(s16 *)(*(s32 *)(fixture + 20) + 105)) / 2;
+            importance = (value_4->reputation / 500 + *(s16 *)(*(s32 *)(fixture + 20) + 105)) / 2;
         } else {
             importance = *(s8 *)(*(s32 *)(fixture + 20) + 105);
         }

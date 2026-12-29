@@ -16,7 +16,7 @@ u32 League::create_second_series()
     Competition *division;
     Competition *reserve_division;
     s16 count = 0;
-    s32 fixtures = ((V3c_0 *)(s32)this)->call(0, (u32)&value, (u32)&value_2, 0);
+    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
     s32 club_list = allocate(this->team_count * 4);
     if (club_list == 0) {
         {
@@ -43,7 +43,7 @@ u32 League::create_second_series()
                 division = clubs_2->division;
                 if (division != 0) {
                     reserve_division = clubs_2->reserve_division;
-                    if (reserve_division != 0 && *(s32 *)reserve_division == BELGIAN_THIRD_DIVISION_B && division == this->competition) {
+                    if (reserve_division != 0 && reserve_division->id == BELGIAN_THIRD_DIVISION_B && division == this->competition) {
                         if (count >= this->team_count) {
                             {
                                 char file_type_4[256];
@@ -83,7 +83,7 @@ u32 League::create_second_series()
                 }
             }
         } else {
-            *(s32 *)this->child_stages = (s32)(u32)(new fn_0068b100((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2));
+            *(s32 *)this->child_stages = (s32)new fn_0068b100((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
             if (*(s32 *)this->child_stages == 0) {
                 {
                     char file_name_3[256];

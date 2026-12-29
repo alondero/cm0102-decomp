@@ -46,13 +46,13 @@ void open_coach_report_screen(Person *coach, Person *player)
                         selected_mask = 1 << index;
                     }
                 }
-                screens.set_page_value(0, *(s32 *)coach, 0);
+                screens.set_page_value(0, coach->id, 0);
                 screens.set_page_value(1, selected_mask, 0);
                 linked_club = get_linked_club(club, (Person *)&frame.out_info, 1);
                 if (linked_club != 0 && frame.out_info == 0) {
                     club = linked_club;
                 }
-                screens.set_page_value(2, *(s32 *)club, 0);
+                screens.set_page_value(2, club->id, 0);
             }
         }
     }

@@ -39,7 +39,7 @@ u32 ClubRecords::add_transfer_totals(s32 fee, Club *buyer, Club *seller)
             value_6 = (s32)this->field_2c;
             count_2 = 0;
             if (value_6 > 0) {
-                value_8 = *(s32 *)seller;
+                value_8 = seller->id;
                 value_7 = (s32)this->field_24;
                 do {
                     if (*(s32 *)value_7 == value_8 && *(s8 *)(value_7 + 4) == 31) {
@@ -49,7 +49,7 @@ u32 ClubRecords::add_transfer_totals(s32 fee, Club *buyer, Club *seller)
                     value_7 += 6;
                 } while (count_2 < value_6);
             }
-            queue_record_news(*(s32 *)seller, 31);
+            queue_record_news(seller->id, 31);
         }
     L16_l:;
         ;
@@ -72,7 +72,7 @@ u32 ClubRecords::add_transfer_totals(s32 fee, Club *buyer, Club *seller)
             value = (s32)this->field_2c;
             count = 0;
             if (value > 0) {
-                value_3 = *(s32 *)buyer;
+                value_3 = buyer->id;
                 value_2 = (s32)this->field_24;
                 do {
                     if (*(s32 *)value_2 == value_3 && *(s8 *)(value_2 + 4) == 30) {
@@ -82,7 +82,7 @@ u32 ClubRecords::add_transfer_totals(s32 fee, Club *buyer, Club *seller)
                     value_2 += 6;
                 } while (count < value);
             }
-            queue_record_news(*(s32 *)buyer, 30);
+            queue_record_news(buyer->id, 30);
         L28_l:;
             ;
         }

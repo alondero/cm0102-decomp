@@ -22,7 +22,7 @@ u32 DenPrm::set_up_rules_2()
     s[0xc0] = 0;
     s[0xc1] = 2;
     *(u32 *)(s + 28) = 0xffffffffu;
-    *(u32 *)(s + 32) = *(u32 *)&DANISH_FIRST_DIVISION;
+    *(u32 *)(s + 32) = DANISH_FIRST_DIVISION;
     s[0x52] = 2;
     s[0x4a] = 3;
     s[0x49] = 4;

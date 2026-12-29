@@ -14,7 +14,7 @@ s32 click_player_signup(s32 item)
     s32 page_value;
     s32 value_3;
     s32 value_4;
-    s32 value_5;
+    LinkedList *value_5;
     s32 unused_3;
     s32 value_6;
     s16 value_7;
@@ -310,8 +310,8 @@ s32 click_player_signup(s32 item)
         *(s32 *)frame = value_6;
         *(s8 *)&frame[5] = 2;
         if (*(s32 *)(page_value + 4) == 0) {
-            value_5 = (u32)(new fn_0068d020());
-            *(s32 *)(page_value + 4) = value_5;
+            value_5 = (LinkedList *)new fn_0068d020();
+            *(s32 *)(page_value + 4) = (s32)value_5;
         }
         ((LinkedList *)*(s32 *)(page_value + 4))->append_item((u32)frame, 7);
         value_3 = *(s32 *)(page_value + 27) -= *(s32 *)(value_4 + 82);
@@ -326,7 +326,7 @@ s32 click_player_signup(s32 item)
         value = g_00dd6bde;
     }
     if (value == 10) {
-        person = (Person *)(row_second((u32)&screens, (s16)item));
+        person = (Person *)row_second((u32)&screens, (s16)item);
         open_status_screen(person, 0, -1, 0);
         return -4;
     }

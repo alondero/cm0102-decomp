@@ -18,10 +18,10 @@ u32 HallOfFame::merge_entry(s8 category, s32 entry)
                 count++;
                 value_2 += 120;
                 if (count >= 99) {
-                    s32 value_3 = value + 0x2e68;
+                    HallOfFame *value_3 = (HallOfFame *)(value + 0x2e68);
                     u32 value_4 = *(u32 *)(entry + 104);
-                    if (value_4 > 0 && value_4 > *(u32 *)(value_3 + 104)) {
-                        ((HallOfFame *)value_3)->copy_entry(entry);
+                    if (value_4 > 0 && value_4 > (u32)value_3->field_68) {
+                        value_3->copy_entry(entry);
                         here::fn_00945333(value, 100, 120, (u32)compare_fame_entries);
                         return 1;
                     }

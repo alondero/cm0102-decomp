@@ -23,7 +23,7 @@ void post_player_invite_news(Person *person, Club *club, Person *official, s32 f
             result = 0;
         }
         Message news(4030, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
@@ -32,7 +32,7 @@ void post_player_invite_news(Person *person, Club *club, Person *official, s32 f
         } else {
             ((NewsObject *)&news)->set_value(4, -1);
         }
-        ((NewsObject *)&news)->set_value(5, *(s32 *)club);
+        ((NewsObject *)&news)->set_value(5, club->id);
         ((NewsObject *)&news)->set_value(6, random_below(3));
         if (is_favourite_person_of(person, official) == 0) {
             if (official != 0) {
@@ -48,7 +48,7 @@ void post_player_invite_news(Person *person, Club *club, Person *official, s32 f
         }
     L16_l:;
         ;
-        ((NewsObject *)&news)->set_value(7, *(s32 *)official);
+        ((NewsObject *)&news)->set_value(7, official->id);
         ((NewsObject *)&news)->set_value(8, official->first_name->id);
         ((NewsObject *)&news)->set_value(9, official->second_name->id);
         ((NewsObject *)&news)->set_value(10, official->common_name->id);

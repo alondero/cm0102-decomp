@@ -11,7 +11,7 @@ u32 Display::read_word_3(s32 out)
         left_button_down = 0;
         return result;
     }
-    *(s16 *)out = *(s16 *)(this->buffer_position + *(s32 *)this);
+    *(s16 *)out = *(s16 *)(this->buffer_position + this->field_0);
     s32 buffer_position = this->buffer_position;
     this->buffer_position = buffer_position + 2;
     return buffer_position + 2;

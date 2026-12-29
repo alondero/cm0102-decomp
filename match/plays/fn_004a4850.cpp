@@ -31,7 +31,7 @@ char *CompStats::find_club_record(Club *club)
     }
     }
     if (found != 0) {
-        ((T *)(u32)((u8 *)&frame__0 + 25))->do_nothing();
+        ((T *)((u8 *)&frame__0 + 25))->do_nothing();
     } else {
         if (club == 0) {
             REPORT_ERROR(comp_stats_source, 3297);
@@ -41,20 +41,20 @@ char *CompStats::find_club_record(Club *club)
                 sorting_stats = this;
                 here::fn_00945333((s32)this->club_records, this->club_record_count, 118, (u32)compare_club_records);
             }
-            s32 frame__0_2 = *(s32 *)club;
+            s32 frame__0_2 = club->id;
             sorting_stats = this;
             s32 club_record_count = this->club_record_count;
             club_records_2 = this->club_records;
             *(s32 *)&frame__0 = frame__0_2;
-            found = (char *)here::fn_00946464((u32)(u8 *)&frame__0, (s32)club_records_2, club_record_count, 118, (u32)compare_club_records);
+            found = (char *)here::fn_00946464((u32)&frame__0, (s32)club_records_2, club_record_count, 118, (u32)compare_club_records);
             ((T *)text_3)->do_nothing();
             ((T *)(u8 *)(u8 (*)[20])(s32)&text[8])->do_nothing();
             ((T *)(u8 *)(u8 (*)[4])(s32)&text_2[8])->do_nothing();
-            ((T *)(u32)((u8 *)&frame__0 + 25))->do_nothing();
+            ((T *)((u8 *)&frame__0 + 25))->do_nothing();
             return found;
         }
         ((T *)(u8 *)(u8 (*)[4])(s32)&text_2[8])->do_nothing();
-        ((T *)(u32)((u8 *)&frame__0 + 25))->do_nothing();
+        ((T *)((u8 *)&frame__0 + 25))->do_nothing();
         found = 0;
     }
     return found;

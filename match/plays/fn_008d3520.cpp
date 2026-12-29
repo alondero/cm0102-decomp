@@ -93,11 +93,11 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
     if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 3) == 0) {
         v68 = ((NewsObject *)a1)->get_value(6);
         v71 = (Person *)((NewsObject *)a1)->get_value(7);
-        v67 = (TransferManager *)(g_00de1f54);
+        v67 = (TransferManager *)g_00de1f54;
         if (v68 < v67->offer_total) {
-            v66 = *(s32 *)v67 + v68 * 4;
+            v66 = (s32)v67->field_0 + v68 * 4;
         } else {
-            v66 = *(s32 *)v67;
+            v66 = (s32)v67->field_0;
         }
         v65 = (TransferOffer *)*(s32 *)v66;
         if (v65 != 0 && v65->field_24 == v71) {
@@ -170,7 +170,7 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
                 }
             }
             if (v51 == 1) {
-                strcpy((char *)&whole_frame[528], (char *)(s8 *)(u32)*(u8 (*)[300])(s32)&whole_frame[1128]);
+                strcpy((char *)&whole_frame[528], (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[1128]);
             } else if (v51 == 2) {
                 format_text((char *)&whole_frame[528], g_00a91c40, (u32)*(u8 (*)[300])(s32)&whole_frame[1128], (u32)*(u8 (*)[300])(s32)&whole_frame[1428]);
             } else if (v51 == 3) {
@@ -246,7 +246,7 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
             v42 = local_100010;
             if (v42 > v22) {
                 *(s32 *)&o_local_100018_plain = v42;
-                format_money_amount((char *)(u32)*(u8 (*)[52])(s32)&whole_frame[68], 50, ((Cash *)(u8 *)&o_local_100018_plain)->get_converted_amount(6), 6);
+                format_money_amount((char *)(u32)*(u8 (*)[52])(s32)&whole_frame[68], 50, ((Cash *)&o_local_100018_plain)->get_converted_amount(6), 6);
                 Money o_frame_64(v22);
                 {
                     char local_64c_2[52];

@@ -2,10 +2,10 @@
 
 MiniCup *MiniCup::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((MiniCup *)self)->free_mini_cup();
+    MiniCup *self = this;
+    self->free_mini_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (MiniCup *)self;
+    return self;
 }

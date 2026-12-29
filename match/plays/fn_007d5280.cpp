@@ -51,7 +51,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             } else {
                 print_to_text(out_text, g_0098ba0c);
             }
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 text_8 = 0;
             } else {
@@ -71,7 +71,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, text_8);
             strcat(print_line, g_00a78880);
             format_person_name(person, out_text, 200, 3);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 name = 0;
             } else {
@@ -91,7 +91,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, name);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 1, out_text, 200, 1, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 apps = 0;
             } else {
@@ -111,7 +111,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, apps);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 2, out_text, 200, 0, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 goals = 0;
             } else {
@@ -131,7 +131,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, goals);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 3, out_text, 200, 0, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 text_7 = 0;
             } else {
@@ -151,7 +151,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, text_7);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 4, out_text, 200, 1, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 text_6 = 0;
             } else {
@@ -171,7 +171,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, text_6);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 5, out_text, 200, 0, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 text_5 = 0;
             } else {
@@ -191,7 +191,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, text_5);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 10, out_text, 200, 0, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 text_4 = 0;
             } else {
@@ -211,7 +211,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, text_4);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 11, out_text, 200, 0, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 text_3 = 0;
             } else {
@@ -231,7 +231,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, text_3);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 12, out_text, 200, 0, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 text_2 = 0;
             } else {
@@ -251,7 +251,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
             strcat(print_line, text_2);
             strcat(print_line, g_00a78880);
             ((PlayerStats2 *)player_stats)->format_player_stat(person->player, scope, 17, out_text, 200, 0, 0, 1);
-            if ((u32)out_text == 0) {
+            if (out_text == 0) {
                 REPORT_ERROR(printouts_source, 1600);
                 text = 0;
             } else {

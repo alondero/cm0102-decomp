@@ -12,7 +12,7 @@ u32 CompStats::send_new_record_news()
     do {
         if (*changed_flag != 0) {
             Message news(1001, 0);
-            fill_record_news(*(s32 *)*(s32 *)(this->comp + 4), (s32)&this->most_titles, record_type, (NewsObject *)&news);
+            fill_record_news(((Competition *)*(s32 *)(this->comp + 4))->id, (s32)&this->most_titles, record_type, (NewsObject *)&news);
             ((NewsObject *)*(s32 *)g_00b7431c)->send_to_competition((char *)&news, (Competition *)*(s32 *)(this->comp + 4));
             *changed_flag = 0;
         }

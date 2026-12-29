@@ -51,10 +51,10 @@ void fn_004e30f0(s32 bonus_values, s32 offer, s32 person, s32 top, Money bottom)
     format_text(text_buffer, g_009b0eb4);
     ((CompText *)&text_2)->set_text(text_buffer);
     ((T *)&text_2)->draw_wrapped_text(panel, 120, 770, (u32)&frame.row, 3, light_grey_colour, 0, 0);
-    s32 club_index = *(s32 *)(offer + 4);
+    Club *club_index = ((StaffContracts *)offer)->club_index;
     frame.row += 2;
     s32 page_index = 0;
-    s32 bonus_limit = ((T *)((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[club_index]))->get_wage_limit_for_person(person, -1) / 10;
+    s32 bonus_limit = ((T *)((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[(s32)club_index]))->get_wage_limit_for_person(person, -1) / 10;
     count_3 = (s32 *)(bonus_values + 16);
     s32 value = offer - bonus_values;
     *(s32 *)&bottom = 0;

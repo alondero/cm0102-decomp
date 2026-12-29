@@ -2,7 +2,7 @@
 
 u32 SquadManager::load(char *path)
 {
-    s32 self = (s32)this;
+    SquadManager *self = this;
     s32 out;
     char *file;
     file = open_zip_entry(path, g_00a82bc0, 0, 22, 4);
@@ -33,7 +33,7 @@ u32 SquadManager::load(char *path)
         left_button_down = 0;
         return 0;
     }
-    *(s16 *)self = *(s16 *)&out;
+    self->field_0 = *(s16 *)&out;
     flush_buffered((u32)&value);
     return 1;
 }

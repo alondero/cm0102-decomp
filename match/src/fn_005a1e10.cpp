@@ -44,7 +44,7 @@ void draw_nation_non_league_list(s32 top, s32 bottom)
     found = 0;
     for (s32 i = 0; i < club_count - nation_count * 2; i++) {
         club_2 = &clubs[i];
-        if (is_human_club(club_2) == 0 && club_2->nation == nation && (club_2->division == 0 || ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club_2->division] == 0)) {
+        if (is_human_club(club_2) == 0 && club_2->nation == nation && (club_2->division == 0 || ((s32 *)*(s32 *)g_00adadfc)[club_2->division->id] == 0)) {
             ((s32 *)club_list)[found++] = (s32)club_2;
         }
     }

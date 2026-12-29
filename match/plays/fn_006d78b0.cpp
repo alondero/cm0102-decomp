@@ -95,7 +95,7 @@ L20_l:;
             } while (position < (s16)strlen(text));
         }
     }
-    if (position >= (s16)strlen((char *)(s8 *)*(s32 *)(*(s16 *)(record + 2) * 272 + *(s32 *)((u32)g_00b68790 + value_3 * 2) + 264))) {
+    if (position >= (s16)strlen((char *)*(s32 *)(*(s16 *)(record + 2) * 272 + *(s32 *)((u32)g_00b68790 + value_3 * 2) + 264))) {
         this->line_count++;
         if (this->line_count >= 12) {
             this->line_count = 0;

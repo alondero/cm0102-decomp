@@ -14,7 +14,7 @@ void open_competition_screen(Competition *competition, s32 stage_index, s32 roun
             count++;
         }
     }
-    s32 comp = ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)competition];
+    s32 comp = ((s32 *)*(s32 *)g_00adadfc)[competition->id];
     if (screens.open_page((u32)draw_competition_screen, (char *)(u32)click_competition_screen, 0, (char *)(u32)close_competition_screen, 0) != 0) {
         screens.set_page_value(0, comp, 0);
         screens.set_page_value(1, 1, 0);

@@ -5,7 +5,7 @@ struct T {
 
 void Discipline::restore_parked_bans(Person *person)
 {
-    s32 self = (s32)this;
+    Discipline *self = this;
     s32 values[4];
     s8 count;
     s32 player_record;
@@ -39,8 +39,8 @@ void Discipline::restore_parked_bans(Person *person)
     s32 person_id;
     ContractManager *contract_manager_2_2;
     values[0] = 0;
-    text = (char *)*(s32 *)(self + 20);
-    value_4 = *(s32 *)person;
+    text = self->person_records;
+    value_4 = person->id;
     contract_manager_2_2 = contract_manager_2;
     values[1] = 0;
     values[2] = 0;
@@ -48,27 +48,27 @@ void Discipline::restore_parked_bans(Person *person)
     values[3] = 0;
     value_3 = value_5 * 4 + (s32)text - value_4 * 3;
     club = (s32)club_of(person);
-    linked_list = (LinkedList *)(self + 28);
-    linked_list->field_a = (ListNode *)*(s32 *)(self + 30);
+    linked_list = (LinkedList *)&self->field_1c;
+    linked_list->field_a = self->field_1e;
     item = (char *)linked_list->next_item();
     if (item != 0) {
         do {
             if (*(s8 *)(value_3 + 28) <= 0) {
                 break;
             }
-            person_id = *(s32 *)person;
+            person_id = person->id;
             if (*(s32 *)item == person_id) {
                 value_16 = *(s8 *)(item[4] * 5 + value_3);
                 if (value_16 != -1) {
-                    player_record_2 = ((RuleBook *)((s32 *)*(s32 *)self)[value_16])->get_player_record((char *)person_id, 0);
+                    player_record_2 = ((RuleBook *)((s32 *)self->field_0)[value_16])->get_player_record((char *)person_id, 0);
                     if (player_record_2 != 0) {
                         ban_index_2 = *(s16 *)(player_record_2 + 6);
                         if (ban_index_2 > -1) {
-                            ((T *)self)->remove_ban(*(s32 *)person, ban_index_2);
+                            ((T *)self)->remove_ban(person->id, ban_index_2);
                         }
-                        value_15 = *(s32 *)person * 29 + item[4] * 5;
-                        *(s8 *)(*(s32 *)(self + 20) + value_15) = -1;
-                        *(s32 *)(*(s32 *)(self + 20) + value_15 + 1) = -1;
+                        value_15 = person->id * 29 + item[4] * 5;
+                        *(s8 *)((s32)self->person_records + value_15) = -1;
+                        *(s32 *)((s32)self->person_records + value_15 + 1) = -1;
                         *(s32 *)player_record_2 = -1;
                     }
                 }
@@ -91,7 +91,7 @@ void Discipline::restore_parked_bans(Person *person)
         if (*count_2 == 0 && count != 3) {
             value_2 = *(s8 *)(count * 5 + value_3);
             if (value_2 != -1) {
-                rule_book = (RuleBook *)((s32 *)*(s32 *)self)[value_2];
+                rule_book = (RuleBook *)((s32 *)self->field_0)[value_2];
                 value_9 = rule_book->field_17;
                 if (value_9 != -1) {
                     if (club != 0) {
@@ -114,15 +114,15 @@ void Discipline::restore_parked_bans(Person *person)
                         }
                     }
                 }
-                player_record = rule_book->get_player_record((char *)*(s32 *)person, 0);
+                player_record = rule_book->get_player_record((char *)person->id, 0);
                 if (player_record != 0) {
                     ban_index = *(s16 *)(player_record + 6);
                     if (ban_index > -1) {
-                        ((T *)self)->remove_ban(*(s32 *)person, ban_index);
+                        ((T *)self)->remove_ban(person->id, ban_index);
                     }
-                    value = count * 5 + *(s32 *)person * 29;
-                    *(s8 *)(*(s32 *)(self + 20) + value) = -1;
-                    *(s32 *)(*(s32 *)(self + 20) + value + 1) = -1;
+                    value = count * 5 + person->id * 29;
+                    *(s8 *)((s32)self->person_records + value) = -1;
+                    *(s32 *)((s32)self->person_records + value + 1) = -1;
                     *(s32 *)player_record = -1;
                 }
             }

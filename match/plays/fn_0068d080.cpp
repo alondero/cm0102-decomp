@@ -2,22 +2,22 @@
 
 void LinkedList::clear_list()
 {
-    s32 self = (s32)this;
+    LinkedList *self = this;
     ListNode *next;
     ListNode *node;
-    if (*(s32 *)(self + 2) != 0) {
+    if (self->field_2 != 0) {
         do {
-            node = (ListNode *)*(s32 *)(self + 2);
+            node = self->field_2;
             next = node->field_6;
             if (node != 0) {
                 node->delete_item();
                 delete_object((s32)node);
             }
-            *(s32 *)(self + 2) = (s32)next;
+            self->field_2 = next;
         } while (next != 0);
     }
-    *(s16 *)self = 0;
-    *(s32 *)(self + 2) = 0;
-    *(s32 *)(self + 6) = 0;
-    *(s32 *)(self + 10) = 0;
+    self->field_0 = 0;
+    self->field_2 = 0;
+    self->field_6 = 0;
+    self->field_a = 0;
 }

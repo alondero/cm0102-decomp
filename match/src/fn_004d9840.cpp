@@ -18,7 +18,7 @@ void ContractManager::post_no_contract_news(StaffContracts *contract)
         REPORT_ERROR(contract_manager_source, 0x2c36);
     } else {
         club = &clubs[(s32)contract->club_index];
-        person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110);
+        person = (Person *)(*(s32 *)g_00ae23bc + (s32)contract->field_0 * 110);
         is_player_listed_2 = (LinkedList *)((TransferManager *)*(s32 *)g_00de1f54)->is_player_listed(person);
         if (is_player_listed_2 == 0) {
             offers = (LinkedList *)((TransferManager *)*(s32 *)g_00de1f54)->find_offers_for_player(person, is_player_listed_2, is_player_listed_2);
@@ -26,7 +26,7 @@ void ContractManager::post_no_contract_news(StaffContracts *contract)
                 found_contract_2 = ((TransferManager *)*(s32 *)g_00de1f54)->find_club_exchange_offers(person, offers);
                 if (found_contract_2 == 0) {
                     if (person != 0) {
-                        s32 person_index = *(s32 *)person;
+                        s32 person_index = person->id;
                         if (person_index >= person_count) {
                             found_contract_2 = 0;
                         } else {
@@ -34,15 +34,15 @@ void ContractManager::post_no_contract_news(StaffContracts *contract)
                             if (contract_index < 0) {
                                 found_contract_2 = 0;
                             } else {
-                                found_contract_2 = (Person *)(contract_index * 80 + *(s32 *)contract_manager_2);
+                                found_contract_2 = (Person *)(contract_index * 80 + (s32)contract_manager_2->field_0);
                             }
                         }
                     }
                     found_contract = found_contract_2;
                     if (found_contract_2 == 0 || !is_five((u8 *)found_contract_2)) {
                         Message message(3009, 0);
-                        ((NewsObject *)&message)->set_value(0, *(s32 *)club);
-                        ((NewsObject *)&message)->set_value(2, *(s32 *)person);
+                        ((NewsObject *)&message)->set_value(0, club->id);
+                        ((NewsObject *)&message)->set_value(2, person->id);
                         ((NewsObject *)&message)->set_value(3, person->first_name->id);
                         ((NewsObject *)&message)->set_value(4, person->second_name->id);
                         ((NewsObject *)&message)->set_value(5, person->common_name->id);

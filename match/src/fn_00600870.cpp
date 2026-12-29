@@ -25,13 +25,13 @@ void HumanManager::change_player_note(Person *player, char *text, s32 manager)
             REPORT_ERROR(human_manager_source, 2782);
             return;
         }
-        s32 value_2 = value * 0xa6ef + *(s32 *)this;
+        s32 value_2 = value * 0xa6ef + this->field_0;
         if (*(s32 *)(value_2 + 0xa6e3) != 0) {
             *(s8 *)&text_2[4] = 0;
-            *(s32 *)text_2 = *(s32 *)player;
+            *(s32 *)text_2 = player->id;
             s32 value_3 = here::fn_00946464((u32)text_2, *(s32 *)(value_2 + 0xa6e3), *(s32 *)(value_2 + 0xa6eb), 30, (u32)compare_indexed_records);
             if (value_3 != 0) {
-                strcpy((char *)(s8 *)(value_3 + 4), text);
+                strcpy((char *)(value_3 + 4), text);
             }
         }
         return;

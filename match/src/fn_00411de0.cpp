@@ -20,7 +20,7 @@ void League::start_new_season_aus_nsl()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_0 *)(s32)this)->call() == 0) {
+    if (((V8c_0 *)this)->call() == 0) {
         REPORT_ERROR(aus_nsl_source, 701);
         return;
     }
@@ -36,7 +36,7 @@ void League::start_new_season_aus_nsl()
         REPORT_ERROR(aus_nsl_source, 721);
         return;
     }
-    ((V5c_1 *)(s32)this)->call();
+    ((V5c_1 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

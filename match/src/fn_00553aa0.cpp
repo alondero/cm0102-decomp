@@ -12,7 +12,7 @@ void League::start_new_season_den_prm()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     move_den_promoted_clubs();
     adjust_club_values(1, 3, -3, 1);
     ((League *)((s32 *)*(s32 *)g_00adadfc)[DANISH_FIRST_DIVISION])->adjust_club_values(1, 3, -3, 1);
@@ -28,7 +28,7 @@ void League::start_new_season_den_prm()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(den_prm_source, 539);
         return;
     }
@@ -46,7 +46,7 @@ void League::start_new_season_den_prm()
     }
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[DANISH_FIRST_DIVISION])->call();
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[DANISH_SECOND_DIVISION])->call();
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

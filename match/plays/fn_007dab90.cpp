@@ -21,13 +21,13 @@ s32 RbArgentina2::pick_pundit(Club *club, s32 type, s32 nation)
         if (ground != 0 && ground->city != 0) {
             s32 i = 0;
             this->pundits->field_a = this->pundits->field_2;
-            if (*(s16 *)this->pundits > 0) {
+            if (this->pundits->field_0 > 0) {
                 do {
                     s32 pundit = this->pundits->next_item();
                     if (pundit == 0) {
                         break;
                     }
-                    if (*(s32 *)(pundit + 203) == *(s32 *)club->stadium->city) {
+                    if (*(s32 *)(pundit + 203) == club->stadium->city->id) {
                         s8 next_count = count + 1;
                         memcpy((s32 *)((u32)text + count * 212), (s32 *)pundit, 212);
                         count = next_count;
@@ -38,7 +38,7 @@ s32 RbArgentina2::pick_pundit(Club *club, s32 type, s32 nation)
                         }
                     }
                     i++;
-                } while (i < *(s16 *)this->pundits);
+                } while (i < this->pundits->field_0);
             } else {
                 return -1;
             }
@@ -48,10 +48,10 @@ s32 RbArgentina2::pick_pundit(Club *club, s32 type, s32 nation)
         break;
     default:
         j = 0;
-        *(s32 *)(*(s32 *)this + 10) = *(s32 *)(*(s32 *)this + 2);
-        if (*(s16 *)*(s32 *)this > 0) {
+        this->field_0->field_a = this->field_0->field_2;
+        if (this->field_0->field_0 > 0) {
             do {
-                s32 national = ((LinkedList *)*(s32 *)this)->next_item();
+                s32 national = this->field_0->next_item();
                 if (national == 0) {
                     break;
                 }
@@ -66,7 +66,7 @@ s32 RbArgentina2::pick_pundit(Club *club, s32 type, s32 nation)
                     }
                 }
                 j++;
-            } while (j < *(s16 *)*(s32 *)this);
+            } while (j < this->field_0->field_0);
         } else {
             return -1;
         }

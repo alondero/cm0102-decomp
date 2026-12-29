@@ -16,7 +16,7 @@ s8 TransferManager::get_status_for_reason(Person *person, s16 reason)
     if (club_contract == 0) {
         return 0;
     }
-    s8 status = *(u8 *)&club_contract->short_name[23] >> 4;
+    s8 status = (u8)club_contract->short_name[23] >> 4;
     switch (reason) {
     case 512:
         status = 1;

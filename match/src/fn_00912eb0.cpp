@@ -27,7 +27,7 @@ u32 WcAsiaLeague::set_up_rules_2()
     p[0xc1] = 0;
     Date o_local_result(0x19, 2, *(u16 *)(p + 64), 5);
     u16 result_value = *(u16 *)&o_local_result;
-    vtable = (u8 *)(*(u8 **)p);
+    vtable = *(u8 **)p;
     *(u16 *)(p + 182) = result_value;
     *(u16 *)(p + 184) = 1;
     slot = *(u32 (__fastcall **)(void *, u32, u32, u32, u32))(s32)(vtable + 60);

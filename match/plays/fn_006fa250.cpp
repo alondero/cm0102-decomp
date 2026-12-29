@@ -35,21 +35,21 @@ void MatchPl::play_delivery_to_square(s8 action, MatchPl *target, u8 pass_data, 
                 if (random_below((s32)(number + number)) == 0) {
                     ((MatchEng2 *)this->match_engine)->record_pending_foul(-1, offside_player, 0, 0, 8, offside_player->pitch_column, offside_player->pitch_row, -1, -1);
                 } else {
-                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x1f78, this->match_engine, offside_player->squad_index, this->team_side, -1, -1, 0);
+                    ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x1f78, this->match_engine, offside_player->squad_index, this->team_side, -1, -1, 0);
                     *(s8 *)(this->match_engine + this->team_side * 54 + 0xf5ca) += 1;
                     offside_player->field_13++;
-                    *(s8 *)&this->field_1 -= 1;
-                    *(s8 *)(this->match_engine + 0x8ea7) = offside_player->pitch_column;
-                    *(s8 *)(this->match_engine + 0x8ea8) = offside_player->pitch_row;
-                    *(s8 *)(this->match_engine + 0x8eb2) = 7;
-                    *(s8 *)(this->match_engine + 0x8eae) = this->team_side == 0;
-                    *(s32 *)(this->match_engine + 0xf582) = 0;
+                    this->field_1 -= 1;
+                    ((MatchEng *)this->match_engine)->ball_column = offside_player->pitch_column;
+                    ((MatchEng *)this->match_engine)->ball_row = offside_player->pitch_row;
+                    ((MatchEng *)this->match_engine)->restart_type = 7;
+                    ((MatchEng *)this->match_engine)->restart_team = this->team_side == 0;
+                    ((MatchEng *)this->match_engine)->ball_carrier = 0;
                     return;
                 }
             }
         }
         match_engine_2 = (MatchEng *)this->match_engine;
-        if (match_engine_2->restart_type == 0 && *(s8 *)&pass_data != 0) {
+        if (match_engine_2->restart_type == 0 && pass_data != 0) {
             match_engine_2->delivery_target = target;
             s8 team_side_2 = this->team_side;
             match_engine = (MatchEng *)this->match_engine;

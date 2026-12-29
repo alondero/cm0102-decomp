@@ -87,8 +87,8 @@ void SpaSecondB::build_playoff_groups()
             value_4 = value_6;
         } while (count_2 != 0);
         s8 stage_index = group + 3;
-        s32 rounds = ((V3c_0 *)(s32)this)->call(stage_index, (u32)&value_3, (u32)&value_2, 0);
-        ((s32 *)this->stages)[group + 3] = (s32)(u32)(new fn_0068b100((s32)this, 4, (u32)text, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, stage_index, value_2, 20, 1, 0, 34, -1, 0, 2));
+        s32 rounds = ((V3c_0 *)this)->call(stage_index, (u32)&value_3, (u32)&value_2, 0);
+        ((s32 *)this->stages)[group + 3] = (s32)new fn_0068b100((s32)this, 4, (u32)text, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, stage_index, value_2, 20, 1, 0, 34, -1, 0, 2);
         if (((s32 *)this->stages)[group + 3] == 0) {
             REPORT_ERROR(spa_second_b_source, 789);
             break;

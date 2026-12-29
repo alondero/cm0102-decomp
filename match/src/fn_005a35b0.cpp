@@ -29,7 +29,7 @@ void draw_club_search_results(s32 top, s32 bottom)
     screens.get_page_value(25);
     screens.set_page_value(25, 0, 0);
     if (search_engine == 0) {
-        search_engine = (SearchEng *)(u32)(new fn_00804f00());
+        search_engine = (SearchEng *)new fn_00804f00();
         screens.set_page_value(8, (s32)search_engine, 0);
         screens.set_page_value(9, 1, 0);
     }
@@ -62,7 +62,7 @@ void draw_club_search_results(s32 top, s32 bottom)
     s32 list_top = top + 40;
     u8 lines = (bottom - list_top - 16) / here::fn_005e5cd0(3);
     s32 list = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, list_top, 780, bottom, 3, (u32)&value, lines, 0, 2, 0, -1);
-    row = (Club **)(s32)((s32 *)search_engine->results + start_index);
+    row = (Club **)((s32 *)search_engine->results + start_index);
     club = *row;
     s32 row_2 = 0;
     if (start_index < search_engine->result_count) {
@@ -84,10 +84,10 @@ void draw_club_search_results(s32 top, s32 bottom)
                 ((T *)&screens)->add_label(list, 1, row_2, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
             }
             if (club->division != 0) {
-                if (club->division->nation != 0 && club->division->nation->league_selected != 0 && ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] == 0) {
+                if (club->division->nation != 0 && club->division->nation->league_selected != 0 && ((s32 *)*(s32 *)g_00adadfc)[club->division->id] == 0) {
                     ((T *)&screens)->add_label(list, 2, row_2, 1, 0, 1, 2, orange_colour, (s32)competitions[A_LOWER_DIVISION].short_name);
                 } else {
-                    if (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] != 0) {
+                    if (((s32 *)*(s32 *)g_00adadfc)[club->division->id] != 0) {
                         ((T *)&screens)->add_button(list, 2, row_2, 1, 0, 1, 2, orange_colour, (s32)club->division->short_name, 2000, (s32)club->division);
                     } else {
                         ((T *)&screens)->add_label(list, 2, row_2, 1, 0, 1, 2, orange_colour, (s32)club->division->short_name);

@@ -5,7 +5,7 @@ struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s3
 u32 JapanAwards::create_awards(char *file)
 {
     u8 frame[4];
-    s32 result;
+    TeamAward *result;
     s32 nation = this->field_13;
     s32 award_count = 0;
     this->field_8 = 8;
@@ -17,19 +17,19 @@ u32 JapanAwards::create_awards(char *file)
             char file_type[256];
             split_path(g_009eaf84, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 102);
-            result = show_message(error_title, message_text, 0);
+            result = (TeamAward *)show_message(error_title, message_text, 0);
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(nation, award_count++, JAPANESE_MANAGER_OF_THE_YEAR, 0x1388, 0, -1, 0, 0, 0, (s32)file, 0));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation, award_count++, JAPANESE_PLAYER_OF_THE_YEAR, 0x157c, 1500, -1, 0, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation, award_count++, JAPANESE_TOP_GOALSCORER, 0x1388, 500, -1, 0, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation, award_count++, JAPANESE_YOUNG_PLAYER_OF_THE_YEAR, 3000, 100, -1, 0, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_008af520(nation, award_count++, JAPANESE_J_LEAGUE_1_TEAM_OF_THE_WEEK, 2000, 0, JAPANESE_J_LEAGUE_1, 1, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_008af520(nation, award_count++, JAPANESE_J_LEAGUE_1_TEAM_OF_THE_YEAR, 3000, 100, JAPANESE_J_LEAGUE_1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation, award_count++, JAPANESE_J_LEAGUE_2_TEAM_OF_THE_WEEK, 1000, 0, JAPANESE_J_LEAGUE_2, 1, 0, (s32)file, 1));
-        result = (u32)(new fn_008af520(nation, award_count, JAPANESE_J_LEAGUE_2_TEAM_OF_THE_YEAR, 1500, 50, JAPANESE_J_LEAGUE_2, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 28) = result;
+        *(s32 *)this->awards = (s32)new fn_0092fe80(nation, award_count++, JAPANESE_MANAGER_OF_THE_YEAR, 0x1388, 0, -1, 0, 0, 0, (s32)file, 0);
+        *(s32 *)(this->awards + 4) = (s32)new fn_0092fe80(nation, award_count++, JAPANESE_PLAYER_OF_THE_YEAR, 0x157c, 1500, -1, 0, 0, 0, (s32)file, 1);
+        *(s32 *)(this->awards + 8) = (s32)new fn_0092fe80(nation, award_count++, JAPANESE_TOP_GOALSCORER, 0x1388, 500, -1, 0, 0, 0, (s32)file, 1);
+        *(s32 *)(this->awards + 12) = (s32)new fn_0092fe80(nation, award_count++, JAPANESE_YOUNG_PLAYER_OF_THE_YEAR, 3000, 100, -1, 0, 0, 0, (s32)file, 1);
+        *(s32 *)(this->awards + 16) = (s32)new fn_008af520(nation, award_count++, JAPANESE_J_LEAGUE_1_TEAM_OF_THE_WEEK, 2000, 0, JAPANESE_J_LEAGUE_1, 1, 0, (s32)file, 1);
+        *(s32 *)(this->awards + 20) = (s32)new fn_008af520(nation, award_count++, JAPANESE_J_LEAGUE_1_TEAM_OF_THE_YEAR, 3000, 100, JAPANESE_J_LEAGUE_1, 0, 0, (s32)file, 1);
+        *(s32 *)(this->awards + 24) = (s32)new fn_008af520(nation, award_count++, JAPANESE_J_LEAGUE_2_TEAM_OF_THE_WEEK, 1000, 0, JAPANESE_J_LEAGUE_2, 1, 0, (s32)file, 1);
+        result = (TeamAward *)new fn_008af520(nation, award_count, JAPANESE_J_LEAGUE_2_TEAM_OF_THE_YEAR, 1500, 50, JAPANESE_J_LEAGUE_2, 0, 0, (s32)file, 1);
+        *(s32 *)(this->awards + 28) = (s32)result;
     }
-    return result;
+    return (s32)result;
 }

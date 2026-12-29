@@ -17,7 +17,7 @@ void NationalTeams::announce_qualifications()
         s32 list_fc[100];
         u8 unused_3[12];
     } frame;
-    s32 self = (s32)this;
+    NationalTeams *self = this;
     LinkedList *queue;
     s32 competition;
     s32 *entry;
@@ -35,8 +35,8 @@ void NationalTeams::announce_qualifications()
     s32 second_slot;
     s32 second_id;
     ListNode *head;
-    queue = (LinkedList *)(self + 40);
-    if (*(s16 *)(self + 40) != 0) {
+    queue = (LinkedList *)&self->year;
+    if (self->year != 0) {
         Message news(44, 0);
         while (1) {
             head = queue->field_2;

@@ -48,24 +48,24 @@ void draw_history_index()
     format_text(text_buffer, g_009914d4, empty_text);
     screens.draw_title_bar(navy_colour, light_grey_colour, text_buffer);
     draw_menubar(4, 0);
-    format_text((char *)(u32)((u8 *)&values + 4), g_009c9f64);
+    format_text((char *)((u8 *)&values + 4), g_009c9f64);
     *(s32 *)((u8 *)&values + 204) = 1;
     *(s32 *)((u8 *)&values + 208) = 1;
-    format_text((char *)(u32)((u8 *)&values + 216), g_0098ed18);
+    format_text((char *)((u8 *)&values + 216), g_0098ed18);
     *(s32 *)((u8 *)&values + 416) = 1;
     *(s32 *)((u8 *)&values + 420) = 2;
-    format_text((char *)(u32)((u8 *)&values + 428), g_009cedcc);
+    format_text((char *)((u8 *)&values + 428), g_009cedcc);
     *(s32 *)((u8 *)&values + 628) = 1;
     *(s32 *)((u8 *)&values + 632) = 3;
-    format_text((char *)(u32)((u8 *)&values + 640), g_009cedc4);
+    format_text((char *)((u8 *)&values + 640), g_009cedc4);
     *(s32 *)((u8 *)&values + 840) = 1;
     *(s32 *)((u8 *)&values + 844) = 0;
-    format_text((char *)(u32)((u8 *)&values + 852), g_00990a80);
+    format_text((char *)((u8 *)&values + 852), g_00990a80);
     *(s32 *)((u8 *)&values + 1052) = 1;
     *(s32 *)((u8 *)&values + 1056) = 4;
     frame.top = 80;
     frame.value = 545;
-    here::fn_005ed780((u32)(u8 *)&values, 5, category, (u32)&frame.top, (u32)&frame.value, 1);
+    here::fn_005ed780((u32)&values, 5, category, (u32)&frame.top, (u32)&frame.value, 1);
     rows = 1;
     if (entries == 0) {
         entries = allocate_object(0xdac0);
@@ -78,7 +78,7 @@ void draw_history_index()
         if (find_first_matching_file(frame.name, (u32)frame.search, 0) == 0) {
             text_2 = entries + 260;
             do {
-                strcpy(frame.name, (char *)(s8 *)(u32)((u8 *)(u8 (*)[276])(s32)frame.search + 16));
+                strcpy(frame.name, (char *)((u8 *)(u8 (*)[276])(s32)frame.search + 16));
                 count = strlen(frame.name) - 1;
                 if (count >= 0) {
                     do {

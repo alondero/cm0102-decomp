@@ -20,7 +20,7 @@ void free_commentary_texts()
             *(s32 *)event_table = 0;
         }
         event_table += 18;
-    } while (event_table < (s32)(u32)g_00b6b72a);
+    } while (event_table < (s32)g_00b6b72a);
     is_commentary_loaded = 0;
     g_00a1599c = -1;
 }

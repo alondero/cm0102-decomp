@@ -26,8 +26,8 @@ void MatchPl::restore_player_fitness(s8 is_after_match)
     MatchEng *match_engine;
     fatigue_factor = 1.0;
     if (this->player != 0) {
-        if (((T *)g_00b63d28)->get_jadedness(*(s32 *)this->person) > 1000) {
-            fatigue_factor = 1.4 - (double)((T *)g_00b63d28)->get_jadedness(*(s32 *)this->person) * 0.0004;
+        if (((T *)g_00b63d28)->get_jadedness(this->person->id) > 1000) {
+            fatigue_factor = 1.4 - (double)((T *)g_00b63d28)->get_jadedness(this->person->id) * 0.0004;
         }
         if (is_after_match == 0) {
             match_engine = (MatchEng *)this->match_engine;

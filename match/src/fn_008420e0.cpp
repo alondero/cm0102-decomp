@@ -14,7 +14,7 @@ void ShortlistManager::collect_club_entries(Club *club, LinkedList *out)
     s32 unused_3;
     s32 unused_4;
     s32 unused_5;
-    values[1] = *(s32 *)club;
+    values[1] = club->id;
     values[0] = -1;
     match = (s32 *)here::fn_00946464((u32)values, (s32)this->club_entries, this->entry_count, 8, (u32)compare_by_club_then_person);
     if (match != 0) {
@@ -22,21 +22,21 @@ void ShortlistManager::collect_club_entries(Club *club, LinkedList *out)
         last = (u32)first + this->entry_count * 8 - 8;
         while ((u32)match > (u32)first) {
             match -= 2;
-            if (match[1] != *(s32 *)club) {
+            if (match[1] != club->id) {
                 match += 2;
                 break;
             }
         }
     L7_l:;
         ;
-        if (match[1] == *(s32 *)club) {
+        if (match[1] == club->id) {
             while (1) {
                 out->append_item((s32)match, 8);
                 if ((u32)match == last) {
                     break;
                 }
                 match += 2;
-                if (match[1] != *(s32 *)club) {
+                if (match[1] != club->id) {
                     break;
                 }
             }

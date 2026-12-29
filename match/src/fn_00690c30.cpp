@@ -5,9 +5,9 @@ void __stdcall fn_00690c30(s32 club, s32 kind_out, s32 value_out)
 {
     CompStats *comp_stats;
     Competition *competition;
-    competition = (Competition *)*(s32 *)(club + 87);
+    competition = ((Club *)club)->division;
     if (competition != 0) {
-        s32 value = ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)competition];
+        s32 value = ((s32 *)*(s32 *)g_00adadfc)[competition->id];
         if (value != 0) {
             comp_stats = (CompStats *)*(s32 *)(value + 8);
             if (comp_stats != 0) {

@@ -11,7 +11,7 @@ void Display::release_images()
     }
     text = this->field_5c;
     if (text != 0) {
-        s32 value = strcmp(loaded_image_path, (char *)(s8 *)((s32)this + 128));
+        s32 value = strcmp(loaded_image_path, (char *)((s32)this + 128));
         if (value != 0) {
             free_image(text);
             this->field_5c = 0;

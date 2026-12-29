@@ -11,12 +11,12 @@ void before() {}
 void ConmebolMerc::create_merc_knockout_stage()
 {
     s32 whole_frame[262];
-    s32 self = (s32)this;
+    ConmebolMerc *self = this;
     u8 frame[4];
     Cup *cup;
     s32 rounds;
     s32 clubs_2;
-    s32 value;
+    Cup *value;
     s32 unused;
     s32 second_places;
     s32 value_2;
@@ -47,13 +47,13 @@ void ConmebolMerc::create_merc_knockout_stage()
     s32 unused_3;
     s32 unused_4;
     value_9 = 0;
-    second_places = (u32)(new fn_0068b100(self, 5, 0, 0, *(s32 *)(self + 4), 0, 0, *(s8 *)(self + 194), *(s8 *)(self + 195), 0, self + 197, self + 190, *(s16 *)(self + 64), -2, 0, 0, 1, 0, 2, -1, 0, 2));
+    second_places = (u32)new fn_0068b100((s32)self, 5, 0, 0, (s32)self->competition, 0, 0, self->field_c2, self->field_c3, 0, (s32)&self->field_c5, (s32)&self->field_be, self->year, -2, 0, 0, 1, 0, 2, -1, 0, 2);
     value_16 = 0;
     do {
         if (value_16 == 0) {
-            memcpy((s32 *)*(s32 *)(second_places + 177), (s32 *)(*(s32 *)(self + 177) + 59), 59);
+            memcpy((s32 *)*(s32 *)(second_places + 177), (s32 *)(self->field_b1 + 59), 59);
         } else {
-            memcpy((s32 *)(value_16 * 59 + *(s32 *)(second_places + 177)), (s32 *)(*(s32 *)(((s32 *)*(s32 *)(self + 12))[value_16 - 1] + 177) + 59), 59);
+            memcpy((s32 *)(value_16 * 59 + *(s32 *)(second_places + 177)), (s32 *)(*(s32 *)(((s32 *)self->stages)[value_16 - 1] + 177) + 59), 59);
         }
         value_15 = value_16 + 1;
         *(s32 *)(value_16 * 59 + *(s32 *)(second_places + 177) + 9) = 0;
@@ -66,24 +66,24 @@ void ConmebolMerc::create_merc_knockout_stage()
     } else {
         value_10 = 0;
         club_count_2 = 0;
-        if (*(s8 *)(self + 190) > 0) {
+        if (self->field_be > 0) {
             value_11 = 0;
             club_count_2 = 0;
             value_13 = clubs_2;
             do {
                 value_14 = value_13 + 4;
                 value_12 = value_11 + 59;
-                *(s32 *)value_13 = *(s32 *)(value_11 + *(s32 *)(self + 177));
+                *(s32 *)value_13 = *(s32 *)(value_11 + self->field_b1);
                 club_count_2 = club_count_2 + 1;
                 value_10 = value_10 + 1;
                 value_13 = value_14;
                 value_11 = value_12;
-            } while (value_10 < *(s8 *)(self + 190));
+            } while (value_10 < self->field_be);
         }
         do {
             pointer_2 = (s32 *)(clubs_2 + club_count_2 * 4);
-            for (j = 0; j < *(s8 *)(self + 190); j = j + 1) {
-                *pointer_2 = *(s32 *)((WcAsiaLeague *)*(s32 *)(value_9 + *(s32 *)(self + 12)))->get_team_entry(j);
+            for (j = 0; j < self->field_be; j = j + 1) {
+                *pointer_2 = *(s32 *)((WcAsiaLeague *)*(s32 *)(value_9 + self->stages))->get_team_entry(j);
                 club_count_2 = club_count_2 + 1;
                 pointer_2 = pointer_2 + 1;
             }
@@ -97,9 +97,9 @@ void ConmebolMerc::create_merc_knockout_stage()
             value_7 = -1;
             while (value_7 < 4) {
                 if (value_7 == -1) {
-                    value_8 = self;
+                    value_8 = (s32)self;
                 } else {
-                    value_8 = ((s32 *)*(s32 *)(self + 12))[value_7];
+                    value_8 = ((s32 *)self->stages)[value_7];
                 }
                 team_entry = ((WcAsiaLeague *)second_places)->get_team_entry(value_6);
                 if (*(s32 *)((WcAsiaLeague *)value_8)->get_team_entry(1) == *(s32 *)team_entry) {
@@ -120,9 +120,9 @@ void ConmebolMerc::create_merc_knockout_stage()
         value_2 = -1;
         do {
             if (value_2 == -1) {
-                conmebol_merc = (ConmebolMerc *)self;
+                conmebol_merc = self;
             } else {
-                conmebol_merc = (ConmebolMerc *)((s32 *)*(s32 *)(self + 12))[value_2];
+                conmebol_merc = (ConmebolMerc *)((s32 *)self->stages)[value_2];
             }
             value_3 = 0;
             for (i = 0; i < conmebol_merc->team_count; i = i + 1, value_3 = value_3 + 59) {
@@ -136,7 +136,7 @@ void ConmebolMerc::create_merc_knockout_stage()
                     value_4 = value_4 + 1;
                     club_2 = club_2 + 1;
                 }
-                staff_records->record_yearly_award(club, (Competition *)*(s32 *)(self + 4), 1052, 40);
+                staff_records->record_yearly_award(club, self->competition, 1052, 40);
             L44_l:;
                 ;
             }
@@ -146,11 +146,11 @@ void ConmebolMerc::create_merc_knockout_stage()
             ((V0_2 *)second_places)->call(1);
         }
         rounds = ((V3c_3 *)self)->call(4, (u32)&whole_frame[2], (u32)&whole_frame[1], 0);
-        value = (u32)(new fn_00522e00(self, 8, clubs_2, whole_frame[2], *(s32 *)(self + 4), rounds, *(s16 *)(self + 64), 4, 2, whole_frame[1], 20, 0, 0, 0, 0));
-        *(s32 *)(*(s32 *)(self + 12) + 16) = value;
+        value = (Cup *)new fn_00522e00((s32)self, 8, clubs_2, whole_frame[2], (s32)self->competition, rounds, self->year, 4, 2, whole_frame[1], 20, 0, 0, 0, 0);
+        *(s32 *)(self->stages + 16) = (s32)value;
         free_memory(clubs_2);
         free_memory(rounds);
-        cup = (Cup *)*(s32 *)(*(s32 *)(self + 12) + 16);
+        cup = (Cup *)*(s32 *)(self->stages + 16);
         if (cup == 0) {
             REPORT_ERROR(conmebol_merc_source, 683);
         } else {

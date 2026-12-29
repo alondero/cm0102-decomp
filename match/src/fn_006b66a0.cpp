@@ -27,8 +27,8 @@ u32 is_match_simulated_quickly(Preferences *fixture)
     home_human = (Person *)is_managed_by_human((Club *)fixture->favourite_staff[0], 1, 1, 0, 0);
     if (home_human == 0) {
         away_human = (Person *)is_managed_by_human((Club *)fixture->favourite_staff[1], 1, 1, home_human, (s32)home_human);
-        if (away_human == 0 && (get_linked_club((Club *)fixture->favourite_staff[0], away_human, 1) == 0 || is_managed_by_human(get_linked_club((Club *)fixture->favourite_staff[0], 0, 1), 1, 1, 0, 0) == 0) && (get_linked_club((Club *)fixture->favourite_staff[1], 0, 1) == 0 || is_managed_by_human(get_linked_club((Club *)fixture->favourite_staff[1], 0, 1), 1, 1, 0, 0) == 0) && *(s32 *)fixture != FIFA_CLUB_WORLD_CHAMPIONSHIP && *(s32 *)fixture != WORLD_CLUB_CUP && (*(s32 *)fixture != WELSH_PREMIER_CUP || (s8)(*(s8 *)(*(s32 *)g_00ae23a8 + ENGLAND * 290 + 284) & 2) == 0 && (s8)(*(s8 *)(*(s32 *)g_00ae23a8 + WALES * 290 + 284) & 2) == 0)) {
-            if (*(s32 *)fixture == RESERVE) {
+        if (away_human == 0 && (get_linked_club((Club *)fixture->favourite_staff[0], away_human, 1) == 0 || is_managed_by_human(get_linked_club((Club *)fixture->favourite_staff[0], 0, 1), 1, 1, 0, 0) == 0) && (get_linked_club((Club *)fixture->favourite_staff[1], 0, 1) == 0 || is_managed_by_human(get_linked_club((Club *)fixture->favourite_staff[1], 0, 1), 1, 1, 0, 0) == 0) && fixture->id != FIFA_CLUB_WORLD_CHAMPIONSHIP && fixture->id != WORLD_CLUB_CUP && (fixture->id != WELSH_PREMIER_CUP || (s8)(*(s8 *)(*(s32 *)g_00ae23a8 + ENGLAND * 290 + 284) & 2) == 0 && (s8)(*(s8 *)(*(s32 *)g_00ae23a8 + WALES * 290 + 284) & 2) == 0)) {
+            if (fixture->id == RESERVE) {
                 cup_human = (Person *)is_managed_by_human((Club *)fixture->favourite_staff[0], 1, 1, 0, 0);
                 if (cup_human == 0 && is_managed_by_human((Club *)fixture->favourite_staff[1], 1, 1, cup_human, (s32)cup_human) == 0) {
                     goto L53_l;
@@ -41,7 +41,7 @@ u32 is_match_simulated_quickly(Preferences *fixture)
                 }
                 human_index++;
             }
-            if (is_human_club((Club *)fixture->favourite_staff[1]) == 0 && ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_competition((Competition *)fixture->disliked_clubs[1]) != 0 || *(s32 *)fixture == INTER_TOTO_CUP) {
+            if (is_human_club((Club *)fixture->favourite_staff[1]) == 0 && ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_competition((Competition *)fixture->disliked_clubs[1]) != 0 || fixture->id == INTER_TOTO_CUP) {
                 if (*(s16 *)((s32)fixture->favourite_staff[1] + 128) + *(s16 *)((s32)fixture->favourite_staff[0] + 128) > 0x2ee0) {
                     goto L54_l;
                 }
@@ -57,7 +57,7 @@ u32 is_match_simulated_quickly(Preferences *fixture)
                     nation_index++;
                     i_found++;
                 }
-                if (nation_slot == 0 || nation_slot == 1 || (nation_slot == 3 || nation_slot == 4 || nation_slot == 5 || nation_slot == 7 || nation_slot == 6) && *(s32 *)((s32)fixture->disliked_clubs[1] + 89) != 0 && *(s8 *)((u32)g_00b67a58 + *(s32 *)*(s32 *)((s32)fixture->disliked_clubs[1] + 89)) != 0 || nation_slot > -1 && *(s32 *)((u32)nation_season_table + nation_slot * 72) != 0 && (s8)(*(s8 *)(*(s32 *)((u32)nation_season_table + nation_slot * 72) + 284) & 2) != 0) {
+                if (nation_slot == 0 || nation_slot == 1 || (nation_slot == 3 || nation_slot == 4 || nation_slot == 5 || nation_slot == 7 || nation_slot == 6) && *(s32 *)((s32)fixture->disliked_clubs[1] + 89) != 0 && *(s8 *)((u32)g_00b67a58 + ((Continent *)*(s32 *)((s32)fixture->disliked_clubs[1] + 89))->id) != 0 || nation_slot > -1 && *(s32 *)((u32)nation_season_table + nation_slot * 72) != 0 && (s8)(*(s8 *)(*(s32 *)((u32)nation_season_table + nation_slot * 72) + 284) & 2) != 0) {
                     goto L54_l;
                 }
             }

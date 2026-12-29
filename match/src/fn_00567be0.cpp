@@ -11,6 +11,6 @@ void Display::read_byte(s32 out)
         left_button_down = 0;
         return;
     }
-    *(s8 *)out = *(s8 *)(this->buffer_position + *(s32 *)this);
+    *(s8 *)out = *(s8 *)(this->buffer_position + this->field_0);
     this->buffer_position++;
 }

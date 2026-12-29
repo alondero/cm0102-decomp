@@ -20,7 +20,7 @@ void RuleBook::apply_due_bans(s32 date)
         s32 ban = this->pending_bans->next_item();
         if (ban != 0) {
             do {
-                *(Words2 *)(s32)text = *(Words2 *)date;
+                *(Words2 *)text = *(Words2 *)date;
                 if (date_earlier((u32)text, ban + 20) != 0) {
                     break;
                 }

@@ -19,7 +19,7 @@ u32 League::has_won_title(Person *club, Preferences *match)
     s16 j;
     char *table_entries;
     s16 team_count_2;
-    if (*(s8 *)((s32)match + 66) == -1 && has_club_league_table(*(s32 *)this->competition) != 0 && ((Bits0_1 *)(s32)&this->field_d9)->field != 0 && this->round_count >= 24) {
+    if (*(s8 *)((s32)match + 66) == -1 && has_club_league_table(this->competition->id) != 0 && ((Bits0_1 *)&this->field_d9)->field != 0 && this->round_count >= 24) {
         team_count_2 = this->team_count;
         table_entries = this->table_entries;
         for (j = 0; j < team_count_2; j++) {

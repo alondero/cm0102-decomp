@@ -18,7 +18,7 @@ u32 TacticsScreens::is_shirt_on_team(s8 shirt, s32 opponent)
                 }
                 if (player->name[21] != -5) {
                     person = player->stadium;
-                    if (person != 0 && *(s32 *)person == match->field_477a) {
+                    if (person != 0 && person->id == match->field_477a) {
                         return 1;
                     }
                 }

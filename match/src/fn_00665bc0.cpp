@@ -44,13 +44,13 @@ void JapJCup::start_new_season_2()
         REPORT_ERROR(jap_j_cup_source, 419);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(jap_j_cup_source, 426);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(jap_j_cup_source, 433);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
 }

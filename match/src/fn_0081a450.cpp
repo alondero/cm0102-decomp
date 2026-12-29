@@ -27,8 +27,8 @@ s32 compare_by_nationality(s32 left, s32 right)
     if (y == 0) {
         return -1;
     }
-    strcpy(one, (char *)(s8 *)(x + 83));
-    strcpy(two, (char *)(s8 *)(y + 83));
+    strcpy(one, (char *)(x + 83));
+    strcpy(two, (char *)(y + 83));
     s32 d = here::fn_0090c1d0((u32)one, (u32)two, 1, 0);
     if (d != 0) {
         return d;

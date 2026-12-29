@@ -66,13 +66,13 @@ u32 Comp::collect_match_dates(s32 out_count)
     stage_index = -1;
     if (this->field_2c > -1) {
         do {
-            rounds = ((V3c_0 *)(s32)this)->call(stage_index, (u32)&frame.value_2, (u32)&frame.value, (u32)&frame.value_3);
+            rounds = ((V3c_0 *)this)->call(stage_index, (u32)&frame.value_2, (u32)&frame.value, (u32)&frame.value_3);
             if (rounds != round_index) {
                 if (frame.value_3 != round_index) {
                     if (frame.value_2 > (s16)round_index) {
                         value_12 = rounds + 11;
                         do {
-                            round_date = (Date *)(u32)(new fn_00549ef0(*(s16 *)(value_12 - 11), (s16)(*(s16 *)(value_12 - 9) + this->season_year)));
+                            round_date = (Date *)new fn_00549ef0(*(s16 *)(value_12 - 11), (s16)(*(s16 *)(value_12 - 9) + this->season_year));
                             entry = dates + date_count * 20 + 14;
                             leg_index = 0;
                             pointer_2 = (s8 *)value_12;
@@ -97,7 +97,7 @@ u32 Comp::collect_match_dates(s32 out_count)
                                         *(s16 *)(entry + 2) = frame.value;
                                         *(s16 *)(entry + 4) = 0;
                                         entry += 20;
-                                        *(s32 *)(entry - 26) = *(s32 *)this->competition;
+                                        *(s32 *)(entry - 26) = this->competition->id;
                                     }
                                 }
                                 pointer_2 += 7;
@@ -112,7 +112,7 @@ u32 Comp::collect_match_dates(s32 out_count)
                             *(s32 *)(value_11 + 4) = round_index;
                             *(s16 *)(value_11 + 16) = frame.value;
                             *(s16 *)(value_11 + 18) = 0;
-                            *(s32 *)(value_11 + 8) = *(s32 *)this->competition;
+                            *(s32 *)(value_11 + 8) = this->competition->id;
                             if (round_date != 0) {
                                 delete_object((s32)round_date);
                             }
@@ -125,7 +125,7 @@ u32 Comp::collect_match_dates(s32 out_count)
                 } else if (frame.value_2 > (s16)round_index) {
                     value_6 = rounds + 3;
                     do {
-                        date = (Date *)(u32)(new fn_00549ef0(*(s16 *)value_6, (s16)(*(s8 *)(value_6 + 2) + this->season_year)));
+                        date = (Date *)new fn_00549ef0(*(s16 *)value_6, (s16)(*(s8 *)(value_6 + 2) + this->season_year));
                         if ((s16)(*(s16 *)(value_6 + 10) & 256) != 0) {
                             value_9 = dates + date_count * 20 + 14;
                             count = 0;
@@ -150,7 +150,7 @@ u32 Comp::collect_match_dates(s32 out_count)
                                         date_count++;
                                         *(s16 *)(value_9 + 4) = *(s16 *)(value_6 + 4);
                                         value_9 += 20;
-                                        *(s32 *)(value_9 - 26) = *(s32 *)this->competition;
+                                        *(s32 *)(value_9 - 26) = this->competition->id;
                                     }
                                 }
                                 count++;
@@ -166,7 +166,7 @@ u32 Comp::collect_match_dates(s32 out_count)
                             *(s16 *)(value_8 + 16) = frame.value;
                             date_count++;
                             *(s16 *)(value_8 + 18) = *(s16 *)(value_6 + 4) + 3;
-                            *(s32 *)(value_8 + 8) = *(s32 *)this->competition;
+                            *(s32 *)(value_8 + 8) = this->competition->id;
                             ((ClubRecords2 *)(u8 *)&date_2)->copy_date(&((T *)date)->add_days_to_date(*(s8 *)(value_6 + 31)));
                             value_7 = dates + date_count * 20;
                             *(s16 *)(value_7 + 12) = *(s16 *)&date_2;
@@ -175,7 +175,7 @@ u32 Comp::collect_match_dates(s32 out_count)
                             *(s32 *)(value_7 + 4) = round_index;
                             *(s16 *)(value_7 + 16) = frame.value;
                             *(s16 *)(value_7 + 18) = *(s16 *)(value_6 + 4) + 4;
-                            *(s32 *)(value_7 + 8) = *(s32 *)this->competition;
+                            *(s32 *)(value_7 + 8) = this->competition->id;
                         } else {
                             value_5 = dates + date_count * 20;
                             *(s16 *)(value_5 + 12) = (*date).day;
@@ -184,7 +184,7 @@ u32 Comp::collect_match_dates(s32 out_count)
                             *(s32 *)(value_5 + 4) = round_index;
                             *(s16 *)(value_5 + 16) = frame.value;
                             *(s16 *)(value_5 + 18) = *(s16 *)(value_6 + 4);
-                            *(s32 *)(value_5 + 8) = *(s32 *)this->competition;
+                            *(s32 *)(value_5 + 8) = this->competition->id;
                         }
                         date_count++;
                         if (date != 0) {

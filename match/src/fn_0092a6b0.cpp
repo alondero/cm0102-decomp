@@ -17,7 +17,7 @@ s8 League::update_for_date_world_club_champ(s32 date, NewsObject2 *allow_setup)
     *(Words2 *)&value = *(Words2 *)date;
     if (*(s16 *)((u8 *)&value + 2) == year && (s16)value == (s16)value_2 && this->is_stage_created == 0 && allow_setup == 0) {
         collect_entrants_world_club_champ();
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         if (init_group_clubs_world_club_champ() == 0) {
             REPORT_ERROR(world_club_champ_source, 967);
             return (s8)0;

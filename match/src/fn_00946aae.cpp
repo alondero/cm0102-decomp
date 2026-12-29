@@ -31,7 +31,7 @@ extern "C" s32 fn_00946aae(F9 *f)
     u32 offset = f->ptr - f->base;
     if (f->flag & 3) {
         if (g_00de42e0[fd >> 5][fd & 31].osfile & 0x80) {
-            for (p = (char *)(f->base); p < f->ptr; p++) {
+            for (p = (char *)f->base; p < f->ptr; p++) {
                 if (*p == 10) {
                     offset++;
                 }
@@ -51,7 +51,7 @@ extern "C" s32 fn_00946aae(F9 *f)
             u32 rdcnt = f->ptr - f->base + f->cnt;
             if (g_00de42e0[fd >> 5][fd & 31].osfile & 0x80) {
                 if (fn_0094c552(fd, 0, 2) == filepos) {
-                    for (p = (char *)(f->base), max = (char *)(p + rdcnt); p < max; p++) {
+                    for (p = (char *)f->base, max = p + rdcnt; p < max; p++) {
                         if (*p == 10) {
                             rdcnt++;
                         }

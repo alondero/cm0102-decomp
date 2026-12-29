@@ -21,7 +21,7 @@ u32 MatchOfficial::get_leadership_score()
     s32 favourite_staff_2;
     MatchEng *match_eng_2;
     u32 value;
-    s32 favourite_staff_3;
+    Person *favourite_staff_3;
     s8 value_2;
     s32 favourite_staff_4;
     MatchEng *match_eng_3;
@@ -50,13 +50,13 @@ u32 MatchOfficial::get_leadership_score()
         reputation_bonus = 4.0;
     }
     if (value_2 != 0) {
-        favourite_staff_3 = (s32)match_eng->fixture->favourite_staff[1];
+        favourite_staff_3 = match_eng->fixture->favourite_staff[1];
     } else {
-        favourite_staff_3 = (s32)match_eng->fixture->favourite_staff[0];
+        favourite_staff_3 = match_eng->fixture->favourite_staff[0];
     }
     contract = (Club *)contract_manager_2->find_contract_with_club(this->person, (Club *)favourite_staff_3);
     if (contract != 0) {
-        value = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field;
+        value = (s8)((Bits4_4 *)&contract->short_name[23])->field;
         number = (double)contract->short_name[12] * 0.013333333333333334 + 0.5;
         switch ((s32)value) {
         case 0:

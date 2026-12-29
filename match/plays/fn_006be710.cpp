@@ -14,7 +14,7 @@ MatchEng2 *MatchEng::play_penalty_shootout_step(s8 mode)
     } frame;
     MatchEng2 *commentary;
     s32 result;
-    u32 result_2;
+    MatchEng2 *result_2;
     MatchEng2 *match_eng2;
     s32 value;
     MatchPl *taker;
@@ -46,7 +46,7 @@ MatchEng2 *MatchEng::play_penalty_shootout_step(s8 mode)
     MatchEng2 *commentary_2;
     MatchEng2 *result_6;
     MatchEng2 *events;
-    result_2 = this->match_period - 1;
+    result_2 = (MatchEng2 *)(this->match_period - 1);
     switch ((s32)result_2) {
     case 0:
         events = this->commentary;
@@ -59,8 +59,8 @@ MatchEng2 *MatchEng::play_penalty_shootout_step(s8 mode)
         this->foul_spot_row = -1;
         this->field_475d = -1;
         this->foul_severity = -1;
-        this->field_8ea4 = *(s8 *)events;
-        *(s8 *)events = 0;
+        this->field_8ea4 = events->field_0;
+        events->field_0 = 0;
         this->kicking_team = 1;
         this->field_1c5 = 0;
         this->field_477e = 0;
@@ -93,8 +93,8 @@ MatchEng2 *MatchEng::play_penalty_shootout_step(s8 mode)
         this->foul_spot_row = -1;
         this->field_475d = -1;
         this->foul_severity = -1;
-        this->field_8ea4 = *(s8 *)commentary_2;
-        *(s8 *)commentary_2 = 0;
+        this->field_8ea4 = commentary_2->field_0;
+        commentary_2->field_0 = 0;
         this->kicking_team = random_below(2);
         this->field_1c5 = 0;
         this->field_477e = 0;
@@ -130,7 +130,7 @@ MatchEng2 *MatchEng::play_penalty_shootout_step(s8 mode)
         *(s8 *)(this->kicking_team + (s32)this + 0x8e9f) += 1;
         taker->set_busy_time(0);
         keeper->set_busy_time(0);
-        *(s8 *)((s32)this + *(s8 *)taker + this->kicking_team * 20 + 0x8eda) = 1;
+        *(s8 *)((s32)this + taker->field_0 + this->kicking_team * 20 + 0x8eda) = 1;
         taker->take_ball_possession();
         kicking_team_2 = this->kicking_team;
         this->field_8ea9 = 0;
@@ -265,13 +265,13 @@ MatchEng2 *MatchEng::play_penalty_shootout_step(s8 mode)
         } else {
             ((T *)this->commentary)->add_match_event(0x2004, (s32)this, -1, 1, -1, -1, 0);
         }
-        *(s8 *)((s32)this->fixture + 73) = *(s8 *)&this->field_f5bc;
-        *(s8 *)((s32)this->fixture + 74) = *(s8 *)&this->field_f5f2;
+        *(s8 *)((s32)this->fixture + 73) = this->field_f5bc;
+        *(s8 *)((s32)this->fixture + 74) = this->field_f5f2;
         commentary = this->commentary;
         this->match_period = 0;
-        *(s8 *)commentary = this->field_8ea4;
+        commentary->field_0 = this->field_8ea4;
         return commentary;
     default:
-        return (MatchEng2 *)result_2;
+        return result_2;
     }
 }

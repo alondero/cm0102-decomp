@@ -35,7 +35,7 @@ void League::assign_regional_divisions()
     if (club_total > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == SPANISH_SECOND_DIVISION_B) {
+            if (division != 0 && division->id == SPANISH_SECOND_DIVISION_B) {
                 frame.values[count] = (s32)club;
                 count++;
                 if (count == 80) {

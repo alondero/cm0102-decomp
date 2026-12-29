@@ -34,8 +34,8 @@ s32 create_south_american_club_comps(s32 continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            *(s32 *)*(s32 *)(continent + 16) = (s32)(u32)(new fn_004c2f50(Yr(game_year), (s32)&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES]));
-            *(s32 *)(*(s32 *)(continent + 16) + 4) = (u32)(new fn_004c46c0(Yr(game_year), (s32)&competitions[SOUTH_AMERICAN_COPA_MERCOSUR]));
+            *(s32 *)*(s32 *)(continent + 16) = (s32)new fn_004c2f50(Yr(game_year), (s32)&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES]);
+            *(s32 *)(*(s32 *)(continent + 16) + 4) = (u32)new fn_004c46c0(Yr(game_year), (s32)&competitions[SOUTH_AMERICAN_COPA_MERCOSUR]);
         } else {
             *(s32 *)(continent + 12) = 0;
             *(s32 *)(continent + 16) = 0;

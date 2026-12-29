@@ -106,12 +106,12 @@ L25_l:;
     ;
     value = result_2;
     result = result_2;
-    value_8 = *(s32 *)person;
+    value_8 = person->id;
     *(s8 *)(out_record + 25) = 0;
     *(s32 *)out_record = value_8;
     club_3 = person->club;
     if (club_3 != 0) {
-        *(s32 *)(out_record + 4) = *(s32 *)club_3;
+        *(s32 *)(out_record + 4) = club_3->id;
     } else {
         *(s32 *)(out_record + 4) = -1;
     }
@@ -167,7 +167,7 @@ L69_l:;
         *(s16 *)(out_record + 18) = game_year_2;
     L82_l:;
         ;
-        *(Words2 *)(s32)values = *(Words2 *)value_3;
+        *(Words2 *)values = *(Words2 *)value_3;
         if (date_earlier((u32)values, value_2) != 0) {
             ((T *)value_3)->copy_date((u32)values, value_2);
             return result_2;

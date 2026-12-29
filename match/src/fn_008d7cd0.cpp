@@ -22,7 +22,7 @@ void TransferManager::post_contract_talks_news(TransferOffer *offer)
     contract = contract_manager_2->find_contract(person);
     clubs_2 = clubs;
     found_contract = contract;
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
         own_club = &clubs_2[(s32)contract->first_name];
     } else {
         own_club = 0;
@@ -30,12 +30,12 @@ void TransferManager::post_contract_talks_news(TransferOffer *offer)
     buying_club = &clubs_2[(s32)offer->buying_club_id];
     if (((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)buying_club) != 0) {
         Message news(4012, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
         if (own_club != 0) {
-            value = *(s32 *)own_club;
+            value = own_club->id;
         } else {
             value = -1;
         }
@@ -57,12 +57,12 @@ void TransferManager::post_contract_talks_news(TransferOffer *offer)
                     exchange_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110);
                     {
                     Message o_frame_e0(4012, 0);
-                    ((NewsObject *)&o_frame_e0)->set_value(0, *(s32 *)exchange_person);
+                    ((NewsObject *)&o_frame_e0)->set_value(0, exchange_person->id);
                     ((NewsObject *)&o_frame_e0)->set_value(1, exchange_person->first_name->id);
                     ((NewsObject *)&o_frame_e0)->set_value(2, exchange_person->second_name->id);
                     ((NewsObject *)&o_frame_e0)->set_value(3, exchange_person->common_name->id);
                     ((NewsObject *)&o_frame_e0)->set_value(4, (s32)offer->buying_club_id);
-                    ((NewsObject *)&o_frame_e0)->set_value(5, *(s32 *)own_club);
+                    ((NewsObject *)&o_frame_e0)->set_value(5, own_club->id);
                     ((NewsObject *)&o_frame_e0)->set_value(7, (s32)offer->offer_id);
                     ((NewsObject *)&o_frame_e0)->set_value(8, (s32)offer->field_24);
                     ((NewsObject *)&o_frame_e0)->set_value(9, 0);

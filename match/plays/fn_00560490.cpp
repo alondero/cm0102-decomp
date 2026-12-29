@@ -6,7 +6,7 @@ struct T {
 
 s16 Display::poll_mouse_over_items()
 {
-    s32 self = (s32)this;
+    Display *self = this;
     s16 item;
     s16 value;
     s32 value_2;
@@ -63,9 +63,9 @@ s16 Display::poll_mouse_over_items()
     clicked = -1;
     pass = 1;
     do {
-        for (index = 0; index < *(s16 *)(self + 0x12f4f8); index++) {
-            value_15 = self + index * 2 + 0x12eb96;
-            value_22 = ((s16 *)self)[index + 619979] * 396 + self;
+        for (index = 0; index < self->widget_order_count; index++) {
+            value_15 = (s32)self + index * 2 + 0x12eb96;
+            value_22 = self->draw_order[index + 250] * 396 + (s32)self;
             value_21 = value_22;
             value_29 = *(s32 *)(value_22 + 0xba96a);
             if ((s8)(value_29 & 2) != 0) {
@@ -101,7 +101,7 @@ s16 Display::poll_mouse_over_items()
                     }
                 L14_l:;
                     ;
-                    value_27 = *(s16 *)value_15 * 396 + self;
+                    value_27 = *(s16 *)value_15 * 396 + (s32)self;
                     value_26 = value_27;
                     if (*(s32 *)(value_27 + 0xba966) != 0 || *(s16 *)(value_26 + 0xba9da) != -1) {
                         pending_cursor_kind = 2;
@@ -111,21 +111,21 @@ s16 Display::poll_mouse_over_items()
         L17_l:;
             ;
             item_6 = *(s16 *)value_15;
-            if ((s8)(*(s8 *)(self + item_6 * 396 + 0xba96a) & 8) != 0 && ((T *)self)->edit_text_field(item_6) != 0) {
-                result = ((s16 *)self)[index + 619979];
-                if (index < *(s16 *)(self + 0x12f4f8)) {
+            if ((s8)(*(s8 *)((s32)self + item_6 * 396 + 0xba96a) & 8) != 0 && ((T *)self)->edit_text_field(item_6) != 0) {
+                result = self->draw_order[index + 250];
+                if (index < self->widget_order_count) {
                     do {
-                        item_5 = ((s16 *)self)[index + 619979];
-                        if ((s8)(*(s8 *)(self + item_5 * 396 + 0xba96a) & 8) != 0) {
+                        item_5 = self->draw_order[index + 250];
+                        if ((s8)(*(s8 *)((s32)self + item_5 * 396 + 0xba96a) & 8) != 0) {
                             ((T *)self)->edit_text_field(item_5);
                         }
                         index++;
-                    } while (index < *(s16 *)(self + 0x12f4f8));
+                    } while (index < self->widget_order_count);
                 }
                 if ((s16)pass == 1) {
-                    for (j = 0; j < *(s16 *)(self + 0x12f4f8); j++) {
-                        item_4 = ((s16 *)self)[j + 619979];
-                        if ((s8)(*(s8 *)(self + item_4 * 396 + 0xba96a) & 8) != 0) {
+                    for (j = 0; j < self->widget_order_count; j++) {
+                        item_4 = self->draw_order[j + 250];
+                        if ((s8)(*(s8 *)((s32)self + item_4 * 396 + 0xba96a) & 8) != 0) {
                             ((T *)self)->edit_text_field(item_4);
                         }
                     }
@@ -133,24 +133,24 @@ s16 Display::poll_mouse_over_items()
                 return result;
             }
         }
-        for (i = 0; i < *(s16 *)(self + 0x12f4f6); i++) {
-            value_4 = self + i * 2 + 0x12e9a2;
+        for (i = 0; i < self->area_order_count; i++) {
+            value_4 = (s32)self + i * 2 + 0x12e9a2;
             value_25 = *(s16 *)value_4;
-            value_24 = self + value_25 * 3056;
+            value_24 = (s32)self + value_25 * 3056;
             pointer_6 = (s16 *)(value_25 + value_24);
             if (*(s32 *)(value_25 + value_24 + 3053) != 0 && pointer_6[265] == -1) {
                 pointer_6[1470] = pointer_6[1469];
                 while (1) {
                     value_3 = *(s16 *)value_4;
-                    value_2 = self + value_3 * 3056;
+                    value_2 = (s32)self + value_3 * 3056;
                     value = *(s16 *)(value_3 + value_2 + 2940);
                     pointer = (s16 *)(value_3 + value_2 + 4);
                     if (value < *(s16 *)(value_3 + value_2 + 2936)) {
                         item = pointer[value + 265];
                         pointer[1468] = value + 1;
                         if (item != -1) {
-                            value_19 = self + item * 396;
-                            if (*(s32 *)(value_19 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)value_4 * 3057 + self + *(s16 *)(*(s16 *)value_4 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_4 * 3057 + self + 2992) - 1) {
+                            value_19 = (s32)self + item * 396;
+                            if (*(s32 *)(value_19 + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)value_4 * 3057 + (s32)self + *(s16 *)(*(s16 *)value_4 * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_4 * 3057 + (s32)self + 2992) - 1) {
                                 value_23 = *(s32 *)(value_19 + 0xba96a);
                                 if ((s8)(value_23 & 2) != 0 && (s16)pass == 1) {
                                     if ((value_23 & 256) != 0) {
@@ -187,23 +187,23 @@ s16 Display::poll_mouse_over_items()
                                 ;
                                 if ((s8)(*(s8 *)(value_19 + 0xba96a) & 8) != 0) {
                                     if (((T *)self)->edit_text_field(item) != 0) {
-                                        if (i < *(s16 *)(self + 0x12f4f6)) {
+                                        if (i < self->area_order_count) {
                                             do {
-                                                value_14 = ((s16 *)self)[i + 619729];
-                                                value_11 = self + i * 2 + 0x12e9a2;
-                                                value_13 = self + value_14 * 3056;
+                                                value_14 = self->draw_order[i];
+                                                value_11 = (s32)self + i * 2 + 0x12e9a2;
+                                                value_13 = (s32)self + value_14 * 3056;
                                                 pointer_5 = (s16 *)(value_14 + value_13);
                                                 if (*(s32 *)(value_14 + value_13 + 3053) != 0 && pointer_5[265] == -1) {
                                                     pointer_5[1470] = pointer_5[1469];
                                                     while (1) {
-                                                        pointer_4 = (s16 *)(*(s16 *)value_11 * 3057 + self + 4);
+                                                        pointer_4 = (s16 *)(*(s16 *)value_11 * 3057 + (s32)self + 4);
                                                         value_10 = pointer_4[1468];
                                                         if (value_10 < pointer_4[1466]) {
                                                             item_3 = pointer_4[value_10 + 265];
                                                             pointer_4[1468] = value_10 + 1;
                                                             if (item_3 != -1) {
-                                                                value_12 = self + item_3 * 396;
-                                                                if (*(s32 *)(value_12 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)value_11 * 3057 + self + *(s16 *)(*(s16 *)value_11 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_11 * 3057 + self + 2992) - 1) {
+                                                                value_12 = (s32)self + item_3 * 396;
+                                                                if (*(s32 *)(value_12 + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)value_11 * 3057 + (s32)self + *(s16 *)(*(s16 *)value_11 * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_11 * 3057 + (s32)self + 2992) - 1) {
                                                                     if ((s8)(*(s8 *)(value_12 + 0xba96a) & 8) != 0) {
                                                                         ((T *)self)->edit_text_field(item_3);
                                                                     }
@@ -219,25 +219,25 @@ s16 Display::poll_mouse_over_items()
                                                     }
                                                 }
                                                 i++;
-                                            } while (i < *(s16 *)(self + 0x12f4f6));
+                                            } while (i < self->area_order_count);
                                         }
-                                        if ((s16)pass == 1 && i < *(s16 *)(self + 0x12f4f6)) {
+                                        if ((s16)pass == 1 && i < self->area_order_count) {
                                             do {
-                                                value_9 = ((s16 *)self)[i + 619729];
-                                                value_6 = self + i * 2 + 0x12e9a2;
-                                                value_8 = self + value_9 * 3056;
+                                                value_9 = self->draw_order[i];
+                                                value_6 = (s32)self + i * 2 + 0x12e9a2;
+                                                value_8 = (s32)self + value_9 * 3056;
                                                 pointer_3 = (s16 *)(value_9 + value_8);
                                                 if (*(s32 *)(value_9 + value_8 + 3053) != 0 && pointer_3[265] == -1) {
                                                     pointer_3[1470] = pointer_3[1469];
                                                     while (1) {
-                                                        pointer_2 = (s16 *)(*(s16 *)value_6 * 3057 + self + 4);
+                                                        pointer_2 = (s16 *)(*(s16 *)value_6 * 3057 + (s32)self + 4);
                                                         value_5 = pointer_2[1468];
                                                         if (value_5 < pointer_2[1466]) {
                                                             item_2 = pointer_2[value_5 + 265];
                                                             pointer_2[1468] = value_5 + 1;
                                                             if (item_2 != -1) {
-                                                                value_7 = self + item_2 * 396;
-                                                                if (*(s32 *)(value_7 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)value_6 * 3057 + self + *(s16 *)(*(s16 *)value_6 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_6 * 3057 + self + 2992) - 1) {
+                                                                value_7 = (s32)self + item_2 * 396;
+                                                                if (*(s32 *)(value_7 + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)value_6 * 3057 + (s32)self + *(s16 *)(*(s16 *)value_6 * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_6 * 3057 + (s32)self + 2992) - 1) {
                                                                     if ((s8)(*(s8 *)(value_7 + 0xba96a) & 8) != 0) {
                                                                         ((T *)self)->edit_text_field(item_2);
                                                                     }
@@ -253,7 +253,7 @@ s16 Display::poll_mouse_over_items()
                                                     }
                                                 }
                                                 i++;
-                                            } while (i < *(s16 *)(self + 0x12f4f6));
+                                            } while (i < self->area_order_count);
                                         }
                                         return item;
                                     }
@@ -270,35 +270,35 @@ s16 Display::poll_mouse_over_items()
                 }
             }
             area = *(s16 *)value_4;
-            if (*(s32 *)(area * 3057 + self + 3057) != 0 && (s16)pass == 1) {
+            if (*(s32 *)(area * 3057 + (s32)self + 3057) != 0 && (s16)pass == 1) {
                 ((T *)self)->update_scrollbar(area);
             }
         }
         pass++;
     } while ((s16)pass <= 2);
     if (clicked != -1) {
-        value_17 = clicked * 396 + self;
+        value_17 = clicked * 396 + (s32)self;
         value_18 = *(s16 *)(value_17 + 0xba9da);
         value_16 = value_17;
         if (value_18 != -1) {
-            ((Area *)(value_18 * 3057 + self + 4))->redraw_and_refresh();
-            *(s32 *)self = 1;
-            *(s16 *)(self + 0x12f52d) = *(s16 *)(value_16 + 0xba9da);
+            ((Area *)(value_18 * 3057 + (s32)self + 4))->redraw_and_refresh();
+            self->field_0 = 1;
+            self->field_12f52d = *(s16 *)(value_16 + 0xba9da);
             left_button_down = 0;
             if (*(s32 *)(value_16 + 0xba966) == 0) {
                 goto L64_l;
             }
         }
         if ((s8)(*(s8 *)(value_16 + 0xba96a) & 64) != 0) {
-            *(s32 *)self = 3;
-            *(s32 *)(self + 0x12f509) = mouse_x;
-            *(s32 *)(self + 0x12f50d) = mouse_y;
-            *(s16 *)(self + 0x12f531) = clicked;
-            *(s32 *)(self + 0x12f511) = *(s32 *)(value_16 + 0xba96e);
-            *(s32 *)(self + 0x12f515) = *(s32 *)(value_16 + 0xba972);
-            *(s32 *)(self + 0x12f519) = *(s32 *)(value_16 + 0xba976);
-            *(s32 *)(self + 0x12f51d) = *(s32 *)(value_16 + 0xba97a);
-            *(s32 *)(self + 0x12f521) = 0;
+            self->field_0 = 3;
+            self->field_12f509 = mouse_x;
+            self->field_12f50d = mouse_y;
+            self->field_12f531 = clicked;
+            self->field_12f511 = *(s32 *)(value_16 + 0xba96e);
+            self->field_12f515 = *(s32 *)(value_16 + 0xba972);
+            self->field_12f519 = *(s32 *)(value_16 + 0xba976);
+            self->field_12f51d = *(s32 *)(value_16 + 0xba97a);
+            self->drag_background = 0;
         } else {
             return clicked;
         }

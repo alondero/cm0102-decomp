@@ -7,22 +7,22 @@ struct T {
 
 u32 T::move_up_one_row(s8 snap_to_offside_line)
 {
-    s32 self = (s32)this;
-    s8 row = *(s8 *)(self + 259);
-    if (*(s8 *)(self + 39) == 1) {
+    MatchPl *self = (MatchPl *)this;
+    s8 row = self->pitch_row;
+    if (self->team_side == 1) {
         if (row < 11) {
             row++;
         }
         if (snap_to_offside_line != 0) {
-            return ((T *)self)->move_player_to_square(*(s8 *)(self + 258), (s8)(*(s8 *)(*(s32 *)(self + 414) + 0x8eb0) + 1));
+            return ((T *)self)->move_player_to_square(self->pitch_column, (s8)(((MatchEng *)self->match_engine)->field_8eb0 + 1));
         }
-        return ((T *)self)->move_player_towards(*(s8 *)(self + 258), row, -1, 0, 0);
+        return ((T *)self)->move_player_towards(self->pitch_column, row, -1, 0, 0);
     }
     if (row > 0) {
         row--;
     }
     if (snap_to_offside_line != 0) {
-        return ((T *)self)->move_player_to_square(*(s8 *)(self + 258), (s8)(*(s8 *)(*(s32 *)(self + 414) + 0x8eaf) - 1));
+        return ((T *)self)->move_player_to_square(self->pitch_column, (s8)(((MatchEng *)self->match_engine)->field_8eaf - 1));
     }
-    return ((T *)self)->move_player_towards(*(s8 *)(self + 258), row, -1, 0, 0);
+    return ((T *)self)->move_player_towards(self->pitch_column, row, -1, 0, 0);
 }

@@ -4,7 +4,7 @@ void GameConfig::shut_down_subsystems()
 {
     SpaCup *sound_manager_2;
     SpaCup *sound_manager_3;
-    if (*(s32 *)this == 0) {
+    if (this->field_0 == 0) {
         free_picture_lists();
         sound_manager_3 = sound_manager;
         if (sound_manager_3 != 0) {

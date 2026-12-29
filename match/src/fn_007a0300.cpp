@@ -17,7 +17,7 @@ s32 Olympics::award_club_outcome(Club *club, s8 place, s8 stage, s32 unused_valu
     } else {
         if (stage == 3) {
             if (place == 0) {
-                staff_records->record_individual_award(club, this->competition, *(s16 *)(preferences_2 + 50), *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 12) + 163) + *(s16 *)(preferences_2 + 52) * 104 + 111), (s8)here::fn_004bf850(40, 100, *(s16 *)(preferences_2 + 52), 3));
+                staff_records->record_individual_award(club, this->competition, *(s16 *)(preferences_2 + 50), *(s16 *)(((Cup *)*(s32 *)(this->stages + 12))->round_table + *(s16 *)(preferences_2 + 52) * 104 + 111), (s8)here::fn_004bf850(40, 100, *(s16 *)(preferences_2 + 52), 3));
                 return 0;
             }
             if (place == -1) {

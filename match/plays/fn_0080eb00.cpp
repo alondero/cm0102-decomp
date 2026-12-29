@@ -604,7 +604,7 @@ s32 click_search_screen(s32 widget)
                 read_search_filter_file((char *)answer, (u32)frame.filter, 4);
                 if (frame.text_2[0] != 0) {
                     if (strcmp(((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer(0), frame.text_2) != 0) {
-                        strcpy(frame.arguments, (char *)(s8 *)answer);
+                        strcpy(frame.arguments, (char *)answer);
                         value_113 = *(s8 *)(*(s8 *)session * 688 + session + 11);
                         if (value_113 == 1) {
                             result_199 = format_text(text_buffer, g_00a7fbf8, frame.arguments, frame.text);
@@ -631,7 +631,7 @@ s32 click_search_screen(s32 widget)
                     }
                 }
                 if (((SearchEng *)session)->load_search_file((char *)answer) == 0) {
-                    strcpy(frame.arguments, (char *)(s8 *)answer);
+                    strcpy(frame.arguments, (char *)answer);
                     value_112 = *(s8 *)(*(s8 *)session * 688 + session + 11);
                     if (value_112 == 1) {
                         result_191 = format_text(text_buffer, g_00a7fae8, frame.arguments);
@@ -671,7 +671,7 @@ s32 click_search_screen(s32 widget)
                 read_search_filter_file((char *)answer, (u32)frame.filter, 4);
                 if (frame.text_2[0] != 0) {
                     if (strcmp(((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer(0), frame.text_2) != 0) {
-                        strcpy(frame.arguments, (char *)(s8 *)answer);
+                        strcpy(frame.arguments, (char *)answer);
                         value_111 = *(s8 *)(*(s8 *)session * 688 + session + 11);
                         if (value_111 == 1) {
                             result_183 = format_text(text_buffer, g_00a7f9d8, frame.arguments, frame.text);
@@ -712,7 +712,7 @@ s32 click_search_screen(s32 widget)
                             ((SearchEditSession *)session)->clear_search_person();
                         }
                     }
-                    strcpy(frame.arguments, (char *)(s8 *)answer);
+                    strcpy(frame.arguments, (char *)answer);
                     value_110 = *(s8 *)(*(s8 *)session * 688 + session + 11);
                     if (value_110 == 1) {
                         result_175 = format_text(text_buffer, g_00a7f7fc, frame.arguments);
@@ -751,7 +751,7 @@ s32 click_search_screen(s32 widget)
                 read_search_filter_file((char *)answer, (u32)frame.filter, 4);
                 if (frame.text_2[0] != 0) {
                     if (strcmp(((HumanManager *)(T *)g_00b63c98)->get_manager_text_buffer(0), frame.text_2) != 0) {
-                        strcpy(frame.arguments, (char *)(s8 *)answer);
+                        strcpy(frame.arguments, (char *)answer);
                         value_109 = *(s8 *)(*(s8 *)session * 688 + session + 11);
                         if (value_109 == 1) {
                             result_167 = format_text(text_buffer, g_00a7f724, frame.arguments, frame.text);
@@ -778,7 +778,7 @@ s32 click_search_screen(s32 widget)
                     }
                 }
                 if (fn_0094643a((char *)answer) != 0) {
-                    strcpy(frame.arguments, (char *)(s8 *)answer);
+                    strcpy(frame.arguments, (char *)answer);
                     value_108 = *(s8 *)(*(s8 *)session * 688 + session + 11);
                     if (value_108 == 1) {
                         result_159 = format_text(text_buffer, g_00a7f68c, frame.arguments);
@@ -972,7 +972,7 @@ L219_l:;
         value_103 = row_first_or_usual((u32)&screens, (s16)widget);
         if (value_103 == 27) {
             screens.set_page_value(5, 0, 0);
-            person_4 = (Person *)(row_second((u32)&screens, (s16)widget));
+            person_4 = (Person *)row_second((u32)&screens, (s16)widget);
             screens.set_page_value(6, (s32)person_4, 0);
             if (((PlayerSearch *)(*(s8 *)session * 688 + session + 1))->is_in_results(person_4) == 0) {
                 format_person_name(person_4, frame.out_3, 200, 1);
@@ -1041,7 +1041,7 @@ L259_l:;
         value_99 = g_00dd6bde;
     }
     if (value_99 == 33) {
-        open_staff_note_page((Person *)(row_second((u32)&screens, (s16)widget)));
+        open_staff_note_page((Person *)row_second((u32)&screens, (s16)widget));
         return -4;
     }
     value_98 = row_first_or_usual((u32)&screens, (s16)widget);
@@ -1063,7 +1063,7 @@ L259_l:;
         frame.page_value = value_94;
         scout_6 = ((PlayerSearch *)(*(s8 *)session * 688 + session + 1))->get_scout();
         screens.set_page_value(8, frame.page_value, 0);
-        strcpy(frame.out_4, (char *)(s8 *)(g_00ae23a8 + frame.page_value * 290 + 4));
+        strcpy(frame.out_4, (char *)(g_00ae23a8 + frame.page_value * 290 + 4));
         format_person_name(scout_6, frame.out_3, 200, 1);
         value_83 = frame.page_value;
         value_84 = value_83 * 9;
@@ -1196,7 +1196,7 @@ L259_l:;
                     return -4;
                 }
                 if (frame.value_3 != 0) {
-                    strcpy(frame.out_4, (char *)(s8 *)(g_00ae23a8 + frame.page_value * 290 + 4));
+                    strcpy(frame.out_4, (char *)(g_00ae23a8 + frame.page_value * 290 + 4));
                     format_person_name(person_2, frame.out_3, 200, 1);
                     result_101 = format_text(text_buffer, g_00a7f060, frame.out_3);
                     result_102 = format_text(frame.out_2, g_009909b8);
@@ -1212,7 +1212,7 @@ L259_l:;
                 }
                 value_78 = frame.page_value;
                 if (value_78 > -1) {
-                    strcpy(frame.out_4, (char *)(s8 *)(g_00ae23a8 + value_78 * 290 + 4));
+                    strcpy(frame.out_4, (char *)(g_00ae23a8 + value_78 * 290 + 4));
                     format_person_name(person_2, frame.out_3, 200, 1);
                     result_97 = format_text(text_buffer, g_00a7efec, *(s8 *)(g_00ae23a8 + frame.page_value * 290 + 55), *(s8 *)(g_00ae23a8 + frame.page_value * 290 + 55), frame.out_3, frame.out_4);
                     result_98 = format_text(frame.out_2, g_009909b8);
@@ -1816,7 +1816,7 @@ L259_l:;
                                         value_11 = g_00dd6bde;
                                     }
                                     if (value_11 == 27) {
-                                        person = (Person *)(row_second((u32)&screens, (s16)widget));
+                                        person = (Person *)row_second((u32)&screens, (s16)widget);
                                         open_person_screen(person, 1, 1, 0, 0);
                                         return -4;
                                     }

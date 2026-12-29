@@ -57,5 +57,5 @@ void ItaSerC1a::set_club_status(Club *club, s8 mode, s8 code_a, u8 code_b, u8 co
             }
         }
     }
-    ((Rec *)(s32)record)->set(code_a, code_b, code_c);
+    ((Rec *)record)->set(code_a, code_b, code_c);
 }

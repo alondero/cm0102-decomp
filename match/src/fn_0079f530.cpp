@@ -32,7 +32,7 @@ fn_0079f530_0079f710::fn_0079f530_0079f710(s16 year, s32 competition)
         if (((Olympics *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(olympics_source, 86);
         } else {
-            stats = (CompStats *)(u32)(new fn_0049ee70(self));
+            stats = (CompStats *)new fn_0049ee70(self);
             *(s32 *)(self + 8) = (s32)stats;
             if (stats == 0) REPORT_ERROR(olympics_source, 93);
         }

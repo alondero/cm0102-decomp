@@ -27,7 +27,7 @@ void League::promote_one_conference_club()
     if (club_count > 0) {
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == ENGLISH_CONFERENCE) {
+            if (division != 0 && division->id == ENGLISH_CONFERENCE) {
                 candidates[(s16)count++] = clubs_2;
             }
             count_2++;

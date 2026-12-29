@@ -8,10 +8,10 @@ void MatchOfficial::judge_tackle_foul(MatchPl *tackler, s32 decision, s8 reason,
 {
     MatchEng *match_eng;
     *(s32 *)out_delay = 0x3fc00000;
-    *(s8 *)(*(s32 *)this + tackler->team_side * 54 + 0xf5c9) += 1;
-    *(s8 *)&tackler->dirtiness += 1;
+    *(s8 *)((s32)this->field_0 + tackler->team_side * 54 + 0xf5c9) += 1;
+    tackler->dirtiness += 1;
     if (*(s8 *)decision == 1) {
-        match_eng = (MatchEng *)*(s32 *)this;
+        match_eng = this->field_0;
         if (match_eng->match_period == 0) {
             if (is_penalised == 0 && (s8)(match_eng->get_outfield_slot_value(tackler) & 1) == 0) {
                 if (severity > random_below(15) + 9) {
@@ -22,7 +22,7 @@ void MatchOfficial::judge_tackle_foul(MatchPl *tackler, s32 decision, s8 reason,
                 }
                 if (severity > random_below(5) + 3) {
                     float number = 1.0f;
-                    s32 value = *(s16 *)(*(s32 *)this + 0x8ed0) / 11;
+                    s32 value = this->field_0->match_clock / 11;
                     if ((s16)value > 45) {
                         number = 45.0f / (float)(s16)value;
                     }

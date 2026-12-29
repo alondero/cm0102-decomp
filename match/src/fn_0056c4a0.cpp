@@ -14,28 +14,28 @@ struct T {
 
 fn_0056c4a0::~fn_0056c4a0()
 {
-    u32 self = (u32)this;
+    EngCcCup *self = (EngCcCup *)this;
     char *child;
-    u32 value = *(u32 *)(self + 0xa7u);
+    u32 value = (u32)self->field_a7;
     if (value != 0) {
         free_memory(value);
     }
-    value = *(u32 *)(self + 0xa3u);
+    value = self->field_a3;
     if (value != 0) {
         free_memory(value);
     }
-    if (*(u32 *)(self + 0xadu) != 0) {
-        for (s32 index = 0; index < *(s16 *)(self + 0x3cu); index++) {
-            value = ((u32 *)*(u32 *)(self + 0xadu))[index];
+    if (self->round_ties != 0) {
+        for (s32 index = 0; index < self->field_3c; index++) {
+            value = ((u32 *)self->round_ties)[index];
             if (value != 0) {
                 free_memory(value);
             }
         }
-        free_memory(*(u32 *)(self + 0xadu));
+        free_memory((u32)self->round_ties);
     }
-    child = (char *)*(u32 *)(self + 8u);
+    child = (char *)self->statistics;
     if (child != 0) {
         ((T *)child)->fn_0049f450();
-        delete_object((s32)(void *)child);
+        delete_object((s32)child);
     }
 }

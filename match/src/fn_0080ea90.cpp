@@ -5,5 +5,5 @@ struct T {
 
 __int64 T::fn_0080ea90()
 {
-    return *(__int64 *)(s32)this;
+    return *(__int64 *)this;
 }

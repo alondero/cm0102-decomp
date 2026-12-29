@@ -21,7 +21,7 @@ u32 League::collect_division_clubs_ita_ser_a()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == ITALIAN_SERIE_A) {
+            if (division != 0 && division->id == ITALIAN_SERIE_A) {
                 set_table_entry(added++, club, 0, 0);
                 if (added == this->team_count) {
                     break;

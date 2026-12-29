@@ -20,7 +20,7 @@ char *Comp::format_club_group_label(char *out, Club *club, s32 stage_index)
     if (friendly != 0 && this->competition == friendly->competition) {
         stage = (s32)this;
     } else {
-        stage = ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)this->competition];
+        stage = ((s32 *)*(s32 *)g_00adadfc)[this->competition->id];
         if (stage_index < -1 || stage_index > *(s32 *)(stage + 48)) {
             REPORT_ERROR(comp_source, 1543);
             goto L21_l;

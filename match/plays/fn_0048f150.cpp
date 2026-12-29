@@ -14,7 +14,7 @@ u32 Comp2::is_club_still_competing(Club *club)
     RecordUtils *reserve_fixture_manager_2;
     reserve_fixture_manager_2 = reserve_fixture_manager;
     if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->fn_007e6f20((s32)this->field_4) == 0) {
-        friendly = (Friendly *)(g_00ae2c74);
+        friendly = (Friendly *)g_00ae2c74;
         if (friendly != 0 && friendly->is_friendly_club_valid((s32)this->field_4) == 0) {
             if (this->field_44 == -1) {
                 comp_stats = this->field_8;

@@ -38,8 +38,8 @@ fn_0088cbb0_0088ce20::fn_0088cbb0_0088ce20(s16 year, s32 competition)
             if (((Cup *)self)->map_fixture_tree() == 0) {
                 REPORT_ERROR(swe_cup_source, 99);
             } else {
-                s32 stats = (u32)(new fn_0049ee70(self));
-                *(s32 *)(self + 8) = stats;
+                CompStats *stats = (CompStats *)new fn_0049ee70(self);
+                *(s32 *)(self + 8) = (s32)stats;
                 if (stats == 0) {
                     REPORT_ERROR(swe_cup_source, 106);
                 } else {

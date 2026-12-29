@@ -44,5 +44,5 @@ Club *get_national_team(Nation *nation)
         left_button_down = 0;
         return 0;
     }
-    return (Club *)((s32)&club_table_2[*(s32 *)nation] + club_count * 581 - nation_count * 1162);
+    return (Club *)((s32)&club_table_2[nation->id] + club_count * 581 - nation_count * 1162);
 }

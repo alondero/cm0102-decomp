@@ -38,7 +38,7 @@ u32 give_manager_club_control(Person *manager, Club *club)
     ((Friendly *)(T *)g_00ae2c74)->clear_friendly_club(club);
     manager_manager->appoint_manager(club, manager);
     if (g_00dd7118 == 0) {
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)manager_manager + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)manager_manager + 2) & 254;
+        *(s8 *)(club->id * 73 + (s32)manager_manager->club_records + 2) = *(s8 *)(club->id * 73 + (s32)manager_manager->club_records + 2) & 254;
     }
     return 1;
 }

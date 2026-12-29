@@ -2,6 +2,6 @@
 
 void MatchPl::set_ball_height(u8 value)
 {
-    u32 self = (u32)this;
-    *(u8 *)(self + 0x8ea9u) = value;
+    MatchPl *self = this;
+    self->field_8ea9 = value;
 }

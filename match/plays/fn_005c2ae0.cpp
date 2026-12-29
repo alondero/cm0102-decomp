@@ -15,7 +15,7 @@ u32 Friendly::play_due_friendlies()
         u8 unused_2[32];
     } frame;
     char *entry_b;
-    s32 result;
+    ClubRecords2 *result;
     Date date = ((T *)&game_date)->fn_0054c770(1);
     s32 list = (s32)this->release_dates;
     if (list != 0) {
@@ -30,19 +30,19 @@ u32 Friendly::play_due_friendlies()
                     s32 value_3 = *(s32 *)(list + 8);
                     s32 value_4 = *(s32 *)(list + 12);
                     s32 value_5 = *(s32 *)(list + 16);
-                    Date date_2 = *(Date *)(s32 *)list;
+                    Date date_2 = *(Date *)list;
                     if (value_3 != -1 && value_5 != -1 && value_4 != -1) {
                         s32 value_6 = value_4 * 581;
                         if (check_friendly_clash((Club *)(value_6 + (s32)clubs), &date_2, (u32)&frame.part_c, (u32)&frame.value_2, (u32)&frame.value, 0, 0, 0, 1) == 1) {
                             s32 value_7 = value_5 * 581;
                             if (check_friendly_clash((Club *)(value_7 + (s32)clubs), &date_2, (u32)&frame.part_c, (u32)&frame.value_2, (u32)&frame.value, 0, 0, 0, 1) == 1) {
                                 if (value_3 == value_4) {
-                                    result = add_friendly_match(&clubs[value_3], (s32)this->release_dates + this->field_34dc * 20, (Club *)(value_7 + (s32)clubs), 1);
+                                    result = (ClubRecords2 *)add_friendly_match(&clubs[value_3], (s32)this->release_dates + this->field_34dc * 20, (Club *)(value_7 + (s32)clubs), 1);
                                 } else {
-                                    result = add_friendly_match(&clubs[value_3], (s32)this->release_dates + this->field_34dc * 20, (Club *)(value_6 + (s32)clubs), 0);
+                                    result = (ClubRecords2 *)add_friendly_match(&clubs[value_3], (s32)this->release_dates + this->field_34dc * 20, (Club *)(value_6 + (s32)clubs), 0);
                                 }
                                 if (result != 0) {
-                                    queue_friendly_news(result);
+                                    queue_friendly_news((u32)result);
                                 }
                             }
                         }

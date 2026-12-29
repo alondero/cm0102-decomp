@@ -2,10 +2,10 @@
 
 JapJ1 *JapJ1::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((JapJ1 *)self)->destroy_arg_prm();
+    JapJ1 *self = this;
+    self->destroy_arg_prm();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (JapJ1 *)self;
+    return self;
 }

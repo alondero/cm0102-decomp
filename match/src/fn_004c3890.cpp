@@ -19,10 +19,10 @@ u32 ConmebolLiber::set_up_rules_2()
     this->field_1c = -1;
     this->field_20 = -1;
     this->field_49 = 7;
-    Date date(15, 0, *(u16 *)&this->year, -1);
+    Date date(15, 0, (u16)this->year, -1);
     this->field_b6 = date.day;
     this->field_b8 = 0;
     this->field_28 = 0x1e8480;
-    this->rounds = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
+    this->rounds = ((V3c_0 *)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
     return 1;
 }

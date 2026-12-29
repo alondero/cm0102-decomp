@@ -17,7 +17,7 @@ void before() {}
 void T::draw_second_group_stage(s8 flag)
 {
     s32 whole_frame[266];
-    s32 self = (s32)this;
+    Cup *self = (Cup *)this;
     u8 frame[4];
     char *seeded;
     char *pots;
@@ -43,12 +43,12 @@ void T::draw_second_group_stage(s8 flag)
     s32 value_2 = 0;
     text = draw;
     do {
-        *(s32 *)text = *(s32 *)((WcAsiaLeague *)*(s32 *)(value_2 + *(s32 *)(self + 12)))->get_team_entry(0);
+        *(s32 *)text = *(s32 *)((WcAsiaLeague *)*(s32 *)(value_2 + self->stages))->get_team_entry(0);
         text[6] = 0;
         text[5] = count_2;
         text[4] = 0;
         text += 7;
-        s32 team_entry = ((WcAsiaLeague *)*(s32 *)(value_2 + *(s32 *)(self + 12)))->get_team_entry(1);
+        s32 team_entry = ((WcAsiaLeague *)*(s32 *)(value_2 + self->stages))->get_team_entry(1);
         value_2 += 4;
         *(s32 *)text = *(s32 *)team_entry;
         text[6] = 1;
@@ -76,7 +76,7 @@ void T::draw_second_group_stage(s8 flag)
     s32 count_5 = 16;
     s32 value_5 = (s32)draw;
     do {
-        ((RusCup2 *)((s32 *)*(s32 *)g_00ae28f0)[*(s8 *)(self + 80)])->clear_club_flags((Club *)*(s32 *)value_5);
+        ((RusCup2 *)((s32 *)*(s32 *)g_00ae28f0)[self->field_50])->clear_club_flags((Club *)*(s32 *)value_5);
         value_5 += 7;
         count_5--;
     } while (count_5 != 0);
@@ -258,16 +258,16 @@ void T::draw_second_group_stage(s8 flag)
         } while (count_19 != 0);
         s8 value_36 = count_18 + 8;
         s32 value_37 = ((V3c_0 *)self)->call(value_36, (u32)&whole_frame[6], (u32)&whole_frame[5], 0);
-        s32 value_38 = (u32)(new fn_0068b100(self, 4, count_18 * 16 + allocate_2, 2, *(s32 *)(self + 4), value_37, whole_frame[6], 3, 1, 8, (u32)whole_frame, (u32)&whole_frame[2], *(s16 *)(self + 64), value_36, whole_frame[5], 15, 2, 0, 8, -1, 0, 2));
+        League *value_38 = (League *)new fn_0068b100((s32)self, 4, count_18 * 16 + allocate_2, 2, (s32)self->competition, value_37, whole_frame[6], 3, 1, 8, (u32)whole_frame, (u32)&whole_frame[2], self->season_year, value_36, whole_frame[5], 15, 2, 0, 8, -1, 0, 2);
         s32 value_39 = count_18 + 8;
-        ((s32 *)*(s32 *)(self + 12))[value_39] = value_38;
-        if (((s32 *)*(s32 *)(self + 12))[value_39] == 0) {
+        ((s32 *)self->stages)[value_39] = (s32)value_38;
+        if (((s32 *)self->stages)[value_39] == 0) {
             REPORT_ERROR(european_cup_source, 1813);
             return;
         }
         free_memory(value_37);
-        *(s32 *)(self + 48) = value_39;
-        ((League *)((s32 *)*(s32 *)(self + 12))[value_39])->send_group_draw_news();
+        self->current_stage = value_39;
+        ((League *)((s32 *)self->stages)[value_39])->send_group_draw_news();
         count_18++;
     }
     free_memory((s32)draw);
@@ -284,15 +284,15 @@ void T::draw_second_group_stage(s8 flag)
     do {
         s32 value_43 = value_41 + *(s32 *)(value_40 + 167);
         value_41 -= 6;
-        s32 team_entry_2 = *(s32 *)((WcAsiaLeague *)*(s32 *)(*(s32 *)(self + 12) + value_42))->get_team_entry(2);
+        Club *team_entry_2 = (Club *)*(s32 *)((WcAsiaLeague *)*(s32 *)(self->stages + value_42))->get_team_entry(2);
         *(s8 *)(value_43 + 4) = 0;
-        *(s32 *)value_43 = team_entry_2;
+        *(s32 *)value_43 = (s32)team_entry_2;
         *(s8 *)(value_43 + 5) = 0;
         *(s32 *)(*(s32 *)(value_40 + 20) + *(s16 *)(value_40 + 54) * 6) = *(s32 *)value_43;
         *(s8 *)(*(s32 *)(value_40 + 20) + *(s16 *)(value_40 + 54) * 6 + 4) = 5;
         *(s16 *)(value_40 + 54) += 1;
-        *(s32 *)(*(s32 *)value_43 + 475) = UEFA_CUP;
-        s32 team_entry_3 = ((WcAsiaLeague *)*(s32 *)(*(s32 *)(self + 12) + value_42))->get_team_entry(3);
+        ((Club *)*(s32 *)value_43)->euro_flag = UEFA_CUP;
+        s32 team_entry_3 = ((WcAsiaLeague *)*(s32 *)(self->stages + value_42))->get_team_entry(3);
         value_42 += 4;
         *(s32 *)(*(s32 *)team_entry_3 + 475) = -1;
     } while (value_42 < 32);

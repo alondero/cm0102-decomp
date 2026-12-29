@@ -27,7 +27,7 @@ s32 DbFiles::get_days_since(Club *whole_1, Person *person)
     other_year = (u32)whole_1 >> 16;
     day_total = 0;
     if ((u16)other_year <= this_year) {
-        if ((u16)other_year >= this_year && other_day > *(s16 *)this) {
+        if ((u16)other_year >= this_year && other_day > this->field_0) {
             if (this_year == (u16)other_year) {
                 goto L25_l;
             }
@@ -77,5 +77,5 @@ L24_l:;
     days_since_year = year_cursor;
 L25_l:;
     ;
-    return day_total + *(s16 *)this - other_day;
+    return day_total + this->field_0 - other_day;
 }

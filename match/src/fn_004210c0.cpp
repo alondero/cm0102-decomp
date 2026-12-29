@@ -2,10 +2,10 @@
 
 BelSuper *BelSuper::scalar_delete(u8 flags)
 {
-    u32 self = (u32)this;
-    ((BelSuper *)(u8 *)self)->destroy_asia_super_cup();
+    BelSuper *self = this;
+    self->destroy_asia_super_cup();
     if (flags & 1) {
-        delete_object((s32)(void *)self);
+        delete_object((s32)self);
     }
-    return (BelSuper *)self;
+    return self;
 }

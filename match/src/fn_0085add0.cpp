@@ -15,10 +15,10 @@ u32 SquadManager::has_numbered_squad(Club *club, s32 other_division)
     if (club->division == 0) {
         return (u32)club->division;
     }
-    if (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] == 0) {
-        return ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division];
+    if (((s32 *)*(s32 *)g_00adadfc)[club->division->id] == 0) {
+        return ((s32 *)*(s32 *)g_00adadfc)[club->division->id];
     }
-    if ((s8)(*(s8 *)(((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] + 82) & 2) == 0) {
+    if ((s8)(*(s8 *)(((s32 *)*(s32 *)g_00adadfc)[club->division->id] + 82) & 2) == 0) {
         return 0;
     }
     if (other_division != 0 && (s8)(*(s8 *)(((s32 *)*(s32 *)g_00adadfc)[*(s32 *)other_division] + 82) & 2) == 0) {

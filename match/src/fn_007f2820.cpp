@@ -24,7 +24,7 @@ u32 League::pick_scottish_premier_clubs()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == SCOTTISH_PREMIER_DIVISION) {
+            if (division != 0 && division->id == SCOTTISH_PREMIER_DIVISION) {
                 set_table_entry(count++, club, 0, 0);
                 if (count == this->team_count) {
                     break;

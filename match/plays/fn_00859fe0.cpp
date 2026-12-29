@@ -85,7 +85,7 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
                 break;
             }
             person_8 = linked_club->squad[count_12];
-            if (person_8 != 0 && *(s32 *)person_8 < person_count_2) {
+            if (person_8 != 0 && person_8->id < person_count_2) {
                 frame.values_3[count_9++] = (s32)person_8;
             }
             count_12++;

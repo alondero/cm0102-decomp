@@ -88,7 +88,7 @@ L10_l:;
         home_fixtures = fixture_manager->get_fixture_list(*(s32 *)&date.year, *(s32 *)&date, day, 0);
         other_fixtures = fixture_manager->get_fixture_list(*(s32 *)&date.year, *(s32 *)&date, day, 1);
         *(s32 *)(u8 (*)[8])(s32)&text[8] = (s32)other_fixtures;
-        if ((home_fixtures != 0 && *(s16 *)home_fixtures != 0 || other_fixtures != 0 && *(s16 *)other_fixtures != 0) && this->pending_fixtures == 0) {
+        if ((home_fixtures != 0 && home_fixtures->field_0 != 0 || other_fixtures != 0 && other_fixtures->field_0 != 0) && this->pending_fixtures == 0) {
             mark_clubs_with_fixtures(&date);
             ((ClubRecords2 *)&date)->copy_date(&((T *)&date)->fn_0054c8e0(1));
             mark_clubs_with_fixtures(&date);
@@ -114,8 +114,8 @@ L10_l:;
                         record_club_release((Club *)*(s32 *)(fixture + 32), 0, fixture);
                         value_3 = *(u16 *)(fixture + 77);
                         if ((s8)(value_3 >> 8 & 2) != 0) {
-                            record_club_release(get_national_team_database((Nation *)*(s32 *)(*(s32 *)(fixture + 28) + 83)), 0, fixture);
-                            record_club_release(get_national_team_database((Nation *)*(s32 *)(*(s32 *)(fixture + 32) + 83)), 0, fixture);
+                            record_club_release(get_national_team_database(((Club *)*(s32 *)(fixture + 28))->nation), 0, fixture);
+                            record_club_release(get_national_team_database(((Club *)*(s32 *)(fixture + 32))->nation), 0, fixture);
                         } else if ((s8)(value_3 >> 8 & 1) != 0) {
                             record_club_release((Club *)*(s32 *)(fixture + 28), 1, fixture);
                             record_club_release((Club *)*(s32 *)(fixture + 32), 1, fixture);
@@ -146,8 +146,8 @@ L10_l:;
                         record_club_release((Club *)*(s32 *)(match + 32), 0, match);
                         flags = *(u16 *)(match + 77);
                         if ((s8)(flags >> 8 & 2) != 0) {
-                            record_club_release(get_national_team_database((Nation *)*(s32 *)(*(s32 *)(match + 28) + 83)), 0, match);
-                            record_club_release(get_national_team_database((Nation *)*(s32 *)(*(s32 *)(match + 32) + 83)), 0, match);
+                            record_club_release(get_national_team_database(((Club *)*(s32 *)(match + 28))->nation), 0, match);
+                            record_club_release(get_national_team_database(((Club *)*(s32 *)(match + 32))->nation), 0, match);
                         } else if ((s8)(flags >> 8 & 1) != 0) {
                             record_club_release((Club *)*(s32 *)(match + 28), 1, match);
                             record_club_release((Club *)*(s32 *)(match + 32), 1, match);
@@ -164,17 +164,17 @@ L10_l:;
     if (this->pending_fixtures != 0) {
         postpone_depleted_matches(&date);
     }
-    match_list = (LinkedList *)*(s32 *)this;
+    match_list = this->field_0;
     if (match_list != 0) {
         today_day = (*today).day;
         match_list->field_a = match_list->field_2;
-        item = ((LinkedList *)*(s32 *)this)->next_item();
+        item = this->field_0->next_item();
         if (item != 0) {
             do {
                 if (*(s16 *)(item + 16) == today_day) {
-                    ((LinkedList *)*(s32 *)this)->remove_matching_item((char *)item);
+                    this->field_0->remove_matching_item((char *)item);
                 }
-                item = ((LinkedList *)*(s32 *)this)->next_item();
+                item = this->field_0->next_item();
             } while (item != 0);
         }
     }

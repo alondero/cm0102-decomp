@@ -187,7 +187,7 @@ u32 ManagerManager::remove_from_staff(Person *person, Club *club)
 L70_l:;
     ;
     ((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->update_shortlist_entry(person, club, 4, 2);
-    result = *(s32 *)person;
+    result = person->id;
     if (result >= person_count - 16) {
         ((ScoutManager *)*(s32 *)&scout_manager)->refresh_job_searches(person);
         return ((T *)training_manager)->assign_squad_schedules((s32)person, (s32)club, 0);

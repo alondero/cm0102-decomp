@@ -29,7 +29,7 @@ u32 open_registration_if_needed(Menubar *menu)
     if (other_division == 0 && squad_numbers->has_numbered_squad(club, other_division) != 0) {
         for (i = 0; i < (u8)(*(s8 *)(fixture + 77) & 15) + 11; i++) {
             selected_player = tactics_manager->get_selected_player(club, i, 0);
-            if (selected_player != 0 && *(s32 *)selected_player < person_count) {
+            if (selected_player != 0 && selected_player->id < person_count) {
                 if (is_human_club(club) != 0) {
                     national_job_nation = (s32)selected_player->national_job_nation;
                 } else {

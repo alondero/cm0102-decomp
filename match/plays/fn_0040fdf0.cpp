@@ -34,7 +34,7 @@ u32 League::draw_groups_asia_nations()
         REPORT_ERROR(asia_nations_source, 859);
         return 0;
     }
-    s8 host_count = ((T *)host_countries)->get_host_nations(*(s32 *)this->competition, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
+    s8 host_count = ((T *)host_countries)->get_host_nations(this->competition->id, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
     s8 value_3 = host_count;
     if (host_count > 0) {
         s32 count_2 = host_count;
@@ -48,11 +48,11 @@ u32 League::draw_groups_asia_nations()
         } while (count_2 != 0);
         value_3 = host_count;
     }
-    nation = (Nation *)(g_00ae23a8);
+    nation = (Nation *)g_00ae23a8;
     s32 value_4 = 0;
     for (s16 i = 0; i < nation_count; i = i + 1, nation = nation + 1) {
         continent = nation->continent;
-        if (continent != 0 && *(s32 *)continent == ASIA && (s16)other_count < 100) {
+        if (continent != 0 && continent->id == ASIA && (s16)other_count < 100) {
             s32 value_5 = 0;
             if (value_3 > 0) {
                 entry_list = (s32 *)this->entry_list;

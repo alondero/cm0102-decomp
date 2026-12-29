@@ -20,7 +20,7 @@ u32 get_combined_squad(Club *club, s32 out_players, s32 is_full)
         squad_2 = club->squad;
         for (s32 left = 50; left != 0; left--) {
             person = *squad_2;
-            if (person != 0 && *(s32 *)person < person_count) {
+            if (person != 0 && person->id < person_count) {
                 ((s32 *)out_players)[count++] = (s32)person;
             }
             squad_2++;
@@ -29,7 +29,7 @@ u32 get_combined_squad(Club *club, s32 out_players, s32 is_full)
         while (1) {
             if (count < value) {
                 squad = linked_club->squad[count_2];
-                if (squad != 0 && *(s32 *)squad < person_count) {
+                if (squad != 0 && squad->id < person_count) {
                     ((s32 *)out_players)[count++] = (s32)squad;
                 }
                 count_2++;

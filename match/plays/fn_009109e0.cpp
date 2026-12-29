@@ -66,7 +66,7 @@ void WcAfricanCup::create_qualifying_groups()
         s8 group = 0;
         if ((s8)group_count > 0) {
             do {
-                s32 rounds = ((V3c_0 *)(s32)this)->call(group, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
+                s32 rounds = ((V3c_0 *)this)->call(group, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
                 s32 remaining = (s16)group_size;
                 s8 group_index = group;
                 if (remaining > 0) {
@@ -82,8 +82,8 @@ void WcAfricanCup::create_qualifying_groups()
                     } while (remaining != 0);
                     group_index = group;
                 }
-                s32 league = (u32)(new fn_0068b100((s32)this, group_size, teams, 2, (s32)this->competition, rounds, whole_frame[4], 3, 1, 10, (u32)&whole_frame[1], (u32)whole_frame, this->year, group, whole_frame[5], 15, 4, 0, (s16)(format >= 2 ? 40 : 36), -1, 0, 2));
-                ((s32 *)this->stages)[group_index] = league;
+                League *league = (League *)new fn_0068b100((s32)this, group_size, teams, 2, (s32)this->competition, rounds, whole_frame[4], 3, 1, 10, (u32)&whole_frame[1], (u32)whole_frame, this->year, group, whole_frame[5], 15, 4, 0, (s16)(format >= 2 ? 40 : 36), -1, 0, 2);
+                ((s32 *)this->stages)[group_index] = (s32)league;
                 if (((s32 *)this->stages)[group_index] == 0) {
                     REPORT_ERROR(wc_african_cup_source, 1163);
                     return;

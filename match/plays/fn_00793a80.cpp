@@ -12,7 +12,7 @@ void before() {}
 void NorwayAwards::create_norway_awards(char *save_file)
 {
     u8 frame[4];
-    s32 value;
+    MonthAward *value;
     s32 unused;
     char *old_save;
     s16 year;
@@ -24,36 +24,36 @@ void NorwayAwards::create_norway_awards(char *save_file)
     s32 value_4;
     char *object;
     s32 unused_2;
-    s32 value_5;
+    MonthAward *value_5;
     s32 unused_3;
-    s32 value_6;
+    MonthAward *value_6;
     s32 unused_4;
-    s32 value_7;
+    MonthAward *value_7;
     s32 unused_5;
-    s32 value_8;
+    TeamAward *value_8;
     s32 unused_6;
     s32 value_9;
     char *object_2;
     char *object_3;
     s32 value_10;
     char *object_4;
-    s32 value_11;
+    MonthAward *value_11;
     s32 unused_7;
-    s32 value_12;
+    MonthAward *value_12;
     s32 unused_8;
-    s32 value_13;
+    MonthAward *value_13;
     s32 unused_9;
-    s32 value_14;
+    TeamAward *value_14;
     s32 unused_10;
-    s32 value_15;
+    MonthAward *value_15;
     s32 unused_11;
-    s32 value_16;
+    MonthAward *value_16;
     s32 unused_12;
-    s32 value_17;
+    MonthAward *value_17;
     s32 unused_13;
-    s32 value_18;
+    MonthAward *value_18;
     s32 unused_14;
-    s32 value_19;
+    MonthAward *value_19;
     s32 unused_15;
     s32 award_list;
     year = game_year;
@@ -69,29 +69,29 @@ void NorwayAwards::create_norway_awards(char *save_file)
             old_save = 0;
         }
         award_count = 0;
-        value_19 = (u32)(new fn_0092fe80(((((((((((((((award_count = 1))))))))))))), owner), 0, NORWEGIAN_PLAYER_OF_THE_YEAR, 0x1770, 2250, -1, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)this->field_4 = value_19;
-        value_18 = (u32)(new fn_0092fe80(owner, award_count++, NORWEGIAN_GOALKEEPER_OF_THE_YEAR, 4000, 1000, -1, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->field_4 + 4) = value_18;
-        value_17 = (u32)(new fn_0092fe80(owner, award_count++, NORWEGIAN_DEFENDER_OF_THE_YEAR, 4000, 1000, -1, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->field_4 + 8) = value_17;
-        value_16 = (u32)(new fn_0092fe80(owner, award_count++, NORWEGIAN_MIDFIELDER_OF_THE_YEAR, 4000, 1500, -1, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->field_4 + 12) = value_16;
-        value_15 = (u32)(new fn_0092fe80(owner, award_count++, NORWEGIAN_ATTACKER_OF_THE_YEAR, 4000, 1750, -1, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->field_4 + 16) = value_15;
-        value_14 = (u32)(new fn_008af520(owner, award_count++, NORWEGIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 3000, 500, NORWEGIAN_PREMIER_DIVISION, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->field_4 + 20) = value_14;
+        value_19 = (MonthAward *)new fn_0092fe80((award_count = 1, owner), 0, NORWEGIAN_PLAYER_OF_THE_YEAR, 0x1770, 2250, -1, 0, 0, 0, (s32)save_file, 1);
+        *(s32 *)this->field_4 = (s32)value_19;
+        value_18 = (MonthAward *)new fn_0092fe80(owner, award_count++, NORWEGIAN_GOALKEEPER_OF_THE_YEAR, 4000, 1000, -1, 0, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->field_4 + 4) = (s32)value_18;
+        value_17 = (MonthAward *)new fn_0092fe80(owner, award_count++, NORWEGIAN_DEFENDER_OF_THE_YEAR, 4000, 1000, -1, 0, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->field_4 + 8) = (s32)value_17;
+        value_16 = (MonthAward *)new fn_0092fe80(owner, award_count++, NORWEGIAN_MIDFIELDER_OF_THE_YEAR, 4000, 1500, -1, 0, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->field_4 + 12) = (s32)value_16;
+        value_15 = (MonthAward *)new fn_0092fe80(owner, award_count++, NORWEGIAN_ATTACKER_OF_THE_YEAR, 4000, 1750, -1, 0, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->field_4 + 16) = (s32)value_15;
+        value_14 = (TeamAward *)new fn_008af520(owner, award_count++, NORWEGIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 3000, 500, NORWEGIAN_PREMIER_DIVISION, 0, 1, (s32)save_file, 1);
+        *(s32 *)(this->field_4 + 20) = (s32)value_14;
         if (abs(save_version) < 0x3e009 && old_save != 0) {
-            value_13 = (u32)(new fn_0092fe80(owner, award_count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1));
+            value_13 = (MonthAward *)new fn_0092fe80(owner, award_count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1);
             if (value_13 != 0) {
                 ((V0_0 *)value_13)->call(1);
             }
-            value_12 = (u32)(new fn_0092fe80(owner, award_count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1));
+            value_12 = (MonthAward *)new fn_0092fe80(owner, award_count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1);
             if (value_12 != 0) {
                 ((V0_0 *)value_12)->call(1);
             }
-            value_11 = (u32)(new struct fn_00766e10(owner, award_count++, NORWEGIAN_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 3000, 1500, NORWEGIAN_PREMIER_DIVISION, 3, year, 9, year, 0, 0));
-            *(s32 *)(this->field_4 + 24) = value_11;
+            value_11 = (MonthAward *)new struct fn_00766e10(owner, award_count++, NORWEGIAN_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 3000, 1500, NORWEGIAN_PREMIER_DIVISION, 3, year, 9, year, 0, 0);
+            *(s32 *)(this->field_4 + 24) = (s32)value_11;
             object_3 = allocate_object(162);
             if (object_3 != 0) {
                 count = award_count + 1;
@@ -126,20 +126,20 @@ void NorwayAwards::create_norway_awards(char *save_file)
     L48_l:;
         ;
         *(s32 *)(this->field_4 + 28) = value_9;
-        value_8 = (u32)(new fn_008af520(owner, count++, NORWEGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK, 1000, 100, NORWEGIAN_FIRST_DIVISION, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->field_4 + 32) = value_8;
+        value_8 = (TeamAward *)new fn_008af520(owner, count++, NORWEGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK, 1000, 100, NORWEGIAN_FIRST_DIVISION, 0, 1, (s32)save_file, 1);
+        *(s32 *)(this->field_4 + 32) = (s32)value_8;
         if (abs(save_version) < 0x3e009 && old_save != 0) {
-            value_7 = (u32)(new fn_0092fe80(owner, count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1));
+            value_7 = (MonthAward *)new fn_0092fe80(owner, count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1);
             if (value_7 != 0) {
                 ((V0_0 *)value_7)->call(1);
             }
-            value_6 = (u32)(new fn_0092fe80(owner, count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1));
+            value_6 = (MonthAward *)new fn_0092fe80(owner, count++, 0, 0, 0, -1, 0, 0, 0, (s32)old_save, 1);
             if (value_6 != 0) {
                 ((V0_0 *)value_6)->call(1);
             }
-            value_5 = (u32)(new struct fn_00766e10(owner, count++, NORWEGIAN_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 1500, 750, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, 0, 0));
-            *(s32 *)(this->field_4 + 36) = value_5;
-            *(s32 *)(this->field_4 + 40) = (u32)(new struct fn_00766e10(owner, count, NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, 0, 1));
+            value_5 = (MonthAward *)new struct fn_00766e10(owner, count++, NORWEGIAN_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 1500, 750, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, 0, 0);
+            *(s32 *)(this->field_4 + 36) = (s32)value_5;
+            *(s32 *)(this->field_4 + 40) = (u32)new struct fn_00766e10(owner, count, NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, 0, 1);
         } else {
             object = allocate_object(162);
             if (object != 0) {
@@ -150,8 +150,8 @@ void NorwayAwards::create_norway_awards(char *save_file)
                 value_2 = count;
             }
             *(s32 *)(this->field_4 + 36) = value_4;
-            value = (u32)(new struct fn_00766e10(owner, value_2, NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, (s32)old_save, 1));
-            *(s32 *)(this->field_4 + 40) = value;
+            value = (MonthAward *)new struct fn_00766e10(owner, value_2, NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, NORWEGIAN_FIRST_DIVISION, 3, year, 9, year, (s32)old_save, 1);
+            *(s32 *)(this->field_4 + 40) = (s32)value;
         }
     }
 }

@@ -35,7 +35,7 @@ Person *TransferManager::record_loan_back_offer(TransferOffer *offer, Date *date
     s32 value_3 = club_id * 145;
     *(s8 *)&record[16] = offer->field_10;
     club = (Club *)(value_2 + value_3 * 4);
-    *(s32 *)record = *(s32 *)offer;
+    *(s32 *)record = (s32)offer->field_0;
     *(s32 *)&record[4] = (s32)offer->exchange_list;
     ((ClubRecords2 *)&record[18])->copy_date((Date *)((s32)offer + 18));
     s8 loan_flag = offer->loan_flag;
@@ -48,7 +48,7 @@ Person *TransferManager::record_loan_back_offer(TransferOffer *offer, Date *date
     *(s8 *)&record[26] = schedule_period;
     *(s8 *)&record[46] = refusal_count;
     s8 record_3 = *(s8 *)&record[48];
-    *(Words3 *)(s32)&record[32] = *(Words3 *)(s32)&offer->offer_id;
+    *(Words3 *)&record[32] = *(Words3 *)&offer->offer_id;
     s8 value_4 = (s8)(completion_timing * 16) >> 4 ^ record_3;
     *(s8 *)&record[44] = offer->status;
     s8 record_4 = record_3 ^ value_4 & 15;
@@ -56,7 +56,7 @@ Person *TransferManager::record_loan_back_offer(TransferOffer *offer, Date *date
     s32 value_5 = offer->field_31;
     *(s8 *)&record[48] = record_4;
     s32 value_6 = (s32)&offer->appearance_fee;
-    ((Bits32_0_4 *)(s32)&record[49])->field = value_5;
+    ((Bits32_0_4 *)&record[49])->field = value_5;
     *(s32 *)&record[53] = *(s32 *)value_6;
     s32 value_7 = (s32)&offer->field_3a;
     *(s8 *)&record[57] = *(s8 *)(value_6 + 4);
@@ -70,7 +70,7 @@ Person *TransferManager::record_loan_back_offer(TransferOffer *offer, Date *date
     *(s32 *)record = 0;
     ((T *)&o_frame_4c)->set_loan_contract((s32)person, (s32)club, (s32)date, years, wage_info, squad_status);
     if (this->rival_list == 0) {
-        list = (LinkedList *)(u32)(new fn_0068d020());
+        list = (LinkedList *)new fn_0068d020();
         this->rival_list = list;
     }
     this->rival_list->append_item((u32)&o_frame_4c, 80);

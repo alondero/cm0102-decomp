@@ -16,8 +16,8 @@ struct T {
 fn_0063eb70::~fn_0063eb70()
 {
     void *self = (void *)this;
-    void (__fastcall *f)(u32, u32);
-    ((League *)self)->free_table((NewsObject2 *)(void *)0);
+    void(__fastcall *f)(u32, u32);
+    ((League *)self)->free_table((NewsObject2 *)0);
     u32 value = *(u32 *)((u32)self + 0xbau);
     if (value) {
         free_memory(value);
@@ -47,7 +47,7 @@ fn_0063eb70::~fn_0063eb70()
     }
     value = *(u32 *)((u32)self + 8u);
     if (value) {
-        ((T *)(s32 *)value)->fn_0049f450();
-        delete_object((s32)(void *)value);
+        ((T *)value)->fn_0049f450();
+        delete_object((s32)value);
     }
 }

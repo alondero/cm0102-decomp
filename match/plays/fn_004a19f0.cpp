@@ -34,7 +34,7 @@ u32 CompStats::update_season_end_records()
                 this->field_95 = this->field_2fe;
                 this->field_99 = this->field_302;
                 this->field_99 = *(s16 *)(this->comp + 64);
-                if (this->season_count >= 3 && has_club_league_table(*(s32 *)*(s32 *)(this->comp + 4)) != 0) {
+                if (this->season_count >= 3 && has_club_league_table(((Competition *)*(s32 *)(this->comp + 4))->id) != 0) {
                     this->field_526 = 1;
                     this->has_new_record = 1;
                 }
@@ -52,7 +52,7 @@ u32 CompStats::update_season_end_records()
             this->field_1cc = this->field_435;
             this->field_1d0 = this->field_439;
             this->field_1d0 = *(s16 *)(this->comp + 64);
-            if (this->season_count >= 3 && has_club_league_table(*(s32 *)*(s32 *)(this->comp + 4)) != 0 && this->field_1cb > 3) {
+            if (this->season_count >= 3 && has_club_league_table(((Competition *)*(s32 *)(this->comp + 4))->id) != 0 && this->field_1cb > 3) {
                 this->field_54e = 1;
                 this->has_new_record = 1;
             }

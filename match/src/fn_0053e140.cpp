@@ -19,7 +19,7 @@ u32 format_name_by_indexes(Club *first, Club *second, char *third, char *output,
             split_path(database_source, 0, 0, name_1, ext_1);
             print_to_text(message_text, error_format, version_text(), name_1, ext_1, 0x3cd7);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }

@@ -24,6 +24,6 @@ u32 format_search_name(s8 selector, char *destination, s32 size)
     split_path(scout_manager_source, 0, 0, &work[256], work);
     print_to_text(message_text, error_format, version_text(), &work[256], work, 0xd16);
     show_message(error_title, message_text, 0);
-    *(u32 *)&left_button_down = 0;
+    left_button_down = 0;
     return 0;
 }

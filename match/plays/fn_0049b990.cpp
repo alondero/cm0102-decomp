@@ -32,7 +32,7 @@ void draw_league_progress_screen()
     s32 second_team = screens.get_page_value(2);
     set_competition_background((Competition *)*(s32 *)(stage + 4), 0, 0);
     get_competition_colours((Competition *)*(s32 *)(stage + 4), (u32)&value, (u32)&value_2);
-    screens.draw_title_bar(value_2, value, (char *)(*(s32 *)(stage + 4) + 4));
+    screens.draw_title_bar(value_2, value, ((Competition *)*(s32 *)(stage + 4))->name);
     s16 value_3 = *(s16 *)(stage + 58);
     if (value_3 != 0) {
         here::fn_004b4850((u32)local_fac__0, 2000, value_3, 0);
@@ -45,7 +45,7 @@ void draw_league_progress_screen()
     ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, 145, 615, 535, 1, 0, 1, 0, 2, 0, -1);
     *(s32 *)(stage + 173) = 0;
     ((League *)stage)->clear_table(0);
-    graph = (Plot *)(u32)(new fn_007c6fc0(1, *(s16 *)(stage + 62), *(s16 *)(stage + 167), 1, (second_team != 0) + (first_team != 0)));
+    graph = (Plot *)new fn_007c6fc0(1, *(s16 *)(stage + 62), *(s16 *)(stage + 167), 1, (second_team != 0) + (first_team != 0));
     if (first_team != 0) {
         s32 point_count = *(s8 *)(first_team + 17);
         graph->add_plot_series(point_count, yellow_colour, (char *)(*(s32 *)first_team + 56));

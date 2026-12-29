@@ -21,7 +21,7 @@ void League::start_new_season_wc_asia_league()
         free_memory((s32)clubs_block);
     }
     for (s32 i = 0; i <= (s32)this->current_stage; i++) {
-        s32 stage = ((s32 *)this->child_stages)[i];
+        League *stage = (League *)((s32 *)this->child_stages)[i];
         if (stage != 0) {
             ((V0_0 *)stage)->call(1);
         }
@@ -31,7 +31,7 @@ void League::start_new_season_wc_asia_league()
     if (compstats != 0) {
         compstats->close_stats_season(1);
     }
-    while (this->year < *(u16 *)&game_year) {
+    while (this->year < (u16)game_year) {
         this->year += 4;
     }
     this->is_stage_created = 0;

@@ -41,7 +41,7 @@ PersonName *pick_first_name(Nation *nation)
     s8 value_19;
     value_13 = 0;
     if (nation != 0) {
-        pointer = (s32 *)(nation_name_ranges + *(s32 *)nation * 36);
+        pointer = (s32 *)(nation_name_ranges + nation->id * 36);
         value_16 = pointer[6];
         if (value_16 > 100) {
             value_15 = *pointer;
@@ -190,7 +190,7 @@ PersonName *pick_first_name(Nation *nation)
         if (nation_2 != 0) {
             value_9 = here::fn_00946a04();
             nation_name_ranges_2 = nation_name_ranges;
-            if (*(s32 *)(nation_name_ranges_2 + *(s32 *)nation_2 * 36 + 24) >= (s32)((s64)value_9 * 20 / 0x8000) + 15) {
+            if (*(s32 *)(nation_name_ranges_2 + nation_2->id * 36 + 24) >= (s32)((s64)value_9 * 20 / 0x8000) + 15) {
                 goto L62_l;
             }
         }
@@ -199,11 +199,11 @@ PersonName *pick_first_name(Nation *nation)
         count = 0;
         while (count < 40) {
             value_4 = here::fn_00946a04();
-            nation_4 = (Nation *)(g_00ae23a8);
+            nation_4 = (Nation *)g_00ae23a8;
             nation_3 = &nation_4[(s32)((s64)value_4 * nation_count / 0x8000)];
             nation_2 = nation_3;
             nation_name_ranges_2 = nation_name_ranges;
-            if (nation_3->first_language == nation->first_language && *(s32 *)(nation_name_ranges_2 + *(s32 *)nation_2 * 36 + 24) > 5) {
+            if (nation_3->first_language == nation->first_language && *(s32 *)(nation_name_ranges_2 + nation_2->id * 36 + 24) > 5) {
                 break;
             }
             count++;
@@ -213,7 +213,7 @@ PersonName *pick_first_name(Nation *nation)
         }
     L62_l:;
         ;
-        value_3 = *(s32 *)nation_2 * 36 + nation_name_ranges_2;
+        value_3 = nation_2->id * 36 + nation_name_ranges_2;
         value_6 = *(s32 *)(value_3 + 24);
         value_2 = value_3;
         if (value_6 >= 5 && nation_2 != 0) {

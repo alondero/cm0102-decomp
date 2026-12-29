@@ -7,7 +7,7 @@ void before() {}
 void ScoFirst::create_scottish_playoff()
 {
     s32 whole_frame[264];
-    s32 self = (s32)this;
+    ScoFirst *self = this;
     u8 frame[4];
     s32 *out;
     *(s8 *)&whole_frame[1] = 2;
@@ -26,31 +26,31 @@ void ScoFirst::create_scottish_playoff()
         return;
     }
     s32 count = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    if (self->team_count > 0) {
         out = (s32 *)clubs_2;
         do {
-            s32 row = *(s32 *)(self + 177) + i * 59;
+            s32 row = self->table + i * 59;
             if (*(s8 *)(row + 55) == 1) {
                 count++;
                 *out = *(s32 *)row;
                 out++;
             }
             i++;
-        } while (i < *(s16 *)(self + 62));
+        } while (i < self->team_count);
         if (count == 2) {
-            s32 other_league = *(s32 *)(g_00adadfc + SCOTTISH_PREMIER_DIVISION * 4);
+            WcAsiaLeague *other_league = (WcAsiaLeague *)*(s32 *)(g_00adadfc + SCOTTISH_PREMIER_DIVISION * 4);
             s32 j = 0;
-            if (*(s16 *)(other_league + 62) > 0) {
+            if (other_league->team_count > 0) {
                 do {
-                    if (*(s8 *)(((WcAsiaLeague *)other_league)->get_team_entry(j) + 55) == 2) {
+                    if (*(s8 *)(other_league->get_team_entry(j) + 55) == 2) {
                         left_button_down_2 = 0;
-                        *(s32 *)(clubs_2 + 8) = *(s32 *)((WcAsiaLeague *)other_league)->get_team_entry(j);
+                        *(s32 *)(clubs_2 + 8) = *(s32 *)other_league->get_team_entry(j);
                         s32 rounds = ((V3c_0 *)self)->call(0, (u32)&whole_frame[3], (u32)&whole_frame[2], 0);
-                        s32 playoff = (u32)(new fn_0068b100(self, 3, clubs_2, 1, *(s32 *)(self + 4), rounds, whole_frame[3], 3, 1, 5, (u32)whole_frame, (u32)&whole_frame[1], *(s16 *)(self + 64), 0, whole_frame[2], 20, 1, 0, 34, -1, 0, 2));
-                        *(s32 *)*(s32 *)(self + 12) = playoff;
+                        League *playoff = (League *)new fn_0068b100((s32)self, 3, clubs_2, 1, (s32)self->competition, rounds, whole_frame[3], 3, 1, 5, (u32)whole_frame, (u32)&whole_frame[1], self->year, 0, whole_frame[2], 20, 1, 0, 34, -1, 0, 2);
+                        *(s32 *)self->stages = (s32)playoff;
                         free_memory(clubs_2);
                         free_memory(rounds);
-                        if (*(s32 *)*(s32 *)(self + 12) == 0) {
+                        if (*(s32 *)self->stages == 0) {
                             {
                                 char file_name_1[256];
                                 char file_type_2[256];
@@ -64,7 +64,7 @@ void ScoFirst::create_scottish_playoff()
                         return;
                     }
                     j++;
-                } while (j < *(s16 *)(other_league + 62));
+                } while (j < other_league->team_count);
             }
             return;
         }

@@ -2,7 +2,7 @@
 
 void __stdcall fn_004cc2e0(u8 *object, u32 out_text, u32 value)
 {
-    s8 level = *(s8 *)(*(u8 **)(s32)(object + 97) + 0x45);
+    s8 level = *(s8 *)(*(u8 **)(object + 97) + 0x45);
     if (level < 4) {
         format_text((char *)out_text, g_009a8320, empty_text);
         return;

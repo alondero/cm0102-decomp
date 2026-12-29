@@ -83,7 +83,7 @@ void League::split_clubs_into_regions()
             }
             division = club->division;
             if (division != 0) {
-                if (*(s32 *)division == GERMAN_REGIONAL) {
+                if (division->id == GERMAN_REGIONAL) {
                     frame.values_3[club_count_found++] = (s32)club;
                     stadium = club->stadium;
                     if (stadium != 0 && stadium->city != 0) {

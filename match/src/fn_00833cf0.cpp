@@ -32,9 +32,9 @@ s32 create_finnish_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_00595170(year, (s32)&competitions[FINNISH_PREMIER_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_00592eb0(year, (s32)&competitions[FINNISH_FIRST_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_00592250(year, (s32)&competitions[FINNISH_CUP]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_00595170(year, (s32)&competitions[FINNISH_PREMIER_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_00592eb0(year, (s32)&competitions[FINNISH_FIRST_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_00592250(year, (s32)&competitions[FINNISH_CUP]);
     Date date(27, 11, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

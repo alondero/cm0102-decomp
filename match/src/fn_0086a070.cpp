@@ -14,9 +14,9 @@ __forceinline void add(T *self, s32 record, s32 message)
     if (record == 0 || message == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::fn_00944cff((u32)((u8 *)&staff_records_source), 0, 0, (s32)file_name, (s32)file_type);
-        here::fn_00944c9f((u32)((u8 *)&message_text), (u32)((u8 *)&error_format), here::fn_0090d130(), file_name, file_type, 4112);
-        here::fn_005e8290((u32)((u8 *)&error_title), (u32)((u8 *)&message_text), 0);
+        here::fn_00944cff((u32)(((u8 *)&staff_records_source)), 0, 0, (s32)file_name, (s32)file_type);
+        here::fn_00944c9f((u32)(((u8 *)&message_text)), (u32)(((u8 *)&error_format)), here::fn_0090d130(), file_name, file_type, 4112);
+        here::fn_005e8290((u32)(((u8 *)&error_title)), (u32)(((u8 *)&message_text)), 0);
         *(s32 *)((u8 *)&left_button_down) = 0;
         return;
     }
@@ -28,14 +28,14 @@ void StaffRecords::record_final_places(Cup *competition)
     Held0t38 held0t38;
     ((ClubRecords2 *)&held0t38)->copy_date(&game_date);
     *(s8 *)((u8 *)&held0t38 + 12) = 10;
-    *(s32 *)((u8 *)&held0t38 + 13) = *(s32 *)competition->competition;
+    *(s32 *)((u8 *)&held0t38 + 13) = competition->competition->id;
     s32 manager = competition->field_3a;
     *(s32 *)((u8 *)&held0t38 + 17) = manager;
     for (s16 i = 0; i < competition->team_count; i++) {
-        s32 club = *(s32 *)((WcAsiaLeague *)competition)->get_team_entry(i);
-        *(s32 *)((u8 *)&held0t38 + 8) = *(s32 *)club;
+        Club *club = (Club *)*(s32 *)((WcAsiaLeague *)competition)->get_team_entry(i);
+        *(s32 *)((u8 *)&held0t38 + 8) = club->id;
         *(s32 *)((u8 *)&held0t38 + 21) = i + 1;
-        manager = *(s32 *)(club + 207);
+        manager = (s32)club->manager;
         if (manager != 0) {
             add((T *)this, manager, (u32)&held0t38);
         }

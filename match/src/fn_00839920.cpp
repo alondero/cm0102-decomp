@@ -11,7 +11,7 @@ void set_division_team_count(s32 competition_id, s16 team_count)
         if (is_human_club(club) != 0) {
             break;
         }
-        if (club->division != 0 && *(s32 *)club->division == competition_id) {
+        if (club->division != 0 && club->division->id == competition_id) {
             if (count >= team_count) {
                 club->division = &competitions[A_LOWER_DIVISION];
                 print_to_text(text_buffer, g_00a82578, competitions[competition_id].name);
@@ -29,7 +29,7 @@ void set_division_team_count(s32 competition_id, s16 team_count)
         if (count >= team_count || is_human_club(entry) != 0) {
             break;
         }
-        if (entry->nation != 0 && entry->nation == competitions[competition_id].nation && (entry->division == 0 || *(s32 *)entry->division == A_LOWER_DIVISION || *(s32 *)entry->division == A_PREMIER_DIVISION || entry->division->reputation < competitions[competition_id].reputation)) {
+        if (entry->nation != 0 && entry->nation == competitions[competition_id].nation && (entry->division == 0 || entry->division->id == A_LOWER_DIVISION || entry->division->id == A_PREMIER_DIVISION || entry->division->reputation < competitions[competition_id].reputation)) {
             entry->division = &competitions[competition_id];
             count++;
         }

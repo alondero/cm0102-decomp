@@ -31,18 +31,18 @@ void FixMan::run_fixture_day()
     news_list = this->news_list;
     if (news_list != 0) {
         news_list->field_a = news_list->field_2;
-        s32 news_entry = this->news_list->next_item();
+        NewsObject *news_entry = (NewsObject *)this->news_list->next_item();
         if (news_entry != 0) {
             do {
-                club_2 = &clubs[((NewsObject *)news_entry)->get_value(0)];
-                club = &clubs[((NewsObject *)news_entry)->get_value(1)];
-                if (((NewsObject *)news_entry)->get_value(14) != 0) {
+                club_2 = &clubs[news_entry->get_value(0)];
+                club = &clubs[news_entry->get_value(1)];
+                if (news_entry->get_value(14) != 0) {
                     ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)news_entry, club_2);
                 }
-                if (((NewsObject *)news_entry)->get_value(15) != 0) {
+                if (news_entry->get_value(15) != 0) {
                     ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)news_entry, club);
                 }
-                news_entry = this->news_list->next_item();
+                news_entry = (NewsObject *)this->news_list->next_item();
             } while (news_entry != 0);
         }
         s32 news_list_2 = (s32)this->news_list;
@@ -67,7 +67,7 @@ void FixMan::run_fixture_day()
                     linked_list->field_a = list_node;
                     if (list_node != 0) {
                         for (; list_node != 0; list_node = linked_list->field_a) {
-                            s32 value_2 = *(s32 *)list_node;
+                            s32 value_2 = list_node->field_0;
                             if (*(s32 *)value_2 != RESERVE || *(s8 *)(value_2 + 58) != 1) {
                                 break;
                             }

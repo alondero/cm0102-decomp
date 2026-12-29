@@ -13,7 +13,7 @@ u16 PlayerStats::get_native_language_score(Person *person, s8 language)
     if (nation == 0) {
         return 0;
     }
-    nation_id = *(s32 *)nation;
+    nation_id = nation->id;
     value_3 = SWEDEN;
     value_2 = NORWAY;
     value = DENMARK;
@@ -56,7 +56,7 @@ L18_l:;
         if (second_nation == 0) {
             return 0;
         }
-        second_id = *(s32 *)second_nation;
+        second_id = second_nation->id;
         if (second_id == value_3) {
             if (language == 22) {
                 goto L30_l;

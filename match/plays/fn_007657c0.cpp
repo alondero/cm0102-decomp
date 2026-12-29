@@ -66,7 +66,7 @@ s32 run_manager_chat_click(s32 widget)
                             s32 line_entry = (s32)(author_slot_base - 885);
                             do {
                                 s32 next_entry = line_entry + 104;
-                                strcpy((char *)(s8 *)(line_entry - 102), (char *)(s8 *)(line_entry + 2));
+                                strcpy((char *)(line_entry - 102), (char *)(line_entry + 2));
                                 shifts_left--;
                                 *(s16 *)line_entry = *(s16 *)next_entry;
                                 line_entry = next_entry;

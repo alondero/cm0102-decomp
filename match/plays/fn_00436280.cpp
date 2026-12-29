@@ -18,7 +18,7 @@ void BraRegNorth::rank_entrants()
     if (this->team_count > 0) {
         do {
             value = index + 1;
-            clubs_by_place[index] = (Club *)*(s32 *)(index * 59 + *(s32 *)&this->table);
+            clubs_by_place[index] = (Club *)*(s32 *)(index * 59 + (s32)this->table);
             index = value;
         } while (value < this->team_count);
     }

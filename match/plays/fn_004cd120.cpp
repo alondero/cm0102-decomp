@@ -13,7 +13,7 @@ void ContractManager::clear_pending_listings(Club *club, s32 notify_players)
             squad_2 = club_2->squad;
             for (s32 left = 50; left != 0; left--) {
                 person = *squad_2;
-                if (person != 0 && *(s32 *)person < person_count) {
+                if (person != 0 && person->id < person_count) {
                     squad_numbers->set_squad_number(person, club_2, 0);
                 }
                 squad_2++;
@@ -35,8 +35,8 @@ void ContractManager::clear_pending_listings(Club *club, s32 notify_players)
                             if (value_2 < person_count && value != 0 && value_2 < person_count) {
                                 s32 value_3 = *(s32 *)(value_2 * 79 + (s32)person_contract_index);
                                 if (value_3 >= 0) {
-                                    s32 value_4 = value_3 * 80 + *(s32 *)this;
-                                    if (value_4 != 0 && *(s32 *)(value_4 + 4) == *(s32 *)club_2) {
+                                    s32 value_4 = value_3 * 80 + (s32)this->field_0;
+                                    if (value_4 != 0 && *(s32 *)(value_4 + 4) == club_2->id) {
                                         if (*(s8 *)(value_4 + 31) == 1) {
                                             *(s8 *)(value_4 + 31) = 0;
                                         }

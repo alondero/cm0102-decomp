@@ -7,7 +7,7 @@ void Scrman::send_signal_packet_3()
     if ((u32)(packet->buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(*(s32 *)packet + packet->buffer_position) = 26;
+        *(s8 *)(packet->field_0 + packet->buffer_position) = 26;
         packet->buffer_position++;
     }
     s16 sender = *(s16 *)(this->current_seat * 768 + (s32)this + 2004);
@@ -16,7 +16,7 @@ void Scrman::send_signal_packet_3()
         return;
     }
     char *n = this->field_3802;
-    s32 text = *(s32 *)packet;
+    s32 text = packet->field_0;
     s32 sent = this->connection->send_packet(text, n, sender);
     if (sent == 0) REPORT_ERROR(scrman_source_2, 3353);
 }

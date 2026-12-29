@@ -9,8 +9,8 @@ u16 __stdcall fn_008ae0d0(u16 *out_2, u32 value)
 {
     char scratch[12];
     S1 *out;
-    out = (S1 *)((S1 *)out_2);
-    fn_00946fd8((char *)(void *)value, ip_address_format, &value, &scratch[0], &scratch[4], &scratch[8]);
+    out = (S1 *)out_2;
+    fn_00946fd8((char *)value, ip_address_format, &value, &scratch[0], &scratch[4], &scratch[8]);
     u8 value_2 = (u8)value;
     u8 scratch_2 = scratch[0];
     u8 scratch_3 = scratch[4];

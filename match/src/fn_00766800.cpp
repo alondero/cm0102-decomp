@@ -15,8 +15,8 @@ fn_00766800_007668f0::fn_00766800_007668f0(u32 competition)
     League *self = (League *)this;
     u32 scratch[129];
     s8 *text;
-    *(u16 *)&self->team_count = 4;
-    *(u16 *)&self->round_count = 3;
+    self->team_count = 4;
+    self->round_count = 3;
     self->competition = (Competition *)competition;
     if (self->load_stored_league(1) == 0u) {
         {
@@ -25,7 +25,7 @@ fn_00766800_007668f0::fn_00766800_007668f0(u32 competition)
             split_path(mini_league_source, (char *)0u, (char *)0u, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x85u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0u;
+            left_button_down = 0u;
         }
     }
 }

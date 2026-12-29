@@ -16,8 +16,8 @@ u32 Tactics::record_formation_results(Preferences *match)
     }
     s32 home_club = (s32)match->favourite_staff[0];
     if (home_club == 0 || is_managed_by_human((Club *)home_club, 0, 1, 0, 0) == 0) {
-        s32 away_club = (s32)match->favourite_staff[1];
-        if (away_club == 0 || is_managed_by_human((Club *)away_club, 0, 1, 0, 0) == 0) {
+        Club *away_club = (Club *)match->favourite_staff[1];
+        if (away_club == 0 || is_managed_by_human(away_club, 0, 1, 0, 0) == 0) {
             do {
                 if (side == 0) {
                     club = (s32)match->favourite_staff[0];
@@ -27,7 +27,7 @@ u32 Tactics::record_formation_results(Preferences *match)
                 if (club == 0) {
                     REPORT_ERROR(tactics_source, 522);
                 } else {
-                    s32 record = *(s32 *)this + *(s16 *)(*(s32 *)club * 145 + (s32)this->club_tactics) * 40;
+                    s32 record = (s32)this->field_0 + *(s16 *)(*(s32 *)club * 145 + (s32)this->club_tactics) * 40;
                     fill_match_record(match, (Club *)club, (u32)&held0t1f);
                     *(s16 *)(record + 2) += 1;
                     s8 goals_for = *(s8 *)((u8 *)&held0t1f + 25);

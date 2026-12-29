@@ -35,9 +35,9 @@ u32 RuleBook::apply_scottish_points_ban(s32 person_id, Preferences *match)
             *(s8 *)&held4t14 = ban_matches;
             *(s16 *)((u8 *)&held4t14 + 2) = -1;
             *(s8 *)((u8 *)&held4t14 + 1) = 0;
-            ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&game_date);
+            ((ClubRecords2 *)((u8 *)&held4t14 + 4))->copy_date(&game_date);
             *(s8 *)((u8 *)&held4t14 + 19) = *(s8 *)((u8 *)&held4t14 + 19) | 4;
-            discipline = (Discipline *)(g_00ae28f0);
+            discipline = (Discipline *)g_00ae28f0;
             *(s8 *)((u8 *)&held4t14 + 16) = 0;
             *(s16 *)((u8 *)&held4t14 + 17) = points_used;
             *(s8 *)((u8 *)&held4t14 + 12) = 24;

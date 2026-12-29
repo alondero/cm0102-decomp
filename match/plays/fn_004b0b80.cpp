@@ -178,7 +178,7 @@ s32 format_cup_result_news(s32 club_index, s32 match, s8 value, s8 fate, s16 nam
     s32 value_4;
     s32 value_5;
     s32 value_6;
-    s32 value_7;
+    Competition *value_7;
     s32 short_name_gender;
     s32 value_8;
     s32 value_9;
@@ -202,37 +202,37 @@ s32 format_cup_result_news(s32 club_index, s32 match, s8 value, s8 fate, s16 nam
     s32 value_23;
     s32 value_24;
     s32 value_25;
-    s32 value_26;
+    Competition *value_26;
     s32 value_27;
     s32 value_28;
-    s32 value_29;
+    Competition *value_29;
     s32 value_30;
     s32 value_31;
     s8 value_32;
     s32 value_33;
-    s32 value_34;
+    Competition *value_34;
     s32 value_35;
     s32 value_36;
     s32 value_37;
-    s32 value_38;
+    Competition *value_38;
     s32 value_39;
     s8 value_40;
     s32 value_41;
     s32 value_42;
-    s32 value_43;
+    Competition *value_43;
     s32 value_44;
     s32 value_45;
     s32 value_46;
-    s32 value_47;
+    Competition *value_47;
     s32 value_48;
     s32 value_49;
     s32 value_50;
-    s32 value_51;
+    Competition *value_51;
     s32 value_52;
     s32 value_53;
     s32 value_54;
     s32 value_55;
-    s32 value_56;
+    Competition *value_56;
     s32 value_57;
     s32 value_58;
     s8 value_59;
@@ -382,13 +382,13 @@ L34_l:;
     format_competition_stage_title((Competition *)*(s32 *)(match + 20), *(s16 *)(match + 50), round_id, 1, frame.out_3, 500);
     value_88 = *(s16 *)(match + 48);
     value_87 = *(s16 *)(match + 50);
-    value_7 = *(s32 *)(match + 20);
+    value_7 = (Competition *)*(s32 *)(match + 20);
     if (value_88 != 0) {
         value_6 = here::fn_004ba8f0(value_88, 0);
     } else if (value_87 != 0) {
         value_6 = here::fn_004ba8f0(value_87, 0);
     } else if (value_7 != 0) {
-        value_6 = *(u8 *)(value_7 + 55);
+        value_6 = *(u8 *)&value_7->name_gender;
     } else {
         value_6 = 1;
     }
@@ -415,7 +415,7 @@ L41_l:;
         goto L52_l;
     L51_l:;
         ;
-        strcpy(frame.out_4, (char *)(s8 *)(*(s32 *)(match + 24) + 4));
+        strcpy(frame.out_4, (char *)(*(s32 *)(match + 24) + 4));
     }
 L52_l:;
     ;
@@ -989,13 +989,13 @@ L52_l:;
                         if (value_57 != 0) {
                             club_43 = (Club *)*(s32 *)text;
                             short_name = club_43->short_name;
-                            value_56 = *(s32 *)(match + 20);
+                            value_56 = (Competition *)*(s32 *)(match + 20);
                             *(s32 *)&text[8] = club_43->short_name_gender;
-                            format_text(text_buffer, g_009a0f8c, *(s32 *)&text[8], *(s32 *)&text[8], *(s8 *)(value_56 + 55), *(s8 *)(value_56 + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_57 + 55), *(s8 *)(value_57 + 55), short_name, value_56 + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                            format_text(text_buffer, g_009a0f8c, *(s32 *)&text[8], *(s32 *)&text[8], value_56->name_gender, value_56->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_57 + 55), *(s8 *)(value_57 + 55), short_name, (s32)value_56->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                         } else {
                             club_42 = (Club *)*(s32 *)text;
                             short_name = club_42->short_name;
-                            format_text(text_buffer, g_009a0ee4, club_42->short_name_gender, club_42->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                            format_text(text_buffer, g_009a0ee4, club_42->short_name_gender, club_42->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                         }
                     } else {
                         value_55 = *(s32 *)(match + 24);
@@ -1044,14 +1044,14 @@ L52_l:;
                             if (value_52 != 0) {
                                 club_41 = (Club *)*(s32 *)text;
                                 short_name = club_41->short_name;
-                                value_51 = *(s32 *)(match + 20);
+                                value_51 = (Competition *)*(s32 *)(match + 20);
                                 *(s32 *)&text[8] = club_41->short_name_gender;
-                                format_text(text_buffer, g_009a09a0, *(s32 *)&text[8], *(s32 *)&text[8], *(s8 *)(value_51 + 55), *(s8 *)(value_51 + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_52 + 55), *(s8 *)(value_52 + 55), short_name, value_51 + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                                format_text(text_buffer, g_009a09a0, *(s32 *)&text[8], *(s32 *)&text[8], value_51->name_gender, value_51->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_52 + 55), *(s8 *)(value_52 + 55), short_name, (s32)value_51->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                                 goto L392_l;
                             }
                             club_40 = (Club *)*(s32 *)text;
                             short_name = club_40->short_name;
-                            format_text(text_buffer, g_009a08fc, club_40->short_name_gender, club_40->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                            format_text(text_buffer, g_009a08fc, club_40->short_name_gender, club_40->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                             goto L392_l;
                         }
                         value_50 = *(s32 *)(match + 24);
@@ -1084,14 +1084,14 @@ L52_l:;
                                 if (value_48 != 0) {
                                     club_39 = (Club *)*(s32 *)text;
                                     short_name = club_39->short_name;
-                                    value_47 = *(s32 *)(match + 20);
+                                    value_47 = (Competition *)*(s32 *)(match + 20);
                                     *(s32 *)&text[8] = club_39->short_name_gender;
-                                    format_text(text_buffer, g_009a06e4, *(s32 *)&text[8], *(s32 *)&text[8], *(s8 *)(value_47 + 55), *(s8 *)(value_47 + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_48 + 55), *(s8 *)(value_48 + 55), short_name, value_47 + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                                    format_text(text_buffer, g_009a06e4, *(s32 *)&text[8], *(s32 *)&text[8], value_47->name_gender, value_47->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_48 + 55), *(s8 *)(value_48 + 55), short_name, (s32)value_47->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                                     goto L392_l;
                                 }
                                 club_38 = (Club *)*(s32 *)text;
                                 short_name = club_38->short_name;
-                                format_text(text_buffer, g_009a0644, club_38->short_name_gender, club_38->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                format_text(text_buffer, g_009a0644, club_38->short_name_gender, club_38->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                 goto L392_l;
                             }
                             value_46 = *(s32 *)(match + 24);
@@ -1119,14 +1119,14 @@ L52_l:;
                                 if (value_44 != 0) {
                                     club_37 = (Club *)*(s32 *)text;
                                     short_name = club_37->short_name;
-                                    value_43 = *(s32 *)(match + 20);
+                                    value_43 = (Competition *)*(s32 *)(match + 20);
                                     *(s32 *)&text[8] = club_37->short_name_gender;
-                                    format_text(text_buffer, g_009a0438, *(s32 *)&text[8], *(s32 *)&text[8], *(s8 *)(value_43 + 55), *(s8 *)(value_43 + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_44 + 55), *(s8 *)(value_44 + 55), short_name, value_43 + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                                    format_text(text_buffer, g_009a0438, *(s32 *)&text[8], *(s32 *)&text[8], value_43->name_gender, value_43->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_44 + 55), *(s8 *)(value_44 + 55), short_name, (s32)value_43->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                                     goto L392_l;
                                 }
                                 club_36 = (Club *)*(s32 *)text;
                                 short_name = club_36->short_name;
-                                format_text(text_buffer, g_009a0398, club_36->short_name_gender, club_36->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                format_text(text_buffer, g_009a0398, club_36->short_name_gender, club_36->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                 goto L392_l;
                             }
                             value_42 = *(s32 *)(match + 24);
@@ -1154,14 +1154,14 @@ L52_l:;
                                 if (value_39 != 0) {
                                     club_35 = (Club *)*(s32 *)text;
                                     short_name = club_35->short_name;
-                                    value_38 = *(s32 *)(match + 20);
+                                    value_38 = (Competition *)*(s32 *)(match + 20);
                                     *(s32 *)&text[8] = club_35->short_name_gender;
-                                    format_text(text_buffer, g_009a0180, *(s32 *)&text[8], *(s32 *)&text[8], *(s8 *)(value_38 + 55), *(s8 *)(value_38 + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_39 + 55), *(s8 *)(value_39 + 55), short_name, value_38 + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                                    format_text(text_buffer, g_009a0180, *(s32 *)&text[8], *(s32 *)&text[8], value_38->name_gender, value_38->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_39 + 55), *(s8 *)(value_39 + 55), short_name, (s32)value_38->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                                     goto L392_l;
                                 }
                                 club_34 = (Club *)*(s32 *)text;
                                 short_name = club_34->short_name;
-                                format_text(text_buffer, g_009a00d4, club_34->short_name_gender, club_34->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                format_text(text_buffer, g_009a00d4, club_34->short_name_gender, club_34->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                 goto L392_l;
                             }
                             value_37 = *(s32 *)(match + 24);
@@ -1189,7 +1189,7 @@ L52_l:;
                                 if (*(s16 *)&text[8] == 150 && *(s16 *)(match + 50) == 0) {
                                     club_33 = (Club *)*(s32 *)text;
                                     short_name = club_33->short_name;
-                                    format_text(text_buffer, g_0099fe04, club_33->short_name_gender, club_33->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                    format_text(text_buffer, g_0099fe04, club_33->short_name_gender, club_33->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                     goto L392_l;
                                 }
                                 club_53 = (Club *)*(s32 *)text;
@@ -1202,14 +1202,14 @@ L52_l:;
                                 if (value_35 != 0) {
                                     club_32 = (Club *)*(s32 *)text;
                                     short_name = club_32->short_name;
-                                    value_34 = *(s32 *)(match + 20);
+                                    value_34 = (Competition *)*(s32 *)(match + 20);
                                     *(s32 *)&text[8] = club_32->short_name_gender;
-                                    format_text(text_buffer, g_0099fcb4, *(s32 *)&text[8], *(s32 *)&text[8], *(s8 *)(value_34 + 55), *(s8 *)(value_34 + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_35 + 55), *(s8 *)(value_35 + 55), short_name, value_34 + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                                    format_text(text_buffer, g_0099fcb4, *(s32 *)&text[8], *(s32 *)&text[8], value_34->name_gender, value_34->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_35 + 55), *(s8 *)(value_35 + 55), short_name, (s32)value_34->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                                     goto L392_l;
                                 }
                                 club_31 = (Club *)*(s32 *)text;
                                 short_name = club_31->short_name;
-                                format_text(text_buffer, g_0099fc1c, club_31->short_name_gender, club_31->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                format_text(text_buffer, g_0099fc1c, club_31->short_name_gender, club_31->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                 goto L392_l;
                             }
                             value_33 = *(s32 *)(match + 24);
@@ -1246,7 +1246,7 @@ L52_l:;
                                 if (*(s16 *)&text[8] == 150 && *(s16 *)(match + 50) == 0) {
                                     club_30 = (Club *)*(s32 *)text;
                                     short_name = club_30->short_name;
-                                    format_text(text_buffer, g_0099fa34, club_30->short_name_gender, club_30->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                    format_text(text_buffer, g_0099fa34, club_30->short_name_gender, club_30->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                     goto L392_l;
                                 }
                                 club_50 = (Club *)*(s32 *)text;
@@ -1259,14 +1259,14 @@ L52_l:;
                                 if (value_30 != 0) {
                                     club_29 = (Club *)*(s32 *)text;
                                     short_name = club_29->short_name;
-                                    value_29 = *(s32 *)(match + 20);
+                                    value_29 = (Competition *)*(s32 *)(match + 20);
                                     *(s32 *)&text[8] = club_29->short_name_gender;
-                                    format_text(text_buffer, g_0099f8d8, *(s32 *)&text[8], *(s32 *)&text[8], *(s8 *)(value_29 + 55), *(s8 *)(value_29 + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_30 + 55), *(s8 *)(value_30 + 55), short_name, value_29 + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                                    format_text(text_buffer, g_0099f8d8, *(s32 *)&text[8], *(s32 *)&text[8], value_29->name_gender, value_29->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_30 + 55), *(s8 *)(value_30 + 55), short_name, (s32)value_29->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                                     goto L392_l;
                                 }
                                 club_28 = (Club *)*(s32 *)text;
                                 short_name = club_28->short_name;
-                                format_text(text_buffer, g_0099f83c, club_28->short_name_gender, club_28->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                format_text(text_buffer, g_0099f83c, club_28->short_name_gender, club_28->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                 goto L392_l;
                             }
                             value_28 = *(s32 *)(match + 24);
@@ -1286,7 +1286,7 @@ L52_l:;
                                 if (*(s16 *)&text[8] == 150 && *(s16 *)(match + 50) == 0) {
                                     club_27 = (Club *)*(s32 *)text;
                                     short_name = club_27->short_name;
-                                    format_text(text_buffer, g_0099f650, club_27->short_name_gender, club_27->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                    format_text(text_buffer, g_0099f650, club_27->short_name_gender, club_27->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                     goto L392_l;
                                 }
                                 club_47 = (Club *)*(s32 *)text;
@@ -1299,14 +1299,14 @@ L52_l:;
                                 if (value_27 != 0) {
                                     club_26 = (Club *)*(s32 *)text;
                                     short_name = club_26->short_name;
-                                    value_26 = *(s32 *)(match + 20);
+                                    value_26 = (Competition *)*(s32 *)(match + 20);
                                     *(s32 *)&text[8] = club_26->short_name_gender;
-                                    format_text(text_buffer, g_0099f500, *(s32 *)&text[8], *(s32 *)&text[8], *(s8 *)(value_26 + 55), *(s8 *)(value_26 + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_27 + 55), *(s8 *)(value_27 + 55), short_name, value_26 + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                                    format_text(text_buffer, g_0099f500, *(s32 *)&text[8], *(s32 *)&text[8], value_26->name_gender, value_26->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_27 + 55), *(s8 *)(value_27 + 55), short_name, (s32)value_26->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                                     goto L392_l;
                                 }
                                 club_25 = (Club *)*(s32 *)text;
                                 short_name = club_25->short_name;
-                                format_text(text_buffer, g_0099f46c, club_25->short_name_gender, club_25->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                format_text(text_buffer, g_0099f46c, club_25->short_name_gender, club_25->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                 goto L392_l;
                             }
                             if (*(s32 *)(match + 24) != 0) {
@@ -1350,7 +1350,7 @@ L52_l:;
                                     if (*(s16 *)&text[8] == 150 && *(s16 *)(match + 50) == 0) {
                                         club_24 = (Club *)*(s32 *)text;
                                         short_name = club_24->short_name;
-                                        format_text(text_buffer, g_0099f324, club_24->short_name_gender, club_24->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                        format_text(text_buffer, g_0099f324, club_24->short_name_gender, club_24->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                         goto L392_l;
                                     }
                                     club_44 = (Club *)*(s32 *)text;
@@ -1363,11 +1363,11 @@ L52_l:;
                                     if (value_23 != 0) {
                                         club_23 = (Club *)*(s32 *)text;
                                         short_name = club_23->short_name;
-                                        format_text(text_buffer, g_0099f1e4, club_23->short_name_gender, club_23->short_name_gender, (s8)value_6, (s8)value_6, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_23 + 55), *(s8 *)(value_23 + 55), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56, frame.out_4);
+                                        format_text(text_buffer, g_0099f1e4, club_23->short_name_gender, club_23->short_name_gender, (s8)value_6, (s8)value_6, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), *(s8 *)(value_23 + 55), *(s8 *)(value_23 + 55), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56, frame.out_4);
                                     } else {
                                         club_22 = (Club *)*(s32 *)text;
                                         short_name = club_22->short_name;
-                                        format_text(text_buffer, g_0099f158, club_22->short_name_gender, club_22->short_name_gender, (s8)value_6, (s8)value_6, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, arguments, arguments_2, value_2 + 56);
+                                        format_text(text_buffer, g_0099f158, club_22->short_name_gender, club_22->short_name_gender, (s8)value_6, (s8)value_6, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, arguments, arguments_2, value_2 + 56);
                                     }
                                     goto L392_l;
                                 }
@@ -1415,7 +1415,7 @@ L52_l:;
             }
         L392_l:;
             ;
-            strcpy(frame.out_3, (char *)(s8 *)(*(s32 *)(match + 20) + 4));
+            strcpy(frame.out_3, ((Competition *)*(s32 *)(match + 20))->name);
             goto L435_l;
         }
         if (value_19 != 0) {
@@ -1424,12 +1424,12 @@ L52_l:;
                 if (value_17 < value_16) {
                     club_5 = (Club *)*(s32 *)text;
                     short_name = club_5->short_name;
-                    format_text(text_buffer, g_0099eef8, club_5->short_name_gender, club_5->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, value_12);
+                    format_text(text_buffer, g_0099eef8, club_5->short_name_gender, club_5->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, value_12);
                     goto L434_l;
                 }
                 club_4 = (Club *)*(s32 *)text;
                 short_name = club_4->short_name;
-                format_text(text_buffer, g_0099ee60, club_4->short_name_gender, club_4->short_name_gender, *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(*(s32 *)(match + 20) + 55), *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, *(s32 *)(match + 20) + 4, value_12);
+                format_text(text_buffer, g_0099ee60, club_4->short_name_gender, club_4->short_name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, ((Competition *)*(s32 *)(match + 20))->name_gender, *(s8 *)(value_2 + 82), *(s8 *)(value_2 + 82), short_name, (s32)((Competition *)*(s32 *)(match + 20))->name, value_12);
                 goto L434_l;
             }
             club_3 = (Club *)*(s32 *)text;

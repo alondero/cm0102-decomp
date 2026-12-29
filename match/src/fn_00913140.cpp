@@ -8,7 +8,7 @@ s8 League::update_for_date_wc_asia_league(s32 date, NewsObject2 *news)
 {
     s32 value;
     s32 date_tail = *(s32 *)(date + 4);
-    Date today = *(Date *)(s32 *)date;
+    Date today = *(Date *)date;
     Date draw_date(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 draw_year = draw_date.year;
     *(Words2 *)&value = *(Words2 *)date;
@@ -34,7 +34,7 @@ s8 League::update_for_date_wc_asia_league(s32 date, NewsObject2 *news)
         for (s32 i = 0; i < 9; i++) {
             build_group_stage_wc_asia_league(i);
         }
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         free_memory((s32)this->group_slots);
         this->group_slots = 0;
         this->is_stage_created = (NewsObject2 *)1;

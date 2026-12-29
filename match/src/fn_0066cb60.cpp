@@ -4,7 +4,7 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 u32 League::create_groups(u32 value)
 {
-    s32 self = (s32)this;
+    League *self = this;
     u8 frame[4];
     s32 value_2;
     s32 value_3;
@@ -26,21 +26,21 @@ u32 League::create_groups(u32 value)
     count = (s32 *)group_clubs;
     do {
         value_5 += 8;
-        *count = *(s32 *)(*(s32 *)(self + 238) + value_5 - 4);
-        *(s32 *)(*(s32 *)(self + 238) + value_5 - 4) = 0;
+        *count = *(s32 *)((s32)self->entry_list + value_5 - 4);
+        *(s32 *)((s32)self->entry_list + value_5 - 4) = 0;
         count++;
     } while (value_5 < 40);
-    *(s32 *)*(s32 *)(self + 12) = (s32)(u32)(new fn_0068b100(self, 5, group_clubs, 2, *(s32 *)(self + 4), round_dates, value_4, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, (u32)&value_2, *(s16 *)(self + 64), 0, value_3, *(s8 *)(self + 81), 1, 130, *(s16 *)(self + 217), -1, 0, 2));
+    *(s32 *)self->child_stages = (s32)new fn_0068b100((s32)self, 5, group_clubs, 2, (s32)self->competition, round_dates, value_4, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (u32)&value_2, self->year, 0, value_3, self->field_51, 1, 130, self->field_d9, -1, 0, 2);
     free_memory(group_clubs);
     free_memory(round_dates);
-    s32 value_6 = *(s32 *)*(s32 *)(self + 12);
+    League *value_6 = (League *)*(s32 *)self->child_stages;
     if (value_6 == 0) {
         REPORT_ERROR(kor_league_cup_source, 603);
         result = 0;
         return result;
     }
-    ((League *)value_6)->send_group_draw_news();
-    *(s32 *)(self + 48) = 0;
+    value_6->send_group_draw_news();
+    self->current_stage = 0;
     result = 1;
     return result;
     return result;

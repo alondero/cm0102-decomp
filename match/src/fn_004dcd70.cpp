@@ -26,19 +26,19 @@ s32 handle_transfer_request_button(s32 button_row)
         s32 page_value = screens.get_page_value(1);
         s32 club_index = screens.get_page_value(2);
         s32 person_index = screens.get_page_value(3);
-        s32 contract_2 = contract_manager_2->find_contract_with_club((Person *)(person_index * 110 + *(s32 *)g_00ae23bc), &clubs[club_index]);
+        StaffContracts *contract_2 = (StaffContracts *)contract_manager_2->find_contract_with_club((Person *)(person_index * 110 + *(s32 *)g_00ae23bc), &clubs[club_index]);
         if (contract_2 == 0) {
             return -9;
         }
         ((NewsObject *)*(s32 *)g_00b7431c)->set_news_value(person_2, page_value, 7, 1, 0);
         ((NewsObject *)*(s32 *)g_00b7431c)->set_news_value(person_2, page_value, 8, 0, 0);
-        if ((*(s8 *)(contract_2 + 68) < -50 && person_2->loyalty < 6 && person_2->professionalism < 10) || fails((75 - person_2->professionalism - person_2->temperament) * 5, *(s8 *)(contract_2 + 68) + person_2->loyalty * 20 + 50)) {
-        ((StaffContracts *)contract_2)->add_complaint(0x10000, 0);
+        if ((contract_2->mood < -50 && person_2->loyalty < 6 && person_2->professionalism < 10) || fails((75 - person_2->professionalism - person_2->temperament) * 5, contract_2->mood + person_2->loyalty * 20 + 50)) {
+        contract_2->add_complaint(0x10000, 0);
         }
         s8 inc = *(s8 *)(person_index * 110 + *(s32 *)g_00ae23bc + 89) * 5 + 56;
-        if (*(s8 *)(contract_2 + 68) + inc > 100) *(s8 *)(contract_2 + 68) = 100;
-        else if (*(s8 *)(contract_2 + 68) + inc < -100) *(s8 *)(contract_2 + 68) = -100;
-        else *(s8 *)(contract_2 + 68) += inc;
+        if (contract_2->mood + inc > 100) contract_2->mood = 100;
+        else if (contract_2->mood + inc < -100) contract_2->mood = -100;
+        else contract_2->mood += inc;
         adjust_player_morale((Person *)(person_index * 110 + *(s32 *)g_00ae23bc), -12, 0);
         return -9;
     }

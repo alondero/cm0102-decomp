@@ -18,13 +18,13 @@ extern "C" F9 *fn_0094b1e0()
     for (s32 i = 0; i < g_00de42c0; i++) {
         if (g_00de32bc[i] != 0) {
             if (!(g_00de32bc[i]->flag & 0x83)) {
-                s = (F9 *)(g_00de32bc[i]);
+                s = (F9 *)g_00de32bc[i];
                 break;
             }
         } else {
             g_00de32bc[i] = (F9 *)allocate(32);
             if (g_00de32bc[i] != 0) {
-                s = (F9 *)(g_00de32bc[i]);
+                s = (F9 *)g_00de32bc[i];
             }
             break;
         }

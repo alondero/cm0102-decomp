@@ -18,7 +18,7 @@ void UefaSeeding::apply_euro_config(char *list, s16 count)
     s32 saved_second;
     Club *saved_first;
     u32 last_entry;
-    s32 nation;
+    Nation *nation;
     s8 i;
     s32 difference;
     s8 value;
@@ -36,11 +36,11 @@ void UefaSeeding::apply_euro_config(char *list, s16 count)
                     if (this->nation_count > 0) {
                         do {
                             if (here::fn_00945a60((u32)text_buffer, (s32)get_nation_name((Nation *)*(s32 *)((s32)this + i * 18 + 4))) != 0) {
-                                nation = *(s32 *)((s32)this + i * 18 + 4);
+                                nation = (Nation *)*(s32 *)((s32)this + i * 18 + 4);
                                 if (nation == 0) {
                                     goto L8_l;
                                 }
-                                *(s32 *)&text[4] = *(s32 *)nation;
+                                *(s32 *)&text[4] = nation->id;
                                 *(s8 *)&text[8] = -1;
                                 found = (Club **)here::fn_00946464((u32)text, (u32)list, count, 12, (u32)compare_club_entries);
                                 if (found == 0) {
@@ -92,7 +92,7 @@ void UefaSeeding::apply_euro_config(char *list, s16 count)
                                                 while (1) {
                                                     if (here::fn_00945a60((u32)text_buffer, (s32)get_club_name(*cursor)) == 0) {
                                                         next_entry = (u32)(cursor + 3);
-                                                        if ((s32)cursor[3]->nation == nation) {
+                                                        if ((s32)cursor[3]->nation == (s32)nation) {
                                                             cursor = (Club **)next_entry;
                                                             if (next_entry >= last_entry) {
                                                                 break;

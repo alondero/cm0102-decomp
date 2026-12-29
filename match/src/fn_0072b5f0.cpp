@@ -72,7 +72,7 @@ u8 Media::save_media_file(char *save_name)
         left_button_down = 0;
         return 0;
     }
-    if (write_buffered((char *)*(s32 *)this, 23, *(s32 *)entry_count, (char *)value) != *(s32 *)entry_count) {
+    if (write_buffered(this->field_0, 23, *(s32 *)entry_count, (char *)value) != *(s32 *)entry_count) {
         {
             char file_name_6[256];
             {

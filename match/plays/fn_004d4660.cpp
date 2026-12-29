@@ -27,30 +27,30 @@ u32 ContractManager::is_free_to_approach(StaffContracts *offer)
     Person *person_3;
     Person *person_4;
     person_2 = (Person *)*(s32 *)g_00ae23bc;
-    person = &person_2[*(s32 *)offer];
+    person = &person_2[(s32)offer->field_0];
     if (person != 0) {
-        s32 value = *(s32 *)person;
+        s32 value = person->id;
         if (value < person_count) {
             s32 value_2 = *(s32 *)(value * 79 + (s32)person_contract_index);
             if (value_2 >= 0) {
-                contract = (StaffContracts *)(value_2 * 80 + *(s32 *)this);
+                contract = (StaffContracts *)(value_2 * 80 + (s32)this->field_0);
                 if (contract != 0) {
                     if ((s8)(*(s8 *)&contract->field_45 & 2) != 0) {
                         return 1;
                     }
-                    s32 club_index = (s32)contract->club_index;
-                    if ((s32)offer->club_index != club_index) {
+                    Club *club_index = contract->club_index;
+                    if (offer->club_index != club_index) {
                         return 1;
                     }
-                    club = &clubs[club_index];
-                    person_4 = &person_2[*(s32 *)contract];
+                    club = &clubs[(s32)club_index];
+                    person_4 = &person_2[(s32)contract->field_0];
                     person_3 = person_4;
                     if (person_4->player == 0 && person_3->non_player != 0) {
                         return 1;
                     }
-                    if (((Bits0_6 *)(s32)&offer->contract_type)->field != 0 && contract->field_49 == 0 && has_contract_status_flags(person_3, 0) == 0 && (s8)(contract->squad_status & 240) != 112) {
+                    if (((Bits0_6 *)&offer->contract_type)->field != 0 && contract->field_49 == 0 && has_contract_status_flags(person_3, 0) == 0 && (s8)(contract->squad_status & 240) != 112) {
                         s8 age = *(s8 *)&person_3->year_of_birth;
-                        if (age < 25 && ((Bits0_4 *)(*(s32 *)person_3 * 79 + (s32)person_contract_index + 11))->field == 0) {
+                        if (age < 25 && ((Bits0_4 *)(person_3->id * 79 + (s32)person_contract_index + 11))->field == 0) {
                             s32 value_3 = contract->field_45;
                             if ((s8)(value_3 & 253) == 0 && (value_3 & 256) == 0) {
                                 return 1;

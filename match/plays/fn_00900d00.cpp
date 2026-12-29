@@ -37,8 +37,8 @@ void TurSecondB::create_relegation_leagues()
                 }
             }
         }
-        s32 rounds = ((V3c_0 *)(s32)this)->call(current_stage, (u32)*(u8 (*)[8])(s32)&whole_frame[5], (u32)&whole_frame[8], 0);
-        s32 new_league = (u32)(new fn_0068b100((s32)this, 8, (u32)*(u8 (*)[32])(s32)&whole_frame[9], 2, (s32)this->competition, rounds, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[5], this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)whole_frame, this->year, current_stage, whole_frame[8], 20, 1, 0, 2, -1, 0, 2));
+        s32 rounds = ((V3c_0 *)this)->call(current_stage, (u32)*(u8 (*)[8])(s32)&whole_frame[5], (u32)&whole_frame[8], 0);
+        s32 new_league = (u32)new fn_0068b100((s32)this, 8, (u32)*(u8 (*)[32])(s32)&whole_frame[9], 2, (s32)this->competition, rounds, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[5], this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)whole_frame, this->year, current_stage, whole_frame[8], 20, 1, 0, 2, -1, 0, 2);
         ((s32 *)this->stages)[current_stage] = new_league;
         if (((s32 *)this->stages)[current_stage] == 0) {
             REPORT_ERROR(tur_second_b_source, 832);
@@ -46,7 +46,7 @@ void TurSecondB::create_relegation_leagues()
         }
         s32 unused = here::fn_009452ca(rounds);
         this->current_stage = current_stage;
-        s32 league_copy = ((s32 *)this->stages)[current_stage];
+        TurSecondB *league_copy = (TurSecondB *)((s32 *)this->stages)[current_stage];
         s32 value_2 = 0;
         s32 value_3 = 8;
         source = league;
@@ -56,14 +56,14 @@ void TurSecondB::create_relegation_leagues()
             *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[5] + 4) = (u16)team_count_2;
             if (team_count_2 > 0) {
                 s32 table = source->table;
-                s32 value_5 = *(s32 *)(league_copy + 177) + value_2;
+                s32 value_5 = league_copy->table + value_2;
                 s32 value_6 = *(s32 *)value_5;
                 do {
                     if (value_6 == *(s32 *)(table + value_4 * 59)) {
                         memcpy((s32 *)(value_5 + 13), (s32 *)(table + value_4 * 59 + 13), 42);
-                        *(s8 *)(*(s32 *)(league_copy + 177) + value_2 + 17) = 0;
-                        *(s8 *)(*(s32 *)(league_copy + 177) + value_2 + 31) = 0;
-                        *(s8 *)(*(s32 *)(league_copy + 177) + value_2 + 45) = 0;
+                        *(s8 *)(league_copy->table + value_2 + 17) = 0;
+                        *(s8 *)(league_copy->table + value_2 + 31) = 0;
+                        *(s8 *)(league_copy->table + value_2 + 45) = 0;
                         break;
                     }
                     value_4 = value_4 + 1;

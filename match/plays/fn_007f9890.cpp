@@ -13,7 +13,7 @@ void ScoutManager::send_scout_reports(LinkedList *list)
     u8 whole_frame[512];
     Person *person;
     Club *club;
-    s16 count = *(s16 *)list;
+    s16 count = list->field_0;
     if (count != 0) {
         s32 reports = allocate(count * 103);
         if (reports == 0 && count != 0) {
@@ -47,11 +47,11 @@ void ScoutManager::send_scout_reports(LinkedList *list)
                 group_count = 1;
                 s32 last = i;
                 if (next < count) {
-                    s32 club_id = *(s32 *)club;
+                    s32 club_id = club->id;
                     s32 entry = next * 103 + reports + 43;
                     last = i;
                     do {
-                        if (*(s32 *)(entry + 37) != club_id || *(s32 *)entry != *(s32 *)person) {
+                        if (*(s32 *)(entry + 37) != club_id || *(s32 *)entry != person->id) {
                             break;
                         }
                         entry += 103;

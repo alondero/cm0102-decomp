@@ -113,11 +113,11 @@ L14_l:;
 L21_l:;
     ;
     if (a2 != 0) {
-        format_name_by_indexes((Club *)(f.v8), (Club *)(f.v7), (char *)(f.v6), (char *)(u32)f.local_4f0, 120, 1, f.v5);
-        format_name_by_indexes((Club *)(f.v8), (Club *)(f.v7), (char *)(f.v6), (char *)(u32)f.local_3cc, 120, 5, f.v5);
+        format_name_by_indexes((Club *)f.v8, (Club *)f.v7, (char *)f.v6, (char *)(u32)f.local_4f0, 120, 1, f.v5);
+        format_name_by_indexes((Club *)f.v8, (Club *)f.v7, (char *)f.v6, (char *)(u32)f.local_3cc, 120, 5, f.v5);
         if (f.v15 > -1) {
-            format_name_by_indexes((Club *)(f.v18), (Club *)(f.v17), (char *)(f.v16), local_354, 120, 1, f.v15);
-            format_name_by_indexes((Club *)(f.v18), (Club *)(f.v17), (char *)(f.v16), local_84, 120, 5, f.v15);
+            format_name_by_indexes((Club *)f.v18, (Club *)f.v17, (char *)f.v16, local_354, 120, 1, f.v15);
+            format_name_by_indexes((Club *)f.v18, (Club *)f.v17, (char *)f.v16, local_84, 120, 5, f.v15);
         }
         f.gap = f.v22;
         format_money_amount((char *)(u32)f.local_400, 50, ((Cash *)(u8 *)&f.gap)->get_converted_amount(6), 6);
@@ -325,13 +325,13 @@ L21_l:;
         }
         a3->append_text(local_214__0);
         v19 = f.v5 * 110;
-        if (matches_person_identity((Person *)(v19 + *(s32 *)g_00ae23bc), (Club *)(f.v8), (Club *)(f.v7), (char *)(f.v6), 0) != 0) {
+        if (matches_person_identity((Person *)(v19 + *(s32 *)g_00ae23bc), (Club *)f.v8, (Club *)f.v7, (char *)f.v6, 0) != 0) {
             a3->add_replacement((char *)(u32)f.local_4f0, 2007, v19 + *(s32 *)g_00ae23bc);
             a3->add_replacement((char *)(u32)f.local_3cc, 2007, v19 + *(s32 *)g_00ae23bc);
         }
         if (f.v15 > -1) {
             v14 = f.v15 * 110;
-            if (matches_person_identity((Person *)(v14 + *(s32 *)g_00ae23bc), (Club *)(f.v18), (Club *)(f.v17), (char *)(f.v16), 0) != 0) {
+            if (matches_person_identity((Person *)(v14 + *(s32 *)g_00ae23bc), (Club *)f.v18, (Club *)f.v17, (char *)f.v16, 0) != 0) {
                 a3->add_replacement(local_354, 2007, v14 + *(s32 *)g_00ae23bc);
             }
         }
@@ -374,7 +374,7 @@ L21_l:;
             } while (v1 != 0);
         }
     } else {
-        format_name_by_indexes((Club *)(f.v8), (Club *)(f.v7), (char *)(f.v6), (char *)(u32)f.local_4f0, 400, 5, f.v5);
+        format_name_by_indexes((Club *)f.v8, (Club *)f.v7, (char *)f.v6, (char *)(u32)f.local_4f0, 400, 5, f.v5);
         if (v11 == 36) {
             if (v3 == -1 && v9 > v3) {
                 format_text(text_buffer, g_00a53c94, clubs[v9].short_name_gender, clubs[v9].short_name_gender, (u32)f.local_4f0, clubs[v9].short_name);
@@ -411,7 +411,7 @@ L21_l:;
         }
         a3->set_text(text_buffer);
         v4 = f.v5 * 110;
-        if (matches_person_identity((Person *)(v4 + *(s32 *)g_00ae23bc), (Club *)(f.v8), (Club *)(f.v7), (char *)(f.v6), 0) != 0) {
+        if (matches_person_identity((Person *)(v4 + *(s32 *)g_00ae23bc), (Club *)f.v8, (Club *)f.v7, (char *)f.v6, 0) != 0) {
             a3->add_replacement((char *)(u32)f.local_4f0, 2007, v4 + *(s32 *)g_00ae23bc);
         }
         if (v3 > -1) {

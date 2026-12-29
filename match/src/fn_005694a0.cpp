@@ -11,6 +11,6 @@ void Dispute::write_long(s32 value)
         left_button_down = 0;
         return;
     }
-    *(s32 *)((s32)this->dispute_flags + *(s32 *)this) = value;
+    *(s32 *)((s32)this->dispute_flags + (s32)this->field_0) = value;
     this->dispute_flags += 4;
 }

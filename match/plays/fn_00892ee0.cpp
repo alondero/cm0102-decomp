@@ -20,7 +20,7 @@ s32 SweSecond::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s
             if (reserve_division == 0) {
                 return 0;
             }
-            division_id = *(s32 *)reserve_division;
+            division_id = reserve_division->id;
             if (division_id == SWEDISH_SECOND_DIVISION_NORTH) {
                 league = (s32)this;
             } else if (division_id == SWEDISH_SECOND_DIVISION_EAST_SVEALAND) {
@@ -51,7 +51,7 @@ s32 SweSecond::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s
             if (stage == 6) {
                 club_division = club->reserve_division;
                 if (club_division != 0 && club->division == this->competition) {
-                    group_id = *(s32 *)club_division;
+                    group_id = club_division->id;
                     if (group_id == SWEDISH_SECOND_DIVISION_NORTH) {
                         group_league = (s32)this;
                     } else if (group_id == SWEDISH_SECOND_DIVISION_EAST_SVEALAND) {

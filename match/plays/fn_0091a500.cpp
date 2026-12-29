@@ -22,10 +22,10 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
     u16 today_year;
     s32 value_3;
     value_3 = *(s32 *)(date + 4);
-    Date today = *(Date *)(s32 *)date;
+    Date today = *(Date *)date;
     Date draw_date(this->draw_day, (s16)(this->draw_year_offset + this->year));
     draw_year = *(u16 *)&draw_date.year;
-    *(Words2 *)(s32)text = *(Words2 *)date;
+    *(Words2 *)text = *(Words2 *)date;
     today_day = *(s32 *)text;
     today_year = *(u16 *)&text[2];
     if (today_year >= draw_year) {
@@ -37,7 +37,7 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
                 return result;
             }
         }
-        *(Words2 *)(s32)text = *(Words2 *)date;
+        *(Words2 *)text = *(Words2 *)date;
         value_2 = *(s32 *)text;
         if (*(s16 *)&text[2] == (s16)draw_year && (s16)value_2 == (s16)draw_day && this->is_stage_created == left_button_down_2 && news != left_button_down_2) {
             draw_groups_wc_europe_league();
@@ -97,13 +97,13 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
             free_memory((s32)this->group_slots);
             this->group_slots = 0;
             build_runners_up_table();
-            ((V5c_0 *)(s32)this)->call();
+            ((V5c_0 *)this)->call();
             free_memory((s32)this->entry_list);
             this->entry_list = 0;
             this->entrant_count = 0;
             this->is_stage_created = (NewsObject2 *)1;
         } else {
-            *(Words2 *)(s32)text = *(Words2 *)(s32)&game_date;
+            *(Words2 *)text = *(Words2 *)&game_date;
             value = *(s32 *)text;
             if (*(s16 *)&text[2] == this->field_cb && (s16)value == this->field_c9) {
                 update_runners_up_table();

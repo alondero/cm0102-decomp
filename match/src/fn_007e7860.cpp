@@ -2,15 +2,15 @@
 
 void RuleBook::destroy_rule_book()
 {
-    u32 self = (u32)this;
+    RuleBook *self = this;
     char *pointer;
-    u32 list = *(u32 *)(self + 7u);
-    *(u32 *)self = (u32)g_0096f104;
+    CompScreens *list = (CompScreens *)self->pending_bans;
+    self->field_0 = g_0096f104;
     if (list != 0) {
-        ((CompScreens *)list)->delete_all_items();
-        delete_object((s32)(void *)list);
+        list->delete_all_items();
+        delete_object((s32)list);
     }
-    pointer = (char *)*(u32 *)(self + 0xbu);
+    pointer = self->records;
     if (pointer != 0) {
         free_memory((s32)pointer);
     }

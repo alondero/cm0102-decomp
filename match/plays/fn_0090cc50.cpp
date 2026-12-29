@@ -39,7 +39,7 @@ u32 copy_file_contents(char *source_path, char *target_path)
                     remaining -= bytes_read;
                 } while (remaining != 0);
             }
-            if ((s32)allocate_2 != (u32)text) {
+            if (allocate_2 != text) {
                 free_memory((s32)allocate_2);
             }
             close_file((s32)target);

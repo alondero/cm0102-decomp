@@ -13,7 +13,7 @@ void NationalTeams::remove_from_candidates(Person *person)
     Person **candidate;
     nation = person->nation;
     if (nation != 0 && person->player != 0) {
-        s32 record = this->nation_records + *(s32 *)nation * 110;
+        s32 record = this->nation_records + nation->id * 110;
         s8 group = ((T *)this)->fn_0076d810((s32)person, record, 0);
         s32 group_index = group;
         if (*(s16 *)(record + group_index * 4 + 15) < person->player->home_reputation) {
@@ -60,7 +60,7 @@ void NationalTeams::remove_from_candidates(Person *person)
             while (i < 50) {
                 if (*(s32 *)((s32)team + i * 4 + 215) == (s32)person) {
                     *(s32 *)((s32)team + i * 4 + 215) = 0;
-                    s8 squad_flags = ((Bits0_2 *)(s32)&person->playing_squad)->field;
+                    s8 squad_flags = ((Bits0_2 *)&person->playing_squad)->field;
                     person->national_job_nation = 0;
                     person->playing_squad = squad_flags;
                     return;
@@ -68,7 +68,7 @@ void NationalTeams::remove_from_candidates(Person *person)
                 i++;
             }
             person->national_job_nation = 0;
-            person->playing_squad = ((Bits0_2 *)(s32)&person->playing_squad)->field;
+            person->playing_squad = ((Bits0_2 *)&person->playing_squad)->field;
             return;
         }
     }

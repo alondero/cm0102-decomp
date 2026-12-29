@@ -63,7 +63,7 @@ void Area::layout_area()
                 }
             L18_l:;
                 ;
-                inner_width = this->field_8 - margin_x * 2 - *(s32 *)this + 1;
+                inner_width = this->field_8 - margin_x * 2 - this->field_0 + 1;
                 inner_height = this->field_c - margin_y * 2 - this->top + 1;
                 if (this->last_line + 1 > visible_lines) {
                     draw_scrollbar_layout(margin_x, margin_y);

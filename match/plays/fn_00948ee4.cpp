@@ -45,7 +45,7 @@ extern "C" char *fn_00948ee4(s32 value)
     u32 value_26;
     s32 value_27;
     heap_header_count_2 = heap_header_count;
-    pointer_3 = (s32 *)(g_00de43f8);
+    pointer_3 = (s32 *)g_00de43f8;
     value_26 = (u32)pointer_3 + heap_header_count_2 * 20;
     value_4 = value + 23 & 0xfffffff0u;
     value_20 = (value_4 >> 4) - 1;
@@ -119,8 +119,8 @@ extern "C" char *fn_00948ee4(s32 value)
                     }
                 }
             }
-            *(s32 *)pointer_2[4] = fn_0094929e((s32)pointer_2);
-            if (*(s32 *)pointer_2[4] != -1) {
+            ((Finance *)pointer_2[4])->field_0 = fn_0094929e((s32)pointer_2);
+            if (((Finance *)pointer_2[4])->field_0 != -1) {
                 goto L27_l;
             }
         L26_l:;
@@ -133,7 +133,7 @@ L27_l:;
     ;
     *(s32 *)g_00de43ec = (s32)pointer_2;
     finance = (Finance *)pointer_2[4];
-    heap_defer_group_2 = *(s32 *)finance;
+    heap_defer_group_2 = finance->field_0;
     if (heap_defer_group_2 == -1 || (((s32 *)finance)[heap_defer_group_2 + 49] & value_19 | ((s32 *)finance)[heap_defer_group_2 + 17] & value_21) == 0) {
         value_23 = (s32)&finance->group_index;
         if ((finance->field_c4 & value_19 | (s32)finance->group_index & value_21) == 0) {
@@ -243,7 +243,7 @@ L59_l:;
     if ((*(s32 *)value_5)++ == 0 && (u32)pointer_2 == g_00de43f0 && heap_defer_group_2 == heap_defer_group) {
         g_00de43f0 = 0;
     }
-    *(s32 *)finance = heap_defer_group_2;
+    finance->field_0 = heap_defer_group_2;
     result = (char *)(value_2 + 4);
     return result;
 }

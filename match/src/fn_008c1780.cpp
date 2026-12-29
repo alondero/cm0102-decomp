@@ -15,7 +15,7 @@ u8 TransferManager::count_listed_players(Club *club)
         return 0;
     }
     linked_club = get_linked_club(club, 0, 1);
-    L *l = (L *)(s32)&this->listed_players;
+    L *l = (L *)&this->listed_players;
     l->cur = l->head;
     s32 entry = ((LinkedList *)l)->next_item();
     if (entry != 0) {

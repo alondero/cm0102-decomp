@@ -47,7 +47,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
     s16 team_count;
     s32 leap;
     leap = date->leap;
-    Date date_2 = *(Date *)date;
+    Date date_2 = *date;
     if (this->field_b5 == 0 && this->is_stage_created != 0) {
         if (this->matches_per_team == -1) {
             team_count = this->team_count;
@@ -96,7 +96,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
         *(s32 *)((u8 *)(u8 (*)[32])(s32)&text[8] + 12) = value_4;
         if (*(s16 *)((u8 *)(u8 (*)[32])(s32)&text[8] + 10) == game_year_2 && (s16)game_date_2 == *(s16 *)&game_date && this->is_finished == 0) {
             this->split_phase = 0;
-            ((V94_1 *)(s32)this)->call();
+            ((V94_1 *)this)->call();
         }
         if (this->group_index == -1) {
             if (this->table_entries != 0) {
@@ -106,7 +106,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
                 year_2 = date->year;
                 *(s32 *)((u8 *)(u8 (*)[32])(s32)&text[8] + 20) = value_3;
                 if (*(s16 *)((u8 *)(u8 (*)[32])(s32)&text[8] + 18) != year_2 || (s16)day_2 != (*date).day) {
-                    ((V10_2 *)(s32)this)->call(0, 0);
+                    ((V10_2 *)this)->call(0, 0);
                     if (this->is_finished == 1) {
                         for (i = 0; i <= (s32)this->current_stage; i++) {
                             if (((V10_3 *)((s32 *)this->child_stages)[i])->call(0, 1) == 0) {
@@ -114,16 +114,16 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
                             }
                         }
                         if ((s32)this->current_stage < (s32)(this->stage - 1)) {
-                            ((V28_4 *)(s32)this)->call();
+                            ((V28_4 *)this)->call();
                         } else if (this->field_4c == 0) {
                             ((ClubHistory *)club_history)->record_season((s32)this);
-                            if (has_club_league_table(*(s32 *)this->competition) != 0) {
+                            if (has_club_league_table(this->competition->id) != 0) {
                                 club_records->update_league_position_records((s32)this, 1);
                             }
                             if (this->field_e6 != 0) {
                                 REPORT_ERROR(league_source, 1868);
                             }
-                            ((V30_5 *)(s32)this)->call();
+                            ((V30_5 *)this)->call();
                             stats_2 = this->stats;
                             if (stats_2 != 0) {
                                 stats_2->update_season_end_records();
@@ -133,7 +133,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
                     }
                 L42_l:;
                     ;
-                    if (has_club_league_table(*(s32 *)this->competition) != 0) {
+                    if (has_club_league_table(this->competition->id) != 0) {
                         club_records->update_league_position_records((s32)this, 0);
                     }
                     stats = this->stats;
@@ -166,7 +166,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
                 if ((*(s16 *)((u8 *)(u8 (*)[32])(s32)&text[8] + 26) != date->year || (s16)day != (*date).day) && this->is_finished == 0 && *(this->table_entries + 17) == 0) {
                     Date date_3(*(s16 *)this->fixture_list, (s16)(*(s16 *)(this->fixture_list + 2) + this->year));
                     competition = this->competition;
-                    if (competition != 0 && (((((((((((((((nation_2 = competition->nation)))))))))))))), nation_2 != 0 && *(s32 *)nation_2 == ARGENTINA)) {
+                    if (competition != 0 && (nation_2 = competition->nation, nation_2 != 0 && nation_2->id == ARGENTINA)) {
                         frame__60_2 = *(s32 *)&date_3;
                         *(s32 *)&frame__60 = frame__60_2;
                         *(s32 *)((u8 *)&frame__60 + 4) = date_3.leap;
@@ -179,7 +179,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
                     }
                     if (competition != 0) {
                         nation = competition->nation;
-                        if (nation != 0 && *(s32 *)nation == ITALY) {
+                        if (nation != 0 && nation->id == ITALY) {
                             value = *(s32 *)&date_3;
                             *(s32 *)((u8 *)&frame__60 + 8) = value;
                             *(s32 *)((u8 *)&frame__60 + 12) = date_3.leap;
@@ -192,7 +192,7 @@ s8 League::update_for_date_2(Date *date, NewsObject2 *news)
                     value = *(s32 *)&date_3;
                     {
                     {
-                    Date date_5 = *(Date *)&date_3;
+                    Date date_5 = *&date_3;
                     {
                     {
                     Date result_3 = ((T *)&date_2)->add_days_to_date(14);

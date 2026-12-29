@@ -11,6 +11,6 @@ void Display::write_byte(s8 value)
         left_button_down = 0;
         return;
     }
-    *(s8 *)(this->buffer_position + *(s32 *)this) = value;
+    *(s8 *)(this->buffer_position + this->field_0) = value;
     this->buffer_position++;
 }

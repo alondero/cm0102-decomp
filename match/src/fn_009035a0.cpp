@@ -38,8 +38,8 @@ void UefaSeeding::update_uefa_seeding(s32 is_daily)
         ((T *)this)->announce_draw_dates();
     } else {
         s16 year = game_year;
-        if (year != *(s16 *)&this->year) {
-            *(s16 *)&this->year = year;
+        if (year != (s16)this->year) {
+            this->year = year;
             rank_nation_coefficients();
             allocate_nation_places();
             s32 count = ((T *)this)->build_club_entries((u32)&list);

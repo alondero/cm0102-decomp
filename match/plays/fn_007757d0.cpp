@@ -29,7 +29,7 @@ Club *NationalTeams::get_international_duty_team(Person *person, Date *date, Clu
     List list_2;
     if (club != 0) {
         if (is_human_club(club) == 0) {
-            club_id = *(s32 *)club;
+            club_id = club->id;
             if (club_id == MLS_ALL_STARS_EAST || club_id == MLS_ALL_STARS_WEST) {
                 goto L43_l;
             }
@@ -46,7 +46,7 @@ Club *NationalTeams::get_international_duty_team(Person *person, Date *date, Clu
     team = person->national_job_nation;
     if (team != 0) {
         is_senior = (u8)(~person->playing_squad & 4) >> 2;
-        if (((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&day_before, *(s32 *)&day_before.year, *(s32 *)&day_after, *(s32 *)&day_after.year, *(s32 *)team, (u32)&list_2, -1, -2, (s8)(is_senior == 0)) != 0) {
+        if (((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&day_before, *(s32 *)&day_before.year, *(s32 *)&day_after, *(s32 *)&day_after.year, team->id, (u32)&list_2, -1, -2, (s8)(is_senior == 0)) != 0) {
             if (competition != 0) {
                 *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
                 fixture = ((LinkedList *)&list_2)->next_item();
@@ -76,13 +76,13 @@ Club *NationalTeams::get_international_duty_team(Person *person, Date *date, Clu
         }
     L10_l:;
         ;
-        list = (LinkedList *)*(s32 *)this;
+        list = this->field_0;
         if (list != 0 && is_senior == 0) {
             list->field_a = list->field_2;
-            entry = (s32 *)((LinkedList *)*(s32 *)this)->next_item();
+            entry = (s32 *)this->field_0->next_item();
             if (entry != 0) {
                 while (1) {
-                    if (*entry == *(s32 *)person->national_job_nation && (competition == 0 || entry[1] == *(s32 *)competition)) {
+                    if (*entry == person->national_job_nation->id && (competition == 0 || entry[1] == *(s32 *)competition)) {
                         entry_year = entry[3];
                         Date entry_date = *(Date *)(entry + 2);
                         if (date_earlier((u32)&entry_date, (s32)date) != 0) {
@@ -93,7 +93,7 @@ Club *NationalTeams::get_international_duty_team(Person *person, Date *date, Clu
                             return (Club *)national_job_nation;
                         }
                     }
-                    entry = (s32 *)((LinkedList *)*(s32 *)this)->next_item();
+                    entry = (s32 *)this->field_0->next_item();
                     if (entry == 0) {
                         break;
                     }
@@ -107,7 +107,7 @@ Club *NationalTeams::get_international_duty_team(Person *person, Date *date, Clu
         own_club = person->club;
         if (own_club != 0) {
             division = own_club->division;
-            if (division != 0 && *(s32 *)division == AMERICAN_MAJOR_LEAGUE && date_later((u32)&day_before, (u32)&start_date) == 0 && date_earlier((u32)&day_after, (u32)&start_date) == 0) {
+            if (division != 0 && division->id == AMERICAN_MAJOR_LEAGUE && date_later((u32)&day_before, (u32)&start_date) == 0 && date_earlier((u32)&day_after, (u32)&start_date) == 0) {
                 clubs_2 = clubs;
                 club_3 = &clubs_2[MLS_ALL_STARS_WEST];
                 club_2 = &clubs_2[MLS_ALL_STARS_EAST];

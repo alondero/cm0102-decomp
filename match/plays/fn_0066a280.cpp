@@ -2,15 +2,15 @@
 
 KeyNation *KeyNation::init_nation_group(s32 main_only, s32 slots, s32 use_short_name)
 {
-    s32 self = (s32)this;
+    KeyNation *self = this;
     Nation *nation;
     s32 *nation_season_table_2;
     s8 total = 0;
     s8 seen = 0;
-    *(s32 *)(self + 5) = main_only;
-    *(s32 *)(self + 1) = slots;
-    *(s8 *)self = 0;
-    *(s32 *)(self + 10) = use_short_name;
+    self->field_5 = main_only;
+    self->field_1 = slots;
+    self->field_0 = 0;
+    self->field_a = use_short_name;
     nation_season_table_2 = (s32 *)nation_season_table;
     for (s32 left = 35; left != 0; left--) {
         s32 value = *nation_season_table_2;
@@ -22,7 +22,7 @@ KeyNation *KeyNation::init_nation_group(s32 main_only, s32 slots, s32 use_short_
         }
         nation_season_table_2 += 18;
     }
-    *(s8 *)(self + 9) = total;
+    self->nation_count = total;
     for (s32 left_2 = 35; left_2 != 0; left_2--) {
         if (*(s32 *)((u32)nation_season_table + *(s8 *)slots * 72) != 0) {
             nation = (Nation *)*(s32 *)((u32)nation_season_table + *(s8 *)slots * 72);
@@ -31,14 +31,14 @@ KeyNation *KeyNation::init_nation_group(s32 main_only, s32 slots, s32 use_short_
                 seen++;
                 if (seen == (total + 1) / 2) {
                     if (use_short_name != 0) {
-                        *(s8 *)self = nation->short_name[0];
+                        self->field_0 = nation->short_name[0];
                     } else {
-                        *(s8 *)self = nation->name[0];
+                        self->field_0 = nation->name[0];
                     }
                 }
             }
         }
         slots++;
     }
-    return (KeyNation *)self;
+    return self;
 }

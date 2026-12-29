@@ -40,7 +40,7 @@ fn_008586b0_00858890::fn_008586b0_00858890(u16 year, u32 competition)
             split_path(spa_super_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x43u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -52,12 +52,12 @@ fn_008586b0_00858890::fn_008586b0_00858890(u16 year, u32 competition)
             split_path(spa_super_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x51u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
-    u32 result = (u32)(new fn_0049ee70(self));
-    *(u32 *)(self + 8u) = result;
+    CompStats *result = (CompStats *)new fn_0049ee70(self);
+    *(u32 *)(self + 8u) = (u32)result;
     if (result == 0) {
         {
             char file_name_3[256];
@@ -65,7 +65,7 @@ fn_008586b0_00858890::fn_008586b0_00858890(u16 year, u32 competition)
             split_path(spa_super_source, 0, 0, file_name_3, file_type_4);
             print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x58u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     }
 }

@@ -7,7 +7,7 @@ u8 find_club_nation_index(Club *object, u32 values, s8 count)
     if (object != 0) {
         nested = object->nation;
         if (nested != 0) {
-            key = *(u32 *)nested;
+            key = nested->id;
         }
     }
     for (s8 index = 0; index < count; ++index) {

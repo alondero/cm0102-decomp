@@ -22,11 +22,11 @@ s32 compare_by_wage(s32 first, s32 second)
         return -1;
     }
     contract = contract_manager_2->find_contract(person_4);
-    if (contract != 0 && (s32)contract->first_name != *(s32 *)sort_contract_club && is_human_club(sort_club) == 0) {
+    if (contract != 0 && (s32)contract->first_name != sort_contract_club->id && is_human_club(sort_club) == 0) {
         contract = (Person *)contract_manager_2->find_second_contract(person_4);
     }
     contract_2 = contract_manager_2->find_contract(person_3);
-    if (contract_2 != 0 && (s32)contract_2->first_name != *(s32 *)sort_contract_club && is_human_club(sort_club) == 0) {
+    if (contract_2 != 0 && (s32)contract_2->first_name != sort_contract_club->id && is_human_club(sort_club) == 0) {
         contract_2 = (Person *)contract_manager_2->find_second_contract(person_3);
     }
     if (contract == 0) {

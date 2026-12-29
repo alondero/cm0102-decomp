@@ -11,13 +11,13 @@ char *ClubHistory::destroy_2()
     p = (FileLlist *)*self;
     if (p) {
         p->destroy_file_list();
-        delete_object((s32)(void *)p);
+        delete_object((s32)p);
         *self = 0;
     }
     p = (FileLlist *)self[1];
     if (p) {
         p->destroy_file_list();
-        delete_object((s32)(void *)p);
+        delete_object((s32)p);
         self[1] = 0;
     }
     eax = (char *)self[2];

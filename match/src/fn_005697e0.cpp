@@ -8,7 +8,7 @@ Dispute *Dispute::construct_dispute_list(char *save_name)
     LinkedList *linked_list;
     s32 unused;
     s32 unused_2;
-    s32 value;
+    CompScreens *value;
     char *text;
     self[1] = 0;
     *self = 0;
@@ -21,17 +21,17 @@ Dispute *Dispute::construct_dispute_list(char *save_name)
             free_memory((s32)text);
             self[1] = 0;
         }
-        value = *self;
+        value = (CompScreens *)*self;
         if (value != 0) {
-            ((CompScreens *)value)->delete_all_items();
-            delete_object(value);
+            value->delete_all_items();
+            delete_object((s32)value);
             *self = 0;
         }
         self[1] = allocate_zeroed(person_count, 1);
-        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+        linked_list = (LinkedList *)new fn_0068d020();
     } else {
         self[1] = allocate_zeroed(person_count, 1);
-        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+        linked_list = (LinkedList *)new fn_0068d020();
     }
 L11_l:;
     ;

@@ -15,11 +15,11 @@ u32 NewsObject::answer_all_news(Person *person, Club *value)
             split_path(news_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x2460u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
-    u32 index = *(u32 *)person - *(u32 *)&person_count + 16u;
+    u32 index = (u32)person->id - (u32)person_count + 16u;
     if ((s32)index < 0) {
         {
             char file_name_1[256];
@@ -27,7 +27,7 @@ u32 NewsObject::answer_all_news(Person *person, Club *value)
             split_path(news_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x246bu);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -45,7 +45,7 @@ u32 NewsObject::answer_all_news(Person *person, Club *value)
         if (*(u32 *)(*self + cursor * 223u + 0xd6u) == 0) {
             break;
         }
-        ((NewsObject2 *)(void *)(*self + cursor * 223u))->answer_news_automatically(person, (s32)value);
+        ((NewsObject2 *)(*self + cursor * 223u))->answer_news_automatically(person, (s32)value);
         next = row[1];
         --cursor;
         --next;

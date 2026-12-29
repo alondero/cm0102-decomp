@@ -120,7 +120,7 @@ u32 ClubRecords::format_record_text(Club *a1, s32 a2, s8 a3, s32 a4)
         return v1;
     }
     if (a2 != 0) {
-        v29 = (s32 *)((s32)this->club_records + *(s32 *)a1 * 106);
+        v29 = (s32 *)((s32)this->club_records + a1->id * 106);
         v79 = a3 - 1;
         switch ((s32)v79) {
         case 0:
@@ -189,7 +189,7 @@ u32 ClubRecords::format_record_text(Club *a1, s32 a2, s8 a3, s32 a4)
                 format_competition_stage_title(&competitions[*(s32 *)(a2 + 61)], *(s16 *)(a2 + 65), *(s16 *)(a2 + 67), 3, frame.text_220, 200);
                 v63 = get_stage_title_gender(&competitions[*(s32 *)(a2 + 61)], *(s16 *)(a2 + 65), *(s16 *)(a2 + 67), 3);
                 ((Date *)(a2 + 53))->format_short_numeric_date(frame.text_1c, 20, 255);
-                format_money_amount(frame.text_4dc, 200, ((Cash *)(u8 *)(u32)&Money(*(s32 *)(a2 + 49)))->get_converted_amount(6), 6);
+                format_money_amount(frame.text_4dc, 200, ((Cash *)(u32)&Money(*(s32 *)(a2 + 49)))->get_converted_amount(6), 6);
                 format_text(frame.text_2e8, g_0098c160, v64, v63, v63, 100, frame.text_4dc, frame.text_120, frame.text_220, frame.text_1c);
                 ((CompText *)a4)->set_text(frame.text_2e8);
                 ((CompText *)a4)->add_replacement(frame.text_120, 2005, (s32)&clubs[*(s32 *)(a2 + 74)]);
@@ -205,7 +205,7 @@ u32 ClubRecords::format_record_text(Club *a1, s32 a2, s8 a3, s32 a4)
                 v60 = strlen(v61) + 1;
                 v62 = v61;
                 *(s32 *)&frame__0 = (u32)frame.text_120;
-                strcpy((char *)(s8 *)*(s32 *)&frame__0, v62);
+                strcpy((char *)*(s32 *)&frame__0, v62);
                 v58 = v59->short_name_gender;
                 format_competition_stage_title(&competitions[*(s32 *)(a2 + 96)], *(s16 *)(a2 + 100), *(s16 *)(a2 + 102), 3, frame.text_220, 200);
                 v57 = get_stage_title_gender(&competitions[*(s32 *)(a2 + 96)], *(s16 *)(a2 + 100), *(s16 *)(a2 + 102), 3);
@@ -382,7 +382,7 @@ u32 ClubRecords::format_record_text(Club *a1, s32 a2, s8 a3, s32 a4)
                     v31 = (Date *)(a2 + 324);
                     v31->format_short_numeric_date(frame.text_30, 20, 255);
                     if (*(s32 *)(a2 + 320) == v29[16]) {
-                        *(Words2 *)(s32)frame.text_8 = *(Words2 *)(s32)(v29 + 17);
+                        *(Words2 *)(s32)frame.text_8 = *(Words2 *)(v29 + 17);
                         v32 = *(s32 *)frame.text_8;
                         if (*(s16 *)&frame.text_8[2] == v31->year && (s16)v32 == (*v31).day) {
                             strcpy(frame.text_1c, g_0098c014);
@@ -405,7 +405,7 @@ u32 ClubRecords::format_record_text(Club *a1, s32 a2, s8 a3, s32 a4)
                     v27 = (Date *)(a2 + 344);
                     v27->format_short_numeric_date(frame.text_30, 20, 255);
                     if (*(s32 *)(a2 + 340) == v29[21]) {
-                        *(Words2 *)(s32)frame.text_8 = *(Words2 *)(s32)(v29 + 22);
+                        *(Words2 *)(s32)frame.text_8 = *(Words2 *)(v29 + 22);
                         v28 = *(s32 *)frame.text_8;
                         if (*(s16 *)&frame.text_8[2] == v27->year && (s16)v28 == (*v27).day) {
                             strcpy(frame.text_1c, g_0098c014);
@@ -634,7 +634,7 @@ u32 ClubRecords::format_record_text(Club *a1, s32 a2, s8 a3, s32 a4)
             if (*(s32 *)(a2 + 787) > -1) {
                 format_name_by_indexes((Club *)*(s32 *)(a2 + 791), (Club *)*(s32 *)(a2 + 795), (char *)*(s32 *)(a2 + 799), frame.text_120, 200, 1, *(s32 *)(a2 + 803));
                 ((Date *)(a2 + 819))->format_short_numeric_date(frame.text_58, 100, 255);
-                format_money_amount(frame.text_4dc, 200, ((Cash *)(u8 *)(u32)&Money(*(s32 *)(a2 + 787)))->get_converted_amount(6), 6);
+                format_money_amount(frame.text_4dc, 200, ((Cash *)(u32)&Money(*(s32 *)(a2 + 787)))->get_converted_amount(6), 6);
                 v11 = &clubs[*(s32 *)(a2 + 815)];
                 strcpy(frame.text_220, v11->short_name);
                 v10 = v11->short_name_gender;
@@ -656,7 +656,7 @@ u32 ClubRecords::format_record_text(Club *a1, s32 a2, s8 a3, s32 a4)
             if (*(s32 *)(a2 + 828) > -1) {
                 format_name_by_indexes((Club *)*(s32 *)(a2 + 832), (Club *)*(s32 *)(a2 + 836), (char *)*(s32 *)(a2 + 840), frame.text_220, 200, 1, *(s32 *)(a2 + 844));
                 ((Date *)(a2 + 860))->format_short_numeric_date(frame.text_58, 100, 255);
-                format_money_amount(frame.text_4dc, 200, ((Cash *)(u8 *)(u32)&Money(*(s32 *)(a2 + 828)))->get_converted_amount(6), 6);
+                format_money_amount(frame.text_4dc, 200, ((Cash *)(u32)&Money(*(s32 *)(a2 + 828)))->get_converted_amount(6), 6);
                 v9 = &clubs[*(s32 *)(a2 + 856)];
                 strcpy(frame.text_120, v9->short_name);
                 v8 = v9->short_name_gender;

@@ -151,20 +151,20 @@ void draw_competition_screen()
     format_text(text_buffer, g_0099c134);
 L23_l:;
     ;
-    strcpy((char *)(s8 *)((u8 *)&o_frame_14c + 4), text_buffer);
+    strcpy((char *)((u8 *)&o_frame_14c + 4), text_buffer);
     *(s32 *)((u8 *)&o_frame_14c + 204) = 2;
     *(s32 *)((u8 *)&o_frame_14c + 208) = 1;
-    format_text((char *)(u32)((u8 *)&o_frame_14c + 216), g_00990a94);
+    format_text((char *)((u8 *)&o_frame_14c + 216), g_00990a94);
     *(s32 *)((u8 *)&o_frame_14c + 416) = 2;
     *(s32 *)((u8 *)&o_frame_14c + 420) = 2;
-    format_text((char *)(u32)((u8 *)&o_frame_14c + 428), g_0098e868);
+    format_text((char *)((u8 *)&o_frame_14c + 428), g_0098e868);
     *(s32 *)((u8 *)&o_frame_14c + 628) = 2;
     *(s32 *)((u8 *)&o_frame_14c + 632) = 3;
-    format_text((char *)(u32)((u8 *)&o_frame_14c + 640), g_0099c104, empty_text);
+    format_text((char *)((u8 *)&o_frame_14c + 640), g_0099c104, empty_text);
     *(s32 *)((u8 *)&o_frame_14c + 840) = 2;
     *(s32 *)((u8 *)&o_frame_14c + 844) = 4;
     if (comp->field_4b == 1 && comp->entry_records != 0) {
-        format_text((char *)(u32)((u8 *)&o_frame_14c + 852), g_0099c0f8);
+        format_text((char *)((u8 *)&o_frame_14c + 852), g_0099c0f8);
         tab_count = 5;
         *(s32 *)((u8 *)&o_frame_14c + 1052) = 2;
         *(s32 *)((u8 *)&o_frame_14c + 1056) = 5;
@@ -214,7 +214,7 @@ L23_l:;
             screens.set_page_value(1, 1, 0);
         }
     }
-    if (has_club_league_table(*(s32 *)comp->competition) != 0) {
+    if (has_club_league_table(comp->competition->id) != 0) {
         value_19 = tab_count * 212;
         format_text((char *)((u32)((u8 *)&o_frame_14c + 4) + value_19), g_0099c0b0);
         *(s32 *)((u32)((u8 *)&o_frame_14c + 204) + value_19) = 2;
@@ -229,7 +229,7 @@ L23_l:;
         *(s32 *)((u32)((u8 *)&o_frame_14c + 208) + value_18) = *(s32 *)(award + 5);
         tab_count++;
     }
-    if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)comp->competition) == 0 && *(s32 *)comp->competition != INTER_TOTO_CUP) {
+    if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)comp->competition) == 0 && comp->competition->id != INTER_TOTO_CUP) {
         value_17 = tab_count * 212;
         format_text((char *)((u32)((u8 *)&o_frame_14c + 4) + value_17), g_0099c074, empty_text);
         *(s32 *)((u32)((u8 *)&o_frame_14c + 204) + value_17) = 4;
@@ -290,9 +290,9 @@ L23_l:;
     *(s32 *)&whole_frame[16] = 80;
     *(s32 *)&whole_frame[12] = 545;
     if (tab_count < 8) {
-        here::fn_005ed780((u32)(u8 *)&o_frame_14c, tab_count, whole_frame_18, (u32)&whole_frame[16], (u32)&whole_frame[12], 1);
+        here::fn_005ed780((u32)&o_frame_14c, tab_count, whole_frame_18, (u32)&whole_frame[16], (u32)&whole_frame[12], 1);
     } else {
-        here::fn_005ed780((u32)(u8 *)&o_frame_14c, tab_count, whole_frame_18, (u32)&whole_frame[16], (u32)&whole_frame[12], 0);
+        here::fn_005ed780((u32)&o_frame_14c, tab_count, whole_frame_18, (u32)&whole_frame[16], (u32)&whole_frame[12], 0);
     }
     value_16 = whole_frame_18 - 1;
     switch ((s32)value_16) {
@@ -343,11 +343,11 @@ L23_l:;
                     *(s32 *)&whole_frame[52] = *(s32 *)&game_date;
                     *(s16 *)&whole_frame[28] = game_year_2;
                 }
-                page_value = (LinkedList *)(u32)(new fn_0068d020());
+                page_value = (LinkedList *)new fn_0068d020();
                 screens.set_page_value(14, (s32)page_value, 0);
                 competition_3 = comp->competition;
                 *(s8 *)&whole_frame[7] = 2;
-                if (fixture_manager->collect_fixtures_in_window((u32)&whole_frame[28], (u32)&whole_frame[52], (u32)&whole_frame[7], 0, *(s32 *)competition_3, -1, -1, -1, -1, -1, -1, -1, -2, page_value, 1, -2, -1, 1) == 0) {
+                if (fixture_manager->collect_fixtures_in_window((u32)&whole_frame[28], (u32)&whole_frame[52], (u32)&whole_frame[7], 0, competition_3->id, -1, -1, -1, -1, -1, -1, -1, -2, page_value, 1, -2, -1, 1) == 0) {
                     *(s32 *)&whole_frame[28] = 1;
                 } else {
                     sort_fixture_list(page_value);
@@ -366,7 +366,7 @@ L23_l:;
                 *(s32 *)&whole_frame[24] = *(s32 *)&date.year;
                 competition_2 = comp->competition;
                 *(s8 *)&whole_frame[7] = 2;
-                if (fixture_manager->collect_fixtures_in_window((u32)&whole_frame[24], (u32)&whole_frame[48], (u32)&whole_frame[7], 0, *(s32 *)competition_2, -1, -1, -1, -1, -1, -1, -1, -2, (LinkedList *)&result_list, 1, -2, -1, 1) == 0) {
+                if (fixture_manager->collect_fixtures_in_window((u32)&whole_frame[24], (u32)&whole_frame[48], (u32)&whole_frame[7], 0, competition_2->id, -1, -1, -1, -1, -1, -1, -1, -2, (LinkedList *)&result_list, 1, -2, -1, 1) == 0) {
                     *(s32 *)&whole_frame[24] = 1;
                 }
                 screens.set_page_value(10, (u16)*(s32 *)&whole_frame[48], 0);
@@ -379,7 +379,7 @@ L23_l:;
                 *(s32 *)&whole_frame[8] = *(s32 *)&o_frame_0_2.year;
                 competition = comp->competition;
                 *(s8 *)&whole_frame[7] = 0;
-                if (fixture_manager->collect_fixtures_in_window((u32)&whole_frame[8], (u32)&whole_frame[44], (u32)&whole_frame[7], 1, *(s32 *)competition, -1, -1, -1, -1, -1, -1, -1, -2, (LinkedList *)&result_list, 1, -2, -1, 1) == 0) {
+                if (fixture_manager->collect_fixtures_in_window((u32)&whole_frame[8], (u32)&whole_frame[44], (u32)&whole_frame[7], 1, competition->id, -1, -1, -1, -1, -1, -1, -1, -2, (LinkedList *)&result_list, 1, -2, -1, 1) == 0) {
                     *(s32 *)&whole_frame[8] = 1;
                 }
                 screens.set_page_value(12, (u16)*(s32 *)&whole_frame[44], 0);
@@ -408,7 +408,7 @@ L23_l:;
                 o_frame_0_2_3.format_long_day_month(text_buffer, 2000, 255);
             } else {
                 ;
-                ((Date *)(u8 *)(u32)&Date(*(s32 *)&whole_frame[52], *(s32 *)&whole_frame[28]))->format_long_weekday_date(text_buffer, 2000, 255);
+                ((Date *)(u32)&Date(*(s32 *)&whole_frame[52], *(s32 *)&whole_frame[28]))->format_long_weekday_date(text_buffer, 2000, 255);
             }
             pointer_2 = 0;
             screens.draw_label(110, whole_frame_13, 780, whole_frame_13 + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);

@@ -24,13 +24,13 @@ void draw_compare_error_dialog()
     *(s8 *)&value = 1;
     *(s8 *)((u8 *)&value + 1) = 0;
     manager = (Person *)*(s32 *)((u32)page_managers + page * 768);
-    s32 team = (s32)manager->club;
+    Club *team = manager->club;
     if (team == 0) {
-        team = (s32)manager->national_job_nation;
+        team = (Club *)manager->national_job_nation;
     }
-    set_club_background((Club *)team, 0, 0);
+    set_club_background(team, 0, 0);
     if (team != 0) {
-        get_club_colours((Club *)team, 1, (u32)&value_3, (u32)&value_2);
+        get_club_colours(team, 1, (u32)&value_3, (u32)&value_2);
     }
     if (manager != 0 && get_current_language() != 0) {
         format_person_name(manager, text_buffer, 2000, 1);

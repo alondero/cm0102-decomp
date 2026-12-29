@@ -25,8 +25,8 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
     ((NewsObject *)*(u32 *)g_00b7431c)->find_news(news_owner, news_id, (NewsObject2 *)&o_local_10);
     a = (Person *)((NewsObject *)&o_local_10)->get_value(6);
     b = (Person *)((NewsObject *)&o_local_10)->get_value(7);
-    obj = (TransferOffer *)*(u32 *)((TransferManager *)(void *)*(u32 *)g_00de1f54)->get_offer_slot(a);
-    if (obj->field_24 == b && *(u8 *)&obj->status != 3) {
+    obj = (TransferOffer *)((TransferManager *)*(u32 *)g_00de1f54)->get_offer_slot(a)->id;
+    if (obj->field_24 == b && (u8)obj->status != 3) {
         rec = (Person *)(*(u32 *)g_00ae23bc + (u32)obj->person_id * 110u);
         r = screens.open_page((u32)draw_loan_bid_screen, (char *)(u32)click_loan_bid_screen, 1, 0, 0);
         if (!r) {
@@ -34,7 +34,7 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
         }
         r = screens.set_page_value(0, (s32)rec, 0);
         first = contract_manager_2->find_contract(rec);
-        u32 other = (u32)contract_manager_2->find_offer((Club *)*(u32 *)rec, obj->buying_club_id);
+        u32 other = (u32)contract_manager_2->find_offer((Club *)rec->id, obj->buying_club_id);
         if (!other) {
             {
                 char file_name[256];
@@ -42,7 +42,7 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
                 split_path(transfer_screens_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x237f);
                 r = show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return r;
         }
@@ -62,12 +62,12 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
         r = screens.set_page_value(9, (s32)obj->field_24, 0);
         r = screens.set_page_value(10, (u32)0, 0);
         r = screens.set_page_value(11, ratio, 0);
-        r = screens.set_page_value(12, (u32)(s32)(s8)(u32)((DbFiles *)(s16 *)(other + 0x2d))->month_index(), 0);
+        r = screens.set_page_value(12, (u32)(s32)(s8)(u32)((DbFiles *)(other + 0x2d))->month_index(), 0);
         r = screens.set_page_value(13, (u32)*(u16 *)(other + 0x2f), 0);
         r = screens.set_page_value(14, (u32)(s32)*(s8 *)(other + 0x1c), 0);
         r = screens.set_page_value(15, (u32)(s32)*(s8 *)(other + 0x1d), 0);
         r = screens.set_page_value(16, ratio, 0);
-        r = screens.set_page_value(17, (u32)(s32)(s8)(u32)((DbFiles *)(s16 *)(other + 0x2d))->month_index(), 0);
+        r = screens.set_page_value(17, (u32)(s32)(s8)(u32)((DbFiles *)(other + 0x2d))->month_index(), 0);
         r = screens.set_page_value(18, (u32)*(u16 *)(other + 0x2f), 0);
         r = screens.set_page_value(19, (u32)(s32)*(s8 *)(other + 0x1c), 0);
         r = screens.set_page_value(20, (u32)(s32)*(s8 *)(other + 0x1d), 0);

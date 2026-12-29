@@ -25,19 +25,19 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
     if (competition != 0) {
         s32 value = GERMAN_REGIONAL;
         competitions_2 = competitions;
-        if (*(s32 *)competition == value && stage_id == 1107) {
+        if (((Competition *)competition)->id == value && stage_id == 1107) {
             competition = (s32)&competitions_2[GERMAN_REGIONAL_DIVISION_NORTH];
             stage_id = 0;
         }
-        if (competition != 0 && *(s32 *)competition == value && stage_id == 1110) {
+        if (competition != 0 && ((Competition *)competition)->id == value && stage_id == 1110) {
             competition = (s32)&competitions_2[GERMAN_REGIONAL_DIVISION_SOUTH];
             stage_id = 0;
         }
     }
     if (style == 1) {
         if (competition != 0) {
-            strcpy(word, (char *)(s8 *)(competition + 4));
-            arguments = *(s8 *)(competition + 55);
+            strcpy(word, ((Competition *)competition)->name);
+            arguments = ((Competition *)competition)->name_gender;
         } else {
             word[0] = 0;
         }
@@ -47,8 +47,8 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
         stage_name_gender_2 = get_stage_name_gender(round_id, 0);
     } else if (style == 2) {
         if (competition != 0) {
-            strcpy(word, (char *)(s8 *)(competition + 56));
-            arguments = *(s8 *)(competition + 82);
+            strcpy(word, ((Competition *)competition)->short_name);
+            arguments = ((Competition *)competition)->short_name_gender;
         } else {
             word[0] = 0;
         }
@@ -58,8 +58,8 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
         stage_name_gender_2 = get_stage_name_gender(round_id, 0);
     } else if (style == 3) {
         if (competition != 0) {
-            strcpy(word, (char *)(s8 *)(competition + 56));
-            arguments = *(s8 *)(competition + 82);
+            strcpy(word, ((Competition *)competition)->short_name);
+            arguments = ((Competition *)competition)->short_name_gender;
         } else {
             word[0] = 0;
         }
@@ -122,10 +122,10 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
         text_3 = text_2;
     } else {
         if (round_id != 0) {
-            strcpy((char *)(s8 *)out, text);
+            strcpy((char *)out, text);
         }
         return 1;
     }
-    strcpy((char *)(s8 *)out, text_3);
+    strcpy((char *)out, text_3);
     return 1;
 }

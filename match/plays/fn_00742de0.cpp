@@ -104,22 +104,22 @@ s32 click_media_response_screen(s32 row)
                         person = (Person *)(*(s32 *)g_00ae23bc + page_value * 110);
                         value_10 = *(s32 *)&message;
                         club = &clubs[club_index];
-                        media = (Media *)(g_00b6b7c8);
+                        media = (Media *)g_00b6b7c8;
                         Date &date = *(new ((u8 *)&frame) Date);
                         if (person != 0) {
-                            frame.value = *(s32 *)person;
+                            frame.value = person->id;
                         } else {
                             frame.value = -1;
                         }
                         if (club != 0) {
-                            frame.part_c = *(s32 *)club;
+                            frame.part_c = club->id;
                         } else {
                             frame.part_c = -1;
                         }
                         frame.value_4 = value_10;
                         frame.value_3 = (s8)topic;
                         entry_count = media->entry_count;
-                        text = (char *)*(s32 *)media;
+                        text = media->field_0;
                         frame.value_2 = 0;
                         value_9 = here::fn_00946464((u32)(u8 *)&date, (s32)text, entry_count, 23, (u32)compare_media_entries);
                         if (value_9 != 0) {

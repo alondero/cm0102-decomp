@@ -56,7 +56,7 @@ void merge_reserves_into_parents()
                 coaches = linked_club->coaches;
                 for (s32 left_4 = 5; left_4 != 0; left_4--) {
                     person_3 = *coaches;
-                    if (person_3 != 0 && *(s32 *)person_3 < person_count) {
+                    if (person_3 != 0 && person_3->id < person_count) {
                         remove_person_from_club(linked_club, person_3, 0, 1, 0);
                         if (coach_count < 5) {
                             coach_count++;
@@ -76,7 +76,7 @@ void merge_reserves_into_parents()
                 scouts = linked_club->scouts;
                 for (s32 left_6 = 7; left_6 != 0; left_6--) {
                     person_2 = *scouts;
-                    if (person_2 != 0 && *(s32 *)person_2 < person_count) {
+                    if (person_2 != 0 && person_2->id < person_count) {
                         remove_person_from_club(linked_club, person_2, 0, 1, 0);
                         if (scout_count < 7) {
                             scout_count++;
@@ -96,7 +96,7 @@ void merge_reserves_into_parents()
                 physios = linked_club->physios;
                 for (s32 left_8 = 3; left_8 != 0; left_8--) {
                     person = *physios;
-                    if (person != 0 && *(s32 *)person < person_count) {
+                    if (person != 0 && person->id < person_count) {
                         remove_person_from_club(linked_club, person, 0, 1, 0);
                         if (physio_count < 3) {
                             physio_count++;

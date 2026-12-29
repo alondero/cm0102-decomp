@@ -8,7 +8,7 @@ s8 League::update_for_date_oceania_nations(s32 date, NewsObject2 *fixture)
 {
     s32 value;
     s32 unused = *(s32 *)(date + 4);
-    Date unused_2 = *(Date *)(s32 *)date;
+    Date unused_2 = *(Date *)date;
     if (fixture == 0) {
         return update_for_date_2((Date *)date, 0);
     }
@@ -22,7 +22,7 @@ s8 League::update_for_date_oceania_nations(s32 date, NewsObject2 *fixture)
     *(Words2 *)&value = *(Words2 *)date;
     if (*(s16 *)((u8 *)&value + 2) == draw_year && (s16)value == (s16)draw_day && this->is_stage_created == 0) {
         choose_oceania_nations_entrants();
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         if (create_table_entries_oceania_nations() == 0) {
             REPORT_ERROR(oceania_nations_source, 1029);
             return (s8)0;

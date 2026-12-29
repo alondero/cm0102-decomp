@@ -30,7 +30,7 @@ void draw_nation_search_results(s32 top, s32 bottom)
     screens.get_page_value(25);
     screens.set_page_value(25, 0, 0);
     if (search_engine == 0) {
-        search_engine = (SearchEng *)(u32)(new fn_00804f00());
+        search_engine = (SearchEng *)new fn_00804f00();
         screens.set_page_value(2, (s32)search_engine, 0);
         screens.set_page_value(3, 1, 0);
     }
@@ -63,7 +63,7 @@ void draw_nation_search_results(s32 top, s32 bottom)
     s32 list_top = top + 40;
     u8 lines = (bottom - list_top - 16) / here::fn_005e5cd0(3);
     s32 list = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, list_top, 780, bottom, 3, (u32)row_data, lines, 0, 2, 0, -1);
-    row = (Club **)(s32)((s32 *)search_engine->results + start_index);
+    row = (Club **)((s32 *)search_engine->results + start_index);
     club = *row;
     s32 row_2 = 0;
     if (start_index < search_engine->result_count) {

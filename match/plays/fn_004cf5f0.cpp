@@ -10,19 +10,19 @@ u32 T::find_contract_with_club(u32 person, u32 club)
     s32 *pointer;
     Club *club_2;
     Club *linked_club;
-    s32 value = *(s32 *)&person;
+    Person *value = (Person *)person;
     if (value != 0) {
         club_2 = (Club *)*(s32 *)(&person + 1);
         if (club_2 != 0) {
-            s32 value_2 = *(s32 *)value;
+            s32 value_2 = value->id;
             if (value_2 < person_count) {
                 pointer = (s32 *)(value_2 * 79 + (s32)person_contract_index);
                 s32 value_3 = *pointer;
                 if (value_3 >= 0) {
-                    text = (char *)*(s32 *)(s32)this;
+                    text = ((ContractManager *)this)->field_0;
                     s32 result_2 = value_3 * 80 + (s32)text;
                     if (result_2 != 0) {
-                        s32 value_4 = *(s32 *)club_2;
+                        s32 value_4 = club_2->id;
                         if (*(s32 *)(result_2 + 4) == value_4) {
                             return result_2;
                         }
@@ -36,10 +36,10 @@ u32 T::find_contract_with_club(u32 person, u32 club)
                             }
                         }
                         linked_club = get_linked_club(club_2, (Person *)&person, 1);
-                        if (linked_club != 0 && *(s32 *)&person == 0) {
+                        if (linked_club != 0 && person == 0) {
                             club_2 = linked_club;
                         }
-                        s32 value_6 = *(s32 *)club_2;
+                        s32 value_6 = club_2->id;
                         if (*(s32 *)(result_2 + 4) == value_6) {
                             return result_2;
                         }

@@ -54,7 +54,7 @@ void StadiumObject::book_stadium(s32 stadium, Date *date)
                 self[2] += 30;
             }
         }
-        *(s32 *)(*self + self[1] * 12) = *(s32 *)stadium;
+        *(s32 *)(*self + self[1] * 12) = ((Stadium *)stadium)->id;
         ((T *)(*self + self[1] * 12 + 4))->copy_date((u32)text, (s32)date);
         entries = (char *)*self;
         s32 count = self[1] += 1;

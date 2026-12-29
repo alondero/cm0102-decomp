@@ -33,10 +33,10 @@ s32 create_croatian_comps_3(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_005f7610(year, (s32)&competitions[DUTCH_KPN_TELECOMPETITION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_005f5490(year, (s32)&competitions[DUTCH_TOTO_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_005f3450(year, (s32)&competitions[DUTCH_AMSTEL_CUP]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_005f8820(year, (s32)&competitions[DUTCH_SUPER_CUP]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_005f7610(year, (s32)&competitions[DUTCH_KPN_TELECOMPETITION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_005f5490(year, (s32)&competitions[DUTCH_TOTO_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_005f3450(year, (s32)&competitions[DUTCH_AMSTEL_CUP]);
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)new fn_005f8820(year, (s32)&competitions[DUTCH_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

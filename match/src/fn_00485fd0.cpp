@@ -26,8 +26,8 @@ s32 compare_by_player_stats(s32 first, s32 second)
         player_2 = person_4->player;
         if (player != 0) {
             person_count_2 = person_count;
-            if (*(s32 *)person_3 < person_count_2) {
-                if (player_2 != 0 && *(s32 *)person_4 < person_count_2) {
+            if (person_3->id < person_count_2) {
+                if (player_2 != 0 && person_4->id < person_count_2) {
                     result = ((PlayerStats *)player_stats)->get_recent_form_rating(player_2) - ((PlayerStats *)player_stats)->get_recent_form_rating(player);
                     if (result != 0) {
                         return result;

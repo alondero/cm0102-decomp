@@ -15,7 +15,7 @@ void League::start_new_season_por_prm()
     if (((s32 *)*(s32 *)g_00adadfc)[PORTUGUESE_SECOND_DIVISION_B] != 0) {
         move_reserve_teams();
     }
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     if (((s32 *)*(s32 *)g_00adadfc)[PORTUGUESE_SECOND_DIVISION_B] != 0) {
         swap_in_regional_clubs();
         share_clubs_between_divisions();
@@ -33,7 +33,7 @@ void League::start_new_season_por_prm()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(por_prm_source, 551);
         return;
     }
@@ -54,7 +54,7 @@ void League::start_new_season_por_prm()
     if (other != 0) {
         ((V8_2 *)other)->call();
     }
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

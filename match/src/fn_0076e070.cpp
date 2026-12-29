@@ -11,7 +11,7 @@ s8 NationalTeams::get_person_squad_type(Person *person)
         if (is_youth_national_team((Club *)team) != 0) {
             return 2;
         }
-        return ((Bits3_1 *)(s32)&person->playing_squad)->field;
+        return ((Bits3_1 *)&person->playing_squad)->field;
     }
     return -1;
 }

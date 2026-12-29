@@ -42,7 +42,7 @@ fn_0092bf50_0092c1d0::fn_0092bf50_0092c1d0(s16 year, s32 id)
             if (((WorldCup *)self)->set_up_rules_2() == 0) {
                 REPORT_ERROR(world_cup_source, 114);
             } else {
-                compstats = (CompStats *)(u32)(new fn_0049ee70(self));
+                compstats = (CompStats *)new fn_0049ee70(self);
                 *(s32 *)(self + 8) = (s32)compstats;
                 if (compstats == 0) {
                     REPORT_ERROR(world_cup_source, 122);

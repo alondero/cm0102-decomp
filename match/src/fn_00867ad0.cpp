@@ -9,7 +9,7 @@ u32 is_clause_allowed(Person *person, Club *club, s8 clause)
     s32 competition = 0;
     division = club->division;
     if (division != 0) {
-        s32 r = ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)division];
+        s32 r = ((s32 *)*(s32 *)g_00adadfc)[division->id];
         if (r != 0) competition = r;
     }
     switch (clause) {

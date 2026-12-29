@@ -7,16 +7,16 @@ void NationAwards::run_france_awards_on_date(s32 date)
 {
     char cutoff_date[8];
     char unused[8];
-    *(Words2 *)(s32)cutoff_date = *(Words2 *)&Date(20, 11, year_of((Date *)date), -1);
-    if (*(Date *)(s32)cutoff_date == *(Date *)date) {
+    *(Words2 *)cutoff_date = *(Words2 *)&Date(20, 11, year_of((Date *)date), -1);
+    if (*(Date *)cutoff_date == *(Date *)date) {
         s32 season = award_manager->year_ratings;
         award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 4), season, FRANCE, -1, -1, -1, -1, 0, -1);
         award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 8), season, -1, FRANCE, FRANCE, -1, -1, 0, -1);
         award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 16), season, -1, FRANCE, -1, -1, -1, 3, -1);
         award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 20), season, -1, FRANCE, -1, -1, -1, 4, -1);
     }
-    *(Words2 *)(s32)cutoff_date = *(Words2 *)&Date(6, 5, year_of((Date *)date), -1);
-    if (*(Date *)(s32)cutoff_date == *(Date *)date) {
+    *(Words2 *)cutoff_date = *(Words2 *)&Date(6, 5, year_of((Date *)date), -1);
+    if (*(Date *)cutoff_date == *(Date *)date) {
         award_top_three_managers((Date *)date, (Club *)*(s32 *)this->awards, FRENCH_FIRST_DIVISION);
         award_best_competition_players(FRENCH_FIRST_DIVISION, (Date *)date, (Club *)*(s32 *)(this->awards + 12), 23, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(FRENCH_FIRST_DIVISION, (Date *)date, (Club *)*(s32 *)(this->awards + 32), -1, 0, 17, -1, -1, -1, -1);

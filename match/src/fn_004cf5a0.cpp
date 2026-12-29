@@ -2,14 +2,14 @@
 
 Person *ContractManager::find_contract(Person *argument)
 {
-    u32 self = (u32)this;
+    ContractManager *self = this;
     char *table;
     char *base;
     if (!argument) {
         return 0;
     }
-    u32 index = *(u32 *)argument;
-    u32 limit = *(u32 *)&person_count;
+    u32 index = argument->id;
+    u32 limit = person_count;
     if ((s32)index >= (s32)limit) {
         return 0;
     }
@@ -18,6 +18,6 @@ Person *ContractManager::find_contract(Person *argument)
     if ((s32)entry < 0) {
         return 0;
     }
-    base = (char *)*(u32 *)self;
+    base = self->field_0;
     return (Person *)((u32)base + entry * 80u);
 }

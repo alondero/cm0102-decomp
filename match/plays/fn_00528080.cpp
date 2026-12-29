@@ -227,7 +227,7 @@ u32 free_database_tables()
             colours = 0;
             colour_count = 0;
         }
-        nation = (Nation *)(g_00ae23a8);
+        nation = (Nation *)g_00ae23a8;
         if (nation != 0) {
             if (g_00ae2340 != 0) {
                 GlobalFree((s32)nation);

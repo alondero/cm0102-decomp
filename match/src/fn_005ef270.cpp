@@ -11,7 +11,7 @@ u32 HallOfFame::add_overall_entry(Person *person, s32 score)
         left_button_down = 0;
         return 0;
     }
-    if (*(s32 *)person < person_count - 16) {
+    if (person->id < person_count - 16) {
         return 0;
     }
     return add_category_entry(0, person, score);

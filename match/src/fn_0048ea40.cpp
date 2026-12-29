@@ -14,22 +14,22 @@ Club *League::send_club_payment_news(u32 *club, Club *amount)
 {
     League *league = this;
     Club *eax;
-    u32 self = (u32)league;
+    League *self = league;
     *(u32 *)g_00b7431c;
     eax = (Club *)((T *)*(u32 *)g_00b7431c)->fn_007875e0((s32)club);
     if (eax != 0) {
         Message message(0x1f, 0);
         eax = (Club *)*club;
         ((NewsObject *)&message)->set_value(0, (s32)eax);
-        u32 p = *(u32 *)(self + 4);
-        u32 v = *(u32 *)p;
+        NewsObject *p = (NewsObject *)self->competition;
+        u32 v = (u32)p->field_0;
         ((NewsObject *)&message)->set_value(1, v);
         eax = amount;
         ((NewsObject *)&message)->set_value(2, (s32)eax);
-        v = (u32)(s32)*(s16 *)(self + 0x40);
+        v = (u32)(s32)self->year;
         ((NewsObject *)&message)->set_value(3, v);
-        p = *(u32 *)g_00b7431c;
-        eax = ((NewsObject *)(void *)p)->send_to_club((char *)&message, (Club *)club);
+        p = (NewsObject *)*(u32 *)g_00b7431c;
+        eax = p->send_to_club((char *)&message, (Club *)club);
     }
     return eax;
 }

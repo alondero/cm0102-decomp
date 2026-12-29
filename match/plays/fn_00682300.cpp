@@ -9,8 +9,8 @@ void before() {}
 
 fn_00682300::~fn_00682300()
 {
-    s32 self = (s32)this;
+    League *self = (League *)this;
     u8 frame[4];
-    s32 value = *(s32 *)(self + 234);
+    s32 value = self->fixed_fixtures;
     delete[] (Each10_fn_005a53c0 *)value;
 }

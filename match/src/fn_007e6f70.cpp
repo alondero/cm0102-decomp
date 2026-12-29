@@ -38,7 +38,7 @@ u32 RuleBook::record_match_result(s32 record, u32 value)
             }
             manager = linked->manager;
         } else {
-            manager = (Person *)*(s32 *)(*(s32 *)(record + 28) + 207);
+            manager = ((Club *)*(s32 *)(record + 28))->manager;
         }
         if (*(s8 *)(record + 64) == 0 || ((HumanManager *)*(s32 *)g_00b63c98)->is_first_option_set(manager) == 0) {
             Message news(37, 0);
@@ -67,7 +67,7 @@ L16_l:;
             }
             away_manager = away_linked->manager;
         } else {
-            away_manager = (Person *)*(s32 *)(*(s32 *)(record + 32) + 207);
+            away_manager = ((Club *)*(s32 *)(record + 32))->manager;
         }
         if (*(s8 *)(record + 65) == 0 || ((HumanManager *)*(s32 *)g_00b63c98)->is_first_option_set(away_manager) == 0) {
             Message news_2(37, 0);

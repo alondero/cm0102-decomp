@@ -16,7 +16,7 @@ void ContractManager::remove_blocked_approaches(Person *person, s32 other_person
     for (i = 0; i < this->blocked_approach_count; i = i + 1, value = value + 21) {
         text = this->field_28;
         pointer = (s32 *)(value + (s32)text);
-        if (*(s32 *)(value + (s32)text) == *(s32 *)person) {
+        if (*(s32 *)(value + (s32)text) == person->id) {
             if (other_person == 0) {
                 if (club == 0 || pointer[1] == *(s32 *)club) {
                     goto L14_l;

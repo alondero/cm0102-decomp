@@ -23,9 +23,9 @@ u32 JapanRules::set_up_transfer_windows()
         }
         return result_2;
     }
-    set_rec(*(Rec6 **)(s32)&this->transfer_windows + 0, 15, 0, 6, 12, 11, 1);
-    set_rec(*(Rec6 **)(s32)&this->transfer_windows + 1, 15, 0, -1, 4, 4, 0);
-    set_rec(*(Rec6 **)(s32)&this->transfer_windows + 2, 15, 1, 6, 30, 4, 1);
+    set_rec((Rec6 *)this->transfer_windows + 0, 15, 0, 6, 12, 11, 1);
+    set_rec((Rec6 *)this->transfer_windows + 1, 15, 0, -1, 4, 4, 0);
+    set_rec((Rec6 *)this->transfer_windows + 2, 15, 1, 6, 30, 4, 1);
     result = (s8 *)(this->transfer_windows + 18);
     result[5] = 0;
     *result = 15;

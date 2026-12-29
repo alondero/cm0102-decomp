@@ -14,7 +14,7 @@ u32 StadiumObject::is_stadium_free(u32 stadium, Date *date)
     if (*self == 0) {
         return 1u;
     }
-    frame[2] = *(u32 *)stadium;
+    frame[2] = ((Stadium *)stadium)->id;
     ((T *)&frame[3])->copy_date(&frame[0], (u16 *)date);
     u32 status = here::fn_00946464((u32)&frame[2], *self, self[1], 12, (void *)(u32)compare_bookings);
     return (u32)(status == 0);

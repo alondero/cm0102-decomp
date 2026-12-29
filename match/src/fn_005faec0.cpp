@@ -13,7 +13,7 @@ void HostCountry::announce_hosts(LinkedList *entries)
         do {
             s32 value = *(s32 *)item;
             s8 value_2 = *(s8 *)(value + 30);
-            if (value_2 <= 0 && value_2 != -3 || *(u16 *)&game_year != *(u16 *)(value + 4) - 8) {
+            if (value_2 <= 0 && value_2 != -3 || (u16)game_year != *(u16 *)(value + 4) - 8) {
                 s32 value_3 = *(s32 *)value;
                 if (value_3 != FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES && (value_3 != FIFA_WORLD_CUP || *(s16 *)(value + 4) != 2006 || *(s32 *)(value + 6) != GERMANY)) {
                     if (value_2 == -1) {

@@ -17,7 +17,7 @@ s32 Goldcup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 round, s32
     } else {
         if (stage == 2) {
             if (outcome == 0) {
-                staff_records->record_individual_award(club, this->competition, *(s16 *)(fixture + 50), *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 8) + 163) + *(s16 *)(fixture + 52) * 104 + 111), (s8)here::fn_004bf850(40, 100, *(s16 *)(fixture + 52), 3));
+                staff_records->record_individual_award(club, this->competition, *(s16 *)(fixture + 50), *(s16 *)(((Cup *)*(s32 *)(this->stages + 8))->round_table + *(s16 *)(fixture + 52) * 104 + 111), (s8)here::fn_004bf850(40, 100, *(s16 *)(fixture + 52), 3));
                 return 0;
             }
             if (outcome == -1) {

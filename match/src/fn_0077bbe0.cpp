@@ -9,7 +9,7 @@ fn_0077bbe0::fn_0077bbe0(s32 news_type, s8 is_urgent)
     NewsObject2 *self = (NewsObject2 *)this;
     ClubRecords2 *date_slot;
     date_slot = (ClubRecords2 *)&self->field_cd;
-    *(s32 *)self = news_type;
+    self->field_0 = news_type;
     self->field_4 = is_urgent;
     memset((s32 *)&self->field_5, 0, 200);
     date_slot->copy_date(&game_date);

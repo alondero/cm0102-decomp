@@ -45,7 +45,7 @@ u8 League2::get_points_needed(s32 table_row, s32 importance_out)
     s32 value_23;
     s32 value_24;
     if (*(s8 *)(table_row + 17) >= this->round_count - 1 && *(s8 *)(table_row + 55) == -1) {
-        if (((Bits0_1 *)(s32)&this->field_d9)->field != 0) {
+        if (((Bits0_1 *)&this->field_d9)->field != 0) {
             table_3 = this->table;
             if (*(s8 *)(table_3 + 55) != 5) {
                 if (*(s8 *)(table_row + 4) > 0) {

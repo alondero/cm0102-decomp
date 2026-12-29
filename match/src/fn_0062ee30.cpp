@@ -8,9 +8,9 @@ void Injury::describe_current_injury(Person *player, char *out, s32 size, s32 fo
         REPORT_ERROR(injury_source, 3683);
         return;
     }
-    if (*(s32 *)player < person_count) {
+    if (player->id < person_count) {
         update_player_fitness(player);
-        s32 value = *(s32 *)(*(s32 *)player * 31 + *(s32 *)this + 14);
+        s32 value = *(s32 *)(player->id * 31 + (s32)this->field_0 + 14);
         if (value == -1) {
             format_text(out, g_009e7fd4, empty_text);
             return;

@@ -5,10 +5,10 @@ struct T {
 
 TrainingScreens *TrainingScreens::delete_training_screen(u32 flags)
 {
-    u32 self = (u32)this;
+    TrainingScreens *self = this;
     ((T *)self)->do_nothing();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (TrainingScreens *)self;
+    return self;
 }

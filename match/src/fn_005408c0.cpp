@@ -18,7 +18,7 @@ u8 get_reputation_scope(Person *person, Person *viewer)
         if (person->club != 0 && is_foreign_player(viewer, person->club->nation, 1) == 0) {
             return 3;
         }
-        if (*(s32 *)viewer < person_count - 16 && person->player != 0 && viewer->club != 0 && person->player->home_reputation + viewer->club->reputation >= 0x36b0) {
+        if (viewer->id < person_count - 16 && person->player != 0 && viewer->club != 0 && person->player->home_reputation + viewer->club->reputation >= 0x36b0) {
             return 3;
         }
     }

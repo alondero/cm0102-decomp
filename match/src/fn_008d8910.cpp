@@ -18,12 +18,12 @@ void TransferManager::post_player_removed_news(TransferOffer *offer, Person *rem
     if (club_count_2 != 0) {
         Message news(4015, 0);
         ((NewsObject *)&news)->set_value(0, *(s32 *)own_club);
-        ((NewsObject *)&news)->set_value(1, *(s32 *)buying_club);
-        ((NewsObject *)&news)->set_value(2, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(1, buying_club->id);
+        ((NewsObject *)&news)->set_value(2, person->id);
         ((NewsObject *)&news)->set_value(3, person->first_name->id);
         ((NewsObject *)&news)->set_value(4, person->second_name->id);
         ((NewsObject *)&news)->set_value(5, person->common_name->id);
-        ((NewsObject *)&news)->set_value(6, *(s32 *)removed_person);
+        ((NewsObject *)&news)->set_value(6, removed_person->id);
         ((NewsObject *)&news)->set_value(7, removed_person->first_name->id);
         ((NewsObject *)&news)->set_value(8, removed_person->second_name->id);
         ((NewsObject *)&news)->set_value(9, removed_person->common_name->id);

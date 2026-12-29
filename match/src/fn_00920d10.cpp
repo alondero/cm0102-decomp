@@ -28,7 +28,7 @@ void League::count_host_nations()
                 if (host_id != -1) {
                     continent = (Continent *)*(s32 *)(*(s32 *)g_00ae23a8 + host_id * 290 + 113);
                     if (continent != 0) {
-                        if (*(s32 *)continent == SOUTH_AMERICA) {
+                        if (continent->id == SOUTH_AMERICA) {
                             *(s8 *)&this->entry_list += 1;
                         } else {
                             if (*(s32 *)(*(s32 *)g_00ae23a8 + host_id * 290 + 113) != 0 && *(s32 *)*(s32 *)(*(s32 *)g_00ae23a8 + host_id * 290 + 113) == OCEANIA) {
@@ -53,8 +53,8 @@ void League::count_host_nations()
         s32 first_host = value;
         if (holder_nation != 0) {
             holder_continent = holder_nation->continent;
-            if (holder_continent != 0 && *(s32 *)holder_continent == SOUTH_AMERICA) {
-                s32 holder_nation_id = *(s32 *)holder_nation;
+            if (holder_continent != 0 && holder_continent->id == SOUTH_AMERICA) {
+                s32 holder_nation_id = holder_nation->id;
                 if (holder_nation_id != first_host && holder_nation_id != second_host) {
                     *(s8 *)&this->entry_list += 1;
                 }
@@ -63,8 +63,8 @@ void League::count_host_nations()
         holder_nation_again = holder->nation;
         if (holder_nation_again != 0) {
             continent_again = holder_nation_again->continent;
-            if (continent_again != 0 && *(s32 *)continent_again == OCEANIA) {
-                s32 nation_id_again = *(s32 *)holder_nation_again;
+            if (continent_again != 0 && continent_again->id == OCEANIA) {
+                s32 nation_id_again = holder_nation_again->id;
                 if (nation_id_again != first_host && nation_id_again != second_host) {
                     *(s8 *)((s32)this + 239) += 1;
                 }

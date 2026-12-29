@@ -13,14 +13,14 @@ void Awol::post_awol_news(Person *person, Club *club, s8 kind, s16 days)
     Club *club_4;
     if (person != 0 && person->club != 0 && person->player != 0 && club != 0) {
         Message news(3013, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
-        ((NewsObject *)&news)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&news)->set_value(4, club->id);
         club_4 = person->club;
         if (club_4 != 0) {
-            ((NewsObject *)&news)->set_value(5, *(s32 *)club_4);
+            ((NewsObject *)&news)->set_value(5, club_4->id);
         } else {
             ((NewsObject *)&news)->set_value(5, -1);
         }
@@ -30,7 +30,7 @@ void Awol::post_awol_news(Person *person, Club *club, s8 kind, s16 days)
         if (club_3 != 0) {
             nation_3 = club_3->nation;
             if (nation_3 != 0) {
-                ((NewsObject *)&news)->set_value(8, *(s32 *)nation_3);
+                ((NewsObject *)&news)->set_value(8, nation_3->id);
                 goto L15_l;
             }
         }

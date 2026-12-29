@@ -27,11 +27,11 @@ void PlayerRegen::send_youth_signing_news(Person *person, Club *club)
     ability_level = 0;
     if (person != 0 && club != 0) {
         Message message(3022, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&message)->set_value(0, person->id);
         ((NewsObject *)&message)->set_value(1, person->first_name->id);
         ((NewsObject *)&message)->set_value(2, person->second_name->id);
         ((NewsObject *)&message)->set_value(3, person->common_name->id);
-        ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&message)->set_value(4, club->id);
         ((NewsObject *)&message)->set_value(5, *(s8 *)&person->year_of_birth);
         ((NewsObject *)&message)->set_value(6, club->training > 15);
         coach_slot = -1;
@@ -96,7 +96,7 @@ void PlayerRegen::send_youth_signing_news(Person *person, Club *club)
         } else {
             ((NewsObject *)&message)->set_value(7, 0);
         }
-        ((NewsObject *)&message)->set_value(8, *(s32 *)reporter);
+        ((NewsObject *)&message)->set_value(8, reporter->id);
         ((NewsObject *)&message)->set_value(9, reporter->first_name->id);
         ((NewsObject *)&message)->set_value(10, reporter->second_name->id);
         ((NewsObject *)&message)->set_value(11, reporter->common_name->id);

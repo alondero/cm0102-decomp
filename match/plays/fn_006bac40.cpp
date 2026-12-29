@@ -85,7 +85,7 @@ u32 MatchEng::resolve_pending_foul()
     }
     player_ptr = (s32)&this->offending_player;
     if (*(s8 *)foul_type_ptr == 8) {
-        ((T *)this->commentary)->add_match_event(0x20ee, (s32)this, *(s8 *)(*(s32 *)player_ptr + 46), *(s8 *)(*(s32 *)player_ptr + 39), -1, -1, 0);
+        ((T *)this->commentary)->add_match_event(0x20ee, (s32)this, ((MatchPl *)*(s32 *)player_ptr)->squad_index, ((MatchPl *)*(s32 *)player_ptr)->team_side, -1, -1, 0);
         *(s8 *)((s32)this + this->offending_player->team_side * 54 + 0xf5ca) += 1;
         this->offending_player->field_13++;
         this->ball_column = this->foul_spot_column;

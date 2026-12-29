@@ -10,8 +10,8 @@ void NationAwards::run_daily_awards_australia_rules(Date *date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(20, 5, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+    *(Words2 *)text = *(Words2 *)&Date(20, 5, year_of(date), -1);
+    if (*(Date *)text == *date) {
         award_best_competition_players(AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, date, (Club *)*(s32 *)(this->awards + 16), -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, date, (Club *)*(s32 *)(this->awards + 20), 21, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(AUSTRALIAN_NATIONAL_SOCCER_LEAGUE, date, (Club *)*(s32 *)(this->awards + 24), -1, 1, 17, -1, -1, -1, -1);

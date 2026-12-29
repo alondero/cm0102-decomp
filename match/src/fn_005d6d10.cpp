@@ -49,7 +49,7 @@ void update_squad_relationships()
     }
     if (game_date.day % 50 != 0) {
         person = (Person *)*(s32 *)g_00ae23bc;
-        s32 end = (s32)&person[person_count] - 1870;
+        s32 end = (s32)&person[person_count - 17];
         if ((u32)person < end) {
             do {
                 if (person->player != 0 && person->preferences != 0) {
@@ -85,7 +85,7 @@ void update_squad_relationships()
                                     teammate = *squad;
                                     if (person != teammate && teammate != 0 && is_disliked_person_of(teammate, person) != 0) {
                                         other = club_now->squad[slot];
-                                        if (other != 0 && game_date.day % 14 + *(s32 *)person == 0) {
+                                        if (other != 0 && game_date.day % 14 + person->id == 0) {
                                             if (other == club_now->manager) {
                                                 post_friction_news(person, other, 0);
                                                 coach_contract->add_complaint(0x2000, 0);

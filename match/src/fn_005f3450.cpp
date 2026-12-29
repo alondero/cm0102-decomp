@@ -22,13 +22,13 @@ fn_005f3450_005f3600::fn_005f3450_005f3600(u32 year, u32 competition)
     *(u8 *)(self + 0x49) = 7;
     *(u8 *)(self + 0x50) = 0x0f;
     *(u8 *)(self + 0x51) = 0x0c;
-    if (((League *)(s32 *)self)->load_stored_league(1) == 0) {
+    if (((League *)self)->load_stored_league(1) == 0) {
         *(u16 *)(self + 0xd9) = 0x28;
         *(s8 *)(self + 0x44) = -1;
         *(u32 *)(self + 0x30) = 0xffffffffu;
         *(u32 *)(self + 0x2c) = 0x14;
         *(u32 *)(self + 0xc) = (u32)(u64)allocate(0x50);
-        child = (CompStats *)(u32)(new fn_0049ee70(self));
+        child = (CompStats *)new fn_0049ee70(self);
         *(u32 *)(self + 8) = (u32)child;
         if (child == 0) {
             {
@@ -37,17 +37,17 @@ fn_005f3450_005f3600::fn_005f3450_005f3600(u32 year, u32 competition)
                 split_path(hol_cup_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x54);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
         } else {
-            if (((HolCup *)(void *)self)->set_competition_rules() == 0) {
+            if (((HolCup *)self)->set_competition_rules() == 0) {
                 {
                     char file_name_1[256];
                     char file_type_2[256];
                     split_path(hol_cup_source, 0, 0, file_name_1, file_type_2);
                     print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x5b);
                     show_message(error_title, message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
             } else {
                 *(u32 *)(self + 0x45) = 0;

@@ -17,7 +17,7 @@ void unpack_staff_attributes(u8 *source, Person *unused, u8 *destination, u8 *ma
     *(s16 *)(out + 30) = (s16)(s8)source[0x1f];
     *(s16 *)(out + 33) = (s16)(s8)source[0x20];
     *(s16 *)(out + 36) = (s16)(s8)source[0x22];
-    if ((u32)marker != 0) {
+    if (marker != 0) {
         *marker = 0x0d;
     }
     *(s16 *)(out + 39) = (s16)(s8)source[0x11];

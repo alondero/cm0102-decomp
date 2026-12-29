@@ -27,7 +27,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
     float v7;
     s32 v8;
     s32 v9;
-    s32 v10;
+    StaffContracts *v10;
     s32 v11;
     s32 v12;
     s32 v13;
@@ -125,8 +125,8 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
     v49 = 1;
     v92 = 0.25;
     if (a1 != 0) {
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)v103 + 10) += a6;
-        v102 = *(s32 *)a1 * 73 + *(s32 *)v103 + 10;
+        *(s16 *)(a1->id * 73 + (s32)v103->club_records + 10) += a6;
+        v102 = a1->id * 73 + (s32)v103->club_records + 10;
         v101 = *(s16 *)v102;
         if (v101 < 1) {
             v100 = 1;
@@ -167,7 +167,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
             v96 = self[2];
             v49 = 1;
             if (v96 > 0) {
-                v99 = *(s32 *)a7;
+                v99 = a7->id;
                 v98 = *self + 16;
                 do {
                     if (*(s32 *)(v98 - 8) == v99 && *(s8 *)v98 == 2) {
@@ -265,10 +265,10 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
     v1 = 0;
     while (v1 < 50) {
         v3 = a1->squad[v1];
-        if (v3 != 0 && v3->player != 0 && *(s32 *)v3 < person_count) {
-            v10 = contract_manager_2->find_contract_with_club(v3, a1);
+        if (v3 != 0 && v3->player != 0 && v3->id < person_count) {
+            v10 = (StaffContracts *)contract_manager_2->find_contract_with_club(v3, a1);
             if (v10 != 0) {
-                v88 = random_below(*(s8 *)(v10 + 61) + 150);
+                v88 = random_below(v10->happiness + 150);
                 if (v88 >= random_below(100)) {
                     if ((s8)(a3 & 1) != 0) {
                         adjust_player_morale(v3, 5, 1);
@@ -316,20 +316,20 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                         if ((a3 & 512) != 0 && a7 != v3) {
                             adjust_player_morale(a7, -8, 1);
                             v75 = a7->temperament * 3 - 100;
-                            v76 = *(s8 *)(v10 + 68);
+                            v76 = v10->mood;
                             v77 = v76 + v75;
                             if (v77 > 100) {
-                                *(s8 *)(v10 + 68) = 100;
+                                v10->mood = 100;
                             } else if (v77 < -100) {
-                                *(s8 *)(v10 + 68) = -100;
+                                v10->mood = -100;
                             } else {
-                                *(s8 *)(v10 + 68) = v76 + v75;
+                                v10->mood = v76 + v75;
                             }
                             if (random_below(a7->professionalism) == 0) {
                                 v74 = random_below(a7->temperament);
                                 if (v74 == 0) {
                                     add_disliked_person(v3, a1->manager, v74);
-                                    ((StaffContracts *)v10)->add_complaint(8, 0);
+                                    v10->add_complaint(8, 0);
                                     goto L112_l;
                                 }
                                 goto L111_l;
@@ -355,8 +355,8 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                     }
                 L112_l:;
                     ;
-                    if ((s8)(a3 & 64) != 0 && *(u8 *)(*(s32 *)v3 * 79 + (s32)person_contract_index + 10) < 50 && random_below(v3->professionalism) == 0) {
-                        v84 = *(s32 *)v3 * 79 + (s32)person_contract_index + 10;
+                    if ((s8)(a3 & 64) != 0 && *(u8 *)(v3->id * 79 + (s32)person_contract_index + 10) < 50 && random_below(v3->professionalism) == 0) {
+                        v84 = v3->id * 79 + (s32)person_contract_index + 10;
                         *(s8 *)v84 += random_below(20);
                     }
                     if (a7 != 0) {
@@ -395,7 +395,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                 ;
                                 v68 = *self;
                                 for (v67 = 0; v67 < self[2]; v67 = v67 + 1) {
-                                    if (*(s32 *)(v68 + 16 - 8) == *(s32 *)a7 && *(s8 *)(v68 + 16) == 2) {
+                                    if (*(s32 *)(v68 + 16 - 8) == a7->id && *(s8 *)(v68 + 16) == 2) {
                                         goto L175_l;
                                     }
                                     v68 = v68 + 23;
@@ -430,7 +430,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                             }
                                             v56->work_rate = v54;
                                         }
-                                        *(s8 *)(*(s32 *)a7 * 79 + (s32)person_contract_index + 10) = 0;
+                                        *(s8 *)(a7->id * 79 + (s32)person_contract_index + 10) = 0;
                                     }
                                 }
                             L175_l:;
@@ -450,7 +450,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                         add_disliked_person(a7, a1->manager, 1);
                                         ((StaffContracts *)v2)->add_complaint(8, 0);
                                     } else {
-                                        if (*(s32 *)(v10 + 69) == 0 && a7->player->morale > random_below(30) + 10 && v43 == 0) {
+                                        if (v10->field_45 == 0 && a7->player->morale > random_below(30) + 10 && v43 == 0) {
                                             ((Media *)self)->add_player_quoted_news(a7, a1, (s16)a2, 2);
                                         }
                                         if ((s16)v11 != 0) {
@@ -460,7 +460,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                         }
                                     }
                                     if (random_below(a7->temperament) == 0) {
-                                        if (((s16)a2 == 30 || (s16)a2 == 32) && ((*(s32 *)(v10 + 69) & 0x40000) != 0 || random_below(a7->pressure) == 0)) {
+                                        if (((s16)a2 == 30 || (s16)a2 == 32) && ((v10->field_45 & 0x40000) != 0 || random_below(a7->pressure) == 0)) {
                                             if (v43 != 0) {
                                                 ((T *)self)->add_transfer_rumour_reaction((s32)a7, (s32)a1, 3, a2);
                                             } else {
@@ -469,10 +469,10 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                         } else if ((s16)v11 == 0 && v43 == 0) {
                                             ((T *)self)->add_transfer_rumour_reaction((s32)a7, (s32)a1, 0, a2);
                                         }
-                                        v50 = *(s32 *)a7 * 79 + (s32)person_contract_index + 10;
+                                        v50 = a7->id * 79 + (s32)person_contract_index + 10;
                                         *(s8 *)v50 += random_below(15);
                                     }
-                                    if (((s16)a2 == 1 || (s16)a2 == 30 || (s16)a2 == 3) && v43 == 0 && ((T *)g_00ad9c6c)->is_person_awol((s32)a7, 0) == 0 && ((TransferManager *)(T *)g_00de1f54)->get_agreed_future_move(a7, 0) == 0 && random_below(a7->loyalty) == 0 && random_below(a7->pressure) == 0 && is_foreign_player(a7, a1->nation, 1) != 0 && *(s8 *)(v10 + 68) < -50) {
+                                    if (((s16)a2 == 1 || (s16)a2 == 30 || (s16)a2 == 3) && v43 == 0 && ((T *)g_00ad9c6c)->is_person_awol((s32)a7, 0) == 0 && ((TransferManager *)(T *)g_00de1f54)->get_agreed_future_move(a7, 0) == 0 && random_below(a7->loyalty) == 0 && random_below(a7->pressure) == 0 && is_foreign_player(a7, a1->nation, 1) != 0 && v10->mood < -50) {
                                         ((Awol *)(T *)g_00ad9c6c)->send_person_awol(a7, 0, 0);
                                         goto L405_l;
                                     }
@@ -486,7 +486,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                             goto L405_l;
                                         }
                                     }
-                                    if (*(s32 *)(v10 + 69) == 0 && a7->player->morale > random_below(40) + 15 && (s16)v11 == 0 && v43 == 0) {
+                                    if (v10->field_45 == 0 && a7->player->morale > random_below(40) + 15 && (s16)v11 == 0 && v43 == 0) {
                                         ((Media *)self)->add_player_quoted_news(a7, a1, (s16)a2, 2);
                                         goto L405_l;
                                     }
@@ -523,7 +523,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                     } else {
                                         ((T *)self)->add_transfer_rumour_reaction((s32)a7, (s32)a1, 1, a2);
                                     }
-                                    v42 = *(s32 *)a7 * 79 + (s32)person_contract_index + 10;
+                                    v42 = a7->id * 79 + (s32)person_contract_index + 10;
                                     *(s8 *)v42 += random_below(15);
                                     goto L405_l;
                                 }
@@ -610,7 +610,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                         }
                         if ((a3 & 256) != 0) {
                             if (v3 == a7) {
-                                if ((s16)v11 == 19 && (*(s32 *)(v10 + 69) & 0x2000000) != 0) {
+                                if ((s16)v11 == 19 && (v10->field_45 & 0x2000000) != 0) {
                                     v35 = 0;
                                     v37 = (s32 *)a1->squad;
                                     v36 = 50;
@@ -639,10 +639,10 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                         a7->player->dirtiness += 1;
                                     }
                                 }
-                                if ((*(s32 *)(v10 + 69) & 0x40000) != 0) {
+                                if ((v10->field_45 & 0x40000) != 0) {
                                     v34 = random_below(a7->pressure);
                                     if (v34 > random_below(8)) {
-                                        ((StaffContracts *)v10)->clear_complaint(0x40000);
+                                        v10->clear_complaint(0x40000);
                                     }
                                 }
                                 if (random_below(a7->player->work_rate) == 0) {
@@ -651,7 +651,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                         if (random_below(a7->player->work_rate) != 0) {
                                             a7->player->work_rate -= 1;
                                         }
-                                        v32 = *(s32 *)a7 * 79 + (s32)person_contract_index + 10;
+                                        v32 = a7->id * 79 + (s32)person_contract_index + 10;
                                         *(s8 *)v32 += random_below(15);
                                         goto L330_l;
                                     }
@@ -661,7 +661,7 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                     v30 = random_below(a7->player->work_rate);
                                     if (v30 > random_below(40)) {
                                         v28 = person_contract_index;
-                                        v29 = *(s32 *)a7 * 79;
+                                        v29 = a7->id * 79;
                                         v27 = v29 + (s32)v28 + 10;
                                         if (*(s8 *)(v29 + (s32)v28 + 10) != 0) {
                                             *(s8 *)v27 = 0;
@@ -682,15 +682,15 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                             L330_l:;
                                 ;
                                 if (v7 > a5 + 0.5) {
-                                    if (*(u8 *)(*(s32 *)v3 * 79 + (s32)person_contract_index + 10) < 50 && random_below(v3->professionalism + 10) == 0) {
-                                        v23 = *(s32 *)v3 * 79 + (s32)person_contract_index + 10;
+                                    if (*(u8 *)(v3->id * 79 + (s32)person_contract_index + 10) < 50 && random_below(v3->professionalism + 10) == 0) {
+                                        v23 = v3->id * 79 + (s32)person_contract_index + 10;
                                         *(s8 *)v23 += random_below(20);
                                     }
                                     v22 = random_below(a7->loyalty);
                                     if (v22 > random_below(40)) {
                                         ((Media *)self)->add_player_response_news(a7, a1, a2, 0);
-                                        if ((s16)v11 == 10 && (*(s32 *)(v10 + 69) & 0x4000000) != 0) {
-                                            ((StaffContracts *)v10)->clear_complaint(0x4000000);
+                                        if ((s16)v11 == 10 && (v10->field_45 & 0x4000000) != 0) {
+                                            v10->clear_complaint(0x4000000);
                                         }
                                     }
                                     v21 = random_below(a7->ambition);
@@ -705,11 +705,11 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                         goto L405_l;
                                     }
                                 } else {
-                                    v14 = *(s32 *)v3;
+                                    v14 = v3->id;
                                     v15 = v14 * 5;
                                     if (v7 < a5 - 0.5) {
                                         if (*(u8 *)(v15 * 16 + (s32)person_contract_index - v14 + 10) < 50 && random_below(v3->professionalism) == 0) {
-                                            v19 = *(s32 *)v3 * 79 + (s32)person_contract_index + 10;
+                                            v19 = v3->id * 79 + (s32)person_contract_index + 10;
                                             *(s8 *)v19 += random_below(-v3->professionalism + 30);
                                         }
                                         v18 = random_below(a7->loyalty);
@@ -729,14 +729,14 @@ s32 Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4, float a5, 
                                         }
                                     } else {
                                         if (*(u8 *)(v15 * 16 + (s32)person_contract_index - v14 + 10) < 50 && random_below(v3->professionalism + 5) == 0) {
-                                            v13 = *(s32 *)v3 * 79 + (s32)person_contract_index + 10;
+                                            v13 = v3->id * 79 + (s32)person_contract_index + 10;
                                             *(s8 *)v13 += random_below(20);
                                         }
                                         v12 = random_below(a7->loyalty);
                                         if (v12 > random_below(20)) {
                                             ((Media *)self)->add_player_response_news(a7, a1, a2, 0);
-                                            if ((s16)v11 == 10 && (*(s32 *)(v10 + 69) & 0x4000000) != 0) {
-                                                ((StaffContracts *)v10)->clear_complaint(0x4000000);
+                                            if ((s16)v11 == 10 && (v10->field_45 & 0x4000000) != 0) {
+                                                v10->clear_complaint(0x4000000);
                                             }
                                         }
                                         v9 = random_below(a7->ambition);

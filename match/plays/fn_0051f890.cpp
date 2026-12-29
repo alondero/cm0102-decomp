@@ -32,7 +32,7 @@ s8 Cup::update_on_date(s32 date, s32 after_matches)
     s32 stage;
     s32 value_8;
     value_8 = *(s32 *)(date + 4);
-    Date &unused = *(new (text_2) Date(*(Date *)(s32 *)date));
+    Date &unused = *(new (text_2) Date(*(Date *)date));
     stage = 0;
     if (this->group_index == -1) {
         if (*(s8 *)&this->table_entries != 0) {
@@ -45,10 +45,10 @@ s8 Cup::update_on_date(s32 date, s32 after_matches)
                 } while (stage <= this->current_stage);
             }
             if (this->current_stage < this->field_2c - 1) {
-                ((V28_1 *)(s32)this)->call();
+                ((V28_1 *)this)->call();
             } else if (this->field_4c == 0) {
                 ((ClubHistory *)club_history)->record_season((s32)this);
-                ((V30_2 *)(s32)this)->call();
+                ((V30_2 *)this)->call();
                 statistics_2 = this->statistics;
                 if (statistics_2 != 0) {
                     statistics_2->update_season_end_records();

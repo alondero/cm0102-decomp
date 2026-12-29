@@ -32,16 +32,16 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
         if (score > 0 && score > *(u32 *)(last_entry + 104)) {
             format_person_name((Person *)person, frame.out, 200, 1);
             fn_009466d0((char *)&held70, frame.out, 50);
-            club = (Club *)*(s32 *)(person + 57);
+            club = ((Person *)person)->club;
             *(s8 *)((u8 *)&held70 + 49) = 0;
             if (club != 0) {
                 format_team_name(club, 0, frame.out_name, 200, 1, 1);
             } else {
                 *(s8 *)(u8 (*)[200])(s32)frame.out_name = 0;
             }
-            s32 club_2 = *(s32 *)(person + 36);
+            Club *club_2 = (Club *)((Person *)person)->national_job_nation;
             if (club_2 != 0) {
-                format_team_name((Club *)club_2, 0, frame.text_cc, 200, 1, 1);
+                format_team_name(club_2, 0, frame.text_cc, 200, 1, 1);
                 value = *(s8 *)(u8 (*)[200])(s32)frame.text_cc;
             } else {
                 value = 0;
@@ -63,10 +63,10 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
             held70.time = fn_00946ebb(0);
             held70.key = random_seed;
             held70.stamp = score;
-            ((ClubRecords2 *)(u32)((u8 *)&held70 + 112))->copy_date(&game_date);
+            ((ClubRecords2 *)((u8 *)&held70 + 112))->copy_date(&game_date);
             s32 count = 0;
             s32 value_2 = table + 108;
-            while (strcmp((char *)(s8 *)(value_2 - 108), (char *)&held70) != 0 || *(s32 *)value_2 != held70.key || *(s16 *)((u8 *)&held70 + 114) != *(s16 *)(value_2 + 6) || *(s16 *)((u8 *)&held70 + 112) != *(s16 *)(value_2 + 4)) {
+            while (strcmp((char *)(value_2 - 108), (char *)&held70) != 0 || *(s32 *)value_2 != held70.key || *(s16 *)((u8 *)&held70 + 114) != *(s16 *)(value_2 + 6) || *(s16 *)((u8 *)&held70 + 112) != *(s16 *)(value_2 + 4)) {
                 count++;
                 value_2 += 120;
                 if (count >= 99) {
@@ -75,7 +75,7 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
                     *(s32 *)(last_entry + 100) = held70.time;
                     *(u32 *)(last_entry + 104) = held70.stamp;
                     *(s32 *)(last_entry + 108) = held70.key;
-                    ((ClubRecords2 *)(last_entry + 112))->copy_date((Date *)(u32)((u8 *)&held70 + 112));
+                    ((ClubRecords2 *)(last_entry + 112))->copy_date((Date *)((u8 *)&held70 + 112));
                     here::fn_00945333(table, 100, 120, (u32)compare_fame_entries);
                     result = 1;
                     return result;

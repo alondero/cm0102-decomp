@@ -15,13 +15,13 @@ void FifaRankings::update_rankings_for_date(Date *date)
         u8 result = ((DbFiles *)value)->month_index();
         ((T *)((s32)this + 5))->copy_date((u32)values, value);
         for (s32 nation = 0; nation < nation_count; nation++) {
-            s8 value_2 = *(s8 *)(*(s32 *)this + nation * 44 + 10) - 1;
+            s8 value_2 = *(s8 *)((s32)this->field_0 + nation * 44 + 10) - 1;
             if (value_2 >= 0) {
                 s32 value_3 = value_2;
                 s32 value_4 = value_3 * 5;
                 s32 count = value_3 + 1;
                 do {
-                    text = (char *)*(s32 *)this;
+                    text = this->field_0;
                     s32 value_5 = *(s32 *)((s32)text + nation * 44 + 4);
                     s32 value_6 = (s32)text + nation * 44;
                     s32 value_7 = value_4 + value_5;
@@ -32,14 +32,14 @@ void FifaRankings::update_rankings_for_date(Date *date)
                         s32 value_10 = *(s16 *)(value_6 + 10) * 5 + value_5 - 5;
                         *(s32 *)value_7 = *(s32 *)value_10;
                         *(s8 *)(value_7 + 4) = *(s8 *)(value_10 + 4);
-                        *(s16 *)(*(s32 *)this + nation * 44 + 10) -= 1;
+                        *(s16 *)((s32)this->field_0 + nation * 44 + 10) -= 1;
                     }
                     value = (s32)date;
                     value_4 -= 5;
                     count--;
                 } while (count != 0);
             }
-            here::fn_00945333(*(s32 *)(*(s32 *)this + nation * 44 + 4), *(s16 *)(*(s32 *)this + nation * 44 + 10), 5, (u32)compare_results_by_points);
+            here::fn_00945333(*(s32 *)((s32)this->field_0 + nation * 44 + 4), *(s16 *)((s32)this->field_0 + nation * 44 + 10), 5, (u32)compare_results_by_points);
         }
         s32 nation_count_2 = nation_count;
         if (result == (u8)this->update_month && *(s16 *)(value + 2) != g_00dd6eca) {
@@ -52,10 +52,10 @@ void FifaRankings::update_rankings_for_date(Date *date)
                     do {
                         value_12 -= 4;
                         count_3--;
-                        *(s32 *)(value_12 + *(s32 *)this + 4) = *(s32 *)(value_12 + *(s32 *)this);
+                        *(s32 *)(value_12 + (s32)this->field_0 + 4) = *(s32 *)(value_12 + (s32)this->field_0);
                     } while (count_3 != 0);
                     count_2++;
-                    *(s32 *)(value_11 + *(s32 *)this + 20) = 0;
+                    *(s32 *)(value_11 + (s32)this->field_0 + 20) = 0;
                     value_11 += 44;
                 } while (count_2 < nation_count);
             }

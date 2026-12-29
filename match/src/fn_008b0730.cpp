@@ -9,8 +9,8 @@ static __forceinline void cm_row(u32 target, u32 index, u32 flags)
 
 void TrainingEditSession::get_formation_positions(u32 target)
 {
-    u32 self = (u32)this;
-    u8 mode = *(u8 *)(self + 0x25c);
+    TrainingEditSession *self = this;
+    u8 mode = self->field_25c;
     if (mode == 0) {
         cm_row(target, 0u, 1u);
         cm_row(target, 1u, 0x804u);

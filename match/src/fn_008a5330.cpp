@@ -26,14 +26,14 @@ inline s8 allowed(s32 v3, s8 i)
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    here::fn_00944cff((u32)((u8 *)&tactics_screens_source), 0, 0, (s32)file_name, (s32)file_type);
-                    here::fn_00944c9f((u32)((u8 *)&message_text), (u32)((u8 *)&error_format), here::fn_0090d130(), file_name, file_type, 0x1b8e);
-                    here::fn_005e8290((u32)((u8 *)&error_title), (u32)((u8 *)&message_text), 0);
+                    here::fn_00944cff((u32)(((u8 *)&tactics_screens_source)), 0, 0, (s32)file_name, (s32)file_type);
+                    here::fn_00944c9f((u32)(((u8 *)&message_text)), (u32)(((u8 *)&error_format)), here::fn_0090d130(), file_name, file_type, 0x1b8e);
+                    here::fn_005e8290((u32)(((u8 *)&error_title)), (u32)(((u8 *)&message_text)), 0);
                     *(s32 *)((u8 *)&left_button_down) = 0;
                 }
         return 0;
     }
-    if (*(s32 *)(v3 + 3553) == 0 || i < (s8)((((Bits0_4 *)(v3 + 3551))->field + 11))) return 1;
+    if (*(s32 *)(v3 + 3553) == 0 || i < (s8)(((((Bits0_4 *)(v3 + 3551))->field + 11)))) return 1;
     return 0;
 }
 
@@ -383,7 +383,7 @@ void draw_player_instructions()
                                     format_person_name(shirt_person, out, 200, 2);
                                     here::fn_00944c9f((u32)text_buffer, (u32)text_format, (u32)out);
                                 }
-                                if (is_human_club((Club *)*(s32 *)state) != 0) {
+                                if (is_human_club(state->field_0) != 0) {
                                     ((T *)&screens)->add_button(table_2, 4, 13, 1, 0, 1, 2, yellow_colour, (u32)text_buffer, 2012, (s32)shirt_person);
                                 } else {
                                     ((T *)&screens)->add_button(table_2, 4, 13, 1, 0, 1, 2, yellow_colour, (u32)text_buffer, 2007, (s32)shirt_person);

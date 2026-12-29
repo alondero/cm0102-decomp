@@ -37,7 +37,7 @@ s32 Tactics::remove_player_from_tactics(Club *club, Person *person, s32 reserve,
     s32 removed = 0;
     while (offset < 80) {
         s32 entry = slot * 145 + offset + (s32)this->club_tactics + 2;
-        if (*(s32 *)entry == *(s32 *)person) {
+        if (*(s32 *)entry == person->id) {
             *(s32 *)entry = -1;
             removed = 1;
         }

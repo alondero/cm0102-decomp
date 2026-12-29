@@ -33,7 +33,7 @@ void open_staff_note_page(Person *person)
             reason = *(s8 *)(note + 275);
         }
         draft = g_00b7433c->get_draft_text(manager);
-        screens.set_page_value(0, *(s32 *)person, 0);
+        screens.set_page_value(0, person->id, 0);
         screens.set_page_value(1, (u32)&game_date, 0);
         screens.set_page_value(2, reminder_period, 0);
         screens.set_page_value(3, reason, 0);

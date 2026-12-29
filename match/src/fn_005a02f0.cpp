@@ -11,8 +11,8 @@ struct T {
 
 void Finance::post_club_news(s32 club_index)
 {
-    u32 unused_this = (u32)this;
+    Finance *unused_this = this;
     Message o_buffer(0x1783u, 0u);
     ((NewsObject *)&o_buffer)->set_value(0u, (u32)club_index);
-    ((NewsObject *)(T *)*(void **)g_00b7431c)->send_to_club((char *)&o_buffer, &clubs[(u32)club_index]);
+    ((NewsObject *)*(void **)g_00b7431c)->send_to_club((char *)&o_buffer, &clubs[(u32)club_index]);
 }

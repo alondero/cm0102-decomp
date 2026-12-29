@@ -37,10 +37,10 @@ s32 create_world_club_comps(s32 continent)
             show_message(message_title, message_body, 0);
             result = 0;
         } else {
-            *(s32 *)*(s32 *)(continent + 16) = (s32)(u32)(new fn_00929140(Yr(game_year), (s32)&competitions[FIFA_CLUB_WORLD_CHAMPIONSHIP]));
-            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)(u32)(new fn_0092b4b0(Yr(game_year), (s32)&competitions[WORLD_CLUB_CUP]));
+            *(s32 *)*(s32 *)(continent + 16) = (s32)new fn_00929140(Yr(game_year), (s32)&competitions[FIFA_CLUB_WORLD_CHAMPIONSHIP]);
+            *(s32 *)(*(s32 *)(continent + 16) + 4) = (s32)new fn_0092b4b0(Yr(game_year), (s32)&competitions[WORLD_CLUB_CUP]);
             if (INTER_AMERICAN_CUP != -1) {
-                *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)(u32)(new fn_00632080(Yr(game_year), (s32)&competitions[INTER_AMERICAN_CUP]));
+                *(s32 *)(*(s32 *)(continent + 16) + 8) = (s32)new fn_00632080(Yr(game_year), (s32)&competitions[INTER_AMERICAN_CUP]);
             }
             Date date(20, 5, 2001, -1);
             *(s16 *)(continent + 21) = date.day;

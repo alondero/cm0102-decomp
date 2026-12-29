@@ -50,17 +50,17 @@ void ContractManager::post_transfer_interest_news(Person *person, Club *club)
         List list;
         if (contract != 0) {
             Message message(3050, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)club);
-            ((NewsObject *)&message)->set_value(1, *(s32 *)person);
+            ((NewsObject *)&message)->set_value(0, club->id);
+            ((NewsObject *)&message)->set_value(1, person->id);
             ((NewsObject *)&message)->set_value(2, person->first_name->id);
             ((NewsObject *)&message)->set_value(3, person->second_name->id);
             ((NewsObject *)&message)->set_value(4, person->common_name->id);
-            ((NewsObject *)&message)->set_value(5, *(s32 *)club->manager);
+            ((NewsObject *)&message)->set_value(5, club->manager->id);
             ((NewsObject *)&message)->set_value(6, club->manager->first_name->id);
             ((NewsObject *)&message)->set_value(7, club->manager->second_name->id);
             ((NewsObject *)&message)->set_value(8, club->manager->common_name->id);
             ((NewsObject *)&message)->set_value(9, contract->field_45);
-            ((NewsObject *)&message)->set_value(10, (s8)((Bits4_4 *)(s32)&contract->squad_status)->field);
+            ((NewsObject *)&message)->set_value(10, (s8)((Bits4_4 *)&contract->squad_status)->field);
             ((NewsObject *)&message)->set_value(11, get_player_position_mask(person->player));
             ((NewsObject *)&message)->set_value(12, random_below(2));
             has_first_contract_flag_2 = has_first_contract_flag(person, club);
@@ -169,7 +169,7 @@ void ContractManager::post_transfer_interest_news(Person *person, Club *club)
             L53_l:;
                 ;
                 ((NewsObject *)&message)->set_value(count, has_first_contract_flag_2 == 0);
-                transfer_manager = (TransferManager *)(g_00de1f54);
+                transfer_manager = (TransferManager *)g_00de1f54;
                 if (transfer_manager != 0 && person->player != 0) {
                     found_count = transfer_manager->collect_clubs_for_person(person, 538, (u32)interested_clubs, 30);
                 } else {

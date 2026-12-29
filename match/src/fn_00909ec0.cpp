@@ -6,8 +6,8 @@ s16 get_conference_code(Club *club)
     char file_name[256];
     Competition *division;
     division = club->division;
-    if (division != 0 && *(s32 *)division == AMERICAN_MAJOR_LEAGUE) {
-        s32 club_id = *(s32 *)club;
+    if (division != 0 && division->id == AMERICAN_MAJOR_LEAGUE) {
+        s32 club_id = club->id;
         if (club_id == NEW_ENGLAND_REVOLUTION || club_id == NY_NJ_METROSTARS || club_id == WASHINGTON_DC_UNITED || club_id == MIAMI_FUSION_FC) {
             return 1043;
         }

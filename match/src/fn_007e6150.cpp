@@ -13,10 +13,10 @@ fn_007e6150::~fn_007e6150()
     Person *first_child;
     first_child = self->favourite_staff[2];
     if (first_child != 0) {
-        ((V0_0 *)(s32)first_child)->call(1);
+        ((V0_0 *)first_child)->call(1);
     }
     second_child = self->disliked_staff[0];
     if (second_child != 0) {
-        ((V0_0 *)(s32)second_child)->call(1);
+        ((V0_0 *)second_child)->call(1);
     }
 }

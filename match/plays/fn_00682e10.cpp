@@ -14,12 +14,12 @@ void Cup::pay_prize_money()
     s8 value = this->field_e1;
     if (value != 2) {
         if (value == 3) {
-            text = (char *)(g_00adadfc);
+            text = (char *)g_00adadfc;
             if (text == 0) {
                 REPORT_ERROR(league_source, 479);
                 return;
             }
-            ((V6c_0 *)((s32 *)text)[*(s32 *)this->competition])->call((s32)this);
+            ((V6c_0 *)((s32 *)text)[this->competition->id])->call((s32)this);
             return;
         }
         s16 team_count = this->team_count;

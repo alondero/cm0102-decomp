@@ -30,7 +30,7 @@ void WorldCup::rank_entrants()
         } while (next < this->qualifier_count);
     }
     here::fn_00945333((s32)sorted, this->qualifier_count, 4, (u32)compare_club_reputation_nulls_last);
-    this->statistics->add_club_result((Club *)*(s32 *)sorted, 1);
+    this->statistics->add_club_result((Club *)sorted->field_0, 1);
     this->statistics->add_club_result(sorted->competition, 2);
     this->statistics->add_club_result((Club *)sorted->club_id, 3);
     this->statistics->add_club_result(sorted->stages, 4);
@@ -63,7 +63,7 @@ void WorldCup::rank_entrants()
     this->statistics->add_club_result(sorted->field_78, 25);
     this->statistics->add_club_result(sorted->field_7c, 25);
     for (s16 j = 0; j < this->qualifier_count; j++) {
-        competition_manager->set_nation_competition((Nation *)*(s32 *)(((s32 *)sorted)[j] + 83), this->competition);
+        competition_manager->set_nation_competition(((Club *)((s32 *)sorted)[j])->nation, this->competition);
     }
     free_memory((s32)sorted);
 }

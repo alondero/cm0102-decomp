@@ -60,7 +60,7 @@ extern "C" void fn_00950ecb(s32 operation, u32 *record, u16 *codepage_pointer)
             flags_1 &= 0xfffffffeu;
             scratch.flags = flags_1;
         }
-        here::fn_009529d2((u32 *)(void *)&scratch.output[0], codepage_argument_slot, mode, (u32)operation, (u64 *)(s32)(record + 2), (u64 *)(s32)(record + 6));
+        here::fn_009529d2((u32 *)(void *)&scratch.output[0], codepage_argument_slot, mode, (u32)operation, (u64 *)(record + 2), (u64 *)(record + 6));
     }
 cleanup_l:;
     fn_00952ee2(*codepage_argument_slot, 0xffffu);

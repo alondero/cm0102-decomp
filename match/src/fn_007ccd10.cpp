@@ -23,7 +23,7 @@ u32 PolSuper::select_super_cup_entrants()
     *(s32 *)(this->entry_records + 6) = (s32)get_latest_placed_club(&competitions[POLISH_FA_CUP], 0);
     if (*(s32 *)(this->entry_records + 6) == 0) {
         for (s32 j = 0; j < club_count; j++) {
-            if ((s32)clubs[j].nation == *(s32 *)(this->competition + 93) && j != *(s32 *)*(s32 *)this->entry_records) {
+            if ((s32)clubs[j].nation == *(s32 *)(this->competition + 93) && j != ((Club *)*(s32 *)this->entry_records)->id) {
                 *(s32 *)(this->entry_records + 6) = (s32)&clubs[j];
                 break;
             }

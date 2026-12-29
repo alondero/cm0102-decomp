@@ -27,18 +27,18 @@ char *Notes::format_staff_note(Person *manager, Person *person, char *out_text)
     s32 i;
     if (out_text != 0) {
         person_count_2 = person_count;
-        value = *(s32 *)manager;
+        value = manager->id;
         manager_slot = person_count_2 - value - 1;
         if (manager_slot >= 0 && manager_slot < 16) {
             i = 0;
-            *(s32 *)(*(s32 *)((s32)this + manager_slot * 8) + 10) = *(s32 *)(*(s32 *)((s32)this + manager_slot * 8) + 2);
-            if (*(s16 *)*(s32 *)((s32)this + manager_slot * 8) > 0) {
+            this[manager_slot].field_0->field_a = this[manager_slot].field_0->field_2;
+            if (this[manager_slot].field_0->field_0 > 0) {
                 while (1) {
-                    note = ((LinkedList *)*(s32 *)((s32)this + person_count_2 * 8 - value * 8 - 8))->next_item();
+                    note = this[person_count_2 - value - 1].field_0->next_item();
                     if (note != 0) {
-                        if (*(s32 *)note != *(s32 *)person) {
+                        if (*(s32 *)note != person->id) {
                             i++;
-                            if (i >= *(s16 *)*(s32 *)((s32)this + manager_slot * 8)) {
+                            if (i >= this[manager_slot].field_0->field_0) {
                                 break;
                             }
                         } else {
@@ -51,7 +51,7 @@ char *Notes::format_staff_note(Person *manager, Person *person, char *out_text)
                             } else {
                                 ((T *)this)->format_reminder_reason((u32)frame.arguments, 100, reason, 2);
                             }
-                            *(Words2 *)(s32)frame.text = *(Words2 *)(s32)((Date *)frame.text_c)->set_date(23, 7, 1971, -1);
+                            *(Words2 *)(s32)frame.text = *(Words2 *)((Date *)frame.text_c)->set_date(23, 7, 1971, -1);
                             day = *(s32 *)frame.text;
                             reminder_date = (Date *)(note + 267);
                             if (*(s16 *)&frame.text[2] == reminder_date->year && (s16)day == (*reminder_date).day) {

@@ -6,11 +6,11 @@ struct T {
 u32 T::set_slot_person(s8 index, s32 person)
 {
     if (person != 0) {
-        *(s32 *)((s32)this + index * 4 + 1471) = *(s32 *)person;
-        *(s32 *)((s32)this + 0x187f) = 0;
+        ((Formation *)this)->field_5bf[index] = *(s32 *)person;
+        ((Formation *)this)->is_side_loaded = 0;
         return 1;
     }
-    *(s32 *)((s32)this + index * 4 + 1471) = -1;
-    *(s32 *)((s32)this + 0x187f) = 0;
+    ((Formation *)this)->field_5bf[index] = -1;
+    ((Formation *)this)->is_side_loaded = 0;
     return 1;
 }

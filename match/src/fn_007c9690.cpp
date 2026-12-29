@@ -19,7 +19,7 @@ u32 PolFirst::set_up_rules_3()
     p[0xc6] = 1;
     p[0xc7] = 2;
     p[0xbe] = 4;
-    vtable = (u8 *)(*(u8 **)p);
+    vtable = *(u8 **)p;
     p[0xbf] = 0;
     p[0xc0] = 0;
     p[0xc1] = 0;

@@ -3,7 +3,7 @@
 u8 HostCountry::get_host_nations(s32 competition, s16 year, s32 first_out, s32 second_out, s32 allow_undecided)
 {
     s32 value;
-    s32 value_2 = *(s32 *)this;
+    s32 value_2 = (s32)this->field_0;
     s16 host_count = this->host_count;
     for (s16 i = 0; i < host_count; i++, value_2 += 34) {
             if (*(s32 *)value_2 == competition) {

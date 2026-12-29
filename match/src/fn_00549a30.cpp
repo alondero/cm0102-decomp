@@ -53,9 +53,9 @@ u8 get_squad_strength_level(OwnClub *club, OwnClub *opponent)
             if (opponent->rep < 4250 && level < 5) level++;
         }
         if (opponent->nation == club->nation) {
-            if ((s16)(opponent->rep - club->rep) > 1250 && level > 0 && ((Status *)(s32)g_00ae2d14)[opponent->id].state >= 0 && ((Status *)(s32)g_00ae2d14)[club->id].state <= 0) {
+            if ((s16)(opponent->rep - club->rep) > 1250 && level > 0 && ((Status *)g_00ae2d14)[opponent->id].state >= 0 && ((Status *)g_00ae2d14)[club->id].state <= 0) {
                 level--;
-            } else if ((s16)(opponent->rep - club->rep) < 1250 && level < 5 && ((Status *)(s32)g_00ae2d14)[club->id].state >= 0 && ((Status *)(s32)g_00ae2d14)[opponent->id].state <= 0) {
+            } else if ((s16)(opponent->rep - club->rep) < 1250 && level < 5 && ((Status *)g_00ae2d14)[club->id].state >= 0 && ((Status *)g_00ae2d14)[opponent->id].state <= 0) {
                 level++;
             }
         }

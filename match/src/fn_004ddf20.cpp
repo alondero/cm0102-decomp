@@ -33,7 +33,7 @@ s32 handle_squad_role_button(s32 button_row)
         s8 n = abs((s8)screens.get_page_value(1));
         agent = (Person *)screens.get_page_value(2);
         if (agent != 0) {
-            offer = (TransferOffer *)*(s32 *)agent;
+            offer = (TransferOffer *)agent->id;
         } else {
             offer = 0;
         }

@@ -15,22 +15,22 @@ u32 ItalyRules::can_complete_offer(s32 offer, Club *club, Date *date, s32 reason
     Person *member;
     Person **squad_slot;
     s32 item;
-    s32 value_4;
+    LinkedList *value_4;
     s32 item_2;
-    s32 value_5;
+    LinkedList *value_5;
     Nation *nation;
     Competition *division;
     foreign_count = 0;
     foreign_limit = this->field_13;
     nation = club->nation;
     value_2 = 0;
-    if (*(s32 *)nation == TURKEY) {
+    if (nation->id == TURKEY) {
         division = club->division;
-        if (division == 0 || *(s32 *)division != TURKISH_PREMIER_DIVISION) {
+        if (division == 0 || division->id != TURKISH_PREMIER_DIVISION) {
             foreign_limit = 0;
         }
     }
-    if (*(s32 *)club == *(s32 *)(offer + 8)) {
+    if (club->id == *(s32 *)(offer + 8)) {
         incoming = 0;
         if (is_foreign_player((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110), nation, 1) != 0) {
             value_2 = 1;
@@ -39,9 +39,9 @@ u32 ItalyRules::can_complete_offer(s32 offer, Club *club, Date *date, s32 reason
         value = value_2;
         value_3 = value_2;
         foreign_count = value_2;
-        value_5 = *(s32 *)(offer + 4);
+        value_5 = (LinkedList *)*(s32 *)(offer + 4);
         if (value_5 != 0) {
-            *(s32 *)(value_5 + 10) = *(s32 *)(value_5 + 2);
+            value_5->field_a = value_5->field_2;
             item_2 = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
             foreign_count = value_3;
             if (item_2 != 0) {
@@ -55,9 +55,9 @@ u32 ItalyRules::can_complete_offer(s32 offer, Club *club, Date *date, s32 reason
             }
         }
     } else {
-        value_4 = *(s32 *)(offer + 4);
+        value_4 = (LinkedList *)*(s32 *)(offer + 4);
         if (value_4 != 0) {
-            *(s32 *)(value_4 + 10) = *(s32 *)(value_4 + 2);
+            value_4->field_a = value_4->field_2;
             item = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
             if (item != 0) {
                 do {
@@ -119,7 +119,7 @@ u32 ItalyRules::can_complete_offer(s32 offer, Club *club, Date *date, s32 reason
     }
 L35_l:;
     ;
-    if (*(s32 *)club == *(s32 *)(offer + 8)) {
+    if (club->id == *(s32 *)(offer + 8)) {
         for (i = 0; i < this->window_count; i++) {
             if (is_date_in_window(date, this->transfer_windows + i * 12) != 0) {
                 return 1;

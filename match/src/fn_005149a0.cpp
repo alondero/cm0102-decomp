@@ -13,7 +13,7 @@ void League::start_new_season_cro_a1()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     promote_and_relegate_clubs();
     split_clubs_into_divisions();
     free_table(0);
@@ -35,7 +35,7 @@ void League::start_new_season_cro_a1()
     this->stage = 0;
     this->current_stage = (Club *)-1;
     this->field_4c = 1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(cro_a1_source, 448);
         return;
     }
@@ -55,7 +55,7 @@ void League::start_new_season_cro_a1()
     ((League *)((s32 *)*(s32 *)g_00adadfc)[CROATIAN_A2_B_DIVISION])->adjust_club_values(1, 3, -3, 1);
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[CROATIAN_A2_A_DIVISION])->call();
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[CROATIAN_A2_B_DIVISION])->call();
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

@@ -4,7 +4,7 @@ s16 read_word(Club *self)
 {
     u8 *address;
     u32 offset = *(u32 *)self->name;
-    u32 base = *(u32 *)self;
+    u32 base = self->id;
     address = (u8 *)(base + offset);
     *(u32 *)self->name = offset + 2u;
     u32 high = *address;

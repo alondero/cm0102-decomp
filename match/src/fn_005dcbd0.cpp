@@ -34,7 +34,7 @@ fn_005dcbd0_005dce30::fn_005dcbd0_005dce30(u16 year, u32 competition)
             split_path(ger_regional_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x4a);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -45,7 +45,7 @@ fn_005dcbd0_005dce30::fn_005dcbd0_005dce30(u16 year, u32 competition)
             split_path(ger_regional_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x51);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -56,12 +56,12 @@ fn_005dcbd0_005dce30::fn_005dcbd0_005dce30(u16 year, u32 competition)
             split_path(ger_regional_source, 0, 0, file_name_3, file_type_4);
             print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x58);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
-    u32 res = (u32)(new fn_0049ee70((u32)pointer));
-    pointer[2] = res;
+    CompStats *res = (CompStats *)new fn_0049ee70((u32)pointer);
+    pointer[2] = (u32)res;
     if (res == 0) {
         {
             char file_name_5[256];
@@ -69,7 +69,7 @@ fn_005dcbd0_005dce30::fn_005dcbd0_005dce30(u16 year, u32 competition)
             split_path(ger_regional_source, 0, 0, file_name_5, file_type_6);
             print_to_text(message_text, error_format, version_text(), file_name_5, file_type_6, 0x60);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -80,7 +80,7 @@ fn_005dcbd0_005dce30::fn_005dcbd0_005dce30(u16 year, u32 competition)
             split_path(ger_regional_source, 0, 0, file_name_7, file_type_8);
             print_to_text(message_text, error_format, version_text(), file_name_7, file_type_8, 0x67);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else {
         ((League *)pointer)->build_second_regional_group(0);

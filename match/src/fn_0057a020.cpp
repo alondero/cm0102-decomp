@@ -11,7 +11,7 @@ void EurSuperCup::reset_loan_counts(s32 date)
         if (club_count > 0) {
             do {
                 if (clubs_2->nation == this->field_a) {
-                    *(s8 *)(*(s32 *)clubs_2 * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) = 0;
+                    *(s8 *)(clubs_2->id * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) = 0;
                 }
                 count++;
                 clubs_2++;

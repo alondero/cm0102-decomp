@@ -10,7 +10,7 @@ void ContractManager::remove_offer_by_transfer(Person *person, Person *transfer_
         s32 offer = this->offer_list->next_item();
         if (offer != 0) {
             while (offer != 0) {
-                if (*(s32 *)offer == *(s32 *)person && *(s32 *)(offer + 89) == (s32)transfer_id) {
+                if (*(s32 *)offer == person->id && *(s32 *)(offer + 89) == (s32)transfer_id) {
                     if (offer != 0) {
                         s32 staff_index = *(s32 *)(offer + 99);
                         if (staff_index != -1) {
@@ -20,7 +20,7 @@ void ContractManager::remove_offer_by_transfer(Person *person, Person *transfer_
                             ((TransferManager *)*(s32 *)g_00de1f54)->clear_person_bit_six(person);
                         }
                         this->offer_list->remove_matching_item((char *)offer);
-                        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 8) -= 1;
+                        *(s8 *)(person->id * 79 + (s32)person_contract_index + 8) -= 1;
                     }
                     return;
                 }

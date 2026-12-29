@@ -38,10 +38,10 @@ void HolCup::create_first_knockout_round()
     s32 count_3 = 21;
     top_teams[20] = *(s32 *)(this->field_b1 + 59);
     for (s32 i = 0; i < 76; i += 4) {
-        s32 value_5 = *(s32 *)(this->stages + i);
-        if (*(s16 *)(value_5 + 62) == 4) {
+        WcAsiaLeague *value_5 = (WcAsiaLeague *)*(s32 *)(this->stages + i);
+        if (value_5->team_count == 4) {
             count_3++;
-            *count = *(s32 *)((WcAsiaLeague *)value_5)->get_team_entry(1);
+            *count = *(s32 *)value_5->get_team_entry(1);
             count++;
         }
     }
@@ -97,9 +97,9 @@ void HolCup::create_first_knockout_round()
             value_9 = value_10;
         } while (count_5 < this->entrant_count);
     }
-    s32 value_11 = ((V3c_0 *)(s32)this)->call(19, (u32)&whole_frame[2], (u32)&whole_frame[1], 0);
-    s32 value_12 = (u32)(new fn_00522e00((s32)this, 46, pairs, whole_frame[2], (s32)this->competition, value_11, this->year, 19, 1, whole_frame[1], 20, 0, 0, 0, 0));
-    *(s32 *)(this->stages + 76) = value_12;
+    s32 value_11 = ((V3c_0 *)this)->call(19, (u32)&whole_frame[2], (u32)&whole_frame[1], 0);
+    Cup *value_12 = (Cup *)new fn_00522e00((s32)this, 46, pairs, whole_frame[2], (s32)this->competition, value_11, this->year, 19, 1, whole_frame[1], 20, 0, 0, 0, 0);
+    *(s32 *)(this->stages + 76) = (s32)value_12;
     free_memory(pairs);
     free_memory((s32)top_teams);
     free_memory(value_11);

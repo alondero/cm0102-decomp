@@ -26,7 +26,7 @@ void FinFirst::create_playoff_groups()
         if (club_2->nation != 0) {
             division = club_2->division;
             if (division != 0) {
-                s32 value_3 = *(s32 *)division;
+                s32 value_3 = division->id;
                 if (value_3 == FINNISH_SECOND_DIVISION_NORTH || value_3 == FINNISH_SECOND_DIVISION_SOUTH || value_3 == FINNISH_SECOND_DIVISION_WEST || value_3 == FINNISH_SECOND_DIVISION_EAST) {
                     club[(s16)found++] = club_2;
                     if ((s16)found == 50) {
@@ -134,8 +134,8 @@ void FinFirst::create_playoff_groups()
     allocate_2[1] = *(s32 *)(*(s32 *)(*(s32 *)this->stages + 177) + 59);
     allocate_2[2] = *(s32 *)(this->table + 59);
     allocate_2[3] = *(s32 *)*(s32 *)(*(s32 *)this->stages + 177);
-    s32 value_12 = ((V3c_0 *)(s32)this)->call(1, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(this->stages + 4) = (s32)(u32)(new fn_00522e00((s32)this, 4, (s32)allocate_2, value_2, this->competition, value_12, this->year, 1, 1, value, 20, 0, 0, 0, 0));
+    s32 value_12 = ((V3c_0 *)this)->call(1, (u32)&value_2, (u32)&value, 0);
+    *(s32 *)(this->stages + 4) = (s32)new fn_00522e00((s32)this, 4, (s32)allocate_2, value_2, this->competition, value_12, this->year, 1, 1, value, 20, 0, 0, 0, 0);
     if (*(s32 *)(this->stages + 4) == 0) {
         REPORT_ERROR(fin_first_source, 850);
         return;
@@ -188,8 +188,8 @@ void FinFirst::create_playoff_groups()
             ((s32 *)club)[m] = 0;
         }
     }
-    s32 value_21 = ((V3c_0 *)(s32)this)->call(2, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(this->stages + 8) = (s32)(u32)(new fn_00522e00((s32)this, 4, (s32)allocate_2, value_2, this->competition, value_21, this->year, 2, 1, value, 20, 0, 0, 0, 0));
+    s32 value_21 = ((V3c_0 *)this)->call(2, (u32)&value_2, (u32)&value, 0);
+    *(s32 *)(this->stages + 8) = (s32)new fn_00522e00((s32)this, 4, (s32)allocate_2, value_2, this->competition, value_21, this->year, 2, 1, value, 20, 0, 0, 0, 0);
     if (*(s32 *)(this->stages + 8) == 0) {
         REPORT_ERROR(fin_first_source, 915);
         return;

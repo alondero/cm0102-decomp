@@ -15,7 +15,7 @@ u16 AwardShortlist2::get_manager_vote_index(Person *person)
     s16 manager_vote;
     s32 value_5;
     if (this->nominee_count != 0) {
-        value_5 = *(s32 *)person - person_count + 16;
+        value_5 = person->id - person_count + 16;
         if (value_5 < 0 || value_5 >= 16) {
             REPORT_ERROR(award_shortlist_source, 591);
             return -2;
@@ -30,7 +30,7 @@ u16 AwardShortlist2::get_manager_vote_index(Person *person)
             club_3 = person->club;
             if (club_3 != 0) {
                 value_2 = this->field_29;
-                if (*(s32 *)club_3 == value_2) {
+                if (club_3->id == value_2) {
                     if (value_2 != -1) {
                         goto L24_l;
                     }
@@ -45,7 +45,7 @@ u16 AwardShortlist2::get_manager_vote_index(Person *person)
                 nation = club_2->nation;
                 if (nation != 0) {
                     value = this->field_2d;
-                    if (*(s32 *)nation == value) {
+                    if (nation->id == value) {
                         if (value != -1) {
                             goto L24_l;
                         }

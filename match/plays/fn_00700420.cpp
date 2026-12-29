@@ -4,7 +4,7 @@ extern "C" s32 abs(s32);
 
 u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot_kind, s32 out_miss_reason, s32 out_touched)
 {
-    s32 self = (s32)this;
+    MatchPl *self = this;
     s32 outfield_slot_value;
     s8 value;
     MatchEng *match_eng;
@@ -52,34 +52,34 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
     *(s8 *)out_miss_reason = 0;
     *(s8 *)out_touched = 0;
     if (is_header != 0) {
-        ability = *(s16 *)(self + 362);
+        ability = self->field_16a;
     } else {
-        ability = *(s16 *)(self + 360);
+        ability = self->field_168;
     }
-    match_eng = (MatchEng *)*(s32 *)(self + 414);
+    match_eng = (MatchEng *)self->match_engine;
     limit = ability + 220;
-    value = *(s8 *)(self + 43);
+    value = self->busy_ticks;
     outfield_slot_value = (u8)value;
-    distance = *(float *)((u32)distance_table + ((s8)abs(*(s8 *)(self + 259) - match_eng->ball_row) * 36 + (s8)abs(*(s8 *)(self + 258) - match_eng->ball_column) * 4));
+    distance = *(float *)((u32)distance_table + ((s8)abs(self->pitch_row - match_eng->ball_row) * 36 + (s8)abs(self->pitch_column - match_eng->ball_column) * 4));
     if (value <= 1 && match_eng != 0) {
-        outfield_slot_value = match_eng->get_outfield_slot_value((MatchPl *)self);
+        outfield_slot_value = match_eng->get_outfield_slot_value(self);
         if ((s16)outfield_slot_value == 1) {
             if (shot_kind == 51) {
                 limit_5 = limit;
                 result_2 = random_below(limit_5 - random_below(limit_5));
             } else {
-                value_8 = *(s8 *)(self + 39);
-                if (value_8 == 1 && *(s8 *)(self + 259) < (s8)shot_row) {
+                value_8 = self->team_side;
+                if (value_8 == 1 && self->pitch_row < (s8)shot_row) {
                     *(s8 *)out_miss_reason = 1;
                     result_2 = 0;
-                } else if (value_8 == 0 && *(s8 *)(self + 259) > (s8)shot_row) {
+                } else if (value_8 == 0 && self->pitch_row > (s8)shot_row) {
                     *(s8 *)out_miss_reason = 1;
                     result_2 = 0;
                 } else {
-                    value_6 = self + 258;
+                    value_6 = (s32)&self->pitch_column;
                     if (value_8 == 1) {
                         if (*(s8 *)value_6 >= 2 && *(s8 *)value_6 <= 6) {
-                            value_7 = *(s8 *)(self + 259);
+                            value_7 = self->pitch_row;
                             if (value_7 >= 10) {
                                 if (value_7 > 11) {
                                     *(s8 *)out_miss_reason = 3;
@@ -90,7 +90,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                             }
                         }
                     } else if (*(s8 *)value_6 >= 2 && *(s8 *)value_6 <= 6) {
-                        value_5 = *(s8 *)(self + 259);
+                        value_5 = self->pitch_row;
                         if (value_5 >= 0 && value_5 <= 1) {
                             goto L25_l;
                         }
@@ -100,9 +100,9 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                     goto L68_l;
                 L25_l:;
                     ;
-                    if (((MatchPl *)self)->is_square_in_shot_path(shot_column, shot_row) == 0) {
+                    if (self->is_square_in_shot_path(shot_column, shot_row) == 0) {
                         *(s8 *)out_miss_reason = 2;
-                        result_15 = random_below(*(s16 *)(self + 59));
+                        result_15 = random_below(self->match_ability);
                         if (result_15 > random_below(285)) {
                             number_11 = (double)limit;
                             result_2 = (s32)((double)random_below((s32)(number_11 * 0.7)) + number_11 * 0.3) - 200;
@@ -110,13 +110,13 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                             result_2 = random_below(limit) - 200;
                         }
                     } else {
-                        value_4 = *(s8 *)(self + 259);
+                        value_4 = self->pitch_row;
                         if (value_4 != 11 && value_4 != 0) {
                             value_3 = shot_kind - 3;
                             switch ((s32)value_3) {
                             case 0:
                                 limit_3 = ability + 70;
-                                result_14 = random_below(*(s16 *)(self + 59));
+                                result_14 = random_below(self->match_ability);
                                 if (result_14 > random_below(285)) {
                                     number_10 = (double)limit_3;
                                     result_2 = (s32)((double)random_below((s32)(number_10 * 0.7)) + number_10 * 0.3);
@@ -125,7 +125,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                                 break;
                             case 2:
                                 limit_3 = ability + 70;
-                                result_13 = random_below(*(s16 *)(self + 59));
+                                result_13 = random_below(self->match_ability);
                                 if (result_13 > random_below(285)) {
                                     number_9 = (double)limit_3;
                                     result_2 = (s32)((double)random_below((s32)(number_9 * 0.7)) + number_9 * 0.3);
@@ -135,7 +135,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                             case 23:
                                 *(s8 *)out_miss_reason = 4;
                                 limit_2 = ability + 70;
-                                result_12 = random_below(*(s16 *)(self + 59));
+                                result_12 = random_below(self->match_ability);
                                 if (result_12 > random_below(285)) {
                                     number_6 = (double)limit_2;
                                     result_2 = (s32)((double)random_below((s32)(number_6 * 0.7)) + number_6 * 0.3);
@@ -145,7 +145,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                             case 24:
                                 *(s8 *)out_miss_reason = 4;
                                 limit_2 = ability + 20;
-                                result_11 = random_below(*(s16 *)(self + 59));
+                                result_11 = random_below(self->match_ability);
                                 if (result_11 > random_below(285)) {
                                     number_5 = (double)limit_2;
                                     result_2 = (s32)((double)random_below((s32)(number_5 * 0.7)) + number_5 * 0.3);
@@ -153,7 +153,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                                 }
                                 goto L40_l;
                             default:
-                                result_10 = random_below(*(s16 *)(self + 59));
+                                result_10 = random_below(self->match_ability);
                                 if (result_10 > random_below(285)) {
                                     number_8 = (double)limit;
                                     result_2 = (s32)((double)random_below((s32)(number_8 * 0.7)) + number_8 * 0.3);
@@ -161,7 +161,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                                     result_2 = random_below(limit);
                                 }
                                 if (distance > 2.1) {
-                                    result_2 += (10 - (s32)((double)*(s16 *)(self + 59) * -0.35));
+                                    result_2 += (10 - (s32)((double)self->match_ability * -0.35));
                                 }
                                 goto L68_l;
                             }
@@ -171,7 +171,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                             ;
                             result_2 = random_below(limit_2);
                         } else if (shot_kind != 26) {
-                            limit_4 = *(s16 *)(self + 59);
+                            limit_4 = self->match_ability;
                             if (shot_kind != 27) {
                                 result_9 = random_below(limit_4);
                                 if (result_9 > random_below(285)) {
@@ -181,7 +181,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                                     result_2 = random_below(limit);
                                 }
                                 if (distance > 2.1) {
-                                    result_2 += (10 - (s32)((double)*(s16 *)(self + 59) * -0.35));
+                                    result_2 += (10 - (s32)((double)self->match_ability * -0.35));
                                 }
                                 goto L68_l;
                             }
@@ -194,7 +194,7 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
                             }
                             result_2 = result_4 + 125;
                         } else {
-                            result_7 = random_below(*(s16 *)(self + 59));
+                            result_7 = random_below(self->match_ability);
                             if (result_7 > random_below(285)) {
                                 number_3 = (double)limit;
                                 result_3 = (s32)((double)random_below((s32)(number_3 * 0.7)) + number_3 * 0.3);
@@ -220,14 +220,14 @@ u32 MatchPl::roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot
             }
         L68_l:;
             ;
-            value_2 = *(s8 *)(*(s32 *)(self + 414) + 0x8eaa);
-            result_6 = random_below((s32)((((double)*(float *)(self + 209) + *(float *)(self + 209)) + (double)*(u8 *)(self + 15)) + 10.0));
+            value_2 = ((MatchEng *)self->match_engine)->field_8eaa;
+            result_6 = random_below((s32)((((double)self->field_d1 + self->field_d1) + (double)self->field_f) + 10.0));
             if (result_6 > random_below((s32)(((2.0 - distance) * (double)value_2) * 10.0))) {
                 number_12 = (double)(ability / 6);
                 number = (double)result_2;
             } else {
                 *(s8 *)out_touched = 1;
-                result_5 = random_below(*(s16 *)(self + 59));
+                result_5 = random_below(self->match_ability);
                 if (result_5 > random_below(285)) {
                     number_2 = (double)result_2;
                     result = (s32)((double)random_below((s32)(number_2 * 0.7)) + number_2 * 0.3);

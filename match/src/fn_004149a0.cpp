@@ -5,7 +5,7 @@ u32 AwardManager::find_manager_vote(Person *manager, Person *nominee)
     char file_type[256];
     char file_name[256];
     if (manager != 0) {
-        s32 manager_slot = *(s32 *)manager - person_count + 16;
+        s32 manager_slot = manager->id - person_count + 16;
         if (manager_slot >= 0 && manager_slot <= 16) {
             return *(s32 *)((s32)this + manager_slot * 12 + 28) != (s32)nominee ? 0 : (s32)this + manager_slot * 12 + 28;
         }

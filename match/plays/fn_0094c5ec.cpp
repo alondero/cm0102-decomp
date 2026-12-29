@@ -33,7 +33,7 @@ extern "C" u32 fn_0094c5ec()
         fn_00947b09(27);
     }
     *(s32 *)g_00de42e0 = allocate_3;
-    *(s32 *)&g_00de43e0 = 32;
+    g_00de43e0 = 32;
     value_13 = allocate_3 + 256;
     while (1) {
         if (allocate_3 < value_13) {
@@ -56,15 +56,15 @@ extern "C" u32 fn_0094c5ec()
             if (value_7 >= 2048) {
                 value_7 = 2048;
             }
-            if (*(s32 *)&g_00de43e0 < value_7) {
+            if ((s32)g_00de43e0 < value_7) {
                 count_2 = (s32 *)g_00de42e4;
                 do {
                     allocate_2 = allocate(256);
                     if (allocate_2 == 0) {
-                        value_7 = *(s32 *)&g_00de43e0;
+                        value_7 = g_00de43e0;
                         break;
                     }
-                    *(s32 *)&g_00de43e0 += 32;
+                    g_00de43e0 += 32;
                     *count_2 = allocate_2;
                     value_12 = allocate_2 + 256;
                     while (1) {
@@ -79,7 +79,7 @@ extern "C" u32 fn_0094c5ec()
                         }
                     }
                     count_2++;
-                } while (*(s32 *)&g_00de43e0 < value_7);
+                } while ((s32)g_00de43e0 < value_7);
             }
             for (i = 0; i < value_7; i = i + 1, pointer = pointer + 1, pointer_2 = pointer_2 + 1) {
                 value_10 = *pointer_2;
@@ -127,5 +127,5 @@ extern "C" u32 fn_0094c5ec()
         ;
         count++;
     }
-    return SetHandleCount(*(s32 *)&g_00de43e0);
+    return SetHandleCount((s32)g_00de43e0);
 }

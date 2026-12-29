@@ -8,10 +8,10 @@ void Media::add_manager_criticism_news(Club *club, Person *person, s8 topic, s8 
     Person *manager;
     if (club != 0 && club->nation != 0 && club->manager != 0 && person != 0) {
         Message news(0x178e, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)club);
+        ((NewsObject *)&news)->set_value(0, club->id);
         manager = club->manager;
         if (manager != 0) {
-            ((NewsObject *)&news)->set_value(1, *(s32 *)manager);
+            ((NewsObject *)&news)->set_value(1, manager->id);
             ((NewsObject *)&news)->set_value(2, manager->first_name->id);
             ((NewsObject *)&news)->set_value(3, manager->second_name->id);
             ((NewsObject *)&news)->set_value(4, manager->common_name->id);
@@ -22,7 +22,7 @@ void Media::add_manager_criticism_news(Club *club, Person *person, s8 topic, s8 
             ((NewsObject *)&news)->set_value(4, -1);
         }
         ((NewsObject *)&news)->set_value(5, topic);
-        ((NewsObject *)&news)->set_value(6, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(6, person->id);
         ((NewsObject *)&news)->set_value(7, person->first_name->id);
         ((NewsObject *)&news)->set_value(8, person->second_name->id);
         ((NewsObject *)&news)->set_value(9, person->common_name->id);
@@ -30,7 +30,7 @@ void Media::add_manager_criticism_news(Club *club, Person *person, s8 topic, s8 
         ((NewsObject *)&news)->set_value(11, detail);
         nation_2 = club->nation;
         if (nation_2 != 0) {
-            ((NewsObject *)&news)->set_value(12, *(s32 *)nation_2);
+            ((NewsObject *)&news)->set_value(12, nation_2->id);
         } else {
             ((NewsObject *)&news)->set_value(12, -1);
         }

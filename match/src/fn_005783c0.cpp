@@ -26,8 +26,8 @@ u32 EngThird::create_playoffs()
     playoff_clubs[1] = *(s32 *)(this->table + 177);
     playoff_clubs[2] = *(s32 *)(this->table + 295);
     playoff_clubs[3] = *(s32 *)(this->table + 236);
-    s32 value = ((V3c_0 *)(s32)this)->call(0, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
-    *(s32 *)this->stages = (s32)(u32)(new fn_00522e00((s32)this, this->field_bf, (s32)playoff_clubs, *(s32 *)&frame__0, (s32)this->competition, value, this->year, 0, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
+    s32 value = ((V3c_0 *)this)->call(0, (u32)&frame__0, (u32)&frame__4, 0);
+    *(s32 *)this->stages = (s32)new fn_00522e00((s32)this, this->field_bf, (s32)playoff_clubs, *(s32 *)&frame__0, (s32)this->competition, value, this->year, 0, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     free_memory((s32)playoff_clubs);
     free_memory(value);
     stages = (Cup *)*(s32 *)this->stages;

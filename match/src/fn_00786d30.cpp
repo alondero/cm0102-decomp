@@ -18,7 +18,7 @@ u32 NewsObject::set_news_value(Person *person, s32 news_id, s32 slot_2, s32 valu
         return 0;
     }
     if (item != 0) {
-        if (*(s32 *)(item + 214) == news_id) {
+        if (((NewsObject2 *)item)->news_id == news_id) {
         if ((s8)slot_2 >= 0 && (s8)slot_2 < 50) {
             *(s32 *)(item + (s8)slot_2 * 4 + 5) = value;
         } else REPORT_ERROR(news_source, 0x1e5d);
@@ -27,7 +27,7 @@ u32 NewsObject::set_news_value(Person *person, s32 news_id, s32 slot_2, s32 valu
             return 0;
                 }
     }
-    s32 left = *(s32 *)person - person_count;
+    s32 left = person->id - person_count;
     left += 16;
     if (left < 0) {
         REPORT_ERROR(news_source, 0x22dc);
@@ -36,7 +36,7 @@ u32 NewsObject::set_news_value(Person *person, s32 news_id, s32 slot_2, s32 valu
     s32 *slot = (s32 *)((s32)this->human_news + left * 12);
     if (*slot != -1) {
         s32 i = 0;
-        s32 scan = *slot * 223 + *(s32 *)this;
+        s32 scan = *slot * 223 + (s32)this->field_0;
         while (i < 100) {
             if (*(s32 *)(scan + 214) == news_id) {
                 *(s32 *)(scan + slot_2 * 4 + 5) = value;

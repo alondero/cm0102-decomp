@@ -34,7 +34,7 @@ fn_0057a890_0057aad0::fn_0057a890_0057aad0(s16 year, s32 competition)
         if (((EuroChamp *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(euro_champ_source, 95);
         } else {
-            comp_stats = (CompStats *)(u32)(new fn_0049ee70(self));
+            comp_stats = (CompStats *)new fn_0049ee70(self);
             *(s32 *)(self + 8) = (s32)comp_stats;
             if (comp_stats == 0) {
                 REPORT_ERROR(euro_champ_source, 102);

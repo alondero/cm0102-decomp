@@ -75,7 +75,7 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
         REPORT_ERROR(player_stats_source, 2968);
         return 0;
     }
-    if (*(s32 *)person < person_count) {
+    if (person->id < person_count) {
         player_data = person->player;
         if (player_data == 0) {
             REPORT_ERROR(player_stats_source, 2986);
@@ -92,7 +92,7 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
             memset((s32 *)frame.text, 0, 43);
             *(s16 *)frame.text = get_club_season_year(club);
             if (club != 0) {
-                *(s32 *)&frame.text[2] = *(s32 *)club;
+                *(s32 *)&frame.text[2] = club->id;
             } else {
                 *(s32 *)&frame.text[2] = -1;
             }
@@ -113,7 +113,7 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
         value_27 = *(s32 *)frame.text;
         season = *(s32 *)frame.text;
         club_id = *(s32 *)&frame.text[2];
-        file_list = (s32)((FileLlist2 *)*(s32 *)this)->read_file_records((Club *)*(s32 *)(this->season_records + *(s32 *)player_data * 39 + 24), (Club *)*(s32 *)(this->season_records + *(s32 *)player_data * 39 + 28));
+        file_list = (s32)this->field_0->read_file_records((Club *)*(s32 *)(this->season_records + player_data->id * 39 + 24), (Club *)*(s32 *)(this->season_records + player_data->id * 39 + 28));
         if (file_list != 0) {
             *(s32 *)(file_list + 10) = *(s32 *)(file_list + 6);
             record = (s32)((LinkedList *)file_list)->previous_item();

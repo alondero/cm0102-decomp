@@ -20,15 +20,15 @@ u32 BelSecond::set_up_rules_2()
     base[0xbf] = 0;
     base[0xc0] = 1;
     base[0xc1] = 2;
-    u32 global_a = *(u32 *)&BELGIAN_FIRST_DIVISION;
+    u32 global_a = BELGIAN_FIRST_DIVISION;
     *(u32 *)(base + 28) = global_a;
-    u32 global_b = *(u32 *)&BELGIAN_THIRD_DIVISION;
+    u32 global_b = BELGIAN_THIRD_DIVISION;
     base[0xf8] = 0;
     base[0xf7] = 0;
     base[0xf6] = 0;
     base[0x52] = 2;
     *(u32 *)(base + 32) = global_b;
-    vtable = (u8 *)(*(u8 **)base);
+    vtable = *(u8 **)base;
     *(u16 *)(base + 217) = 0x43;
     *(u32 *)(base + 186) = ((V3c_0 *)self)->call(-1, (void *)(base + 169), (void *)(base + 58), 0);
     return 1;

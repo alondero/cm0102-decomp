@@ -36,7 +36,7 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
     s32 unused_4;
     s32 unused_5;
     s32 value_4;
-    value_4 = *(s32 *)competition;
+    value_4 = competition->id;
     *(s8 *)row_data = 3;
     *(s8 *)&row_data[1] = 10;
     *(s8 *)&row_data[2] = 4;
@@ -53,10 +53,10 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
     ((T *)&screens)->draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, (u32)text_buffer, 1);
     list_top = top + 40;
     if (officials_list == 0) {
-        official_count_2 = officials_2->count_competition_officials((s32)&(*(R107 **)(s32)&competitions)[value_4]);
+        official_count_2 = officials_2->count_competition_officials((s32)&(*(R107 **)&competitions)[value_4]);
         if (official_count_2 != 0) {
             officials_list = allocate(official_count_2 * 17);
-            officials_2->copy_competition_officials((s32)&(*(R107 **)(s32)&competitions)[value_4], officials_list);
+            officials_2->copy_competition_officials((s32)&(*(R107 **)&competitions)[value_4], officials_list);
             here::fn_00945333(officials_list, official_count_2, 17, (u32)compare_officials_most_games);
         } else {
             officials_list = 0;

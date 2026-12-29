@@ -11,7 +11,7 @@ void WcEuropeLeague::build_playoffs()
     Cup *cup;
     s32 fixtures;
     s32 teams;
-    s32 stage_object;
+    Cup *stage_object;
     s32 unused;
     s32 runner_count;
     s32 source;
@@ -190,11 +190,11 @@ void WcEuropeLeague::build_playoffs()
                 }
                 value = 0;
                 for (i = 0; i < *(s16 *)(source + 62) - (s16)runner_count; i = i + 1, value = value + 59) {
-                    ((V68_0 *)(s32)this)->call(*(s32 *)(value + *(s32 *)(source + 177)), -1, 1, 1, 1);
+                    ((V68_0 *)this)->call(*(s32 *)(value + *(s32 *)(source + 177)), -1, 1, 1, 1);
                 }
-                fixtures = ((V3c_1 *)(s32)this)->call(this->playoff_index, (u32)whole_frame, (u32)&whole_frame[2], 0);
-                stage_object = (u32)(new fn_00522e00((s32)this, runner_count, teams, *whole_frame, (s32)this->competition, fixtures, this->year, this->playoff_index, 4, whole_frame[2], 20, 0, 0, 0, 0));
-                ((s32 *)this->stages)[this->playoff_index] = stage_object;
+                fixtures = ((V3c_1 *)this)->call(this->playoff_index, (u32)whole_frame, (u32)&whole_frame[2], 0);
+                stage_object = (Cup *)new fn_00522e00((s32)this, runner_count, teams, *whole_frame, (s32)this->competition, fixtures, this->year, this->playoff_index, 4, whole_frame[2], 20, 0, 0, 0, 0);
+                ((s32 *)this->stages)[this->playoff_index] = (s32)stage_object;
                 free_memory(teams);
                 free_memory(fixtures);
                 cup = (Cup *)((s32 *)this->stages)[this->playoff_index];

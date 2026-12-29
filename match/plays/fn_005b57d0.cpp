@@ -26,6 +26,6 @@ u32 T::set_man_status(s8 index, s8 value)
         return 0;
     }
     *(s8 *)status_ptr = status | value;
-    *(s32 *)((s32)this + 0x187f) = 0;
+    ((Formation *)this)->is_side_loaded = 0;
     return 1;
 }

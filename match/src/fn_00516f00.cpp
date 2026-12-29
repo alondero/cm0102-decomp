@@ -22,7 +22,7 @@ u32 CroA2b::set_up_rules_2()
     s[0xbf] = 0;
     s[0xc0] = 0;
     s[0xc1] = 2;
-    *(u32 *)(s + 28) = *(u32 *)&CROATIAN_A2_A_DIVISION;
+    *(u32 *)(s + 28) = CROATIAN_A2_A_DIVISION;
     *(s + 217) |= 0x40;
     s[0x52] = 2;
     s[0x4a] = 3;

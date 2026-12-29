@@ -19,7 +19,7 @@ u32 JapSuper::pick_super_cup_teams()
         return -1;
     }
     *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 0);
-    s32 entry_records = *(s32 *)this->entry_records;
+    Club *entry_records = (Club *)*(s32 *)this->entry_records;
     if (entry_records == 0) {
         {
             char file_name_2[256];
@@ -33,7 +33,7 @@ u32 JapSuper::pick_super_cup_teams()
         left_button_down = 0;
         return 0;
     }
-    if (*(s32 *)(entry_records + 83) == 0) {
+    if (entry_records->nation == 0) {
         *(s32 *)this->entry_records = (s32)get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 1);
         if (*(s32 *)this->entry_records == 0) {
             {

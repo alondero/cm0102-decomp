@@ -40,8 +40,8 @@ fn_0056aa30_0056acc0::fn_0056aa30_0056acc0(s16 year, s32 competition)
             } else {
                 *(s32 *)(self + 40) = 0x61a80;
                 *(s32 *)(self + 163) = ((V3c_0 *)self)->call(-1, self + 60, self + 58, 0);
-                s32 value_2 = (u32)(new fn_0049ee70(self));
-                *(s32 *)(self + 8) = value_2;
+                CompStats *value_2 = (CompStats *)new fn_0049ee70(self);
+                *(s32 *)(self + 8) = (s32)value_2;
                 if (value_2 == 0) {
                     REPORT_ERROR(eng_auto_cup_source, 104);
                 } else {

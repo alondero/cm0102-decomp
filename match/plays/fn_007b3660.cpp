@@ -129,7 +129,7 @@ u32 PlayerSearch2::save_search_file(char *file_name, s32 is_silent)
                 value_6 = this->field_212;
                 if (value_6 != -1) {
                     value_5 = value_6 * 290;
-                    frame.value = strlen((char *)(s8 *)(value_5 + g_00ae23a8 + 56)) + 1;
+                    frame.value = strlen((char *)(value_5 + g_00ae23a8 + 56)) + 1;
                     if (write_file((u32)&frame.value, 4, 1, file) != 1) {
                         if (is_silent == 0) {
                             {
@@ -192,7 +192,7 @@ u32 PlayerSearch2::save_search_file(char *file_name, s32 is_silent)
                 value_4 = this->field_218;
                 if (value_4 != -1) {
                     value_3 = value_4 * 290;
-                    frame.value = strlen((char *)(s8 *)(value_3 + g_00ae23a8 + 56)) + 1;
+                    frame.value = strlen((char *)(value_3 + g_00ae23a8 + 56)) + 1;
                     if (write_file((u32)&frame.value, 4, 1, file) != 1) {
                         if (is_silent == 0) {
                             {

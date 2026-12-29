@@ -20,7 +20,7 @@ s32 HumanManager::get_negotiation_pointers(s32 person)
     }
     s32 value = *(s32 *)person - person_count + 16;
     if (value >= 0 && value <= this->manager_count - 1) {
-        return value * 0xa6ef + *(s32 *)this + 0x9a59;
+        return value * 0xa6ef + this->field_0 + 0x9a59;
     }
     {
         char file_name_2[256];

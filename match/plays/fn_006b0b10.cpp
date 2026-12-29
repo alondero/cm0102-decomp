@@ -84,7 +84,7 @@ void draw_job_info_screen()
     if (nation_index == -1) {
         format_text(text_buffer, g_00a153e8, empty_text);
     } else {
-        strcpy(text_buffer, (char *)(s8 *)(g_00ae23a8 + nation_index * 290 + 56));
+        strcpy(text_buffer, (char *)(g_00ae23a8 + nation_index * 290 + 56));
     }
     screens.draw_heading(text_buffer, 0);
     format_text(text_buffer, g_00988004);
@@ -101,7 +101,7 @@ void draw_job_info_screen()
     result = frame.out_info[1];
     for (j = 0; j < 35; j++) {
         nation_2 = (Nation *)*(s32 *)((u32)nation_season_table + *(s8 *)(j + nation_order) * 72);
-        if (nation_2 != 0 && ((Bits0_2 *)(s32)&nation_2->league_selected)->field != 0) {
+        if (nation_2 != 0 && ((Bits0_2 *)&nation_2->league_selected)->field != 0) {
             if (((T *)frame.text)->get_group_column_count() > 1 && ((KorFaCup2 *)frame.text)->is_in_second_group(nation_2) != is_in_second_group_2) {
                 is_in_second_group_2 = ((KorFaCup2 *)frame.text)->is_in_second_group(nation_2);
                 ((KeyNation *)frame.text)->format_nation_group_label(text_buffer, 2000, is_in_second_group_2);
@@ -110,7 +110,7 @@ void draw_job_info_screen()
                 result = area;
             }
             print_to_text(text_buffer, g_0098ed14, nation_2->short_name);
-            param_c = *(s32 *)nation_2;
+            param_c = nation_2->id;
             if (param_c == nation_index) {
                 ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, result);
             } else {
@@ -130,7 +130,7 @@ void draw_job_info_screen()
                         if (is_human_club(club_2) == 0) {
                             if (nation_index != -1) {
                                 division = club_2->division;
-                                if (division == 0 || *(s32 *)(g_00adadfc + *(s32 *)division * 4) == 0 || *(s32 *)club_2->nation != nation_index) {
+                                if (division == 0 || *(s32 *)(g_00adadfc + division->id * 4) == 0 || club_2->nation->id != nation_index) {
                                     goto L46_l;
                                 }
                             } else {
@@ -139,7 +139,7 @@ void draw_job_info_screen()
                         }
                         if ((is_human_club(club_2) == 0 || nation_index <= -1 && club_2->nation->number_of_staff >= (is_youth_national_team(club_2) != 0 ? 1000 : 100)) && (get_linked_club(club_2, (Person *)frame.out_info, 1) == 0 || frame.out_info[0] != 0)) {
                             if (club_2->manager != 0 && club_2 != 0) {
-                                value_11 = *(s16 *)(*(s32 *)club_2 * 73 + *(s32 *)manager_manager + 6);
+                                value_11 = *(s16 *)(club_2->id * 73 + (s32)manager_manager->club_records + 6);
                                 if (value_11 >= 4050) {
                                     goto L45_l;
                                 }
@@ -218,7 +218,7 @@ void draw_job_info_screen()
             if (person != 0) {
                 format_person_name(person, frame.out, 200, 4);
                 print_to_text(text_buffer, text_format, frame.out);
-                if (*(s32 *)person >= person_count - 16) {
+                if (person->id >= person_count - 16) {
                     ((SearchEditSession *)&screens)->add_button(table, 0, row, 1, 0, 1, 3, yellow_colour, text_buffer, 2007, (s32)person);
                 } else {
                     ((SearchEditSession *)&screens)->add_button(table, 0, row, 1, 0, 1, 3, light_grey_colour, text_buffer, 2007, (s32)person);

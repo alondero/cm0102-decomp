@@ -6,10 +6,10 @@ void post_association_ruling_news(Club *club, s8 is_major, s32 amount)
     Person *manager;
     if (club != 0 && club->nation != 0 && club->manager != 0) {
         Message news(0x178c, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)club);
+        ((NewsObject *)&news)->set_value(0, club->id);
         manager = club->manager;
         if (manager != 0) {
-            ((NewsObject *)&news)->set_value(1, *(s32 *)manager);
+            ((NewsObject *)&news)->set_value(1, manager->id);
             ((NewsObject *)&news)->set_value(2, manager->first_name->id);
             ((NewsObject *)&news)->set_value(3, manager->second_name->id);
             ((NewsObject *)&news)->set_value(4, manager->common_name->id);
@@ -19,7 +19,7 @@ void post_association_ruling_news(Club *club, s8 is_major, s32 amount)
             ((NewsObject *)&news)->set_value(3, -1);
             ((NewsObject *)&news)->set_value(4, -1);
         }
-        ((NewsObject *)&news)->set_value(5, *(s32 *)club->nation);
+        ((NewsObject *)&news)->set_value(5, club->nation->id);
         ((NewsObject *)&news)->set_value(6, is_major);
         ((NewsObject *)&news)->set_value(7, amount);
         if (is_major != 0 && club->reputation > 0x128e) {

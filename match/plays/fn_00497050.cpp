@@ -5,7 +5,7 @@ namespace here {
 
 u32 click_competition_stage_view(s16 row)
 {
-    s32 stage;
+    Cup *stage;
     s32 round;
     s16 value;
     s32 value_2;
@@ -198,15 +198,15 @@ u32 click_competition_stage_view(s16 row)
     comp = (Comp *)screens.get_page_value(0);
     stage_index = screens.get_page_value(2);
     round = screens.get_page_value(3);
-    stage = comp->get_stage(stage_index);
-    if (((Cup *)stage)->schedule_tie_match(round, -1, 1) != 0) {
+    stage = (Cup *)comp->get_stage(stage_index);
+    if (stage->schedule_tie_match(round, -1, 1) != 0) {
         do {
             value_2 = row_first((u32)&screens, row);
             value = value_2;
             if ((s16)value_2 == 0) {
                 value = g_00dd6bde;
             }
-        } while (value != 9 && ((Cup *)stage)->schedule_tie_match(round, -1, 1) != 0);
+        } while (value != 9 && stage->schedule_tie_match(round, -1, 1) != 0);
     }
 L106_l:;
     ;

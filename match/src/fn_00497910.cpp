@@ -2,10 +2,10 @@
 
 CompScreens *CompScreens::destroy_fixture_list(s32 flags)
 {
-    u32 self = (u32)this;
-    ((CompScreens *)self)->delete_all_items();
+    CompScreens *self = this;
+    self->delete_all_items();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (CompScreens *)self;
+    return self;
 }

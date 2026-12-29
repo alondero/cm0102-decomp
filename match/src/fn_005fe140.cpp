@@ -21,7 +21,7 @@ u32 HumanManager::set_absence_value(s32 value, Person *person)
             return result;
         }
     }
-    s32 i = *(s32 *)person - person_count;
+    s32 i = person->id - person_count;
     i += 16;
     if (i < 0 || i > this->manager_count - 1) {
         {
@@ -35,13 +35,13 @@ u32 HumanManager::set_absence_value(s32 value, Person *person)
         return result;
     }
     if (value != 0) {
-        result_2 = *(s32 *)this + i * 0xa6ef + 0x9ace;
+        result_2 = this->field_0 + i * 0xa6ef + 0x9ace;
         if (*(s32 *)result_2 != 0) {
             goto L11_l;
         }
         absence_count = this->absence_count + 1;
     } else {
-        result_2 = *(s32 *)this + i * 0xa6ef + 0x9ace;
+        result_2 = this->field_0 + i * 0xa6ef + 0x9ace;
         if (*(s32 *)result_2 == 0) {
             goto L11_l;
         }

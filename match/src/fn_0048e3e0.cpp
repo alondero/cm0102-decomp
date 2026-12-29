@@ -9,9 +9,9 @@ void Cup::send_big_gate_news(Club *club, s64 amount, s8 round, s16 stage_name, s
     Club *home_club;
     if (((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)club) != 0 && amount >= club->reputation * 50) {
         Message message(26, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)this->competition);
+        ((NewsObject *)&message)->set_value(0, this->competition->id);
         ((NewsObject *)&message)->set_value(1, (s32)amount);
-        ((NewsObject *)&message)->set_value(2, *(s32 *)club);
+        ((NewsObject *)&message)->set_value(2, club->id);
         ((NewsObject *)&message)->set_value(3, round);
         ((NewsObject *)&message)->set_value(4, stage_name);
         ((NewsObject *)&message)->set_value(7, extra);
@@ -32,7 +32,7 @@ void Cup::send_big_gate_news(Club *club, s64 amount, s8 round, s16 stage_name, s
                     goto L27_l;
                 }
             } else {
-                ((NewsObject *)&message)->set_value(5, *(s32 *)home_club);
+                ((NewsObject *)&message)->set_value(5, home_club->id);
                 if (*(s8 *)(match + 62) != 0) {
                     ((NewsObject *)&message)->set_value(6, 1);
                     goto L27_l;

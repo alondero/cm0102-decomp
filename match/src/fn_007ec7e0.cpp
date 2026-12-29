@@ -20,10 +20,10 @@ u32 RussiaRules::set_russian_transfer_windows()
         }
         return result;
     }
-    (*(Ev **)(s32)&this->transfer_windows)[0].set(20, 0, -1, 15, 11, 1);
-    (*(Ev **)(s32)&this->transfer_windows)[1].set(20, 0, 4, 24, 2, 0);
-    (*(Ev **)(s32)&this->transfer_windows)[2].set(20, 1, 2, 28, 5, 1);
-    Ev *last = &(*(Ev **)(s32)&this->transfer_windows)[3];
+    (*(Ev **)&this->transfer_windows)[0].set(20, 0, -1, 15, 11, 1);
+    (*(Ev **)&this->transfer_windows)[1].set(20, 0, 4, 24, 2, 0);
+    (*(Ev **)&this->transfer_windows)[2].set(20, 1, 2, 28, 5, 1);
+    Ev *last = &(*(Ev **)&this->transfer_windows)[3];
     last->f = 0;
     last->a = 20;
     last->b = 1;

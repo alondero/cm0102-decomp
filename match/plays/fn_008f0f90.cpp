@@ -49,13 +49,13 @@ s16 draw_bid_refused_screen()
         format_text(text_buffer, g_00a9f610);
     } else if (reason == 33) {
         ((TransferManager *)(T *)g_00de1f54)->is_person_on_loan(person, (u32)&value_2);
-        s32 contract = (s32)contract_manager_2->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)value_2);
+        s32 contract = (s32)contract_manager_2->find_offer((Club *)person->id, (Club *)*(s32 *)value_2);
         if (contract != 0) {
             s32 value_5 = *(s32 *)(contract + 89);
             if (value_5 != -1) {
                 offer_slot = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)value_5);
                 if (offer_slot != 0) {
-                    s32 value_6 = *(s32 *)offer_slot;
+                    s32 value_6 = offer_slot->id;
                     if (value_6 != 0) {
                         *(s8 *)(value_6 + 45) = 1;
                     }

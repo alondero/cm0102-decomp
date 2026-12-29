@@ -2,10 +2,10 @@
 
 TurSecond *TurSecond::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((TurSecond *)self)->destroy_simple_league();
+    TurSecond *self = this;
+    self->destroy_simple_league();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (TurSecond *)self;
+    return self;
 }

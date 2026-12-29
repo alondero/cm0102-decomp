@@ -81,8 +81,8 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
         REPORT_ERROR(training_manager_source, 1210);
         return;
     }
-    if (*(s32 *)person < person_count) {
-        state = (s8 *)((s32)this->player_schedules + *(s32 *)player * 6);
+    if (person->id < person_count) {
+        state = (s8 *)((s32)this->player_schedules + player->id * 6);
         target = *(s8 *)(changes + 3);
         if (target != 0) {
             delta = (target + (state[4] >> 4)) / 2 - (state[4] >> 4) / 2;
@@ -153,7 +153,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
                 }
                 player->throw_ins = throw_ins;
             }
-            state[4] = (state[4] & 240) + *(s8 *)(changes + 3) * 16 ^ ((Bits0_4 *)(s32)(state + 4))->field;
+            state[4] = (state[4] & 240) + *(s8 *)(changes + 3) * 16 ^ ((Bits0_4 *)(state + 4))->field;
         }
         fitness_target = *(s8 *)changes;
         if (fitness_target != 0) {
@@ -220,7 +220,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
                 }
                 player->strength = strength;
             }
-            ((Bits0_4 *)(s32)(state + 3))->field = ((s8)(state[3] * 16) >> 4) + *(s8 *)changes;
+            ((Bits0_4 *)(state + 3))->field = ((s8)(state[3] * 16) >> 4) + *(s8 *)changes;
         }
         other_target = *(s8 *)(changes + 2);
         if (other_target != 0) {
@@ -250,7 +250,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
                 }
                 player->penalties = penalties;
             }
-            ((Bits0_4 *)(s32)(state + 4))->field = ((s8)(state[4] * 16) >> 4) + *(s8 *)(changes + 2);
+            ((Bits0_4 *)(state + 4))->field = ((s8)(state[4] * 16) >> 4) + *(s8 *)(changes + 2);
         }
         value_13 = *(s8 *)(changes + 1);
         if (value_13 != 0) {
@@ -294,7 +294,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
                 }
                 player->positioning = positioning;
             }
-            state[3] = *(s8 *)(changes + 1) * 16 + (state[3] & 240) ^ ((Bits0_4 *)(s32)(state + 3))->field;
+            state[3] = *(s8 *)(changes + 1) * 16 + (state[3] & 240) ^ ((Bits0_4 *)(state + 3))->field;
         }
         value_9 = *(s8 *)(changes + 4);
         if (value_9 != 0) {
@@ -316,7 +316,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
                 }
                 player->one_on_ones = one_on_ones;
             }
-            ((Bits0_4 *)(s32)(state + 5))->field = ((s8)(state[5] * 16) >> 4) + *(s8 *)(changes + 4);
+            ((Bits0_4 *)(state + 5))->field = ((s8)(state[5] * 16) >> 4) + *(s8 *)(changes + 4);
         }
         learning_records = find_learning_records(person, (u32)&frame.value);
         if (learning_records > 0) {

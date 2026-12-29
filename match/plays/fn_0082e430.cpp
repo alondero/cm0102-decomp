@@ -163,7 +163,7 @@ L8_l:;
                         if (file != 0) {
                             if (write_buffered((char *)&save_version, 4, count, file) == count) {
                                 fill_save_game_summary((u32)((u8 *)(u8 (*)[5684])(s32)joined_8 + 1744));
-                                if (write_buffered((char *)(u32)((u8 *)(u8 (*)[5684])(s32)joined_8 + 1744), 3956, count, (char *)frame.value) == count) {
+                                if (write_buffered((char *)((u8 *)(u8 (*)[5684])(s32)joined_8 + 1744), 3956, count, (char *)frame.value) == count) {
                                     if (write_buffered((char *)&random_seed, 4, count, (char *)frame.value) == count) {
                                         if (write_buffered(g_00dd7114, count, count, (char *)frame.value) == count) {
                                             if (write_buffered((char *)&g_00dd6ec8, 8, count, (char *)frame.value) == count) {
@@ -175,7 +175,7 @@ L8_l:;
                                                                     if (write_buffered((char *)&background_league_count, 4, count, (char *)frame.value) == count) {
                                                                         nation = main_nation;
                                                                         if (nation != 0) {
-                                                                            frame.value_2 = *(s32 *)nation;
+                                                                            frame.value_2 = nation->id;
                                                                         } else {
                                                                             frame.value_2 = -1;
                                                                         }
@@ -193,7 +193,7 @@ L8_l:;
                                                                                                     goto L292_l;
                                                                                                 }
                                                                                                 screens.send_message_packet(frame.out, 2, second, -1);
-                                                                                                human_manager = (HumanManager *)(g_00b63c98);
+                                                                                                human_manager = (HumanManager *)g_00b63c98;
                                                                                                 if (human_manager != 0) {
                                                                                                     human_manager->save_managers_to_file(frame.path_2);
                                                                                                 }
@@ -211,7 +211,7 @@ L8_l:;
                                                                                                             goto L303_l;
                                                                                                         }
                                                                                                         screens.send_message_packet(frame.out, 4, second, -1);
-                                                                                                        news_object = (NewsObject *)(g_00b7431c);
+                                                                                                        news_object = (NewsObject *)g_00b7431c;
                                                                                                         if (news_object != 0) {
                                                                                                             news_object->save_to_file(frame.path_2);
                                                                                                         }
@@ -220,9 +220,9 @@ L8_l:;
                                                                                                                 goto L292_l;
                                                                                                             }
                                                                                                             screens.send_message_packet(frame.out, 5, second, -1);
-                                                                                                            friendly = (Friendly *)(g_00ae2c74);
+                                                                                                            friendly = (Friendly *)g_00ae2c74;
                                                                                                             if (friendly != 0) {
-                                                                                                                ((V1c_0 *)(s32)friendly)->call(count);
+                                                                                                                ((V1c_0 *)friendly)->call(count);
                                                                                                             }
                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
                                                                                                                 if (g_009cd1fc != 0 && here::fn_007a1710() < count) {
@@ -310,7 +310,7 @@ L8_l:;
                                                                                                                                                         goto L299_l;
                                                                                                                                                     }
                                                                                                                                                     screens.send_message_packet(frame.out, 15, second, -1);
-                                                                                                                                                    discipline = (Discipline *)(g_00ae28f0);
+                                                                                                                                                    discipline = (Discipline *)g_00ae28f0;
                                                                                                                                                     if (discipline != 0) {
                                                                                                                                                         discipline->save_discipline(frame.path_2);
                                                                                                                                                     }
@@ -339,7 +339,7 @@ L8_l:;
                                                                                                                                                                     goto L292_l;
                                                                                                                                                                 }
                                                                                                                                                                 screens.send_message_packet(frame.out, 18, second, -1);
-                                                                                                                                                                awol = (Awol *)(g_00ad9c6c);
+                                                                                                                                                                awol = (Awol *)g_00ad9c6c;
                                                                                                                                                                 if (awol != 0) {
                                                                                                                                                                     awol->save_awol(frame.path_2);
                                                                                                                                                                 }
@@ -366,7 +366,7 @@ L8_l:;
                                                                                                                                                                                 goto L292_l;
                                                                                                                                                                             }
                                                                                                                                                                             screens.send_message_packet(frame.out, 21, second, -1);
-                                                                                                                                                                            injury = (Injury *)(g_00b63d28);
+                                                                                                                                                                            injury = (Injury *)g_00b63d28;
                                                                                                                                                                             if (injury != 0) {
                                                                                                                                                                                 injury->save_injuries(frame.path_2);
                                                                                                                                                                             }
@@ -422,7 +422,7 @@ L8_l:;
                                                                                                                                                                                                         goto L299_l;
                                                                                                                                                                                                     }
                                                                                                                                                                                                     screens.send_message_packet(frame.out, 27, second, -1);
-                                                                                                                                                                                                    finance = (Finance *)(g_00ae2a38);
+                                                                                                                                                                                                    finance = (Finance *)g_00ae2a38;
                                                                                                                                                                                                     if (finance != 0) {
                                                                                                                                                                                                         finance->save_finances(frame.path_2);
                                                                                                                                                                                                     }
@@ -431,7 +431,7 @@ L8_l:;
                                                                                                                                                                                                             goto L303_l;
                                                                                                                                                                                                         }
                                                                                                                                                                                                         screens.send_message_packet(frame.out, 28, second, -1);
-                                                                                                                                                                                                        transfer_manager = (TransferManager *)(g_00de1f54);
+                                                                                                                                                                                                        transfer_manager = (TransferManager *)g_00de1f54;
                                                                                                                                                                                                         if (transfer_manager != 0) {
                                                                                                                                                                                                             transfer_manager->save_transfers(frame.path_2);
                                                                                                                                                                                                         }
@@ -449,7 +449,7 @@ L8_l:;
                                                                                                                                                                                                                     goto L299_l;
                                                                                                                                                                                                                 }
                                                                                                                                                                                                                 screens.send_message_packet(frame.out, 30, second, -1);
-                                                                                                                                                                                                                media = (Media *)(g_00b6b7c8);
+                                                                                                                                                                                                                media = (Media *)g_00b6b7c8;
                                                                                                                                                                                                                 if (media != 0) {
                                                                                                                                                                                                                     media->save_media_file(frame.path_2);
                                                                                                                                                                                                                 }

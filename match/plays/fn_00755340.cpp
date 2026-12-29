@@ -9,7 +9,7 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
         char text[20];
     } frame;
     s32 count;
-    s32 contract;
+    StaffContracts *contract;
     s8 resistance;
     s8 temperament;
     Person *person_2;
@@ -18,7 +18,7 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
     s32 result;
     s32 result_2;
     s32 strength;
-    s32 contract_2;
+    StaffContracts *contract_2;
     s32 impact;
     s32 value;
     s8 professionalism;
@@ -47,8 +47,8 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
             while (count_2 < rival_count) {
                 club_2 = &clubs[*(s32 *)rival_clubs];
                 value_3 = GLASGOW_CELTIC;
-                if (*(s32 *)club == value_3 || *(s32 *)club == GLASGOW_RANGERS) {
-                    value_2 = *(s32 *)club_2;
+                if (club->id == value_3 || club->id == GLASGOW_RANGERS) {
+                    value_2 = club_2->id;
                     if (value_2 == value_3 || value_2 == GLASGOW_RANGERS) {
                         impact += 100;
                         goto L24_l;
@@ -67,7 +67,7 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
                     continue;
                 }
                 division = club->division;
-                if (division != 0 && *(s32 *)division != A_LOWER_DIVISION && division == club_2->division) {
+                if (division != 0 && division->id != A_LOWER_DIVISION && division == club_2->division) {
                     impact += 5;
                     count_2++;
                     rival_clubs += 4;
@@ -86,14 +86,14 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
         if (has_contract_status_flags(person, 0) != 0) {
             strength = impact - 25;
         } else {
-            contract_2 = contract_manager_2->find_contract_with_club(person, club);
+            contract_2 = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
             if (contract_2 == 0) {
                 strength = impact - 15;
             } else {
-                if (((StaffContracts *)contract_2)->get_expiry_urgency() != 0) {
+                if (contract_2->get_expiry_urgency() != 0) {
                     impact -= 10;
                 }
-                strength = impact + (s8)(*(s8 *)(contract_2 + 61) / 10);
+                strength = impact + (s8)(contract_2->happiness / 10);
             }
         }
         if (strength < 5) {
@@ -212,14 +212,14 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
                 result_2 = random_below(strength);
                 if (result_2 > random_below(resistance)) {
                     add_disliked_person(*person_3, person, 1);
-                    contract = contract_manager_2->find_contract_with_club(*person_3, club);
+                    contract = (StaffContracts *)contract_manager_2->find_contract_with_club(*person_3, club);
                     if (contract != 0) {
                         result = random_below(resistance);
                         if (result < random_below(10)) {
                             if (topic != 30 && topic != 32 && random_below(resistance) != 0) {
-                                ((StaffContracts *)contract)->add_concern(1);
+                                contract->add_concern(1);
                             } else {
-                                ((StaffContracts *)contract)->add_complaint(2048, 0);
+                                contract->add_complaint(2048, 0);
                             }
                         }
                     }

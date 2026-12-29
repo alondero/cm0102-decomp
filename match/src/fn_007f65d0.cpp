@@ -14,7 +14,7 @@ s8 BrazilRules::is_loan_recall_blocked(Person *person, s32 preferences_2)
                 s32 stats = ((CompStats *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[division_id] + 8))->find_player_record(player);
                 if (stats != 0) {
                     club = person->club;
-                    if (club != 0 && *(s32 *)(stats + 8) != *(s32 *)club && *(s16 *)(preferences_2 + 52) < *(s8 *)(stats + 28) + 2) {
+                    if (club != 0 && *(s32 *)(stats + 8) != club->id && *(s16 *)(preferences_2 + 52) < *(s8 *)(stats + 28) + 2) {
                         return 1;
                     }
                 }

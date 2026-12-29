@@ -5,7 +5,7 @@ void Langlib::free_language_strings()
     char *text;
     char *text_2;
     char *text_3;
-    text_3 = (char *)*(s32 *)this;
+    text_3 = this->field_0;
     if (text_3 != 0) {
         delete_object((s32)text_3);
     }

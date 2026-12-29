@@ -116,14 +116,14 @@ u32 RuleBook::record_scottish_league_cards(s32 card, Preferences *match)
         *(s16 *)((u8 *)&held4t14 + 2) = -1;
         *(s8 *)((u8 *)&held4t14 + 1) = 0;
         if (sent_off != 0) {
-            ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&game_date);
+            ((ClubRecords2 *)((u8 *)&held4t14 + 4))->copy_date(&game_date);
         } else {
-            ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&((T *)&game_date)->add_days_to_date(14));
+            ((ClubRecords2 *)((u8 *)&held4t14 + 4))->copy_date(&((T *)&game_date)->add_days_to_date(14));
         }
         ((Bits1_1 *)((u8 *)&held4t14 + 19))->field = 0;
         ((Bits2_1 *)((u8 *)&held4t14 + 19))->field = *(s8 *)(card + 72) == 0 & 1;
         person_id = (char *)*(s32 *)card;
-        discipline = (Discipline *)(g_00ae28f0);
+        discipline = (Discipline *)g_00ae28f0;
         *(s8 *)((u8 *)&held4t14 + 16) = final_reason;
         *(s16 *)((u8 *)&held4t14 + 17) = points_used;
         *(s8 *)((u8 *)&held4t14 + 12) = 24;

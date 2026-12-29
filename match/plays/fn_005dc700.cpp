@@ -8,7 +8,7 @@ u32 GerLgeCup::select_league_cup_entrants()
         s32 values[6];
         u8 unused[512];
     } frame;
-    s32 self = (s32)this;
+    GerLgeCup *self = this;
     s32 value;
     s32 value_2;
     s32 value_3;
@@ -29,7 +29,7 @@ u32 GerLgeCup::select_league_cup_entrants()
     s32 index;
     Club *club_3;
     s8 last_position;
-    *(s16 *)(self + 62) = 6;
+    self->team_count = 6;
     competitions_2 = competitions;
     value_6 = GERMAN_FIRST_DIVISION * 107;
     memset(frame.values, 0, 24);
@@ -79,7 +79,7 @@ u32 GerLgeCup::select_league_cup_entrants()
                 break;
             }
             nation = clubs_2->nation;
-            if (nation != 0 && *(s32 *)nation == GERMANY && clubs_2->last_division == top_division && clubs_2->last_position > 6) {
+            if (nation != 0 && nation->id == GERMANY && clubs_2->last_division == top_division && clubs_2->last_position > 6) {
                 value_5 = 0;
                 pointer = frame.values;
                 while (value_5 < 6) {
@@ -98,14 +98,14 @@ u32 GerLgeCup::select_league_cup_entrants()
     }
 L22_l:;
     ;
-    result = (char *)allocate_zeroed(*(s16 *)(self + 62), 6);
-    *(s32 *)(self + 167) = (s32)result;
+    result = (char *)allocate_zeroed(self->team_count, 6);
+    self->field_a7 = result;
     if (result == 0) {
         REPORT_ERROR(ger_lge_cup_source, 317);
         return -1;
     }
-    *(s32 *)(*(s32 *)(self + 167) + 30) = (s32)get_latest_placed_club(&competitions[GERMAN_CUP], 0);
-    if (*(s32 *)(*(s32 *)(self + 167) + 30) == 0) {
+    *(s32 *)((s32)self->field_a7 + 30) = (s32)get_latest_placed_club(&competitions[GERMAN_CUP], 0);
+    if (*(s32 *)((s32)self->field_a7 + 30) == 0) {
         REPORT_ERROR(ger_lge_cup_source, 326);
         return 0;
     }
@@ -115,8 +115,8 @@ L22_l:;
         club_2 = (Club **)frame.values;
         while (value_3 < 6) {
             club = *club_2;
-            if (club != 0 && (s32)club != *(s32 *)(*(s32 *)(self + 167) + 30)) {
-                *(s32 *)(*(s32 *)(self + 167) + value_2) = frame.values[value_3];
+            if (club != 0 && (s32)club != *(s32 *)((s32)self->field_a7 + 30)) {
+                *(s32 *)((s32)self->field_a7 + value_2) = frame.values[value_3];
                 frame.values[value_3] = 0;
                 break;
             }
@@ -127,10 +127,10 @@ L22_l:;
     } while (value_2 >= 0);
     value = 0;
     do {
-        *(s8 *)(*(s32 *)(self + 167) + value + 4) = 0;
-        *(s8 *)(*(s32 *)(self + 167) + value + 5) = 0;
+        *(s8 *)((s32)self->field_a7 + value + 4) = 0;
+        *(s8 *)((s32)self->field_a7 + value + 5) = 0;
         if (value >= 24) {
-            *(s8 *)(*(s32 *)(self + 167) + value + 4) = 1;
+            *(s8 *)((s32)self->field_a7 + value + 4) = 1;
         }
         value = value + 6;
     } while (value < 36);

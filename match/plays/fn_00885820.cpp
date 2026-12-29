@@ -38,7 +38,7 @@ void draw_history_tab(s32 a1, s32 a2)
     s32 v13;
     s32 v14;
     s32 v15;
-    s32 v16;
+    Date *v16;
     Discipline *v17;
     s32 v18;
     s32 v19;
@@ -122,7 +122,7 @@ void draw_history_tab(s32 a1, s32 a2)
     screens.get_page_value(20);
     v35 = screens.get_page_value(21);
     v88 = v8->club_job;
-    if (v88 != 1 && v88 != 2 && (v8 == 0 || *(s32 *)v8 < person_count)) {
+    if (v88 != 1 && v88 != 2 && (v8 == 0 || v8->id < person_count)) {
         v87 = (Display *)*(s32 *)((u32)page_displays + current_page * 768);
         *(s8 *)(u8 (*)[200])(s32)&whole_frame[556] = 0;
         v86 = ((T *)v87)->draw_text(110, a1, 360, a1 + 20, 2, 0, 1, 0, 1, 0, -1);
@@ -610,7 +610,7 @@ void draw_history_tab(s32 a1, s32 a2)
             *(s8 *)(&whole_frame[8] + 3) = 6;
             *(s8 *)&whole_frame[4] = (a2 - v9) / here::fn_005e5cd0(2);
             v1 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, v9, 780, a2, 4, (u32)&whole_frame[8], *(s32 *)&whole_frame[4], 0, 1, 0, -1);
-            v22 = (Injury *)(g_00b63d28);
+            v22 = (Injury *)g_00b63d28;
             *(s32 *)whole_frame = 0;
             v20 = (s32)v22->get_injury_history(v8);
             if (v20 != 0) {
@@ -667,12 +667,12 @@ void draw_history_tab(s32 a1, s32 a2)
             *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[16] + 2) = 6;
             *(s8 *)&whole_frame[4] = (a2 - v9) / here::fn_005e5cd0(2);
             v1 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, v9, 780, a2, 3, (u32)*(u8 (*)[16])(s32)&whole_frame[16], *(s32 *)&whole_frame[4], 0, 1, 0, -1);
-            v17 = (Discipline *)(g_00ae28f0);
+            v17 = (Discipline *)g_00ae28f0;
             *(s32 *)whole_frame = 0;
-            v15 = (s32)v17->get_ban_history(*(s32 *)v8);
+            v15 = (s32)v17->get_ban_history(v8->id);
             if (v15 != 0) {
                 *(s32 *)(v15 + 10) = *(s32 *)(v15 + 6);
-                v16 = (s32)((LinkedList *)v15)->previous_item();
+                v16 = ((LinkedList *)v15)->previous_item();
                 if (v16 != 0) {
                     do {
                         if (*(s32 *)whole_frame == 0) {
@@ -682,15 +682,15 @@ void draw_history_tab(s32 a1, s32 a2)
                             ((SearchEditSession *)&screens)->add_label(v1, 2, *(s32 *)whole_frame, 48, grey_colour, 12, 1, light_grey_colour, text_buffer);
                             *(s32 *)whole_frame += 1;
                         }
-                        ((Date *)(v16 + 4))->format_short_numeric_date(text_buffer, 2000, 255);
+                        ((Date *)&v16->leap)->format_short_numeric_date(text_buffer, 2000, 255);
                         ((SearchEditSession *)&screens)->add_label(v1, 0, *(s32 *)whole_frame, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
-                        ((T *)g_00ae28f0)->fn_0055cc20(v16, (u32)&whole_frame[156], 200);
+                        ((T *)g_00ae28f0)->fn_0055cc20((s32)v16, (u32)&whole_frame[156], 200);
                         print_to_text(text_buffer, g_00a8b060, fold_character(*(s32 *)&whole_frame[156]), (u32)*(u8 (*)[199])(s32)&whole_frame[157]);
                         ((SearchEditSession *)&screens)->add_label(v1, 1, *(s32 *)whole_frame, 2, 0, 1, 2, yellow_colour, text_buffer);
-                        ((Discipline *)(T *)g_00ae28f0)->describe_ban_reason(v16, text_buffer, 2000);
+                        ((Discipline *)(T *)g_00ae28f0)->describe_ban_reason((u32)v16, text_buffer, 2000);
                         ((SearchEditSession *)&screens)->add_label(v1, 2, *(s32 *)whole_frame, 2, 0, 12, 2, orange_colour, text_buffer);
                         *(s32 *)whole_frame += 1;
-                        v16 = (s32)((LinkedList *)v15)->previous_item();
+                        v16 = ((LinkedList *)v15)->previous_item();
                     } while (v16 != 0);
                 }
                 ((CompScreens *)v15)->delete_all_items();

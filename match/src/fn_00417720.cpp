@@ -16,7 +16,7 @@ void AwardShortlist::save_shortlist(char *file)
         left_button_down = 0;
     } else {
         s16 count = *(s16 *)value;
-        if (count != 0 && write_buffered((char *)*(s32 *)this, 14, count, file) != *(s16 *)value) {
+        if (count != 0 && write_buffered((char *)this->field_0, 14, count, file) != *(s16 *)value) {
             {
                 char file_name_2[256];
                 {

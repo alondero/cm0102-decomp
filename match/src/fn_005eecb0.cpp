@@ -11,7 +11,7 @@ void Guio::clear_highlight()
         draw_widget(0);
         present_screen_area(this->left, this->top, this->right, this->bottom);
     }
-    if (this->linked_widget != -1 && *(s16 *)(this->linked_widget * 3057 + *(s32 *)this + 528) == this->field_70) {
-        *(s16 *)(this->linked_widget * 3057 + *(s32 *)this + 528) = -1;
+    if (this->linked_widget != -1 && *(s16 *)(this->linked_widget * 3057 + this->field_0 + 528) == this->field_70) {
+        *(s16 *)(this->linked_widget * 3057 + this->field_0 + 528) = -1;
     }
 }

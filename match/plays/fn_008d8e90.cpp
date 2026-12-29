@@ -53,7 +53,7 @@ void TransferManager::post_transfer_offer_news(Person *person, Club *buying_club
         mask = 47;
         if (rival_clubs != 0) {
             mask = 47;
-            if (*(s16 *)rival_clubs != 0) {
+            if (rival_clubs->field_0 != 0) {
                 rival_clubs->field_a = rival_clubs->field_2;
                 item = rival_clubs->next_item();
                 mask = 47;
@@ -101,31 +101,31 @@ void TransferManager::post_transfer_offer_news(Person *person, Club *buying_club
     } else {
         rival_count = 0;
         if (offer_stage == 3) {
-            mask = *(s32 *)buying_club != (s32)offer->buying_club_id ? 46 : 45;
+            mask = buying_club->id != (s32)offer->buying_club_id ? 46 : 45;
             rival_count = 0;
         }
     }
     club_count_2 = collect_interested_clubs(offer, mask, (u32)clubs_2, 30);
     if (club_count_2 != 0) {
         Message news(4004, 0);
-        ((T *)&news)->set_value(0, *(s32 *)person);
+        ((T *)&news)->set_value(0, person->id);
         ((T *)&news)->set_value(1, person->first_name->id);
         ((T *)&news)->set_value(2, person->second_name->id);
         ((T *)&news)->set_value(3, person->common_name->id);
         if (selling_club != 0) {
-            value_3 = *(s32 *)selling_club;
+            value_3 = selling_club->id;
         } else {
             value_3 = -1;
         }
         ((T *)&news)->set_value(4, value_3);
-        ((T *)&news)->set_value(5, *(s32 *)buying_club);
+        ((T *)&news)->set_value(5, buying_club->id);
         ((T *)&news)->set_value(6, offer_stage);
         ((T *)&news)->set_value(7, (s32)offer->offer_id);
         ((T *)&news)->set_value(8, (s32)offer->field_24);
         ((T *)&news)->set_value(9, offer->loan_flag);
         ((T *)&news)->set_value(10, (s32)extra_club);
         ((T *)&news)->set_value(11, (s32)offer->fee);
-        ((T *)&news)->set_value(12, *(s32 *)offered_person);
+        ((T *)&news)->set_value(12, offered_person->id);
         ((T *)&news)->set_value(13, offered_person->first_name->id);
         ((T *)&news)->set_value(14, offered_person->second_name->id);
         ((T *)&news)->set_value(15, offered_person->common_name->id);
@@ -139,7 +139,7 @@ void TransferManager::post_transfer_offer_news(Person *person, Club *buying_club
         if (selling_club != 0) {
             manager_2 = selling_club->manager;
             if (manager_2 != 0) {
-                ((T *)&news)->set_value(18, *(s32 *)manager_2);
+                ((T *)&news)->set_value(18, manager_2->id);
                 ((T *)&news)->set_value(19, selling_club->manager->first_name->id);
                 ((T *)&news)->set_value(20, selling_club->manager->second_name->id);
                 ((T *)&news)->set_value(21, selling_club->manager->common_name->id);
@@ -154,7 +154,7 @@ void TransferManager::post_transfer_offer_news(Person *person, Club *buying_club
         ;
         manager = buying_club->manager;
         if (manager != 0) {
-            ((T *)&news)->set_value(22, *(s32 *)manager);
+            ((T *)&news)->set_value(22, manager->id);
             ((T *)&news)->set_value(23, buying_club->manager->first_name->id);
             ((T *)&news)->set_value(24, buying_club->manager->second_name->id);
             ((T *)&news)->set_value(25, buying_club->manager->common_name->id);
@@ -168,9 +168,9 @@ void TransferManager::post_transfer_offer_news(Person *person, Club *buying_club
             chance = ((T *)this->player_search)->rate_player_interest((s32)person, (s32)buying_club, 0, (s8)(offer->loan_flag == 1), ((Bits4_4 *)(contract + 79))->field, (u32)&value);
             ((T *)&news)->set_value(26, value);
         } else {
-            offer_2 = contract_manager_2->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)buying_club);
+            offer_2 = contract_manager_2->find_offer((Club *)person->id, (Club *)buying_club->id);
             if (offer_2 != 0) {
-                chance = ((T *)this->player_search)->rate_player_interest((s32)person, (s32)buying_club, 0, (s8)(offer->loan_flag == 1), ((Bits4_4 *)(s32)&offer_2->short_name[23])->field, (u32)&value);
+                chance = ((T *)this->player_search)->rate_player_interest((s32)person, (s32)buying_club, 0, (s8)(offer->loan_flag == 1), ((Bits4_4 *)&offer_2->short_name[23])->field, (u32)&value);
                 ((T *)&news)->set_value(26, value);
             } else {
                 ((T *)&news)->set_value(26, 0);
@@ -182,7 +182,7 @@ void TransferManager::post_transfer_offer_news(Person *person, Club *buying_club
     L51_l:;
         ;
         if (rival_clubs != 0) {
-            value_2 = *(s16 *)rival_clubs;
+            value_2 = rival_clubs->field_0;
         } else {
             value_2 = 0;
         }

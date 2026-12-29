@@ -40,7 +40,7 @@ u32 Tcpip::open_listen_sockets(s32 port)
     s32 old_socket;
     result = 0;
     *(s32 *)frame.text = 1;
-    if (*(s32 *)this == 0) {
+    if (this->field_0 == 0) {
         return 0;
     }
     if (this->is_listening == 0) {

@@ -19,10 +19,10 @@ u8 __stdcall fn_007762f0(s32 nation, s8 squad_type, s32 person)
             }
         } else {
             team->squad[i] = 0;
-            s8 squad_flags = *(s8 *)(person + 94) & 3;
-            *(s32 *)(person + 36) = 0;
-            *(s8 *)(person + 40) = 0;
-            *(s8 *)(person + 94) = squad_flags;
+            s8 squad_flags = ((Person *)person)->playing_squad & 3;
+            ((Person *)person)->national_job_nation = 0;
+            ((Person *)person)->national_job = 0;
+            ((Person *)person)->playing_squad = squad_flags;
             return squad_flags;
         }
     }

@@ -15,7 +15,7 @@ void League::start_new_season_spa_first()
     if (*(s32 *)(g_00adadfc + SPANISH_SECOND_DIVISION_B * 4) != 0) {
         apply_promotion_and_relegation_spa_first();
     }
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     if (*(s32 *)(g_00adadfc + SPANISH_SECOND_DIVISION_B * 4) != 0) {
         relegate_into_sub_groups();
         assign_regional_divisions();
@@ -33,7 +33,7 @@ void League::start_new_season_spa_first()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(spa_first_source, 730);
         return;
     }
@@ -50,13 +50,13 @@ void League::start_new_season_spa_first()
         return;
     }
     ((V8_2 *)*(s32 *)(g_00adadfc + SPANISH_SECOND_DIVISION * 4))->call();
-    table = (char *)(g_00adadfc);
+    table = (char *)g_00adadfc;
     s32 other_league = ((s32 *)table)[SPANISH_SECOND_DIVISION_B];
     if (other_league == 0) {
         other_league = ((s32 *)table)[SPANISH_LOWER_DIVISION];
     }
     ((V8_2 *)other_league)->call();
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

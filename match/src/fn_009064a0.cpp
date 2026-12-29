@@ -11,9 +11,9 @@ void show_ultimatum_confirm(Person *person, s32 news_id)
             return;
         }
         if (screens.open_page((u32)draw_ultimatum_screen, (char *)(u32)click_ultimatum_screen, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
-            screens.set_page_value(0, *(s32 *)person, 0);
+            screens.set_page_value(0, person->id, 0);
             screens.set_page_value(1, ((NewsObject *)&message)->get_value(1), 0);
-            screens.set_page_value(2, *(s32 *)person->club, 0);
+            screens.set_page_value(2, person->club->id, 0);
             screens.set_page_value(3, news_id, 0);
         }
     }

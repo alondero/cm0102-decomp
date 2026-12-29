@@ -176,7 +176,7 @@ u32 close_all_screens(s32 full)
     }
     friendly = (Friendly *)*(s32 *)g_00ae2c74;
     if (friendly != 0) {
-        ((V0_0 *)(s32)friendly)->call(1);
+        ((V0_0 *)friendly)->call(1);
         *(s32 *)g_00ae2c74 = 0;
     }
     competition_manager_2 = competition_manager;
@@ -258,7 +258,7 @@ u32 close_all_screens(s32 full)
     }
     reserve_fixture_manager_2 = reserve_fixture_manager;
     if (reserve_fixture_manager_2 != 0) {
-        ((V0_0 *)(s32)reserve_fixture_manager_2)->call(1);
+        ((V0_0 *)reserve_fixture_manager_2)->call(1);
         reserve_fixture_manager = 0;
     }
     contract_manager_2_2 = contract_manager_2;

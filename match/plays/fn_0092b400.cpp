@@ -29,7 +29,7 @@ s32 compare_clubs_by_strength(s32 first, s32 second)
     }
     s32 reputation_diff = second_nation->reputation - first_nation->reputation;
     if (reputation_diff == 0) {
-        s32 id_diff = *(s32 *)first_nation - *(s32 *)second_nation;
+        s32 id_diff = first_nation->id - second_nation->id;
         if (id_diff == 0) {
             return second_club->reputation - first_club->reputation;
         }

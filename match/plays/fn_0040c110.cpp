@@ -27,7 +27,7 @@ void AsiaClubChamp::create_group_stages()
     left_button_down_2 = 0;
     winner_count = 0;
     if (team_count > 0) {
-        count_2 = (s32 *)(u32)(*(u8 (*)[20])(s32)&whole_frame[4] + 4);
+        count_2 = (s32 *)(*(u8 (*)[20])(s32)&whole_frame[4] + 4);
         while (1) {
             if (winner_count < 4) {
                 s32 value = this->group_entries + count_3 * 6;
@@ -52,7 +52,7 @@ void AsiaClubChamp::create_group_stages()
         count = (s32 *)((u32)(*(u8 (*)[20])(s32)&whole_frame[4] + 4) + winner_count * 4);
         while (1) {
             if (winner_count < 8) {
-                s32 value_2 = *(s32 *)(*(s32 *)this->stages + 167) + place * 6;
+                s32 value_2 = (s32)((Cup *)*(s32 *)this->stages)->entrants + place * 6;
                 if (*(s8 *)(value_2 + 5) == 1) {
                     winner_count++;
                     *count = *(s32 *)value_2;
@@ -69,9 +69,9 @@ void AsiaClubChamp::create_group_stages()
             }
         }
     }
-    s32 fixtures_a = ((V3c_0 *)(s32)this)->call(1, (u32)&whole_frame[3], (u32)&whole_frame[2], (s32)left_button_down_2);
-    s32 value_3 = (u32)(new fn_0068b100((s32)this, 4, (u32)(*(u8 (*)[20])(s32)&whole_frame[4] + 4), 1, (s32)this->competition, fixtures_a, whole_frame[3], 3, 1, 8, (u32)whole_frame, (u32)&whole_frame[1], this->year, 1, whole_frame[2], this->field_51, 2, (s32)left_button_down_2, 40, -1, (s32)left_button_down_2, 2));
-    *(s32 *)(this->stages + 4) = value_3;
+    s32 fixtures_a = ((V3c_0 *)this)->call(1, (u32)&whole_frame[3], (u32)&whole_frame[2], (s32)left_button_down_2);
+    League *value_3 = (League *)new fn_0068b100((s32)this, 4, (u32)(*(u8 (*)[20])(s32)&whole_frame[4] + 4), 1, (s32)this->competition, fixtures_a, whole_frame[3], 3, 1, 8, (u32)whole_frame, (u32)&whole_frame[1], this->year, 1, whole_frame[2], this->field_51, 2, (s32)left_button_down_2, 40, -1, (s32)left_button_down_2, 2);
+    *(s32 *)(this->stages + 4) = (s32)value_3;
     free_memory(fixtures_a);
     league_2 = (League *)*(s32 *)(this->stages + 4);
     if (league_2 == left_button_down_2) {
@@ -86,9 +86,9 @@ void AsiaClubChamp::create_group_stages()
         return;
     }
     league_2->send_group_draw_news();
-    s32 fixtures_b = ((V3c_0 *)(s32)this)->call(2, (u32)&whole_frame[3], (u32)&whole_frame[2], (s32)left_button_down_2);
-    s32 value_4 = (u32)(new fn_0068b100((s32)this, 4, (u32)*(u8 (*)[16])(s32)&whole_frame[9], 1, (s32)this->competition, fixtures_b, whole_frame[3], 3, 1, 8, (u32)whole_frame, (u32)&whole_frame[1], this->year, 2, whole_frame[2], this->field_51, 1, (s32)left_button_down_2, 40, -1, (s32)left_button_down_2, 2));
-    *(s32 *)(this->stages + 8) = value_4;
+    s32 fixtures_b = ((V3c_0 *)this)->call(2, (u32)&whole_frame[3], (u32)&whole_frame[2], (s32)left_button_down_2);
+    League *value_4 = (League *)new fn_0068b100((s32)this, 4, (u32)*(u8 (*)[16])(s32)&whole_frame[9], 1, (s32)this->competition, fixtures_b, whole_frame[3], 3, 1, 8, (u32)whole_frame, (u32)&whole_frame[1], this->year, 2, whole_frame[2], this->field_51, 1, (s32)left_button_down_2, 40, -1, (s32)left_button_down_2, 2);
+    *(s32 *)(this->stages + 8) = (s32)value_4;
     free_memory(fixtures_b);
     league = (League *)*(s32 *)(this->stages + 8);
     if (league == left_button_down_2) {

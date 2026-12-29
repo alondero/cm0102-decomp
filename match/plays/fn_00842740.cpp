@@ -33,11 +33,11 @@ u32 ShortlistManager::offer_loan_for_player(Person *person, u32 club)
     Club *club_2;
     Person *slot;
     s32 offer;
-    target_club = (Club *)*(s32 *)&club;
+    target_club = (Club *)club;
     slot = find_shortlist_slot(target_club, person, 0, 0);
     s32 owner = (s32)club_of(person);
     if (owner != 0) {
-        if (((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->rate_player_interest(person, target_club, 0, 1, ((Bits1_4 *)(s32)&slot->national_job_nation)->field, 0) >= 3.5) {
+        if (((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->rate_player_interest(person, target_club, 0, 1, ((Bits1_4 *)&slot->national_job_nation)->field, 0) >= 3.5) {
             s8 month = ((DbFiles *)&game_date)->month_index();
             club_2 = club_of(person);
             ((TransferManager *)(T *)g_00de1f54)->get_loan_period(target_club, club_2, person, (u32)&frame.value, (u32)&frame.value_3, (u32)&club, (u32)&frame.value_2);
@@ -55,9 +55,9 @@ u32 ShortlistManager::offer_loan_for_player(Person *person, u32 club)
             }
             if (*(s16 *)frame.text <= months_left) {
                 nation = target_club->nation;
-                if (!(nation != 0 && *(s32 *)nation == NORWAY && (month >= 10 || month <= 2))) {
+                if (!(nation != 0 && nation->id == NORWAY && (month >= 10 || month <= 2))) {
                     if (rate_player_interest(person, target_club, 0, 0, 1, 0) >= 2.75) {
-                        s32 nation_2 = *(s32 *)target_club->nation;
+                        s32 nation_2 = target_club->nation->id;
                         duration = value_7;
                         if (nation_2 != SPAIN) {
                             duration = value_6;

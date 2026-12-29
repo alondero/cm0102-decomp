@@ -2,6 +2,6 @@
 
 u8 MatchPl::get_ball_height()
 {
-    u32 self = (u32)this;
-    return *(u8 *)(self + 0x8ea9u);
+    MatchPl *self = this;
+    return self->field_8ea9;
 }

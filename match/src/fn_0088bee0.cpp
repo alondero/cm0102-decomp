@@ -35,7 +35,7 @@ s32 on_nickname_click(s32 click)
     }
     accept_code = row_first_or_usual((u32)&screens, (s16)click);
     if (accept_code == 51) {
-        if (person->common_name != 0 && *(s8 *)person->common_name != 0) {
+        if (person->common_name != 0 && person->common_name->name[0] != 0) {
             if (strcmp((char *)person->common_name, nickname) == 0) {
                 goto L36_l;
             }

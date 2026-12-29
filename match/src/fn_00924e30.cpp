@@ -30,7 +30,7 @@ fn_00924e30_00925060::fn_00924e30_00925060(s16 year, s32 id)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(wel_first_source, 94);
                     } else {
-                        compstats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        compstats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = compstats;
                         if (compstats == 0) {
                             REPORT_ERROR(wel_first_source, 101);

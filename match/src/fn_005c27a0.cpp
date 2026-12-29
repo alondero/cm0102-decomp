@@ -31,10 +31,10 @@ u32 Friendly::build_friendly_club_list()
     clubs_2 = clubs;
     for (s16 i = 0; i < club_count; i++) {
         if (is_human_club(clubs_2) == 0 && clubs_2->nation != 0) {
-            *(s32 *)((s32)entries + entry_count * 22) = *(s32 *)clubs_2;
+            *(s32 *)((s32)entries + entry_count * 22) = clubs_2->id;
             *(s8 *)((s32)entries + entry_count * 22 + 4) = 0;
             *(s8 *)((s32)entries + entry_count * 22 + 5) = clubs_2->reputation / 500;
-            *(s32 *)((s32)entries + entry_count * 22 + 6) = *(s32 *)clubs_2->nation;
+            *(s32 *)((s32)entries + entry_count * 22 + 6) = clubs_2->nation->id;
             *(s32 *)((s32)entries + entry_count * 22 + 10) = 0;
             *(s32 *)((s32)entries + entry_count * 22 + 18) = 0;
             *(s16 *)((s32)entries + entry_count * 22 + 14) = -1;
@@ -69,10 +69,10 @@ u32 Friendly::build_friendly_club_list()
                 comp_screens->delete_all_items();
                 delete_object((s32)comp_screens);
             }
-            s32 value_2 = *(s32 *)value;
+            CompScreens *value_2 = (CompScreens *)*(s32 *)value;
             if (value_2 != 0) {
-                ((CompScreens *)value_2)->delete_all_items();
-                delete_object(value_2);
+                value_2->delete_all_items();
+                delete_object((s32)value_2);
             }
             value += 22;
             count_2--;

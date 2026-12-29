@@ -57,7 +57,7 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
                     nation_count_3 = this->nation_count;
                     holder_index = 0;
                     if (nation_count_3 > 0) {
-                        nation_2 = *(s32 *)first_club->nation;
+                        nation_2 = first_club->nation->id;
                         value_4 = (s32)this;
                         do {
                             if (*(s32 *)value_4 == nation_2) {
@@ -92,7 +92,7 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
                     if (index == -1) {
                         value_3 = (s32)this;
                         for (j = 0; j < this->nation_count; j++) {
-                            if (*(s32 *)value_3 == *(s32 *)extra_club->nation) {
+                            if (*(s32 *)value_3 == extra_club->nation->id) {
                                 index = j;
                                 break;
                             }
@@ -127,7 +127,7 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
                             nation_count_2 = this->nation_count;
                             found_index = 0;
                             if (nation_count_2 > 0) {
-                                value = *(s32 *)nation;
+                                value = nation->id;
                                 value_2 = (s32)this;
                                 do {
                                     if (*(s32 *)value_2 == value) {

@@ -40,7 +40,7 @@ void PlayerRegen::send_retirement_news(Person *person, s8 reason, s8 is_expected
         club_6 = person->club;
         if (club_6 != 0 && ((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)club_6) != 0) {
             Message message(3002, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&message)->set_value(0, person->id);
             ((NewsObject *)&message)->set_value(1, person->first_name->id);
             ((NewsObject *)&message)->set_value(2, person->second_name->id);
             ((NewsObject *)&message)->set_value(3, person->common_name->id);
@@ -48,12 +48,12 @@ void PlayerRegen::send_retirement_news(Person *person, s8 reason, s8 is_expected
             ((NewsObject *)&message)->set_value(5, is_expected);
             club_5 = person->club;
             if (club_5 != 0) {
-                ((NewsObject *)&message)->set_value(6, *(s32 *)club_5);
+                ((NewsObject *)&message)->set_value(6, club_5->id);
             } else {
                 ((NewsObject *)&message)->set_value(6, -1);
             }
             if (person->international_caps != 0) {
-                ((NewsObject *)&message)->set_value(7, *(s32 *)person->nation);
+                ((NewsObject *)&message)->set_value(7, person->nation->id);
             } else {
                 ((NewsObject *)&message)->set_value(7, -1);
             }
@@ -66,7 +66,7 @@ void PlayerRegen::send_retirement_news(Person *person, s8 reason, s8 is_expected
                 }
             }
             ((NewsObject *)&message)->set_value(8, club_job);
-            ((NewsObject *)&message)->set_value(9, *(u8 *)&person->international_caps);
+            ((NewsObject *)&message)->set_value(9, (u8)person->international_caps);
             ((NewsObject *)&message)->set_value(10, person->national_job);
             if (person->player != 0 && person->non_player != 0) {
                 ((NewsObject *)&message)->set_value(11, 1);

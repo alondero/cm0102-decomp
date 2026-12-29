@@ -56,7 +56,7 @@ u32 draw_past_meetings()
     s16 table_2;
     s32 team_entry;
     s32 competition_3;
-    s32 competition_4;
+    WcAsiaLeague *competition_4;
     s32 unused_8;
     s32 competition_5;
     s32 opponent;
@@ -198,7 +198,7 @@ u32 draw_past_meetings()
     }
     game_date_2 = (Club *)*(s32 *)&game_date;
     person = g_00ae2c94;
-    Date game_date_3 = *(Date *)&game_date;
+    Date game_date_3 = *&game_date;
     if (game_date_3.year == *(s16 *)((s32)page_value_2 + 2) && (s16)(s32)game_date_2 == *(s16 *)page_value_2 && page_value_2->field_8 == club) {
         if ((s32)page_value_2->field_c == opponent && page_value_2->field_10 == page_value_3) {
             if ((s32)page_value_2->field_14 == period_flags) {
@@ -217,15 +217,15 @@ u32 draw_past_meetings()
     page_value_2->field_14 = (Club *)period_flags;
     matches_2->clear_list();
     if (value_13 != 0) {
-        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&game_date, (s16)(game_year - 3), (s16)*(s32 *)&game_date, game_year, *(s32 *)club, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
+        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&game_date, (s16)(game_year - 3), (s16)*(s32 *)&game_date, game_year, club->id, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
     } else if (value_12 != 0) {
-        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&game_date, (s16)(game_year - 5), (s16)*(s32 *)&game_date, game_year, *(s32 *)club, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
+        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&game_date, (s16)(game_year - 5), (s16)*(s32 *)&game_date, game_year, club->id, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
     } else if (value_11 != 0) {
-        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&game_date, (s16)(game_year - 10), (s16)*(s32 *)&game_date, game_year, *(s32 *)club, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
+        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&game_date, (s16)(game_year - 10), (s16)*(s32 *)&game_date, game_year, club->id, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
     } else if (value_10 != 0) {
-        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&game_date, (s16)(game_year - 25), (s16)*(s32 *)&game_date, game_year, *(s32 *)club, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
+        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&game_date, (s16)(game_year - 25), (s16)*(s32 *)&game_date, game_year, club->id, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
     } else {
-        ((T *)fixture_manager)->collect_club_fixtures(*(s16 *)&g_00dd6ec8, g_00dd6eca, game_date.day, game_year, *(s32 *)club, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
+        ((T *)fixture_manager)->collect_club_fixtures(*(s16 *)&g_00dd6ec8, g_00dd6eca, game_date.day, game_year, club->id, (u32)&list, -1, -2, (s8)(page_value_3 == 0));
     }
     if (*(s16 *)&list != 0) {
         *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
@@ -242,7 +242,7 @@ u32 draw_past_meetings()
             } while (item_2 != 0);
         }
     }
-    frame.values[0] = *(s32 *)club;
+    frame.values[0] = club->id;
     frame.values[1] = *(s32 *)opponent;
     *(s8 *)&frame.value = 1;
     *(s8 *)((u8 *)&frame.value + 1) = 2;
@@ -251,8 +251,8 @@ u32 draw_past_meetings()
     if (competition_5 != 0) {
         ((V0_0 *)competition_5)->call(1);
     }
-    competition_4 = (u32)(new fn_0088c6d0(2, (u32)frame.values, -1, -1, 0, 0, -1, 3, 1, (u32)&frame.value, -1, (s32)&page_value_2->matches));
-    page_value_2->competition = competition_4;
+    competition_4 = (WcAsiaLeague *)new fn_0088c6d0(2, (u32)frame.values, -1, -1, 0, 0, -1, 3, 1, (u32)&frame.value, -1, (s32)&page_value_2->matches);
+    page_value_2->competition = (s32)competition_4;
     }
     }
 L106_l:;
@@ -284,9 +284,9 @@ L106_l:;
             row_2++;
             ((SearchEditSession *)&screens)->add_label(table_2, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, format_ordinal(i + 1, -1));
             if (is_managed_by_human((Club *)*(s32 *)team_entry, 0, 1, 0, 0) != 0) {
-                ((SearchEditSession *)&screens)->add_button(table_2, 2, row_2, 1, 0, 1, 3, yellow_colour, (char *)(*(s32 *)team_entry + 56), 2005, *(s32 *)team_entry);
+                ((SearchEditSession *)&screens)->add_button(table_2, 2, row_2, 1, 0, 1, 3, yellow_colour, ((Club *)*(s32 *)team_entry)->short_name, 2005, *(s32 *)team_entry);
             } else {
-                ((SearchEditSession *)&screens)->add_button(table_2, 2, row_2, 1, 0, 1, 3, light_grey_colour, (char *)(*(s32 *)team_entry + 56), 2005, *(s32 *)team_entry);
+                ((SearchEditSession *)&screens)->add_button(table_2, 2, row_2, 1, 0, 1, 3, light_grey_colour, ((Club *)*(s32 *)team_entry)->short_name, 2005, *(s32 *)team_entry);
             }
             print_to_text(text_buffer, number_format, *(s8 *)(team_entry + 17));
             ((SearchEditSession *)&screens)->add_label(table_2, 4, row_2, 1, 0, 12, 2, light_grey_colour, text_buffer);
@@ -326,7 +326,7 @@ L106_l:;
             ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
         L122_l:;
             ;
-            print_to_text(text_buffer, text_format, *(s32 *)(item + 28) + 56);
+            print_to_text(text_buffer, text_format, (s32)((Club *)*(s32 *)(item + 28))->short_name);
             if (is_managed_by_human((Club *)*(s32 *)(item + 28), 0, 1, 0, 0) != 0) {
                 ((SearchEditSession *)&screens)->add_button(table, 1, row, 2, 0, 1, 2, yellow_colour, text_buffer, 2005, *(s32 *)(item + 28));
             } else {
@@ -343,7 +343,7 @@ L106_l:;
             } else {
                 ((SearchEditSession *)&screens)->add_label(table, 2, row, 2, 0, 12, 2, yellow_colour, text_buffer);
             }
-            print_to_text(text_buffer, text_format, *(s32 *)(item + 32) + 56);
+            print_to_text(text_buffer, text_format, (s32)((Club *)*(s32 *)(item + 32))->short_name);
             if (is_managed_by_human((Club *)*(s32 *)(item + 32), 0, 1, 0, 0) != 0) {
                 ((SearchEditSession *)&screens)->add_button(table, 3, row, 2, 0, 1, 2, yellow_colour, text_buffer, 2005, *(s32 *)(item + 32));
             } else {

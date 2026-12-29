@@ -28,7 +28,7 @@ void League::start_new_season_gre_second()
     this->stage = 0;
     this->child_stages = 0;
     this->current_stage = (Club *)-1;
-    if (((V8c_0 *)(s32)this)->call() == 0) {
+    if (((V8c_0 *)this)->call() == 0) {
         REPORT_ERROR(gre_second_source, 476);
         return;
     }
@@ -44,7 +44,7 @@ void League::start_new_season_gre_second()
         REPORT_ERROR(gre_second_source, 496);
         return;
     }
-    ((V5c_1 *)(s32)this)->call();
+    ((V5c_1 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

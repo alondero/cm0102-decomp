@@ -18,15 +18,15 @@ void Cup::record_match_result(s32 match, s32 flags)
         away_goals = *(s8 *)(match + 68);
     }
     if (home_goals > away_goals) {
-        g_00de1f58->add_nation_points((Nation *)*(s32 *)(*(s32 *)(match + 28) + 83), 2);
+        g_00de1f58->add_nation_points(((Club *)*(s32 *)(match + 28))->nation, 2);
         winner = (Club *)*(s32 *)(match + 28);
     } else {
         if (home_goals < away_goals) {
-            g_00de1f58->add_nation_points((Nation *)*(s32 *)(*(s32 *)(match + 32) + 83), 2);
+            g_00de1f58->add_nation_points(((Club *)*(s32 *)(match + 32))->nation, 2);
             winner = (Club *)*(s32 *)(match + 32);
         } else {
-            g_00de1f58->add_nation_points((Nation *)*(s32 *)(*(s32 *)(match + 28) + 83), 1);
-            g_00de1f58->add_nation_points((Nation *)*(s32 *)(*(s32 *)(match + 32) + 83), 1);
+            g_00de1f58->add_nation_points(((Club *)*(s32 *)(match + 28))->nation, 1);
+            g_00de1f58->add_nation_points(((Club *)*(s32 *)(match + 32))->nation, 1);
         }
     }
     s8 group = *(s8 *)(match + 66);

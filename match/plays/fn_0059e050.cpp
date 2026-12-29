@@ -43,7 +43,7 @@ u32 Finance::float_or_invest_club(Club *club, Finance *account)
     if (club != 0) {
         nation_4 = club->nation;
         if (nation_4 != 0) {
-            value_10 = *(s32 *)nation_4;
+            value_10 = nation_4->id;
             if (value_10 != WALES && value_10 != REPUBLIC_OF_IRELAND && value_10 != NORTHERN_IRELAND && value_10 != NORWAY && value_10 != DENMARK && value_10 != SWEDEN && value_10 != BELGIUM) {
                 professional_status = club->professional_status;
                 if (professional_status == 2 || professional_status == 3) {
@@ -119,7 +119,7 @@ L35_l:;
                     resources_2 = club->chairman->non_player->resources;
                     if (reputation < resources_2 * 750) {
                         value_5 = (s32)((pow((double)resources_2, 2.0) * 3.0 + 750.0) * (double)reputation + 1000000.0);
-                        value_4 = *(s32 *)account;
+                        value_4 = account->field_0;
                         if (*(s64 *)account < 0) {
                             amount_2 = value_5 - value_4;
                         } else {
@@ -133,7 +133,7 @@ L35_l:;
                         }
                         nation_3 = club->nation;
                         if (nation_3 != 0) {
-                            value_8 = *(s32 *)nation_3;
+                            value_8 = nation_3->id;
                             if (value_8 == SWEDEN || value_8 == NORWAY || value_8 == DENMARK) {
                                 amount_2 = amount_2 / 3;
                             }
@@ -143,7 +143,7 @@ L35_l:;
                         account->cash_balance = cash_balance;
                         value_7 = amount_2 + value_4;
                         club_2 = (Club *)((amount_2 >> 31) + (s32)account->competition + (value_7 < (u32)amount_2));
-                        *(s32 *)account = value_7;
+                        account->field_0 = value_7;
                         account->competition = club_2;
                         balance_2 = ((Finance3 *)account)->get_transfer_funds(0, 0, 0, 1, 0);
                         value_6 = (s32)&club->is_plc;
@@ -166,7 +166,7 @@ L35_l:;
                         } else {
                             if (club->is_plc == 0 && club->reputation > 0x128e && random_below(4) == 0) {
                                 nation_2 = club->nation;
-                                if (nation_2 != 0 && *(s32 *)nation_2 != ITALY) {
+                                if (nation_2 != 0 && nation_2->id != ITALY) {
                                     post_club_money_news(club, amount_2, balance_2, 7);
                                     club->is_plc = 1;
                                     goto L76_l;
@@ -195,7 +195,7 @@ L35_l:;
         nation = club->nation;
         amount = club->reputation * 1000 + 0xf4240;
         if (nation != 0) {
-            value_2 = *(s32 *)nation;
+            value_2 = nation->id;
             if (value_2 == SWEDEN || value_2 == NORWAY || value_2 == DENMARK) {
                 amount = amount / 3;
             }

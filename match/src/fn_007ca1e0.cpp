@@ -8,15 +8,15 @@ namespace here {
 
 void PolFirst::rank_entrants()
 {
-    s32 self = (s32)this;
+    PolFirst *self = this;
     char unused[256];
     char unused_2[256];
-    if (*(s32 *)(self + 8) == 0) {
+    if (self->statistics == 0) {
         REPORT_ERROR(pol_first_source, 838);
         return;
     }
-    here::fn_00945333(*(s32 *)(self + 238), 16, 4, (u32)compare_club_reputation_nulls_last);
+    here::fn_00945333(self->field_ee, 16, 4, (u32)compare_club_reputation_nulls_last);
     for (s16 i = 0; i < 16; i++) {
-        ((T *)*(s32 *)(self + 8))->add_club_result(((s32 *)*(s32 *)(self + 238))[i], i);
+        ((T *)self->statistics)->add_club_result(((s32 *)self->field_ee)[i], i);
     }
 }

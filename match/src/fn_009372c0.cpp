@@ -17,5 +17,5 @@ void read_stretched_value(s32 context, s32 entry_index)
     } else {
         ratio = font->field_b8;
     }
-    multiply_fixed(((s32 *)*(s32 *)(*(s32 *)(context + 40) + 8))[entry_index], (s32)ratio);
+    multiply_fixed(((s32 *)((Finance *)*(s32 *)(context + 40))->club_id)[entry_index], (s32)ratio);
 }

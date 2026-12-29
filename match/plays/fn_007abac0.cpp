@@ -154,7 +154,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
     s32 player_index;
     Player *players_2;
     flag_table = person_contract_index;
-    offset = *(s32 *)person * 79;
+    offset = person->id * 79;
     value = *(s8 *)(offset + (s32)flag_table + 11);
     value_2 = offset + (s32)flag_table + 11;
     if ((s8)(value & 48) != 0 && person->club == 0) {
@@ -168,12 +168,12 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         value_7 = player_index * 7;
         person->classification = 2;
         person->player = (Player *)((s32)players_2 + value_7 * 10);
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) | 64;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 13) = 0;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 12) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 12) & 253;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = ((Bits0_7 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11))->field;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 12) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 12) & 254;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 9) = -100;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) | 64;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 13) = 0;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 12) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 12) & 253;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = ((Bits0_7 *)(person->id * 79 + (s32)person_contract_index + 11))->field;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 12) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 12) & 254;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 9) = -100;
         fog_of_war_2 = (FogOfWar *)*(s32 *)&fog_of_war;
         if (fog_of_war_2 != 0 && g_009cc270 != 0) {
             fog_of_war_2->clear_fog_for_person(person);
@@ -183,8 +183,8 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         ((Discipline *)(T *)g_00ae28f0)->clear_ban_history(person);
         ((Injury *)(T *)g_00b63d28)->free_injury_history(person);
         dispute_manager->remove_dispute(person);
-        ((Discipline *)(T *)g_00ae28f0)->clear_person_bans(*(s32 *)person);
-        ((Injury *)(T *)g_00b63d28)->reset_player_fitness(*(s32 *)person);
+        ((Discipline *)(T *)g_00ae28f0)->clear_person_bans(person->id);
+        ((Injury *)(T *)g_00b63d28)->reset_player_fitness(person->id);
         contract_manager_2->clear_first_contract(person);
         contract_manager_2->clear_second_contract(person);
         person->international_caps = 0;
@@ -192,15 +192,15 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         if (person->non_player != 0) {
             person->non_player = 0;
         }
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 240;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 8) = 0;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) & 240;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 8) = 0;
         value_6 = nation_index * 144;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 9) = -100;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 9) = -100;
         nation_7 = (Nation *)(g_00ae23a8 + value_6 * 2 + nation_index * 2);
         person->nation = nation_7;
         if (nation_7->number_of_staff < 100 && random_below(4) == 0) {
             result_16 = random_below(nation_count);
-            nation_6 = (Nation *)(g_00ae23a8);
+            nation_6 = (Nation *)g_00ae23a8;
             nation_5 = &nation_6[result_16];
             nation_4 = nation_5;
             if (nation_5->continent != 0 && nation_4->number_of_staff < 100) {
@@ -250,7 +250,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         } while (language <= 64);
         person->club_job = 11;
         person->national_job = 11;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 207;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) & 207;
         nation_3 = person->nation;
         if (nation_3 != 0 && nation_3->league_selected == 0) {
             number_of_staff = nation_3->number_of_staff;

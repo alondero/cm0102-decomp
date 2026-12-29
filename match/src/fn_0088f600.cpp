@@ -23,7 +23,7 @@ s32 SweFirst::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s3
         }
     } else {
         if (stage == 0) {
-            if (*(s32 *)club->division == SWEDISH_FIRST_DIVISION) {
+            if (club->division->id == SWEDISH_FIRST_DIVISION) {
                 for (s32 i = 0; i < this->team_count; i++) {
                     if (*(s32 *)(this->table + i * 59) == (s32)club) {
                         if (outcome == 1) {

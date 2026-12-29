@@ -70,10 +70,10 @@ u32 read_old_player_records(char *stream, s32 mem, s32 data, u32 count)
         ;
         ;
             if (mem != 0) {
-                record = data + index * 70;
+                record = (s32)&((Player *)data)[index];
                 buffered_62 = read_buffered((char *)record, 4, 1, stream);
             } else {
-                record = data + index * 70;
+                record = (s32)&((Player *)data)[index];
                 buffered_62 = read_file(record, 4, 1, stream);
             }
             if (buffered_62 < 1) {

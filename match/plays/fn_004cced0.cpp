@@ -37,14 +37,14 @@ Club *ContractManager::review_squad_listing_requests(Club *club, Competition *co
                     player = *players_2;
                     if (player != 0) {
                         s32 person_count_2 = person_count;
-                        s32 value = *(s32 *)player;
+                        s32 value = player->id;
                         if (value < person_count_2 && player != 0 && value < person_count_2) {
                             s32 value_2 = *(s32 *)(value * 79 + (s32)person_contract_index);
                             if (value_2 >= 0) {
-                                s32 clause = value_2 * 80 + *(s32 *)this;
-                                if (clause != 0 && *(s32 *)(clause + 4) == *(s32 *)club && *(s8 *)(clause + 28) == 1) {
+                                s32 clause = value_2 * 80 + (s32)this->field_0;
+                                if (clause != 0 && *(s32 *)(clause + 4) == club->id && *(s8 *)(clause + 28) == 1) {
                                     date = (Date *)(clause + 37);
-                                    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&game_date;
+                                    *(Words2 *)(s32)frame.text = *(Words2 *)&game_date;
                                     if (date_earlier((u32)frame.text, (s32)date->add_days_to_date((u32)frame.text_2, 45)) == 0) {
                                         *(s8 *)(clause + 28) = 2;
                                         ((TransferManager *)(T *)g_00de1f54)->post_release_clause_news(*players_2, competition, 0, clause);

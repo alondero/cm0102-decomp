@@ -7,7 +7,7 @@ void before() {}
 
 s32 NationalTeams::load_from_file(char *file)
 {
-    s32 self = (s32)this;
+    NationalTeams *self = this;
     char frame__0[10];
     u8 text[6];
     s32 result;
@@ -30,30 +30,30 @@ s32 NationalTeams::load_from_file(char *file)
             return result;
         }
         s32 records = allocate(nation_count * 110);
-        *(s32 *)(self + 4) = records;
+        self->nation_records = records;
         if (records == 0) {
             REPORT_ERROR(national_teams_source, 0x1f83);
             result = 0;
             return result;
         }
-        *(s32 *)(self + 8) = allocate(nation_count * 4);
+        *(s32 *)&self->nation_competitions = allocate(nation_count * 4);
         nation_flags = (char *)allocate_zeroed(1, nation_count);
         stream = (char *)*(s32 *)text;
-        *(s32 *)(self + 54) = (s32)nation_flags;
-        s32 records_read = read_buffered((char *)*(s32 *)(self + 4), 110, nation_count, stream);
+        self->field_36 = nation_flags;
+        s32 records_read = read_buffered((char *)self->nation_records, 110, nation_count, stream);
         if (records_read != nation_count) {
             REPORT_ERROR(national_teams_source, 0x1f91);
             result = 0;
             return result;
         }
-        s32 senior_count = self + 20;
+        s32 senior_count = (s32)&self->field_14;
         if (read_buffered((char *)senior_count, 4, 1, (char *)*(s32 *)text) != 1) {
             REPORT_ERROR(national_teams_source, 0x1f98);
             result = 0;
             return result;
         }
         senior_data = (char *)allocate(*(s32 *)senior_count * 4);
-        *(s32 *)(self + 12) = (s32)senior_data;
+        self->senior_candidates = senior_data;
         if (senior_data == 0) {
             REPORT_ERROR(national_teams_source, 0x1fa0);
             result = 0;
@@ -65,7 +65,7 @@ s32 NationalTeams::load_from_file(char *file)
             result = 0;
             return result;
         }
-        senior_entry = (Person **)*(s32 *)(self + 12);
+        senior_entry = (Person **)self->senior_candidates;
         s32 j = 0;
         if (senior_total > 0) {
             do {
@@ -79,14 +79,14 @@ s32 NationalTeams::load_from_file(char *file)
                 senior_entry++;
             } while (j < *(s32 *)senior_count);
         }
-        s32 youth_count = self + 24;
+        s32 youth_count = (s32)&self->field_18;
         if (read_buffered((char *)youth_count, 4, 1, (char *)*(s32 *)text) != 1) {
             REPORT_ERROR(national_teams_source, 0x1fc0);
             result = 0;
             return result;
         }
         youth_data = (char *)allocate(*(s32 *)youth_count * 4);
-        *(s32 *)(self + 16) = (s32)youth_data;
+        self->youth_candidates = youth_data;
         if (youth_data == 0) {
             REPORT_ERROR(national_teams_source, 0x1fc8);
             result = 0;
@@ -98,7 +98,7 @@ s32 NationalTeams::load_from_file(char *file)
             result = 0;
             return result;
         }
-        youth_entry = (Person **)*(s32 *)(self + 16);
+        youth_entry = (Person **)self->youth_candidates;
         s32 k = 0;
         if (youth_total > 0) {
             do {
@@ -112,17 +112,17 @@ s32 NationalTeams::load_from_file(char *file)
                 youth_entry++;
             } while (k < *(s32 *)youth_count);
         }
-        if (read_buffered((char *)(u8 *)&frame__0, 2, 1, (char *)*(s32 *)text) != 1) {
+        if (read_buffered((char *)&frame__0, 2, 1, (char *)*(s32 *)text) != 1) {
             REPORT_ERROR(national_teams_source, 0x1fe8);
             result = 0;
             return result;
         }
         if (*(s16 *)&frame__0 != 0) {
             Held8t12 o_frame_a;
-            list = (LinkedList *)(u32)(new fn_0068d020());
+            list = (LinkedList *)new fn_0068d020();
             s32 n = 0;
             s16 entry_total = *(s16 *)&frame__0;
-            *(s32 *)self = (s32)list;
+            self->field_0 = list;
             if (entry_total > 0) {
                 do {
                     if (read_buffered((char *)&o_frame_a, 18, 1, (char *)*(s32 *)text) != 1) {
@@ -130,19 +130,19 @@ s32 NationalTeams::load_from_file(char *file)
                         result = 0;
                         return result;
                     }
-                    ((LinkedList *)*(s32 *)self)->append_item((u32)&o_frame_a, 18);
+                    self->field_0->append_item((u32)&o_frame_a, 18);
                     n++;
                 } while (n < *(s16 *)&frame__0);
             }
         }
-        if (read_buffered((char *)*(s32 *)(self + 32), 6, club_total, (char *)*(s32 *)text) == club_total && club_total > 0) {
-            club_records_2 = (char *)*(s32 *)(self + 32);
+        if (read_buffered(self->release_records, 6, club_total, (char *)*(s32 *)text) == club_total && club_total > 0) {
+            club_records_2 = self->release_records;
             do {
                 s8 release_count = *(s8 *)(i * 6 + (s32)club_records_2 + 5);
                 if (release_count != 0) {
                     *(s8 *)(i * 6 + (s32)club_records_2 + 4) = release_count;
-                    *(s32 *)(i * 6 + *(s32 *)(self + 32)) = allocate(*(s8 *)(i * 6 + *(s32 *)(self + 32) + 4) * 9);
-                    club_records_2 = (char *)*(s32 *)(self + 32);
+                    *(s32 *)(i * 6 + (s32)self->release_records) = allocate(*(s8 *)(i * 6 + (s32)self->release_records + 4) * 9);
+                    club_records_2 = self->release_records;
                     releases = (char *)*(s32 *)(i * 6 + (s32)club_records_2);
                     s32 club_record = i * 6 + (s32)club_records_2;
                     if (releases == 0) {
@@ -160,12 +160,12 @@ s32 NationalTeams::load_from_file(char *file)
                 i++;
             } while (i < club_total);
         }
-        s32 heads_read = read_buffered((char *)*(s32 *)(self + 8), 4, nation_count, (char *)*(s32 *)text);
+        s32 heads_read = read_buffered(self->nation_competitions, 4, nation_count, (char *)*(s32 *)text);
         s32 nation_total = nation_count;
         if (heads_read != nation_total) {
-            memset((s32 *)*(s32 *)(self + 8), -1, nation_total * 4);
+            memset((s32 *)self->nation_competitions, -1, nation_total * 4);
         }
-        read_buffered((char *)*(s32 *)(self + 54), 1, nation_count, (char *)*(s32 *)text);
+        read_buffered(self->field_36, 1, nation_count, (char *)*(s32 *)text);
         flush_buffered((u32)text);
         result = 1;
         return result;

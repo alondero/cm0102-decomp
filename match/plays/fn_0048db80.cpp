@@ -18,7 +18,7 @@ u8 Comp::can_club_play_in(Club *club)
     Competition *division;
     Continent *continent;
     Nation *nation;
-    if (*(s32 *)club >= club_count - nation_count) {
+    if (club->id >= club_count - nation_count) {
         continent = this->competition->continent;
         if (continent != 0) {
             nation = club->nation;

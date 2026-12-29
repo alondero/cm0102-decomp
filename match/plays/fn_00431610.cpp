@@ -23,7 +23,7 @@ void BraRegCentral::rank_entrants()
         } while (value < this->team_count);
     }
     sort_clubs_by_strength((s32)clubs_by_place, this->team_count);
-    this->statistics->add_club_result((Club *)*(s32 *)clubs_by_place, 1);
+    this->statistics->add_club_result((Club *)clubs_by_place->id, 1);
     this->statistics->add_club_result(clubs_by_place->favourite_clubs[0], 2);
     this->statistics->add_club_result(clubs_by_place->favourite_clubs[1], 3);
     this->statistics->add_club_result(clubs_by_place->favourite_clubs[2], 3);

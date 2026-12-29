@@ -20,7 +20,7 @@ StaffContracts *HumanManager::get_manager_contract(s32 person)
     }
     s32 value = *(s32 *)person - person_count + 16;
     if (value >= 0 && value <= this->manager_count - 1) {
-        return (StaffContracts *)(value * 0xa6ef + *(s32 *)this + 0x9a09);
+        return (StaffContracts *)(value * 0xa6ef + this->field_0 + 0x9a09);
     }
     {
         char file_name_2[256];

@@ -50,8 +50,8 @@ u32 League::create_finals_groups()
         create_finals_group(group, entries);
         group++;
     } while (group < 3);
-    ((V5c_0 *)(s32)this)->call();
+    ((V5c_0 *)this)->call();
     free_memory((s32)this->fixture_list);
     free_memory(entries);
-    return ((V8c_1 *)(s32)this)->call();
+    return ((V8c_1 *)this)->call();
 }

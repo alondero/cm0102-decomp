@@ -26,7 +26,7 @@ s32 respond_history_index_input(s32 widget)
     }
     s32 value_4 = row_first_or_usual((u32)&screens, (s16)widget);
     if (value_4 == 2) {
-        name = (char *)(row_second((u32)&screens, (s16)widget));
+        name = (char *)row_second((u32)&screens, (s16)widget);
         fn_009466d0(text, name, 260);
         text[259] = 0;
         open_history_page(text);

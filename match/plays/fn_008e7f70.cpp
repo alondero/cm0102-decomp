@@ -11,7 +11,7 @@ s32 T::fn_008e7f70(Money other_offer)
     s32 other_item;
     s32 other;
     s32 item;
-    s32 other_list;
+    LinkedList *other_list;
     LinkedList *list;
     s8 value;
     s8 value_2;
@@ -75,19 +75,19 @@ s32 T::fn_008e7f70(Money other_offer)
                     value_2 = *(s8 *)(other + 64);
                     value = *(s8 *)(self + 64);
                     if ((value_2 == value || value_2 <= 0 && value <= 0) && (s8)((*(s8 *)(other + 48) ^ *(s8 *)(self + 48)) & 15) == 0) {
-                        other_list = *(s32 *)(other + 4);
+                        other_list = (LinkedList *)*(s32 *)(other + 4);
                         if (other_list == 0 && *(s32 *)(self + 4) == 0) {
                             result = 1;
                             return result;
                         }
                         if (other_list != 0) {
                             list = (LinkedList *)*(s32 *)(self + 4);
-                            if (list != 0 && *(s16 *)other_list == *(s16 *)list) {
-                                *(s32 *)(other_list + 10) = *(s32 *)(other_list + 2);
+                            if (list != 0 && other_list->field_0 == list->field_0) {
+                                other_list->field_a = other_list->field_2;
                                 other_item = ((LinkedList *)*(s32 *)(other + 4))->next_item();
                                 if (other_item != 0) {
                                     do {
-                                        *(s32 *)(*(s32 *)(self + 4) + 10) = *(s32 *)(*(s32 *)(self + 4) + 2);
+                                        ((LinkedList *)*(s32 *)(self + 4))->field_a = ((LinkedList *)*(s32 *)(self + 4))->field_2;
                                         item = ((LinkedList *)*(s32 *)(self + 4))->next_item();
                                         if (item == 0) {
                                             goto L39_l;

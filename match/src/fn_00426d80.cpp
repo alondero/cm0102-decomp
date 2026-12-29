@@ -27,7 +27,7 @@ void BraChampCup::pick_qualifying_clubs()
         }
         reserve_division = clubs_2->reserve_division;
         if (reserve_division != 0) {
-            s32 value = *(s32 *)reserve_division;
+            s32 value = reserve_division->id;
             if (value != BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP && value != BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP) {
                 if (value != BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP && value != BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP && value != BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP && value != BRAZILIAN_NORTH_STATE_CHAMPIONSHIP && value != BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP && value != BRAZILIAN_PARANA_STATE_CHAMPIONSHIP && value != BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP && value != BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP && value != BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP && value != BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP) {
                     continue;
@@ -52,7 +52,7 @@ void BraChampCup::pick_qualifying_clubs()
     club_2 = entrant_clubs_3;
     for (s16 j = 0; j < club_count; j = j + 1, club_2 = club_2 + 1) {
         nation = club_2->nation;
-        if (nation != 0 && *(s32 *)nation == BRAZIL) {
+        if (nation != 0 && nation->id == BRAZIL) {
             if (strcmp(club_2->name, g_0098a398) == 0) {
                 *(s32 *)this->entrant_clubs = (s32)entrant_clubs_3;
             }

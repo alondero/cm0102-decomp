@@ -17,16 +17,16 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
     Person *person_3;
     char *refused;
     Club *target;
-    s32 second_staff;
+    Club *second_staff;
     s32 first_staff;
     s32 human;
-    s32 nation_job;
+    Nation *nation_job;
     Club *current_club;
     s32 item;
     Club *club;
-    second_staff = (s32)preferences_2->favourite_staff[1];
+    second_staff = (Club *)preferences_2->favourite_staff[1];
     first_staff = (s32)preferences_2->favourite_staff[0];
-    if (*(s32 *)preferences_2 >= 0) {
+    if (preferences_2->id >= 0) {
         g_00b74442 = g_00b7443a;
         item = report_list.next_item();
         if (item != 0) {
@@ -50,13 +50,13 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
                         current_club = person_2->club;
                         target = (Club *)first_staff;
                         if (first_staff != (s32)current_club) {
-                            nation_job = (s32)person->national_job_nation;
+                            nation_job = person->national_job_nation;
                             target = (Club *)first_staff;
-                            if (first_staff != nation_job) {
-                                if (second_staff != (s32)current_club && second_staff != nation_job) {
+                            if (first_staff != (s32)nation_job) {
+                                if (second_staff != current_club && (s32)second_staff != (s32)nation_job) {
                                     goto L20_l;
                                 }
-                                target = (Club *)second_staff;
+                                target = second_staff;
                             }
                         }
                         human = is_human_club(target);

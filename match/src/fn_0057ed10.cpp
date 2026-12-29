@@ -10,7 +10,7 @@ u32 League::create_qualifying_group(s32 group, s32 clubs_in, s16 size)
     s32 result;
     s32 clubs_list;
     s32 *count;
-    s32 value_3 = ((V3c_0 *)(s32)this)->call(group, (u32)&value_2, (u32)&value, 0);
+    s32 value_3 = ((V3c_0 *)this)->call(group, (u32)&value_2, (u32)&value, 0);
     if (clubs_in == 0) {
         size = get_group_size(group);
         s32 left = size;
@@ -36,7 +36,7 @@ u32 League::create_qualifying_group(s32 group, s32 clubs_in, s16 size)
         value_3 = 0;
         clubs_list = clubs_in;
     }
-    ((s32 *)this->child_stages)[group] = (s32)(u32)(new fn_0068b100((s32)this, size, clubs_list, 2, (s32)this->competition, value_3, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group, value, this->field_51, 4, 0, this->field_d9, -1, 0, 2));
+    ((s32 *)this->child_stages)[group] = (s32)new fn_0068b100((s32)this, size, clubs_list, 2, (s32)this->competition, value_3, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group, value, this->field_51, 4, 0, this->field_d9, -1, 0, 2);
     if (((s32 *)this->child_stages)[group] == 0) {
         REPORT_ERROR(euro_champ_qual_source, 976);
         result = 0;

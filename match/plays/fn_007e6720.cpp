@@ -25,7 +25,7 @@ void RecordUtils::add_companion_fixture(s32 fixture)
     Friendly *friendlies;
     Competition *competition;
     s32 unused;
-    if (*(s16 *)(*(s32 *)(fixture + 28) + 128) >= 2500 && *(s16 *)(*(s32 *)(fixture + 32) + 128) >= 2500) {
+    if (((Club *)*(s32 *)(fixture + 28))->reputation >= 2500 && ((Club *)*(s32 *)(fixture + 32))->reputation >= 2500) {
         memcpy((s32 *)fixture_2, (s32 *)fixture, 79);
         ;
         ;
@@ -33,7 +33,7 @@ void RecordUtils::add_companion_fixture(s32 fixture)
         competition = (Competition *)*(s32 *)(fixture + 20);
         *(s16 *)&fixture_2[77] = *(s16 *)&fixture_2[77] & 0xfbff;
         *(s16 *)&fixture_2[40] = date.year;
-        friendlies = (Friendly *)(g_00ae2c74);
+        friendlies = (Friendly *)g_00ae2c74;
         *(s16 *)&fixture_2[42] = date.day;
         *(s8 *)&fixture_2[59] = -1;
         *(s8 *)&fixture_2[58] = 9;
@@ -43,7 +43,7 @@ void RecordUtils::add_companion_fixture(s32 fixture)
         *(s16 *)&fixture_2[48] = 0;
         if (friendlies->is_friendly_club_valid((s32)competition) != 0 && (u16)*(s32 *)&date.year % 2 == 0 && date.day <= *(s16 *)(u32)&Date(20, 5, 1998, -1)) {
             home = (Club *)*(s32 *)(fixture + 28);
-            if (home->nation->number_of_staff >= 70 && *(s32 *)(*(s32 *)(*(s32 *)(fixture + 32) + 83) + 136) >= 70 && has_internal_reserves(home) != 0 && has_internal_reserves((Club *)*(s32 *)(fixture + 32)) != 0) {
+            if (home->nation->number_of_staff >= 70 && ((Club *)*(s32 *)(fixture + 32))->nation->number_of_staff >= 70 && has_internal_reserves(home) != 0 && has_internal_reserves((Club *)*(s32 *)(fixture + 32)) != 0) {
                 existing = fixture_manager->find_fixture(fixture);
                 if (existing != 0) {
                     fixture = existing;

@@ -14,25 +14,25 @@ void AwardManager2::destroy_award_manager()
         }
         free_memory(self[2]);
     }
-    s32 value = *self;
+    FileLlist *value = (FileLlist *)*self;
     if (value != 0) {
-        ((FileLlist *)value)->destroy_file_list();
-        delete_object(value);
+        value->destroy_file_list();
+        delete_object((s32)value);
     }
-    s32 value_2 = self[1];
+    FileLlist *value_2 = (FileLlist *)self[1];
     if (value_2 != 0) {
-        ((FileLlist *)value_2)->destroy_file_list();
-        delete_object(value_2);
+        value_2->destroy_file_list();
+        delete_object((s32)value_2);
     }
-    s32 value_3 = self[4];
+    FileLlist *value_3 = (FileLlist *)self[4];
     if (value_3 != 0) {
-        ((FileLlist *)value_3)->destroy_file_list();
-        delete_object(value_3);
+        value_3->destroy_file_list();
+        delete_object((s32)value_3);
     }
-    s32 value_4 = self[3];
+    FileLlist *value_4 = (FileLlist *)self[3];
     if (value_4 != 0) {
-        ((FileLlist *)value_4)->destroy_file_list();
-        delete_object(value_4);
+        value_4->destroy_file_list();
+        delete_object((s32)value_4);
     }
     s32 value_5 = self[5];
     if (value_5 != 0) {

@@ -17,7 +17,7 @@ fn_00851020_008511b0::fn_00851020_008511b0(u16 arg)
     u8 *b;
     s8 *text;
     *(u16 *)(self + 16) = arg;
-    self[1] = (u32)&competitions[*(u32 *)&SPANISH_LOWER_DIVISION];
+    self[1] = (u32)&competitions[(u32)SPANISH_LOWER_DIVISION];
     *(s8 *)(self + 20) = -1;
     if (!((League *)self)->load_stored_league(1)) {
         *(s8 *)(self + 17) = -1;
@@ -30,7 +30,7 @@ fn_00851020_008511b0::fn_00851020_008511b0(u16 arg)
                 split_path(spa_lower_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x3f);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return;
         } else {
@@ -41,7 +41,7 @@ fn_00851020_008511b0::fn_00851020_008511b0(u16 arg)
                     split_path(spa_lower_source, 0, 0, file_name_1, file_type_2);
                     print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x46);
                     show_message(error_title, message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 return;
             } else {
@@ -52,7 +52,7 @@ fn_00851020_008511b0::fn_00851020_008511b0(u16 arg)
                         split_path(spa_lower_source, 0, 0, file_name_3, file_type_4);
                         print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x4d);
                         show_message(error_title, message_text, 0);
-                        *(u32 *)&left_button_down = 0;
+                        left_button_down = 0;
                     }
                     return;
                 } else {

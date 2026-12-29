@@ -113,7 +113,7 @@ u32 get_player_weakness_flags(Person *person, Club *club)
             }
         }
         limit = 4;
-        jadedness_2 = ((Injury *)(T *)g_00b63d28)->get_jadedness(*(s32 *)person);
+        jadedness_2 = ((Injury *)(T *)g_00b63d28)->get_jadedness(person->id);
         if (jadedness_2 > random_below(1000) + 500) {
             limit = 8;
         }
@@ -155,9 +155,9 @@ u32 get_player_weakness_flags(Person *person, Club *club)
                 flags += 2048;
             }
         }
-        injury = (Injury *)(g_00b63d28);
+        injury = (Injury *)g_00b63d28;
         if (injury != 0) {
-            jadedness = injury->get_jadedness(*(s32 *)person);
+            jadedness = injury->get_jadedness(person->id);
             if (jadedness > random_below(500) + 750) {
                 flags += 8;
             }

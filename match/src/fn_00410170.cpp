@@ -8,7 +8,7 @@ s8 League::update_on_date_asia_nations(s32 date, NewsObject2 *news)
 {
     s32 value;
     s32 unused = *(s32 *)(date + 4);
-    Date unused_2 = *(Date *)(s32 *)date;
+    Date unused_2 = *(Date *)date;
     if (news == 0) {
         return update_for_date_2((Date *)date, 0);
     }
@@ -22,7 +22,7 @@ s8 League::update_on_date_asia_nations(s32 date, NewsObject2 *news)
     *(Words2 *)&value = *(Words2 *)date;
     if (*(s16 *)((u8 *)&value + 2) == year && (s16)value == (s16)value_2 && this->is_stage_created == 0) {
         draw_groups_asia_nations();
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         if (create_table_entries_asia_nations() == 0) {
             REPORT_ERROR(asia_nations_source, 989);
             return (s8)0;

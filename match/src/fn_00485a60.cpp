@@ -30,8 +30,8 @@ s32 compare_by_contract_status(s32 first, s32 second)
     contract_2 = (Club *)contract_manager_2->find_contract_with_club(person_4, sort_contract_club);
     contract = (Club *)contract_manager_2->find_contract_with_club(person_3, sort_contract_club);
     if (is_managed_by_current_human(sort_contract_club, 0, 1) != 0) {
-        if (contract_2 != 0) value = ((Bits4_4 *)(s32)&contract_2->short_name[23])->field;
-        if (contract != 0) value_2 = ((Bits4_4 *)(s32)&contract->short_name[23])->field;
+        if (contract_2 != 0) value = ((Bits4_4 *)&contract_2->short_name[23])->field;
+        if (contract != 0) value_2 = ((Bits4_4 *)&contract->short_name[23])->field;
     }
     s32 result = value - value_2;
     if (result == 0) {

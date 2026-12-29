@@ -6,6 +6,6 @@ struct T {
 void T::scroll_page_list(s16 list, s32 row)
 {
     if (list != -1) {
-        ((Area *)(*(s32 *)(*(s16 *)((s32)this + 0x382a) * 768 + (s32)this + 2044) + list * 3057 + 4))->set_scroll_line(row);
+        ((Area *)(*(s32 *)(((ClubScreens *)this)->field_382a * 768 + (s32)this + 2044) + list * 3057 + 4))->set_scroll_line(row);
     }
 }

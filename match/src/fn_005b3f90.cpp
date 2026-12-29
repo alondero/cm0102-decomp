@@ -21,7 +21,7 @@ u32 T::fn_005b3f90(s8 half, P point, s32 out)
                 return 0;
             }
             do {
-                ((T *)this)->fn_005b3c70(count, half, point, out + count * 4);
+                this->fn_005b3c70(count, half, point, out + count * 4);
                 count++;
             } while (count < 11);
             return 1;

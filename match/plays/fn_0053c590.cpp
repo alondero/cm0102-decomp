@@ -40,11 +40,11 @@ s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
     linked_club = get_linked_club((Club *)club, (Person *)&frame.out_info, 1);
     if (linked_club != 0) {
         if (squad_mask != 2 || frame.out_info == 0) {
-            person_7 = (Person **)(club + 215);
+            person_7 = ((Club *)club)->squad;
             count_4 = 50;
             while (count_4 != 0) {
                 person_6 = *person_7;
-                if (person_6 != 0 && *(s32 *)person_6 < person_count) {
+                if (person_6 != 0 && person_6->id < person_count) {
                     if (skip_loaned != 0 && contract_manager_2->find_second_contract(person_6) != 0 && (s32)person_6->club != club) {
                         club_5 = club_of(person_6);
                         if ((s32)club_5 == club) {
@@ -66,7 +66,7 @@ s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
         count_3 = 50;
         while (count_3 != 0) {
             person_5 = *squad;
-            if (person_5 != 0 && *(s32 *)person_5 < person_count) {
+            if (person_5 != 0 && person_5->id < person_count) {
                 if (skip_loaned != 0 && contract_manager_2->find_second_contract(person_5) != 0 && (s32)person_5->club != club) {
                     club_4 = club_of(person_5);
                     if ((s32)club_4 == club) {
@@ -83,11 +83,11 @@ s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
         return total;
     }
     if (has_internal_reserves((Club *)club) != 0) {
-        person_4 = (Person **)(club + 215);
+        person_4 = ((Club *)club)->squad;
         count_2 = 50;
         while (count_2 != 0) {
             person_3 = *person_4;
-            if (person_3 != 0 && *(s32 *)person_3 < person_count && (squad_mask == 0 || (s8)(person_3->playing_squad & squad_mask) != 0)) {
+            if (person_3 != 0 && person_3->id < person_count && (squad_mask == 0 || (s8)(person_3->playing_squad & squad_mask) != 0)) {
                 if (skip_loaned != 0 && contract_manager_2->find_second_contract(person_3) != 0 && (s32)person_3->club != club) {
                     club_3 = club_of(person_3);
                     if ((s32)club_3 == club) {
@@ -103,11 +103,11 @@ s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
         }
         return linked_total;
     }
-    person_2 = (Person **)(club + 215);
+    person_2 = ((Club *)club)->squad;
     count = 50;
     while (count != 0) {
         person = *person_2;
-        if (person != 0 && *(s32 *)person < person_count) {
+        if (person != 0 && person->id < person_count) {
             if (skip_loaned != 0 && contract_manager_2->find_second_contract(person) != 0 && (s32)person->club != club) {
                 club_2 = club_of(person);
                 if ((s32)club_2 == club) {

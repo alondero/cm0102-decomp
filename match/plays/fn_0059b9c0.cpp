@@ -29,7 +29,7 @@ void Finance::update_finances_for_date(Date *date)
         char is_due[28];
         u8 unused_3[244];
     } frame;
-    s32 self = (s32)this;
+    Finance *self = this;
     char frame__0[56];
     s32 count;
     Club *clubs_2;
@@ -112,7 +112,7 @@ void Finance::update_finances_for_date(Date *date)
     s32 value_26;
     Stadium *stadium_5;
     s32 count_2;
-    s32 contract;
+    StaffContracts *contract;
     s32 result;
     Person *person;
     Person **squad;
@@ -166,7 +166,7 @@ void Finance::update_finances_for_date(Date *date)
     s32 value_50;
     s32 value_51;
     s32 day;
-    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&g_00dd6ec8;
+    *(Words2 *)(s32)frame.text = *(Words2 *)&g_00dd6ec8;
     if (date_later((u32)frame.text, (s32)date) == 0) {
         *(Words2 *)(s32)frame.text = *(Words2 *)(u32)&Date(16, 5, 2004, -1);
         day = *(s32 *)frame.text;
@@ -177,7 +177,7 @@ void Finance::update_finances_for_date(Date *date)
                 value_51 = 0;
                 for (m = 0; m < stadium_count; m = m + 1, value_51 = value_51 + 78) {
                     if (here::fn_00946fa0((s32)&stadiums->name[value_51], (u32)g_009c87c8, 6) == 0) {
-                        if (*(s32 *)*(s32 *)(club_4 + 105) != m) {
+                        if (((Stadium *)*(s32 *)(club_4 + 105))->id != m) {
                             *(s8 *)(club_4 + 109) = 1;
                             value_44 = m * 78;
                             value_49 = *(s16 *)(club_4 + 128);
@@ -218,7 +218,7 @@ void Finance::update_finances_for_date(Date *date)
                                 ((NewsObject *)&message)->set_value(0, *(s32 *)club_4);
                                 stadium_9 = (Stadium *)*(s32 *)(club_4 + 105);
                                 if (stadium_9 != 0 || *(s32 *)56 == 0) {
-                                    ((NewsObject *)&message)->set_value(1, *(s32 *)stadium_9->city);
+                                    ((NewsObject *)&message)->set_value(1, stadium_9->city->id);
                                     ((NewsObject *)&message)->set_value(2, *(s32 *)value_43);
                                     ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&message, (Club *)club_4);
                                 }
@@ -234,7 +234,7 @@ void Finance::update_finances_for_date(Date *date)
                                     if ((s32)item_2->favourite_staff[0] == club_4) {
                                         fixture_manager->remove_fixture(item_2);
                                         item_2->disliked_clubs[2] = (Club *)*(s32 *)(club_4 + 105);
-                                        item_2->favourite_clubs[0] = (Club *)*(s32 *)*(s32 *)(club_4 + 105);
+                                        item_2->favourite_clubs[0] = (Club *)((Stadium *)*(s32 *)(club_4 + 105))->id;
                                         fixture_manager->schedule_fixture(item_2, 1);
                                     }
                                     item_2 = (Preferences *)((LinkedList *)&list)->next_item();
@@ -252,7 +252,7 @@ void Finance::update_finances_for_date(Date *date)
                     if (*(s32 *)((s32)stadiums + value_41 + 60) < -0x2710) {
                         if (here::fn_00946fa0((s32)&stadiums->name[value_41], (u32)g_009c87bc, 8) == 0) {
                             stadium_8 = (Stadium *)*(s32 *)(club_3 + 105);
-                            if (*(s32 *)stadium_8 != k) {
+                            if (stadium_8->id != k) {
                                 *(s8 *)(club_3 + 109) = 1;
                                 stadium_8->capacity = -stadium_8->capacity;
                                 value_35 = k * 78;
@@ -293,7 +293,7 @@ void Finance::update_finances_for_date(Date *date)
                                     ((NewsObject *)&message_2)->set_value(0, *(s32 *)club_3);
                                     stadium_6 = (Stadium *)*(s32 *)(club_3 + 105);
                                     if (stadium_6 != 0 || *(s32 *)56 == 0) {
-                                        ((NewsObject *)&message_2)->set_value(1, *(s32 *)stadium_6->city);
+                                        ((NewsObject *)&message_2)->set_value(1, stadium_6->city->id);
                                         ((NewsObject *)&message_2)->set_value(2, *(s32 *)value_34);
                                         ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&message_2, (Club *)club_3);
                                     }
@@ -309,7 +309,7 @@ void Finance::update_finances_for_date(Date *date)
                                         if ((s32)item->favourite_staff[0] == club_3) {
                                             fixture_manager->remove_fixture(item);
                                             item->disliked_clubs[2] = (Club *)*(s32 *)(club_3 + 105);
-                                            item->favourite_clubs[0] = (Club *)*(s32 *)*(s32 *)(club_3 + 105);
+                                            item->favourite_clubs[0] = (Club *)((Stadium *)*(s32 *)(club_3 + 105))->id;
                                             fixture_manager->schedule_fixture(item, 1);
                                         }
                                         item = (Preferences *)((LinkedList *)&list_2)->next_item();
@@ -326,7 +326,7 @@ void Finance::update_finances_for_date(Date *date)
         }
         club_2 = clubs;
         count = 0;
-        value_30 = *(s32 *)self;
+        value_30 = self->field_0;
         for (j = 0; j < club_count; j = j + 1, value_30 = value_30 + 359, club_2 = club_2 + 1) {
             if (club_2->nation != 0) {
                 if (is_human_club(club_2) == 0) {
@@ -334,7 +334,7 @@ void Finance::update_finances_for_date(Date *date)
                     if (division_3 != 0) {
                         league_selected_3 = club_2->nation->league_selected;
                         if (league_selected_3 != 0) {
-                            if (*(s32 *)division_3 != A_LOWER_DIVISION) {
+                            if (division_3->id != A_LOWER_DIVISION) {
                                 if (league_selected_3 != 0) {
                                     goto L69_l;
                                 }
@@ -354,8 +354,8 @@ void Finance::update_finances_for_date(Date *date)
                             *(s32 *)(value_30 + 304) += value_32;
                             *(s32 *)(value_30 + 144) = value_33;
                             *(s64 *)value_30 -= value_32;
-                            ((Finance *)self)->add_season_ticket_income(club_2);
-                            if (((Finance *)self)->get_budget_review_days(club_2, (u32)frame.is_due) != 0) {
+                            self->add_season_ticket_income(club_2);
+                            if (self->get_budget_review_days(club_2, (u32)frame.is_due) != 0) {
                                 ((Finance *)value_30)->collect_match_day_income(*(s32 *)frame.is_due);
                                 continue;
                             }
@@ -431,7 +431,7 @@ void Finance::update_finances_for_date(Date *date)
         }
         if (result_3 != db_files->month_index()) {
             club = clubs;
-            value_3 = *(s32 *)self;
+            value_3 = self->field_0;
             for (i = 0; i < club_count; i = i + 1, value_3 = value_3 + 359, club = club + 1) {
                 if (is_human_club(club) != 0) {
                     break;
@@ -442,7 +442,7 @@ void Finance::update_finances_for_date(Date *date)
                     if (nation_3 != 0) {
                         league_selected_2 = nation_3->league_selected;
                         if (league_selected_2 != 0) {
-                            if (*(s32 *)division_2 != A_LOWER_DIVISION) {
+                            if (division_2->id != A_LOWER_DIVISION) {
                                 if (league_selected_2 != 0) {
                                     goto L126_l;
                                 }
@@ -465,8 +465,8 @@ void Finance::update_finances_for_date(Date *date)
                                     while (count_2 != 0) {
                                         person = *squad;
                                         if (person != 0 && person->player != 0) {
-                                            contract = contract_manager_2->find_contract_with_club(person, club);
-                                            if (contract != 0 && (s8)(*(s8 *)(contract + 79) & 240) != 112 && has_contract_status_flags(person, club) == 0) {
+                                            contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
+                                            if (contract != 0 && (s8)(contract->squad_status & 240) != 112 && has_contract_status_flags(person, club) == 0) {
                                                 year_of_birth = *(s8 *)&person->year_of_birth;
                                                 if (year_of_birth < 21) {
                                                     value_28 = 15;
@@ -475,7 +475,7 @@ void Finance::update_finances_for_date(Date *date)
                                                 } else if (year_of_birth > 32) {
                                                     value_28 = 11;
                                                 } else {
-                                                    value_29 = *(s8 *)(contract + 79) & 240;
+                                                    value_29 = contract->squad_status & 240;
                                                     if (value_29 != 16 && value_29 != 32) {
                                                         value_28 = 10;
                                                         if (value_29 != 48) {
@@ -512,7 +512,7 @@ void Finance::update_finances_for_date(Date *date)
                                                 }
                                                 result = random_below((s16)(value_27 - person->pressure));
                                                 if (result > random_below(20)) {
-                                                    ((StaffContracts *)contract)->add_complaint(0x400000, 0);
+                                                    contract->add_complaint(0x400000, 0);
                                                 }
                                             }
                                         }
@@ -554,7 +554,7 @@ void Finance::update_finances_for_date(Date *date)
                             *(s32 *)(value_3 + 140) += value_24;
                             *(s32 *)(value_3 + 300) += value_24;
                             *(s64 *)value_3 -= value_24;
-                            if (*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) == 0) {
+                            if (*(s32 *)(g_00adadfc + club->division->id * 4) == 0) {
                                 *(s32 *)frame.text = club->reputation * club->attendance;
                                 value_22 = (s32)((double)*(s32 *)frame.text * 0.005);
                                 value_23 = *(s32 *)(value_3 + 160) + value_22;
@@ -764,7 +764,7 @@ void Finance::update_finances_for_date(Date *date)
                                 L258_l:;
                                     ;
                                     nation_2 = club->nation;
-                                    if (nation_2 != 0 && *(s32 *)nation_2 == GERMANY) {
+                                    if (nation_2 != 0 && nation_2->id == GERMANY) {
                                         capacity = (s32)((double)capacity * 0.8);
                                     }
                                     reputation = club->reputation;
@@ -816,7 +816,7 @@ void Finance::update_finances_for_date(Date *date)
                             *(s32 *)(value_3 + 140) += value_4;
                             *(s32 *)(value_3 + 300) += value_4;
                             *(s64 *)value_3 -= value_4;
-                            ((Finance *)self)->update_club_money_state(club, 1);
+                            self->update_club_money_state(club, 1);
                             pointer_2 = (s32 *)(value_3 + 112);
                             memcpy((s32 *)(value_3 + 32), pointer_2, 80);
                             *pointer_2 = 0;
@@ -846,7 +846,7 @@ void Finance::update_finances_for_date(Date *date)
         } else {
             clubs_2 = clubs;
             if (club_count > 0) {
-                pointer = (s8 *)(*(s32 *)self + 357);
+                pointer = (s8 *)(self->field_0 + 357);
                 do {
                     if (is_human_club(clubs_2) != 0) {
                         break;
@@ -857,7 +857,7 @@ void Finance::update_finances_for_date(Date *date)
                         if (nation != 0) {
                             league_selected = nation->league_selected;
                             if (league_selected != 0) {
-                                if (*(s32 *)division != A_LOWER_DIVISION) {
+                                if (division->id != A_LOWER_DIVISION) {
                                     if (league_selected != 0) {
                                         goto L294_l;
                                     }
@@ -870,9 +870,9 @@ void Finance::update_finances_for_date(Date *date)
                             }
                         L294_l:;
                             ;
-                            text_2 = (char *)(g_00adadfc);
+                            text_2 = (char *)g_00adadfc;
                             if (text_2 != 0) {
-                                value_2 = *(s32 *)division;
+                                value_2 = division->id;
                                 if (value_2 > 0 && value_2 < competition_count_2 - 1 && clubs_2->reputation < 0x109a && ((s32 *)text_2)[value_2] == 0) {
                                     goto L304_l;
                                 }
@@ -883,7 +883,7 @@ void Finance::update_finances_for_date(Date *date)
                                 if (limit < 10) {
                                     limit = 10;
                                 }
-                                ((Finance *)self)->update_club_money_state(clubs_2, random_below(limit) == 0);
+                                self->update_club_money_state(clubs_2, random_below(limit) == 0);
                             }
                         }
                     }

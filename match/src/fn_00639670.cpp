@@ -15,7 +15,7 @@ u32 IrePresCup::pick_cup_entrants()
     s32 unused_3 = club_count;
     for (s32 index = 0; index < club_count; index++) {
         last_division = clubs[index].last_division;
-        if (last_division != 0 && *(s32 *)last_division == IRISH_PREMIER_DIVISION) {
+        if (last_division != 0 && last_division->id == IRISH_PREMIER_DIVISION) {
             s8 last_position = clubs[index].last_position;
             if (last_position >= 1 && last_position <= 12) {
                 finishers[last_position - 1] = &clubs[index];

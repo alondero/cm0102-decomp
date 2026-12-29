@@ -79,7 +79,7 @@ void FifaRankings::add_match_ranking_points(Preferences *match)
                         away_goals = *(s8 *)((s32)match + 72);
                     }
                     disliked_club_5 = (Competition *)match->disliked_clubs[1];
-                    if (*(s32 *)disliked_club_5 == FIFA_WORLD_CUP) {
+                    if (disliked_club_5->id == FIFA_WORLD_CUP) {
                         match_weight = 1.5;
                     } else {
                         if (get_competition_detail_level(disliked_club_5, 0) == 0) {
@@ -87,7 +87,7 @@ void FifaRankings::add_match_ranking_points(Preferences *match)
                         } else {
                             disliked_club_4 = (Competition *)match->disliked_clubs[1];
                             if (disliked_club_4->continent != 0 && ((T *)competition_manager)->fn_0076d940((s32)disliked_club_4) != 0) {
-                                disliked_club_3 = *(s32 *)match->disliked_clubs[1];
+                                disliked_club_3 = match->disliked_clubs[1]->id;
                                 match_weight = 1.25;
                                 if (disliked_club_3 != FIFA_WORLD_CUP) {
                                     match_weight = 1.25;

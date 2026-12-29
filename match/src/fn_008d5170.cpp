@@ -40,7 +40,7 @@ void TransferManager::post_offer_update_news(TransferOffer *offer, s16 response)
             shown_club = 0;
         }
         Message news(4001, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);

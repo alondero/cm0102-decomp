@@ -12,11 +12,11 @@ void TurSecondB::create_playoff_cup()
     s16 i = 0;
     s8 team_count = 0;
     team_count = 0;
-    s32 league = *(s32 *)(this->stages + 16);
-    for (i = 0; i < *(s16 *)(league + 62); i++) {
-            if (*(s8 *)(i * 59 + *(s32 *)(league + 177) + 55) == 1) {
+    League *league = (League *)*(s32 *)(this->stages + 16);
+    for (i = 0; i < league->team_count; i++) {
+            if (*(s8 *)(i * 59 + (s32)league->table_entries + 55) == 1) {
                 if (team_count < 8) {
-                    teams[team_count++] = *(s32 *)(i * 59 + *(s32 *)(league + 177));
+                    teams[team_count++] = *(s32 *)(i * 59 + (s32)league->table_entries);
                 } else {
                     char file_type[256];
                     char file_name[256];
@@ -42,7 +42,7 @@ void TurSecondB::create_playoff_cup()
         value_3 += 4;
     }
     s32 rounds = ((DescribeStage *)this)->call(10, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)(this->stages + 40) = (s32)(u32)(new fn_00522e00((s32)this, 8, (u32)teams, value, (s32)this->competition, rounds, this->year, 10, 1, value_2, 20, 0, 0, 0, 0));
+    *(s32 *)(this->stages + 40) = (s32)new fn_00522e00((s32)this, 8, (u32)teams, value, (s32)this->competition, rounds, this->year, 10, 1, value_2, 20, 0, 0, 0, 0);
     if (*(s32 *)(this->stages + 40) == 0) {
         REPORT_ERROR(tur_second_b_source, 917);
     } else {

@@ -24,10 +24,10 @@ void Area::scroll_by_lines(s32 delta)
     s32 rows_2;
     s32 row_order;
     char *saved_image;
-    if (*(s8 *)&this->visible_lines != 0 && this->row_count > 0) {
+    if (this->visible_lines != 0 && this->row_count > 0) {
         saved_image = this->saved_image;
         if (saved_image != 0) {
-            draw_saved_image(*(s32 *)this, this->top, saved_image);
+            draw_saved_image(this->field_0, this->top, saved_image);
         }
         row_index = this->first_row;
         rows_2 = this->rows;
@@ -83,7 +83,7 @@ void Area::scroll_by_lines(s32 delta)
                             value_7 = pointer[11];
                         } else {
                             value_9 = pointer[8];
-                            value_8 = *(s32 *)this;
+                            value_8 = this->field_0;
                             value_10 = this->field_1c[value_9] + value_8;
                             value_7 = this->column_edges[value_9] + value_8;
                         }
@@ -113,7 +113,7 @@ void Area::scroll_by_lines(s32 delta)
                 }
             }
         }
-        present_screen_area(*(s32 *)this, this->top, this->field_8 - 22, this->field_c);
+        present_screen_area(this->field_0, this->top, this->field_8 - 22, this->field_c);
         ((T *)&screens)->send_value_pair_packet(this->field_b72, *(s32 *)(this->rows + this->row_order[this->first_row] * 396 + 36));
     }
 }

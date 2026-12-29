@@ -15,14 +15,14 @@ void Display::animate_widgets()
     if (now >= value && now < value + 1000) {
         slow_tick = 0;
     } else {
-        *(s32 *)&g_00ae2a28 = now;
+        g_00ae2a28 = now;
         slow_tick = 1;
     }
     u32 value_2 = g_00ae2a2c;
     if (now >= value_2 && now < value_2 + 100) {
         fast_tick = 0;
     } else {
-        *(s32 *)&g_00ae2a2c = now;
+        g_00ae2a2c = now;
         fast_tick = 1;
     }
     if (slow_tick != 0 || fast_tick != 0) {
@@ -49,7 +49,7 @@ void Display::animate_widgets()
                     }
                     arguments = (char *)(value_3 + count);
                     print_to_text(out, money_format_5, arguments, 1, value_3);
-                    if (strcmp((char *)(s8 *)value_3, arguments) != 0) {
+                    if (strcmp((char *)value_3, arguments) != 0) {
                         widget->set_widget_text(out, 0);
                         draw_screen(widget->left, widget->top, widget->right, widget->bottom);
                     }

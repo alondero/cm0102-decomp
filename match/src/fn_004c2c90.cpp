@@ -29,7 +29,7 @@ s8 League::update_for_date(Date *today, NewsObject2 *draw_news)
             for (s32 i = 0; i < 3; i++) {
                 create_group_stage_con_merc_cup(i);
             }
-            ((V5c_0 *)(s32)this)->call();
+            ((V5c_0 *)this)->call();
             free_memory((s32)this->entry_list);
             this->entry_list = 0;
             this->is_stage_created = (NewsObject2 *)1;

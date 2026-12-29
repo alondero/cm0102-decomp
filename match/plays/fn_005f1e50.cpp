@@ -163,7 +163,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                             REPORT_ERROR(history_source, 617);
                             return 0;
                         }
-                        strcpy((char *)(s8 *)(pictures + value_2 * 260), frame.text);
+                        strcpy((char *)(pictures + value_2 * 260), frame.text);
                         value_8 = value_2;
                         value_2 = value_3;
                     } else {

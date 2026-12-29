@@ -22,7 +22,7 @@ s32 PolSecond::award_club_outcome(Club *club, s8 fate, s8 stage, s32 value, s32 
             }
         }
     } else {
-        if (*(s32 *)club->division == POLISH_SECOND_DIVISION) {
+        if (club->division->id == POLISH_SECOND_DIVISION) {
             for (s32 i = 0; i < this->team_count; i++) {
                 if (*(s32 *)(this->table + i * 59) == (s32)club) {
                     if (fate == 1) {

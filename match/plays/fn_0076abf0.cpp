@@ -91,11 +91,11 @@ void NationalTeams::rank_national_candidates()
             candidate = person;
             while (pass < 2) {
                 if (pass == 0) {
-                    nation_id = *(s32 *)candidate->nation;
+                    nation_id = candidate->nation->id;
                 } else {
                     second_nation = candidate->second_nation;
                     if (second_nation != 0 && candidate->international_caps == 0 && second_nation != candidate->nation) {
-                        nation_id = *(s32 *)second_nation;
+                        nation_id = second_nation->id;
                         if (nation_id == PORTUGAL) {
                             goto L74_l;
                         }
@@ -190,7 +190,7 @@ void NationalTeams::rank_national_candidates()
                     }
                     here::fn_00945333(self[3] + value_16 * 4, *(u8 *)((s32)&records[nation_id] + group * 4 + 14), 4, (u32)compare_player_reputation);
                 }
-                if (*(s8 *)&candidate->year_of_birth <= 21 && *(u8 *)&candidate->international_caps < 5) {
+                if (*(s8 *)&candidate->year_of_birth <= 21 && (u8)candidate->international_caps < 5) {
                     value_2 = ((T *)self)->fn_0076d810((s32)candidate, record, 1);
                     count = value_2;
                     value_15 = *(u8 *)(record + count * 4 + 34);

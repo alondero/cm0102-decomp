@@ -45,28 +45,28 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
     s32 value_25;
     s32 manager;
     manager = (s32)club->manager;
-    if (manager != 0 && *(s32 *)(g_00adadfc + *(s32 *)competition * 4) != 0) {
+    if (manager != 0 && *(s32 *)(g_00adadfc + competition->id * 4) != 0) {
         days_as_manager = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(manager + 62), (Person *)*(s32 *)(manager + 66));
         if (days_as_manager < 365) {
-            value_25 = *(s32 *)club * 73;
-            text_9 = (char *)*(s32 *)this;
+            value_25 = club->id * 73;
+            text_9 = this->club_records;
             value_24 = value_25 + (s32)text_9 + 6;
             if (*(s16 *)(value_25 + (s32)text_9 + 6) < 0x1964) {
                 *(s16 *)value_24 = 0x1964;
             }
         }
-        outcome = ((V74_0 *)*(s32 *)(g_00adadfc + *(s32 *)competition * 4))->call((s32)club) + 3;
+        outcome = ((V74_0 *)*(s32 *)(g_00adadfc + competition->id * 4))->call((s32)club) + 3;
         switch ((s32)outcome) {
         case 6:
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) += 1250;
-            value_23 = *(s32 *)club * 73;
-            text_8 = (char *)*(s32 *)this;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) += 1250;
+            value_23 = club->id * 73;
+            text_8 = this->club_records;
             value_22 = value_23 + (s32)text_8 + 6;
             if (*(s16 *)(value_23 + (s32)text_8 + 6) > 0x2710) {
                 *(s16 *)value_22 = 0x2710;
             }
-            value_21 = *(s32 *)club * 73;
-            text_7 = (char *)*(s32 *)this;
+            value_21 = club->id * 73;
+            text_7 = this->club_records;
             value_20 = value_21 + (s32)text_7 + 6;
             if (*(s16 *)(value_21 + (s32)text_7 + 6) < 0x2134) {
                 *(s16 *)value_20 = 0x2134;
@@ -74,22 +74,22 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
             post_competition_verdict_news(competition, club, 3);
             return;
         case 5:
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) += 750;
-            value_19 = *(s32 *)club * 73;
-            text_6 = (char *)*(s32 *)this;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) += 750;
+            value_19 = club->id * 73;
+            text_6 = this->club_records;
             value_18 = value_19 + (s32)text_6 + 6;
             if (*(s16 *)(value_19 + (s32)text_6 + 6) > 0x2710) {
                 *(s16 *)value_18 = 0x2710;
             }
-            value_17 = *(s32 *)club * 73;
-            text_5 = (char *)*(s32 *)this;
+            value_17 = club->id * 73;
+            text_5 = this->club_records;
             value_16 = value_17 + (s32)text_5 + 6;
             if (*(s16 *)(value_17 + (s32)text_5 + 6) < 0x1964) {
                 *(s16 *)value_16 = 0x1964;
             }
             post_competition_verdict_news(competition, club, 2);
             if (is_managed_by_human(club, 0, 1, 0, 0) == 0 && days_as_manager > 3650 && (s16)(random_below(0x3a98) + 3750) < club->reputation) {
-                value_15 = *(s32 *)club;
+                value_15 = club->id;
                 *(s8 *)text = 1;
                 *(s32 *)&text[2] = value_15;
                 *(s8 *)&text[1] = 6;
@@ -97,13 +97,13 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
             }
             return;
         case 3:
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 250;
-            pointer = (s16 *)(*(s32 *)this + *(s32 *)club * 73);
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 250;
+            pointer = (s16 *)((s32)this->club_records + club->id * 73);
             if (pointer[7] == -3) {
                 pointer[3] = 3500;
                 post_competition_verdict_news(competition, club, 0);
                 if (days_as_manager > 3650) {
-                    value_14 = *(s32 *)club;
+                    value_14 = club->id;
                     *(s8 *)text = 1;
                     *(s32 *)&text[2] = value_14;
                     *(s8 *)&text[1] = 6;
@@ -112,7 +112,7 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
                 if (club->reputation > 0x1a5e && days_as_manager > 1460) {
                     if (random_below(0x3a98) < club->reputation) {
                         pending_sackings_2 = this->pending_sackings;
-                        *(s32 *)&text[2] = *(s32 *)club;
+                        *(s32 *)&text[2] = club->id;
                         *(s8 *)text = 1;
                         *(s8 *)&text[1] = 6;
                         pending_sackings_2->append_item((u32)text, 6);
@@ -124,9 +124,9 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
             return;
         case 2:
             value_6 = 1;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 750;
-            value_12 = *(s32 *)club * 73;
-            text_4 = (char *)*(s32 *)this;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 750;
+            value_12 = club->id * 73;
+            text_4 = this->club_records;
             value_13 = *(s16 *)(value_12 + (s32)text_4 + 6);
             value_11 = value_12 + (s32)text_4 + 6;
             if (value_13 > 3500) {
@@ -136,7 +136,7 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
             }
             post_competition_verdict_news(competition, club, -1);
             if (days_as_manager > 1460) {
-                value_10 = *(s32 *)club;
+                value_10 = club->id;
                 *(s8 *)text = 1;
                 *(s32 *)&text[2] = value_10;
                 *(s8 *)&text[1] = 6;
@@ -154,9 +154,9 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
         case 1:
             value_2 = 1;
             value_6 = 1;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 1250;
-            value_8 = *(s32 *)club * 73;
-            text_3 = (char *)*(s32 *)this;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 1250;
+            value_8 = club->id * 73;
+            text_3 = this->club_records;
             value_9 = *(s16 *)(value_8 + (s32)text_3 + 6);
             value_7 = value_8 + (s32)text_3 + 6;
             if (value_9 > 3000) {
@@ -175,9 +175,9 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
             break;
         case 0:
             value_2 = 1;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 1750;
-            value_4 = *(s32 *)club * 73;
-            text_2 = (char *)*(s32 *)this;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 1750;
+            value_4 = club->id * 73;
+            text_2 = this->club_records;
             value_5 = *(s16 *)(value_4 + (s32)text_2 + 6);
             value_3 = value_4 + (s32)text_2 + 6;
             if (value_5 > 3000) {
@@ -191,7 +191,7 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
             return;
         }
         pending_sackings = this->pending_sackings;
-        *(s32 *)&text[2] = *(s32 *)club;
+        *(s32 *)&text[2] = club->id;
         *(s8 *)text = value_6;
         *(s8 *)&text[1] = 0;
         pending_sackings->append_item((u32)text, 6);
@@ -202,7 +202,7 @@ void ManagerManager::judge_competition_finish(Competition *competition, Club *cl
         return;
     L49_l:;
         ;
-        value = *(s32 *)club;
+        value = club->id;
         *(s8 *)text = value_2;
         *(s32 *)&text[2] = value;
         *(s8 *)&text[1] = 0;

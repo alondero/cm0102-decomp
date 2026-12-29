@@ -50,7 +50,7 @@ u32 PorCup::pick_entrants()
         do {
             division = club->division;
             if (division != 0) {
-                division_id = *(s32 *)division;
+                division_id = division->id;
                 if ((division_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH || division_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL || division_id == PORTUGUESE_SECOND_DIVISION_B_NORTH || division_id == PORTUGUESE_SECOND_DIVISION_B) && offset < 768 && (get_linked_club(club, (Person *)&frame.out_info, 1) == 0 || frame.out_info != 0)) {
                     count++;
                     *(s32 *)(offset + this->entry_records) = (s32)club;
@@ -70,11 +70,11 @@ u32 PorCup::pick_entrants()
         do {
             second_division = second_club->division;
             if (second_division != 0) {
-                second_id = *(s32 *)second_division;
+                second_id = second_division->id;
                 if (second_id != PORTUGUESE_THIRD_DIVISION) {
                     if (second_id == A_LOWER_DIVISION) {
                         nation = second_club->nation;
-                        if (nation == 0 || *(s32 *)nation != PORTUGAL) {
+                        if (nation == 0 || nation->id != PORTUGAL) {
                             goto L25_l;
                         }
                     } else {
@@ -101,7 +101,7 @@ u32 PorCup::pick_entrants()
         third_offset = count * 6;
         do {
             third_division = third_club->division;
-            if (third_division != 0 && *(s32 *)third_division == PORTUGUESE_SECOND_DIVISION && count < this->team_count) {
+            if (third_division != 0 && third_division->id == PORTUGUESE_SECOND_DIVISION && count < this->team_count) {
                 count++;
                 *(s32 *)(third_offset + this->entry_records) = (s32)third_club;
                 *(s8 *)(third_offset + this->entry_records + 4) = 0;
@@ -121,7 +121,7 @@ u32 PorCup::pick_entrants()
         fourth_offset = count * 6;
         do {
             fourth_division = fourth_club->division;
-            if (fourth_division != 0 && *(s32 *)fourth_division == PORTUGUESE_PREMIER_DIVISION && count < this->team_count) {
+            if (fourth_division != 0 && fourth_division->id == PORTUGUESE_PREMIER_DIVISION && count < this->team_count) {
                 count++;
                 *(s32 *)(fourth_offset + this->entry_records) = (s32)fourth_club;
                 *(s8 *)(fourth_offset + this->entry_records + 4) = 0;

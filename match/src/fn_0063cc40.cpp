@@ -8,23 +8,23 @@ struct fn_0063cc40_0063ceb0 : fn_00682200_00682300 { fn_0063cc40_0063ceb0(s16, s
 fn_0063cc40_0063ceb0::fn_0063cc40_0063ceb0(s16 year, s32 competition)
     : fn_00682200_00682300()
 {
-    s32 self = (s32)this;
+    League *self = (League *)this;
     CompStats *comp_stats;
-    *(s16 *)(self + 64) = year;
-    *(s32 *)(self + 4) = competition;
-    *(s8 *)(self + 74) = 3;
-    *(s8 *)(self + 73) = 7;
-    *(s8 *)(self + 80) = 18;
-    *(s8 *)(self + 81) = 12;
-    if (((League *)self)->load_stored_league(1) == 0) {
-        *(s16 *)(self + 217) = 40;
-        *(s8 *)(self + 68) = -1;
-        *(s32 *)(self + 48) = -1;
-        *(s32 *)(self + 44) = 16;
-        *(s32 *)(self + 12) = allocate(64);
-        ((League *)self)->collect_cup_entrants_ita_c_cup();
-        comp_stats = (CompStats *)(u32)(new fn_0049ee70(self));
-        *(s32 *)(self + 8) = (s32)comp_stats;
+    self->year = year;
+    self->competition = (Competition *)competition;
+    self->field_4a = 3;
+    self->field_49 = 7;
+    self->field_50 = 18;
+    self->field_51 = 12;
+    if (self->load_stored_league(1) == 0) {
+        self->field_d9 = 40;
+        self->group_index = -1;
+        self->current_stage = (Club *)-1;
+        self->stage = (char *)16;
+        *(s32 *)&self->child_stages = allocate(64);
+        self->collect_cup_entrants_ita_c_cup();
+        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
+        self->stats = comp_stats;
         if (comp_stats == 0) {
             REPORT_ERROR(ita_c_cup_source, 79);
         } else {
@@ -32,17 +32,17 @@ fn_0063cc40_0063ceb0::fn_0063cc40_0063ceb0(s16 year, s32 competition)
             if (((ItaCCup *)self)->set_up_rules_2() == 0) {
                 REPORT_ERROR(ita_c_cup_source, 89);
             } else {
-                if (((League *)self)->add_listed_teams_ita_c_cup() == 0) {
+                if (self->add_listed_teams_ita_c_cup() == 0) {
                     REPORT_ERROR(ita_c_cup_source, 96);
                 } else {
-                    if (((League *)self)->make_fixture_list() == 0) {
+                    if (self->make_fixture_list() == 0) {
                         REPORT_ERROR(ita_c_cup_source, 102);
                     } else {
-                        if (((League *)self)->clear_table(0) == 0) {
+                        if (self->clear_table(0) == 0) {
                             REPORT_ERROR(ita_c_cup_source, 109);
                         } else {
                             for (s32 group = 0; group < 15; group++) {
-                                ((League *)self)->create_group_ita_c_cup(group);
+                                self->create_group_ita_c_cup(group);
                             }
                         }
                     }

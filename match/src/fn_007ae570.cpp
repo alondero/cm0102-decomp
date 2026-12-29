@@ -2,7 +2,7 @@
 
 s32 PlayerSearch::set_owner(s32 person)
 {
-    s32 self = (s32)this;
+    PlayerSearch *self = this;
     if (person == 0) {
         {
             char file_type[256];
@@ -30,6 +30,6 @@ s32 PlayerSearch::set_owner(s32 person)
         left_button_down = 0;
         return 0;
     }
-    *(s32 *)self = person_id;
+    self->field_0 = person_id;
     return 1;
 }

@@ -19,7 +19,7 @@ void League::pick_national_qualifiers()
     s32 count_2;
     s8 league_index;
     s8 value_3;
-    s32 club;
+    Club *club;
     s32 league;
     s32 *pointer;
     s32 value_4;
@@ -29,26 +29,26 @@ void League::pick_national_qualifiers()
     s8 count_4;
     s32 main_league;
     s8 i;
-    s32 value_6;
+    Club *value_6;
     s8 count_5;
     s16 count_6;
     s32 value_7;
-    s32 value_8;
+    Club *value_8;
     s32 value_9;
     s8 count_7;
     s16 count_8;
     s8 count_9;
-    s32 team_entry;
+    Club *team_entry;
     s32 value_10;
     s8 count_10;
     s16 count_11;
     s8 count_12;
-    s32 team_entry_2;
+    Club *team_entry_2;
     s32 value_11;
     s8 count_13;
     s16 count_14;
     s8 count_15;
-    s32 team_entry_3;
+    Club *team_entry_3;
     Competition *competition;
     Club *latest_placed_club;
     Competition *competition_2;
@@ -67,7 +67,7 @@ void League::pick_national_qualifiers()
     s32 value_22;
     s32 value_23;
     s32 value_24;
-    text_2 = (char *)(g_00adadfc);
+    text_2 = (char *)g_00adadfc;
     value_24 = BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP;
     main_league = ((s32 *)text_2)[BRAZILIAN_NATIONAL_FIRST_DIVISION];
     frame.text_c[8] = 7;
@@ -138,12 +138,12 @@ void League::pick_national_qualifiers()
         }
         value_11 = frame.values_2[count_13];
         count_14 = 0;
-        if (*(s16 *)(value_11 + 62) > 0) {
+        if (((WcAsiaLeague *)value_11)->team_count > 0) {
             while (1) {
-                team_entry_3 = *(s32 *)((WcAsiaLeague *)value_11)->get_team_entry(count_14);
+                team_entry_3 = (Club *)*(s32 *)((WcAsiaLeague *)value_11)->get_team_entry(count_14);
                 count_15 = 0;
                 while (1) {
-                    if (frame.values[count_15] != team_entry_3) {
+                    if (frame.values[count_15] != (s32)team_entry_3) {
                         count_15++;
                         if (count_15 >= 4) {
                             *(s32 *)(pointer[5] + (s16)count_2 * 6) = *(s32 *)((WcAsiaLeague *)value_11)->get_team_entry(count_14);
@@ -154,7 +154,7 @@ void League::pick_national_qualifiers()
                     }
                 }
                 count_14++;
-                if (count_14 >= *(s16 *)(value_11 + 62)) {
+                if (count_14 >= ((WcAsiaLeague *)value_11)->team_count) {
                     break;
                 }
             }
@@ -174,12 +174,12 @@ void League::pick_national_qualifiers()
             }
             value_10 = frame.values_2[count_10];
             count_11 = 0;
-            if (*(s16 *)(value_10 + 62) > 0) {
+            if (((WcAsiaLeague *)value_10)->team_count > 0) {
                 while (1) {
-                    team_entry_2 = *(s32 *)((WcAsiaLeague *)value_10)->get_team_entry(count_11);
+                    team_entry_2 = (Club *)*(s32 *)((WcAsiaLeague *)value_10)->get_team_entry(count_11);
                     count_12 = 0;
                     while (1) {
-                        if (frame.values[count_12] != team_entry_2) {
+                        if (frame.values[count_12] != (s32)team_entry_2) {
                             count_12++;
                             if (count_12 >= 4) {
                                 *(s32 *)(pointer[5] + count * 6) = *(s32 *)((WcAsiaLeague *)value_10)->get_team_entry(count_11);
@@ -190,7 +190,7 @@ void League::pick_national_qualifiers()
                         }
                     }
                     count_11++;
-                    if (count_11 >= *(s16 *)(value_10 + 62)) {
+                    if (count_11 >= ((WcAsiaLeague *)value_10)->team_count) {
                         break;
                     }
                 }
@@ -210,12 +210,12 @@ void League::pick_national_qualifiers()
             }
             value_9 = frame.values_2[count_7];
             count_8 = 0;
-            if (*(s16 *)(value_9 + 62) > 0) {
+            if (((WcAsiaLeague *)value_9)->team_count > 0) {
                 while (1) {
-                    team_entry = *(s32 *)((WcAsiaLeague *)value_9)->get_team_entry(count_8);
+                    team_entry = (Club *)*(s32 *)((WcAsiaLeague *)value_9)->get_team_entry(count_8);
                     count_9 = 0;
                     while (1) {
-                        if (frame.values[count_9] != team_entry) {
+                        if (frame.values[count_9] != (s32)team_entry) {
                             count_9++;
                             if (count_9 >= 4) {
                                 *(s32 *)(pointer[5] + slot * 6) = *(s32 *)((WcAsiaLeague *)value_9)->get_team_entry(count_8);
@@ -226,7 +226,7 @@ void League::pick_national_qualifiers()
                         }
                     }
                     count_8++;
-                    if (count_8 >= *(s16 *)(value_9 + 62)) {
+                    if (count_8 >= ((WcAsiaLeague *)value_9)->team_count) {
                         break;
                     }
                 }
@@ -244,21 +244,21 @@ void League::pick_national_qualifiers()
         count_6 = slot + 1;
         if (slot < 70) {
             value_7 = pointer[5];
-            value_8 = *(s32 *)(i * 59 + *(s32 *)(main_league + 177));
+            value_8 = (Club *)*(s32 *)(i * 59 + *(s32 *)(main_league + 177));
             do {
-                if (value_8 == *(s32 *)(value_7 + count_6 * 6)) {
+                if ((s32)value_8 == *(s32 *)(value_7 + count_6 * 6)) {
                     goto L43_l;
                 }
                 count_6++;
             } while (count_6 < 71);
         }
-        value_6 = *(s32 *)(i * 59 + *(s32 *)(main_league + 177));
+        value_6 = (Club *)*(s32 *)(i * 59 + *(s32 *)(main_league + 177));
         count_5 = 0;
         while (1) {
-            if (frame.values[count_5] != value_6) {
+            if (frame.values[count_5] != (s32)value_6) {
                 count_5++;
                 if (count_5 >= 4) {
-                    *(s32 *)(pointer[5] + slot-- * 6) = value_6;
+                    *(s32 *)(pointer[5] + slot-- * 6) = (s32)value_6;
                     break;
                 }
             } else {
@@ -275,24 +275,24 @@ void League::pick_national_qualifiers()
             if (value_3 < *(s8 *)((u32)frame.text_c + league_index)) {
                 league = frame.values_2[league_index];
                 if ((s8)pass < *(s16 *)(league + 62)) {
-                    club = *(s32 *)((s8)pass * 59 + *(s32 *)(league + 177));
+                    club = (Club *)*(s32 *)((s8)pass * 59 + *(s32 *)(league + 177));
                     count_4 = 0;
                     while (1) {
-                        if (frame.values[count_4] != club) {
+                        if (frame.values[count_4] != (s32)club) {
                             count_4++;
                             if (count_4 >= 4) {
                                 count_3 = slot + 1;
                                 if (slot < 70) {
                                     value_5 = pointer[5];
                                     do {
-                                        if (club == *(s32 *)(value_5 + count_3 * 6)) {
+                                        if ((s32)club == *(s32 *)(value_5 + count_3 * 6)) {
                                             goto L57_l;
                                         }
                                         count_3++;
                                     } while (count_3 < 71);
                                 }
                                 value_2 = slot - 1;
-                                *(s32 *)(pointer[5] + slot * 6) = club;
+                                *(s32 *)(pointer[5] + slot * 6) = (s32)club;
                                 if (value_2 >= 0) {
                                     *(s8 *)((u32)frame.text + league_index) = value_3 + 1;
                                     slot = value_2;

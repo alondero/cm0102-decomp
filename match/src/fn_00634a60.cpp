@@ -34,20 +34,20 @@ void IreChalCup::start_new_season_2()
     if (statistics != 0) {
         statistics->close_stats_season(1);
     }
-    *(s16 *)&this->year += 1;
+    this->year += 1;
     this->field_ab = 0;
     this->field_b1 = 0;
     if (draw_cup_entrants() < 0) {
         REPORT_ERROR(ire_chal_cup_source, 452);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(ire_chal_cup_source, 459);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(ire_chal_cup_source, 466);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
 }

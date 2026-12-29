@@ -71,9 +71,9 @@ void BraNatThird::start_round_of_sixteen()
         *(s32 *)value_8 = 0;
         ((s32 *)entrants)[value_11] = value_12;
     } while (value_7 < 16);
-    s32 schedule = ((V3c_0 *)(s32)this)->call(7, (u32)&whole_frame[6], (u32)&whole_frame[7], 0);
-    s32 cup = (u32)(new fn_00522e00((s32)this, 16, entrants, whole_frame[6], (s32)this->competition, schedule, this->year, 7, 1, whole_frame[7], 20, 0, 0, 0, 0));
-    *(s32 *)(this->stages + 28) = cup;
+    s32 schedule = ((V3c_0 *)this)->call(7, (u32)&whole_frame[6], (u32)&whole_frame[7], 0);
+    Cup *cup = (Cup *)new fn_00522e00((s32)this, 16, entrants, whole_frame[6], (s32)this->competition, schedule, this->year, 7, 1, whole_frame[7], 20, 0, 0, 0, 0);
+    *(s32 *)(this->stages + 28) = (s32)cup;
     if (*(s32 *)(this->stages + 28) == 0) {
         REPORT_ERROR(bra_nat_third_source, 795);
         return;

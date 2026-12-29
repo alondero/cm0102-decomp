@@ -32,7 +32,7 @@ void RuleBook::record_italy_cup_cards(s32 card, Preferences *match)
             {
             Held4n14t70 held4n14t70;
             person = g_00ae2c94;
-            Date game_date_2 = *(Date *)&game_date;
+            Date game_date_2 = *&game_date;
             card_count = *(s8 *)(card + 44);
             if (card_count == 0) {
                 offence = *(s8 *)(card + 46);
@@ -49,7 +49,7 @@ void RuleBook::record_italy_cup_cards(s32 card, Preferences *match)
                         ((ClubRecords2 *)&game_date_2)->copy_date(&((T *)&game_date_2)->add_days_to_date(1));
                     } while (((T *)&game_date_2)->weekday() != 3);
                 }
-                ((ClubRecords2 *)(u32)((u8 *)&held4n14t70 + 20))->copy_date(&game_date_2);
+                ((ClubRecords2 *)((u8 *)&held4n14t70 + 20))->copy_date(&game_date_2);
                 *(s8 *)((u8 *)&held4n14t70 + 12) = -1;
                 *(s8 *)((u8 *)&held4n14t70 + 13) = 18;
                 *(s8 *)((u8 *)&held4n14t70 + 14) = -1;
@@ -76,7 +76,7 @@ void RuleBook::record_italy_cup_cards(s32 card, Preferences *match)
             *(s8 *)&held4t14 = ban_matches;
             *(s16 *)((u8 *)&held4t14 + 2) = -1;
             *(s8 *)((u8 *)&held4t14 + 1) = 0;
-            ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&game_date);
+            ((ClubRecords2 *)((u8 *)&held4t14 + 4))->copy_date(&game_date);
             *(s8 *)((u8 *)&held4t14 + 16) = reason;
             ((Bits *)((u8 *)&held4t14 + 19))->b1 = 0;
             *(s16 *)((u8 *)&held4t14 + 17) = (s8)weight;

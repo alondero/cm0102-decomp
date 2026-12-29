@@ -2,10 +2,10 @@
 
 PorPrm *PorPrm::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((PorPrm *)(u8 *)self)->destroy_simple_league();
+    PorPrm *self = this;
+    self->destroy_simple_league();
     if (((u8)flags & 1u) != 0) {
-        delete_object((s32)(void *)self);
+        delete_object((s32)self);
     }
-    return (PorPrm *)self;
+    return self;
 }

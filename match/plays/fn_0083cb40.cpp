@@ -101,7 +101,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
     s32 value_32;
     s32 value_33;
     s8 value_34;
-    s32 contract;
+    StaffContracts *contract;
     Person *on_holiday;
     s8 value_35;
     s8 value_36;
@@ -263,8 +263,8 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
     s32 competition_id;
     Person *person_25;
     s32 value_106;
-    s32 non_player;
-    s32 non_player_2;
+    NonPlayer *non_player;
+    NonPlayer *non_player_2;
     Person *manager_4;
     s32 value_107;
     s32 result_11;
@@ -272,10 +272,10 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
     Competition *division;
     Person *person_26;
     Club *club_2;
-    person_26 = (Person *)*(s32 *)&g_00dd6ecc;
+    person_26 = g_00dd6ecc;
     club_2 = (Club *)*(s32 *)&g_00dd6ec8;
     *(s32 *)*(u8 (*)[8])(s32)&whole_frame[23] = 0;
-    today = ((DbFiles *)(u8 *)&game_date)->get_days_since(club_2, person_26);
+    today = ((DbFiles *)&game_date)->get_days_since(club_2, person_26);
     value_44 = is_managed_by_human(club, 0, 1, 0, 0) != 0 ? 2048 : 0x1802;
     if (*(s8 *)(*(s32 *)record + 35) == -1) {
         rebuild = 1;
@@ -304,7 +304,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
             value_35 = rebuild;
             if (club->nation->league_selected != 0) {
                 division = club->division;
-                if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+                if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
                     goto L22_l;
                 }
             }
@@ -335,13 +335,13 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
         memset((s32 *)*(u8 (*)[200])(s32)&whole_frame[450], 0, 200);
         competition_id = club->euro_flag;
         if (competition_id <= -1 || competition_id == INTER_TOTO_CUP && club->reputation >= 0x1388) {
-            competition_id = *(s32 *)(*(s32 *)&g_00ae2d14 + *(s32 *)club * 6);
+            competition_id = *(s32 *)((s32)g_00ae2d14 + club->id * 6);
             competition_2 = 0;
             if (competition_id <= -1) {
                 goto L27_l;
             }
         }
-        competition_2 = (Competition *)(competition_id * 107 + *(s32 *)&competitions);
+        competition_2 = &competitions[competition_id];
     L27_l:;
         ;
         scouting_value = calculate_scouting_value(club, (u32)&whole_frame[22], 0);
@@ -356,11 +356,11 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
             if (is_managed_by_human(club, 0, 1, 0, 0) == 0) {
                 manager_4 = club->manager;
                 if (manager_4 != 0) {
-                    non_player_2 = (s32)manager_4->non_player;
-                    if ((non_player_2 == 0 || *(s8 *)(non_player_2 + 67) != 0) && (on_holiday == 0 || ((HumanManager *)(T *)g_00b63c98)->get_match_option(2, get_acting_manager(club)) == 0)) {
-                        non_player = (s32)club->manager->non_player;
+                    non_player_2 = manager_4->non_player;
+                    if ((non_player_2 == 0 || non_player_2->job_type != 0) && (on_holiday == 0 || ((HumanManager *)(T *)g_00b63c98)->get_match_option(2, get_acting_manager(club)) == 0)) {
+                        non_player = club->manager->non_player;
                         if (non_player != 0) {
-                            *(s8 *)(record + 7) = *(s8 *)(non_player + 67);
+                            *(s8 *)(record + 7) = non_player->job_type;
                             goto L40_l;
                         }
                         *(s8 *)(record + 7) = 3;
@@ -454,15 +454,15 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
             value_102 = *(s32 *)(value_100 + 15);
             if (value_102 > -1) {
                 if (*(s32 *)(value_100 + 23) == -1) {
-                    *(Words2 *)(s32)whole_frame = *(Words2 *)(value_100 + 27);
-                    if (date_earlier((u32)whole_frame, (u32)(u8 *)&game_date) == 0 && *(s8 *)(*(s32 *)g_00ae23bc + value_102 * 110 + 61) != 16) {
+                    *(Words2 *)whole_frame = *(Words2 *)(value_100 + 27);
+                    if (date_earlier((u32)whole_frame, (u32)&game_date) == 0 && *(s8 *)(*(s32 *)g_00ae23bc + value_102 * 110 + 61) != 16) {
                         goto L93_l;
                     }
                     text = (char *)*self;
                     if (text != 0) {
                         *(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] = *(s32 *)(*(s32 *)g_00ae23bc + value_102 * 110);
                         if (club != 0) {
-                            *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[2] + 4) = *(s32 *)club;
+                            *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[2] + 4) = club->id;
                         } else {
                             *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[2] + 4) = -1;
                         }
@@ -545,14 +545,14 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
         whole_frame[0] = 50;
         do {
             person_24 = (Person *)*(s32 *)*(s32 *)*(u8 (*)[12])(s32)&whole_frame[13];
-            if (person_24 != 0 && *(s32 *)person_24 < *(s32 *)(u8 *)&person_count && person_24->player != 0 && person_24->club_job != 16 && ((ShortlistManager *)self)->find_shortlist_slot(club, person_24, 0, 0) == 0) {
-                contract_4 = (Club *)((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract_with_club(person_24, club);
+            if (person_24 != 0 && person_24->id < person_count && person_24->player != 0 && person_24->club_job != 16 && ((ShortlistManager *)self)->find_shortlist_slot(club, person_24, 0, 0) == 0) {
+                contract_4 = (Club *)contract_manager_2->find_contract_with_club(person_24, club);
                 if (contract_4 != 0 && ((TransferManager *)(T *)g_00de1f54)->get_agreed_future_move(person_24, 0) == 0 && contract_4->short_name[17] == 0) {
                     if (on_holiday == 0) {
                         contract_4->short_name[22] = contract_4->short_name[22] & 252;
                         if (*(s8 *)&person_24->year_of_birth < 20) {
-                            contract_4->short_name[23] = ((Bits0_4 *)(s32)&contract_4->short_name[23])->field | 96;
-                            ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link(person_24, club);
+                            contract_4->short_name[23] = ((Bits0_4 *)&contract_4->short_name[23])->field | 96;
+                            contract_manager_2->recall_if_at_link(person_24, club);
                         } else {
                             is_managed_by_human_3 = is_managed_by_human(club, 0, 1, 0, 0);
                             value_90 = (s32)&contract_4->short_name[23];
@@ -562,17 +562,17 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                 short_name_2 = ((Bits0_4 *)value_90)->field | 112;
                             }
                             contract_4->short_name[23] = short_name_2;
-                            ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link(person_24, club);
+                            contract_manager_2->recall_if_at_link(person_24, club);
                         }
                     } else if (value_35 != 0 && is_managed_by_human(club, 1, 1, 0, 0) == 0) {
                         if (*(s8 *)&person_24->year_of_birth < 20) {
-                            contract_4->short_name[23] = ((Bits0_4 *)(s32)&contract_4->short_name[23])->field | 96;
+                            contract_4->short_name[23] = ((Bits0_4 *)&contract_4->short_name[23])->field | 96;
                         } else {
-                            contract_4->short_name[23] = ((Bits0_4 *)(s32)&contract_4->short_name[23])->field;
+                            contract_4->short_name[23] = ((Bits0_4 *)&contract_4->short_name[23])->field;
                         }
                     }
                     current_injury = ((Injury *)(T *)g_00b63d28)->get_current_injury(person_24);
-                    injury = (Injury *)(g_00b63d28);
+                    injury = (Injury *)g_00b63d28;
                     *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = current_injury;
                     value_89 = 150;
                     if (random_below(injury->get_recurring_level(person_24) + 1) != 0) {
@@ -593,10 +593,10 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     }
                 L124_l:;
                     ;
-                    if (((PlayerRegen *)*(s32 *)&player_regen)->find_retirement(person_24, 1) != 0) {
+                    if (player_regen->find_retirement(person_24, 1) != 0) {
                         value_88 = *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11];
                     } else {
-                        if (((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_second_contract(person_24) != 0 && person_24->club != club) {
+                        if (contract_manager_2->find_second_contract(person_24) != 0 && person_24->club != club) {
                             *(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_16++ * 4) = (s32)person_24;
                         } else {
                             *(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[175] + count_9++ * 4) = (s32)person_24;
@@ -609,10 +609,10 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                 L126_l:;
                     ;
                     if (*(s32 *)*(u8 (*)[8])(s32)&whole_frame[8] == 0 || value_88 != 0 && *(s16 *)(value_88 + 44) > 300) {
-                        ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link_2(person_24, club);
+                        contract_manager_2->recall_if_at_link_2(person_24, club);
                     }
                     if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
-                        contract_4->short_name[23] = ((Bits0_4 *)(s32)&contract_4->short_name[23])->field;
+                        contract_4->short_name[23] = ((Bits0_4 *)&contract_4->short_name[23])->field;
                     }
                 }
             }
@@ -756,7 +756,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
         do {
             person_23 = (Person *)*(s32 *)*(s32 *)*(u8 (*)[12])(s32)&whole_frame[13];
             if (person_23 != 0) {
-                second_contract = ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_second_contract(person_23);
+                second_contract = contract_manager_2->find_second_contract(person_23);
                 value_81 = (s32)&person_23->club;
                 if (second_contract != 0) {
                     if (*(s32 *)value_81 != (s32)club) {
@@ -768,7 +768,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                         goto L259_l;
                     }
                 } else if (*(s32 *)value_81 == (s32)club) {
-                    contract_3 = (StaffContracts *)((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract_with_club(person_23, club);
+                    contract_3 = (StaffContracts *)contract_manager_2->find_contract_with_club(person_23, club);
                     if (contract_3 != 0) {
                         year_of_birth = *(s8 *)&person_23->year_of_birth;
                         if (((TransferManager *)(T *)g_00de1f54)->is_player_listed(person_23) != 0) {
@@ -792,9 +792,9 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                         *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = reputation;
                         *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = (s32)((((double)value_80 * 0.25 + (double)value_79 * 12.5) + (double)value_78 * 12.5) + (double)*(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] * 0.25);
                         if (person_23->club_job == 11 && here::fn_006e86d0((s32)club->manager, (s32)person_23, (s32)club, 1, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11]) < value_76) {
-                            if (((Bits0_6 *)(s32)&contract_3->contract_type)->field != 2 || ((DbFiles *)(u8 *)&game_date)->get_days_since((Club *)*(s32 *)&person_23->joined_club, (Person *)person_23->joined_club.leap) > person_23->professionalism + person_23->pressure + 450 && ((DbFiles *)&contract_3->expiry_date)->get_days_since((Club *)*(s32 *)(u8 *)&game_date, (Person *)*(s32 *)&g_00ae2c94) < 450) {
+                            if (((Bits0_6 *)&contract_3->contract_type)->field != 2 || ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person_23->joined_club, (Person *)person_23->joined_club.leap) > person_23->professionalism + person_23->pressure + 450 && ((DbFiles *)&contract_3->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, g_00ae2c94) < 450) {
                                 value_77 = person_23->value;
-                                if (value_77 < club->reputation * 50 && value_77 < (contract_3->expiry_year * 365 + contract_3->expiry_date - *(u16 *)&game_year * 365 - *(s16 *)(u8 *)&game_date) * contract_3->wage / 30) {
+                                if (value_77 < club->reputation * 50 && value_77 < (contract_3->expiry_year * 365 + contract_3->expiry_date - (u16)game_year * 365 - *(s16 *)&game_date) * contract_3->wage / 30) {
                                     if (is_managed_by_human(club, 1, 1, 0, 0) == 0 && value_35 == 0) {
                                         offers = (LinkedList *)((TransferManager *)(T *)g_00de1f54)->find_offers_for_player(person_23, 0, 0);
                                         if (offers == 0 && ((TransferManager *)(T *)g_00de1f54)->find_club_exchange_offers(person_23, offers) == 0) {
@@ -812,7 +812,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                     contract_3->happiness = -100;
                                     contract_3->field_3e = 0;
                                     contract_3->field_3f = 0;
-                                    ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->lower_happiness_left_out(person_23, club, (s32)contract_3);
+                                    contract_manager_2->lower_happiness_left_out(person_23, club, (s32)contract_3);
                                 }
                                 if (is_managed_by_human(club, 1, 1, 0, 0) == 0 && here::fn_006e86d0((s32)club->manager, (s32)person_23, (s32)club, 2, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11]) < *(s16 *)*(u8 (*)[8])(s32)&whole_frame[2]) {
                                     player_2 = person_23->player;
@@ -832,10 +832,10 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                     contract_3->happiness = -50;
                                     contract_3->field_3e = 0;
                                     contract_3->field_3f = 0;
-                                    ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->lower_happiness_left_out(person_23, club, (s32)contract_3);
+                                    contract_manager_2->lower_happiness_left_out(person_23, club, (s32)contract_3);
                                 }
                                 if (*(s32 *)*(u8 (*)[8])(s32)&whole_frame[8] == 0 || person_23->player->world_reputation < 0x1388) {
-                                    ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link_2(person_23, club);
+                                    contract_manager_2->recall_if_at_link_2(person_23, club);
                                 }
                                 if (*(s32 *)*(u8 (*)[8])(s32)&whole_frame[8] == 0 && is_managed_by_human(club, 0, 1, 0, 0) == 0) {
                                     happiness = contract_3->happiness;
@@ -844,13 +844,13 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                             if (year_of_birth > 19 && happiness <= year_of_birth * 50 / 3 - 433) {
                                                 contract_3->flags = contract_3->flags | 2;
                                                 if (year_of_birth < 24) {
-                                                    contract_3->squad_status = ((Bits0_4 *)(s32)&contract_3->squad_status)->field | 96;
+                                                    contract_3->squad_status = ((Bits0_4 *)&contract_3->squad_status)->field | 96;
                                                 }
                                             }
                                         } else if (year_of_birth > 17 && happiness <= year_of_birth * 50 / 3 - 400) {
                                             contract_3->flags = contract_3->flags | 2;
                                             if (year_of_birth < 24) {
-                                                contract_3->squad_status = ((Bits0_4 *)(s32)&contract_3->squad_status)->field | 96;
+                                                contract_3->squad_status = ((Bits0_4 *)&contract_3->squad_status)->field | 96;
                                             }
                                         }
                                     }
@@ -859,7 +859,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                         if (year_of_birth < 27) {
                                             *(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] = *(s16 *)*(u8 (*)[8])(s32)&whole_frame[11];
                                             if (here::fn_006e86d0((s32)club->manager, (s32)person_23, (s32)club, 1, (s32)((double)*(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] * 0.75)) > value_76 + 20) {
-                                                contract_3->squad_status = ((Bits0_4 *)(s32)&contract_3->squad_status)->field | 80;
+                                                contract_3->squad_status = ((Bits0_4 *)&contract_3->squad_status)->field | 80;
                                                 goto L259_l;
                                             }
                                         } else {
@@ -868,13 +868,13 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                     } else if (year_of_birth < 23) {
                                         *(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] = *(s16 *)*(u8 (*)[8])(s32)&whole_frame[11];
                                         if (here::fn_006e86d0((s32)club->manager, (s32)person_23, (s32)club, 1, (s32)((double)*(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] * 0.75)) > value_76 + 20) {
-                                            contract_3->squad_status = ((Bits0_4 *)(s32)&contract_3->squad_status)->field | 80;
+                                            contract_3->squad_status = ((Bits0_4 *)&contract_3->squad_status)->field | 80;
                                             goto L259_l;
                                         }
                                     } else {
                                         goto L259_l;
                                     }
-                                    contract_3->squad_status = ((Bits0_4 *)(s32)&contract_3->squad_status)->field | 96;
+                                    contract_3->squad_status = ((Bits0_4 *)&contract_3->squad_status)->field | 96;
                                 }
                             }
                             goto L259_l;
@@ -890,7 +890,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                 }
             L231_l:;
                 ;
-                ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link_2(person_23, club);
+                contract_manager_2->recall_if_at_link_2(person_23, club);
             }
         L259_l:;
             ;
@@ -904,7 +904,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
             }
             person_22 = (Person *)*(s32 *)((u32)*(u8 (*)[200])(s32)&whole_frame[300] + i * 4);
             if (person_22 == 0 || person_22->club == club) {
-                *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract_with_club(person_22, club);
+                *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = contract_manager_2->find_contract_with_club(person_22, club);
                 if (*(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] != 0 && person_22 != 0) {
                     flags = value_44 | 192;
                     if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
@@ -1030,8 +1030,8 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     *(s32 *)(value_64 + *(s32 *)record + 15) = -1;
                 } else {
                     value_60 = count_8 * 37;
-                    *(s32 *)(value_60 + value_63 + 19) = *(s32 *)person_13;
-                    contract_2 = (Club *)((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract_with_club(*person_12, club);
+                    *(s32 *)(value_60 + value_63 + 19) = person_13->id;
+                    contract_2 = (Club *)contract_manager_2->find_contract_with_club(*person_12, club);
                     if (on_holiday == 0 && contract_2 != 0) {
                         short_name = contract_2->short_name[23];
                         value_62 = short_name & 240;
@@ -1076,8 +1076,8 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     *(s32 *)(value_58 + *(s32 *)record + 15) = -1;
                 } else {
                     value_55 = count_8 * 37;
-                    *(s32 *)(value_55 + value_57 + 19) = *(s32 *)person_11;
-                    *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract_with_club(*person_9, club);
+                    *(s32 *)(value_55 + value_57 + 19) = person_11->id;
+                    *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = contract_manager_2->find_contract_with_club(*person_9, club);
                     if (on_holiday == 0 && *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] != 0) {
                         *(s8 *)(*(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] + 79) = (*(s8 *)(value_55 + *(s32 *)record + 36) & 254) * 8 | ((Bits0_4 *)(*(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] + 79))->field;
                     }
@@ -1096,7 +1096,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     if ((*(s32 *)*(u8 (*)[8])(s32)&whole_frame[8] != 0 || is_managed_by_human(club, 0, 1, 0, 0) != 0) && count_8 == 25) {
                         person_10 = *person_9;
                         if (person_10 != club->manager && *(s32 *)*(u8 (*)[8])(s32)&whole_frame[23] == 0) {
-                            ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link_2(person_10, club);
+                            contract_manager_2->recall_if_at_link_2(person_10, club);
                         }
                     }
                     if (((T *)g_00b63d28)->get_jadedness(*(s32 *)*person_9) < -1000) {
@@ -1132,8 +1132,8 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     *(s32 *)(value_53 + *(s32 *)record + 15) = -1;
                 } else {
                     value_50 = count_8 * 37;
-                    *(s32 *)(value_50 + value_52 + 19) = *(s32 *)person_8;
-                    *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract_with_club(*person_6, club);
+                    *(s32 *)(value_50 + value_52 + 19) = person_8->id;
+                    *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] = contract_manager_2->find_contract_with_club(*person_6, club);
                     if (on_holiday == 0 && *(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] != 0) {
                         *(s8 *)(*(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] + 79) = (*(s8 *)(value_50 + *(s32 *)record + 36) & 254) * 8 | ((Bits0_4 *)(*(s32 *)*(u8 (*)[8])(s32)&whole_frame[11] + 79))->field;
                     }
@@ -1152,7 +1152,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     if (*(s32 *)*(u8 (*)[8])(s32)&whole_frame[8] == 0) {
                         person_7 = *person_6;
                         if (person_7 != club->manager) {
-                            ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link_2(person_7, club);
+                            contract_manager_2->recall_if_at_link_2(person_7, club);
                         }
                     }
                     value_49 = -random_below(300) - 500;
@@ -1185,25 +1185,25 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                 value_42 = *(s32 *)(value_27 + 19);
                 if (value_42 > value_26) {
                     person_5 = (Person *)(*(s32 *)g_00ae23bc + value_42 * 110);
-                    contract = ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_contract_with_club(person_5, club);
+                    contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person_5, club);
                     value_47 = (u8)((u8)*(s8 *)(*(s32 *)record + value_22 + 36) >> 1 & 15) - 2;
                     switch ((s32)value_47) {
                     case 0:
                     case 1:
                         if (contract != 0 && value_35 != 0) {
-                            value_45 = *(s8 *)(contract + 61);
+                            value_45 = contract->happiness;
                             value_46 = value_45 + 50;
                             if (value_46 > 100) {
-                                *(s8 *)(contract + 61) = 100;
+                                contract->happiness = 100;
                             } else if (value_46 < -100) {
-                                *(s8 *)(contract + 61) = -100;
+                                contract->happiness = -100;
                             } else {
-                                *(s8 *)(contract + 61) = value_45 + 50;
+                                contract->happiness = value_45 + 50;
                             }
-                            *(s8 *)(contract + 63) = 10;
-                            *(s8 *)(contract + 62) = 0;
+                            contract->field_3f = 10;
+                            contract->field_3e = 0;
                         }
-                        ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link(person_5, club);
+                        contract_manager_2->recall_if_at_link(person_5, club);
                         if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
                             result_6 = rate_player_for_selection(person_5, *(s16 *)(*(s32 *)record + value_22 + 1), value_44 | 0x8100c0, club, -1, human_manager);
                         } else {
@@ -1215,12 +1215,12 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                         }
                         break;
                     case 2:
-                        ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link(person_5, club);
+                        contract_manager_2->recall_if_at_link(person_5, club);
                         result_6 = rate_player_for_selection(person_5, *(s16 *)(*(s32 *)record + value_22 + 1), value_44 | 448, club, -1, human_manager);
                         break;
                     case 3:
                         if (person_5 != club->manager && (*(s32 *)*(u8 (*)[8])(s32)&whole_frame[8] == 0 || person_5->player->world_reputation < 0x1388)) {
-                            ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->recall_if_at_link_2(person_5, club);
+                            contract_manager_2->recall_if_at_link_2(person_5, club);
                         }
                         result_6 = rate_player_for_selection(person_5, *(s16 *)(*(s32 *)record + value_22 + 1), value_44 | 256, club, -1, human_manager);
                         break;
@@ -1234,12 +1234,12 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     }
                     if (result_6 >= whole_frame_2) {
                         if (contract != 0) {
-                            value_43 = *(s32 *)(contract + 69);
+                            value_43 = contract->field_45;
                             if (value_43 != 0 && ((value_43 & 256) != 0 || (s8)(value_43 & 1) != 0 || ((T *)contract)->get_days_until_expiry() < 365)) {
                                 goto L432_l;
                             }
                         }
-                        *(s32 *)(*(s32 *)record + value_22 + 15) = *(s32 *)person_5;
+                        *(s32 *)(*(s32 *)record + value_22 + 15) = person_5->id;
                         goto L478_l;
                     }
                 L432_l:;
@@ -1249,29 +1249,29 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     value_40 = (s32)((1.0 - number_3 / number_4) * -100.0);
                     if (contract != 0) {
                         if (value_35 != 0) {
-                            value_39 = *(s8 *)(contract + 61);
+                            value_39 = contract->happiness;
                             value_41 = value_40 + value_39;
                             if (value_41 > 100) {
-                                *(s8 *)(contract + 61) = 100;
+                                contract->happiness = 100;
                             } else if (value_41 < -100) {
-                                *(s8 *)(contract + 61) = -100;
+                                contract->happiness = -100;
                             } else {
-                                *(s8 *)(contract + 61) = value_40 + value_39;
+                                contract->happiness = value_40 + value_39;
                             }
                         }
                         value_38 = *(s8 *)(*(s32 *)record + value_22 + 36) & 30;
                         if (value_38 != 4 && value_38 != 6) {
-                            if (*(s8 *)(contract + 61) < 0 && value_35 != 0) {
-                                *(s8 *)(contract + 61) = 0;
+                            if (contract->happiness < 0 && value_35 != 0) {
+                                contract->happiness = 0;
                             }
                         } else {
-                            if (*(s8 *)(contract + 61) < 25 && value_35 != 0) {
-                                *(s8 *)(contract + 61) = 25;
+                            if (contract->happiness < 25 && value_35 != 0) {
+                                contract->happiness = 25;
                             }
                             *(s32 *)(*(s32 *)record + value_22 + 15) = -1;
                         }
                         if (on_holiday == 0 && (s8)(*(s8 *)(*(s32 *)record + value_22 + 36) & 30) == 10) {
-                            *(s8 *)(contract + 79) = ((Bits0_4 *)(contract + 79))->field | 96;
+                            contract->squad_status = ((Bits0_4 *)&contract->squad_status)->field | 96;
                         }
                     } else {
                         value_33 = *(s32 *)record + value_22;
@@ -1426,17 +1426,17 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                 if (value_14 == 6 || value_14 == 13) {
                                     person = (Person *)*(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_7 * 4);
                                     value_2 = (u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_7 * 4;
-                                    *(s32 *)(value_7 + 19) = *(s32 *)person;
+                                    *(s32 *)(value_7 + 19) = person->id;
                                     if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-                                        result_5 = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result_5 = manager_manager->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
                                     } else {
-                                        result_5 = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result_5 = manager_manager->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
                                     }
                                     if (result_5 < value_5) {
-                                        if (value_6 != 0 && ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)club) == 0) {
+                                        if (value_6 != 0 && contract_manager_2->find_offer((Club *)person->id, (Club *)club->id) == 0) {
                                             *(s32 *)(*(s32 *)record + value_3 + 19) = -1;
                                             *(s32 *)(*(s32 *)record + value_3 + 15) = -1;
-                                            ((ManagerManager *)*(s32 *)&manager_manager)->remove_from_staff(person, club);
+                                            manager_manager->remove_from_staff(person, club);
                                             goto L580_l;
                                         }
                                         value_13 = *(s32 *)record;
@@ -1460,17 +1460,17 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                 if (value_12 == 7 || value_12 == 14) {
                                     person = (Person *)*(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_6 * 4);
                                     value_2 = (u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_6 * 4;
-                                    *(s32 *)(value_7 + 19) = *(s32 *)person;
+                                    *(s32 *)(value_7 + 19) = person->id;
                                     if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-                                        result_4 = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result_4 = manager_manager->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
                                     } else {
-                                        result_4 = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result_4 = manager_manager->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
                                     }
                                     if (result_4 < value_5) {
-                                        if (value_6 != 0 && ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)club) == 0) {
+                                        if (value_6 != 0 && contract_manager_2->find_offer((Club *)person->id, (Club *)club->id) == 0) {
                                             *(s32 *)(*(s32 *)record + value_3 + 19) = -1;
                                             *(s32 *)(*(s32 *)record + value_3 + 15) = -1;
-                                            ((ManagerManager *)*(s32 *)&manager_manager)->remove_from_staff(person, club);
+                                            manager_manager->remove_from_staff(person, club);
                                             goto L580_l;
                                         }
                                         value_11 = *(s32 *)record;
@@ -1494,17 +1494,17 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                 if (value_10 == 8 || value_10 == 15) {
                                     person = (Person *)*(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_5 * 4);
                                     value_2 = (u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_5 * 4;
-                                    *(s32 *)(value_7 + 19) = *(s32 *)person;
+                                    *(s32 *)(value_7 + 19) = person->id;
                                     if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-                                        result_3 = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result_3 = manager_manager->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
                                     } else {
-                                        result_3 = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result_3 = manager_manager->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
                                     }
                                     if (result_3 < value_5) {
-                                        if (value_6 != 0 && ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)club) == 0) {
+                                        if (value_6 != 0 && contract_manager_2->find_offer((Club *)person->id, (Club *)club->id) == 0) {
                                             *(s32 *)(*(s32 *)record + value_3 + 19) = -1;
                                             *(s32 *)(*(s32 *)record + value_3 + 15) = -1;
-                                            ((ManagerManager *)*(s32 *)&manager_manager)->remove_from_staff(person, club);
+                                            manager_manager->remove_from_staff(person, club);
                                             goto L580_l;
                                         }
                                         value_9 = *(s32 *)record;
@@ -1527,17 +1527,17 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                 if (*(s8 *)(*(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_4 * 4) + 61) == 9) {
                                     person = (Person *)*(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_4 * 4);
                                     value_2 = (u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_4 * 4;
-                                    *(s32 *)(value_7 + 19) = *(s32 *)person;
+                                    *(s32 *)(value_7 + 19) = person->id;
                                     if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-                                        result_2 = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result_2 = manager_manager->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
                                     } else {
-                                        result_2 = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result_2 = manager_manager->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
                                     }
                                     if (result_2 < value_5) {
-                                        if (value_6 != 0 && ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)club) == 0) {
+                                        if (value_6 != 0 && contract_manager_2->find_offer((Club *)person->id, (Club *)club->id) == 0) {
                                             *(s32 *)(*(s32 *)record + value_3 + 19) = -1;
                                             *(s32 *)(*(s32 *)record + value_3 + 15) = -1;
-                                            ((ManagerManager *)*(s32 *)&manager_manager)->remove_from_staff(person, club);
+                                            manager_manager->remove_from_staff(person, club);
                                             goto L580_l;
                                         }
                                         value_8 = *(s32 *)record;
@@ -1560,17 +1560,17 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                                 if (*(s8 *)(*(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_3 * 4) + 61) == 10) {
                                     person = (Person *)*(s32 *)((u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_3 * 4);
                                     value_2 = (u32)*(u8 (*)[400])(s32)&whole_frame[50] + count_3 * 4;
-                                    *(s32 *)(value_7 + 19) = *(s32 *)person;
+                                    *(s32 *)(value_7 + 19) = person->id;
                                     if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-                                        result = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result = manager_manager->rate_manager_candidate(person, club, human_manager, *(s8 *)(*(s32 *)record + value_3));
                                     } else {
-                                        result = ((ManagerManager *)*(s32 *)&manager_manager)->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
+                                        result = manager_manager->rate_manager_candidate(person, club, club->manager, *(s8 *)(*(s32 *)record + value_3));
                                     }
                                     if (result < value_5) {
-                                        if (value_6 != 0 && ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)club) == 0) {
+                                        if (value_6 != 0 && contract_manager_2->find_offer((Club *)person->id, (Club *)club->id) == 0) {
                                             *(s32 *)(*(s32 *)record + value_3 + 19) = -1;
                                             *(s32 *)(*(s32 *)record + value_3 + 15) = -1;
-                                            ((ManagerManager *)*(s32 *)&manager_manager)->remove_from_staff(person, club);
+                                            manager_manager->remove_from_staff(person, club);
                                             goto L580_l;
                                         }
                                         value_4 = *(s32 *)record;
@@ -1595,7 +1595,7 @@ void ShortlistManager::fill_club_shortlist(s32 record, Club *club, s8 by_human, 
                     goto L580_l;
                 L579_l:;
                     ;
-                    *(s32 *)(*(s32 *)record + value_3 + 15) = *(s32 *)person;
+                    *(s32 *)(*(s32 *)record + value_3 + 15) = person->id;
                     *(s32 *)(*(s32 *)record + value_3 + 11) = 0;
                 L580_l:;
                     ;

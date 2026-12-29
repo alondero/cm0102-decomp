@@ -26,15 +26,15 @@ u8 Awol::save_awol(char *save_file)
         flush_buffered((u32)&result);
         return 0;
     }
-    s32 unfit_list = *(s16 *)*(s32 *)this;
+    s32 unfit_list = this->field_0->field_0;
     if (write_buffered((char *)&unfit_list, 4, 1, (char *)result) != 1) {
         REPORT_ERROR(awol_source, 337);
         flush_buffered((u32)&result);
         return 0;
     }
-    *(s32 *)(*(s32 *)this + 10) = *(s32 *)(*(s32 *)this + 2);
-    for (s32 i = 0; i < *(s16 *)*(s32 *)this; i++) {
-        item_3 = (char *)((LinkedList *)*(s32 *)this)->next_item();
+    this->field_0->field_a = this->field_0->field_2;
+    for (s32 i = 0; i < this->field_0->field_0; i++) {
+        item_3 = (char *)this->field_0->next_item();
         if (item_3 == 0) {
             REPORT_ERROR(awol_source, 346);
             flush_buffered((u32)&result);
@@ -46,14 +46,14 @@ u8 Awol::save_awol(char *save_file)
             return 0;
         }
     }
-    unfit_list = *(s16 *)this->unfit_list;
+    unfit_list = this->unfit_list->field_0;
     if (write_buffered((char *)&unfit_list, 4, 1, (char *)result) != 1) {
         REPORT_ERROR(awol_source, 362);
         flush_buffered((u32)&result);
         return 0;
     }
     this->unfit_list->field_a = this->unfit_list->field_2;
-    for (s32 j = 0; j < *(s16 *)this->unfit_list; j++) {
+    for (s32 j = 0; j < this->unfit_list->field_0; j++) {
         item_2 = (char *)this->unfit_list->next_item();
         if (item_2 == 0) {
             REPORT_ERROR(awol_source, 371);
@@ -66,14 +66,14 @@ u8 Awol::save_awol(char *save_file)
             return 0;
         }
     }
-    unfit_list = *(s16 *)this->offence_list;
+    unfit_list = this->offence_list->field_0;
     if (write_buffered((char *)&unfit_list, 4, 1, (char *)result) != 1) {
         REPORT_ERROR(awol_source, 387);
         flush_buffered((u32)&result);
         return 0;
     }
     this->offence_list->field_a = this->offence_list->field_2;
-    for (s32 k = 0; k < *(s16 *)this->offence_list; k++) {
+    for (s32 k = 0; k < this->offence_list->field_0; k++) {
         item = (char *)this->offence_list->next_item();
         if (item == 0) {
             REPORT_ERROR(awol_source, 396);

@@ -11,7 +11,7 @@ Person *HumanManager::get_squad_order_entry(s8 slot, Person *manager)
             return 0;
         }
     }
-    s32 value = *(s32 *)manager - person_count + 16;
+    s32 value = manager->id - person_count + 16;
     if (value < 0 || value > this->manager_count - 1) {
         REPORT_ERROR(human_manager_source, 3074);
         return 0;
@@ -20,7 +20,7 @@ Person *HumanManager::get_squad_order_entry(s8 slot, Person *manager)
         REPORT_ERROR(human_manager_source, 3081);
         return 0;
     }
-    s32 value_2 = *(s32 *)this;
+    s32 value_2 = this->field_0;
     s32 value_3 = value * 0xa6ef;
     s8 value_4 = *(s8 *)(value_2 + value_3 + 0x9a69);
     if (value_4 == 1) {

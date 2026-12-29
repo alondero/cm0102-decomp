@@ -158,7 +158,7 @@ void MatchPl::decide_off_ball_move()
                 }
             }
         }
-        if (this->busy_ticks != 0 && (s32)this != *(s32 *)(this->match_engine + 0xf582)) {
+        if (this->busy_ticks != 0 && this != ((MatchEng *)this->match_engine)->ball_carrier) {
             for (i = 0; i < this->field_101; i++) {
                 value = (s32)&this->field_1ae[i];
                 if (((T *)this->match_engine)->can_player_be_targeted(*(s32 *)value, this->pitch_column, this->pitch_row) != 0) {
@@ -172,7 +172,7 @@ void MatchPl::decide_off_ball_move()
             this->current_action = 103;
             return;
         }
-        if ((s32)this == *(s32 *)(this->match_engine + 0xf582)) {
+        if (this == ((MatchEng *)this->match_engine)->ball_carrier) {
             for (n = 0; n < this->field_101; n++) {
                 value_13 = (s32)&this->field_1ae[n];
                 if (((T *)this->match_engine)->can_player_be_targeted(*(s32 *)value_13, this->pitch_column, this->pitch_row) != 0) {
@@ -184,7 +184,7 @@ void MatchPl::decide_off_ball_move()
                 }
             }
             ((T *)this)->perform_ball_action(0);
-            *(s8 *)(this->match_engine + 423) = 0;
+            ((MatchEng *)this->match_engine)->field_1a7 = 0;
             match_engine_2 = (MatchEng *)this->match_engine;
             if (this != match_engine_2->ball_carrier && this->current_action != 109 && this->busy_ticks == 0 && match_engine_2->restart_type == 0 && this->field_107 != 0) {
                 result = random_below((s32)this->match_anticipation);

@@ -30,7 +30,7 @@ fn_008539a0_00853bd0::fn_008539a0_00853bd0(s16 year, s32 competition)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(spa_second_source, 91);
                     } else {
-                        stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        stats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = stats;
                         if (stats == 0) {
                             REPORT_ERROR(spa_second_source, 98);

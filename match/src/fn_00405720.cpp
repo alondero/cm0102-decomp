@@ -13,8 +13,8 @@ void League::start_new_season_arg_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    ((V34_0 *)(s32)this)->call(1);
-    ((Vb0_1 *)(s32)this)->call(1);
+    ((V34_0 *)this)->call(1);
+    ((Vb0_1 *)this)->call(1);
     rank_promotion_candidates();
     adjust_club_values(1, 3, -3, 1);
     ((League *)*(s32 *)this->child_stages)->adjust_club_values(1, 3, -3, 1);
@@ -31,14 +31,14 @@ void League::start_new_season_arg_prm()
         stats->close_stats_season(1);
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 child = ((s32 *)this->child_stages)[index];
+        League *child = (League *)((s32 *)this->child_stages)[index];
         if (child != 0) {
             ((V0_2 *)child)->call(1);
         }
     }
     this->year++;
     this->current_stage = (Club *)-1;
-    if (((V8c_3 *)(s32)this)->call() == 0) {
+    if (((V8c_3 *)this)->call() == 0) {
         REPORT_ERROR(arg_prm_source, 611);
         return;
     }
@@ -56,7 +56,7 @@ void League::start_new_season_arg_prm()
     }
     create_stages();
     ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[ARGENTINE_SECOND_DIVISION])->call();
-    ((V5c_5 *)(s32)this)->call();
+    ((V5c_5 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

@@ -10,11 +10,11 @@ s8 get_stage_title_gender(s32 competition, s16 stage_id, s16 round_id, s8 style)
     }
     if (style == 1) {
         if (competition != 0) {
-            return *(s8 *)(competition + 55);
+            return ((Competition *)competition)->name_gender;
         }
     } else {
         if (competition != 0) {
-            return *(s8 *)(competition + 82);
+            return ((Competition *)competition)->short_name_gender;
         }
     }
     return 1;

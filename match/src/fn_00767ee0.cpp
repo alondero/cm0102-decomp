@@ -11,7 +11,7 @@ void MonthRatings::add_match_ratings(u32 fixture, s32 match)
         do {
             if (*(s8 *)(player + 29) != -5 && (i < 11 || *(s8 *)(player + 50) != -1)) {
                 person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)player * 110);
-                if (person == 0 || *(s32 *)person < person_count) {
+                if (person == 0 || person->id < person_count) {
                     add_player_rating(player);
                 }
             }

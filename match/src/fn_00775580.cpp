@@ -7,7 +7,7 @@ s8 NationalTeams::add_listed_nations(LinkedList *nations)
     s32 nation;
     LinkedList *list;
     added = 0;
-    list = (LinkedList *)*(s32 *)this;
+    list = this->field_0;
     if (list == 0) {
         return 0;
     }
@@ -15,7 +15,7 @@ s8 NationalTeams::add_listed_nations(LinkedList *nations)
         return 0;
     }
     list->field_a = list->field_2;
-    while ((entry = ((LinkedList *)*(s32 *)this)->next_item()) != 0) {
+    while ((entry = this->field_0->next_item()) != 0) {
         nations->field_a = nations->field_2;
         while ((nation = nations->next_item()) != 0) {
             if (*(s32 *)nation == *(s32 *)(entry + 4)) {

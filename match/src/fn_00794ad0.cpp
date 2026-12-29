@@ -11,8 +11,8 @@ Notes *Notes::set_up_notes(char *save_file)
     for (s32 i = 16; i != 0; i--) {
         s32 j = 2;
         do {
-            list = (LinkedList *)(u32)(new fn_0068d020());
-            *(s32 *)slot = (s32)list;
+            list = (LinkedList *)new fn_0068d020();
+            slot->field_0 = list;
             slot = (Notes *)&slot->field_4;
             j--;
         } while (j != 0);

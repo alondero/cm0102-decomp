@@ -44,13 +44,13 @@ void BelSuper::reset_for_next_edition()
         REPORT_ERROR(bel_super_source, 308);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(bel_super_source, 315);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(bel_super_source, 322);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
 }

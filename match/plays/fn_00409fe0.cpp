@@ -23,7 +23,7 @@ void ArgSecond::record_final_placings()
         } while (value < this->team_count);
     }
     sort_clubs_by_strength((s32)sorted_clubs, 25);
-    this->statistics->add_club_result((Club *)*(s32 *)sorted_clubs, 1);
+    this->statistics->add_club_result((Club *)sorted_clubs->field_0, 1);
     this->statistics->add_club_result(sorted_clubs->competition, 2);
     this->statistics->add_club_result((Club *)sorted_clubs->club_id, 2);
     this->statistics->add_club_result(sorted_clubs->stages, 2);

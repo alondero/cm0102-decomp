@@ -20,7 +20,7 @@ u32 League::set_up_teams_tur_second()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == TURKISH_2_DIVISION_CATEGORY_A) {
+            if (division != 0 && division->id == TURKISH_2_DIVISION_CATEGORY_A) {
                 set_table_entry(team_count++, club, 0, 0);
                 if (team_count == this->team_count) {
                     break;

@@ -7,8 +7,8 @@ void NationAwards::give_awards_on_date_italy_rules(s32 date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(6, 5, year_of((Date *)date), -1);
-    if (*(Date *)(s32)text == *(Date *)date) {
+    *(Words2 *)text = *(Words2 *)&Date(6, 5, year_of((Date *)date), -1);
+    if (*(Date *)text == *(Date *)date) {
         award_top_three_managers((Date *)date, (Club *)*(s32 *)(this->awards + 8), ITALIAN_SERIE_A);
         award_top_three_managers((Date *)date, (Club *)*(s32 *)(this->awards + 48), ITALIAN_SERIE_B);
         award_top_three_managers((Date *)date, (Club *)*(s32 *)(this->awards + 68), ITALIAN_SERIE_C1_A);

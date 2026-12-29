@@ -6,9 +6,9 @@ Person *ShortlistManager::find_shortlist_slot(Club *club, Person *person, s32 st
     s32 slots;
     s32 slot;
     s32 person_id;
-    slots = *(s32 *)(*(s32 *)club * 9 + (s32)this->club_budgets);
+    slots = *(s32 *)(club->id * 9 + (s32)this->club_budgets);
     i = 0;
-    person_id = *(s32 *)person;
+    person_id = person->id;
     while (i < 40) {
         slot = i * 37 + slots;
         if (*(s32 *)(slot + 15) == person_id || check_reserve != 0 && *(s32 *)(slot + 19) == person_id) {

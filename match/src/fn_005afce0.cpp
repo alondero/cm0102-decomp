@@ -2,7 +2,7 @@
 
 void FogOfWar::update_fog_of_war()
 {
-    u32 self = (u32)this;
+    FogOfWar *self = this;
     FogOfWar *entry;
     for (u32 index = 0; index < 16u; ++index) {
         entry = (FogOfWar *)((u32 *)self)[index];

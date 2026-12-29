@@ -45,8 +45,8 @@ fn_0090f210_0090f4f0::fn_0090f210_0090f4f0(s16 year, s32 competition)
         } else {
             *(s32 *)(self + 44) = 5;
         }
-        s32 seeding = (u32)(new fn_0049ee70(self));
-        *(s32 *)(self + 8) = seeding;
+        CompStats *seeding = (CompStats *)new fn_0049ee70(self);
+        *(s32 *)(self + 8) = (s32)seeding;
         if (seeding == 0) {
             REPORT_ERROR(wc_african_cup_source, 101);
             return;

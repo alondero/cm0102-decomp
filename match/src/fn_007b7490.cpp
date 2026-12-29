@@ -25,7 +25,7 @@ u32 PlayerSearch::covers_nation(Nation *nation)
                     return 1;
                 }
                 s32 value_2 = *(s32 *)out_nation;
-                if (value_2 > -1 && *(s32 *)nation == value_2) {
+                if (value_2 > -1 && nation->id == value_2) {
                     return 1;
                 }
                 s8 actual_region = *(s8 *)out_region;

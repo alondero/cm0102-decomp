@@ -2,20 +2,20 @@
 
 u32 TransferOffer::find_match_knock(Person *target)
 {
-    u32 self = (u32)this;
+    TransferOffer *self = this;
     LinkedList *list;
-    list = (LinkedList *)*(u32 *)(self + 4);
+    list = self->exchange_list;
     if (!list) {
         return 0;
     }
     list->field_a = list->field_2;
-    u32 item = ((LinkedList *)*(u32 *)(self + 4))->next_item();
+    u32 item = self->exchange_list->next_item();
     while (item) {
         u32 value = *(u32 *)item;
-        if (value == *(u32 *)target) {
+        if (value == (u32)target->id) {
             return item;
         }
-        item = ((LinkedList *)*(u32 *)(self + 4))->next_item();
+        item = self->exchange_list->next_item();
     }
     return 0;
 }

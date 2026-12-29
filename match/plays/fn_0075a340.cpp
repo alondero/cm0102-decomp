@@ -10,7 +10,7 @@ void Media::apply_clash_response(Person *person, Club *club, Club *other_club, s
     s32 result;
     s8 aggression_2;
     Person *manager;
-    s32 contract;
+    StaffContracts *contract;
     s32 result_2;
     s8 aggression_3;
     s8 professionalism;
@@ -21,7 +21,7 @@ void Media::apply_clash_response(Person *person, Club *club, Club *other_club, s
     if (person != 0) {
         club_2 = person->club;
         if (club_2 != 0 && person->player != 0 && club != 0 && club->manager != 0) {
-            contract = contract_manager_2->find_contract_with_club(person, club_2);
+            contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club_2);
             if (contract != 0) {
                 player = person->player;
                 if (player->current_reputation > 0x1c52) {
@@ -63,11 +63,11 @@ void Media::apply_clash_response(Person *person, Club *club, Club *other_club, s
                     if (result_2 < random_below(6) + value_2) {
                         if (is_favourite_person_of(person, club->manager) != 0) {
                             remove_favourite_person(person, club->manager);
-                            ((StaffContracts *)contract)->add_concern(0x1000);
+                            contract->add_concern(0x1000);
                             return;
                         }
                         add_disliked_person(person, club->manager, 1);
-                        ((StaffContracts *)contract)->add_concern(0x1000);
+                        contract->add_concern(0x1000);
                         return;
                     }
                 } else if (response == 1) {

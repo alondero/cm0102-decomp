@@ -21,7 +21,7 @@ void TransferManager::review_agreed_offer(TransferOffer *offer, s32 ignore_reaso
     contract = contract_manager_2->find_contract(person);
     all_clubs = clubs;
     found_contract = contract;
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
         selling_club = &all_clubs[(s32)contract->first_name];
     } else {
         selling_club = 0;
@@ -52,7 +52,7 @@ void TransferManager::review_agreed_offer(TransferOffer *offer, s32 ignore_reaso
     drop_offer_players(offer);
     contract_manager_2->remove_club_offers(offer->person_id);
     post_signing_news(offer);
-    if (offer->field_2f != 0 && selling_club != 0 && ((Bits0_4 *)(s32)&offer->completion_timing)->field == 3) {
+    if (offer->field_2f != 0 && selling_club != 0 && ((Bits0_4 *)&offer->completion_timing)->field == 3) {
         joined_contract = contract_manager_2->find_contract((Person *)*(s32 *)&reason[4]);
         if (joined_contract != 0) {
             add_future_transfer(offer, (Date *)&joined_contract->joined_nation.leap);

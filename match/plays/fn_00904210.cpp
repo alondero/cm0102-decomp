@@ -11,7 +11,7 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
         char text_c[84];
         u8 unused_3[520];
     } frame;
-    s32 self = (s32)this;
+    UefaSeeding *self = this;
     s8 rank;
     Club *club;
     s8 place;
@@ -40,7 +40,7 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
     frame.text_c[10] = 2;
     frame.text_c[33] = 2;
     cup = &competitions[EUROPEAN_CHAMPIONS_CUP];
-    *(s32 *)&frame.text_c[44] = self;
+    *(s32 *)&frame.text_c[44] = (s32)self;
     *(s32 *)&frame.text_c[40] = 0;
     frame.text_c[0] = 0;
     frame.text_c[1] = 16;
@@ -84,11 +84,11 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
             holder->euro_seeding = 1;
             holder->euro_flag = euro_flag_2;
             i = 0;
-            nation_count_2 = *(s8 *)(self + 1080);
+            nation_count_2 = self->nation_count;
             *(s32 *)&frame.text_c[40] = 1;
             if (nation_count_2 > 0) {
-                nation_id = *(s32 *)nation_2;
-                record = self;
+                nation_id = nation_2->id;
+                record = (s32)self;
                 do {
                     if (*(s32 *)record == nation_id) {
                         goto L9_l;
@@ -104,7 +104,7 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
             ;
             value_2 = i * 9;
             frame.text_c[1] = 15;
-            result_2 = self + value_2 * 2 + 17;
+            result_2 = (s32)self + value_2 * 2 + 17;
             *(s8 *)result_2 += 1;
         } else {
             goto L12_l;
@@ -114,7 +114,7 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
     }
 L10_l:;
     ;
-    result = *(s8 *)(self + 1080);
+    result = self->nation_count;
     rank = 0;
     if (result > 0) {
         while (1) {
@@ -146,9 +146,9 @@ L10_l:;
             *(s8 *)&frame.text[3] = value_4;
             frame.text_c[72] = 1;
             rank_index = rank;
-            seeding = (UefaSeeding *)self;
+            seeding = self;
             do {
-                club = seeding->find_nation_club(list, count, *(s32 *)(self + rank_index * 18), *(s32 *)&frame.text_c[72], 0, 0);
+                club = seeding->find_nation_club(list, count, *(s32 *)((s32)self + rank_index * 18), *(s32 *)&frame.text_c[72], 0, 0);
                 place = 1;
                 while (place < 5) {
                     if (*(s8 *)((u32)&frame.value + place) != 0) {
@@ -170,7 +170,7 @@ L10_l:;
                                         record_count = seeding->nation_count;
                                         found_index = 0;
                                         if (record_count > 0) {
-                                            wanted_id = *(s32 *)nation;
+                                            wanted_id = nation->id;
                                             record_row = *(s32 *)&frame.text_c[44];
                                             do {
                                                 if (*(s32 *)record_row == wanted_id) {
@@ -208,7 +208,7 @@ L10_l:;
             if (rank >= seeding->nation_count) {
                 break;
             }
-            self = (s32)seeding;
+            self = seeding;
         }
         return (u8)rank;
     }

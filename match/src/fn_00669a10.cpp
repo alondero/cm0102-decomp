@@ -11,7 +11,7 @@ u32 is_group_zero_competition(Competition *competition)
         left_button_down = 0;
         return 0;
     }
-    s32 value = *(s32 *)competition;
+    s32 value = competition->id;
     if (value != FIFA_WORLD_CUP && value != WORLD_CUP_AFRICAN_QUALIFYING_SECTION && value != WORLD_CUP_ASIAN_QUALIFYING_SECTION && value != WORLD_CUP_CONCACAF_QUALIFYING_SECTION && value != WORLD_CUP_EUROPEAN_QUALIFYING_SECTION && value != WORLD_CUP_OCEANIA_QUALIFYING_SECTION && value != WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION) {
         return 0;
     }

@@ -13,6 +13,6 @@ s32 number_active_nations()
             active_nation_count = count;
         }
         entry += 72;
-    } while (entry < (s32)(u32)g_00b6474c);
+    } while (entry < (s32)g_00b6474c);
     return 1;
 }

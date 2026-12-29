@@ -14,7 +14,7 @@ u32 T::send_packet(s32 value, s32 size, s32 client_number)
         s8 value_5;
         u8 unused[516];
     } frame;
-    s32 self = (s32)this;
+    NewTransferRuleScreens *self = (NewTransferRuleScreens *)this;
     s32 result;
     s16 *socket_slot;
     if (size <= 0) {
@@ -24,10 +24,10 @@ u32 T::send_packet(s32 value, s32 size, s32 client_number)
     if (size >= 0xc350) {
         return 0;
     }
-    if (*(s32 *)(self + 0xc3a5e) != 0) {
+    if (self->field_c3a5e != 0) {
         if ((s16)client_number == 0) {
             s32 i = 0;
-            socket_slot = (s16 *)(self + 1210);
+            socket_slot = &self->field_4ba;
             s32 is_sent = 0;
             do {
                 s16 socket_id = *socket_slot;
@@ -41,7 +41,7 @@ u32 T::send_packet(s32 value, s32 size, s32 client_number)
                     is_sent = sent != -2;
                     if (sent == -2) {
                         *socket_slot = -1;
-                        s32 on_leave = *(s32 *)(self + 0xc3a66);
+                        s32 on_leave = self->field_c3a66;
                         if (on_leave != 0) {
                             ((void (*)(s32))on_leave)(i + 1);
                         }
@@ -54,7 +54,7 @@ u32 T::send_packet(s32 value, s32 size, s32 client_number)
         }
         s32 client = (s16)client_number;
         s16 client_socket = ((s16 *)self)[client + 604];
-        s32 socket_pointer = self + client * 2 + 1208;
+        s32 socket_pointer = (s32)self + client * 2 + 1208;
         if (client_socket == -1) {
             return 0;
         }
@@ -67,26 +67,26 @@ u32 T::send_packet(s32 value, s32 size, s32 client_number)
         result = client_sent != -2;
         if (client_sent == -2) {
             *(s16 *)socket_pointer = -1;
-            s32 leave_callback = *(s32 *)(self + 0xc3a66);
+            s32 leave_callback = self->field_c3a66;
             if (leave_callback != 0) {
                 ((void (*)(s32))leave_callback)(client_number);
                 return result;
             }
         }
     } else {
-        s16 server_socket = *(s16 *)(self + 1210);
+        s16 server_socket = self->field_4ba;
         if (server_socket == -1) {
             return 0;
         }
         *(s32 *)&frame.value_2 = size;
         ((T *)self)->send_all(server_socket, (u32)&frame.value_2, 1);
-        ((T *)self)->send_all(*(s16 *)(self + 1210), (u32)&frame.value_3, 1);
-        ((T *)self)->send_all(*(s16 *)(self + 1210), (u32)&frame.value_4, 1);
-        ((T *)self)->send_all(*(s16 *)(self + 1210), (u32)&frame.value_5, 1);
-        s32 server_sent = ((T *)self)->send_all(*(s16 *)(self + 1210), value, size);
+        ((T *)self)->send_all(self->field_4ba, (u32)&frame.value_3, 1);
+        ((T *)self)->send_all(self->field_4ba, (u32)&frame.value_4, 1);
+        ((T *)self)->send_all(self->field_4ba, (u32)&frame.value_5, 1);
+        s32 server_sent = ((T *)self)->send_all(self->field_4ba, value, size);
         result = server_sent != -2;
         if (server_sent == -2) {
-            *(s16 *)(self + 1210) = -1;
+            self->field_4ba = -1;
         }
     }
     return result;

@@ -11,7 +11,7 @@ void TransferManager::refuse_offer(Person *offer_ref, s32 mark_read, s32 reason)
     Club *person_id;
     char *person_flags;
     s32 item_2;
-    s32 value;
+    TransferOffer *value;
     s8 value_2;
     LinkedList *linked_list;
     s8 status;
@@ -22,7 +22,7 @@ void TransferManager::refuse_offer(Person *offer_ref, s32 mark_read, s32 reason)
     LinkedList *exchange_list_2;
     Person *person;
     s32 person_id_2;
-    offer = (TransferOffer *)*(s32 *)offer_ref;
+    offer = (TransferOffer *)offer_ref->id;
     if (mark_read != 0) {
         offer->field_2d = 1;
     }
@@ -65,19 +65,19 @@ void TransferManager::refuse_offer(Person *offer_ref, s32 mark_read, s32 reason)
     }
 L15_l:;
     ;
-    if (*(u8 *)&offer->refusal_count < 3) {
+    if ((u8)offer->refusal_count < 3) {
         goto L29_l;
     }
 L16_l:;
     ;
-    linked_list = (LinkedList *)*(s32 *)offer;
+    linked_list = offer->field_0;
     if (linked_list != 0) {
         linked_list->field_a = linked_list->field_2;
-        item_2 = ((LinkedList *)*(s32 *)offer)->next_item();
+        item_2 = offer->field_0->next_item();
         if (item_2 != 0) {
             do {
-                value = ((s32 *)*(s32 *)this)[*(s32 *)item_2];
-                value_2 = *(s8 *)(value + 44);
+                value = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)item_2];
+                value_2 = value->status;
                 if (value_2 != 2 && value_2 != 3 && value_2 != 20) {
                     if (value_2 == 15) {
                         goto L25_l;
@@ -91,18 +91,18 @@ L16_l:;
                 }
             L25_l:;
                 ;
-                if (*(u8 *)(value + 46) < 3) {
+                if ((u8)value->refusal_count < 3) {
                     goto L29_l;
                 }
             L26_l:;
                 ;
-                item_2 = ((LinkedList *)*(s32 *)offer)->next_item();
+                item_2 = offer->field_0->next_item();
             } while (item_2 != 0);
         }
     }
     person_id = offer->person_id;
     person_flags = this->person_flags;
-    { Rec8 *q = (Rec8 *)(s32)person_flags + (s32)person_id;
+    { Rec8 *q = (Rec8 *)person_flags + (s32)person_id;
     if (q->f & 1) q->f &= ~1; }
 L29_l:;
     ;

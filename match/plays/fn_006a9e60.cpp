@@ -68,12 +68,12 @@ void T::answer_association_request(s32 club, s8 request)
     count = 0;
     List list;
     Date date;
-    if (club != 0 && *(s32 *)(club + 87) != 0) {
-        person_6 = (Person *)*(s32 *)(club + 207);
+    if (club != 0 && ((Club *)club)->division != 0) {
+        person_6 = ((Club *)club)->manager;
         if (person_6 != 0 && person_6->non_player != 0) {
             if (is_human_club((Club *)club) == 0) {
-                *(s8 *)(*(s32 *)club * 73 + *(s32 *)this) += 1;
-                reputation = *(s16 *)(club + 128);
+                *(s8 *)(((Club *)club)->id * 73 + (s32)((ManagerManager *)this)->club_records) += 1;
+                reputation = ((Club *)club)->reputation;
                 if (reputation > 3250) {
                     count_limit = 3;
                     limit = 3;
@@ -88,11 +88,11 @@ void T::answer_association_request(s32 club, s8 request)
                 }
                 value_6 = request;
                 if (request == 1) {
-                    value_13 = *(s32 *)club;
-                    value_12 = *(s8 *)(value_13 * 73 + *(s32 *)this);
+                    value_13 = ((Club *)club)->id;
+                    value_12 = *(s8 *)(value_13 * 73 + (s32)((ManagerManager *)this)->club_records);
                     if (value_12 == count_limit) {
                         if (*(s8 *)((s32)g_00ae2d14 + value_13 * 6 + 4) < -1) {
-                            ((T *)g_00b6b7c8)->add_manager_criticism_news(club, *(s32 *)(club + 207), 4, -1, -1, -1);
+                            ((T *)g_00b6b7c8)->add_manager_criticism_news(club, (s32)((Club *)club)->manager, 4, -1, -1, -1);
                             goto L104_l;
                         }
                         value_6 = request;
@@ -105,20 +105,20 @@ void T::answer_association_request(s32 club, s8 request)
                             goto L32_l;
                         }
                     }
-                    if (is_managed_by_human((Club *)club, 0, 1, 0, 0) != 0 || *(s8 *)(*(s32 *)club * 73 + *(s32 *)this) == (s8)limit + 1) {
-                        ((T *)g_00b6b7c8)->add_manager_criticism_news(club, *(s32 *)(club + 207), 5, -1, -1, (s8)(random_below(3) + 1));
+                    if (is_managed_by_human((Club *)club, 0, 1, 0, 0) != 0 || *(s8 *)(((Club *)club)->id * 73 + (s32)((ManagerManager *)this)->club_records) == (s8)limit + 1) {
+                        ((T *)g_00b6b7c8)->add_manager_criticism_news(club, (s32)((Club *)club)->manager, 5, -1, -1, (s8)(random_below(3) + 1));
                         balance = (Finance2 *)((Finance *)(T *)g_00ae2a38)->get_club_finances((Club *)club);
                         if (balance != 0) {
                             balance->add_expense(0x61a8);
                         }
-                        value_11 = *(s32 *)club;
+                        value_11 = ((Club *)club)->id;
                         value_10 = 250;
                         if (*(s8 *)((s32)g_00ae2d14 + value_11 * 6 + 4) < 0) {
-                            value_10 = (u16)(s8)limit * 250 - (u16)*(s8 *)(value_11 * 73 + *(s32 *)this);
+                            value_10 = (u16)(s8)limit * 250 - (u16)*(s8 *)(value_11 * 73 + (s32)((ManagerManager *)this)->club_records);
                         }
                         manager_manager_2 = manager_manager;
-                        *(s16 *)(value_11 * 73 + *(s32 *)manager_manager_2 + 6) += value_10;
-                        value_9 = *(s32 *)club * 73 + *(s32 *)manager_manager_2 + 6;
+                        *(s16 *)(value_11 * 73 + (s32)manager_manager_2->club_records + 6) += value_10;
+                        value_9 = ((Club *)club)->id * 73 + (s32)manager_manager_2->club_records + 6;
                         value_8 = *(s16 *)value_9;
                         if (value_8 < 1) {
                             value_7 = 1;
@@ -136,10 +136,10 @@ void T::answer_association_request(s32 club, s8 request)
                 }
             L32_l:;
                 ;
-                requests_made = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this);
+                requests_made = *(s8 *)(((Club *)club)->id * 73 + (s32)((ManagerManager *)this)->club_records);
                 if (requests_made == count_limit) {
                     if (value_6 != 5) {
-                        ((T *)this)->post_association_answer_news(club, request, 3, 0);
+                        this->post_association_answer_news(club, request, 3, 0);
                         goto L104_l;
                     }
                     if (requests_made <= count_limit) {
@@ -149,8 +149,8 @@ void T::answer_association_request(s32 club, s8 request)
                     goto L40_l;
                 }
                 if (value_6 != 5) {
-                    ((T *)this)->post_association_answer_news(club, request, 5, 0);
-                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 100;
+                    this->post_association_answer_news(club, request, 5, 0);
+                    *(s16 *)(((Club *)club)->id * 73 + (s32)((ManagerManager *)this)->club_records + 6) -= 100;
                     goto L74_l;
                 }
             L40_l:;
@@ -161,7 +161,7 @@ void T::answer_association_request(s32 club, s8 request)
                         club_nation_slot = get_club_nation_slot((Club *)club);
                         year_2 = (&((T *)&game_date)->fn_0054c770(8))->year;
                         ;
-                        ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->fn_0054c770(8).day, year_2, *(s32 *)club, (u32)&list, -1, -2, 1);
+                        ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->fn_0054c770(8).day, year_2, ((Club *)club)->id, (u32)&list, -1, -2, 1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
                             item = ((LinkedList *)&list)->next_item();
@@ -170,7 +170,7 @@ void T::answer_association_request(s32 club, s8 request)
                                     if ((*(u16 *)(item + 42) != game_date.day || *(s16 *)(item + 40) != game_year) && *(s8 *)(item + 67) == -1) {
                                         if (item != 0) {
                                             ((ClubRecords2 *)&date)->copy_date((Date *)(u32)&Date(*(s16 *)(item + 42), *(s16 *)(item + 40)));
-                                            person_5 = (Person **)(club + 215);
+                                            person_5 = ((Club *)club)->squad;
                                             for (left_2 = 50; left_2 != 0; left_2--) {
                                                 person_4 = *person_5;
                                                 if (person_4 != 0 && competition_manager->get_international_duty_team(person_4, &date, (Club *)club, text_buffer, 0) != 0) {
@@ -178,7 +178,7 @@ void T::answer_association_request(s32 club, s8 request)
                                                 }
                                                 person_5++;
                                             }
-                                            person_3 = (Person **)(club + 215);
+                                            person_3 = ((Club *)club)->squad;
                                             for (left = 50; left != 0; left--) {
                                                 person_2 = *person_3;
                                                 if (person_2 != 0) {
@@ -189,8 +189,8 @@ void T::answer_association_request(s32 club, s8 request)
                                                 }
                                                 person_3++;
                                             }
-                                            if (*(s32 *)(item + 20) != *(s32 *)(club + 87)) {
-                                                ((T *)this)->post_association_answer_news(club, request, 6, 0);
+                                            if (*(s32 *)(item + 20) != (s32)((Club *)club)->division) {
+                                                this->post_association_answer_news(club, request, 6, 0);
                                                 goto L104_l;
                                             }
                                             if (club_nation_slot >= 0 && club_nation_slot < 35) {
@@ -203,21 +203,21 @@ void T::answer_association_request(s32 club, s8 request)
                                                 } else if (*(s16 *)((u32)g_00b63d9b + value_4) != game_year || game_date.day <= 340) {
                                                     goto L75_l;
                                                 }
-                                                ((T *)this)->post_association_answer_news(club, request, 6, 0);
+                                                this->post_association_answer_news(club, request, 6, 0);
                                                 goto L74_l;
                                             }
                                         L75_l:;
                                             ;
-                                            if (available_count <= 2 && (available_count <= 1 && count <= 4 || *(s16 *)(club + 128) <= (s16)(random_below(1250) + 0x128e))) {
-                                                ((T *)this)->post_association_answer_news(club, request, 1, 0);
+                                            if (available_count <= 2 && (available_count <= 1 && count <= 4 || ((Club *)club)->reputation <= (s16)(random_below(1250) + 0x128e))) {
+                                                this->post_association_answer_news(club, request, 1, 0);
                                                 goto L104_l;
                                             }
                                             memcpy((s32 *)fixture, (s32 *)item, 79);
                                             fixture_manager->remove_fixture((Preferences *)item);
-                                            ((T *)this)->post_association_answer_news(club, request, 0, 0);
+                                            this->post_association_answer_news(club, request, 0, 0);
                                             fixture_manager->reschedule_fixture((Preferences *)fixture);
                                             fixture_manager->schedule_fixture((Preferences *)fixture, 1);
-                                            ((T *)this)->post_referee_complaint_news(item, *(s32 *)club, available_count);
+                                            this->post_referee_complaint_news(item, ((Club *)club)->id, available_count);
                                             goto L104_l;
                                         }
                                         goto L104_l;
@@ -231,7 +231,7 @@ void T::answer_association_request(s32 club, s8 request)
                         game_year_2 = game_year;
                         year = (&((T *)&game_date)->fn_0054cab0(8))->year;
                         ;
-                        ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, year, game_date.day, game_year_2, *(s32 *)club, (u32)&list, -1, -2, 1);
+                        ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, year, game_date.day, game_year_2, ((Club *)club)->id, (u32)&list, -1, -2, 1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
                             result_2 = (s32)((LinkedList *)&list)->previous_item();
@@ -242,7 +242,7 @@ void T::answer_association_request(s32 club, s8 request)
                                         value = fixture[23] * 43;
                                         if (officials_2->get_official_rating(value + (s32)officials) < 5.5 && ((T *)officials_2)->get_last_official_mark(value + (s32)officials) < 7) {
                                             if (random_below(200) != 0) {
-                                                ((T *)this)->post_association_answer_news(club, request, 1, ((T *)officials_2)->get_last_official_mark(value + (s32)officials));
+                                                this->post_association_answer_news(club, request, 1, ((T *)officials_2)->get_last_official_mark(value + (s32)officials));
                                                 goto L104_l;
                                             }
                                             officials_3 = officials;
@@ -258,21 +258,21 @@ void T::answer_association_request(s32 club, s8 request)
                                             *(s16 *)(value + (s32)officials + 14) = random_below(5) + (game_year - 27);
                                             *(s16 *)(value + (s32)officials + 12) = random_below(340);
                                             officials_2->clear_official_stats(value + (s32)officials);
-                                            nation = (Nation *)*(s32 *)(club + 83);
-                                            person = (Person *)*(s32 *)(club + 207);
+                                            nation = ((Club *)club)->nation;
+                                            person = ((Club *)club)->manager;
                                             value_2 = *(s32 *)(*(s32 *)(value + (s32)officials + 8) + 51);
                                             if (nation != 0) {
                                                 Message o_frame_a8(43, 0);
-                                                ((NewsObject *)&o_frame_a8)->set_value(0, *(s32 *)nation);
+                                                ((NewsObject *)&o_frame_a8)->set_value(0, nation->id);
                                                 ((NewsObject *)&o_frame_a8)->set_value(1, value_3);
                                                 ((NewsObject *)&o_frame_a8)->set_value(2, value_2);
-                                                ((NewsObject *)&o_frame_a8)->set_value(3, *(s32 *)person);
+                                                ((NewsObject *)&o_frame_a8)->set_value(3, person->id);
                                                 ((NewsObject *)(T *)g_00b7431c)->send_to_nation((char *)&o_frame_a8, nation);
                                                 goto L104_l;
                                             }
                                             goto L104_l;
                                         }
-                                        ((T *)this)->post_association_answer_news(club, request, 1, ((T *)officials_2)->get_last_official_mark(value + (s32)officials));
+                                        this->post_association_answer_news(club, request, 1, ((T *)officials_2)->get_last_official_mark(value + (s32)officials));
                                         goto L104_l;
                                     }
                                     result_2 = (s32)((LinkedList *)&list)->previous_item();

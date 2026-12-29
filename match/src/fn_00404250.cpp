@@ -8,36 +8,36 @@ struct fn_00404250_004044b0 : fn_00682200_00682300 { fn_00404250_004044b0(s16, s
 fn_00404250_004044b0::fn_00404250_004044b0(s16 year, s32 id)
     : fn_00682200_00682300()
 {
-    s32 self = (s32)this;
-    *(s16 *)(self + 64) = year;
-    *(s32 *)(self + 4) = id;
-    *(s8 *)(self + 80) = 3;
-    if (((League *)self)->load_stored_league(1) == 0) {
-        *(s8 *)(self + 81) = 15;
-        *(s8 *)(self + 68) = -1;
-        *(s32 *)(self + 48) = -1;
-        *(s32 *)(self + 44) = 2;
-        *(s32 *)(self + 12) = allocate(8);
+    League *self = (League *)this;
+    self->year = year;
+    self->competition = (Competition *)id;
+    self->field_50 = 3;
+    if (self->load_stored_league(1) == 0) {
+        self->field_51 = 15;
+        self->group_index = -1;
+        self->current_stage = (Club *)-1;
+        self->stage = (char *)2;
+        *(s32 *)&self->child_stages = allocate(8);
         if (((ArgPrm *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(arg_prm_source, 78);
         } else {
-            if (((League *)self)->pick_league_clubs() == 0) {
+            if (self->pick_league_clubs() == 0) {
                 REPORT_ERROR(arg_prm_source, 85);
             } else {
-                if (((League *)self)->make_fixture_list() == 0) {
+                if (self->make_fixture_list() == 0) {
                     REPORT_ERROR(arg_prm_source, 91);
                 } else {
-                    s32 compstats = (u32)(new fn_0049ee70(self));
-                    *(s32 *)(self + 8) = compstats;
+                    CompStats *compstats = (CompStats *)new fn_0049ee70((s32)self);
+                    self->stats = compstats;
                     if (compstats == 0) {
                         REPORT_ERROR(arg_prm_source, 98);
                     } else {
-                        ((League *)self)->create_stages();
-                        if (((League *)self)->clear_table(0) == 0) {
+                        self->create_stages();
+                        if (self->clear_table(0) == 0) {
                             REPORT_ERROR(arg_prm_source, 108);
                         } else {
                             ((ArgPrm *)self)->build_average_table();
-                            ((League *)self)->rank_entrants();
+                            self->rank_entrants();
                         }
                     }
                 }

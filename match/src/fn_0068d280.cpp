@@ -2,36 +2,36 @@
 
 u32 LinkedList::remove_node(ListNode *node)
 {
-    u32 self = (u32)this;
+    LinkedList *self = this;
     ListNode *first;
-    u32 a;
-    u32 b;
-    first = (ListNode *)*(u32 *)(self + 2);
+    ListNode *a;
+    ListNode *b;
+    first = self->field_2;
     if (node == first) {
-        a = (u32)node->field_6;
-        *(u32 *)(self + 2) = a;
+        a = node->field_6;
+        self->field_2 = a;
     } else {
-        b = (u32)node->field_a;
-        a = (u32)node->field_6;
-        *(u32 *)(b + 6) = a;
+        b = node->field_a;
+        a = node->field_6;
+        b->field_6 = a;
     }
-    if ((u32)node == *(u32 *)(self + 6)) {
-        b = (u32)node->field_a;
-        *(u32 *)(self + 6) = b;
+    if (node == self->field_6) {
+        b = node->field_a;
+        self->field_6 = b;
     } else {
-        a = (u32)node->field_6;
-        b = (u32)node->field_a;
-        *(u32 *)(a + 10) = b;
+        a = node->field_6;
+        b = node->field_a;
+        a->field_a = b;
     }
-    a = *(u32 *)(self + 10);
-    *(u16 *)self = (u16)(*(u16 *)self - 1);
-    if ((u32)node == a) {
-        a = *(u32 *)(a + 6);
-        *(u32 *)(self + 10) = a;
+    a = self->field_a;
+    self->field_0 = (u16)((u16)self->field_0 - 1);
+    if (node == a) {
+        a = a->field_6;
+        self->field_a = a;
     }
     if (node) {
         node->delete_item();
-        delete_object((s32)(void *)node);
+        delete_object((s32)node);
     }
     return 1;
 }

@@ -75,20 +75,20 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
         person_2 = 0;
     } else {
         person_count_2 = *(s32 *)person;
-        if (person_count_2 >= *(s32 *)(u8 *)&person_count) {
+        if (person_count_2 >= person_count) {
             person_2 = 0;
         } else {
-            value_2 = *(s32 *)(person_count_2 * 79 + *(s32 *)&person_contract_index);
+            value_2 = *(s32 *)(person_count_2 * 79 + (s32)person_contract_index);
             if (value_2 < 0) {
                 person_2 = 0;
             } else {
-                person_2 = (Person *)(value_2 * 80 + *(s32 *)*(s32 *)(u8 *)&contract_manager_2);
+                person_2 = (Person *)(value_2 * 80 + (s32)contract_manager_2->field_0);
             }
         }
     }
-    *(s32 *)(u8 *)&found_contract = (s32)person_2;
+    found_contract = person_2;
     if (person_2 != 0) {
-        club = (Club *)(*(s32 *)(u8 *)&clubs + (s32)person_2->first_name * 581);
+        club = &clubs[(s32)person_2->first_name];
     } else {
         club = 0;
     }
@@ -143,9 +143,9 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
         if (buying_club == 0) {
             reputation = player->current_reputation;
         } else {
-            reputation_seen_by = get_reputation_seen_by((Person *)person, (Person *)*(s32 *)(buying_club + 207), 0);
+            reputation_seen_by = get_reputation_seen_by((Person *)person, ((Club *)buying_club)->manager, 0);
             if (manager_rating == -1) {
-                manager_rating = estimate_player_ability((Person *)*(s32 *)(buying_club + 207), (Person *)person, (Club *)buying_club, 1, reputation_seen_by);
+                manager_rating = estimate_player_ability(((Club *)buying_club)->manager, (Person *)person, (Club *)buying_club, 1, reputation_seen_by);
             }
             value_7 = manager_rating * 50;
             if (value_7 < 0) {
@@ -203,15 +203,15 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
         }
         number_4 = ((double)*(s8 *)((u32)g_009a7f30 + value_8) * (((double)(reputation * reputation) * base_value) * 1e-08)) * 0.01;
         if (buying_club != 0) {
-            competition = (Competition *)*(s32 *)(buying_club + 87);
+            competition = ((Club *)buying_club)->division;
             if (competition != 0) {
-                nation_3 = (Nation *)*(s32 *)(buying_club + 83);
+                nation_3 = ((Club *)buying_club)->nation;
                 if (nation_3 != 0) {
                     state_of_development_2 = (double)nation_3->state_of_development;
                     if (state_of_development_2 < 1.0 || state_of_development_2 > 3.0) {
                         state_of_development_2 = 3.0;
                     }
-                    value_15 = *(s8 *)(buying_club + 100);
+                    value_15 = ((Club *)buying_club)->professional_status;
                     number_15 = (state_of_development_2 + 1.0) * 0.5;
                     switch (value_15) {
                     case 3:
@@ -221,17 +221,17 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
                         number_15 += number_15;
                         break;
                     }
-                    number_14 = (double)(competition->reputation * competition->reputation * 25 + *(s16 *)(buying_club + 128)) / (number_15 * 1000.0);
+                    number_14 = (double)(competition->reputation * competition->reputation * 25 + ((Club *)buying_club)->reputation) / (number_15 * 1000.0);
                     goto L91_l;
                 }
             } else {
-                nation_2 = (Nation *)*(s32 *)(buying_club + 83);
+                nation_2 = ((Club *)buying_club)->nation;
                 if (nation_2 != 0) {
                     state_of_development = (double)nation_2->state_of_development;
                     if (state_of_development < 1.0 || state_of_development > 3.0) {
                         state_of_development = 3.0;
                     }
-                    value_14 = *(s8 *)(buying_club + 100);
+                    value_14 = ((Club *)buying_club)->professional_status;
                     switch (value_14) {
                     case 3:
                         state_of_development = state_of_development * 7.5;
@@ -240,7 +240,7 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
                         state_of_development += state_of_development;
                         break;
                     }
-                    number_14 = (double)(nation_2->league_standard * nation_2->league_standard * 25 + *(s16 *)(buying_club + 128)) / (state_of_development * 1000.0);
+                    number_14 = (double)(nation_2->league_standard * nation_2->league_standard * 25 + ((Club *)buying_club)->reputation) / (state_of_development * 1000.0);
                     goto L91_l;
                 }
             }
@@ -268,8 +268,8 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
         }
         if (value != 0) {
             if (buying_club != 0) {
-                nation_6 = (Nation *)*(s32 *)(buying_club + 83);
-                if (nation_6 != 0 && *(s32 *)nation_6 == PORTUGAL) {
+                nation_6 = ((Club *)buying_club)->nation;
+                if (nation_6 != 0 && nation_6->id == PORTUGAL) {
                     if (number < 6000000.0) {
                         number_20 = ((number * 1.6666666666666668e-07) * 0.6 + 0.3) * number;
                         if (number_20 < 5000.0) {
@@ -294,14 +294,14 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
         } else {
             if (contract != 0) {
                 if (((TransferManager *)(T *)g_00de1f54)->get_contract_nation_status((Person *)person) != 0) {
-                    value_12 = contract->expiry_year * 365 + contract->expiry_date - *(u16 *)&game_year * 365 - *(s16 *)&game_date;
+                    value_12 = contract->expiry_year * 365 + contract->expiry_date - (u16)game_year * 365 - *(s16 *)&game_date;
                     if (value_12 >= 1) {
                         value_13 = value_12;
                         if (buying_club == (s32)club) {
                             happiness = contract->happiness;
                             value_13 = value_12;
                             if (happiness > 0) {
-                                if (((Bits0_6 *)(s32)&contract->contract_type)->field == 2) {
+                                if (((Bits0_6 *)&contract->contract_type)->field == 2) {
                                     value_12 = value_12 + happiness * 7 + 200;
                                     value_13 = value_12;
                                 } else {
@@ -329,8 +329,8 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
                 }
                 if (number != 0.0) {
                     if (buying_club != 0) {
-                        nation_5 = (Nation *)*(s32 *)(buying_club + 83);
-                        if (nation_5 != 0 && *(s32 *)nation_5 == PORTUGAL) {
+                        nation_5 = ((Club *)buying_club)->nation;
+                        if (nation_5 != 0 && nation_5->id == PORTUGAL) {
                             if (number < 6000000.0) {
                                 number_2 = number * ((number * 1.6666666666666668e-07) * 0.6 + 0.3);
                                 if (number_2 < 5000.0) {
@@ -349,11 +349,11 @@ u32 T::calculate_player_value(s32 person, s32 buying_club, s8 value, s16 manager
                 number = 0.0;
             }
             if (buying_club != 0) {
-                nation_4 = (Nation *)*(s32 *)(buying_club + 83);
+                nation_4 = ((Club *)buying_club)->nation;
                 if (nation_4 != 0) {
-                    if (*(s32 *)nation_4 == FRANCE) {
+                    if (nation_4->id == FRANCE) {
                         number_2 = number * 0.8;
-                    } else if (nation_4 != 0 && *(s32 *)nation_4 == SOUTH_KOREA) {
+                    } else if (nation_4 != 0 && nation_4->id == SOUTH_KOREA) {
                         number_3 = number * 0.25;
                         number = number_3;
                         if (number_3 > 125000.0) {

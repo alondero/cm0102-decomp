@@ -19,7 +19,7 @@ void Finance::save_finances(char *save_name)
             left_button_down = 0;
             return;
         }
-        if (write_buffered((char *)*(s32 *)this, 359, club_count, result) != club_count) {
+        if (write_buffered((char *)this->field_0, 359, club_count, result) != club_count) {
             {
                 char file_name_2[256];
                 {

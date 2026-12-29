@@ -15,7 +15,7 @@ u32 is_managed_by_human(Club *club, s32 ignore_absence, u8 forced, Person *perso
                 person = club->manager;
             }
             manager = club->manager;
-            if (manager != 0 && person == manager && *(s32 *)person >= person_count - 16) {
+            if (manager != 0 && person == manager && person->id >= person_count - 16) {
                 if (ignore_absence == 0) {
                     if (((HumanManager *)*(s32 *)g_00b63c98)->get_absence_value(person) != 0) {
                         goto L23_l;
@@ -29,8 +29,8 @@ u32 is_managed_by_human(Club *club, s32 ignore_absence, u8 forced, Person *perso
                             goto L15_l;
                         }
                     }
-                    value = *(s32 *)person_2 - person_count + 16;
-                    if (value >= 0 && value <= human_manager->manager_count - 1 && *(s32 *)(value * 0xa6ef + *(s32 *)human_manager + 0x9a01) != 0) {
+                    value = person_2->id - person_count + 16;
+                    if (value >= 0 && value <= human_manager->manager_count - 1 && *(s32 *)(value * 0xa6ef + human_manager->field_0 + 0x9a01) != 0) {
                         goto L23_l;
                     }
                 }

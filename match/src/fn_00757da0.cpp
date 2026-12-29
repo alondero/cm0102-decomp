@@ -23,17 +23,17 @@ u32 T::find_media_entry(s32 person, s32 club, s32 kind, s16 topic, s32 since)
     ((Date *)text_2)->init_default_date_2();
     if (kind == 3039) {
         for (i = 0; i < self[2]; i++) {
-            if (*(s32 *)(*self + 12 + i * 23 + 7) == 3039 && *(s32 *)(*self + 12 + i * 23) == *(s32 *)club && *(s16 *)(*self + 12 + i * 23 + 5) == topic) {
+            if (*(s32 *)(*self + 12 + i * 23 + 7) == 3039 && *(s32 *)(*self + 12 + i * 23) == ((Club *)club)->id && *(s16 *)(*self + 12 + i * 23 + 5) == topic) {
                 goto L16_l;
             }
         }
     } else {
         if (person != 0) {
-            *(s32 *)&text_2[8] = *(s32 *)person;
+            *(s32 *)&text_2[8] = ((Person *)person)->id;
         } else {
             *(s32 *)&text_2[8] = -1;
         }
-        *(s32 *)&text_2[12] = *(s32 *)club;
+        *(s32 *)&text_2[12] = ((Club *)club)->id;
         *(s32 *)&text_2[19] = kind;
         *(s16 *)&text_2[17] = topic;
         value = here::fn_00946464((u32)text_2, *self, self[2], 23, (u32)compare_media_entries);
@@ -41,7 +41,7 @@ u32 T::find_media_entry(s32 person, s32 club, s32 kind, s16 topic, s32 since)
             if (since == 0) {
                 goto L16_l;
             }
-            *(Words2 *)(s32)text = *(Words2 *)since;
+            *(Words2 *)text = *(Words2 *)since;
             if (date_later((u32)text, value) == 0) {
                 goto L16_l;
             }

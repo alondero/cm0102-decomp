@@ -17,10 +17,10 @@ s8 T::adjust_rating(s8 change)
     s32 result_2;
     s8 value_2;
     s32 value_3;
-    if (change == 0 && *(s32 *)(*(s32 *)((s32)this + 414) + 0x477a) == -1 && (*(s16 *)((s32)this + 53) <= 0x1d4c || *(s8 *)((s32)this + 23) >= 10)) {
+    if (change == 0 && ((MatchEng *)((MatchPl *)this)->match_engine)->field_477a == -1 && (((MatchPl *)this)->rating_points <= 0x1d4c || ((MatchPl *)this)->rating >= 10)) {
         return 0;
     }
-    old_rating = *(s8 *)((s32)this + 23);
+    old_rating = ((MatchPl *)this)->rating;
     value_2 = change;
     if (change > 0) {
         value_3 = old_rating + change;
@@ -56,7 +56,7 @@ L15_l:;
     new_rating = value + change;
 L16_l:;
     ;
-    level = *(s16 *)((s32)this + 53);
+    level = ((MatchPl *)this)->rating_points;
     if (level >= 0x1d4c) {
         floor_value = (double)new_rating;
         number = (double)level * 0.004 - 20.5;
@@ -66,14 +66,14 @@ L16_l:;
         new_rating = (s32)floor_value;
     }
     if (new_rating < 1) {
-        *(s8 *)((s32)this + 23) = 1;
+        ((MatchPl *)this)->rating = 1;
         result = old_rating != 1;
         return result;
     }
     if (new_rating > 20) {
         new_rating = 20;
     }
-    *(s8 *)((s32)this + 23) = new_rating;
+    ((MatchPl *)this)->rating = new_rating;
     changed = new_rating != old_rating;
     return changed;
 }

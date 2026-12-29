@@ -2,7 +2,7 @@
 
 s32 FogOfWar::write_fog_table(char *file)
 {
-    s32 person_record = *(s32 *)this->person_record;
+    s32 person_record = this->person_record->id;
     if (write_buffered((char *)&person_record, 4, 1, file) != 1) {
         {
             char file_type[256];
@@ -16,7 +16,7 @@ s32 FogOfWar::write_fog_table(char *file)
         left_button_down = 0;
         return result;
     }
-    s32 result_2 = write_buffered((char *)*(s32 *)this, 9, person_count, file);
+    s32 result_2 = write_buffered(this->field_0, 9, person_count, file);
     if (result_2 != person_count) {
         {
             char file_name_2[256];

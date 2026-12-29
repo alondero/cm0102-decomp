@@ -27,7 +27,7 @@ u8 TacticsScreens::get_shirt_condition(s32 shirt, s32 opponent)
                     if (opponent != 0) {
                         person = (Person *)this->shirt_people[(s8)shirt];
                     } else {
-                        person = tactics_manager->get_selected_player((Club *)*(s32 *)this, shirt, this->field_8);
+                        person = tactics_manager->get_selected_player(this->field_0, shirt, this->field_8);
                     }
                     if (person != 0) {
                         if (((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) == 2) {

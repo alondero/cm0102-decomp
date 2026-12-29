@@ -5,7 +5,7 @@ void refresh_cursor()
     s32 value;
     s32 value_2;
     s32 arrow_cursor_2;
-    s32 value_3 = *(s32 *)&g_009cd804;
+    s32 value_3 = g_009cd804;
     switch (value_3) {
     case 2:
         arrow_cursor_2 = (*(s32 (**)())g_009671c8)();

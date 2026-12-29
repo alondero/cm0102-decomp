@@ -22,7 +22,7 @@ Club *HumanManager::set_holiday_value(s32 value, Person *person)
             return result;
         }
     }
-    s32 i = *(s32 *)person - person_count;
+    s32 i = person->id - person_count;
     i += 16;
     if (i < 0 || i > this->manager_count - 1) {
         {
@@ -36,13 +36,13 @@ Club *HumanManager::set_holiday_value(s32 value, Person *person)
         return result;
     }
     if (value != 0) {
-        national_job_nation = *(s32 *)this + i * 0xa6ef + 0x9a01;
+        national_job_nation = this->field_0 + i * 0xa6ef + 0x9a01;
         if (*(s32 *)national_job_nation != 0) {
             goto L11_l;
         }
         holiday_count = this->holiday_count + 1;
     } else {
-        national_job_nation = *(s32 *)this + i * 0xa6ef + 0x9a01;
+        national_job_nation = this->field_0 + i * 0xa6ef + 0x9a01;
         if (*(s32 *)national_job_nation == 0) {
             goto L11_l;
         }

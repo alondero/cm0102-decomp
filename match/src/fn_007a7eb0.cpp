@@ -6,5 +6,5 @@ struct Bits4_2 {
 
 s8 PlayerRegen::get_retirement_flags(Person *person)
 {
-    return ((Bits4_2 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11))->field;
+    return ((Bits4_2 *)(person->id * 79 + (s32)person_contract_index + 11))->field;
 }

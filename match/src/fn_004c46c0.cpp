@@ -35,14 +35,14 @@ fn_004c46c0_004c4870::fn_004c46c0_004c4870(u32 year, u32 competition)
                 split_path(conmebol_merc_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x4a);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return;
         }
         *(u16 *)(self + 0x3e) = 0;
         *(u32 *)(self + 0xb1) = 0;
         *(u32 *)(self + 0x45) = 0;
-        child = (CompStats *)(u32)(new fn_0049ee70(self));
+        child = (CompStats *)new fn_0049ee70(self);
         *(u32 *)(self + 8) = (u32)child;
         if (!child) {
             {
@@ -51,7 +51,7 @@ fn_004c46c0_004c4870::fn_004c46c0_004c4870(u32 year, u32 competition)
                 split_path(conmebol_merc_source, 0, 0, file_name_1, file_type_2);
                 print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x58);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
         }
     }

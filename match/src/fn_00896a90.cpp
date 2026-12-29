@@ -31,7 +31,7 @@ u32 Tactics::set_selected_player(Club *club, s8 shirt, Person *person, s32 reser
             }
             s32 slot = get_tactics_slot(club, reserve);
             if (slot != -1) {
-                *(s32 *)((s32)this->club_tactics + shirt * 4 + slot * 145 + 2) = *(s32 *)person;
+                *(s32 *)((s32)this->club_tactics + shirt * 4 + slot * 145 + 2) = person->id;
                 if (this->field_5f0 != 0) {
                     saved = (s32 *)((s32)this + 56);
                     for (s32 i = 16; i != 0; i--) {

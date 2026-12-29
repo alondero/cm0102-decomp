@@ -4,7 +4,7 @@ void TransferManager::mark_exchange_player_agreed(s32 idx, Person *person)
 {
     char unused[256];
     char unused_2[256];
-    s32 offer;
+    TransferOffer *offer;
     s32 all_agreed;
     s32 entry;
     all_agreed = 1;
@@ -16,10 +16,10 @@ void TransferManager::mark_exchange_player_agreed(s32 idx, Person *person)
         REPORT_ERROR(transfer_manager_source, 3528);
         goto done_l;
     }
-    offer = ((s32 *)*(s32 *)this)[idx];
+    offer = (TransferOffer *)((s32 *)this->field_0)[idx];
     if (offer != 0) {
-        *(s32 *)(*(s32 *)(offer + 4) + 10) = *(s32 *)(*(s32 *)(offer + 4) + 2);
-        entry = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
+        offer->exchange_list->field_a = offer->exchange_list->field_2;
+        entry = offer->exchange_list->next_item();
         if (entry != 0) {
             do {
                 if (*(s32 *)entry == (s32)person) {
@@ -28,13 +28,13 @@ void TransferManager::mark_exchange_player_agreed(s32 idx, Person *person)
                 if (*(s8 *)(entry + 4) != 0) {
                     all_agreed = 0;
                 }
-                entry = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
+                entry = offer->exchange_list->next_item();
             } while (entry != 0);
             if (all_agreed == 0) {
                 return;
             }
         }
-        *(s8 *)(offer + 44) = *(s8 *)(offer + 44) == 7 ? 8 : 6;
+        offer->status = offer->status == 7 ? 8 : 6;
     }
 done_l:;
 }

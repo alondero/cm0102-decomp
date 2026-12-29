@@ -106,7 +106,7 @@ void EuroChampQual::rank_entrants()
             this->statistics->add_club_result(qualifying_club, 46);
         L52_l:;
             ;
-            competition_manager->set_nation_competition((Nation *)*(s32 *)(((s32 *)this->qualifying_clubs)[value] + 83), this->competition);
+            competition_manager->set_nation_competition(((Club *)((s32 *)this->qualifying_clubs)[value])->nation, this->competition);
             index++;
             value = index;
         } while (value < this->qualifying_count);

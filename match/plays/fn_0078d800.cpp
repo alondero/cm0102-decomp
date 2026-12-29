@@ -23,10 +23,10 @@ u32 League::fill_group_slots()
     club = clubs;
     for (s16 i = 0; i < club_count; i = i + 1, club = club + 1) {
         nation_2 = club->nation;
-        if (nation_2 != 0 && *(s32 *)nation_2 == NORTHERN_IRELAND) {
+        if (nation_2 != 0 && nation_2->id == NORTHERN_IRELAND) {
             division = club->reserve_division;
             if (division != 0) {
-                s32 division_id = *(s32 *)division;
+                s32 division_id = division->id;
                 if (division_id != 0) {
                     if (division_id == NORTHERN_IRISH_GROUP_A) {
                         first_slot = 0;
@@ -61,7 +61,7 @@ u32 League::fill_group_slots()
     other_club = clubs;
     for (s16 j = 0; j < club_count; j = j + 1, other_club = other_club + 1) {
         nation = other_club->nation;
-        if (nation != 0 && *(s32 *)nation == NORTHERN_IRELAND && other_club->reserve_division == 0) {
+        if (nation != 0 && nation->id == NORTHERN_IRELAND && other_club->reserve_division == 0) {
             entry_list = this->entry_list;
             s16 k = 0;
             while (k < 20) {

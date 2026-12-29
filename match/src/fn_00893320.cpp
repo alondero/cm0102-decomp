@@ -2,7 +2,7 @@
 
 void SweSecond::list_clubs(s32 out_list, s32 out_count)
 {
-    s32 self = (s32)this;
+    SweSecond *self = this;
     char unused[256];
     char unused_2[256];
     s32 left;
@@ -15,12 +15,12 @@ void SweSecond::list_clubs(s32 out_list, s32 out_count)
         *(s16 *)out_count = 0;
         return;
     }
-    for (s16 i = 0; i < *(s16 *)(self + 62); i++) {
-            ((s32 *)*(s32 *)out_list)[i] = *(s32 *)(i * 59 + *(s32 *)(self + 177));
+    for (s16 i = 0; i < self->team_count; i++) {
+            ((s32 *)*(s32 *)out_list)[i] = *(s32 *)(i * 59 + self->table);
     }
     for (group = 0, left = 5; left > 0; left--, group++) {
-        for (s16 j = 0; j < *(s16 *)((*(s32 **)(self + 12))[group] + 62); j++) {
-            *(s32 *)(*(s32 *)out_list + *(s16 *)(self + 62) * 4 + j * 4) = *(s32 *)(*(s32 *)((*(s32 **)(self + 12))[group] + 177) + j * 59);
+        for (s16 j = 0; j < ((SweSecond *)(*(s32 **)&self->stages)[group])->team_count; j++) {
+            *(s32 *)(*(s32 *)out_list + self->team_count * 4 + j * 4) = *(s32 *)(((SweSecond *)(*(s32 **)&self->stages)[group])->table + j * 59);
         }
     }
 }

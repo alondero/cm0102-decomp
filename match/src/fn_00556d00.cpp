@@ -28,7 +28,7 @@ void Discipline::remove_ban(char *person_index, s16 ban_index)
     while (count < 4) {
         value_3 = *(s8 *)(count + value + 12);
         if (value_3 != -1) {
-            ((RuleBook *)((s32 *)*(s32 *)this)[value_3])->clear_player_ban(person_index);
+            ((RuleBook *)((s32 *)this->field_0)[value_3])->clear_player_ban(person_index);
             if (count == 3) {
                 values[0] = (s32)person_index;
                                 values[1] = *(s32 *)*(s32 *)((s32)person_index * 110 + *(s32 *)g_00ae23bc + 26);
@@ -36,7 +36,7 @@ void Discipline::remove_ban(char *person_index, s16 ban_index)
                 if (value_2 == 0) {
                     nation = (Nation *)*(s32 *)((s32)person_index * 110 + *(s32 *)g_00ae23bc + 30);
                     if (nation != 0) {
-                        values[1] = *(s32 *)nation;
+                        values[1] = nation->id;
                         value_2 = here::fn_00946464((u32)values, (s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
                         if (value_2 != 0) {
                             goto L7_l;

@@ -18,7 +18,7 @@ void YearRatings::rate_match_players(StaffContracts *match, char *match_data, s3
                 s32 person_index = *(s32 *)entry;
                 if (person_index != -1 && *(s8 *)(entry + 29) != -5 && slot < 11) {
                     person = (Person *)(*(s32 *)g_00ae23bc + person_index * 110);
-                    if ((person == 0 || *(s32 *)person < person_count) && ((s32 (*)(s32, s32))filter)((s32)person, (s32)match) != 0) {
+                    if ((person == 0 || person->id < person_count) && ((s32 (*)(s32, s32))filter)((s32)person, (s32)match) != 0) {
                         add_player_rating(entry, (s32)match, club);
                     }
                 }

@@ -17,7 +17,7 @@ u32 League::promote_and_relegate_clubs()
     Nation *nation;
     s32 result;
     text = (char *)*(s32 *)g_00adadfc;
-    s32 value = ((s32 *)text)[CROATIAN_A2_A_DIVISION];
+    WcAsiaLeague *value = (WcAsiaLeague *)((s32 *)text)[CROATIAN_A2_A_DIVISION];
     s32 candidate_count = 0;
     wc_asia_league = (WcAsiaLeague *)((s32 *)text)[CROATIAN_A2_B_DIVISION];
     s32 candidates = allocate(club_count * 4);
@@ -35,10 +35,10 @@ u32 League::promote_and_relegate_clubs()
     club_2 = clubs;
     for (s32 i = 0; i < club_count; i = i + 1, club_2 = club_2 + 1) {
         nation = club_2->nation;
-        if (nation != 0 && *(s32 *)nation == CROATIA) {
+        if (nation != 0 && nation->id == CROATIA) {
             division = club_2->division;
             if (division != 0) {
-                s32 value_2 = *(s32 *)division;
+                s32 value_2 = division->id;
                 if (value_2 == A_LOWER_DIVISION || value_2 == CROATIAN_THIRD_DIVISION_NORTH || value_2 == CROATIAN_THIRD_DIVISION_EAST || value_2 == CROATIAN_THIRD_DIVISION_SOUTH || value_2 == CROATIAN_THIRD_DIVISION_WEST) {
                     ((s32 *)candidates)[(s16)candidate_count++] = (s32)club_2;
                 }
@@ -54,11 +54,11 @@ u32 League::promote_and_relegate_clubs()
         move_club_to_division(*club, &competitions[CROATIAN_A2_A_DIVISION], 1);
         club++;
     }
-    s32 value_3 = *(s16 *)(value + 62);
+    s32 value_3 = value->team_count;
     for (s32 place = 0; place < value_3; place++) {
-        if (*(s8 *)(((WcAsiaLeague *)value)->get_team_entry(place) + 55) == 3) {
+        if (*(s8 *)(value->get_team_entry(place) + 55) == 3) {
             s32 value_4 = A_LOWER_DIVISION;
-            relegate_club((Club *)*(s32 *)((WcAsiaLeague *)value)->get_team_entry(place), &competitions[value_4], 1);
+            relegate_club((Club *)*(s32 *)value->get_team_entry(place), &competitions[value_4], 1);
         }
         if (*(s8 *)(wc_asia_league->get_team_entry(place) + 55) == 3) {
             s32 value_5 = A_LOWER_DIVISION;

@@ -45,17 +45,17 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
         screens.set_page_value(12, 1900, 0);
         screens.set_page_value(13, (s8)role, 0);
         if (agent_offer != 0) {
-            screens.set_page_value(0, *(s32 *)person, 0);
+            screens.set_page_value(0, ((Person *)person)->id, 0);
             screens.set_page_value(7, *(s8 *)(*(s32 *)agent_offer + 45), 0);
             screens.set_page_value(4, *(s32 *)(*(s32 *)agent_offer + 32), 0);
             screens.set_page_value(5, *(s32 *)(*(s32 *)agent_offer + 36), 0);
-            if (*(s32 *)(*(s32 *)agent_offer + 12) == *(s32 *)person) {
+            if (*(s32 *)(*(s32 *)agent_offer + 12) == ((Person *)person)->id) {
                 screens.set_page_value(6, 0, 0);
             } else {
                 screens.set_page_value(6, 1, 0);
             }
         } else {
-            screens.set_page_value(0, *(s32 *)person, 0);
+            screens.set_page_value(0, ((Person *)person)->id, 0);
             screens.set_page_value(6, 0, 0);
             screens.set_page_value(7, 0, 0);
         }
@@ -80,12 +80,12 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
             budget = 0x4c4b40;
         }
         screens.set_page_value(21, budget, 0);
-        if (*(s32 *)(person + 97) != 0) {
+        if (((Person *)person)->player != 0) {
             screens.set_page_value(22, contract_manager_2->get_minimum_wage_demand((Person *)person, club), 0);
         } else {
             screens.set_page_value(22, 0, 0);
         }
-        if (*(s32 *)(person + 97) != 0) {
+        if (((Person *)person)->player != 0) {
             *(s32 *)&offer = contract_manager_2->calculate_player_value((Person *)person, (Club *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57), 1, -1, 0);
             *(s32 *)&offer = (s32)((double)*(s32 *)&offer * 0.7);
             screens.set_page_value(23, ((Cash *)&offer)->step_amount_down(4), 0);
@@ -120,7 +120,7 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
             screens.set_page_value(28, 3, 0);
         } else {
             screens.set_page_value(28, 0, 0);
-            if (contract != 0 && *(s32 *)(person + 97) != 0) {
+            if (contract != 0 && ((Person *)person)->player != 0) {
                 screens.set_page_value(29, 1, 0);
                 return;
             }

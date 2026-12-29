@@ -81,7 +81,7 @@ s32 draw_nation_selection()
     frame.out[7] = value_19;
     value_18 = GERMANY;
     value_17 = GREECE;
-    *(Words2 *)(s32)&frame.out[8] = *(Words2 *)(s32)&FINLAND;
+    *(Words2 *)(s32)&frame.out[8] = *(Words2 *)&FINLAND;
     value_16 = HOLLAND;
     frame.out[10] = value_18;
     value_15 = HONG_KONG;
@@ -92,14 +92,14 @@ s32 draw_nation_selection()
     frame.out[14] = value_14;
     value_13 = JAPAN;
     value_12 = NORTHERN_IRELAND;
-    *(Words2 *)(s32)&frame.out[15] = *(Words2 *)(s32)&ISRAEL;
+    *(Words2 *)(s32)&frame.out[15] = *(Words2 *)&ISRAEL;
     value_11 = NORWAY;
     frame.out[17] = value_13;
     frame.out[18] = value_12;
     frame.out[19] = value_11;
     value_10 = REPUBLIC_OF_IRELAND;
     value_9 = RUSSIA;
-    *(Words2 *)(s32)&frame.out[20] = *(Words2 *)(s32)&POLAND;
+    *(Words2 *)(s32)&frame.out[20] = *(Words2 *)&POLAND;
     value_8 = SCOTLAND;
     frame.out[22] = value_10;
     value_7 = SINGAPORE;
@@ -108,7 +108,7 @@ s32 draw_nation_selection()
     frame.out[25] = value_7;
     value_6 = SWEDEN;
     value_5 = TURKEY;
-    *(Words3 *)(s32)&frame.out[26] = *(Words3 *)(s32)&SOUTH_AFRICA;
+    *(Words3 *)(s32)&frame.out[26] = *(Words3 *)&SOUTH_AFRICA;
     value_4 = UNITED_STATES;
     frame.out[29] = value_6;
     value_3 = WALES;
@@ -151,7 +151,7 @@ s32 draw_nation_selection()
     count_2 = 0;
     count = 0;
     if (nation_count > 0) {
-        nation_2 = (Nation *)(g_00ae23a8);
+        nation_2 = (Nation *)g_00ae23a8;
         count_3 = frame.out;
         slot = (Nation **)frame.text;
         do {

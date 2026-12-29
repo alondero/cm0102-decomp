@@ -46,14 +46,14 @@ u32 T::get_pundit_name(s8 type, s16 pundit_id, s32 out, s32 out_gender)
     case 2:
     case 4:
         i = 0;
-        *(s32 *)(*(s32 *)((s32)this + 4) + 10) = *(s32 *)(*(s32 *)((s32)this + 4) + 2);
-        if (*(s16 *)*(s32 *)((s32)this + 4) > 0) {
+        ((RbArgentina2 *)this)->pundits->field_a = ((RbArgentina2 *)this)->pundits->field_2;
+        if (((RbArgentina2 *)this)->pundits->field_0 > 0) {
             while (1) {
-                s32 pundit = ((LinkedList *)*(s32 *)((s32)this + 4))->next_item();
+                s32 pundit = ((RbArgentina2 *)this)->pundits->next_item();
                 if (pundit != 0) {
                     if (*(s16 *)pundit != pundit_id) {
                         i++;
-                        if (i >= *(s16 *)*(s32 *)((s32)this + 4)) {
+                        if (i >= ((RbArgentina2 *)this)->pundits->field_0) {
                             break;
                         }
                     } else {
@@ -92,14 +92,14 @@ u32 T::get_pundit_name(s8 type, s16 pundit_id, s32 out, s32 out_gender)
         return out_gender;
     default:
         j = 0;
-        *(s32 *)(*(s32 *)(s32)this + 10) = *(s32 *)(*(s32 *)(s32)this + 2);
-        if (*(s16 *)*(s32 *)(s32)this > 0) {
+        ((RbArgentina2 *)this)->field_0->field_a = ((RbArgentina2 *)this)->field_0->field_2;
+        if (((RbArgentina2 *)this)->field_0->field_0 > 0) {
             while (1) {
-                s32 national = ((LinkedList *)*(s32 *)(s32)this)->next_item();
+                s32 national = ((RbArgentina2 *)this)->field_0->next_item();
                 if (national != 0) {
                     if (*(s16 *)national != pundit_id) {
                         j++;
-                        if (j >= *(s16 *)*(s32 *)(s32)this) {
+                        if (j >= ((RbArgentina2 *)this)->field_0->field_0) {
                             break;
                         }
                     } else {

@@ -9,10 +9,10 @@ void open_tournament_entrants(u32 record, u32 value)
         split_path(club_screens_source, 0, 0, &scratch[256], scratch);
         print_to_text(message_text, error_format, version_text(), &scratch[256], scratch, 0x3624);
         eax = show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
         return;
     }
-    u32 index = (u32)(s32)(s16)*(u16 *)&current_page;
+    u32 index = (u32)(s32)(s16)current_page;
     u32 club = *(u32 *)record;
     u32 manager = *(u32 *)(club + 0xcf);
     u32 current = *(u32 *)((u32)page_managers + index * 768);

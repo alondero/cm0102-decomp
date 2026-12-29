@@ -24,7 +24,7 @@ u32 FinFirst::set_up_rules_2()
     *(s32 *)(base + 28) = global_value;
     base[0x4a] = 3;
     base[0x52] = 2;
-    vtable = (void *)(*(void **)self);
+    vtable = *(void **)self;
     *(s32 *)(base + 32) = -1;
     *(u16 *)(base + 217) = 8;
     base[0x49] = 7;

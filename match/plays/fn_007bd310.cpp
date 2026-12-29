@@ -28,15 +28,15 @@ void PlayerSearch::record_match_appearances(s32 fixture, char *match_sheet)
     Club *club_2;
     Person *person_2;
     s32 person_index;
-    club = &clubs[*(s32 *)this];
+    club = &clubs[this->field_0];
     slot_address = (s32)&this->field_4;
     for (remaining = 50; remaining != 0; remaining--) {
         person_index = *(s32 *)slot_address;
         if (person_index != -1) {
             person_2 = (Person *)(*(s32 *)g_00ae23bc + person_index * 110);
-            if (person_2 == 0 || *(s32 *)person_2 < person_count) {
+            if (person_2 == 0 || person_2->id < person_count) {
                 club_2 = person_2->club;
-                if (club_2 == 0 || *(s32 *)club_2 != *(s32 *)this) {
+                if (club_2 == 0 || club_2->id != this->field_0) {
                     *(s32 *)slot_address = -1;
                     *(s16 *)(slot_address + 4) = 0;
                     *(s8 *)(slot_address + 416) = 0;
@@ -47,7 +47,7 @@ void PlayerSearch::record_match_appearances(s32 fixture, char *match_sheet)
         slot_address += 418;
     }
     opponent_index = *(s32 *)(fixture + 12);
-    if (opponent_index == *(s32 *)this) {
+    if (opponent_index == this->field_0) {
         opponent_index = *(s32 *)(fixture + 16);
         side = 0;
     } else {
@@ -60,7 +60,7 @@ void PlayerSearch::record_match_appearances(s32 fixture, char *match_sheet)
         person_id = *(s32 *)(offset + (s32)match_sheet + 400);
         if (person_id != -1 && entry->club_id != -1 && (i <= 10 || entry->minute_came_on != -1)) {
             person = (Person *)(*(s32 *)g_00ae23bc + person_id * 110);
-            if (person == 0 || *(s32 *)person < person_count) {
+            if (person == 0 || person->id < person_count) {
                 if (club->manager != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0 && g_009cc270 != 0) {
                     fog = ((FogOfWar *)*(s32 *)&fog_of_war)->get_fog_entry(club->manager);
                     if (fog != 0) {
@@ -94,7 +94,7 @@ void PlayerSearch::record_match_appearances(s32 fixture, char *match_sheet)
                 *(s16 *)(match_address + 6) = *(s16 *)(fixture + 42);
                 *(s16 *)(match_address + 8) = *(s16 *)(fixture + 40);
                 *(s8 *)(match_address + 22) = entry->field_21;
-                *(s8 *)(match_address + 27) = *(s8 *)&entry->match_rating;
+                *(s8 *)(match_address + 27) = entry->match_rating;
                 *(s8 *)(match_address + 26) = entry->field_2d;
                 *(s8 *)(match_address + 25) = entry->field_2c;
                 if ((s8)side == 0) {
@@ -110,7 +110,7 @@ void PlayerSearch::record_match_appearances(s32 fixture, char *match_sheet)
                 }
                 *(s8 *)(match_address + 15) = value;
                 *(s32 *)(match_address + 16) = *(s32 *)(fixture + 8);
-                *(s8 *)(match_address + 20) = get_home_side_choice(&clubs[*(s32 *)this], (Preferences *)fixture);
+                *(s8 *)(match_address + 20) = get_home_side_choice(&clubs[this->field_0], (Preferences *)fixture);
                 *(s8 *)(match_address + 28) = entry->field_3e;
                 *(s8 *)(match_address + 29) = entry->field_3f;
                 *(s8 *)(match_address + 30) = entry->field_40;

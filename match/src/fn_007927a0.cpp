@@ -12,7 +12,7 @@ void League::start_new_season_nor_prm()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     enter_top_clubs_in_cups();
     split_clubs_into_divisions_nor_prm();
     free_table(0);
@@ -26,7 +26,7 @@ void League::start_new_season_nor_prm()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(nor_prm_source, 530);
         return;
     }
@@ -43,7 +43,7 @@ void League::start_new_season_nor_prm()
         return;
     }
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[NORWEGIAN_FIRST_DIVISION])->call();
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

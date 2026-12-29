@@ -26,7 +26,7 @@ u8 does_staff_notice_trait(Person *staff, Person *person, s8 trait_value)
         if (familiarity > 0x1388) {
             threshold += (-familiarity + 0x2710) / -1000;
         }
-        s8 result = (*(s32 *)staff + *(s32 *)person) % 17 + abs(here::fn_00544410((s32)staff->non_player, staff->non_player->man_handling) - 10) * 4 - 8 > threshold;
+        s8 result = (staff->id + person->id) % 17 + abs(here::fn_00544410((s32)staff->non_player, staff->non_player->man_handling) - 10) * 4 - 8 > threshold;
         return result;
     }
     return 0;

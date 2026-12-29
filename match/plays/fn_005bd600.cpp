@@ -8,26 +8,26 @@ void before() {}
 fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
     : fn_00682200_00682300()
 {
-    s32 self = (s32)this;
+    League *self = (League *)this;
     char text[164];
     u8 frame[4];
     Club *clubs_2;
     Competition *division;
     Nation *nation;
     Competition *competitions_2;
-    *(s16 *)(self + 64) = year;
+    self->year = year;
     s32 value = FRENCH_LOWER_DIVISION;
     competitions_2 = competitions;
     s32 left_button_down_2 = 0;
     s16 count = 0;
     s16 count_2 = 0;
     s32 value_2 = value * 27;
-    *(s32 *)(self + 44) = 0;
-    s32 value_3 = value_2 * 4 + (s32)competitions_2 - value;
-    *(s8 *)(self + 80) = -1;
-    *(s32 *)(self + 4) = value_3;
-    *(s8 *)(self + 68) = -1;
-    *(s32 *)(self + 48) = -1;
+    self->stage = 0;
+    Competition *value_3 = (Competition *)(value_2 * 4 + (s32)competitions_2 - value);
+    self->field_50 = -1;
+    self->competition = value_3;
+    self->group_index = -1;
+    self->current_stage = (Club *)-1;
     if (((FraCup *)self)->set_up_rules_2() == 0) {
         REPORT_ERROR(fra_lower_source, 64);
         return;
@@ -36,7 +36,7 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
     s32 value_4 = club_count - nation_count * 2;
     for (s32 i = 0; i < value_4; i++) {
         division = clubs_2->division;
-        if ((s32)division != left_button_down_2 && *(s32 *)division == FRENCH_NATIONAL) {
+        if ((s32)division != left_button_down_2 && division->id == FRENCH_NATIONAL) {
             *(s32 *)((u32)((u8 *)&text + 4) + count_2++ * 4) = (s32)clubs_2;
             if (count_2 == 40) {
                 break;
@@ -44,10 +44,10 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
         } else {
             nation = clubs_2->nation;
             if ((s32)nation != left_button_down_2) {
-                if (*(s32 *)nation == FRANCE) {
+                if (nation->id == FRANCE) {
                     left_button_down_2 = 0;
                     if (clubs_2->reserve_division == 0) {
-                        if (division != 0 && *(s32 *)division == A_LOWER_DIVISION && count < 20) {
+                        if (division != 0 && division->id == A_LOWER_DIVISION && count < 20) {
                             s16 value_5 = count_2 + 1;
                             count++;
                             *(s32 *)((u32)((u8 *)&text + 4) + count_2 * 4) = (s32)clubs_2;
@@ -68,11 +68,11 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
         }
         clubs_2++;
     }
-    shuffle_pointers((char *)(u32)((u8 *)&text + 4), count_2);
+    shuffle_pointers((char *)((u8 *)&text + 4), count_2);
     s32 count_3 = 0;
     s32 club_list = (u32)((u8 *)&text + 4);
     while (1) {
-        if (((League *)self)->fill_league_clubs_flagged(club_list) == 0) {
+        if (self->fill_league_clubs_flagged(club_list) == 0) {
             {
                 char file_name_1[256];
                 char file_type_2[256];
@@ -83,7 +83,7 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
             }
             return;
         }
-        if (((League *)self)->make_fixture_list() == 0) {
+        if (self->make_fixture_list() == 0) {
             {
                 char file_name_3[256];
                 char file_type_4[256];
@@ -94,7 +94,7 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
             }
             return;
         }
-        ((League *)self)->free_table((NewsObject2 *)left_button_down_2);
+        self->free_table((NewsObject2 *)left_button_down_2);
         count_3++;
         club_list += 80;
         if (count_3 >= 2) {

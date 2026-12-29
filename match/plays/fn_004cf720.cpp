@@ -87,12 +87,12 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
     Club *club;
     s8 value_18;
     s32 value_19;
-    s32 value_20;
+    ClubRecords2 *value_20;
     Club *club_2;
     club = &clubs[(s32)contract->club_index];
-    person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110);
-    if (person->club != 0 || ((Bits0_6 *)(s32)&contract->contract_type)->field == 5 || here::fn_0053bd10((s32)club, (s32)person, job, (u32)&game_date, 1, 0) != 0) {
-        if (job != person->club_job && ((Bits0_6 *)(s32)&contract->contract_type)->field != 5 && here::fn_0053b9a0((s32)person->club, job, (s32)person) == 0) {
+    person = (Person *)(*(s32 *)g_00ae23bc + (s32)contract->field_0 * 110);
+    if (person->club != 0 || ((Bits0_6 *)&contract->contract_type)->field == 5 || here::fn_0053bd10((s32)club, (s32)person, job, (u32)&game_date, 1, 0) != 0) {
+        if (job != person->club_job && ((Bits0_6 *)&contract->contract_type)->field != 5 && here::fn_0053b9a0((s32)person->club, job, (s32)person) == 0) {
             ((ContractManager *)self)->post_contract_news(person, person->club);
             return 0;
         }
@@ -101,7 +101,7 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
             ((ScoutManager *)*(s32 *)&scout_manager)->refresh_job_searches(person->club->manager);
             training_manager->update_coach_assignments(person->club, 0);
         }
-        if (((Bits0_6 *)(s32)&contract->contract_type)->field == 5) {
+        if (((Bits0_6 *)&contract->contract_type)->field == 5) {
             if (count_club_squad(club, 0, 0) + 1 > 50) {
                 ((ContractManager *)self)->post_person_club_news(person, club);
                 return 0;
@@ -110,14 +110,14 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
             here::fn_0053bd10((s32)&clubs[(s32)contract->club_index], (s32)person, 11, (u32)&game_date, 1, 0);
             {
                 ((T *)&contract->expiry_date)->copy_date((u32)frame.text, (s32)game_date.add_days_to_date((u32)frame.text_2, ((T *)&contract->expiry_date)->get_days_since(*(s32 *)&contract->start_date, (s32)contract->field_29)));
-                contract->squad_status = ((Bits0_4 *)(s32)&contract->squad_status)->field | 128;
+                contract->squad_status = ((Bits0_4 *)&contract->squad_status)->field | 128;
                 ((T *)&contract->start_date)->copy_date((u32)frame.text, (u32)&game_date);
             }
             here::fn_00540980((s32)person, 1);
         }
-        value_20 = (s32)&contract->expiry_date;
-        *(Words2 *)(s32)frame.text_2 = *(Words2 *)(s32)&contract->start_date;
-        if (date_earlier((u32)frame.text_2, value_20) == 0) {
+        value_20 = (ClubRecords2 *)&contract->expiry_date;
+        *(Words2 *)(s32)frame.text_2 = *(Words2 *)&contract->start_date;
+        if (date_earlier((u32)frame.text_2, (s32)value_20) == 0) {
             {
                 char text_4[8];
                 ((T *)value_20)->copy_date((u32)frame.text_2, ((T *)&contract->start_date)->fn_0054c770((u32)text_4, 4));
@@ -125,8 +125,8 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
         }
         {
             char text_5[8];
-            ((T *)&person->club_contract_expires)->copy_date((u32)text_5, value_20);
-            value_13 = *(s32 *)(*(s32 *)contract * 79 + (s32)person_contract_index);
+            ((T *)&person->club_contract_expires)->copy_date((u32)text_5, (s32)value_20);
+            value_13 = *(s32 *)((s32)contract->field_0 * 79 + (s32)person_contract_index);
             value_4 = -1;
             if (value_13 > -1) {
                 value_12 = value_13 * 80;
@@ -143,15 +143,15 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                     value_18 = *(s8 *)(*self + value_12 + 79);
                     contract->field_49 = 0;
                     contract->field_4a = (Person *)-1;
-                    ((Bits0_4 *)(s32)&contract->squad_status)->field = value_18;
-                    ((SBits6_1 *)(s32)&contract->contract_type)->field = ((SBits6_1 *)(*self + value_12 + 53))->field;
+                    ((Bits0_4 *)&contract->squad_status)->field = value_18;
+                    ((SBits6_1 *)&contract->contract_type)->field = ((SBits6_1 *)(*self + value_12 + 53))->field;
                     contract->field_3b = *(s16 *)(*self + value_12 + 59);
                     nation_2 = club->nation;
-                    if (nation_2 != 0 && *(s32 *)nation_2 == PORTUGAL && is_eu_person(person, 0) == 0) {
+                    if (nation_2 != 0 && nation_2->id == PORTUGAL && is_eu_person(person, 0) == 0) {
                         *(Words2 *)(s32)frame.text_2 = *(Words2 *)((T *)&game_date)->fn_0054cab0((u32)text_5, 100);
                         if (date_later((u32)frame.text_2, (s32)&person->joined_club) != 0) {
                             nation = person->nation;
-                            if (nation == 0 || *(s32 *)nation != BRAZIL) {
+                            if (nation == 0 || nation->id != BRAZIL) {
                                 if (random_below(3) != 0) {
                                     goto L38_l;
                                 }
@@ -160,7 +160,7 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                         }
                     }
                 } else {
-                    value_17 = (s8)((Bits4_4 *)(s32)&contract->squad_status)->field - 1;
+                    value_17 = (s8)((Bits4_4 *)&contract->squad_status)->field - 1;
                     switch ((s32)value_17) {
                     case 0:
                         contract->happiness = 75;
@@ -187,7 +187,7 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
             L38_l:;
                 ;
                 staff_contracts_2 = (StaffContracts *)(*self + value_12);
-                *(s32 *)staff_contracts_2 = *(s32 *)contract;
+                staff_contracts_2->field_0 = contract->field_0;
                 staff_contracts_2->club_index = contract->club_index;
                 staff_contracts_2->field_8 = contract->field_8;
                 staff_contracts_2->wage = contract->wage;
@@ -206,9 +206,9 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                 staff_contracts_2->field_21 = contract->field_21;
                 ((T *)&staff_contracts_2->start_date)->copy_date((u32)text_5, (s32)&contract->start_date);
                 ((T *)&staff_contracts_2->expiry_date)->copy_date((u32)text_5, (s32)&contract->expiry_date);
-                ((SBits0_6 *)(s32)&staff_contracts_2->contract_type)->field = ((SBits0_6 *)(s32)&contract->contract_type)->field;
-                ((SBits6_1 *)(s32)&staff_contracts_2->contract_type)->field = ((SBits6_1 *)(s32)&contract->contract_type)->field;
-                ((Bits7_1 *)(s32)&staff_contracts_2->contract_type)->field = ((Bits7_1 *)(s32)&contract->contract_type)->field;
+                ((SBits0_6 *)&staff_contracts_2->contract_type)->field = ((SBits0_6 *)&contract->contract_type)->field;
+                ((SBits6_1 *)&staff_contracts_2->contract_type)->field = ((SBits6_1 *)&contract->contract_type)->field;
+                ((Bits7_1 *)&staff_contracts_2->contract_type)->field = ((Bits7_1 *)&contract->contract_type)->field;
                 staff_contracts_2->field_36 = contract->field_36;
                 staff_contracts_2->field_3a = contract->field_3a;
                 staff_contracts_2->field_3b = contract->field_3b;
@@ -221,8 +221,8 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                 staff_contracts_2->field_49 = contract->field_49;
                 staff_contracts_2->field_4a = contract->field_4a;
                 staff_contracts_2->flags = contract->flags;
-                ((Bits0_4 *)(s32)&staff_contracts_2->squad_status)->field = ((Bits0_4 *)(s32)&contract->squad_status)->field;
-                ((Bits4_4 *)(s32)&staff_contracts_2->squad_status)->field = ((Bits4_4 *)(s32)&contract->squad_status)->field;
+                ((Bits0_4 *)&staff_contracts_2->squad_status)->field = ((Bits0_4 *)&contract->squad_status)->field;
+                ((Bits4_4 *)&staff_contracts_2->squad_status)->field = ((Bits4_4 *)&contract->squad_status)->field;
                 goto L77_l;
             }
             value_11 = self[2];
@@ -230,7 +230,7 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
             value_8 = (s32)text_3;
             for (i = 0; i < value_11; i = i + 1, value_8 = value_8 + 80) {
                 if (*(s32 *)value_8 == -1) {
-                    value_10 = (s8)((Bits4_4 *)(s32)&contract->squad_status)->field - 1;
+                    value_10 = (s8)((Bits4_4 *)&contract->squad_status)->field - 1;
                     switch ((s32)value_10) {
                     case 0:
                         contract->happiness = 75;
@@ -251,7 +251,7 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                     contract->field_49 = 0;
                     contract->field_4a = (Person *)-1;
                     contract->reset_morale(person, &clubs[(s32)contract->club_index]);
-                    *(s32 *)value_8 = *(s32 *)contract;
+                    *(s32 *)value_8 = (s32)contract->field_0;
                     *(s32 *)(value_8 + 4) = (s32)contract->club_index;
                     *(s32 *)(value_8 + 8) = contract->field_8;
                     *(s32 *)(value_8 + 12) = contract->wage;
@@ -269,9 +269,9 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                     *(s32 *)(value_8 + 33) = (s32)contract->field_21;
                     ((T *)(value_8 + 37))->copy_date((u32)text_5, (s32)&contract->start_date);
                     ((T *)(value_8 + 45))->copy_date((u32)text_5, (s32)&contract->expiry_date);
-                    ((SBits0_6 *)(value_8 + 53))->field = ((SBits0_6 *)(s32)&contract->contract_type)->field;
-                    ((SBits6_1 *)(value_8 + 53))->field = ((SBits6_1 *)(s32)&contract->contract_type)->field;
-                    ((Bits7_1 *)(value_8 + 53))->field = ((Bits7_1 *)(s32)&contract->contract_type)->field;
+                    ((SBits0_6 *)(value_8 + 53))->field = ((SBits0_6 *)&contract->contract_type)->field;
+                    ((SBits6_1 *)(value_8 + 53))->field = ((SBits6_1 *)&contract->contract_type)->field;
+                    ((Bits7_1 *)(value_8 + 53))->field = ((Bits7_1 *)&contract->contract_type)->field;
                     *(s32 *)(value_8 + 54) = contract->field_36;
                     *(s8 *)(value_8 + 58) = contract->field_3a;
                     *(s16 *)(value_8 + 59) = contract->field_3b;
@@ -284,8 +284,8 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                     *(s8 *)(value_8 + 73) = contract->field_49;
                     *(s32 *)(value_8 + 74) = (s32)contract->field_4a;
                     *(s8 *)(value_8 + 78) = contract->flags;
-                    ((Bits0_4 *)(value_8 + 79))->field = ((Bits0_4 *)(s32)&contract->squad_status)->field;
-                    ((Bits4_4 *)(value_8 + 79))->field = ((Bits4_4 *)(s32)&contract->squad_status)->field;
+                    ((Bits0_4 *)(value_8 + 79))->field = ((Bits0_4 *)&contract->squad_status)->field;
+                    ((Bits4_4 *)(value_8 + 79))->field = ((Bits4_4 *)&contract->squad_status)->field;
                     *(s32 *)(*(s32 *)value_8 * 79 + (s32)person_contract_index) = i;
                     club_finances_2 = (Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[(s32)contract->club_index]);
                     if (club_finances_2 != 0) {
@@ -309,7 +309,7 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
                 }
                 value_4 = -1;
             }
-            value_5 = (s8)((Bits4_4 *)(s32)&contract->squad_status)->field - 1;
+            value_5 = (s8)((Bits4_4 *)&contract->squad_status)->field - 1;
             switch ((s32)value_5) {
             case 0:
                 contract->happiness = 75;
@@ -331,11 +331,11 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
             contract->field_4a = (Person *)value_4;
             contract->reset_morale(person, &clubs[(s32)contract->club_index]);
             contract->field_3b = 0;
-            *(s32 *)(*(s32 *)contract * 79 + (s32)person_contract_index) = self[2];
+            *(s32 *)((s32)contract->field_0 * 79 + (s32)person_contract_index) = self[2];
             value = self[2];
             staff_contracts = (StaffContracts *)(value * 80 + *self);
             self[2] = value + 1;
-            *(s32 *)staff_contracts = *(s32 *)contract;
+            staff_contracts->field_0 = contract->field_0;
             staff_contracts->club_index = contract->club_index;
             staff_contracts->field_8 = contract->field_8;
             staff_contracts->wage = contract->wage;
@@ -355,9 +355,9 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
             ((T *)&staff_contracts->start_date)->copy_date((u32)text_5, (s32)&contract->start_date);
             ((T *)&staff_contracts->expiry_date)->copy_date((u32)text_5, (s32)&contract->expiry_date);
         }
-        ((SBits0_6 *)(s32)&staff_contracts->contract_type)->field = ((SBits0_6 *)(s32)&contract->contract_type)->field;
-        ((SBits6_1 *)(s32)&staff_contracts->contract_type)->field = ((SBits6_1 *)(s32)&contract->contract_type)->field;
-        ((Bits7_1 *)(s32)&staff_contracts->contract_type)->field = ((Bits7_1 *)(s32)&contract->contract_type)->field;
+        ((SBits0_6 *)&staff_contracts->contract_type)->field = ((SBits0_6 *)&contract->contract_type)->field;
+        ((SBits6_1 *)&staff_contracts->contract_type)->field = ((SBits6_1 *)&contract->contract_type)->field;
+        ((Bits7_1 *)&staff_contracts->contract_type)->field = ((Bits7_1 *)&contract->contract_type)->field;
         staff_contracts->field_36 = contract->field_36;
         staff_contracts->field_3a = contract->field_3a;
         staff_contracts->field_3b = contract->field_3b;
@@ -370,14 +370,14 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
         staff_contracts->field_49 = contract->field_49;
         staff_contracts->field_4a = contract->field_4a;
         staff_contracts->flags = contract->flags;
-        ((Bits0_4 *)(s32)&staff_contracts->squad_status)->field = ((Bits0_4 *)(s32)&contract->squad_status)->field;
-        ((Bits4_4 *)(s32)&staff_contracts->squad_status)->field = ((Bits4_4 *)(s32)&contract->squad_status)->field;
+        ((Bits0_4 *)&staff_contracts->squad_status)->field = ((Bits0_4 *)&contract->squad_status)->field;
+        ((Bits4_4 *)&staff_contracts->squad_status)->field = ((Bits4_4 *)&contract->squad_status)->field;
         goto L77_l;
         return 1;
     L77_l:;
         ;
         person->wage = contract->wage;
-        if (((Bits0_6 *)(s32)&contract->contract_type)->field == 2 && person->player != 0) {
+        if (((Bits0_6 *)&contract->contract_type)->field == 2 && person->player != 0) {
             adjust_player_morale(person, 20, 0);
         }
         club_finances = (Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs[(s32)contract->club_index]);

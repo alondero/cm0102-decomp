@@ -11,7 +11,7 @@ namespace here {
 
 s32 League::split_scottish_premier()
 {
-    s32 self = (s32)this;
+    League *self = this;
     s32 value;
     s32 value_2;
     s32 result;
@@ -28,25 +28,25 @@ s32 League::split_scottish_premier()
         return result;
     }
     for (s32 i = 0; i < 6; i++) {
-        ((s32 *)clubs_2)[i] = (*(En **)(self + 177))[i].id;
+        ((s32 *)clubs_2)[i] = (*(En **)&self->table_entries)[i].id;
     }
     s32 top_rounds = ((V3c_0 *)self)->call(0, (u32)&value_2, (u32)&value, 0);
-    s32 top_half = (u32)(new fn_0068b100(self, 6, clubs_2, 1, *(s32 *)(self + 4), top_rounds, value_2, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, self + 190, *(s16 *)(self + 64), -1, value, 20, 1, 0, 3, -1, 0, 2));
+    League *top_half = (League *)new fn_0068b100((s32)self, 6, clubs_2, 1, (s32)self->competition, top_rounds, value_2, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, -1, value, 20, 1, 0, 3, -1, 0, 2);
     if (top_half != 0) {
         ((V0_1 *)top_half)->call(1);
     }
     here::fn_009452ca(top_rounds);
     for (s32 j = 0; j < 6; j++) {
-        { u8 *at = (u8 *)(self + 62); ((s32 *)clubs_2)[j] = *(s32 *)((*(s16 *)at - j) * 59 + *(s32 *)(self + 177) - 59); }
+        { u8 *at = (u8 *)&self->team_count; ((s32 *)clubs_2)[j] = *(s32 *)((*(s16 *)at - j) * 59 + (s32)self->table_entries - 59); }
     }
     s32 bottom_rounds = ((V3c_0 *)self)->call(1, (u32)&value_2, (u32)&value, 0);
-    s32 bottom_half = (u32)(new fn_0068b100(self, 6, clubs_2, 1, *(s32 *)(self + 4), bottom_rounds, value_2, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, self + 190, *(s16 *)(self + 64), -1, value, 20, 1, 0, 3, -1, 0, 2));
+    League *bottom_half = (League *)new fn_0068b100((s32)self, 6, clubs_2, 1, (s32)self->competition, bottom_rounds, value_2, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, -1, value, 20, 1, 0, 3, -1, 0, 2);
     if (bottom_half != 0) {
         ((V0_1 *)bottom_half)->call(1);
     }
     here::fn_009452ca(clubs_2);
     s32 result_2 = here::fn_009452ca(bottom_rounds);
-    *(s16 *)(self + 60) = 4;
-    *(s32 *)(self + 163) = (u32)compare_split_group;
+    self->times_played = 4;
+    self->field_a3 = (u32)compare_split_group;
     return result_2;
 }

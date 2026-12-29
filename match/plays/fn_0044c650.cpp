@@ -247,7 +247,7 @@ u32 ClubRecords::format_record_news(s32 news, s32 value, CompText *comp_text)
         result = 0;
         return result;
     }
-    if ((u32)msg == 0) {
+    if (msg == 0) {
         {
             char file_name_3[256];
             char file_type_4[256];
@@ -387,7 +387,7 @@ u32 ClubRecords::format_record_news(s32 news, s32 value, CompText *comp_text)
             break;
         case 24:
             value_41 = ((NewsObject *)news)->get_value((*(s8 *)&frame.value_2)++);
-            ((ClubRecords2 *)&msg[635])->copy_date((Date *)((T *)(u8 *)&out_5)->init_year_day(value_41, (s16)((NewsObject *)news)->get_value((*(s8 *)&frame.value_2)++)));
+            ((ClubRecords2 *)&msg[635])->copy_date((Date *)((T *)&out_5)->init_year_day(value_41, (s16)((NewsObject *)news)->get_value((*(s8 *)&frame.value_2)++)));
             read_person_record(news, (u32)&frame.value_2, (u32)&msg[643]);
             read_match_record(news, (u32)&frame.value_2, (u32)&msg[667]);
             value_3 = 0;
@@ -474,7 +474,7 @@ L42_l:;
                 *(s8 *)((u8 *)&frame.value_2 + 1) = club->short_name_gender;
                 result_8 = format_ordinal(value_38, -1);
                 competitions_3 = competitions;
-                strcpy((char *)(u8 *)&out_5, result_8);
+                strcpy((char *)&out_5, result_8);
                 competition_2 = &competitions_3[*(s32 *)&msg[1]];
                 strcpy(frame.out, competition_2->short_name);
                 format_text(frame.out_4, g_0098dd28, *(s8 *)((u8 *)&frame.value_2 + 1), *(s8 *)((u8 *)&frame.value_2 + 1), competition_2->short_name_gender, competition_2->short_name_gender, frame.frame__5dc_2, (u8 *)&out_5, frame.out);
@@ -492,7 +492,7 @@ L42_l:;
                 *(s8 *)((u8 *)&frame.value_2 + 1) = club->short_name_gender;
                 result_7 = format_ordinal(value_37, -1);
                 competitions_2 = competitions;
-                strcpy((char *)(u8 *)&out_5, result_7);
+                strcpy((char *)&out_5, result_7);
                 competition = &competitions_2[*(s32 *)&msg[8]];
                 strcpy(frame.out, competition->short_name);
                 format_text(frame.out_4, g_0098dc98, *(s8 *)((u8 *)&frame.value_2 + 1), *(s8 *)((u8 *)&frame.value_2 + 1), competition->short_name_gender, competition->short_name_gender, frame.frame__5dc_2, (u8 *)&out_5, frame.out);
@@ -536,7 +536,7 @@ L42_l:;
                 value_36 = (s32)clubs_2 + msg_29;
                 *(s8 *)&frame.value_2 = club->short_name_gender;
                 value_35 = value_36 + msg_29 * 580;
-                strcpy(frame.out, (char *)(s8 *)(value_35 + 56));
+                strcpy(frame.out, (char *)(value_35 + 56));
                 *(s8 *)((u8 *)&frame.value_2 + 1) = *(s8 *)(value_35 + 82);
                 format_competition_stage_title(&competitions[*(s32 *)&msg[26]], *(s32 *)&msg[30], *(s32 *)&msg[32], 2, frame.out_2, 200);
                 stage_title_gender_11 = get_stage_title_gender(&competitions[*(s32 *)&msg[26]], *(s32 *)&msg[30], *(s32 *)&msg[32], 2);
@@ -559,7 +559,7 @@ L42_l:;
                 value_34 = msg_27 * 9;
                 *(s8 *)&frame.value_2 = club->short_name_gender;
                 value_33 = (s32)clubs + msg_27 * 5 + value_34 * 64;
-                strcpy(frame.out, (char *)(s8 *)(value_33 + 56));
+                strcpy(frame.out, (char *)(value_33 + 56));
                 *(s8 *)((u8 *)&frame.value_2 + 1) = *(s8 *)(value_33 + 82);
                 format_competition_stage_title(&competitions[*(s32 *)&msg[61]], *(s32 *)&msg[65], *(s32 *)&msg[67], 2, frame.out_2, 200);
                 stage_title_gender_10 = get_stage_title_gender(&competitions[*(s32 *)&msg[61]], *(s32 *)&msg[65], *(s32 *)&msg[67], 2);
@@ -576,7 +576,7 @@ L42_l:;
                 value_32 = strlen(short_name) + 1;
                 text_3 = short_name;
                 *(s32 *)&frame__5dc = (u32)frame.frame__5dc_2;
-                strcpy((char *)(s8 *)*(s32 *)&frame__5dc, text_3);
+                strcpy((char *)*(s32 *)&frame__5dc, text_3);
                 msg_26 = *(s32 *)&msg[109];
                 value_30 = (s32)clubs_2 + msg_26;
                 *(s8 *)&frame.value_2 = club->short_name_gender;
@@ -585,7 +585,7 @@ L42_l:;
                 value_31 = strlen(text) + 1;
                 text_2 = text;
                 *(s32 *)((u8 *)&frame__5dc + 4) = (u32)frame.out;
-                strcpy((char *)(s8 *)*(s32 *)((u8 *)&frame__5dc + 4), text_2);
+                strcpy((char *)*(s32 *)((u8 *)&frame__5dc + 4), text_2);
                 *(s8 *)((u8 *)&frame.value_2 + 1) = *(s8 *)(value_29 + 82);
                 format_competition_stage_title(&competitions[*(s32 *)&msg[96]], *(s32 *)&msg[100], *(s32 *)&msg[102], 2, frame.out_2, 200);
                 stage_title_gender_9 = get_stage_title_gender(&competitions[*(s32 *)&msg[96]], *(s32 *)&msg[100], *(s32 *)&msg[102], 2);
@@ -609,7 +609,7 @@ L42_l:;
             if (*(s32 *)&msg[133] > -1) {
                 strcpy(frame.out_3, club->short_name);
                 *(s8 *)((u8 *)&frame.value_2 + 1) = club->short_name_gender;
-                print_to_text((char *)(u8 *)&out_5, g_0098c114, *(s8 *)&msg[150], *(s8 *)&msg[151]);
+                print_to_text((char *)&out_5, g_0098c114, *(s8 *)&msg[150], *(s8 *)&msg[151]);
                 club_9 = &clubs[*(s32 *)&msg[146]];
                 strcpy(frame.out_2, club_9->short_name);
                 *(s8 *)&frame.value_2 = club_9->short_name_gender;
@@ -633,7 +633,7 @@ L42_l:;
                 comp_text->add_replacement(frame.out, 2000, (s32)&competitions[*(s32 *)&msg[133]]);
                 second_value_5 = ((ClubRecords2 *)&msg[125])->get_second_value();
                 if (((MatchStats *)match_stats)->matches_index_entry(*(s32 *)&msg[152], *(s32 *)&msg[142], *(s32 *)&msg[146], ((ClubRecords2 *)&msg[125])->get_first_value(), second_value_5) != 0) {
-                    comp_text->add_replacement((char *)(u8 *)&out_5, 2003, *(s32 *)&msg[152]);
+                    comp_text->add_replacement((char *)&out_5, 2003, *(s32 *)&msg[152]);
                 }
             }
             break;
@@ -641,7 +641,7 @@ L42_l:;
             if (*(s32 *)&msg[164] > -1) {
                 strcpy(frame.out, club->short_name);
                 *(s8 *)&frame.value_2 = club->short_name_gender;
-                print_to_text((char *)(u8 *)&out_5, g_0098c114, *(s8 *)&msg[181], *(s8 *)&msg[182]);
+                print_to_text((char *)&out_5, g_0098c114, *(s8 *)&msg[181], *(s8 *)&msg[182]);
                 club_8 = &clubs[*(s32 *)&msg[177]];
                 strcpy(frame.out_2, club_8->short_name);
                 *(s8 *)((u8 *)&frame.value_2 + 1) = club_8->short_name_gender;
@@ -665,7 +665,7 @@ L42_l:;
                 comp_text->add_replacement(frame.out_3, 2000, (s32)&competitions[*(s32 *)&msg[164]]);
                 second_value_4 = ((ClubRecords2 *)&msg[156])->get_second_value();
                 if (((MatchStats *)match_stats)->matches_index_entry(*(s32 *)&msg[183], *(s32 *)&msg[173], *(s32 *)&msg[177], ((ClubRecords2 *)&msg[156])->get_first_value(), second_value_4) != 0) {
-                    comp_text->add_replacement((char *)(u8 *)&out_5, 2003, *(s32 *)&msg[183]);
+                    comp_text->add_replacement((char *)&out_5, 2003, *(s32 *)&msg[183]);
                 }
             }
             break;
@@ -673,7 +673,7 @@ L42_l:;
             if (*(s32 *)&msg[195] > -1) {
                 strcpy(frame.out, club->short_name);
                 *(s8 *)&frame.value_2 = club->short_name_gender;
-                print_to_text((char *)(u8 *)&out_5, g_0098c114, *(s8 *)&msg[213], *(s8 *)&msg[212]);
+                print_to_text((char *)&out_5, g_0098c114, *(s8 *)&msg[213], *(s8 *)&msg[212]);
                 club_7 = &clubs[*(s32 *)&msg[208]];
                 strcpy(frame.out_2, club_7->short_name);
                 *(s8 *)((u8 *)&frame.value_2 + 1) = club_7->short_name_gender;
@@ -697,7 +697,7 @@ L42_l:;
                 comp_text->add_replacement(frame.out_3, 2000, (s32)&competitions[*(s32 *)&msg[195]]);
                 second_value_3 = ((ClubRecords2 *)&msg[187])->get_second_value();
                 if (((MatchStats *)match_stats)->matches_index_entry(*(s32 *)&msg[214], *(s32 *)&msg[204], *(s32 *)&msg[208], ((ClubRecords2 *)&msg[187])->get_first_value(), second_value_3) != 0) {
-                    comp_text->add_replacement((char *)(u8 *)&out_5, 2003, *(s32 *)&msg[214]);
+                    comp_text->add_replacement((char *)&out_5, 2003, *(s32 *)&msg[214]);
                 }
             }
             break;
@@ -708,9 +708,9 @@ L42_l:;
                 *(s8 *)&frame.value_2 = club->short_name_gender;
                 msg_20 = *(s8 *)&msg[244];
                 if (msg_21 < msg_20) {
-                    print_to_text((char *)(u8 *)&out_5, g_0098c114, msg_20, msg_21);
+                    print_to_text((char *)&out_5, g_0098c114, msg_20, msg_21);
                 } else {
-                    print_to_text((char *)(u8 *)&out_5, g_0098c114, msg_21, msg_20);
+                    print_to_text((char *)&out_5, g_0098c114, msg_21, msg_20);
                 }
                 club_6 = &clubs[*(s32 *)&msg[239]];
                 strcpy(frame.out_2, club_6->short_name);
@@ -734,7 +734,7 @@ L42_l:;
                 comp_text->add_replacement(frame.out_3, 2000, (s32)&competitions[*(s32 *)&msg[226]]);
                 second_value_2 = ((ClubRecords2 *)&msg[218])->get_second_value();
                 if (((MatchStats *)match_stats)->matches_index_entry(*(s32 *)&msg[245], *(s32 *)&msg[235], *(s32 *)&msg[239], ((ClubRecords2 *)&msg[218])->get_first_value(), second_value_2) != 0) {
-                    comp_text->add_replacement((char *)(u8 *)&out_5, 2003, *(s32 *)&msg[245]);
+                    comp_text->add_replacement((char *)&out_5, 2003, *(s32 *)&msg[245]);
                 }
             }
             break;
@@ -745,9 +745,9 @@ L42_l:;
                 *(s8 *)&frame.value_2 = club->short_name_gender;
                 msg_16 = *(s8 *)&msg[275];
                 if (msg_17 < msg_16) {
-                    print_to_text((char *)(u8 *)&out_5, g_0098c114, msg_16, msg_17);
+                    print_to_text((char *)&out_5, g_0098c114, msg_16, msg_17);
                 } else {
-                    print_to_text((char *)(u8 *)&out_5, g_0098c114, msg_17, msg_16);
+                    print_to_text((char *)&out_5, g_0098c114, msg_17, msg_16);
                 }
                 club_5 = &clubs[*(s32 *)&msg[270]];
                 strcpy(frame.out_2, club_5->short_name);
@@ -771,7 +771,7 @@ L42_l:;
                 comp_text->add_replacement(frame.out_3, 2000, (s32)&competitions[*(s32 *)&msg[257]]);
                 second_value = ((ClubRecords2 *)&msg[249])->get_second_value();
                 if (((MatchStats *)match_stats)->matches_index_entry(*(s32 *)&msg[276], *(s32 *)&msg[266], *(s32 *)&msg[270], ((ClubRecords2 *)&msg[249])->get_first_value(), second_value) != 0) {
-                    comp_text->add_replacement((char *)(u8 *)&out_5, 2003, *(s32 *)&msg[276]);
+                    comp_text->add_replacement((char *)&out_5, 2003, *(s32 *)&msg[276]);
                 }
             }
             break;
@@ -953,7 +953,7 @@ L42_l:;
         case 24:
             if (*(s32 *)&msg[675] > -1) {
                 format_name_by_indexes((Club *)*(s32 *)&msg[643], (Club *)*(s32 *)&msg[647], (char *)*(s32 *)&msg[651], frame.out_3, 200, 1, *(s32 *)&msg[655]);
-                format_age((u32)&msg[667], (u32)&msg[635], (char *)(u8 *)&out_5, 5);
+                format_age((u32)&msg[667], (u32)&msg[635], (char *)&out_5, 5);
                 strcpy(frame.frame__5dc_2, club->short_name);
                 *(s8 *)&frame.value_2 = club->short_name_gender;
                 club_3 = &clubs[*(s32 *)&msg[688]];
@@ -985,7 +985,7 @@ L42_l:;
         case 25:
             if (*(s32 *)&msg[738] > -1) {
                 format_name_by_indexes((Club *)*(s32 *)&msg[706], (Club *)*(s32 *)&msg[710], (char *)*(s32 *)&msg[714], frame.out_3, 200, 1, *(s32 *)&msg[718]);
-                format_age((u32)&msg[730], (u32)&msg[698], (char *)(u8 *)&out_5, 5);
+                format_age((u32)&msg[730], (u32)&msg[698], (char *)&out_5, 5);
                 strcpy(frame.frame__5dc_2, club->short_name);
                 *(s8 *)&frame.value_2 = club->short_name_gender;
                 club_2 = &clubs[*(s32 *)&msg[751]];
@@ -1034,7 +1034,7 @@ L42_l:;
                 value_16 = msg_4 * 9;
                 *(s8 *)((u8 *)&frame.value_2 + 1) = club->short_name_gender;
                 value_15 = (s32)clubs + msg_4 * 5 + value_16 * 64;
-                strcpy(frame.out, (char *)(s8 *)(value_15 + 56));
+                strcpy(frame.out, (char *)(value_15 + 56));
                 *(s8 *)&frame.value_2 = *(s8 *)(value_15 + 82);
                 s32 amount;
                 result_5 = (s32)((ClubRecords *)&amount)->set_amount(*(s32 *)&msg[787]);
@@ -1063,7 +1063,7 @@ L42_l:;
                 value_11 = msg_3 * 9;
                 *(s8 *)&frame.value_2 = club->short_name_gender;
                 value_10 = (s32)clubs + msg_3 * 5 + value_11 * 64;
-                strcpy(frame.out, (char *)(s8 *)(value_10 + 56));
+                strcpy(frame.out, (char *)(value_10 + 56));
                 *(s8 *)((u8 *)&frame.value_2 + 1) = *(s8 *)(value_10 + 82);
                 s32 amount_5d0;
                 result_4 = (s32)((ClubRecords *)&amount_5d0)->set_amount(*(s32 *)&msg[828]);

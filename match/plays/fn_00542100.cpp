@@ -37,7 +37,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
             REPORT_ERROR(database_source, 0x349f);
         } else {
             nation_count_5 = nation_count;
-            value_4 = *(s32 *)club;
+            value_4 = club->id;
             club_count_5 = club_count;
             if (value_4 >= club_count_5 - nation_count_5 * 2) {
                 if (is_reserve != 0) {
@@ -51,7 +51,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
                 }
                 if (value_4 >= club_count_5 - nation_count_5) {
                     name_gender = club->name_gender;
-                    if (*(s8 *)(*(s32 *)club->nation + (s32)competition_manager->field_36) != 0) {
+                    if (*(s8 *)(club->nation->id + (s32)competition_manager->field_36) != 0) {
                         format_text(out_name, g_009b77f0, name_gender, name_gender, club->name);
                         return 1;
                     }
@@ -73,7 +73,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
             REPORT_ERROR(database_source, 0x349f);
         } else {
             nation_count_4 = nation_count;
-            value_3 = *(s32 *)club;
+            value_3 = club->id;
             club_count_4 = club_count;
             if (value_3 >= club_count_4 - nation_count_4 * 2) {
                 if (is_reserve != 0) {
@@ -86,7 +86,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
                 }
                 if (value_3 >= club_count_4 - nation_count_4) {
                     short_name_gender_6 = club->short_name_gender;
-                    if (*(s8 *)(*(s32 *)club->nation + (s32)competition_manager->field_36) != 0) {
+                    if (*(s8 *)(club->nation->id + (s32)competition_manager->field_36) != 0) {
                         format_text(out_name, g_009b778c, short_name_gender_6, short_name_gender_6, club->short_name);
                         return 1;
                     }
@@ -106,7 +106,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
             REPORT_ERROR(database_source, 0x349f);
         } else {
             nation_count_3 = nation_count;
-            value_2 = *(s32 *)club;
+            value_2 = club->id;
             club_count_3 = club_count;
             if (value_2 >= club_count_3 - nation_count_3 * 2) {
                 if (is_reserve != 0) {
@@ -119,7 +119,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
                 }
                 if (value_2 >= club_count_3 - nation_count_3) {
                     short_name_gender_4 = club->short_name_gender;
-                    if (*(s8 *)(*(s32 *)club->nation + (s32)competition_manager->field_36) != 0) {
+                    if (*(s8 *)(club->nation->id + (s32)competition_manager->field_36) != 0) {
                         format_text(out_name, g_009b7750, short_name_gender_4, short_name_gender_4, club->short_name);
                         return 1;
                     }
@@ -139,7 +139,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
             REPORT_ERROR(database_source, 0x349f);
         } else {
             nation_count_2 = nation_count;
-            value = *(s32 *)club;
+            value = club->id;
             club_count_2 = club_count;
             if (value >= club_count_2 - nation_count_2 * 2) {
                 if (is_reserve != 0) {
@@ -153,7 +153,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
                 }
                 if (value >= club_count_2 - nation_count_2) {
                     short_name_gender_2 = club->short_name_gender;
-                    if (*(s8 *)(*(s32 *)club->nation + (s32)competition_manager->field_36) != 0) {
+                    if (*(s8 *)(club->nation->id + (s32)competition_manager->field_36) != 0) {
                         format_text(out_name, g_009b76a0, short_name_gender_2, short_name_gender_2, club->short_name);
                         return 1;
                     }

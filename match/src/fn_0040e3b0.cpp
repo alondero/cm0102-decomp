@@ -39,14 +39,14 @@ s32 AsiaCupWinner::record_final_placings()
     if (this->entrant_count > 0) {
         do {
             ((s32 *)sorted_clubs)[index] = *(s32 *)(index * 6 + this->entry_records);
-            *(s32 *)((s32)sorted_clubs + this->entrant_count * 4 + index * 4) = *(s32 *)(*(s32 *)(*(s32 *)this->stages + 167) + index * 6);
+            *(s32 *)((s32)sorted_clubs + this->entrant_count * 4 + index * 4) = *(s32 *)((s32)((Cup *)*(s32 *)this->stages)->entrants + index * 6);
             value = index + 1;
             index = value;
         } while (value < this->entrant_count);
     }
     here::fn_00945333((s32)sorted_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
     here::fn_00945333((s32)sorted_clubs + this->entrant_count * 4, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    this->history->add_club_result((Club *)*(s32 *)sorted_clubs, 1);
+    this->history->add_club_result((Club *)sorted_clubs->field_0, 1);
     this->history->add_club_result(sorted_clubs->competition, 3);
     this->history->add_club_result((Club *)sorted_clubs->club_id, 5);
     this->history->add_club_result(sorted_clubs->stages, 7);

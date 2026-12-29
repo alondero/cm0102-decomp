@@ -19,7 +19,7 @@ s32 sort_fixture_list(LinkedList *list)
         left_button_down = 0;
         return 0;
     }
-    s32 count = *(s16 *)list;
+    s32 count = list->field_0;
     if (count == 0) {
         {
             char file_name_2[256];

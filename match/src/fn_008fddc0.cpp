@@ -18,7 +18,7 @@ u32 League::set_up_teams()
         for (s32 i = 0; i < club_count - nation_count * 2; i = i + 1, club = club + 1) {
             division_2 = club->division;
             if (division_2 != 0) {
-                s32 value = *(s32 *)division_2;
+                s32 value = division_2->id;
                 if (value == TURKISH_2_DIVISION_CATEGORY_B_G1 || value == TURKISH_2_DIVISION_CATEGORY_B_G2 || value == TURKISH_2_DIVISION_CATEGORY_B_G3 || value == TURKISH_2_DIVISION_CATEGORY_B_G4 || value == TURKISH_2_DIVISION_CATEGORY_B_G5) {
                     club->reserve_division = club->division;
                     club->division = &competitions[TURKISH_2_DIVISION_CATEGORY_B];
@@ -35,7 +35,7 @@ u32 League::set_up_teams()
     entry = clubs;
     for (s32 j = 0; j < club_count; j = j + 1, entry = entry + 1) {
         division = entry->division;
-        if (division != 0 && *(s32 *)division == TURKISH_PREMIER_DIVISION) {
+        if (division != 0 && division->id == TURKISH_PREMIER_DIVISION) {
             set_table_entry(team_count++, entry, 0, 0);
             if (team_count == this->team_count) {
                 break;

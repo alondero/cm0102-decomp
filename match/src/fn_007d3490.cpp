@@ -43,11 +43,11 @@ void PorSuper::reset_fra_super_season()
         REPORT_ERROR(por_super_source, 301);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(por_super_source, 308);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(por_super_source, 315);
         return;
     }

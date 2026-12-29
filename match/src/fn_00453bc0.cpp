@@ -7,6 +7,6 @@ void fn_00453c10();
 
 u32 T::destroy_pages()
 {
-    u32 self = (u32)this;
-    return fn_009462bb(self + 0x11fu, 0x625, 2, (u32)fn_00453c10);
+    ClubScreens *self = (ClubScreens *)this;
+    return fn_009462bb((u32)self + 0x11fu, 0x625, 2, (u32)fn_00453c10);
 }

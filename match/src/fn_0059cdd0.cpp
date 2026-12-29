@@ -31,8 +31,8 @@ void Finance::close_finance_season(s32 competition_group)
                         nation = clubs_2->nation;
                         if (nation != 0 && (nation->league_selected != 0 || clubs_2->reputation >= 0x1388) && (u32)nation_season_table + here::fn_00669360((s32)clubs_2) * 72 == competition_group) {
                             finance->review_club_spending(clubs_2);
-                            memcpy((s32 *)(*(s32 *)finance + value + 192), (s32 *)(*(s32 *)finance + value + 272), 80);
-                            memset((s32 *)(*(s32 *)this + value + 272), 0, 80);
+                            memcpy((s32 *)(finance->field_0 + value + 192), (s32 *)(finance->field_0 + value + 272), 80);
+                            memset((s32 *)(this->field_0 + value + 272), 0, 80);
                             finance = this;
                         }
                     }

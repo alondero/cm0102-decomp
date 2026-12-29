@@ -11,7 +11,7 @@ struct T {
 
 void ManagerManager::post_association_answer_news(u32 *object, s8 request, s8 answer, s8 extra)
 {
-    u32 unused_this = (u32)this;
+    ManagerManager *unused_this = this;
     u32 *member;
     if (object != (u32 *)0) {
         member = (u32 *)((u8 *)object + 0x53);
@@ -24,7 +24,7 @@ void ManagerManager::post_association_answer_news(u32 *object, s8 request, s8 an
             value = *(u32 *)*member;
             ((NewsObject *)&o_buffer)->set_value(3, value);
             ((NewsObject *)&o_buffer)->set_value(4, (u32)(s32)extra);
-            ((NewsObject *)(T *)*(void **)g_00b7431c)->send_to_club((char *)&o_buffer, (Club *)object);
+            ((NewsObject *)*(void **)g_00b7431c)->send_to_club((char *)&o_buffer, (Club *)object);
         }
     }
 }

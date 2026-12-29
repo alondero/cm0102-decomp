@@ -4,7 +4,7 @@ Club *open_font_table(Stadium *font, s32 tag)
 {
     s32 *record;
     s32 *entry;
-    s32 directory = *(s32 *)font;
+    s32 directory = font->id;
     s32 i = 0;
     s32 table_count = *(s16 *)(directory + 8);
     if (table_count > 0) {

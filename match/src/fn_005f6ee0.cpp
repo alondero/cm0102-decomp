@@ -33,31 +33,31 @@ s32 HolFirst::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 round, s3
             return -1;
         }
         if (stage == 4 || stage == 5) {
-            if (*(s32 *)club->division == DUTCH_TOTO_DIVISION) {
+            if (club->division->id == DUTCH_TOTO_DIVISION) {
                 s32 unused = this->team_count;
                 for (s32 i = 0; i < this->team_count; i++) {
-                    if ((*(E **)(s32)&this->table)[i].id == (s32)club) {
+                    if ((*(E **)&this->table)[i].id == (s32)club) {
                         if (outcome == 0) {
                             staff_records->record_promotion(club, this->competition, 50);
-                            (*(E **)(s32)&this->table)[i].f55 = 0;
+                            (*(E **)&this->table)[i].f55 = 0;
                             return DUTCH_TOTO_DIVISION;
                         }
                         if (outcome == -2) {
-                            (*(E **)(s32)&this->table)[i].f55 = -2;
+                            (*(E **)&this->table)[i].f55 = -2;
                             return -1;
                         }
                     }
                 }
             }
             for (s32 j = 0; j < hol_first->team_count; j++) {
-                if ((*(E **)(s32)&hol_first->table)[j].id == (s32)club) {
+                if ((*(E **)&hol_first->table)[j].id == (s32)club) {
                     if (outcome == 0) {
-                        (*(E **)(s32)&hol_first->table)[j].f55 = -2;
+                        (*(E **)&hol_first->table)[j].f55 = -2;
                         return DUTCH_KPN_TELECOMPETITION;
                     }
                     if (outcome == -2) {
                         staff_records->record_relegation(club, this->competition);
-                        (*(E **)(s32)&hol_first->table)[j].f55 = 3;
+                        (*(E **)&hol_first->table)[j].f55 = 3;
                         return DUTCH_KPN_TELECOMPETITION;
                     }
                 }

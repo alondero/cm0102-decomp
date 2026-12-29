@@ -2,7 +2,7 @@
 
 u32 MatchStats::read_match_record_2(Club *index, s32 buffer)
 {
-    u32 self = (u32)this;
+    MatchStats *self = this;
     char scratch[512];
     u8 *a;
     u8 *b;
@@ -10,7 +10,7 @@ u32 MatchStats::read_match_record_2(Club *index, s32 buffer)
     u8 *second;
     char *file;
     s8 *text;
-    if ((s32)index < 0 || (s32)index > (s32)(*(u32 *)(self + 0x1c) - 1)) {
+    if ((s32)index < 0 || (s32)index > (s32)((u32)self->capacity - 1)) {
         if ((s32)index != -1) {
             {
                 char file_name[256];
@@ -18,7 +18,7 @@ u32 MatchStats::read_match_record_2(Club *index, s32 buffer)
                 split_path(match_stats_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x118);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return 0;
         } else {
@@ -32,7 +32,7 @@ u32 MatchStats::read_match_record_2(Club *index, s32 buffer)
                 split_path(match_stats_source, 0, 0, file_name_1, file_type_2);
                 print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x120);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return 0;
         } else {
@@ -44,18 +44,18 @@ u32 MatchStats::read_match_record_2(Club *index, s32 buffer)
                     split_path(match_stats_source, 0, 0, file_name_3, file_type_4);
                     print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x128);
                     show_message(error_title, message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 return 0;
             } else {
-                if (fn_00946a22((s32)(u8 *)file, (u32)index * 0xd7a, 0) != 0) {
+                if (fn_00946a22((s32)file, (u32)index * 0xd7a, 0) != 0) {
                     {
                         char file_name_5[256];
                         char file_type_6[256];
                         split_path(match_stats_source, 0, 0, file_name_5, file_type_6);
                         print_to_text(message_text, error_format, version_text(), file_name_5, file_type_6, 0x12f);
                         show_message(error_title, message_text, 0);
-                        *(u32 *)&left_button_down = 0;
+                        left_button_down = 0;
                     }
                     close_file((s32)file);
                     return 0;
@@ -67,7 +67,7 @@ u32 MatchStats::read_match_record_2(Club *index, s32 buffer)
                             split_path(match_stats_source, 0, 0, file_name_7, file_type_8);
                             print_to_text(message_text, error_format, version_text(), file_name_7, file_type_8, 0x137);
                             show_message(error_title, message_text, 0);
-                            *(u32 *)&left_button_down = 0;
+                            left_button_down = 0;
                         }
                         close_file((s32)file);
                         return 0;

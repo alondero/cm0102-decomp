@@ -8,7 +8,7 @@ void open_manager_stats_screen()
     if (screens.open_page((u32)draw_manager_stats_screen, (char *)(u32)manager_stats_screen_click, 0u, (char *)(u32)free_screen_list_manager_screens, (char *)0u) == 0) {
         return;
     }
-    u32 table_index = (u32)(s32)(s16)*(u16 *)&current_page * 3u << 8;
+    u32 table_index = (u32)(s32)(s16)current_page * 3u << 8;
     p = (Person *)*(u32 *)((u32)page_managers + table_index);
     if (p == 0) {
         value = 0xffffffffu;
@@ -16,16 +16,16 @@ void open_manager_stats_screen()
         u32 object = (u32)p->club;
         if (object != 0) {
             q = (Nation *)*(u32 *)(object + 0x53u);
-            value = *(u32 *)q;
+            value = q->id;
         } else {
             object = (u32)p->national_job_nation;
             if (object != 0) {
                 q = (Nation *)*(u32 *)(object + 0x53u);
-                value = *(u32 *)q;
+                value = q->id;
             } else {
                 q = p->nation;
-                if ((*(u8 *)&q->league_selected & 2u) != 0) {
-                    value = *(u32 *)q;
+                if (((u8)q->league_selected & 2u) != 0) {
+                    value = q->id;
                 } else {
                     value = 0xffffffffu;
                 }

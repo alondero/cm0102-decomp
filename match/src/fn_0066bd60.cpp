@@ -10,7 +10,7 @@ void League::start_new_season_kor_league()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Va4_0 *)(s32)this)->call();
+    ((Va4_0 *)this)->call();
     free_table(0);
     fixture_list = this->fixture_list;
     if (fixture_list != 0) {
@@ -22,7 +22,7 @@ void League::start_new_season_kor_league()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(kor_league_source, 518);
         return;
     }
@@ -38,7 +38,7 @@ void League::start_new_season_kor_league()
         REPORT_ERROR(kor_league_source, 538);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

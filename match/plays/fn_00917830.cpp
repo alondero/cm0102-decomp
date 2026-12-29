@@ -52,10 +52,10 @@ void WcConcacafCup::build_semi_group()
             third_slot++;
         } while (k < 2);
         s32 next_stage = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[2] + 4);
-        s32 fixtures = ((V3c_0 *)(s32)this)->call(next_stage, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
-        s32 league = (u32)(new fn_0068b100((s32)this, 6, teams, 2, (s32)this->competition, fixtures, whole_frame[4], 3, 1, 10, (u32)whole_frame, (u32)*(u8 (*)[8])(s32)&whole_frame[2], this->year, next_stage, whole_frame[5], 20, 4, 0, 36, -1, 0, 2));
+        s32 fixtures = ((V3c_0 *)this)->call(next_stage, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
+        League *league = (League *)new fn_0068b100((s32)this, 6, teams, 2, (s32)this->competition, fixtures, whole_frame[4], 3, 1, 10, (u32)whole_frame, (u32)*(u8 (*)[8])(s32)&whole_frame[2], this->year, next_stage, whole_frame[5], 20, 4, 0, 36, -1, 0, 2);
         s32 offset = *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[2] + 4) * 4;
-        *(s32 *)(this->stages + offset) = league;
+        *(s32 *)(this->stages + offset) = (s32)league;
         free_memory(teams);
         free_memory(fixtures);
         if (*(s32 *)(this->stages + offset) == 0) REPORT_ERROR(wc_concacaf_cup_source, 1858);

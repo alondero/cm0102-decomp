@@ -20,7 +20,7 @@ void League::start_new_season_den_first()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_0 *)(s32)this)->call() == 0) {
+    if (((V8c_0 *)this)->call() == 0) {
         REPORT_ERROR(den_first_source, 419);
         return;
     }
@@ -36,7 +36,7 @@ void League::start_new_season_den_first()
         REPORT_ERROR(den_first_source, 439);
         return;
     }
-    ((V5c_1 *)(s32)this)->call();
+    ((V5c_1 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

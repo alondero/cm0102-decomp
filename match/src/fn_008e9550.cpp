@@ -12,14 +12,14 @@ void open_offer_review_screen(Person *offer, s32 only_if_open)
     Club *club;
     Person *contract;
     if (only_if_open == 0 || screens.open_page((u32)draw_transfer_offer_screen, (char *)(u32)here::fn_008ec420, 1, (char *)(u32)end_if, 0) != 0) {
-        screens.set_page_value(0, *(s32 *)(*(s32 *)offer + 12), 0);
+        screens.set_page_value(0, *(s32 *)(offer->id + 12), 0);
         screens.set_page_value(1, (s32)offer, 0);
         screens.set_page_value(2, 0, 0);
-        screens.set_page_value(3, *(s32 *)(*(s32 *)offer + 36), 0);
+        screens.set_page_value(3, *(s32 *)(offer->id + 36), 0);
         screens.set_page_value(4, 0, 0);
         screens.set_page_value(5, 0, 0);
         screens.set_page_value(6, 0, 0);
-        record = *(s32 *)offer;
+        record = offer->id;
         contract = contract_manager_2->find_contract((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(record + 12) * 110));
         found_contract = contract;
         if (contract != 0) {
@@ -31,13 +31,13 @@ void open_offer_review_screen(Person *offer, s32 only_if_open)
         if (*(s8 *)(record + 45) == 0) {
             *(s8 *)(record + 45) = 2;
         }
-        if (((TransferManager *)*(s32 *)g_00de1f54)->is_transfer_window_open(&clubs[*(s32 *)(*(s32 *)offer + 8)], &game_date, 0, 0, 0, 0) != 0) {
+        if (((TransferManager *)*(s32 *)g_00de1f54)->is_transfer_window_open(&clubs[*(s32 *)(offer->id + 8)], &game_date, 0, 0, 0, 0) != 0) {
             screens.set_page_value(9, 1, 0);
         } else {
             screens.set_page_value(9, 0, 0);
         }
         if (offer != 0) {
-            value = *(s32 *)offer;
+            value = offer->id;
             if (value != 0 && *(s8 *)(value + 44) >= 5) {
                 screens.set_page_value(7, 1, 0);
                 goto L19_l;

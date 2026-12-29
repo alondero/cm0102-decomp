@@ -21,9 +21,9 @@ void ContractManager::fill_contract_wish_text(NewsObject2 *message, s32 is_signe
             s32 id;
             StaffContracts *entry = 0;
             if (row != 0 && (id = *(s32 *)row) < person_count && *(s32 *)(id * 79 + (s32)person_contract_index) >= 0) {
-                entry = (StaffContracts *)(*(s32 *)(id * 79 + (s32)person_contract_index) * 80 + *(s32 *)contract_manager_2);
+                entry = (StaffContracts *)(*(s32 *)(id * 79 + (s32)person_contract_index) * 80 + (s32)contract_manager_2->field_0);
             }
-            if (entry != 0 && entry->wage == number && date.year == *(s16 *)&entry->expiry_year && date.day == entry->expiry_date) {
+            if (entry != 0 && entry->wage == number && date.year == (s16)entry->expiry_year && date.day == entry->expiry_date) {
                 s32 *item = 0;
                 if (this->offer_list != 0) {
                     this->offer_list->field_a = this->offer_list->field_2;

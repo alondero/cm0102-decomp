@@ -2,23 +2,23 @@
 
 Menubar *Menubar::clear_menubar()
 {
-    s32 self = (s32)this;
-    *(s8 *)self = 0;
-    *(s32 *)(self + 1) = 0;
-    *(s8 *)(self + 5) = 0;
-    *(s32 *)(self + 6) = 0;
-    *(s16 *)(self + 10) = -1;
-    *(s8 *)(self + 12) = 0;
-    *(s16 *)(self + 212) = -1;
-    *(s8 *)(self + 214) = 1;
-    *(s16 *)(self + 215) = -1;
-    *(s8 *)(self + 217) = 0;
-    *(s32 *)(self + 218) = 0;
-    *(s32 *)(self + 222) = 0;
-    *(s32 *)(self + 226) = 0;
-    *(s32 *)(self + 230) = 0;
-    *(s32 *)(self + 234) = 0;
-    *(s32 *)(self + 238) = 0;
-    *(s32 *)(self + 242) = 0;
-    return (Menubar *)self;
+    Menubar *self = this;
+    self->field_0 = 0;
+    self->field_1 = 0;
+    self->field_5 = 0;
+    self->field_6 = 0;
+    self->field_a = -1;
+    self->field_c = 0;
+    self->field_d4 = -1;
+    self->field_d6 = 1;
+    self->field_d7 = -1;
+    self->field_d9 = 0;
+    self->field_da = 0;
+    self->field_de = 0;
+    self->field_e2 = 0;
+    self->field_e6 = 0;
+    self->field_ea = 0;
+    self->field_ee = 0;
+    self->field_f2 = 0;
+    return self;
 }

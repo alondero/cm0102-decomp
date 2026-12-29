@@ -35,7 +35,7 @@ u8 PlayerRegen::decide_unused_retirement(Person *person, s32 out_record)
                             retires = value_4;
                             if (person->national_job_nation == 0) {
                                 retires = value_3;
-                                if (*(u16 *)&game_year * 365 + *(s16 *)&game_date - *(u16 *)&person->joined_club.year * 365 - person->joined_club.day > 365) {
+                                if ((u16)game_year * 365 + *(s16 *)&game_date - (u16)person->joined_club.year * 365 - person->joined_club.day > 365) {
                                     retires = value;
                                     if (random_below(person->player->current_reputation) >= 750) {
                                         goto L16_l;
@@ -69,12 +69,12 @@ u8 PlayerRegen::decide_unused_retirement(Person *person, s32 out_record)
         }
     L17_l:;
         ;
-        *(s32 *)out_record = *(s32 *)person;
+        *(s32 *)out_record = person->id;
         *(s8 *)(out_record + 24) = 16;
         *(s8 *)(out_record + 25) = 0;
         club = person->club;
         if (club != 0) {
-            *(s32 *)(out_record + 4) = *(s32 *)club;
+            *(s32 *)(out_record + 4) = club->id;
         } else {
             *(s32 *)(out_record + 4) = -1;
         }

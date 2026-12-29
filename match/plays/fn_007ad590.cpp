@@ -24,19 +24,19 @@ Club *PlayerRegen::pick_club_in_nation(Person *person)
     s32 score;
     s32 value_3;
     Nation *second_nation;
-    s32 value_4;
-    nation_index = *(s32 *)person->nation;
+    LinkedList *value_4;
+    nation_index = person->nation->id;
     i = 0;
     best_score = -0x61a8;
     if (nation_index == WALES || nation_index == REPUBLIC_OF_IRELAND || nation_index == NORTHERN_IRELAND && random_below(5) < 2) {
         nation_index = ENGLAND;
     }
-    value_4 = ((s32 *)*(s32 *)this)[nation_index];
-    if (value_4 != 0 && *(s16 *)value_4 != 0) {
-        *(s32 *)(value_4 + 10) = *(s32 *)(value_4 + 2);
-        list = (LinkedList *)((s32 *)*(s32 *)this)[nation_index];
+    value_4 = (LinkedList *)((s32 *)this->field_0)[nation_index];
+    if (value_4 != 0 && value_4->field_0 != 0) {
+        value_4->field_a = value_4->field_2;
+        list = (LinkedList *)((s32 *)this->field_0)[nation_index];
         value_2 = nation_index;
-        if (*(s16 *)list > 0) {
+        if (list->field_0 > 0) {
             best_club = 0;
             do {
                 item = list->next_item();
@@ -46,8 +46,8 @@ Club *PlayerRegen::pick_club_in_nation(Person *person)
                 }
                 second_nation = person->second_nation;
                 club = &clubs[*(s32 *)item];
-                if (second_nation != 0 && *(s32 *)second_nation == PAYS_BASQUE) {
-                    value_3 = *(s32 *)club;
+                if (second_nation != 0 && second_nation->id == PAYS_BASQUE) {
+                    value_3 = club->id;
                     if (value_3 != ATHLETIC_CLUB_DE_BILBAO && value_3 != ATHLETIC_CLUB_DE_BILBAO_B && value_3 != REAL_SOCIEDAD_C_F && value_3 != REAL_SOCIEDAD_C_F_B && value_3 != C_D_ALAVES) {
                         goto L21_l;
                     }
@@ -63,8 +63,8 @@ Club *PlayerRegen::pick_club_in_nation(Person *person)
             L21_l:;
                 ;
                 i++;
-                list = (LinkedList *)((s32 *)*(s32 *)this)[value_2];
-            } while (i < *(s16 *)list);
+                list = (LinkedList *)((s32 *)this->field_0)[value_2];
+            } while (i < list->field_0);
         } else {
             best_club = 0;
         }

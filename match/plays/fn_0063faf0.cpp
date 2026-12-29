@@ -62,12 +62,12 @@ u32 League::collect_cup_entrants_ita_cup()
     if (value_3 > 0) {
         do {
             nation_4 = club->nation;
-            if (nation_4 != 0 && *(s32 *)nation_4 == ITALY) {
+            if (nation_4 != 0 && nation_4->id == ITALY) {
                 last_division_4 = club->last_division;
-                if (last_division_4 == 0 || (*(s32 *)last_division_4 != ITALIAN_SERIE_B || club->last_position >= 3) && (last_division_4 == 0 || *(s32 *)last_division_4 != ITALIAN_SERIE_A || club->last_position >= 15)) {
+                if (last_division_4 == 0 || (last_division_4->id != ITALIAN_SERIE_B || club->last_position >= 3) && (last_division_4 == 0 || last_division_4->id != ITALIAN_SERIE_A || club->last_position >= 15)) {
                     division_2 = club->division;
                     if (division_2 != 0) {
-                        if (*(s32 *)division_2 == ITALIAN_SERIE_B) {
+                        if (division_2->id == ITALIAN_SERIE_B) {
                             ((s32 *)frame.text)[top_count++] = (s32)club;
                             if (top_count != 32) {
                                 goto L30_l;
@@ -76,7 +76,7 @@ u32 League::collect_cup_entrants_ita_cup()
                         }
                     }
                     if (last_division_4 != 0) {
-                        if (*(s32 *)last_division_4 == ITALIAN_SERIE_B) {
+                        if (last_division_4->id == ITALIAN_SERIE_B) {
                             last_position_4 = club->last_position;
                             if (last_position_4 == 3 || last_position_4 == 4 || last_position_4 > 16) {
                                 count_3 = top_count + 1;
@@ -89,7 +89,7 @@ u32 League::collect_cup_entrants_ita_cup()
                             }
                         }
                         if (last_division_4 != 0) {
-                            value_5 = *(s32 *)last_division_4;
+                            value_5 = last_division_4->id;
                             if (value_5 == ITALIAN_SERIE_C1_A || value_5 == ITALIAN_SERIE_C1_B) {
                                 last_position_3 = club->last_position;
                                 if (last_position_3 == 3 || last_position_3 == 4 || last_position_3 == 5) {
@@ -120,12 +120,12 @@ u32 League::collect_cup_entrants_ita_cup()
         clubs_3 = clubs;
         for (j = 0; j < value_3; j = j + 1, clubs_3 = clubs_3 + 1) {
             nation_3 = clubs_3->nation;
-            if (nation_3 != 0 && *(s32 *)nation_3 == ITALY) {
+            if (nation_3 != 0 && nation_3->id == ITALY) {
                 division = clubs_3->division;
-                if (division != 0 && *(s32 *)division != ITALIAN_SERIE_B) {
+                if (division != 0 && division->id != ITALIAN_SERIE_B) {
                     last_division_3 = clubs_3->last_division;
                     if (last_division_3 != 0) {
-                        value_4 = *(s32 *)last_division_3;
+                        value_4 = last_division_3->id;
                         if ((value_4 == ITALIAN_SERIE_C1_A || value_4 == ITALIAN_SERIE_C1_B) && clubs_3->last_position == (s8)last_position_2) {
                             ((s32 *)frame.text)[count_3++] = (s32)clubs_3;
                             if (count_3 == 32) {
@@ -166,9 +166,9 @@ L44_l:;
     if (club_count - nation_count * 2 > 0) {
         while (1) {
             nation_2 = entry_list->nation;
-            if (nation_2 != 0 && *(s32 *)nation_2 == ITALY) {
+            if (nation_2 != 0 && nation_2->id == ITALY) {
                 last_division_2 = entry_list->last_division;
-                if (last_division_2 != 0 && *(s32 *)last_division_2 == ITALIAN_SERIE_B && entry_list->last_position < 3) {
+                if (last_division_2 != 0 && last_division_2->id == ITALIAN_SERIE_B && entry_list->last_position < 3) {
                     entrant_count = added + 1;
                     ((s32 *)this->entry_list)[entrant_count - 1] = (s32)entry_list;
                     added = entrant_count;
@@ -177,7 +177,7 @@ L44_l:;
                     } else {
                         break;
                     }
-                } else if (last_division_2 != 0 && *(s32 *)last_division_2 == ITALIAN_SERIE_A) {
+                } else if (last_division_2 != 0 && last_division_2->id == ITALIAN_SERIE_A) {
                     last_position = entry_list->last_position;
                     if (last_position > 8 && last_position < 15) {
                         entrant_count = added + 1;
@@ -201,9 +201,9 @@ L44_l:;
     clubs_2 = clubs;
     for (i = 0; i < club_count - nation_count * 2; i = i + 1, clubs_2 = clubs_2 + 1) {
         nation = clubs_2->nation;
-        if (nation != 0 && *(s32 *)nation == ITALY) {
+        if (nation != 0 && nation->id == ITALY) {
             last_division = clubs_2->last_division;
-            if (last_division != 0 && *(s32 *)last_division == ITALIAN_SERIE_A && clubs_2->last_position < 9) {
+            if (last_division != 0 && last_division->id == ITALIAN_SERIE_A && clubs_2->last_position < 9) {
                 added++;
                 ((s32 *)this->entry_list)[added - 1] = (s32)clubs_2;
                 if (added == (s32)this->entrant_count) {

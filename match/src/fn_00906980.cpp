@@ -21,26 +21,26 @@ fn_00906980::fn_00906980(u32 input)
     u32 identifier;
     u32 base;
     u32 offset;
-    u32 result;
-    *(u32 *)(self + 0x0e) = *(u32 *)g_00ae23a8 + *(u32 *)&UNITED_STATES * 0x122u;
+    MonthRatings *result;
+    *(u32 *)(self + 0x0e) = *(u32 *)g_00ae23a8 + (u32)UNITED_STATES * 0x122u;
     *(u32 *)(self + 0x13) = 0x14;
     *(u8 *)(self + 0x12) = 1;
     if (input != 0) {
-        result = ((NationAwards *)self)->load_from_file((char *)input);
+        result = (MonthRatings *)((NationAwards *)self)->load_from_file((char *)input);
         if (result != 0) {
             goto done_l;
         }
     }
-    result = (u32)(new fn_00767af0(0));
-    *(u32 *)(self + 0x0a) = result;
+    result = (MonthRatings *)new fn_00767af0(0);
+    *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
-        split_path(g_00aa1f80, 0, 0, (char *)(u8 *)&scratch__108, (char *)(u8 *)&scratch__8);
+        split_path(g_00aa1f80, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
         print_to_text(message_text, error_format, version_text(), (u8 *)&scratch__108, (u8 *)&scratch__8, 0x48);
         show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
     } else {
         ((UsaAwards *)self)->load_usa_awards((char *)input);
     }
 done_l:;
-    result = self;
+    result = (MonthRatings *)self;
 }

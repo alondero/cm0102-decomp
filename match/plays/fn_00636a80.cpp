@@ -27,10 +27,10 @@ u32 IreLeinsterCup::draw_cup_entrants()
         s32 count = 0;
         do {
             division = club->division;
-            if (division != 0 && (s16)pool_count < 40 && *(s32 *)division == IRISH_LEINSTER_SENIOR_LEAGUE) {
+            if (division != 0 && (s16)pool_count < 40 && division->id == IRISH_LEINSTER_SENIOR_LEAGUE) {
                 frame.values[(s16)pool_count++] = (s32)club;
             } else if (division != 0) {
-                s32 value = *(s32 *)division;
+                s32 value = division->id;
                 if ((value == IRISH_PREMIER_DIVISION || value == IRISH_FIRST_DIVISION) && is_leinster_club(club) != 0 && seeded_offset < 78) {
                     seeded_offset += 6;
                     *(s32 *)(seeded_offset + this->entrant_records + 18) = (s32)club;

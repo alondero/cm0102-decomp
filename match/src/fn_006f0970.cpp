@@ -2,17 +2,17 @@
 
 u32 MatchPl::release_ball()
 {
-    u32 self = (u32)this;
+    MatchPl *self = this;
     MatchEng *object;
-    object = (MatchEng *)*(u32 *)(self + 0x19e);
+    object = (MatchEng *)self->match_engine;
     object->field_4786 = 0;
-    object = (MatchEng *)*(u32 *)(self + 0x19e);
-    *(u8 *)&object->restart_team = 0xff;
-    object = (MatchEng *)*(u32 *)(self + 0x19e);
+    object = (MatchEng *)self->match_engine;
+    object->restart_team = 0xff;
+    object = (MatchEng *)self->match_engine;
     object->ball_carrier = 0;
-    object = (MatchEng *)*(u32 *)(self + 0x19e);
-    *(u8 *)&object->field_1a7 = 0;
-    *(u16 *)(self + 0x29) = 0;
-    *(u16 *)(self + 0x19c) = 0;
+    object = (MatchEng *)self->match_engine;
+    object->field_1a7 = 0;
+    self->field_29 = 0;
+    self->field_19c = 0;
     return 0;
 }

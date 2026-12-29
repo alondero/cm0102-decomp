@@ -7,10 +7,10 @@ void before() {}
 
 fn_0092ff80::~fn_0092ff80()
 {
-    s32 self = (s32)this;
+    YearAward *self = (YearAward *)this;
     u8 frame[4];
     FileLlist *shortlist;
-    shortlist = (FileLlist *)*(s32 *)(self + 31);
+    shortlist = (FileLlist *)self->shortlist;
     if (shortlist != 0) {
         shortlist->destroy_file_list();
         delete_object((s32)shortlist);

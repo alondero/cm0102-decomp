@@ -9,10 +9,10 @@ u32 Cup::find_match_tie(s32 match)
         return -1;
     }
     for (s32 tie = 0; tie < *(s16 *)(this->round_table + *(s16 *)(match + 52) * 104 + 26); tie++) {
-        if (*(s16 *)(((s32 *)this->round_ties)[*(s16 *)(match + 52)] + tie * 53) >= 0 && *(s32 *)*(s32 *)((s32)this->entrants + *(s16 *)(((s32 *)this->round_ties)[*(s16 *)(match + 52)] + tie * 53) * 6) == *(s32 *)(match + 12)) {
+        if (*(s16 *)(((s32 *)this->round_ties)[*(s16 *)(match + 52)] + tie * 53) >= 0 && ((Club *)*(s32 *)((s32)this->entrants + *(s16 *)(((s32 *)this->round_ties)[*(s16 *)(match + 52)] + tie * 53) * 6))->id == *(s32 *)(match + 12)) {
             return tie;
         }
-        if (*(s16 *)(((s32 *)this->round_ties)[*(s16 *)(match + 52)] + tie * 53 + 2) >= 0 && *(s32 *)*(s32 *)((s32)this->entrants + *(s16 *)(((s32 *)this->round_ties)[*(s16 *)(match + 52)] + tie * 53 + 2) * 6) == *(s32 *)(match + 12)) {
+        if (*(s16 *)(((s32 *)this->round_ties)[*(s16 *)(match + 52)] + tie * 53 + 2) >= 0 && ((Club *)*(s32 *)((s32)this->entrants + *(s16 *)(((s32 *)this->round_ties)[*(s16 *)(match + 52)] + tie * 53 + 2) * 6))->id == *(s32 *)(match + 12)) {
             return tie;
         }
     }

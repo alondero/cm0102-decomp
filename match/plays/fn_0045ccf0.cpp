@@ -119,10 +119,10 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
     s32 unused_9;
     s8 arguments_3;
     s16 game_year_2;
-    s32 value_22;
+    Club *value_22;
     s32 arguments_4;
     s32 count_3;
-    s32 value_23;
+    Club *value_23;
     s32 arguments_5;
     s16 value_24;
     s16 value_25;
@@ -212,7 +212,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
             *(s16 *)&frame.rule[8] = (&((T *)&o_frame_1c)->fn_0054cab0(24))->year;
             day_6 = ((T *)&o_frame_1c)->fn_0054cab0(24).day;
             venue = reserves == 0;
-            club_7 = *(s32 *)club_2;
+            club_7 = club_2->id;
             fixture_manager_2 = fixture_manager;
             frame.out_weather[4] = reserves == 0;
             ((T *)fixture_manager_2)->collect_club_fixtures(day_6, *(s32 *)&frame.rule[8], day_5, year_7, club_7, (u32)&o_frame_3c, -1, -2, venue);
@@ -223,7 +223,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
             day_4 = ((T *)&o_frame_1c)->fn_0054cab0(8).day;
             venue_2 = reserves == 0;
             frame.out_weather[4] = venue_2;
-            ((T *)fixture_manager)->collect_club_fixtures(day_4, year_6, day_3, year_5, *(s32 *)club_2, (u32)&o_frame_3c, -1, -2, venue_2);
+            ((T *)fixture_manager)->collect_club_fixtures(day_4, year_6, day_3, year_5, club_2->id, (u32)&o_frame_3c, -1, -2, venue_2);
             venue = *(s32 *)&frame.out_weather[4];
         }
         format_text(frame.out, g_00988078);
@@ -244,12 +244,12 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
             year_3 = (&((T *)&o_frame_1c)->fn_0054c770(24))->year;
             day_2 = ((T *)&o_frame_1c)->fn_0054c770(24).day;
             year_4 = (&((T *)&o_frame_1c)->add_days_to_date(1))->year;
-            ((T *)fixture_manager)->collect_club_fixtures(((T *)&o_frame_1c)->add_days_to_date(1).day, year_4, day_2, year_3, *(s32 *)club_2, (u32)&o_frame_3c, -1, -2, venue);
+            ((T *)fixture_manager)->collect_club_fixtures(((T *)&o_frame_1c)->add_days_to_date(1).day, year_4, day_2, year_3, club_2->id, (u32)&o_frame_3c, -1, -2, venue);
         } else {
             year = (&((T *)&o_frame_1c)->fn_0054c770(8))->year;
             day = ((T *)&o_frame_1c)->fn_0054c770(8).day;
             year_2 = (&((T *)&o_frame_1c)->add_days_to_date(1))->year;
-            ((T *)fixture_manager)->collect_club_fixtures(((T *)&o_frame_1c)->add_days_to_date(1).day, year_2, day, year, *(s32 *)club_2, (u32)&o_frame_3c, -1, -2, venue);
+            ((T *)fixture_manager)->collect_club_fixtures(((T *)&o_frame_1c)->add_days_to_date(1).day, year_2, day, year, club_2->id, (u32)&o_frame_3c, -1, -2, venue);
         }
         format_text(frame.out, g_00988078);
         print_to_text(text_buffer, g_00988088, frame.out);
@@ -259,7 +259,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
             ((SearchEditSession *)&screens)->add_label(table_3, 1, 0, 48, grey_colour, 44, 1, light_grey_colour, text_buffer);
         }
         ((LinkedList *)&o_frame_3c)->clear_list();
-        ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, *(s32 *)&o_frame_1c, *(s32 *)&o_frame_1c.year, *(s32 *)club_2, (u32)&o_frame_3c, -1, -2, venue);
+        ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, *(s32 *)&o_frame_1c, *(s32 *)&o_frame_1c.year, club_2->id, (u32)&o_frame_3c, -1, -2, venue);
         count_5 = 0;
         count_4 = 0;
         *(s32 *)((u8 *)&o_frame_3c + 10) = *(s32 *)((u8 *)&o_frame_3c + 2);
@@ -274,7 +274,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                     if (value_34 >= 0) {
                         value_32 = *(s32 *)match;
                         if (value_32 >= 0) {
-                            text_4 = (char *)(g_00adadfc);
+                            text_4 = (char *)g_00adadfc;
                             value_33 = *(s8 *)(((s32 *)text_4)[value_34] + 80);
                             if (value_33 != -1 && value_33 == *(s8 *)(((s32 *)text_4)[value_32] + 80)) {
                                 count_5++;
@@ -358,7 +358,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                 top_3 = 115;
                 bottom_2 = get_text_width(3, text_buffer) + 115;
                 competition_3 = (Competition *)*(s32 *)(match + 20);
-                if (competition_3 != 0 && *(s32 *)(g_00adadfc + *(s32 *)match * 4) != 0 && *(s32 *)competition_3 != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition_3) == 0) {
+                if (competition_3 != 0 && *(s32 *)(g_00adadfc + *(s32 *)match * 4) != 0 && competition_3->id != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition_3) == 0) {
                     if (((Friendly2 *)(T *)g_00ae2c74)->is_club_free_on_date(*(s32 *)(match + 20), (u32)&Date(*(s16 *)(match + 42), *(s16 *)(match + 40))) != 0) {
                         ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 115, 0, bottom_2, 0, 0, *(s32 *)frame.row, 1, 0, 0, 1, 3, orange_colour, text_buffer, 0, 2021, ((u16)(*(s16 *)(match + 50) & 2047) | *(s32 *)match * 2048) * 2048 | (u16)(*(s16 *)(match + 48) & 2047), table);
                         goto L75_l;
@@ -377,7 +377,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                 format_text(text_buffer, g_0098f714);
                 ((SearchEditSession *)&screens)->add_label(table, 0, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer);
                 o_frame_2c.format_long_day_month(frame.out, 200, 255);
-                *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&game_date;
+                *(Words2 *)(s32)frame.text = *(Words2 *)&game_date;
                 person_3 = (Person *)*(s32 *)&frame.text[4];
                 club_3 = (Club *)*(s32 *)frame.text;
                 if (*(s16 *)&frame.text[2] == o_frame_2c.year && (s16)(s32)club_3 == o_frame_2c.day) {
@@ -399,7 +399,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                     if (value_30 != 0) {
                         print_to_text(text_buffer, paired_text_format, value_29 + 4, value_30 + 4);
                     } else {
-                        strcpy(text_buffer, (char *)(s8 *)(value_29 + 4));
+                        strcpy(text_buffer, (char *)(value_29 + 4));
                         text_colour = *(s32 *)&frame.row_data[8];
                     }
                 } else {
@@ -417,10 +417,10 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                         format_text(text_buffer, g_0098f664);
                     } else {
                         if (value_28 == 1 && *(s8 *)(match + 62) == 0) {
-                            format_text(text_buffer, g_0098f634, *(s8 *)(*(s32 *)(match + 28) + 82), *(s8 *)(*(s32 *)(match + 28) + 82), *(s32 *)(match + 28) + 56);
+                            format_text(text_buffer, g_0098f634, ((Club *)*(s32 *)(match + 28))->short_name_gender, ((Club *)*(s32 *)(match + 28))->short_name_gender, (s32)((Club *)*(s32 *)(match + 28))->short_name);
                         } else {
                             if (value_28 == 0 && *(s8 *)(match + 62) == 1) {
-                                format_text(text_buffer, g_0098f634, *(s8 *)(*(s32 *)(match + 32) + 82), *(s8 *)(*(s32 *)(match + 32) + 82), *(s32 *)(match + 32) + 56);
+                                format_text(text_buffer, g_0098f634, ((Club *)*(s32 *)(match + 32))->short_name_gender, ((Club *)*(s32 *)(match + 32))->short_name_gender, (s32)((Club *)*(s32 *)(match + 32))->short_name);
                             } else {
                                 format_text(text_buffer, g_0098f610);
                             }
@@ -437,9 +437,9 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                     if (arguments_6 == value_27) {
                         format_text(text_buffer, g_0098f5dc, arguments_6, value_27);
                     } else if (arguments_6 > value_27) {
-                        format_text(text_buffer, g_0098f594, *(s8 *)(*(s32 *)(match + 28) + 82), *(s8 *)(*(s32 *)(match + 28) + 82), *(s32 *)(match + 28) + 56, arguments_6, value_27);
+                        format_text(text_buffer, g_0098f594, ((Club *)*(s32 *)(match + 28))->short_name_gender, ((Club *)*(s32 *)(match + 28))->short_name_gender, (s32)((Club *)*(s32 *)(match + 28))->short_name, arguments_6, value_27);
                     } else {
-                        format_text(text_buffer, g_0098f594, *(s8 *)(*(s32 *)(match + 32) + 82), *(s8 *)(*(s32 *)(match + 32) + 82), *(s32 *)(match + 32) + 56, value_27, arguments_6);
+                        format_text(text_buffer, g_0098f594, ((Club *)*(s32 *)(match + 32))->short_name_gender, ((Club *)*(s32 *)(match + 32))->short_name_gender, (s32)((Club *)*(s32 *)(match + 32))->short_name, value_27, arguments_6);
                     }
                     ((SearchEditSession *)&screens)->add_label(table, 1, *(s32 *)frame.row, 1, 0, 1, 2, text_colour, text_buffer);
                 }
@@ -560,12 +560,12 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
             }
             if ((s16)(*(s16 *)(match + 56) & 2048) != 0) {
                 if (count != 0) {
-                    value_23 = *(s32 *)(match + 28);
-                    arguments_5 = *(s8 *)(value_23 + 82);
+                    value_23 = (Club *)*(s32 *)(match + 28);
+                    arguments_5 = value_23->short_name_gender;
                     if (count_3 != 0) {
-                        format_text(text_buffer, g_0098f24c, arguments_5, arguments_5, value_23 + 56);
+                        format_text(text_buffer, g_0098f24c, arguments_5, arguments_5, (s32)value_23->short_name);
                     } else {
-                        format_text(text_buffer, g_0098f1f8, arguments_5, arguments_5, value_23 + 56);
+                        format_text(text_buffer, g_0098f1f8, arguments_5, arguments_5, (s32)value_23->short_name);
                     }
                     ((SearchEditSession *)&screens)->add_label(table, 1, *(s32 *)frame.row, 1, 0, 1, 2, text_colour, text_buffer);
                 }
@@ -574,12 +574,12 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
             }
             if ((s16)(*(s16 *)(match + 56) & 0x1000) != 0) {
                 if (count != 0) {
-                    value_22 = *(s32 *)(match + 32);
-                    arguments_4 = *(s8 *)(value_22 + 82);
+                    value_22 = (Club *)*(s32 *)(match + 32);
+                    arguments_4 = value_22->short_name_gender;
                     if (count_3 != 0) {
-                        format_text(text_buffer, g_0098f24c, arguments_4, arguments_4, value_22 + 56);
+                        format_text(text_buffer, g_0098f24c, arguments_4, arguments_4, (s32)value_22->short_name);
                     } else {
-                        format_text(text_buffer, g_0098f1f8, arguments_4, arguments_4, value_22 + 56);
+                        format_text(text_buffer, g_0098f1f8, arguments_4, arguments_4, (s32)value_22->short_name);
                     }
                     ((SearchEditSession *)&screens)->add_label(table, 1, *(s32 *)frame.row, 1, 0, 1, 2, text_colour, text_buffer);
                 }
@@ -597,7 +597,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                 frame.game_date_2 = *(s32 *)&game_date;
                 frame.value_2 = game_year_2;
                 frame.value = 2;
-                ((T *)fixture_manager)->collect_fixtures_in_window((u32)&frame.value_2, (u32)&frame.game_date_2, (u32)&frame.value, 0, -1, -1, -1, *(s32 *)club_2, *(s32 *)*(s32 *)(u8 (*)[8])(s32)&text_3[8], -1, -1, -1, 1, (u32)&list, 1, -2, frame.out_weather[4], 1);
+                ((T *)fixture_manager)->collect_fixtures_in_window((u32)&frame.value_2, (u32)&frame.game_date_2, (u32)&frame.value, 0, -1, -1, -1, club_2->id, *(s32 *)*(s32 *)(u8 (*)[8])(s32)&text_3[8], -1, -1, -1, 1, (u32)&list, 1, -2, frame.out_weather[4], 1);
                 if (*(s16 *)&list != 0) {
                     ((CompUtil *)&text_5)->clear_comp_text();
                     *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
@@ -624,7 +624,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                                     }
                                     ((CompText *)&text_5)->add_replacement((char *)(*(s32 *)(item + 32) + 56), 2005, *(s32 *)(item + 32));
                                     competition_2 = (Competition *)*(s32 *)(item + 20);
-                                    if (competition_2 != 0 && *(s32 *)(g_00adadfc + *(s32 *)item * 4) != 0 && *(s32 *)competition_2 != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition_2) == 0) {
+                                    if (competition_2 != 0 && *(s32 *)(g_00adadfc + *(s32 *)item * 4) != 0 && competition_2->id != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition_2) == 0) {
                                         if (((Friendly2 *)(T *)g_00ae2c74)->is_club_free_on_date(*(s32 *)(item + 20), (u32)&Date(*(s16 *)(item + 42), *(s16 *)(item + 40))) != 0) {
                                             ((CompText *)&text_5)->add_replacement(frame.out_3, 2000, *(s32 *)(item + 20));
                                         }
@@ -649,7 +649,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
             if (count != 0) {
                 game_date_4 = (Club *)*(s32 *)&game_date;
                 person_2 = g_00ae2c94;
-                Date o_frame_6c = *(Date *)&game_date;
+                Date o_frame_6c = *&game_date;
                 if (o_frame_6c.year == o_frame_2c.year && (s16)(s32)game_date_4 == o_frame_2c.day) {
                     format_text(text_buffer, g_0098f148);
                 } else {
@@ -661,7 +661,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                 value_20 = pointer_3[1];
                 *(s32 *)&frame__198 = *pointer_3;
                 *(s32 *)((u8 *)&frame__198 + 4) = value_20;
-                if (date_later((u32)(u8 *)&frame__198, (u32)&o_frame_2c) != 0) {
+                if (date_later((u32)&frame__198, (u32)&o_frame_2c) != 0) {
                     match_weather->get_match_weather((u32)frame.out_weather, (Preferences *)match);
                     match_weather->format_weather(text_buffer, (u32)frame.out_weather);
                 } else {
@@ -672,7 +672,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
             game_date_3 = (Club *)*(s32 *)&game_date;
             person = g_00ae2c94;
             *(s32 *)frame.row += 1;
-            Date &date_2 = *(new (text_3) Date(*(Date *)&game_date));
+            Date &date_2 = *(new (text_3) Date(*&game_date));
             if (*(s16 *)((u8 *)&date_2 + 2) == o_frame_2c.year && (s16)(s32)game_date_3 == o_frame_2c.day) {
                 if (count != 0) {
                     format_text(text_buffer, g_0098f0fc);
@@ -682,7 +682,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                     value_19 = pointer_2[1];
                     *(s32 *)&frame__1b8 = *pointer_2;
                     *(s32 *)((u8 *)&frame__1b8 + 4) = value_19;
-                    if (date_later((u32)(u8 *)&frame__1b8, (u32)&o_frame_2c) != 0) {
+                    if (date_later((u32)&frame__1b8, (u32)&o_frame_2c) != 0) {
                         match_weather->get_match_weather((u32)frame.out_weather, (Preferences *)match);
                         ((T *)match_weather)->format_pitch_condition((u32)text_buffer, ((T *)match_weather)->get_pitch_condition((u32)frame.out_weather, match));
                     } else {
@@ -750,7 +750,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                                     } else if ((s8)(*(s8 *)value_12 & 2) != 0) {
                                         goto L352_l;
                                     }
-                                    compose_person_name((s32)player->first_name, (s32)player->second_name, (s32)player->common_name, frame.arguments, 120, 1, *(s32 *)player);
+                                    compose_person_name((s32)player->first_name, (s32)player->second_name, (s32)player->common_name, frame.arguments, 120, 1, player->id);
                                     switch (j) {
                                     case 0:
                                         if ((s32)club != (s32)player->national_job_nation) {

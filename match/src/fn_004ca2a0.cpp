@@ -12,8 +12,8 @@ char *ContractManager::find_blocked_approach(Person *person, u32 other_person, C
     if (self[10] == 0u) {
         return (char *)self[10];
     }
-    frame[0] = *(u32 *)person;
-    frame[1] = *(u32 *)club;
+    frame[0] = person->id;
+    frame[1] = club->id;
     frame[2] = *(u32 *)other_person;
-    return (char *)here::fn_00946464((void *)frame, self[10], self[11], 0x15, (void *)(u8 *)(u32)here::fn_004dc970);
+    return (char *)here::fn_00946464((void *)frame, self[10], self[11], 0x15, (void *)(u32)here::fn_004dc970);
 }

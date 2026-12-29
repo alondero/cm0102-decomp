@@ -21,7 +21,7 @@ u32 PlayerStats::archive_club_stats(s32 club_block)
         if ((u32)nation_season_table + here::fn_00669360((s32)club) * 72 == club_block) {
             for (s32 j = 0; j < 50; j++) {
                 person = club->squad[j];
-                if (person != 0 && person->player != 0 && *(s32 *)person < person_count && (contract_manager_2->find_second_contract(person) == 0 || person->club == club)) {
+                if (person != 0 && person->player != 0 && person->id < person_count && (contract_manager_2->find_second_contract(person) == 0 || person->club == club)) {
                     archive_season_stats(person, -1, 0, 0, -1, 0);
                 }
             }

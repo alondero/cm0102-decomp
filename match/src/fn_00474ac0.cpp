@@ -44,7 +44,7 @@ u32 click_tournament_invite(s32 item)
                 ((NewsObject *)*(s32 *)g_00b7431c)->set_news_value(person, message_index, 3, 4, 0);
             }
             Message message(10, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)*(s32 *)tournament);
+            ((NewsObject *)&message)->set_value(0, ((Club *)*(s32 *)tournament)->id);
             ((NewsObject *)&message)->set_value(1, *(s32 *)club);
             ((NewsObject *)&message)->set_value(2, *(s16 *)(tournament + 4));
             ((NewsObject *)&message)->set_value(3, *(u16 *)(tournament + 6));

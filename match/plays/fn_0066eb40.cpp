@@ -86,7 +86,7 @@ u32 load_language(s32 language, s32 show_progress)
         }
         language_strings_8 = language_strings;
         if (language_strings_8 != 0) {
-            delete[] (fn_0066f4c0_0066ea10 *)(s32)language_strings_8;
+            delete[] (fn_0066f4c0_0066ea10 *)language_strings_8;
             language_strings = 0;
         }
         current_language_2 = -1;
@@ -129,8 +129,8 @@ u32 load_language(s32 language, s32 show_progress)
                 read_file((u32)&translation_count, 4, 1, result);
                 read_file((u32)&language_count, 4, 1, result);
                 if (file_signature == -0xe00000f) {
-                    translation_count = (*(u32 *)&translation_count & 0xff0000 | *(u32 *)&translation_count >> 16) >> 8 | (*(u32 *)&translation_count * 0x10000 | *(u32 *)&translation_count & 0xff00) * 256;
-                    language_count_2 = (*(u32 *)&language_count & 0xff0000 | *(u32 *)&language_count >> 16) >> 8 | (*(u32 *)&language_count * 0x10000 | *(u32 *)&language_count & 0xff00) * 256;
+                    translation_count = ((u32)translation_count & 0xff0000 | (u32)translation_count >> 16) >> 8 | ((u32)translation_count * 0x10000 | (u32)translation_count & 0xff00) * 256;
+                    language_count_2 = ((u32)language_count & 0xff0000 | (u32)language_count >> 16) >> 8 | ((u32)language_count * 0x10000 | (u32)language_count & 0xff00) * 256;
                     language_count = language_count_2;
                 } else {
                     language_count_2 = language_count;
@@ -162,7 +162,7 @@ u32 load_language(s32 language, s32 show_progress)
                             language_strings_7 = 0;
                             if (language != 0) {
                                 translation_count_3 = translation_count;
-                                language_strings_7 = (char *)(u32)(new fn_0066f4c0_0066ea10[translation_count_3]);
+                                language_strings_7 = (char *)new fn_0066f4c0_0066ea10[translation_count_3];
                                 value_2 = 0;
                                 language_strings = language_strings_7;
                                 if (language_strings_7 == 0) {
@@ -179,7 +179,7 @@ u32 load_language(s32 language, s32 show_progress)
                                     strcpy(language_name, text_5);
                                     language_strings_6 = language_strings;
                                     if (language_strings_6 != 0) {
-                                        delete[] (fn_0066f4c0_0066ea10 *)(s32)language_strings_6;
+                                        delete[] (fn_0066f4c0_0066ea10 *)language_strings_6;
                                         language_strings = 0;
                                     }
                                     current_language_2 = -1;

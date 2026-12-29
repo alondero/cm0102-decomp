@@ -2,18 +2,18 @@
 
 Club *ContractManager::find_offer(Club *first, Club *second)
 {
-    u32 self = (u32)this;
+    ContractManager *self = this;
     LinkedList *list;
     Club **current;
     Club *a;
     Club *b;
-    list = (LinkedList *)*(u32 *)(self + 0x34u);
+    list = self->offer_list;
     if (list == 0) {
         return 0;
     }
     current = (Club **)list->field_2;
     list->field_a = (ListNode *)current;
-    list = (LinkedList *)*(u32 *)(self + 0x34u);
+    list = self->offer_list;
     current = (Club **)list->next_item();
     if (current == 0) {
         return 0;
@@ -24,7 +24,7 @@ Club *ContractManager::find_offer(Club *first, Club *second)
         if (*current == a && current[1] == b) {
             return (Club *)current;
         }
-        list = (LinkedList *)*(u32 *)(self + 0x34u);
+        list = self->offer_list;
         current = (Club **)list->next_item();
     } while (current != 0);
     return 0;

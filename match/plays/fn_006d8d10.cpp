@@ -263,7 +263,7 @@ char *MatchEvents::format_commentary_text(s32 record, TacticsScreens2 *teams, s3
                                 value_38 = *(s8 *)(record + 6);
                                 if (*(s8 *)(i + (s32)source_text + 2) == 50) {
                                     if (value_38 != 0) {
-                                        club_id_2 = *(s32 *)teams;
+                                        club_id_2 = teams->field_0;
                                     } else {
                                         club_id_2 = teams->club_id;
                                     }
@@ -272,7 +272,7 @@ char *MatchEvents::format_commentary_text(s32 record, TacticsScreens2 *teams, s3
                                     if (value_38 != 0) {
                                         club_id = teams->club_id;
                                     } else {
-                                        club_id = *(s32 *)teams;
+                                        club_id = teams->field_0;
                                     }
                                     club = &clubs[club_id];
                                 }

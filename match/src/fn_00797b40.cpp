@@ -8,7 +8,7 @@ s8 League::update_for_date_oceania_club_champ(s32 date, NewsObject2 *fixture)
 {
     s32 value;
     s32 unused = *(s32 *)(date + 4);
-    Date unused_2 = *(Date *)(s32 *)date;
+    Date unused_2 = *(Date *)date;
     Date draw_date(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 draw_year = draw_date.year;
     *(Words2 *)&value = *(Words2 *)date;
@@ -19,7 +19,7 @@ s8 League::update_for_date_oceania_club_champ(s32 date, NewsObject2 *fixture)
     *(Words2 *)&value = *(Words2 *)date;
     if (*(s16 *)((u8 *)&value + 2) == draw_year && (s16)value == (s16)draw_day && this->is_stage_created == 0 && fixture == 0) {
         choose_oceania_entrants();
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         if (create_table_entries_oceania_club_champ() == 0) {
             REPORT_ERROR(oceania_club_champ_source, 541);
             return (s8)1;

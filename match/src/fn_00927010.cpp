@@ -27,7 +27,7 @@ u32 League::collect_entrants_wel_lge_cup()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == WELSH_PREMIER_DIVISION) {
+            if (division != 0 && division->id == WELSH_PREMIER_DIVISION) {
                 count++;
                 ((s32 *)this->entry_list)[count - 1] = (s32)club;
             }

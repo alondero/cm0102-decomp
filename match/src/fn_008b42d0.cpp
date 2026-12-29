@@ -48,7 +48,7 @@ void TrainingManager::update_position_learning(Person *person)
         }
     }
     if (position != 0 && position != 0x2000) {
-        *(s32 *)&out_first[12] = *(s32 *)person;
+        *(s32 *)&out_first[12] = person->id;
         *(s16 *)&out_first[16] = position;
         *(s8 *)&out_first[18] = 1;
         set_learning_progress_rate((u32)&out_first[12], 1);
@@ -81,7 +81,7 @@ L14_l:;
         }
     }
     if (side != 0 && side != 0x4000) {
-        *(s32 *)&out_first[12] = *(s32 *)person;
+        *(s32 *)&out_first[12] = person->id;
         *(s16 *)&out_first[16] = side;
         *(s8 *)&out_first[18] = 1;
         set_learning_progress_rate((u32)&out_first[12], 1);

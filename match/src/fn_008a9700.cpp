@@ -27,12 +27,12 @@ u32 TacticsScreens::save_formation_file(char *path, Person *manager)
         saved = ((Formation *)((s32)this + 3652))->save_formation(path, 1, 0);
         strcpy(author, text);
     } else {
-        s32 value = (s32)this + 3652;
-        saved = ((Formation *)value)->save_formation(path, 1, 0);
-        if (saved != 0 && this->match_engine != 0 && is_managed_by_current_human((Club *)*(s32 *)this, 0, 1) != 0) {
-            ((HumanManager *)*(s32 *)g_00b63c98)->choose_active_profile(this->field_8, (Club *)*(s32 *)this, 0);
-            club_formation = (char *)((HumanManager *)*(s32 *)g_00b63c98)->get_current_tactics((Person *)*(s32 *)(*(s32 *)this + 207));
-            s32 value_2 = strcmp((char *)(s8 *)value, club_formation);
+        Formation *value = (Formation *)((s32)this + 3652);
+        saved = value->save_formation(path, 1, 0);
+        if (saved != 0 && this->match_engine != 0 && is_managed_by_current_human(this->field_0, 0, 1) != 0) {
+            ((HumanManager *)*(s32 *)g_00b63c98)->choose_active_profile(this->field_8, this->field_0, 0);
+            club_formation = (char *)((HumanManager *)*(s32 *)g_00b63c98)->get_current_tactics(this->field_0->manager);
+            s32 value_2 = strcmp((char *)value, club_formation);
             if (value_2 == 0) {
                 memcpy((s32 *)club_formation, (s32 *)value, 0x18e3);
             }

@@ -28,8 +28,8 @@ void draw_friendly_invite()
     screens.draw_heading(text_buffer, 1);
     draw_menubar(4, 0);
     ((Date *)friendly)->format_long_weekday_date(text, 200, 255);
-    format_text(text_buffer, g_00990ff8, *(s8 *)(friendly[3] + 82), *(s8 *)(friendly[3] + 82), 100, friendly[3] + 56, text);
-    draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, friendly[3] + 56, 2005, friendly[3], 0);
+    format_text(text_buffer, g_00990ff8, ((Club *)friendly[3])->short_name_gender, ((Club *)friendly[3])->short_name_gender, 100, (s32)((Club *)friendly[3])->short_name, text);
+    draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, (s32)((Club *)friendly[3])->short_name, 2005, friendly[3], 0);
     s32 table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(100, 555, 790, 590, 3, (u32)&value, 1, 0, 1, 0, -1);
     format_text(text_buffer, g_009880a8);
     ((T *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);

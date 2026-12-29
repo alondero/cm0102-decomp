@@ -145,17 +145,17 @@ void ManagerManager::reset_club_boards()
                 physios[2] = 0;
                 club = clubs_2;
             }
-            ((T *)(*(s32 *)this + value_2 + 65))->copy_date((u32)frame.text_2, (s32)((Date *)frame.text)->set_date(23, 6, 1971, -1));
-            *(s16 *)(*(s32 *)this + value_2 + 14) = 0;
-            *(s32 *)(*(s32 *)this + value_2 + 44) = 0;
-            ((T *)(*(s32 *)this + value_2 + 24))->copy_date((u32)frame.text_3, (u32)&game_date);
-            *(s8 *)(*(s32 *)this + value_2) = 0;
-            *(double *)(*(s32 *)this + value_2 + 48) = (double)(club->reputation * club->reputation) * 0.25;
-            text_10 = (char *)*(s32 *)this;
+            ((T *)((s32)this->club_records + value_2 + 65))->copy_date((u32)frame.text_2, (s32)((Date *)frame.text)->set_date(23, 6, 1971, -1));
+            *(s16 *)((s32)this->club_records + value_2 + 14) = 0;
+            *(s32 *)((s32)this->club_records + value_2 + 44) = 0;
+            ((T *)((s32)this->club_records + value_2 + 24))->copy_date((u32)frame.text_3, (u32)&game_date);
+            *(s8 *)((s32)this->club_records + value_2) = 0;
+            *(double *)((s32)this->club_records + value_2 + 48) = (double)(club->reputation * club->reputation) * 0.25;
+            text_10 = this->club_records;
             *(s32 *)((s32)text_10 + value_2 + 56) = 0;
             *(s32 *)((s32)text_10 + value_2 + 60) = 0;
             if (get_acting_manager(club) != 0) {
-                ((T *)(*(s32 *)club * 73 + *(s32 *)this + 32))->copy_date((u32)frame.text_5, (s32)((Date *)frame.text_4)->set_date(23, 7, 1971, -1));
+                ((T *)(club->id * 73 + (s32)this->club_records + 32))->copy_date((u32)frame.text_5, (s32)((Date *)frame.text_4)->set_date(23, 7, 1971, -1));
                 if (get_acting_manager(club)->non_player == 0 && is_managed_by_human(club, 0, 1, 0, 0) == 0) {
                     current_reputation = (double)club->reputation;
                 } else if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
@@ -198,102 +198,102 @@ void ManagerManager::reset_club_boards()
                 }
                 number_2 = current_reputation / number_3 * 7500.0;
                 *(float *)&frame.out_info[8] = (double)random_below(500) + number_2;
-                *(s16 *)(*(s32 *)this + value_2 + 6) = (s32)(*(float *)&frame.out_info[8] - (double)random_below(500));
-                value_9 = *(s16 *)(*(s32 *)this + value_2 + 6);
+                *(s16 *)((s32)this->club_records + value_2 + 6) = (s32)(*(float *)&frame.out_info[8] - (double)random_below(500));
+                value_9 = *(s16 *)((s32)this->club_records + value_2 + 6);
                 if (value_9 < 0x1676) {
-                    *(s16 *)(*(s32 *)this + value_2 + 6) = random_below(750) + 0x1676;
+                    *(s16 *)((s32)this->club_records + value_2 + 6) = random_below(750) + 0x1676;
                 } else if (value_9 > 0x251c) {
-                    *(s16 *)(*(s32 *)this + value_2 + 6) = 0x2710 - random_below(500);
+                    *(s16 *)((s32)this->club_records + value_2 + 6) = 0x2710 - random_below(500);
                 }
                 *(s32 *)&frame.out_info[8] = random_below(500);
                 number_6 = (double)*(s32 *)&frame.out_info[8] + number_2;
                 *(s32 *)&frame.out_info[8] = random_below(500);
-                *(s16 *)(*(s32 *)this + value_2 + 8) = (s32)(number_6 - (double)*(s32 *)&frame.out_info[8]);
-                text_9 = (char *)*(s32 *)this;
+                *(s16 *)((s32)this->club_records + value_2 + 8) = (s32)(number_6 - (double)*(s32 *)&frame.out_info[8]);
+                text_9 = this->club_records;
                 value_8 = *(s16 *)((s32)text_9 + value_2 + 8);
                 value_7 = (s32)text_9 + value_2 + 8;
                 if (value_8 < 0x1676) {
-                    *(s16 *)(*(s32 *)this + value_2 + 8) = random_below(500) + 0x1676;
+                    *(s16 *)((s32)this->club_records + value_2 + 8) = random_below(500) + 0x1676;
                 } else if (value_8 > 0x2710) {
                     *(s16 *)value_7 = 0x2710;
                 }
                 *(s32 *)&frame.out_info[8] = random_below(1750);
                 number_5 = (double)*(s32 *)&frame.out_info[8] + number_2;
                 *(s32 *)&frame.out_info[8] = random_below(500);
-                *(s16 *)(*(s32 *)this + value_2 + 10) = (s32)(number_5 - (double)*(s32 *)&frame.out_info[8]);
-                text_8 = (char *)*(s32 *)this;
+                *(s16 *)((s32)this->club_records + value_2 + 10) = (s32)(number_5 - (double)*(s32 *)&frame.out_info[8]);
+                text_8 = this->club_records;
                 value_5 = (s32)text_8 + value_2 + 10;
                 value_6 = *(s16 *)((s32)text_8 + value_2 + 10);
                 if (value_6 < 0x157c) {
-                    *(s16 *)(*(s32 *)this + value_2 + 10) = random_below(250) + 0x157c;
+                    *(s16 *)((s32)this->club_records + value_2 + 10) = random_below(250) + 0x157c;
                 } else if (value_6 > 0x2710) {
                     *(s16 *)value_5 = 0x2710;
                 }
                 *(s32 *)&frame.out_info[8] = random_below(2500);
                 number = (double)*(s32 *)&frame.out_info[8] + number_2;
                 *(s32 *)&frame.out_info[8] = random_below(500);
-                *(s16 *)(*(s32 *)this + value_2 + 12) = (s32)(number - (double)*(s32 *)&frame.out_info[8]);
-                text_7 = (char *)*(s32 *)this;
+                *(s16 *)((s32)this->club_records + value_2 + 12) = (s32)(number - (double)*(s32 *)&frame.out_info[8]);
+                text_7 = this->club_records;
                 value_3 = (s32)text_7 + value_2 + 12;
                 value_4 = *(s16 *)((s32)text_7 + value_2 + 12);
                 if (value_4 < 0x157c) {
-                    *(s16 *)(*(s32 *)this + value_2 + 12) = random_below(250) + 0x157c;
+                    *(s16 *)((s32)this->club_records + value_2 + 12) = random_below(250) + 0x157c;
                 } else if (value_4 > 0x2710) {
                     *(s16 *)value_3 = 0x2710;
                 }
-                *(s16 *)(*(s32 *)this + value_2 + 16) = 0;
-                *(s16 *)(*(s32 *)this + value_2 + 18) = 0;
-                *(s16 *)(*(s32 *)this + value_2 + 20) = 0;
-                *(s16 *)(*(s32 *)this + value_2 + 22) = 0;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 254;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 253;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 251;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 247;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 239;
-                *(s8 *)(*(s32 *)this + value_2 + 4) = 0;
-                *(s8 *)(*(s32 *)this + value_2 + 3) = *(s8 *)(*(s32 *)this + value_2 + 3) & 225;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 223;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 191;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = ((Bits0_7 *)(*(s32 *)this + value_2 + 2))->field;
-                *(s32 *)(*(s32 *)this + value_2 + 40) = 0;
-                *(s8 *)(*(s32 *)this + value_2 + 5) = 0;
-                *(s8 *)(*(s32 *)this + value_2 + 3) = *(s8 *)(*(s32 *)this + value_2 + 3) & 254;
-                *(s8 *)(*(s32 *)this + value_2 + 64) = ((Bits0_3 *)(*(s32 *)this + value_2 + 64))->field;
-                *(s8 *)(*(s32 *)this + value_2 + 64) = *(s8 *)(*(s32 *)this + value_2 + 64) & 248;
+                *(s16 *)((s32)this->club_records + value_2 + 16) = 0;
+                *(s16 *)((s32)this->club_records + value_2 + 18) = 0;
+                *(s16 *)((s32)this->club_records + value_2 + 20) = 0;
+                *(s16 *)((s32)this->club_records + value_2 + 22) = 0;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 254;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 253;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 251;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 247;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 239;
+                *(s8 *)((s32)this->club_records + value_2 + 4) = 0;
+                *(s8 *)((s32)this->club_records + value_2 + 3) = *(s8 *)((s32)this->club_records + value_2 + 3) & 225;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 223;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 191;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = ((Bits0_7 *)((s32)this->club_records + value_2 + 2))->field;
+                *(s32 *)((s32)this->club_records + value_2 + 40) = 0;
+                *(s8 *)((s32)this->club_records + value_2 + 5) = 0;
+                *(s8 *)((s32)this->club_records + value_2 + 3) = *(s8 *)((s32)this->club_records + value_2 + 3) & 254;
+                *(s8 *)((s32)this->club_records + value_2 + 64) = ((Bits0_3 *)((s32)this->club_records + value_2 + 64))->field;
+                *(s8 *)((s32)this->club_records + value_2 + 64) = *(s8 *)((s32)this->club_records + value_2 + 64) & 248;
                 reset_club_board_state(club, 1);
             } else if (get_linked_club(club, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info == 0) {
-                *(s16 *)(*(s32 *)this + value_2 + 6) = 0x1388;
-                *(s16 *)(*(s32 *)this + value_2 + 8) = 0x1388;
-                *(s16 *)(*(s32 *)this + value_2 + 10) = 0x1388;
-                *(s16 *)(*(s32 *)this + value_2 + 12) = 0x1388;
-                *(s16 *)(*(s32 *)this + value_2 + 14) = 16;
-                *(s16 *)(*(s32 *)this + value_2 + 16) = 0;
-                *(s16 *)(*(s32 *)this + value_2 + 18) = 0;
-                *(s16 *)(*(s32 *)this + value_2 + 20) = 0;
-                *(s16 *)(*(s32 *)this + value_2 + 22) = 0;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 254;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 253;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 251;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 247;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 239;
-                *(s8 *)(*(s32 *)this + value_2 + 4) = 0;
-                *(s8 *)(*(s32 *)this + value_2 + 3) = *(s8 *)(*(s32 *)this + value_2 + 3) & 225;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 223;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = *(s8 *)(*(s32 *)this + value_2 + 2) & 191;
-                *(s8 *)(*(s32 *)this + value_2 + 2) = ((Bits0_7 *)(*(s32 *)this + value_2 + 2))->field;
-                *(s32 *)(*(s32 *)this + value_2 + 40) = 0;
-                *(s8 *)(*(s32 *)this + value_2 + 5) = 0;
-                *(s8 *)(*(s32 *)this + value_2 + 3) = *(s8 *)(*(s32 *)this + value_2 + 3) & 254;
-                *(s8 *)(*(s32 *)this + value_2 + 64) = ((Bits0_3 *)(*(s32 *)this + value_2 + 64))->field;
-                *(s8 *)(*(s32 *)this + value_2 + 64) = *(s8 *)(*(s32 *)this + value_2 + 64) & 248;
+                *(s16 *)((s32)this->club_records + value_2 + 6) = 0x1388;
+                *(s16 *)((s32)this->club_records + value_2 + 8) = 0x1388;
+                *(s16 *)((s32)this->club_records + value_2 + 10) = 0x1388;
+                *(s16 *)((s32)this->club_records + value_2 + 12) = 0x1388;
+                *(s16 *)((s32)this->club_records + value_2 + 14) = 16;
+                *(s16 *)((s32)this->club_records + value_2 + 16) = 0;
+                *(s16 *)((s32)this->club_records + value_2 + 18) = 0;
+                *(s16 *)((s32)this->club_records + value_2 + 20) = 0;
+                *(s16 *)((s32)this->club_records + value_2 + 22) = 0;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 254;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 253;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 251;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 247;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 239;
+                *(s8 *)((s32)this->club_records + value_2 + 4) = 0;
+                *(s8 *)((s32)this->club_records + value_2 + 3) = *(s8 *)((s32)this->club_records + value_2 + 3) & 225;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 223;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = *(s8 *)((s32)this->club_records + value_2 + 2) & 191;
+                *(s8 *)((s32)this->club_records + value_2 + 2) = ((Bits0_7 *)((s32)this->club_records + value_2 + 2))->field;
+                *(s32 *)((s32)this->club_records + value_2 + 40) = 0;
+                *(s8 *)((s32)this->club_records + value_2 + 5) = 0;
+                *(s8 *)((s32)this->club_records + value_2 + 3) = *(s8 *)((s32)this->club_records + value_2 + 3) & 254;
+                *(s8 *)((s32)this->club_records + value_2 + 64) = ((Bits0_3 *)((s32)this->club_records + value_2 + 64))->field;
+                *(s8 *)((s32)this->club_records + value_2 + 64) = *(s8 *)((s32)this->club_records + value_2 + 64) & 248;
                 if (is_in_running_competition(club) == 0) {
                     if (is_human_club(club) == 0) {
-                        text_6 = (char *)(g_00adadfc);
+                        text_6 = (char *)g_00adadfc;
                         if (text_6 != 0) {
                             division = club->division;
                             if (division != 0) {
                                 nation = club->nation;
-                                if (nation == 0 || ((s32 *)text_6)[*(s32 *)division] == 0 || ((Bits0_2 *)(s32)&nation->league_selected)->field == 0) {
+                                if (nation == 0 || ((s32 *)text_6)[division->id] == 0 || ((Bits0_2 *)&nation->league_selected)->field == 0) {
                                     goto L77_l;
                                 }
                             } else {

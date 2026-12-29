@@ -2,7 +2,7 @@
 
 TacticsScreens2 *TacticsScreens2::copy_from(TacticsScreens2 *other)
 {
-    s32 self = (s32)this;
+    TacticsScreens2 *self = this;
     MatchScreens *match_screens;
     s16 *count;
     s16 *count_2;
@@ -16,51 +16,51 @@ TacticsScreens2 *TacticsScreens2::copy_from(TacticsScreens2 *other)
     s16 *count_10;
     s16 *count_11;
     s16 *count_12;
-    s32 offset = (s32)other - self;
-    *(s32 *)self = *(s32 *)other;
-    *(s32 *)(self + 4) = other->club_id;
-    *(s16 *)(self + 8) = other->field_8;
-    *(s16 *)(self + 10) = other->field_a;
-    count_12 = (s16 *)(self + 12);
+    s32 offset = (s32)other - (s32)self;
+    self->field_0 = other->field_0;
+    self->club_id = other->club_id;
+    self->field_8 = other->field_8;
+    self->field_a = other->field_a;
+    count_12 = self->zone_totals;
     for (s32 left = 5; left != 0; left--) {
         *count_12 = *(s16 *)((s32)count_12 + offset);
         count_12++;
     }
-    count_11 = (s16 *)(self + 22);
+    count_11 = (s16 *)((s32)self + 22);
     for (s32 left_2 = 5; left_2 != 0; left_2--) {
         *count_11 = *(s16 *)((s32)count_11 + offset);
         count_11++;
     }
-    count_10 = (s16 *)(self + 32);
+    count_10 = (s16 *)((s32)self + 32);
     for (s32 left_3 = 5; left_3 != 0; left_3--) {
         *count_10 = *(s16 *)((s32)count_10 + offset);
         count_10++;
     }
-    count_9 = (s16 *)(self + 42);
+    count_9 = (s16 *)((s32)self + 42);
     for (s32 left_4 = 5; left_4 != 0; left_4--) {
         *count_9 = *(s16 *)((s32)count_9 + offset);
         count_9++;
     }
-    *(s32 *)(self + 52) = other->attendance;
-    *(s32 *)(self + 56) = other->field_38;
-    *(s32 *)(self + 60) = other->field_3c;
-    count_8 = (s32 *)(self + 64);
+    self->attendance = other->attendance;
+    self->field_38 = other->field_38;
+    self->field_3c = other->field_3c;
+    count_8 = &self->field_40;
     for (s32 left_5 = 3; left_5 != 0; left_5--) {
         *count_8 = *(s32 *)((s32)count_8 + offset);
         count_8++;
     }
-    *(s8 *)(self + 76) = other->field_4c;
-    *(s16 *)(self + 77) = other->field_4d;
-    *(s16 *)(self + 79) = other->field_4f;
-    *(s16 *)(self + 81) = other->field_51;
-    *(s32 *)(self + 83) = other->field_53;
-    count_7 = (s32 *)(self + 87);
+    self->field_4c = other->field_4c;
+    self->field_4d = other->field_4d;
+    self->field_4f = other->field_4f;
+    self->field_51 = other->field_51;
+    self->field_53 = other->field_53;
+    count_7 = (s32 *)((s32)self + 87);
     for (s32 left_6 = 50; left_6 != 0; left_6--) {
         *count_7 = *(s32 *)((s32)count_7 + offset);
         count_7++;
     }
     s32 value = (s32)other + 290;
-    s32 value_2 = self + 288;
+    s32 value_2 = (s32)&self->field_120;
     for (s32 left_7 = 2; left_7 != 0; left_7--) {
         s32 value_3 = value - 3;
         s32 value_4 = value_2 - 1;
@@ -142,11 +142,11 @@ TacticsScreens2 *TacticsScreens2::copy_from(TacticsScreens2 *other)
         value_2 += 1573;
     }
     s32 value_6 = (s32)other + 3433;
-    s32 value_7 = self + 3433;
+    s32 value_7 = (s32)self + 3433;
     *(s32 *)value_7 = *(s32 *)value_6;
     *(s32 *)(value_7 + 4) = *(s32 *)(value_6 + 4);
     *(s32 *)(value_7 + 8) = *(s32 *)(value_6 + 8);
     *(s8 *)(value_7 + 12) = *(s8 *)(value_6 + 12);
-    *(s32 *)(self + 3446) = other->weather;
-    return (TacticsScreens2 *)self;
+    self->weather = other->weather;
+    return self;
 }

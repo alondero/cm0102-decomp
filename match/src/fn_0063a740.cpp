@@ -17,7 +17,7 @@ u32 League::collect_division_clubs_ire_prm()
     club = clubs_3;
     for (s16 index = 0; index < club_count; index = index + 1, club = club + 1) {
         division_2 = club->division;
-        if (division_2 != 0 && *(s32 *)division_2 == IRISH_PREMIER_DIVISION) {
+        if (division_2 != 0 && division_2->id == IRISH_PREMIER_DIVISION) {
             this->team_count++;
         }
     }
@@ -43,7 +43,7 @@ u32 League::collect_division_clubs_ire_prm()
     if (club_count > 0) {
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == IRISH_PREMIER_DIVISION) {
+            if (division != 0 && division->id == IRISH_PREMIER_DIVISION) {
                 set_table_entry(added++, clubs_2, 0, 0);
                 if (added == this->team_count) {
                     break;

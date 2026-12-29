@@ -11,8 +11,8 @@ u32 compare_by_report_date(s32 left, s32 right)
         char text_cc[200];
         u8 unused_2[12];
     } frame;
-    s32 person;
-    s32 search_report;
+    Person *person;
+    PlayerSearch2 *search_report;
     s32 value;
     s32 result;
     s16 *left_date;
@@ -39,9 +39,9 @@ u32 compare_by_report_date(s32 left, s32 right)
     Date date_2;
     people = (Person *)*(s32 *)g_00ae23bc;
     left_person = &people[*(s32 *)(left + 12)];
-    person = (s32)&people[*(s32 *)(right + 12)];
+    person = &people[*(s32 *)(right + 12)];
     left_report = ((ScoutManager *)*(s32 *)&scout_manager)->find_search_report(left_person);
-    search_report = (s32)((ScoutManager *)*(s32 *)&scout_manager)->find_search_report((Person *)person);
+    search_report = ((ScoutManager *)*(s32 *)&scout_manager)->find_search_report(person);
     if (left_report == 0) {
         if (search_report == 0) {
             list = (Person *)*(s32 *)g_00ae23bc;
@@ -60,7 +60,7 @@ u32 compare_by_report_date(s32 left, s32 right)
         if (left_count > 0) {
             left_date = (s16 *)left_report->get_match_entry((s8)(left_count - 1));
         }
-        right_report = (PlayerSearch2 *)search_report;
+        right_report = search_report;
         right_count = right_report->form_count;
         if (right_count > 0) {
             right_date = (s16 *)right_report->get_match_entry((s8)(right_count - 1));

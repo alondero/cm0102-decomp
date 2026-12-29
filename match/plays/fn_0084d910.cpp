@@ -84,15 +84,15 @@ u32 Cup::pick_cup_entrants()
         top_count = 0;
         do {
             nation_2 = club->nation;
-            if (nation_2 != 0 && *(s32 *)nation_2 == SPAIN && (get_linked_club(club, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0)) {
+            if (nation_2 != 0 && nation_2->id == SPAIN && (get_linked_club(club, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0)) {
                 euro_flag = club->euro_flag;
                 if (euro_flag != -1 && euro_flag != INTER_TOTO_CUP && (s16)euro_count < 20 && (s16)euro_count < 7) {
                     frame.values[(s16)euro_count++] = (s32)club;
                 } else {
                     last_division_4 = club->last_division;
-                    if (last_division_4 != 0 && *(s32 *)last_division_4 == SPANISH_FIRST_DIVISION && (s16)top_count < 20) {
+                    if (last_division_4 != 0 && last_division_4->id == SPANISH_FIRST_DIVISION && (s16)top_count < 20) {
                         frame.values_2[(s16)top_count++] = (s32)club;
-                    } else if (last_division_4 != 0 && *(s32 *)last_division_4 == SPANISH_SECOND_DIVISION) {
+                    } else if (last_division_4 != 0 && last_division_4->id == SPANISH_SECOND_DIVISION) {
                         value_29 = *(s32 *)&frame.out_info[16];
                         if ((s16)value_29 < 22) {
                             value_28 = value_29 + 1;
@@ -143,7 +143,7 @@ u32 Cup::pick_cup_entrants()
                 if (club_2->nation != 0) {
                     last_division_3 = club_2->last_division;
                     if (last_division_3 != 0) {
-                        value_27 = *(s32 *)last_division_3;
+                        value_27 = last_division_3->id;
                         if ((value_27 == SPANISH_SECOND_DIVISION_B || value_27 == SPANISH_SECOND_DIVISION_B1 || value_27 == SPANISH_SECOND_DIVISION_B2 || value_27 == SPANISH_SECOND_DIVISION_B3 || value_27 == SPANISH_SECOND_DIVISION_B4) && (get_linked_club(club_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && club_2->euro_flag == -1) {
                             value_25 = *(s32 *)&frame.out_info[12];
                             *(s32 *)value_26 = (s32)club_2;
@@ -193,7 +193,7 @@ u32 Cup::pick_cup_entrants()
                 if (clubs_3->nation != 0) {
                     last_division_2 = clubs_3->last_division;
                     if (last_division_2 != 0) {
-                        value_18 = *(s32 *)last_division_2;
+                        value_18 = last_division_2->id;
                         if ((value_18 == SPANISH_SECOND_DIVISION_B || value_18 == SPANISH_SECOND_DIVISION_B1 || value_18 == SPANISH_SECOND_DIVISION_B2 || value_18 == SPANISH_SECOND_DIVISION_B3 || value_18 == SPANISH_SECOND_DIVISION_B4) && (get_linked_club(clubs_3, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_3->euro_flag == -1) {
                             value_16 = *(s16 *)&frame.out_info[4];
                             entrants_2 = this->entrants;
@@ -224,10 +224,10 @@ u32 Cup::pick_cup_entrants()
             value_13 = value_14 * 6;
             do {
                 nation = clubs_2->nation;
-                if (nation != 0 && *(s32 *)nation == SPAIN && (get_linked_club(clubs_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_2->euro_flag == -1) {
+                if (nation != 0 && nation->id == SPAIN && (get_linked_club(clubs_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_2->euro_flag == -1) {
                     last_division = clubs_2->last_division;
                     if (last_division != 0) {
-                        value_15 = *(s32 *)last_division;
+                        value_15 = last_division->id;
                         if (value_15 != A_LOWER_DIVISION && value_15 != SPANISH_LOWER_DIVISION) {
                             goto L72_l;
                         }

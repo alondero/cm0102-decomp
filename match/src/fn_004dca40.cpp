@@ -18,7 +18,7 @@ void open_transfer_request_page(Person *person, u32 club)
     u32 choice0 = ((NewsObject *)&o_local_area)->get_value(0u);
     u32 choice2 = ((NewsObject *)&o_local_area)->get_value(2u);
     menu_result = (NewsObject *)screens.open_page((u32)build_transfer_request_page, (char *)(u32)handle_transfer_request_button, 1u, (char *)0u, (char *)0u);
-    if ((u32)menu_result != 0u) {
+    if (menu_result != 0u) {
         screens.set_page_value(0u, (s32)first_value, 0u);
         screens.set_page_value(1u, second_value, 0u);
         screens.set_page_value(2u, choice0, 0u);

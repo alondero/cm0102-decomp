@@ -34,11 +34,11 @@ s32 create_japanese_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_00662b30(year, (s32)&competitions[JAPANESE_J_LEAGUE_1]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_006644c0(year, (s32)&competitions[JAPANESE_J_LEAGUE_2]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_00661d30(year, (s32)&competitions[JAPANESE_EMPEROR_S_CUP]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_00665380(year, (s32)&competitions[JAPANESE_YAMAZAKI_NABISCO_CUP]));
-    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_00665d70(year, (s32)&competitions[JAPANESE_XEROX_SUPER_CUP]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_00662b30(year, (s32)&competitions[JAPANESE_J_LEAGUE_1]);
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_006644c0(year, (s32)&competitions[JAPANESE_J_LEAGUE_2]);
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_00661d30(year, (s32)&competitions[JAPANESE_EMPEROR_S_CUP]);
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)new fn_00665380(year, (s32)&competitions[JAPANESE_YAMAZAKI_NABISCO_CUP]);
+    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)new fn_00665d70(year, (s32)&competitions[JAPANESE_XEROX_SUPER_CUP]);
     Date date(25, 0, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

@@ -12,7 +12,7 @@ u32 TransferManager::list_incoming_club_offers(Club *club, LinkedList *out_list)
     s32 i;
     Club *selling_club;
     s32 unused;
-    s32 offer;
+    TransferOffer *offer;
     s8 stage;
     s32 offer_count;
     count = 0;
@@ -21,9 +21,9 @@ u32 TransferManager::list_incoming_club_offers(Club *club, LinkedList *out_list)
     value = 0;
     if (offer_count > 0) {
         do {
-            offer = ((s32 *)*(s32 *)this)[i];
+            offer = (TransferOffer *)((s32 *)this->field_0)[i];
             if (offer != 0) {
-                stage = *(s8 *)(offer + 44);
+                stage = offer->status;
                 if (stage != 2 && stage != 3 && stage != 20) {
                     if (stage != 15) {
                         if (stage != 16 && stage != 4) {
@@ -38,12 +38,12 @@ u32 TransferManager::list_incoming_club_offers(Club *club, LinkedList *out_list)
                 }
             L10_l:;
                 ;
-                if (*(u8 *)(offer + 46) >= 3) {
+                if ((u8)offer->refusal_count >= 3) {
                     goto L19_l;
                 }
             L11_l:;
                 ;
-                selling_club = club_unless_5((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110));
+                selling_club = club_unless_5((Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110));
                 if (selling_club == club) {
                     if (out_list != 0) {
                         out_list->append_item((u32)&value, 4);

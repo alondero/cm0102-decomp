@@ -21,7 +21,7 @@ s8 is_attribute_known(s32 viewer, s32 person, s8 attribute)
                 if (fog_level != 3) {
                     if (fog_level == 2) {
                         if (attribute != 1 && attribute != 17 && attribute != 21 && attribute != 26 && attribute != 27) {
-                            value_7 = *(s32 *)person % 4;
+                            value_7 = ((Person *)person)->id % 4;
                             switch (value_7) {
                             default:
                                 value = attribute + 3;
@@ -66,7 +66,7 @@ s8 is_attribute_known(s32 viewer, s32 person, s8 attribute)
                         }
                     } else if (fog_level == 1) {
                         if (attribute != fog_level && attribute != 17 && attribute != 21 && attribute != 26 && attribute != 27) {
-                            value_6 = *(s32 *)person % 4;
+                            value_6 = ((Person *)person)->id % 4;
                             switch (value_6) {
                             default:
                                 value = attribute + 3;

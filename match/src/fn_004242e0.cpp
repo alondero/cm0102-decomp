@@ -19,6 +19,6 @@ void League::post_period_winner_news_belgium_awards(u32 *club, s8 period)
     Message o_local_ec(0x11, 0);
     ((NewsObject *)&o_local_ec)->set_value(0, *arg);
     ((NewsObject *)&o_local_ec)->set_value(1, (u32)(s32)period);
-    ((NewsObject *)&o_local_ec)->set_value(2, **(u32 **)(s32)(esi + 1));
-    ((NewsObject *)(T *)*(void **)g_00b7431c)->send_to_division((char *)&o_local_ec, (Competition *)esi[1]);
+    ((NewsObject *)&o_local_ec)->set_value(2, (u32)((Competition *)*(u32 **)(esi + 1))->id);
+    ((NewsObject *)*(void **)g_00b7431c)->send_to_division((char *)&o_local_ec, (Competition *)esi[1]);
 }

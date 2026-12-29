@@ -8,7 +8,7 @@ s8 League::update_for_date_goldcup(s32 date, NewsObject2 *news)
 {
     s32 value;
     s32 unused = *(s32 *)(date + 4);
-    Date unused_2 = *(Date *)(s32 *)date;
+    Date unused_2 = *(Date *)date;
     Date date_2(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 year = date_2.year;
     *(Words2 *)&value = *(Words2 *)date;
@@ -19,7 +19,7 @@ s8 League::update_for_date_goldcup(s32 date, NewsObject2 *news)
     *(Words2 *)&value = *(Words2 *)date;
     if (*(s16 *)((u8 *)&value + 2) == year && (s16)value == (s16)value_2 && this->is_stage_created == 0 && news == 0) {
         choose_national_entrants();
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         if (add_listed_teams() == 0) {
             REPORT_ERROR(goldcup_source, 999);
             return (s8)0;

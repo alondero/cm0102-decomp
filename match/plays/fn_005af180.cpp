@@ -24,7 +24,7 @@ void record_club_date(NationalTeams *team)
             *(s16 *)value = value_3;
         }
         u16 value_4 = *(u16 *)value;
-        u16 year = *(u16 *)&team->year;
+        u16 year = team->year;
         if (year > (u16)(value_4 >> 1)) {
             *(s16 *)value = year * 2 | (u8)(value_4 & 1);
         }
@@ -45,7 +45,7 @@ void record_club_date(NationalTeams *team)
         *(s16 *)value_5 = value_7;
     }
     u16 value_8 = *(u16 *)value_5;
-    u16 year_2 = *(u16 *)&team->year;
+    u16 year_2 = team->year;
     if (year_2 > (u16)(value_8 >> 1)) {
         *(s16 *)value_5 = year_2 * 2 | (u8)(value_8 & 1);
     }

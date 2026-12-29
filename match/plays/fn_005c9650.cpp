@@ -104,7 +104,7 @@ void Friendly::save_friendly_state(s32 arg)
             } while (count_c != 0);
             club_7 = (Club *)*(s32 *)(slot + 101);
             if (club_7 != null_marker) {
-                ((V1c_0 *)(s32)club_7)->call(1);
+                ((V1c_0 *)club_7)->call(1);
             }
         }
         slot += 105;
@@ -133,20 +133,20 @@ void Friendly::save_friendly_state(s32 arg)
                 club_6 = (Club *)item_4[3];
                 if (club_6 != null_marker) {
                     value = -1;
-                    item_4[3] = *(s32 *)club_6;
+                    item_4[3] = club_6->id;
                 } else {
                     value = -1;
                     item_4[3] = -1;
                 }
                 club_5 = (Club *)item_4[4];
                 if (club_5 != null_marker) {
-                    item_4[4] = *(s32 *)club_5;
+                    item_4[4] = club_5->id;
                 } else {
                     item_4[4] = value;
                 }
                 club_4 = (Club *)item_4[5];
                 if (club_4 != null_marker) {
-                    item_4[5] = *(s32 *)club_4;
+                    item_4[5] = club_4->id;
                 } else {
                     item_4[5] = value;
                 }
@@ -207,7 +207,7 @@ void Friendly::save_friendly_state(s32 arg)
         item_3 = (Club *)this->match_list->next_item();
         if (item_3 != null_marker) {
             do {
-                text = (char *)(*(s32 *)item_3 + 100);
+                text = (char *)(item_3->id + 100);
                 frame.count++;
                 write_file((s32)text, 1, 1, file);
                 item_3 = (Club *)this->match_list->next_item();
@@ -248,12 +248,12 @@ void Friendly::save_friendly_state(s32 arg)
         item_2 = (Club *)this->friendly_list->next_item();
         if (item_2 != null_marker) {
             do {
-                s32 value_7 = *(s32 *)item_2;
+                s32 value_7 = item_2->id;
                 frame.count++;
                 club_3 = (Club *)*(s32 *)(value_7 + 12);
                 s32 value_8 = value_7 + 12;
                 if (club_3 != null_marker) {
-                    *(s32 *)value_8 = *(s32 *)club_3;
+                    *(s32 *)value_8 = club_3->id;
                 } else {
                     *(s32 *)value_8 = -1;
                 }
@@ -307,13 +307,13 @@ void Friendly::save_friendly_state(s32 arg)
                 frame.count++;
                 club_2 = (Club *)*(s32 *)item_5;
                 if (club_2 != null_marker) {
-                    *(s32 *)item_5 = *(s32 *)club_2;
+                    *(s32 *)item_5 = club_2->id;
                 } else {
                     *(s32 *)item_5 = disliked_club_3;
                 }
                 club = (Club *)*(s32 *)(item_5 + 4);
                 if (club != null_marker) {
-                    *(s32 *)(item_5 + 4) = *(s32 *)club;
+                    *(s32 *)(item_5 + 4) = club->id;
                 } else {
                     *(s32 *)(item_5 + 4) = disliked_club_3;
                 }
@@ -321,27 +321,27 @@ void Friendly::save_friendly_state(s32 arg)
                     preferences_3 = (Preferences *)(i * 25 + item_5 + 9);
                     favourite_club = preferences_3->favourite_clubs[2];
                     if (favourite_club != null_marker) {
-                        preferences_3->favourite_clubs[2] = (Club *)*(s32 *)favourite_club;
+                        preferences_3->favourite_clubs[2] = (Club *)favourite_club->id;
                     } else {
                         preferences_3->favourite_clubs[2] = (Club *)disliked_club_3;
                     }
                     disliked_club_2 = preferences_3->disliked_clubs[0];
                     if (disliked_club_2 != null_marker) {
-                        preferences_3->disliked_clubs[0] = (Club *)*(s32 *)disliked_club_2;
+                        preferences_3->disliked_clubs[0] = (Club *)disliked_club_2->id;
                     } else {
                         preferences_3->disliked_clubs[0] = (Club *)disliked_club_3;
                     }
                     disliked_club = preferences_3->disliked_clubs[1];
                     if (disliked_club != null_marker) {
-                        preferences_3->disliked_clubs[1] = (Club *)*(s32 *)disliked_club;
+                        preferences_3->disliked_clubs[1] = (Club *)disliked_club->id;
                     } else {
                         preferences_3->disliked_clubs[1] = (Club *)disliked_club_3;
                     }
                 }
                 write_file(item_5, 263, 1, file);
-                s32 value_11 = *(s32 *)item_5;
-                if (value_11 != disliked_club_3) {
-                    *(s32 *)item_5 = (s32)&clubs[value_11];
+                Club *value_11 = (Club *)*(s32 *)item_5;
+                if ((s32)value_11 != disliked_club_3) {
+                    *(s32 *)item_5 = (s32)&clubs[(s32)value_11];
                 } else {
                     *(s32 *)item_5 = (s32)null_marker;
                 }
@@ -361,10 +361,10 @@ void Friendly::save_friendly_state(s32 arg)
                     } else {
                         preferences_2->favourite_clubs[2] = null_marker;
                     }
-                    s32 disliked_club_4 = (s32)preferences_2->disliked_clubs[0];
-                    if (disliked_club_4 != disliked_club_3) {
+                    Club *disliked_club_4 = preferences_2->disliked_clubs[0];
+                    if ((s32)disliked_club_4 != disliked_club_3) {
                         disliked_club_3 = -1;
-                        preferences_2->disliked_clubs[0] = &clubs[disliked_club_4];
+                        preferences_2->disliked_clubs[0] = &clubs[(s32)disliked_club_4];
                         null_marker = 0;
                     } else {
                         preferences_2->disliked_clubs[0] = null_marker;
@@ -411,7 +411,7 @@ void Friendly::save_friendly_state(s32 arg)
     s32 count_3 = 0;
     if (nation_count > (s32)null_marker) {
         do {
-            frame.part_c = (u16)*(s16 *)((s32 *)this->entry_lists)[count_3];
+            frame.part_c = (u16)((LinkedList *)((s32 *)this->entry_lists)[count_3])->field_0;
             if (write_file((u32)&frame.part_c, 2, 1, file) != 1) {
                 {
                     char file_name_19[256];
@@ -424,7 +424,7 @@ void Friendly::save_friendly_state(s32 arg)
                 close_file((s32)file);
                 return;
             }
-            *(s32 *)(((s32 *)this->entry_lists)[count_3] + 10) = *(s32 *)(((s32 *)this->entry_lists)[count_3] + 2);
+            ((LinkedList *)((s32 *)this->entry_lists)[count_3])->field_a = ((LinkedList *)((s32 *)this->entry_lists)[count_3])->field_2;
             item = (Club *)((LinkedList *)((s32 *)this->entry_lists)[count_3])->next_item();
             if (item != null_marker) {
                 do {

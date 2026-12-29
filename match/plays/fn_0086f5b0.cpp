@@ -43,7 +43,7 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
     }
     while (1) {
         people = person_count;
-        person_id = *(s32 *)person;
+        person_id = person->id;
         if (person_id >= people - 16 && person_id < people) {
             classification = person->classification;
             if (classification != 0 && classification != 5) {
@@ -54,7 +54,7 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
         } else {
             non_player = person->non_player;
             if (non_player != 0) {
-                record = (s32)this->staff_records + *(s32 *)non_player * 210;
+                record = (s32)this->staff_records + non_player->id * 210;
             } else {
                 break;
             }
@@ -63,7 +63,7 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
         owner = *(s32 *)(record + 134);
         if (owner != -1) {
             if (owner != person_id) {
-                value_6 = (s32)staff_records_2 + *(s32 *)person->non_player * 210;
+                value_6 = (s32)staff_records_2 + person->non_player->id * 210;
                 memset((s32 *)value_6, 0, 210);
                 *(s32 *)(value_6 + 134) = -1;
                 *(s32 *)(value_6 + 194) = -1;
@@ -78,7 +78,7 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
             if (create == 0) {
                 break;
             }
-            *(s32 *)(record + 134) = *(s32 *)person;
+            *(s32 *)(record + 134) = person->id;
             goto L15_l;
         }
     }
@@ -89,7 +89,7 @@ L15_l:;
     if (club_2 != 0) {
         nation = club_2->nation;
         if (nation != 0) {
-            nation_id = *(s32 *)nation;
+            nation_id = nation->id;
             if (nation_id != *(s32 *)(record + 194)) {
                 *(s32 *)(record + 194) = nation_id;
                 *(s32 *)(record + 186) = 0;
@@ -107,12 +107,12 @@ L15_l:;
             }
         }
     }
-    *(Words2 *)(s32)frame.text_2 = *(Words2 *)(s32)&g_00dd6ec8;
+    *(Words2 *)(s32)frame.text_2 = *(Words2 *)&g_00dd6ec8;
     if (date_later((u32)frame.text_2, (u32)&game_date) == 0) {
         if (*(s32 *)(record + 74) == -1) {
             club = person->club;
             if (club != 0) {
-                *(s32 *)(record + 74) = *(s32 *)club;
+                *(s32 *)(record + 74) = club->id;
                 ((T *)(record + 78))->copy_date((u32)frame.text_2, (s32)&person->joined_club);
                 {
                     ((T *)(record + 86))->copy_date((u32)frame.text, (s32)((Date *)frame.text_2)->set_date(13, 11, 1975, -1));

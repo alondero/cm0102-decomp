@@ -13,12 +13,12 @@ char *Scrman::connect_network(char *a, char *b)
     this->field_2627a4 = b;
     if (this->connection != 0) {
         close_network_seats();
-        delete *(fn_0077a7d0 **)(s32)&this->connection;
+        delete (fn_0077a7d0 *)this->connection;
         this->connection = 0;
     }
-    *(fn_0077a7d0 **)(s32)&this->connection = new fn_0077a7d0((S *)(s32)&a, (void *)push_player_seat, (void *)remove_sender_seats);
+    this->connection = (NewTransferRuleScreens *)new fn_0077a7d0((S *)&a, (void *)push_player_seat, (void *)remove_sender_seats);
     if (a == 0) {
-        delete *(fn_0077a7d0 **)(s32)&this->connection;
+        delete (fn_0077a7d0 *)this->connection;
         this->connection = 0;
     }
     return a;

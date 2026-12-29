@@ -132,7 +132,7 @@ u32 NorCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_l
             Date date(1, 10, this->year, -1);
             s32 first_day = (u32)&date;
             s16 year = this->year;
-            is_early = (((((((*(Words2 *)(s32)text = *(Words2 *)first_day)))))), date_earlier((u32)text, (u32)&Date(31, 9, year, 6)));
+            is_early = (*(Words2 *)text = *(Words2 *)first_day, date_earlier((u32)text, (u32)&Date(31, 9, year, 6)));
             }
             if (is_early != 0) {
                 set_round_dates_with_time(rounds, 6, 24, 9, 0, 6, 1, this->year, 4);

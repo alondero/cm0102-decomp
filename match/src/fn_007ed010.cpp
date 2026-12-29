@@ -21,7 +21,7 @@ u32 ScoChalCup::pick_challenge_cup_clubs()
         do {
             division = club->division;
             if (division != 0) {
-                s32 division_id = *(s32 *)division;
+                s32 division_id = division->id;
                 if ((division_id == SCOTTISH_THIRD_DIVISION || division_id == SCOTTISH_SECOND_DIVISION || division_id == SCOTTISH_FIRST_DIVISION) && count < this->field_3e) {
                     count++;
                     *(s32 *)(this->entry_records + offset) = (s32)club;

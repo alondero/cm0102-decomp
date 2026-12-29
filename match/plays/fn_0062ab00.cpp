@@ -18,7 +18,7 @@ s32 Injury::load_injuries(char *save_path)
     s16 frame__0_3;
     LinkedList *linked_list;
     s32 unused_2;
-    s32 value;
+    CompScreens *value;
     s32 out;
     s32 buffered;
     char *allocate_2;
@@ -138,25 +138,25 @@ s32 Injury::load_injuries(char *save_path)
                                 goto L65_l;
                             }
                         }
-                        if (read_buffered((char *)(u8 *)&frame__0, 2, 1, (char *)*(s32 *)text) != 1) {
+                        if (read_buffered((char *)&frame__0, 2, 1, (char *)*(s32 *)text) != 1) {
                             REPORT_ERROR(injury_source, 496);
                             flush_buffered((u32)text);
                             result = 0;
                             return result;
                         }
                         if (*(s16 *)&frame__0 != (s16)(s32)frame__0_2) {
-                            value = self[10];
-                            if (value != (s32)frame__0_2) {
-                                ((CompScreens *)value)->delete_all_items();
-                                delete_object(value);
+                            value = (CompScreens *)self[10];
+                            if ((s32)value != (s32)frame__0_2) {
+                                value->delete_all_items();
+                                delete_object((s32)value);
                             }
-                            linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                            linked_list = (LinkedList *)new fn_0068d020();
                             count = 0;
                             frame__0_3 = *(s16 *)&frame__0;
                             self[10] = (s32)linked_list;
                             if (frame__0_3 > (s16)(s32)frame__0_2) {
                                 do {
-                                    if (read_buffered((char *)(u32)((u8 *)&frame__0 + 2), 6, 1, (char *)*(s32 *)text) != 1) {
+                                    if (read_buffered((char *)((u8 *)&frame__0 + 2), 6, 1, (char *)*(s32 *)text) != 1) {
                                         REPORT_ERROR(injury_source, 519);
                                         flush_buffered((u32)text);
                                         goto L65_l;

@@ -30,8 +30,8 @@ u32 League::build_first_stage()
                 slot++;
             } while (i < count);
         }
-        s32 fixtures = ((V3c_0 *)(s32)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)this->child_stages = (s32)(u32)(new fn_0068b100((s32)this, size, teams, 1, (s32)this->competition, fixtures, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&value, this->year, 0, value_2, this->field_51, 4, 0, this->field_d9, -1, 0, 2));
+        s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
+        *(s32 *)this->child_stages = (s32)new fn_0068b100((s32)this, size, teams, 1, (s32)this->competition, fixtures, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&value, this->year, 0, value_2, this->field_51, 4, 0, this->field_d9, -1, 0, 2);
         free_memory(teams);
         free_memory(fixtures);
         s32 stages = (s32)this->child_stages;

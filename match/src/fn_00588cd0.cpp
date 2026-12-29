@@ -10,11 +10,11 @@ void post_coach_report_news(Person *player, Person *coach, Club *club, s32 is_as
     s32 result_2;
     if (player != 0 && player->player != 0 && coach != 0 && coach->non_player != 0 && club != 0) {
         Message message(0x138d, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)player);
+        ((NewsObject *)&message)->set_value(0, player->id);
         ((NewsObject *)&message)->set_value(1, player->first_name->id);
         ((NewsObject *)&message)->set_value(2, player->second_name->id);
         ((NewsObject *)&message)->set_value(3, player->common_name->id);
-        ((NewsObject *)&message)->set_value(4, *(s32 *)coach);
+        ((NewsObject *)&message)->set_value(4, coach->id);
         ((NewsObject *)&message)->set_value(5, coach->first_name->id);
         ((NewsObject *)&message)->set_value(6, coach->second_name->id);
         ((NewsObject *)&message)->set_value(7, coach->common_name->id);

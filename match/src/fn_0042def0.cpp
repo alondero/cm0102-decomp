@@ -22,7 +22,7 @@ void League::start_new_season_bra_nat_third()
         stats->close_stats_season(1);
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 stage = ((s32 *)this->child_stages)[index];
+        League *stage = (League *)((s32 *)this->child_stages)[index];
         if (stage != 0) {
             ((V0_0 *)stage)->call(1);
         }
@@ -36,7 +36,7 @@ void League::start_new_season_bra_nat_third()
     } else {
         this->child_stages = 0;
     }
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(bra_nat_third_source, 514);
         return;
     }
@@ -57,7 +57,7 @@ void League::start_new_season_bra_nat_third()
     for (s32 group = 0; group < 7; group++) {
         create_group_stage_bra_nat_third(group);
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
     club_list = this->entry_list;
     if (club_list != 0) {
         free_memory((s32)club_list);

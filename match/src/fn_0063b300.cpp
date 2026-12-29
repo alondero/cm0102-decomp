@@ -16,7 +16,7 @@ void League::update_for_date_ire_super_cup(Date *date, NewsObject2 *news)
         if (clear_table(0) == 0) {
             REPORT_ERROR(ire_super_cup_source, 268);
         }
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         this->is_stage_created = (NewsObject2 *)1;
     }
     update_for_date_2(date, news);

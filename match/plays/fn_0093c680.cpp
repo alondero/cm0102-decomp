@@ -244,7 +244,7 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
                 hint_table = *(s32 *)(hinter + 88);
                 hint = hint_table + i_2 * 8;
                 if (*(s8 *)(hint_table + i_2 * 8) == 3 && *(s8 *)(hint + 1) == (s8)direction) {
-                    *(s32 *)slot_ptr = (s32)link_ptr;
+                    slot_ptr->id = (s32)link_ptr;
                     first_point = *(s16 *)(*(s32 *)(hinter + 88) + i_2 * 8 + 4);
                     *link_ptr = first_point;
                     second_point_3 = *(s16 *)(*(s32 *)(hinter + 88) + i_2 * 8 + 6);
@@ -378,8 +378,8 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
         if (count_16 > 0) {
             do {
                 value_54 = ((s32 *)link_slots)[count_16];
-                ((s32 *)link_slots)[count_16] = *(s32 *)link_slots;
-                *(s32 *)link_slots = value_54;
+                ((s32 *)link_slots)[count_16] = link_slots->id;
+                link_slots->id = value_54;
                 count_16--;
                 sift_heap((u32 *)link_slots, 0, count_16, coords);
             } while (count_16 > 0);
@@ -389,8 +389,8 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
             memset((s32 *)unused_count, -1, value_53 * 2 + 2);
         }
         count_15 = 0;
-        *(s16 *)(*(s32 *)link_slots + 6) = 0;
-        ((s16 *)unused_count)[*(s16 *)*(s32 *)link_slots] = 0;
+        *(s16 *)(link_slots->id + 6) = 0;
+        ((s16 *)unused_count)[*(s16 *)link_slots->id] = 0;
         if (count_12 > 1) {
             count_14 = count_12 - 1;
             name_5 = (s32 *)link_slots->name;
@@ -413,7 +413,7 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
             name_4 = link_slots;
             count_13 = count_12;
             do {
-                pointer_6 = (s16 *)*(s32 *)name_4;
+                pointer_6 = (s16 *)name_4->id;
                 value_50 = pointer_6[1];
                 if (value_50 >= 0) {
                     value_49 = ((s16 *)unused_count)[value_50];
@@ -421,12 +421,12 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
                     value_49 = -1;
                 }
                 pointer_6[4] = value_49;
-                value_47 = *(s32 *)name_4;
+                value_47 = name_4->id;
                 if ((s8)(*(s8 *)(value_47 + 12) & 4) != 0) {
                     if (zero != 0) {
-                        *(s16 *)(*(s32 *)name_4 + 4) = 0x270f;
+                        *(s16 *)(name_4->id + 4) = 0x270f;
                     } else {
-                        *(s16 *)(*(s32 *)name_4 + 4) = find_blue_zone(hinter, *(s16 *)value_47);
+                        *(s16 *)(name_4->id + 4) = find_blue_zone(hinter, *(s16 *)value_47);
                     }
                 } else {
                     *(s16 *)(value_47 + 4) = -1;
@@ -511,10 +511,10 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
             name_2 = link_slots;
             name_3 = link_slots;
             do {
-                pointer_3 = (s16 *)*(s32 *)name_2;
-                if (((Bits0_1 *)(s32)(pointer_3 + 6))->field == 0) {
+                pointer_3 = (s16 *)name_2->id;
+                if (((Bits0_1 *)(pointer_3 + 6))->field == 0) {
                     pointer_3[5] = -1;
-                    *(s32 *)name_3 = *(s32 *)name_2;
+                    name_3->id = name_2->id;
                     count++;
                     name_3 = (Club *)name_3->name;
                 } else {
@@ -528,7 +528,7 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
         if (count > 0) {
             name = link_slots;
             do {
-                value_34 = *(s16 *)(*(s32 *)name + 8);
+                value_34 = *(s16 *)(name->id + 8);
                 if (value_34 >= 0) {
                     pointer_2 = (s16 *)((s32 *)link_slots)[value_34];
                     if (pointer_2[4] != count_11) {
@@ -539,7 +539,7 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
                 name = (Club *)name->name;
             } while (count_11 < count);
             if (count > 0) {
-                pointer = (s16 *)*(s32 *)link_slots;
+                pointer = (s16 *)link_slots->id;
                 value_32 = *pointer;
                 value_33 = pointer[2];
                 if (value_33 >= 0) {
@@ -558,7 +558,7 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
                     ((void (*)(s32, s32, s32, s32))round_point_if_set_4)(hinter, outline, 1, value_31);
                 }
                 ((s16 *)flag_array)[value_31] = ((s16 *)flag_array)[value_31] | done_bit;
-                *(s8 *)(*(s32 *)link_slots + 12) = *(s8 *)(*(s32 *)link_slots + 12) | 2;
+                *(s8 *)(link_slots->id + 12) = *(s8 *)(link_slots->id + 12) | 2;
                 reset_step_sizes(hinter);
                 count_2 = 0;
                 if (count > 0) {
@@ -746,7 +746,7 @@ s32 apply_glyph_hints(s32 outline, s32 hinter)
                 if ((s16)has_stems != 0 && *(s16 *)(hinter + 26) == 0 && *(s32 *)(hinter + 678) == 1) {
                     balance_stem_spacing(hinter, outline, last + 1, low_point, high_point, last + 2);
                 }
-                segment_first = *(s16 *)*(s32 *)link_slots;
+                segment_first = *(s16 *)link_slots->id;
                 if (count > 1) {
                     end_ptr = (s32 *)link_slots->name;
                     remaining = count - 1;

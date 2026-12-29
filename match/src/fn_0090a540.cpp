@@ -24,7 +24,7 @@ u32 UsaMlsAllStars::pick_all_star_venue()
     }
     s8 skip_count = random_below(6);
     for (s32 i = 0; i < club_count; i++) {
-        if (clubs[i].division != 0 && *(s32 *)clubs[i].division == AMERICAN_MAJOR_LEAGUE && get_conference_code(&clubs[i]) == conference) {
+        if (clubs[i].division != 0 && clubs[i].division->id == AMERICAN_MAJOR_LEAGUE && get_conference_code(&clubs[i]) == conference) {
             if (skip_count == 0) {
                 *(s32 *)(*(s32 *)this->entry_records + 105) = (s32)clubs[i].stadium;
                 *(s8 *)(*(s32 *)this->entry_records + 109) = 0;

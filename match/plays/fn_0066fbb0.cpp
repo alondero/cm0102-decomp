@@ -109,7 +109,7 @@ s32 find_translation(s32 entry_out, s32 key_text, s32 index_out)
         object_7 = allocate_object(strlen((char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[4]) + 1);
         s32 unused = strlen((char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[4]) + 1;
         frame[0] = object_7;
-        strcpy(frame[0], (char *)(s8 *)(s32)(u32)*(u8 (*)[2048])(s32)&whole_frame[4]);
+        strcpy(frame[0], (char *)(u32)*(u8 (*)[2048])(s32)&whole_frame[4]);
         pointer = (char **)here::fn_00946464((u32)frame, (s32)language_strings, translation_count, 52, (u32)compare_text_descending);
         result = 0;
         if (pointer != 0) {

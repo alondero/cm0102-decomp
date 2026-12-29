@@ -10,15 +10,15 @@ u32 SpaSecondB::create_second_final_cup()
     s32 value_2;
     s32 values[2];
     s32 result;
-    s32 first_cup = *(s32 *)(this->stages + 28);
+    Cup *first_cup = (Cup *)*(s32 *)(this->stages + 28);
     s16 i = 0; s16 found = 0;
-    for (; i < *(s16 *)(first_cup + 62) && found < 2; i++) {
-        if (*(s8 *)(*(s32 *)(first_cup + 167) + i * 6 + 5) == 2) {
-            values[found++] = *(s32 *)(*(s32 *)(first_cup + 167) + i * 6);
+    for (; i < first_cup->team_count && found < 2; i++) {
+        if (*(s8 *)((s32)first_cup->entrants + i * 6 + 5) == 2) {
+            values[found++] = *(s32 *)((s32)first_cup->entrants + i * 6);
         }
     }
-    s32 rounds = ((V3c_0 *)(s32)this)->call(8, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(this->stages + 32) = (s32)(u32)(new fn_00522e00((s32)this, 2, (u32)values, value_2, (s32)this->competition, rounds, this->year, 8, 1, value, 20, 0, 0, 0, 0));
+    s32 rounds = ((V3c_0 *)this)->call(8, (u32)&value_2, (u32)&value, 0);
+    *(s32 *)(this->stages + 32) = (s32)new fn_00522e00((s32)this, 2, (u32)values, value_2, (s32)this->competition, rounds, this->year, 8, 1, value, 20, 0, 0, 0, 0);
     if (*(s32 *)(this->stages + 32) == 0) {
         {
             char file_name[256];

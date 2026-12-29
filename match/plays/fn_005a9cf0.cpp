@@ -13,11 +13,11 @@ FixMan *FixMan::init_fix_man(s32 mode, char *path, s8 search_drives)
     s16 i;
     s32 value;
     s32 *pointer;
-    s32 value_2;
+    LinkedList *value_2;
     s32 unused;
-    s32 value_3;
+    LinkedList *value_3;
     s32 unused_2;
-    s32 value_4;
+    LinkedList *value_4;
     s32 unused_3;
     s32 table;
     s8 count_2;
@@ -87,13 +87,13 @@ FixMan *FixMan::init_fix_man(s32 mode, char *path, s8 search_drives)
             return this;
         }
         for (i = 0; i < active_nation_count; i++) {
-            value_4 = (u32)(new fn_0068d020());
+            value_4 = (LinkedList *)new fn_0068d020();
             value = i * 4;
-            *(s32 *)(*pointer + value) = value_4;
-            value_3 = (u32)(new fn_0068d020());
-            *(s32 *)(value + pointer[1]) = value_3;
-            value_2 = (u32)(new fn_0068d020());
-            *(s32 *)(pointer[2] + value) = value_2;
+            *(s32 *)(*pointer + value) = (s32)value_4;
+            value_3 = (LinkedList *)new fn_0068d020();
+            *(s32 *)(value + pointer[1]) = (s32)value_3;
+            value_2 = (LinkedList *)new fn_0068d020();
+            *(s32 *)(pointer[2] + value) = (s32)value_2;
             if (*(s32 *)(*pointer + value) == 0 || *(s32 *)(value + pointer[1]) == 0 || *(s32 *)(pointer[2] + value) == 0) {
                 REPORT_ERROR(fix_man_source, 186);
                 return this;

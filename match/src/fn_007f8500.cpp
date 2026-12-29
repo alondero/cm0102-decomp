@@ -11,16 +11,16 @@ u32 ScoutManager::is_club_searched(Club *club)
         if (index < 0 || index > 15) {
             REPORT_ERROR(scout_manager_source, 1152);
         } else {
-            s32 session = this->search_sessions[index];
+            SearchEditSession *session = (SearchEditSession *)this->search_sessions[index];
             if (session != 0) {
-                s32 club_id = *(s32 *)club;
+                s32 club_id = club->id;
                 for (s8 i = 0; i < 10; i++) {
                     if (i == -1) {
-                        slot = *(s8 *)session;
+                        slot = session->field_0;
                     } else {
                         slot = i;
                     }
-                    if (*(s32 *)(slot * 688 + session + 401) == club_id) {
+                    if (*(s32 *)(slot * 688 + (s32)session + 401) == club_id) {
                         return 1;
                     }
                 }

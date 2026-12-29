@@ -55,11 +55,11 @@ s32 click_continue_button(s16 row)
     s32 value_2 = row_first_or_usual((u32)&screens, row);
     if (value_2 == 1000) {
         if (is_showing_scores != 0) {
-            s32 value_3 = (s32)match_day->field_15;
+            Club *value_3 = match_day->field_15;
             s8 count = 1;
             do {
                 s8 count_2 = 0;
-                if (value_3 > 0) {
+                if ((s32)value_3 > 0) {
                     s32 value_4 = match_day->field_d;
                     s32 value_5 = 0;
                     do {
@@ -77,7 +77,7 @@ s32 click_continue_button(s16 row)
                         }
                         count_2++;
                         value_5 = count_2;
-                    } while (value_5 < value_3);
+                    } while (value_5 < (s32)value_3);
                 }
                 count++;
             } while (count <= 2);

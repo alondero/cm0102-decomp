@@ -53,7 +53,7 @@ void Finance::update_club_money_state(Club *club, s32 is_periodic_review)
         } else {
             linked_club = club;
         }
-        account = (Finance *)(*(s32 *)linked_club * 359 + *(s32 *)this);
+        account = (Finance *)(linked_club->id * 359 + this->field_0);
     }
     value_2 = ((T *)account)->get_wealth_rating() + 2;
     switch ((s32)value_2) {
@@ -61,7 +61,7 @@ void Finance::update_club_money_state(Club *club, s32 is_periodic_review)
         money_state_4 = account->money_state;
         if (money_state_4 != 2) {
             if (money_state_4 == 1) {
-                post_club_news(*(s32 *)club);
+                post_club_news(club->id);
             }
             account->money_state = 2;
         }
@@ -132,7 +132,7 @@ void Finance::update_club_money_state(Club *club, s32 is_periodic_review)
                 goto L53_l;
             }
         }
-        post_club_news(*(s32 *)club);
+        post_club_news(club->id);
     L52_l:;
         ;
         account->money_state = 0;
@@ -161,7 +161,7 @@ void Finance::update_club_money_state(Club *club, s32 is_periodic_review)
                 goto L64_l;
             }
         }
-        post_club_news(*(s32 *)club);
+        post_club_news(club->id);
     L63_l:;
         ;
         account->money_state = 0;
@@ -186,7 +186,7 @@ void Finance::update_club_money_state(Club *club, s32 is_periodic_review)
                 goto L72_l;
             }
         }
-        post_club_news(*(s32 *)club);
+        post_club_news(club->id);
     L71_l:;
         ;
         account->money_state = 0;
@@ -209,7 +209,7 @@ void Finance::update_club_money_state(Club *club, s32 is_periodic_review)
 L78_l:;
     ;
     division = club->division;
-    if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0 && account->crowding_score > 50) {
+    if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0 && account->crowding_score > 50) {
         stadium_2 = club->stadium;
         if (stadium_2 != 0) {
             if (stadium_2->undersoil_heating != 0 && club->reputation < 0x109a) {

@@ -33,7 +33,7 @@ s32 create_oceanian_club_comps(s32 continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            *(s32 *)*(s32 *)(continent + 16) = (u32)(new fn_00796fd0(Yr(game_year), (s32)&competitions[OCEANIA_CLUB_CHAMPIONSHIP]));
+            *(s32 *)*(s32 *)(continent + 16) = (u32)new fn_00796fd0(Yr(game_year), (s32)&competitions[OCEANIA_CLUB_CHAMPIONSHIP]);
         } else {
             *(s32 *)(continent + 12) = 0;
             *(s32 *)(continent + 16) = 0;

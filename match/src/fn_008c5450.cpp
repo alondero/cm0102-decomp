@@ -2,7 +2,7 @@
 
 u32 TransferManager::is_person_on_loan(Person *person, s32 out_club)
 {
-    s32 person_id = *(s32 *)person;
+    s32 person_id = person->id;
     if ((s8)(*(s8 *)((s32)this->person_flags + person_id * 8) & 64) != 0) {
         s32 loan = (s32)contract_manager_2->find_agreed_offer((char *)person_id);
         if (loan != 0) {
@@ -11,7 +11,7 @@ u32 TransferManager::is_person_on_loan(Person *person, s32 out_club)
             }
             return 1;
         }
-        *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) & 191;
+        *(s8 *)((s32)this->person_flags + person->id * 8) = *(s8 *)((s32)this->person_flags + person->id * 8) & 191;
     }
     return 0;
 }

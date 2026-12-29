@@ -30,12 +30,12 @@ void PlayerRegen::collect_retiring_people()
                 club = person->club;
                 if (club != 0) {
                     division = club->division;
-                    if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+                    if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
                         goto L23_l;
                     }
                 }
             }
-            person_id = *(s32 *)person;
+            person_id = person->id;
             if (person_id < person_count - 16 && (s8)(*(s8 *)(person_id * 79 + (s32)person_contract_index + 11) & 48) == 0) {
                 if (person != 0) {
                     count = this->retirement_count;

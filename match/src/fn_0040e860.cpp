@@ -32,7 +32,7 @@ fn_0040e860_0040ea40::fn_0040e860_0040ea40(s16 year, s32 id)
         if (((AsiaNations *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(asia_nations_source, 83);
         } else {
-            compstats = (CompStats *)(u32)(new fn_0049ee70(self));
+            compstats = (CompStats *)new fn_0049ee70(self);
             *(s32 *)(self + 8) = (s32)compstats;
             if (compstats == 0) REPORT_ERROR(asia_nations_source, 90);
         }

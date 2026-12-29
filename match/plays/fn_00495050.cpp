@@ -61,10 +61,10 @@ void draw_average_points_view(Comp *comp, s32 top, s32 bottom)
     frame.value = -1;
     page_value = screens.get_page_value(42);
     selected_stage = (u8)page_value;
-    if (page_value > comp->last_stage_index || page_value > -1 && *(s32 *)(((s32 *)comp->stages)[page_value] + 24) == 0) {
+    if (page_value > comp->last_stage_index || page_value > -1 && ((Comp *)((s32 *)comp->stages)[page_value])->average_table == 0) {
         selected_stage = 255;
     }
-    ((V34_0 *)(s32)comp)->call(0);
+    ((V34_0 *)comp)->call(0);
     last_stage_index = comp->last_stage_index;
     count_3 = 0;
     if (last_stage_index >= 0) {

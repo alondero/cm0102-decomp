@@ -13,7 +13,7 @@ Person *get_acting_manager(Club *club)
         if (linked_club != 0 && linked_club->manager != 0) {
             return linked_club->manager;
         }
-        if (*(s32 *)club < club_count - nation_count) {
+        if (club->id < club_count - nation_count) {
             return 0;
         }
         club = get_national_team(club->nation);

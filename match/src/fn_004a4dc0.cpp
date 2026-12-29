@@ -12,27 +12,27 @@ s32 T::get_sorted_player_records(s8 stat, s32 out_count, s32 limit, s16 position
 {
     char unused[256];
     char unused_2[256];
-    if (*(s32 *)((s32)this + 25) == 0) {
+    if (((CompStats *)this)->player_records == 0) {
         *(s32 *)out_count = 0;
     } else {
         if (limit < 0) {
-            limit = *(s32 *)((s32)this + 33);
+            limit = ((CompStats *)this)->player_record_count;
         }
-        if (*(s8 *)((s32)this + 37) != stat) {
-            if (stat == 17 && *(s8 *)((s32)this + 24) != -1) {
-                *(s8 *)((s32)this + 24) = -1;
+        if (((CompStats *)this)->player_sort_stat != stat) {
+            if (stat == 17 && ((CompStats *)this)->club_sort_stat != -1) {
+                ((CompStats *)this)->club_sort_stat = -1;
                 sorting_stats = (CompStats *)this;
-                here::fn_00945333(*(s32 *)((s32)this + 12), *(s32 *)((s32)this + 20), 118, (u32)compare_club_records);
+                here::fn_00945333((s32)((CompStats *)this)->club_records, ((CompStats *)this)->club_record_count, 118, (u32)compare_club_records);
             }
-            *(s8 *)((s32)this + 37) = stat;
+            ((CompStats *)this)->player_sort_stat = stat;
             sorting_stats = (CompStats *)this;
-            here::fn_00945333(*(s32 *)((s32)this + 25), *(s32 *)((s32)this + 33), 45, (u32)compare_player_records);
+            here::fn_00945333((s32)((CompStats *)this)->player_records, ((CompStats *)this)->player_record_count, 45, (u32)compare_player_records);
         }
-        s32 value = *(s32 *)((s32)this + 33);
+        s32 value = ((CompStats *)this)->player_record_count;
         *(s32 *)out_count = value;
         if (value > 0) {
             while (1) {
-                if (((CompStats *)this)->get_player_record_stat(*(s32 *)out_count * 45 + *(s32 *)((s32)this + 25) - 45, stat) == 0.0f) {
+                if (((CompStats *)this)->get_player_record_stat(*(s32 *)out_count * 45 + (s32)((CompStats *)this)->player_records - 45, stat) == 0.0f) {
                     s32 value_2 = *(s32 *)out_count -= 1;
                     if (value_2 <= 0) {
                         break;
@@ -59,8 +59,8 @@ s32 T::get_sorted_player_records(s8 stat, s32 out_count, s32 limit, s16 position
                 s32 value_5 = copy;
                 while (1) {
                     if (kept < limit) {
-                        if ((position_mask == -1 || (s16)(here::fn_004ae4f0((s32)&players[*(s32 *)(value_4 + *(s32 *)((s32)this + 25))]) & position_mask) != 0) && ((CompStats *)this)->get_player_record_stat(value_4 + *(s32 *)((s32)this + 25), stat) != 0.0f) {
-                            memcpy((s32 *)value_5, (s32 *)(value_4 + *(s32 *)((s32)this + 25)), 45);
+                        if ((position_mask == -1 || (s16)(here::fn_004ae4f0((s32)&players[*(s32 *)(value_4 + (s32)((CompStats *)this)->player_records)]) & position_mask) != 0) && ((CompStats *)this)->get_player_record_stat(value_4 + (s32)((CompStats *)this)->player_records, stat) != 0.0f) {
+                            memcpy((s32 *)value_5, (s32 *)(value_4 + (s32)((CompStats *)this)->player_records), 45);
                             kept++;
                             value_5 += 45;
                         }

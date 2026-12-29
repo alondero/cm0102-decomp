@@ -16,7 +16,7 @@ void NationAwards::update_month_ratings(Date *argument)
     Date o_scratch = ((T *)argument)->add_days_to_date(1u);
     current = (MonthRatings *)*(u32 *)(self + 10);
     if (current != 0) {
-        u8 stored = *(u8 *)&current->field_c;
+        u8 stored = current->field_c;
         u8 converted = (u8)((DbFiles *)&o_scratch)->month_index();
         if (stored == converted) {
             current = (MonthRatings *)*(u32 *)(self + 10);
@@ -26,6 +26,6 @@ void NationAwards::update_month_ratings(Date *argument)
         }
         ((Vc_0 *)self)->call();
         s16 previous = *(u32 *)&o_scratch.year & 0xffffu;
-        ((MonthRatings *)(u8 *)*(u32 *)(self + 10))->reset_for_month((u8)((DbFiles *)&o_scratch)->month_index(), (u16)previous);
+        ((MonthRatings *)*(u32 *)(self + 10))->reset_for_month((u8)((DbFiles *)&o_scratch)->month_index(), (u16)previous);
     }
 }

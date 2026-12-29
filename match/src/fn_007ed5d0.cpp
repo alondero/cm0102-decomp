@@ -2,7 +2,7 @@
 
 void *ScoFaCup::get_round_schedule(s8 mode, u16 *out_rounds, u16 *out_points, u32 *out_flag)
 {
-    u32 self = (u32)this;
+    ScoFaCup *self = this;
     void *pvVar1;
     char scratch[512];
     u8 *unused;
@@ -21,11 +21,11 @@ void *ScoFaCup::get_round_schedule(s8 mode, u16 *out_rounds, u16 *out_points, u3
                 split_path(sco_fa_cup_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0xa7);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
         } else {
-            set_round_day((s32)pvVar1, 0, 8, 10, 0, 6, (s32)*(s16 *)(self + 0x40));
-            set_round_dates_with_time((s32)pvVar1, 0, 5, 0xb, 0, 5, 1, (s32)*(s16 *)(self + 0x40), 0);
+            set_round_day((s32)pvVar1, 0, 8, 10, 0, 6, (s32)self->year);
+            set_round_dates_with_time((s32)pvVar1, 0, 5, 0xb, 0, 5, 1, (s32)self->year, 0);
             *(u16 *)((u32)pvVar1 + 7) = 10;
             *(u16 *)((u32)pvVar1 + 9) = 0;
             *(u16 *)((u32)pvVar1 + 0xb) = 0;
@@ -42,8 +42,8 @@ void *ScoFaCup::get_round_schedule(s8 mode, u16 *out_rounds, u16 *out_points, u3
             *(u32 *)((u32)pvVar1 + 0x5c) = 0;
             *(u32 *)((u32)pvVar1 + 0x60) = 3000;
             *(u32 *)((u32)pvVar1 + 100) = 0;
-            set_round_day((s32)pvVar1, 1, 6, 0xb, 0, 6, (s32)*(s16 *)(self + 0x40));
-            set_round_dates_with_time((s32)pvVar1, 1, 2, 0, 1, 5, 1, (s32)*(s16 *)(self + 0x40), 0);
+            set_round_day((s32)pvVar1, 1, 6, 0xb, 0, 6, (s32)self->year);
+            set_round_dates_with_time((s32)pvVar1, 1, 2, 0, 1, 5, 1, (s32)self->year, 0);
             *(u16 *)((u32)pvVar1 + 0x6f) = 0x14;
             *(u16 *)((u32)pvVar1 + 0x71) = 1;
             *(u16 *)((u32)pvVar1 + 0x73) = 0;
@@ -60,8 +60,8 @@ void *ScoFaCup::get_round_schedule(s8 mode, u16 *out_rounds, u16 *out_points, u3
             *(u32 *)((u32)pvVar1 + 0xc4) = 0;
             *(u32 *)((u32)pvVar1 + 200) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0xcc) = 0;
-            set_round_day((s32)pvVar1, 2, 3, 0, 1, 6, (s32)*(s16 *)(self + 0x40));
-            set_round_dates_with_time((s32)pvVar1, 2, 0x1d, 0, 1, 5, 1, (s32)*(s16 *)(self + 0x40), 0);
+            set_round_day((s32)pvVar1, 2, 3, 0, 1, 6, (s32)self->year);
+            set_round_dates_with_time((s32)pvVar1, 2, 0x1d, 0, 1, 5, 1, (s32)self->year, 0);
             *(u16 *)((u32)pvVar1 + 0xd7) = 0x1e;
             *(u16 *)((u32)pvVar1 + 0xd9) = 2;
             *(u16 *)((u32)pvVar1 + 0xdb) = 0;
@@ -78,8 +78,8 @@ void *ScoFaCup::get_round_schedule(s8 mode, u16 *out_rounds, u16 *out_points, u3
             *(u32 *)((u32)pvVar1 + 300) = 0;
             *(u32 *)((u32)pvVar1 + 0x130) = 6000;
             *(u32 *)((u32)pvVar1 + 0x134) = 0;
-            set_round_day((s32)pvVar1, 3, 0x1e, 0, 1, 6, (s32)*(s16 *)(self + 0x40));
-            set_round_dates_with_time((s32)pvVar1, 3, 0x13, 1, 1, 5, 1, (s32)*(s16 *)(self + 0x40), 0);
+            set_round_day((s32)pvVar1, 3, 0x1e, 0, 1, 6, (s32)self->year);
+            set_round_dates_with_time((s32)pvVar1, 3, 0x13, 1, 1, 5, 1, (s32)self->year, 0);
             *(u16 *)((u32)pvVar1 + 0x13f) = 0x28;
             *(u16 *)((u32)pvVar1 + 0x141) = 3;
             *(u16 *)((u32)pvVar1 + 0x143) = 0;
@@ -96,8 +96,8 @@ void *ScoFaCup::get_round_schedule(s8 mode, u16 *out_rounds, u16 *out_points, u3
             *(u32 *)((u32)pvVar1 + 0x194) = 0;
             *(u32 *)((u32)pvVar1 + 0x198) = 10000;
             *(u32 *)((u32)pvVar1 + 0x19c) = 0;
-            set_round_day((s32)pvVar1, 4, 0x14, 1, 1, 6, (s32)*(s16 *)(self + 0x40));
-            set_round_dates_with_time((s32)pvVar1, 4, 0xb, 2, 1, 5, 1, (s32)*(s16 *)(self + 0x40), 0);
+            set_round_day((s32)pvVar1, 4, 0x14, 1, 1, 6, (s32)self->year);
+            set_round_dates_with_time((s32)pvVar1, 4, 0xb, 2, 1, 5, 1, (s32)self->year, 0);
             *(u16 *)((u32)pvVar1 + 0x1a7) = 0x32;
             *(u16 *)((u32)pvVar1 + 0x1a9) = 4;
             *(u16 *)((u32)pvVar1 + 0x1ab) = 0;
@@ -114,8 +114,8 @@ void *ScoFaCup::get_round_schedule(s8 mode, u16 *out_rounds, u16 *out_points, u3
             *(u32 *)((u32)pvVar1 + 0x1fc) = 0;
             *(u32 *)((u32)pvVar1 + 0x200) = 20000;
             *(u32 *)((u32)pvVar1 + 0x204) = 0;
-            set_round_day((s32)pvVar1, 5, 0xc, 2, 1, 6, (s32)*(s16 *)(self + 0x40));
-            set_round_dates_with_time((s32)pvVar1, 5, 8, 3, 1, 5, 1, (s32)*(s16 *)(self + 0x40), 0x28);
+            set_round_day((s32)pvVar1, 5, 0xc, 2, 1, 6, (s32)self->year);
+            set_round_dates_with_time((s32)pvVar1, 5, 8, 3, 1, 5, 1, (s32)self->year, 0x28);
             *(u16 *)((u32)pvVar1 + 0x20f) = 0x82;
             *(u16 *)((u32)pvVar1 + 0x211) = 5;
             *(u16 *)((u32)pvVar1 + 0x213) = 0;
@@ -132,8 +132,8 @@ void *ScoFaCup::get_round_schedule(s8 mode, u16 *out_rounds, u16 *out_points, u3
             *(u32 *)((u32)pvVar1 + 0x264) = 0;
             *(u32 *)((u32)pvVar1 + 0x268) = 70000;
             *(u32 *)((u32)pvVar1 + 0x26c) = 0;
-            set_round_day((s32)pvVar1, 6, 9, 3, 1, 6, (s32)*(s16 *)(self + 0x40));
-            set_round_dates_with_time((s32)pvVar1, 6, 0x1b, 4, 1, 5, 1, (s32)*(s16 *)(self + 0x40), 4);
+            set_round_day((s32)pvVar1, 6, 9, 3, 1, 6, (s32)self->year);
+            set_round_dates_with_time((s32)pvVar1, 6, 0x1b, 4, 1, 5, 1, (s32)self->year, 4);
             *(u16 *)((u32)pvVar1 + 0x277) = 0x96;
             *(u16 *)((u32)pvVar1 + 0x279) = 6;
             *(u16 *)((u32)pvVar1 + 0x27b) = 0;

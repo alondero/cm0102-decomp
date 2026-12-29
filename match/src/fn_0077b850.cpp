@@ -39,19 +39,19 @@ s32 second_colour;
     screens.draw_heading(text_buffer, 1);
     top = 140;
     bottom = 545;
-    format_text((char *)(u32)((u8 *)&tabs + 4), g_00a653bc, empty_text);
+    format_text((char *)((u8 *)&tabs + 4), g_00a653bc, empty_text);
     *(s32 *)((u8 *)&tabs + 204) = 1;
     *(s32 *)((u8 *)&tabs + 208) = 1;
-    format_text((char *)(u32)((u8 *)&tabs + 216), g_00a653a8);
+    format_text((char *)((u8 *)&tabs + 216), g_00a653a8);
     *(s32 *)((u8 *)&tabs + 416) = 1;
     *(s32 *)((u8 *)&tabs + 420) = 2;
-    format_text((char *)(u32)((u8 *)&tabs + 428), g_00a65398);
+    format_text((char *)((u8 *)&tabs + 428), g_00a65398);
     *(s32 *)((u8 *)&tabs + 628) = 1;
     *(s32 *)((u8 *)&tabs + 632) = 3;
-    format_text((char *)(u32)((u8 *)&tabs + 640), g_00a65384);
+    format_text((char *)((u8 *)&tabs + 640), g_00a65384);
     *(s32 *)((u8 *)&tabs + 840) = 1;
     *(s32 *)((u8 *)&tabs + 844) = 4;
-    here::fn_005ed780((u32)(u8 *)&tabs, 4, tab, (u32)&top, (u32)&bottom, 1);
+    here::fn_005ed780((u32)&tabs, 4, tab, (u32)&top, (u32)&bottom, 1);
     if (tab == 1) {
         if (is_current != 0) {
             format_text(text_buffer, g_00a65188);

@@ -29,7 +29,7 @@ u32 GameConfig::set_language(s32 language)
     value_5 = 0;
     u32_4 = (s32 *)g_00ae2d28;
     while (value_5 == 0) {
-        if ((s32)u32_4 >= (s32)(u32)&game_settings) {
+        if ((s32)u32_4 >= (s32)&game_settings) {
             if (value_5 != 0) {
                 break;
             }
@@ -43,13 +43,13 @@ u32 GameConfig::set_language(s32 language)
     value_4 = 0;
     font_table_end_3 = (s32 *)g_00ae2d2c;
     while (value_4 == 0) {
-        if ((s32)font_table_end_3 >= (s32)(u32)font_table_end) {
+        if ((s32)font_table_end_3 >= (s32)font_table_end) {
             if (value_4 == 0) {
                 font_charset = -2;
                 value_3 = 0;
                 u32_3 = (s32 *)g_00ae2d28;
                 while (value_3 == 0) {
-                    if ((s32)u32_3 >= (s32)(u32)&game_settings) {
+                    if ((s32)u32_3 >= (s32)&game_settings) {
                         if (value_3 != 0) {
                             break;
                         }
@@ -75,7 +75,7 @@ u32 GameConfig::set_language(s32 language)
                     value_2 = 0;
                     u32_2 = (s32 *)g_00ae2d28;
                     while (value_2 == 0) {
-                        if ((s32)u32_2 >= (s32)(u32)&game_settings) {
+                        if ((s32)u32_2 >= (s32)&game_settings) {
                             if (value_2 != 0) {
                                 break;
                             }
@@ -89,7 +89,7 @@ u32 GameConfig::set_language(s32 language)
                     value = 0;
                     font_table_end_2 = (s32 *)g_00ae2d2c;
                     while (value == 0) {
-                        if ((s32)font_table_end_2 >= (s32)(u32)font_table_end) {
+                        if ((s32)font_table_end_2 >= (s32)font_table_end) {
                             if (value != 0) {
                                 break;
                             }

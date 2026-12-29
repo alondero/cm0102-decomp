@@ -22,17 +22,17 @@ u32 PorSecond::set_up_rules_2()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 3;
-    *(u32 *)(base + 28) = *(u32 *)&PORTUGUESE_PREMIER_DIVISION;
-    chain = (u8 *)(*(u8 **)(s32)(base + 4));
-    chain = (u8 *)(*(u8 **)(s32)(chain + 93));
+    *(u32 *)(base + 28) = PORTUGUESE_PREMIER_DIVISION;
+    chain = *(u8 **)(base + 4);
+    chain = *(u8 **)(chain + 93);
     if ((*(chain + 284) & 4) != 0) {
-        *(u32 *)(base + 32) = *(u32 *)&PORTUGUESE_SECOND_DIVISION_B;
+        *(u32 *)(base + 32) = PORTUGUESE_SECOND_DIVISION_B;
     } else {
         *(u32 *)(base + 32) = 0xffffffffu;
     }
     base[0x4a] = 3;
     base[0x52] = 2;
-    vtable = (u8 *)(*(u8 **)base);
+    vtable = *(u8 **)base;
     base[0x49] = 7;
     *(u32 *)(base + 186) = ((V3c_0 *)self)->call(-1, (void *)(base + 169), (void *)(base + 58), 0);
     return 1;

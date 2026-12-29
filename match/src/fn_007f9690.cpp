@@ -14,7 +14,7 @@ u32 ScoutManager::find_interested_clubs(s32 club, LinkedList *list)
         return 0;
     }
     for (s32 i = 0; i < this->interest_count; i++) {
-        R *r = *(R **)(s32)&this->interests + i;
+        R *r = (R *)this->interests + i;
         if (r->id == *(s32 *)club) {
             if (list != 0) {
                 list->append_item(*(s32 *)g_00ae23bc + r->k * 110, 110);

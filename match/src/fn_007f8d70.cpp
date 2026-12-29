@@ -28,12 +28,12 @@ u32 ScoutManager::has_interest_in(Person *person, Club *club, s32 check_date)
         }
         interests = this->interests;
         if (interests != 0) {
-            *(s32 *)((u8 *)&held8t14 + 4) = *(s32 *)person;
-            *(s32 *)&held8t14 = *(s32 *)club;
+            *(s32 *)((u8 *)&held8t14 + 4) = person->id;
+            *(s32 *)&held8t14 = club->id;
             s32 found = here::fn_00946464((u32)&held8t14, (s32)interests, this->interest_count, 17, (u32)compare_interests);
             if (found != 0 && *(s8 *)(found + 16) < 3) {
                 if (check_date != 0) {
-                    *(Words2 *)(s32)text = *(Words2 *)(found + 8);
+                    *(Words2 *)text = *(Words2 *)(found + 8);
                     if (date_earlier((u32)text, (u32)&game_date) == 0) {
                         return 0;
                     }

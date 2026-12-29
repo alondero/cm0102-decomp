@@ -19,9 +19,9 @@ void HumanManager::set_first_option(s8 value, Person *person)
             return;
         }
     }
-    s32 value_2 = *(s32 *)person - person_count + 16;
+    s32 value_2 = person->id - person_count + 16;
     if (value_2 >= 0 && value_2 <= this->manager_count - 1) {
-        *(s8 *)(value_2 * 0xa6ef + *(s32 *)this + 0x9a05) = value;
+        *(s8 *)(value_2 * 0xa6ef + this->field_0 + 0x9a05) = value;
         match_day_2 = match_day;
         if (match_day_2 != 0) {
             match_day_2->mark_human_matches();

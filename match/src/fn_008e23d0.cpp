@@ -18,7 +18,7 @@ void TransferManager::post_loan_proposal_news(TransferOffer *offer, s16 reason)
     s8 club_count_2 = collect_interested_clubs(offer, 15, (u32)clubs_2, 30);
     if (club_count_2 != 0) {
         Message news(4023, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
@@ -28,7 +28,7 @@ void TransferManager::post_loan_proposal_news(TransferOffer *offer, s16 reason)
         ((NewsObject *)&news)->set_value(6, reason);
         division = buying_club->division;
         if (division != 0) {
-            value = *(s32 *)division;
+            value = division->id;
         } else {
             value = -1;
         }

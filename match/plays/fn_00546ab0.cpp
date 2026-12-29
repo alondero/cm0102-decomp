@@ -65,8 +65,8 @@ u32 get_player_strength_flags(Person *person, Club *club)
         if (player_7->attacker == 20) {
             flags += 64;
         }
-        if ((u8)(*(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 15) > random_below(3)) {
-            transfer_manager = (TransferManager *)(g_00de1f54);
+        if ((u8)(*(s8 *)(person->id * 79 + (s32)person_contract_index + 11) & 15) > random_below(3)) {
+            transfer_manager = (TransferManager *)g_00de1f54;
             if (transfer_manager != 0 && transfer_manager->get_agreed_future_move(person, 0) == 0) {
                 flags += 0x1000000;
             }

@@ -24,15 +24,15 @@ fn_008bbe20::~fn_008bbe20()
     char *past_transfers;
     char *other_offer;
     char *offer;
-    if (*(s32 *)self != 0) {
+    if (self->field_0 != 0) {
         for (s32 i = 0; i < self->offer_total; i++) {
-            offer = (char *)((s32 *)*(s32 *)self)[i];
+            offer = (char *)((s32 *)self->field_0)[i];
             if (offer != 0) {
                 ((T *)offer)->fn_008e5710();
                 delete_object((s32)offer);
             }
         }
-        free_memory(*(s32 *)self);
+        free_memory((s32)self->field_0);
     }
     if (self->offers != 0) {
         for (s32 j = 0; j < self->field_10; j++) {
@@ -79,10 +79,10 @@ fn_008bbe20::~fn_008bbe20()
     }
     entry = (char **)((s32)self + 2220);
     for (s32 left = 28; left != 0; left--) {
-        s32 list = (s32)*entry;
+        TransferOffer *list = (TransferOffer *)(s32)*entry;
         if (list != 0) {
-            ((TransferOffer *)list)->destroy_transfer_rules();
-            delete_object(list);
+            list->destroy_transfer_rules();
+            delete_object((s32)list);
         }
         entry++;
     }

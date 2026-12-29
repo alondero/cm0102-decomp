@@ -19,7 +19,7 @@ u32 Finance::get_budget_review_days(Club *club, s32 is_due)
     } else {
         game_year_2 = g_00dd6eca + 1;
     }
-    if (*(u16 *)&game_year >= game_year_2) {
+    if ((u16)game_year >= game_year_2) {
         *(s32 *)is_due = 1;
     }
     s8 value = *(s8 *)((u32)g_00b63d94 + club_nation_slot * 72);

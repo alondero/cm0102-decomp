@@ -57,16 +57,16 @@ void draw_club_history()
     screens.draw_title_bar(frame.colour, frame.paper, text_buffer);
     draw_menubar(4, 0);
     draw_club_action_button(club, frame.colour, frame.paper);
-    format_text((char *)(u32)((u8 *)&values + 4), g_0098ed18);
+    format_text((char *)((u8 *)&values + 4), g_0098ed18);
     *(s32 *)((u8 *)&values + 208) = 1;
     *(s32 *)((u8 *)&values + 204) = 2;
-    format_text((char *)(u32)((u8 *)&values + 216), g_00990abc);
+    format_text((char *)((u8 *)&values + 216), g_00990abc);
     *(s32 *)((u8 *)&values + 416) = 2;
     *(s32 *)((u8 *)&values + 420) = 2;
-    format_text((char *)(u32)((u8 *)&values + 428), g_00990ab4);
+    format_text((char *)((u8 *)&values + 428), g_00990ab4);
     *(s32 *)((u8 *)&values + 628) = 2;
     *(s32 *)((u8 *)&values + 632) = 3;
-    format_text((char *)(u32)((u8 *)&values + 640), g_00990aa8);
+    format_text((char *)((u8 *)&values + 640), g_00990aa8);
     if (is_human_club(club) == 0) {
         *(s32 *)((u8 *)&values + 840) = 2;
         *(s32 *)((u8 *)&values + 844) = 4;
@@ -80,19 +80,19 @@ void draw_club_history()
         *(s16 *)((u8 *)&values + 638) = grey_colour_2;
         *(s32 *)((u8 *)&values + 844) = 0;
     }
-    format_text((char *)(u32)((u8 *)&values + 852), g_00990a9c);
+    format_text((char *)((u8 *)&values + 852), g_00990a9c);
     *(s32 *)((u8 *)&values + 1052) = 2;
     *(s32 *)((u8 *)&values + 1056) = 5;
-    format_text((char *)(u32)((u8 *)&values + 1064), g_00990a94);
+    format_text((char *)((u8 *)&values + 1064), g_00990a94);
     *(s32 *)((u8 *)&values + 1264) = 2;
     *(s32 *)((u8 *)&values + 1268) = 6;
-    format_text((char *)(u32)((u8 *)&values + 1276), g_00990a88);
+    format_text((char *)((u8 *)&values + 1276), g_00990a88);
     *(s32 *)((u8 *)&values + 1476) = 2;
     *(s32 *)((u8 *)&values + 1480) = 7;
-    format_text((char *)(u32)((u8 *)&values + 1488), g_00990a80);
+    format_text((char *)((u8 *)&values + 1488), g_00990a80);
     *(s32 *)((u8 *)&values + 1688) = 2;
     *(s32 *)((u8 *)&values + 1692) = 8;
-    format_text((char *)(u32)((u8 *)&values + 1700), g_0098e880);
+    format_text((char *)((u8 *)&values + 1700), g_0098e880);
     if (is_human_club(club) == 0) {
         *(s32 *)((u8 *)&values + 1900) = 2;
         *(s32 *)((u8 *)&values + 1904) = 9;
@@ -108,7 +108,7 @@ void draw_club_history()
     }
     frame.top = 80;
     frame.part_c = 545;
-    here::fn_005ed780((u32)(u8 *)&values, 9, tab, (u32)&frame.top, (u32)&frame.part_c, 1);
+    here::fn_005ed780((u32)&values, 9, tab, (u32)&frame.top, (u32)&frame.part_c, 1);
     u32 value_6 = tab - 1;
     switch ((s32)value_6) {
     case 0:
@@ -214,7 +214,7 @@ void draw_club_history()
         screens.draw_label(110, top_2, 780, top_2 + 35, 2, 0, 12, 3, yellow_colour, frame.out, 1);
         s32 value_14 = top_2 + 40;
         *(s8 *)&frame.value = (value_3 - value_14) / here::fn_005e5cd0(2);
-        s32 table_2 = ((T *)&screens)->draw_page_text(110, value_14, 780, value_3, 2, (u32)(u8 *)&o_frame_0_plain, frame.value, 0, 1, 0, -1);
+        s32 table_2 = ((T *)&screens)->draw_page_text(110, value_14, 780, value_3, 2, (u32)&o_frame_0_plain, frame.value, 0, 1, 0, -1);
         s32 value_15 = (u8)*(s32 *)&o_frame_0_plain;
         s32 period_2 = *(s32 *)&frame.row[4];
         s32 value_16 = (u8)*(s32 *)((u8 *)&o_frame_0_plain + 1) + value_15;

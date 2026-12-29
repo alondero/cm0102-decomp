@@ -34,9 +34,9 @@ void Friendly::cancel_friendly_match(s32 record, s32 notify)
         date = (Date *)(record + 4);
         *(s32 *)&frame__118 = *pointer;
         *(s32 *)((u8 *)&frame__118 + 4) = value;
-        if (date_earlier((u32)(u8 *)&frame__118, (s32)date) != 0) {
+        if (date_earlier((u32)&frame__118, (s32)date) != 0) {
             Message message(11, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)*(s32 *)record);
+            ((NewsObject *)&message)->set_value(0, ((Club *)*(s32 *)record)->id);
             ((NewsObject *)&message)->set_value(1, (*date).day);
             ((NewsObject *)&message)->set_value(2, *(u16 *)(record + 6));
             count = (s8 *)(record + 37);

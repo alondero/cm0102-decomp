@@ -14,7 +14,7 @@ s32 PlayerStats::improve_language(Person *person, s8 language, s8 amount, s32 re
     if (records == 0) {
         return ((T *)this)->add_language_record((s32)person, language, amount, resort);
     }
-    *(s32 *)text = *(s32 *)person;
+    *(s32 *)text = person->id;
     *(s8 *)&text[4] = language;
     s32 found = here::fn_00946464((u32)text, (s32)records, this->language_count, 6, (u32)compare_language_records);
     if (found != 0) {

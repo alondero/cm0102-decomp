@@ -166,7 +166,7 @@ void ScoutManager::write_scout_report_text(s32 news, s32 wants_body, CompText *c
             frame.text[0] = value_49 + 1;
             offset = index * 24;
             *(s32 *)((u32)((u8 *)&o_frame_a0 + 12) + offset) = ((NewsObject *)news)->get_value(value_49);
-            *(s32 *)((u32)(u8 *)&o_frame_a0 + offset) = ((NewsObject *)news)->get_value(frame.text[0]++);
+            *(s32 *)((u32)&o_frame_a0 + offset) = ((NewsObject *)news)->get_value(frame.text[0]++);
             *(s32 *)((u32)((u8 *)&o_frame_a0 + 4) + offset) = ((NewsObject *)news)->get_value(frame.text[0]++);
             value_48 = ((NewsObject *)news)->get_value(frame.text[0]++);
             value_47 = *(s32 *)frame.text;
@@ -198,7 +198,7 @@ void ScoutManager::write_scout_report_text(s32 news, s32 wants_body, CompText *c
         }
         comp_text->set_text(text_buffer);
         scorer = *(s32 *)((u8 *)&o_frame_2c + 12);
-        if (scorer > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + scorer * 110), (Club *)*(s32 *)&o_frame_2c, (Club *)*(s32 *)((u8 *)&o_frame_2c + 4), (char *)*(s32 *)((u8 *)&o_frame_2c + 8), (CompStats *)(u32)((u8 *)&o_frame_2c + 16)) != 0) {
+        if (scorer > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + scorer * 110), (Club *)*(s32 *)&o_frame_2c, (Club *)*(s32 *)((u8 *)&o_frame_2c + 4), (char *)*(s32 *)((u8 *)&o_frame_2c + 8), (CompStats *)((u8 *)&o_frame_2c + 16)) != 0) {
             comp_text->add_replacement(frame.arguments_2, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame_2c + 12) * 110);
         }
     } else {
@@ -507,7 +507,7 @@ void ScoutManager::write_scout_report_text(s32 news, s32 wants_body, CompText *c
                         value_8 = 0;
                         do {
                             if (*(s8 *)((u32)frame.text_3 + value_8) == count_2) {
-                                format_name_by_indexes((Club *)*(s32 *)((u32)(u8 *)&o_frame_a0 + count_5 * 24), (Club *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 4) + count_5 * 24), (char *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 8) + count_5 * 24), frame.arguments, 200, 1, *(s32 *)((u32)((u8 *)&o_frame_a0 + 12) + count_5 * 24));
+                                format_name_by_indexes((Club *)*(s32 *)((u32)&o_frame_a0 + count_5 * 24), (Club *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 4) + count_5 * 24), (char *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 8) + count_5 * 24), frame.arguments, 200, 1, *(s32 *)((u32)((u8 *)&o_frame_a0 + 12) + count_5 * 24));
                                 break;
                             }
                             count_5++;
@@ -568,7 +568,7 @@ void ScoutManager::write_scout_report_text(s32 news, s32 wants_body, CompText *c
                         value_5 = 0;
                         do {
                             if (*(s8 *)((u32)frame.text_3 + value_5) == count_2) {
-                                format_name_by_indexes((Club *)*(s32 *)((u32)(u8 *)&o_frame_a0 + value_5 * 24), (Club *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 4) + value_5 * 24), (char *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 8) + value_5 * 24), (char *)((u32)frame.arguments_5 + count_4++ * 200), 200, 1, *(s32 *)((u32)((u8 *)&o_frame_a0 + 12) + value_5 * 24));
+                                format_name_by_indexes((Club *)*(s32 *)((u32)&o_frame_a0 + value_5 * 24), (Club *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 4) + value_5 * 24), (char *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 8) + value_5 * 24), (char *)((u32)frame.arguments_5 + count_4++ * 200), 200, 1, *(s32 *)((u32)((u8 *)&o_frame_a0 + 12) + value_5 * 24));
                             }
                             count_3++;
                             value_5 = count_3;
@@ -690,7 +690,7 @@ void ScoutManager::write_scout_report_text(s32 news, s32 wants_body, CompText *c
             goto L268_l;
         case 2:
             nation = (Nation *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame_2c + 12) * 110 + 30);
-            value_2 = *(s32 *)nation;
+            value_2 = nation->id;
             if (value_2 != ENGLAND && value_2 != WALES && value_2 != SCOTLAND && value_2 != NORTHERN_IRELAND) {
                 get_nation_adjective(nation, frame.out_3, 200, 21);
             } else {
@@ -719,7 +719,7 @@ void ScoutManager::write_scout_report_text(s32 news, s32 wants_body, CompText *c
     L268_l:;
         ;
         value = *(s32 *)((u8 *)&o_frame_2c + 12);
-        if (value > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value * 110), (Club *)*(s32 *)&o_frame_2c, (Club *)*(s32 *)((u8 *)&o_frame_2c + 4), (char *)*(s32 *)((u8 *)&o_frame_2c + 8), (CompStats *)(u32)((u8 *)&o_frame_2c + 16)) != 0) {
+        if (value > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value * 110), (Club *)*(s32 *)&o_frame_2c, (Club *)*(s32 *)((u8 *)&o_frame_2c + 4), (char *)*(s32 *)((u8 *)&o_frame_2c + 8), (CompStats *)((u8 *)&o_frame_2c + 16)) != 0) {
             comp_text->add_replacement(frame.text_6, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame_2c + 12) * 110);
             comp_text->add_replacement(frame.arguments_2, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame_2c + 12) * 110);
         }
@@ -738,7 +738,7 @@ void ScoutManager::write_scout_report_text(s32 news, s32 wants_body, CompText *c
                 person_field = (u32)((u8 *)&o_frame_a0 + 12) + row;
                 ground_field = (u32)((u8 *)&o_frame_a0 + 8) + row;
                 away_field = (u32)((u8 *)&o_frame_a0 + 4) + row;
-                home_field = (u32)(u8 *)&o_frame_a0 + row;
+                home_field = (u32)&o_frame_a0 + row;
                 format_name_by_indexes((Club *)*(s32 *)home_field, (Club *)*(s32 *)away_field, (char *)*(s32 *)((u32)((u8 *)&o_frame_a0 + 8) + row), frame.arguments_3, 200, 5, *(s32 *)person_field);
                 format_name_by_indexes((Club *)*(s32 *)home_field, (Club *)*(s32 *)away_field, (char *)*(s32 *)ground_field, frame.arguments, 200, 1, *(s32 *)person_field);
                 person_id = *(s32 *)person_field;

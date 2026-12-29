@@ -381,7 +381,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
     s32 unused_10;
     s32 short_name_gender_2;
     s32 value_39;
-    s32 total_value;
+    Club *total_value;
     Club *club_7;
     s32 unused_11;
     s32 unused_12;
@@ -408,7 +408,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
     Club *club_9;
     s32 unused_16;
     ContractManager *contracts;
-    s32 common_name;
+    PersonName *common_name;
     s32 total_people;
     s32 person_index;
     s8 job;
@@ -427,14 +427,14 @@ void draw_transfer_tab(s32 top, s32 bottom)
     job = person->club_job;
     if (job != 1 && job != 2) {
         total_people = person_count;
-        person_index = *(s32 *)person;
+        person_index = person->id;
         if (person_index < total_people - 16 && (person == 0 || person_index < total_people)) {
             *(s8 *)&frame.row_data[2] = (bottom - top) / here::fn_005e5cd0(2);
             table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, top, 780, bottom, 2, (u32)frame.row_data, *(s8 *)&frame.row_data[2], 0, 1, 0, -1);
             frame.row = 0;
-            common_name = (s32)person->common_name;
+            common_name = person->common_name;
             if (common_name != 0) {
-                switch (strlen((char *)(s8 *)common_name) + 1) {
+                switch (strlen((char *)common_name) + 1) {
                 case 1:
                     break;
                 default:
@@ -473,7 +473,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                 if (club_is_5(person) == 0) {
                     format_text(text_buffer, g_00a8ae34);
                     ((SearchEditSession *)&screens)->add_label(table, 0, frame.row, 2, 0, 1, 2, light_grey_colour, text_buffer);
-                    format_money_amount(frame.out, 200, ((Cash *)(u8 *)(u32)&Money(person->value))->get_converted_amount(6), 6);
+                    format_money_amount(frame.out, 200, ((Cash *)(u32)&Money(person->value))->get_converted_amount(6), 6);
                     print_to_text(text_buffer, text_format, frame.out);
                     club_9 = person->club;
                     if ((club_9 == 0 || is_managed_by_current_human(club_9, 0, 1) == 0) && (contract == 0 || is_managed_by_current_human(&clubs[*(s32 *)(contract + 4)], 0, 1) == 0)) {
@@ -581,11 +581,11 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         REPORT_ERROR(staff_screens_source, 0x1902);
                     } else {
                         ((Date *)*(s32 *)frame.out_record)->format_long_weekday_date(frame.out, 200, 255);
-                        pointer = (s32 *)*(s32 *)offer_slot_3;
+                        pointer = (s32 *)offer_slot_3->id;
                         value_42 = pointer[3];
-                        if (*(s32 *)person == value_42) {
+                        if (person->id == value_42) {
                             format_text(text_buffer, g_00a8ace0, clubs[pointer[2]].short_name_gender, clubs[pointer[2]].short_name_gender, 100, clubs[pointer[2]].short_name, frame.out);
-                            ((SearchEditSession *)&screens)->add_button(table, 1, frame.row, 2, 0, 1, 2, yellow_colour, text_buffer, 2005, (s32)&clubs[*(s32 *)(*(s32 *)offer_slot_3 + 8)]);
+                            ((SearchEditSession *)&screens)->add_button(table, 1, frame.row, 2, 0, 1, 2, yellow_colour, text_buffer, 2005, (s32)&clubs[*(s32 *)(offer_slot_3->id + 8)]);
                         } else {
                             value_41 = (s32)club_of((Person *)(*(s32 *)g_00ae23bc + value_42 * 110));
                             format_text(text_buffer, g_00a8ace0, *(s8 *)(value_41 + 82), *(s8 *)(value_41 + 82), 100, value_41 + 56, frame.out);
@@ -593,7 +593,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         }
                         frame.row += 1;
                     }
-                } else if (history_list != 0 && *(s16 *)history_list != 0) {
+                } else if (history_list != 0 && history_list->field_0 != 0) {
                     value_37 = frame.row;
                     history_list->field_a = history_list->field_2;
                     item_2 = history_list->next_item();
@@ -601,14 +601,14 @@ void draw_transfer_tab(s32 top, s32 bottom)
                     if (item_2 != 0) {
                         do {
                             offer_slot_2 = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)item_2);
-                            club_5 = &clubs[*(s32 *)(*(s32 *)offer_slot_2 + 8)];
+                            club_5 = &clubs[*(s32 *)(offer_slot_2->id + 8)];
                             if (club_of(person) != 0) {
                                 club_8 = club_of(person);
                                 if (is_managed_by_current_human(club_8, 0, 1) != 0) {
                                     goto L104_l;
                                 }
                             }
-                            if (is_managed_by_current_human(club_5, 0, 1) == 0 && *(s8 *)(*(s32 *)offer_slot_2 + 45) == 0 && value_40 == 0) {
+                            if (is_managed_by_current_human(club_5, 0, 1) == 0 && *(s8 *)(offer_slot_2->id + 45) == 0 && value_40 == 0) {
                                 goto L145_l;
                             }
                         L104_l:;
@@ -617,26 +617,26 @@ void draw_transfer_tab(s32 top, s32 bottom)
                             if (row_100 > value_37) {
                                 ((SearchEditSession *)&screens)->add_label(table, 0, row_100, 2, 0, 1, 2, light_grey_colour, 0);
                             }
-                            total_value = ((TransferOffer2 *)*(s32 *)offer_slot_2)->get_total_value(1, 1, 0, 1);
-                            format_money_amount(frame.out, 200, ((Cash *)(u8 *)(u32)&Money(total_value))->get_converted_amount(5), 5);
+                            total_value = (Club *)((TransferOffer2 *)offer_slot_2->id)->get_total_value(1, 1, 0, 1);
+                            format_money_amount(frame.out, 200, ((Cash *)(u32)&Money((s32)total_value))->get_converted_amount(5), 5);
                             if (club_of(person) != 0) {
                                 club_7 = club_of(person);
                                 if (is_managed_by_current_human(club_7, 0, 1) != 0) {
                                     goto L115_l;
                                 }
                             }
-                            if (is_managed_by_current_human(club_5, 0, 1) == 0 && *(s8 *)(*(s32 *)offer_slot_2 + 45) == 0) {
+                            if (is_managed_by_current_human(club_5, 0, 1) == 0 && *(s8 *)(offer_slot_2->id + 45) == 0) {
                                 format_text(text_buffer, g_00a8acc0, club_5->short_name_gender, club_5->short_name_gender, club_5->short_name);
                                 value_38 = 0;
                                 goto L129_l;
                             }
                         L115_l:;
                             ;
-                            if (total_value != 0 && *(s32 *)(*(s32 *)offer_slot_2 + 4) != 0) {
+                            if (total_value != 0 && *(s32 *)(offer_slot_2->id + 4) != 0) {
                                 format_text(text_buffer, g_00a8ac78, club_5->short_name_gender, club_5->short_name_gender, club_5->short_name, frame.out);
                                 value_38 = 0;
                             } else {
-                                value_39 = *(s32 *)offer_slot_2;
+                                value_39 = offer_slot_2->id;
                                 if (*(s8 *)(value_39 + 47) == 0 && total_value != 0) {
                                     format_text(text_buffer, g_00a8ac40, club_5->short_name_gender, club_5->short_name_gender, club_5->short_name, frame.out);
                                     value_38 = 0;
@@ -678,8 +678,8 @@ void draw_transfer_tab(s32 top, s32 bottom)
                     }
                 }
                 if (manager_club != 0) {
-                    offer_2 = contract_manager_2->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)manager_club);
-                    if (offer_2 != 0 && ((Bits0_6 *)(s32)&offer_2->name[49])->field == 5) {
+                    offer_2 = contract_manager_2->find_offer((Club *)person->id, (Club *)manager_club->id);
+                    if (offer_2 != 0 && ((Bits0_6 *)&offer_2->name[49])->field == 5) {
                         format_text(text_buffer, g_00a8ab84, manager_club->short_name_gender, manager_club->short_name_gender, manager_club->short_name);
                         ((SearchEditSession *)&screens)->add_button(table, 1, frame.row, 2, 0, 1, 2, yellow_colour, text_buffer, 2005, (s32)manager_club);
                         frame.row += 1;
@@ -726,8 +726,8 @@ void draw_transfer_tab(s32 top, s32 bottom)
             if (manager_club != 0) {
                 club_3 = club_of(person);
                 if (manager_club == club_3) {
-                    offer = contract_manager_2->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)manager_club);
-                    if (offer != 0 && ((Bits0_6 *)(s32)&offer->name[49])->field == 2 && offer->short_name[24] == 0) {
+                    offer = contract_manager_2->find_offer((Club *)person->id, (Club *)manager_club->id);
+                    if (offer != 0 && ((Bits0_6 *)&offer->name[49])->field == 2 && offer->short_name[24] == 0) {
                         format_text(text_buffer, g_00a8aaa4, manager_club->short_name_gender, manager_club->short_name_gender, manager_club->name);
                         ((SearchEditSession *)&screens)->add_label_from_pointer(table, 1, (u32)&frame.row, 2, 0, 1, 2, light_grey_colour, text_buffer, 521, g_00a78880);
                         row_98 = frame.row;
@@ -772,7 +772,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                     value_9 = 0;
                     value_18 = 0;
                     if (division != 0) {
-                        value_35 = *(s32 *)(g_00adadfc + *(s32 *)division * 4);
+                        value_35 = *(s32 *)(g_00adadfc + division->id * 4);
                         if (value_35 != 0) {
                             comp_stats = (CompStats *)*(s32 *)(value_35 + 8);
                             if (comp_stats != 0) {
@@ -808,7 +808,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                     value_26 = 0x1676;
                     if (dispute_manager_2 != 0) {
                         if (club != 0) {
-                            if (dispute_manager_2->is_in_dispute(person, 0) != 0 && dispute_manager->get_dispute_club(person) == *(s32 *)club) {
+                            if (dispute_manager_2->is_in_dispute(person, 0) != 0 && dispute_manager->get_dispute_club(person) == club->id) {
                                 format_text(text_buffer, g_00a8a920);
                                 ((SearchEditSession *)&screens)->add_label_from_pointer(table, 1, (u32)&frame.row, 2, 0, 1, 2, yellow_colour, text_buffer, 521, g_00a78880);
                                 row_95 = frame.row;
@@ -913,7 +913,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                                                 format_text(text_buffer, g_00a8a4c0, frame.arguments);
                                             } else {
                                                 year_of_birth_5 = *(s8 *)&person_6->year_of_birth;
-                                                if ((year_of_birth_5 > 28 || year_of_birth_5 > 24 && *(u8 *)&person_6->international_caps > 10) && person_6->player->current_reputation > 0x1c52 && *(s8 *)&person->year_of_birth < 25 && contract_2->short_name[5] > 0 && contract_2->short_name[7] > 0 && *(s8 *)(contract + 61) < 0 && person->player->current_reputation < 0x128e) {
+                                                if ((year_of_birth_5 > 28 || year_of_birth_5 > 24 && (u8)person_6->international_caps > 10) && person_6->player->current_reputation > 0x1c52 && *(s8 *)&person->year_of_birth < 25 && contract_2->short_name[5] > 0 && contract_2->short_name[7] > 0 && *(s8 *)(contract + 61) < 0 && person->player->current_reputation < 0x128e) {
                                                     if (*(s8 *)(contract + 63) != 0) {
                                                         format_text(text_buffer, g_00a8a470, frame.arguments);
                                                     } else if (person->playing_squad == person_6->playing_squad) {
@@ -991,7 +991,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                             linked_person_2 = get_linked_person(person, 0x20000000);
                             if (linked_person_2 != 0) {
                                 format_person_name(linked_person_2, frame.arguments_6, 500, 5);
-                                if (*(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 4) > -2) {
+                                if (*(s8 *)((s32)g_00ae2d14 + club->id * 6 + 4) > -2) {
                                     if (person->ambition > 15 && person->loyalty < 6) {
                                         format_text(text_buffer, g_00a8a0ec, frame.arguments_6);
                                     } else {
@@ -1002,7 +1002,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                                 } else {
                                     format_text(text_buffer, g_00a89fec, frame.arguments_6);
                                 }
-                            } else if (*(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 4) > -2) {
+                            } else if (*(s8 *)((s32)g_00ae2d14 + club->id * 6 + 4) > -2) {
                                 if (person->ambition > 15 && person->loyalty < 6) {
                                     format_text(text_buffer, g_00a89f9c);
                                 } else {
@@ -1136,7 +1136,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         }
                     }
                     if (club != 0) {
-                        if (person->player != 0 && *(s32 *)(contract + 69) == 0 && has_contract_status_flags(person, 0) == 0 && *(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 5) == 0 && person->professionalism > 14) {
+                        if (person->player != 0 && *(s32 *)(contract + 69) == 0 && has_contract_status_flags(person, 0) == 0 && *(s8 *)((s32)g_00ae2d14 + club->id * 6 + 5) == 0 && person->professionalism > 14) {
                             format_text(text_buffer, g_00a89bbc);
                             ((SearchEditSession *)&screens)->add_label_from_pointer(table, 1, (u32)&frame.row, 2, 0, 1, 2, yellow_colour, text_buffer, 521, g_00a78880);
                             row_85 = frame.row;
@@ -1187,7 +1187,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         value_32 = 1;
                     L454_l:;
                         ;
-                        if (*(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 4) > 2) {
+                        if (*(s8 *)((s32)g_00ae2d14 + club->id * 6 + 4) > 2) {
                             if ((s8)value_32 == 0) {
                                 format_text(text_buffer, g_00a89b94);
                             } else {
@@ -1207,7 +1207,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                     }
                 L468_l:;
                     ;
-                    if (person->player != 0 && club != 0 && *(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 4) < -1 && (s8)(((StaffContracts *)contract)->get_concerns() & 16) != 0) {
+                    if (person->player != 0 && club != 0 && *(s8 *)((s32)g_00ae2d14 + club->id * 6 + 4) < -1 && (s8)(((StaffContracts *)contract)->get_concerns() & 16) != 0) {
                         pressure_3 = person->pressure;
                         if (pressure_3 > 10 && person->loyalty < 6 && person->player->current_reputation > current_reputation_12 && club->reputation < 0x186a) {
                             value_31 = *(s8 *)(contract + 79) & 240;
@@ -1253,7 +1253,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         frame.row += 1;
                     }
                     if ((s8)(((StaffContracts *)contract)->get_concerns() & 16) == 0 && value_18 > 5 && person->player != 0 && club != 0) {
-                        if (*(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 4) < -2 && person->loyalty > 10 && person->professionalism > 10) {
+                        if (*(s8 *)((s32)g_00ae2d14 + club->id * 6 + 4) < -2 && person->loyalty > 10 && person->professionalism > 10) {
                             if (person->pressure > 15) {
                                 format_text(text_buffer, g_00a89938);
                             } else {
@@ -1272,7 +1272,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         if (manager_5 != 0) {
                             if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(manager_5 + 62), (Person *)*(s32 *)(manager_5 + 66)) < 90) {
                                 non_player_2 = club->manager->non_player;
-                                if (non_player_2 != 0 && *(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 4) < 0 && non_player_2->current_reputation < (s16)(club->reputation - 750) && person->loyalty < 10) {
+                                if (non_player_2 != 0 && *(s8 *)((s32)g_00ae2d14 + club->id * 6 + 4) < 0 && non_player_2->current_reputation < (s16)(club->reputation - 750) && person->loyalty < 10) {
                                     format_text(text_buffer, g_00a898bc);
                                 } else if (non_player_2->current_reputation < (s16)(club->reputation - 1250)) {
                                     format_text(text_buffer, g_00a89880);
@@ -1294,7 +1294,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         player_35 = person->player;
                         if (player_35 != 0) {
                             if (club != 0) {
-                                if (*(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 4) > 2 && person->loyalty > 10) {
+                                if (*(s8 *)((s32)g_00ae2d14 + club->id * 6 + 4) > 2 && person->loyalty > 10) {
                                     weighted_stat_4 = ((PlayerStats2 *)player_stats)->get_weighted_stat(player_35, 6, 1, 6.5);
                                     weighted_stat_3 = ((PlayerStats2 *)player_stats)->get_weighted_stat(person->player, 6, 17, 6.5);
                                     if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 30) {
@@ -1756,7 +1756,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         }
                         frame.row += 1;
                     }
-                    if ((*(s32 *)(contract + 69) & 2048) != 0 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) > *(s32 *)person % 7 + 4) {
+                    if ((*(s32 *)(contract + 69) & 2048) != 0 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) > person->id % 7 + 4) {
                         list_disliked_people(person, (u32)frame.values, (u32)&frame.value_2);
                         for (j = 0; j < frame.value_2; j = j + 1) {
                             person_5 = (Person *)frame.values[j];
@@ -1791,7 +1791,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                                 if (has_first_contract_flag((Person *)*(s32 *)value_12, 0) != 0) {
                                     if (person->temperament < 6 && person->professionalism < 10) {
                                         format_text(text_buffer, g_00a88c74, frame.arguments_2);
-                                    } else if (*(s32 *)person % 3 != 0) {
+                                    } else if (person->id % 3 != 0) {
                                         format_text(text_buffer, g_00a88c10, frame.arguments_2);
                                     } else {
                                         format_text(text_buffer, g_00a88b9c, 100, frame.arguments_2);
@@ -1825,7 +1825,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         frame.row += 1;
                     }
                     if ((s8)(((StaffContracts *)contract)->get_concerns() & 1) != 0 && (*(s32 *)(contract + 69) & 2048) == 0) {
-                        if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) > *(s32 *)person % 7 + 4) {
+                        if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) > person->id % 7 + 4) {
                             list_disliked_people(person, (u32)frame.values_2, (u32)&frame.value);
                             for (i = 0; i < frame.value; i = i + 1) {
                                 person_3 = (Person *)frame.values_2[i];
@@ -1851,7 +1851,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                                     if (has_first_contract_flag((Person *)*(s32 *)value_11, 0) != 0) {
                                         if (person->temperament < 6 && person->professionalism < 10) {
                                             format_text(text_buffer, g_00a88c74, frame.arguments_2);
-                                        } else if (*(s32 *)person % 3 != 0) {
+                                        } else if (person->id % 3 != 0) {
                                             format_text(text_buffer, g_00a88c10, frame.arguments_2);
                                         } else {
                                             format_text(text_buffer, g_00a88b9c, 100, frame.arguments_2);
@@ -1914,8 +1914,8 @@ void draw_transfer_tab(s32 top, s32 bottom)
                             if (manager_4 != 0 && manager_4->non_player != 0) {
                                 manager_manager_6 = manager_manager;
                                 if (manager_manager_6 != 0 && club != 0) {
-                                    value_10 = *(s32 *)club;
-                                    if (*(s16 *)(value_10 * 73 + *(s32 *)manager_manager_6 + 6) > 0x186a && *(s8 *)((s32)g_00ae2d14 + value_10 * 6 + 4) > 0 && *(s8 *)(contract + 61) > 0) {
+                                    value_10 = club->id;
+                                    if (*(s16 *)(value_10 * 73 + (s32)manager_manager_6->club_records + 6) > 0x186a && *(s8 *)((s32)g_00ae2d14 + value_10 * 6 + 4) > 0 && *(s8 *)(contract + 61) > 0) {
                                         format_person_name(manager_4, frame.arguments_4, 400, 5);
                                         if (*(s8 *)&person->year_of_birth < 20 && value_9 != 0 && club->manager->non_player->current_reputation > 0x1c52) {
                                             format_text(text_buffer, g_00a8897c, frame.arguments_4);
@@ -1954,7 +1954,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                             if (manager_3 != 0) {
                                 non_player = manager_3->non_player;
                                 if (non_player != 0 && person->temperament < 5 && manager_manager_6 != 0) {
-                                    if (*(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_6 + 6) < 0x109a) {
+                                    if (*(s16 *)(club->id * 73 + (s32)manager_manager_6->club_records + 6) < 0x109a) {
                                         if (here::fn_00544410((s32)non_player, non_player->tactics) < 10) {
                                             format_text(text_buffer, g_00a88874);
                                             goto L1021_l;
@@ -2054,7 +2054,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                         manager_manager_4 = (s32)manager_manager;
                         if (manager_manager_4 != 0 && person->player != 0 && ((T *)manager_manager_4)->get_club_table_word((s32)club) < 0x109a && person->loyalty > 15) {
                             format_person_name(club->manager, frame.arguments_8, 400, 5);
-                            if (*(s8 *)((s32)g_00ae2d14 + *(s32 *)club * 6 + 4) >= 0) {
+                            if (*(s8 *)((s32)g_00ae2d14 + club->id * 6 + 4) >= 0) {
                                 if (person->player->current_reputation > club->reputation + 1250 && person->ambition > 10 && person->professionalism < 10) {
                                     format_text(text_buffer, g_00a88720, frame.arguments_8);
                                 } else {
@@ -2171,7 +2171,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                             if (value_8 != 0) {
                                 offer_slot = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)(value_8 + 8));
                                 if (offer_slot != 0) {
-                                    value_7 = *(s32 *)offer_slot;
+                                    value_7 = offer_slot->id;
                                     if (value_7 != 0 && club->reputation + 750 < clubs[*(s32 *)(value_7 + 8)].reputation) {
                                         format_text(text_buffer, g_00a883e0);
                                         goto L1181_l;
@@ -2428,7 +2428,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                                         goto L1378_l;
                                     }
                                     if (person->ambition > 10) {
-                                        if (*(s32 *)person % 3 == 0) {
+                                        if (person->id % 3 == 0) {
                                             format_text(text_buffer, g_00a87b80);
                                             goto L1378_l;
                                         }
@@ -2632,7 +2632,7 @@ void draw_transfer_tab(s32 top, s32 bottom)
                                 if (ambition_3 > 14 && current_reputation_6 < club->reputation) {
                                     professionalism_3 = person->professionalism;
                                     if (professionalism_3 < 6 && person->loyalty < 6) {
-                                        if (player_14->potential_ability > (s16)(ambition_3 + *(s32 *)person % 8 + 100)) {
+                                        if (player_14->potential_ability > (s16)(ambition_3 + person->id % 8 + 100)) {
                                             if (((Game *)contract)->get_dword_45() == 16) {
                                                 format_text(text_buffer, g_00a88b90);
                                                 ((SearchEditSession *)&screens)->add_label_from_pointer(table, 1, (u32)&frame.row, 2, 0, 1, 2, yellow_colour, text_buffer, 521, g_00a78880);

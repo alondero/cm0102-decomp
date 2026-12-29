@@ -21,7 +21,7 @@ void StadiumObject::save()
         return;
     }
     if (this->pending_count != 0) {
-        s32 result = write_file(*(s32 *)this, 12, this->pending_count, file);
+        s32 result = write_file((s32)this->field_0, 12, this->pending_count, file);
         if (result != this->pending_count) {
             REPORT_ERROR(stadium_source, 402);
             return;

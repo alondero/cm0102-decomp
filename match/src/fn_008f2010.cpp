@@ -33,7 +33,7 @@ void draw_bid_delay_screen()
     buying_club = &clubs[offer[2]];
     set_person_background(person, 0, 0);
     get_club_colours((Club *)*(s32 *)(value_4 + 57), 1, (u32)&value, (u32)&value_2);
-    screens.draw_title_bar(value_2, value, (char *)(*(s32 *)(value_4 + 57) + 4));
+    screens.draw_title_bar(value_2, value, ((Club *)*(s32 *)(value_4 + 57))->name);
     format_person_name(person, out, 300, 1);
     format_text(text_buffer, g_00a9f7c4, out);
     screens.draw_heading(text_buffer, 1);

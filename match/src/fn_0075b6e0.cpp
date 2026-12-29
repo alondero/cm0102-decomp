@@ -17,17 +17,17 @@ void Media::add_signing_reaction_news(Person *person, Club *club, s8 source, s8 
         club_2 = person->club;
         if (club_2 != 0 && club_2->manager != 0 && club_2->stadium != 0 && person->player != 0 && (spokesman != 0 || source != 2)) {
             Message message(3045, 0);
-            ((T *)&message)->set_value(0, *(s32 *)person);
+            ((T *)&message)->set_value(0, person->id);
             ((T *)&message)->set_value(1, person->first_name->id);
             ((T *)&message)->set_value(2, person->second_name->id);
             ((T *)&message)->set_value(3, person->common_name->id);
-            ((T *)&message)->set_value(4, *(s32 *)person->club);
+            ((T *)&message)->set_value(4, person->club->id);
             ((T *)&message)->set_value(5, random_below(2));
             s32 type = here::fn_00757fa0((s32)person);
             ((T *)&message)->set_value(6, type);
             nation = club->nation;
             if (nation != 0) {
-                pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, type, *(s32 *)nation);
+                pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, type, nation->id);
             } else {
                 pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, type, -1);
             }
@@ -41,7 +41,7 @@ void Media::add_signing_reaction_news(Person *person, Club *club, s8 source, s8 
             s8 count = 10;
             ((T *)&message)->set_value(count++, manager_response);
             if (source == 2) {
-                ((T *)&message)->set_value(count++, *(s32 *)spokesman);
+                ((T *)&message)->set_value(count++, spokesman->id);
                 ((T *)&message)->set_value(count++, spokesman->first_name->id);
                 ((T *)&message)->set_value(count++, spokesman->second_name->id);
  ((T *)&message)->set_value(count++, spokesman->common_name->id);
@@ -52,7 +52,7 @@ void Media::add_signing_reaction_news(Person *person, Club *club, s8 source, s8 
             }
             ((T *)&message)->set_value(count++, value);
             manager = person->club->manager;
-            ((T *)&message)->set_value(count++, *(s32 *)manager);
+            ((T *)&message)->set_value(count++, manager->id);
             ((T *)&message)->set_value(count++, manager->first_name->id);
             ((T *)&message)->set_value(count++, manager->second_name->id);
             ((T *)&message)->set_value(count++, manager->common_name->id);

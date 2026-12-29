@@ -68,7 +68,7 @@ u32 print_club_transfers(s32 club, u32 value, s32 file)
         value_7 = 0;
         do {
             entry = value_7 + frame.value_2;
-            value_11 = *(s32 *)club;
+            value_11 = ((Club *)club)->id;
             if (*(s32 *)(entry + 16) != value_11 && *(s32 *)(entry + 20) != value_11) {
                 value_9 = *(s32 *)frame.capacity - 1;
                 value_7 -= 37;
@@ -126,11 +126,11 @@ u32 print_club_transfers(s32 club, u32 value, s32 file)
             do {
                 transfer = offset + frame.value_2;
                 if ((s8)direction == 1) {
-                    if (*(s32 *)(transfer + 16) == *(s32 *)club) {
+                    if (*(s32 *)(transfer + 16) == ((Club *)club)->id) {
                     } else {
                         goto L77_l;
                     }
-                } else if ((s8)direction == 2 && *(s32 *)(transfer + 20) != *(s32 *)club) {
+                } else if ((s8)direction == 2 && *(s32 *)(transfer + 20) != ((Club *)club)->id) {
                     goto L77_l;
                 }
                 date = (Date *)(transfer + 29);
@@ -216,12 +216,12 @@ u32 print_club_transfers(s32 club, u32 value, s32 file)
                 o_frame_plain_2 = *(s32 *)(transfer + 24);
                 if (o_frame_plain_2 != 0 && *(s8 *)(transfer + 28) == 1) {
                     *(s32 *)&o_frame_plain = o_frame_plain_2;
-                    format_money_amount(text_buffer, 2000, ((Cash *)(u8 *)&o_frame_plain)->get_converted_amount(5), 5);
+                    format_money_amount(text_buffer, 2000, ((Cash *)&o_frame_plain)->get_converted_amount(5), 5);
                     format_text(frame.out, g_0098e628, text_buffer);
                 } else {
                     if (o_frame_plain_2 != 0) {
                         *(s32 *)&o_frame_plain = o_frame_plain_2;
-                        format_money_amount(frame.out, 200, ((Cash *)(u8 *)&o_frame_plain)->get_converted_amount(5), 5);
+                        format_money_amount(frame.out, 200, ((Cash *)&o_frame_plain)->get_converted_amount(5), 5);
                     } else {
                         kind = *(s8 *)(transfer + 28);
                         if (kind == 1) {

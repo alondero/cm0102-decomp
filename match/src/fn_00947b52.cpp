@@ -39,7 +39,7 @@ extern "C" s32 fn_00947b52(s32 ch, F9 *f)
         flag |= 2;
         f->flag = flag;
         if (!(flag & 0x10c)) {
-            if (!((f == (F9 *)(s32)g_00ad92e0 || f == (F9 *)(s32)g_00ad9300) && fn_0094ec7b(fh))) {
+            if (!((f == (F9 *)g_00ad92e0 || f == (F9 *)g_00ad9300) && fn_0094ec7b(fh))) {
                 fn_0094ec37((s32)f);
             }
         }
@@ -48,7 +48,7 @@ extern "C" s32 fn_00947b52(s32 ch, F9 *f)
             f->ptr = f->base + 1;
             f->cnt = f->bufsiz - 1;
             if (count > 0) {
-                written = fn_0094b5d6(fh, (char *)(f->base), count);
+                written = fn_0094b5d6(fh, (char *)f->base, count);
             } else {
                 io = fh != -1 ? &g_00de42e0[fh >> 5][fh & 31] : &*(IO *)g_00ad91f0;
                 if (io->osfile & 0x20) {

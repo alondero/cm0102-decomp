@@ -59,7 +59,7 @@ void draw_offer_confirm_screen()
             owner_club = 0;
             ((TransferManager *)(T *)g_00de1f54)->get_offer_completion_date(offer, (u32)&date);
             date.format_long_weekday_date(text, 200, 255);
-            s8 value_5 = ((Bits0_4 *)(s32)&offer->completion_timing)->field;
+            s8 value_5 = ((Bits0_4 *)&offer->completion_timing)->field;
             if (value_5 == (s8)action) {
                 s32 value_6 = (s32)club_of(person);
                 s32 value_7 = (s32)club_of(person);

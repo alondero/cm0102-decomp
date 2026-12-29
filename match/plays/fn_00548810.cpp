@@ -30,11 +30,11 @@ u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
     Player *player_4;
     Preferences *preferences_5;
     if (person != 0 && club != 0 && teammate != 0 && player_stats != 0) {
-        s32 value = *(s32 *)person % 6;
+        s32 value = person->id % 6;
         if (person->loyalty >= value + 6 && person->ambition <= -value + 15) {
-            s32 value_2 = *(s32 *)person;
+            s32 value_2 = person->id;
             if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) >= value_2 % 28 + 14 && teammate->player != 0) {
-                s32 value_3 = *(s32 *)teammate;
+                s32 value_3 = teammate->id;
                 if (value_3 < person_count && teammate != person && (value_3 + value_2) % 3 != 0) {
                     preferences_5 = person->preferences;
                     if (preferences_5 == 0 || preferences_5->disliked_staff[0] != teammate && preferences_5->disliked_staff[1] != teammate && preferences_5->disliked_staff[2] != teammate) {
@@ -84,7 +84,7 @@ u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
                                     } else if (professionalism < 6) {
                                         current_reputation_2 -= 100;
                                     }
-                                    s32 value_4 = current_reputation_2 + (*(s32 *)person + *(s32 *)teammate) % 500;
+                                    s32 value_4 = current_reputation_2 + (person->id + teammate->id) % 500;
                                     s32 value_5 = (s8)((Bits4_4 *)(contract + 79))->field;
                                     switch (value_5) {
                                     case 3:
@@ -114,8 +114,8 @@ u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
                                     while (1) {
                                         person_2 = *squad;
                                         if (person_2 != 0 && person_2->player != 0) {
-                                            s32 value_6 = *(s32 *)person_2;
-                                            if (value_6 < person_count && person_2 != person && (value_6 + *(s32 *)person) % 3 != 0) {
+                                            s32 value_6 = person_2->id;
+                                            if (value_6 < person_count && person_2 != person && (value_6 + person->id) % 3 != 0) {
                                                 preferences_3 = person->preferences;
                                                 if (preferences_3 == 0 || preferences_3->disliked_staff[0] != person_2 && preferences_3->disliked_staff[1] != person_2 && preferences_3->disliked_staff[2] != person_2) {
                                                     s32 contract_2 = contract_manager_2->find_contract_with_club(person_2, club);
@@ -164,7 +164,7 @@ u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
                                                                 } else if (professionalism_2 < 6) {
                                                                     current_reputation_4 -= 100;
                                                                 }
-                                                                s32 value_7 = current_reputation_4 + (*(s32 *)person + *(s32 *)person_2) % 500;
+                                                                s32 value_7 = current_reputation_4 + (person->id + person_2->id) % 500;
                                                                 s32 value_8 = (s8)((Bits4_4 *)(contract_2 + 79))->field;
                                                                 switch (value_8) {
                                                                 case 3:

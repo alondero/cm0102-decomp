@@ -56,9 +56,9 @@ void Cup2::record_beaten_semifinalists()
                     if (value_6 != finalist_a && value_6 != finalist_b) {
                         if (value_6 != -1) {
                             if (loser_a == -1) {
-                                loser_a = *(s32 *)*(s32 *)((s32)this->entry_records + value_6 * 6);
+                                loser_a = ((Club *)*(s32 *)((s32)this->entry_records + value_6 * 6))->id;
                             } else {
-                                loser_b = *(s32 *)*(s32 *)((s32)this->entry_records + *(s16 *)(tie * 53 + value) * 6);
+                                loser_b = ((Club *)*(s32 *)((s32)this->entry_records + *(s16 *)(tie * 53 + value) * 6))->id;
                                 goto L29_l;
                             }
                         } else {
@@ -69,9 +69,9 @@ void Cup2::record_beaten_semifinalists()
                     if (value_3 != finalist_a && value_3 != finalist_b) {
                         if (value_3 != -1) {
                             if (loser_a == -1) {
-                                loser_a = *(s32 *)*(s32 *)((s32)this->entry_records + value_3 * 6);
+                                loser_a = ((Club *)*(s32 *)((s32)this->entry_records + value_3 * 6))->id;
                             } else {
-                                loser_b = *(s32 *)*(s32 *)((s32)this->entry_records + *(s16 *)(tie * 53 + value + 2) * 6);
+                                loser_b = ((Club *)*(s32 *)((s32)this->entry_records + *(s16 *)(tie * 53 + value + 2) * 6))->id;
                                 goto L29_l;
                             }
                         } else {
@@ -86,7 +86,7 @@ void Cup2::record_beaten_semifinalists()
             loser_b = -1;
         L29_l:;
             ;
-            g_00de1f58->set_competition_record(*(s32 *)this->competition, loser_a, loser_b);
+            g_00de1f58->set_competition_record(((Competition *)this->competition)->id, loser_a, loser_b);
         }
     }
 }

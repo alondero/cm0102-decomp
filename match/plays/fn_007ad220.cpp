@@ -40,11 +40,11 @@ s32 PlayerRegen::rate_youth_club(Person *person, Club *club, s8 squad_size)
     }
     if (person->player->potential_ability > 50) {
         division = club->division;
-        if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+        if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
             if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
                 text = g_00ae2d14;
                 if (text != 0 && person->player->potential_ability > 120) {
-                    value_7 = *(s8 *)((s32)text + *(s32 *)club * 6 + 4);
+                    value_7 = *(s8 *)((s32)text + club->id * 6 + 4);
                     if (value_7 < 0) {
                         score += 500;
                     } else if (value_7 == 0) {
@@ -112,10 +112,10 @@ L26_l:;
     if (person_nation == club_nation) {
         score += 1000;
     }
-    value_6 = *(s32 *)club;
+    value_6 = club->id;
     value_4 = WALES;
     if (value_6 == SWANSEA_CITY || value_6 == CARDIFF_CITY || value_6 == WREXHAM && person_nation != 0) {
-        value_5 = *(s32 *)person_nation;
+        value_5 = person_nation->id;
         if (value_5 == value_4) {
             score += 1000;
         } else if (value_5 == ENGLAND) {
@@ -123,8 +123,8 @@ L26_l:;
         }
     }
     value_2 = SCOTLAND;
-    if (*(s32 *)club_nation == value_2) {
-        value_3 = *(s32 *)person_nation;
+    if (club_nation->id == value_2) {
+        value_3 = person_nation->id;
         if (value_3 == value_4) {
             return random_below((s16)(score - 750));
         }

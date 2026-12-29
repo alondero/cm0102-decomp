@@ -21,7 +21,7 @@ s32 click_bid_delay_screen(s32 click)
         ((NewsObject *)*(s32 *)g_00b7431c)->set_news_value(news_owner, news_id, 7, 1, 0);
         ((NewsObject *)*(s32 *)g_00b7431c)->set_news_value(news_owner, news_id, 8, 0, 0);
         offer_slot = (Person *)screens.get_page_value(2);
-        if (*(s8 *)(*(s32 *)offer_slot + 44) == 17) {
+        if (*(s8 *)(offer_slot->id + 44) == 17) {
             ((TransferManager *)*(s32 *)g_00de1f54)->cancel_offer(offer_slot, 0, 6);
             return -9;
         }

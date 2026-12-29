@@ -19,7 +19,7 @@ fn_0084e3b0::~fn_0084e3b0()
     char *field;
     CompStats *edi;
     char *obj;
-    ((League *)self)->free_table((NewsObject2 *)(u8 *)0);
+    ((League *)self)->free_table((NewsObject2 *)0);
     field = (char *)*(u32 *)((u8 *)self + 0xba);
     if (field != 0) {
         free_memory((s32)field);
@@ -28,7 +28,7 @@ fn_0084e3b0::~fn_0084e3b0()
     edi = (CompStats *)*(u32 *)((u8 *)self + 0x08);
     if (edi != 0) {
         ((T *)edi)->fn_0049f450();
-        delete_object((s32)(void *)edi);
+        delete_object((s32)edi);
     }
     obj = (char *)*(u32 *)((u8 *)self + 0xee);
     if (obj != 0) {

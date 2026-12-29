@@ -14,22 +14,22 @@ s32 __stdcall fn_004c6280(s32);
 
 void T::refresh_conmebol_seeding(s32 skip_update)
 {
-    s32 self = (s32)this;
+    ContractManager2 *self = (ContractManager2 *)this;
     s32 value;
     u8 text[256];
     u8 text_2[256];
     s32 club_count_listed;
     s16 year;
     if (skip_update == 0) {
-        year = *(s16 *)(u8 *)&game_year;
-        if (year != *(s16 *)(self + 111)) {
-            *(s16 *)(self + 111) = year;
+        year = game_year;
+        if (year != self->field_6f) {
+            self->field_6f = year;
             club_count_listed = fn_004c6280((u32)&value);
             if ((s16)club_count_listed == 0) {
-                here::fn_00944cff((u32)(u8 *)&conmebol_seeding_source, 0, 0, (u32)text_2, (u32)text);
-                here::fn_00944c9f((u32)(u8 *)&message_text, (u32)(u8 *)&error_format, here::fn_0090d130(), (u32)text_2, (u32)text, 155);
-                here::fn_005e8290((u32)(u8 *)&error_title, (u32)(u8 *)&message_text, 0);
-                *(s32 *)(u8 *)&left_button_down = 0;
+                here::fn_00944cff((u32)&conmebol_seeding_source, 0, 0, (u32)text_2, (u32)text);
+                here::fn_00944c9f((u32)&message_text, (u32)&error_format, here::fn_0090d130(), (u32)text_2, (u32)text, 155);
+                here::fn_005e8290((u32)&error_title, (u32)&message_text, 0);
+                left_button_down = 0;
                 return;
             }
             ((T *)self)->assign_libertadores_places(value, club_count_listed);

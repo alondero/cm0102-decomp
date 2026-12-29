@@ -5,15 +5,15 @@ void MatchEng::boost_midfield_player_stat(s32 index, s32 value)
     s8 *e;
     u16 *o;
     double t;
-    u32 row = (u32)this + 0x4796u + (u32)((s32)(s8)index * 0x22d8);
+    MatchScreens *row = (MatchScreens *)((u32)this + 0x4796u + (u32)((s32)(s8)index * 0x22d8));
     s32 i = 0;
-    for (; i < 20; i++, row += 0x1beu) {
-        e = (s8 *)(row + 0x19u);
+    for (; i < 20; i++, row++) {
+        e = (s8 *)((u32)row + 0x19u);
         if (*e < 0) {
             continue;
         }
-        u16 f = ((MatchScreens *)(void *)row)->get_player_flags();
-        o = (u16 *)(row + 0x35u);
+        u16 f = row->get_player_flags();
+        o = (u16 *)&row->match_rating;
         if (f & 1u) {
             t = (double)(s32)(s16)(u16)value, t *= g_0096d330;
         } else {

@@ -16,5 +16,5 @@ char *Injury::get_injury_history(Person *player)
     if (history_list == 0) {
         return 0;
     }
-    return history_list->read_file_records((Club *)*(s32 *)(*(s32 *)player * 31 + *(s32 *)this + 20), (Club *)*(s32 *)(*(s32 *)player * 31 + *(s32 *)this + 24));
+    return history_list->read_file_records((Club *)*(s32 *)(player->id * 31 + (s32)this->field_0 + 20), (Club *)*(s32 *)(player->id * 31 + (s32)this->field_0 + 24));
 }

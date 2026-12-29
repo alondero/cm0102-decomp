@@ -48,7 +48,7 @@ void Awol::update_awol_returns()
     Person *person_3;
     s8 temperament_2;
     s8 professionalism_4;
-    s32 contract;
+    StaffContracts *contract;
     s8 value_10;
     s32 result_3;
     s8 professionalism_5;
@@ -63,18 +63,18 @@ void Awol::update_awol_returns()
     s32 item_3;
     s32 count;
     LinkedList *linked_list;
-    linked_list = (LinkedList *)*(s32 *)this;
+    linked_list = this->field_0;
     if (linked_list != 0) {
         count = 0;
         linked_list->field_a = linked_list->field_2;
-        if (*(s16 *)*(s32 *)this > 0) {
+        if (this->field_0->field_0 > 0) {
             while (1) {
-                item_3 = ((LinkedList *)*(s32 *)this)->next_item();
+                item_3 = this->field_0->next_item();
                 if (item_3 != 0) {
-                    *(Words2 *)(s32)frame.values_2 = *(Words2 *)(s32)&game_date;
+                    *(Words2 *)(s32)frame.values_2 = *(Words2 *)&game_date;
                     if (date_later((u32)frame.values_2, item_3 + 4) == 0) {
                         count++;
-                        if (count >= *(s16 *)*(s32 *)this) {
+                        if (count >= this->field_0->field_0) {
                             break;
                         }
                     } else {
@@ -91,15 +91,15 @@ void Awol::update_awol_returns()
     if (unfit_list_2 != 0) {
         unfit_list_2->field_a = unfit_list_2->field_2;
         unfit_list = 0;
-        if (*(s16 *)this->unfit_list > 0) {
+        if (this->unfit_list->field_0 > 0) {
             while (1) {
                 item_2 = this->unfit_list->next_item();
                 if (item_2 != 0) {
                     date_2 = (Date *)(item_2 + 4);
-                    *(Words2 *)(s32)frame.values_2 = *(Words2 *)(s32)&game_date;
+                    *(Words2 *)(s32)frame.values_2 = *(Words2 *)&game_date;
                     if (date_later((u32)frame.values_2, ((T *)date_2)->fn_0054c770((u32)frame.values, 1)) == 0) {
                         unfit_list++;
-                        if (unfit_list >= *(s16 *)this->unfit_list) {
+                        if (unfit_list >= this->unfit_list->field_0) {
                             break;
                         }
                     } else {
@@ -156,16 +156,16 @@ void Awol::update_awol_returns()
                                 }
                                 person_3 = (Person *)*(s32 *)frame.values[0];
                                 if (person_3 != 0 && person_3 != person_2 && person_3->player != 0) {
-                                    contract = contract_manager_2->find_contract_with_club(person_2, club);
+                                    contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person_2, club);
                                     if (contract != 0) {
-                                        if ((s8)(((StaffContracts *)contract)->get_concerns() & 2) == 0) {
+                                        if ((s8)(contract->get_concerns() & 2) == 0) {
                                             professionalism_5 = person_3->professionalism;
                                             if (professionalism_5 > 15 && person_3->ambition > 10) {
                                                 result_3 = random_below(professionalism_5);
                                                 if (result_3 > random_below(30)) {
-                                                    value_10 = *(s8 *)(contract + 79) & 240;
+                                                    value_10 = contract->squad_status & 240;
                                                     if ((value_10 == 16 || value_10 == 32) && *(s8 *)&person_3->year_of_birth > 23 && person_3->player->current_reputation > 0x1482) {
-                                                        ((StaffContracts *)contract)->add_concern(2);
+                                                        contract->add_concern(2);
                                                     }
                                                 }
                                             }
@@ -252,12 +252,12 @@ void Awol::update_awol_returns()
     if (offence_list_2 != 0) {
         offence_list = 0;
         offence_list_2->field_a = offence_list_2->field_2;
-        if (*(s16 *)this->offence_list > 0) {
+        if (this->offence_list->field_0 > 0) {
             while (1) {
                 item = this->offence_list->next_item();
                 if (item != 0) {
                     date = (Date *)(item + 8);
-                    *(Words2 *)(s32)frame.values_2 = *(Words2 *)(s32)&game_date;
+                    *(Words2 *)(s32)frame.values_2 = *(Words2 *)&game_date;
                     if (date_later((u32)frame.values_2, ((T *)date)->fn_0054c770((u32)frame.values, 1)) != 0) {
                         person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110);
                         if (*(s8 *)(item + 16) != 0) {
@@ -297,7 +297,7 @@ void Awol::update_awol_returns()
                         }
                     }
                     offence_list++;
-                    if (offence_list >= *(s16 *)this->offence_list) {
+                    if (offence_list >= this->offence_list->field_0) {
                         return;
                     }
                 } else {

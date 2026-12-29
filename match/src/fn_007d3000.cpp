@@ -2,10 +2,10 @@
 
 PorSuper *PorSuper::delete_portuguese_super_cup(u32 flags)
 {
-    u32 self = (u32)this;
-    ((PorSuper *)self)->free_cup_data();
+    PorSuper *self = this;
+    self->free_cup_data();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (PorSuper *)self;
+    return self;
 }

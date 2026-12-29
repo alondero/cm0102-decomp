@@ -25,7 +25,7 @@ u8 Injury::pick_injury_type(s8 category, s8 severity, Person *player)
         }
     }
     if (player != 0) {
-        s8 t = ((Tab *)(s32)this)->r[*(s32 *)player].f18;
+        s8 t = ((Tab *)this)->r[player->id].f18;
         if (t != -1 && *(s8 *)((u32)injury_categories + t * 13) == category) {
             value = t;
         }

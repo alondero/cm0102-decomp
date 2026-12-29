@@ -12,7 +12,7 @@ struct T {
 
 u32 TransferManager::post_swap_change_news(TransferOffer *item, Person *other, Club *argument, u32 mode)
 {
-    u32 unused_this = (u32)this;
+    TransferManager *unused_this = this;
     Person *d;
     Person *record;
     Club *club_base;
@@ -34,21 +34,21 @@ u32 TransferManager::post_swap_change_news(TransferOffer *item, Person *other, C
     a = ((T *)*(u32 *)g_00b7431c)->fn_007875e0((u32)club);
     if (a) {
         Message o_scratch(0xfad, 0);
-        d = (Person *)*(u32 *)related;
+        d = (Person *)related->id;
         ((NewsObject *)&o_scratch)->set_value(0, (s32)d);
-        ((NewsObject *)&o_scratch)->set_value(1, *(u32 *)club);
-        ((NewsObject *)&o_scratch)->set_value(2, *(u32 *)record);
-        ((NewsObject *)&o_scratch)->set_value(3, *(u32 *)&record->first_name->id);
-        ((NewsObject *)&o_scratch)->set_value(4, *(u32 *)&record->second_name->id);
-        ((NewsObject *)&o_scratch)->set_value(5, *(u32 *)&record->common_name->id);
-        ((NewsObject *)&o_scratch)->set_value(6, *(u32 *)other);
-        ((NewsObject *)&o_scratch)->set_value(7, *(u32 *)&other->first_name->id);
-        ((NewsObject *)&o_scratch)->set_value(8, *(u32 *)&other->second_name->id);
-        ((NewsObject *)&o_scratch)->set_value(9, *(u32 *)&other->common_name->id);
+        ((NewsObject *)&o_scratch)->set_value(1, (u32)club->id);
+        ((NewsObject *)&o_scratch)->set_value(2, (u32)record->id);
+        ((NewsObject *)&o_scratch)->set_value(3, (u32)record->first_name->id);
+        ((NewsObject *)&o_scratch)->set_value(4, (u32)record->second_name->id);
+        ((NewsObject *)&o_scratch)->set_value(5, (u32)record->common_name->id);
+        ((NewsObject *)&o_scratch)->set_value(6, (u32)other->id);
+        ((NewsObject *)&o_scratch)->set_value(7, (u32)other->first_name->id);
+        ((NewsObject *)&o_scratch)->set_value(8, (u32)other->second_name->id);
+        ((NewsObject *)&o_scratch)->set_value(9, (u32)other->common_name->id);
         ((NewsObject *)&o_scratch)->set_value(10, (s32)argument);
         ((NewsObject *)&o_scratch)->set_value(11, (s32)item->fee);
         ((NewsObject *)&o_scratch)->set_value(12, (u32)(s32)(s16)mode);
-        a = (u32)((NewsObject *)(void *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_scratch, club);
+        a = (u32)((NewsObject *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_scratch, club);
     }
     return a;
 }

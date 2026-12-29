@@ -39,8 +39,8 @@ void open_send_player_screen(Person *person, s8 forced_choice)
                 break;
             }
         }
-        screens.set_page_value(0, *(s32 *)person, 0);
+        screens.set_page_value(0, person->id, 0);
         screens.set_page_value(1, choice, 0);
-        screens.set_page_value(2, *(s32 *)person->club, 0);
+        screens.set_page_value(2, person->club->id, 0);
     }
 }

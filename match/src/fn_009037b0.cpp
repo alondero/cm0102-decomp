@@ -19,7 +19,7 @@ void UefaSeeding::add_shortlist_club(Club *club)
     }
     s8 count = this->shortlist_count;
     if (count < 30) {
-        ((s32 *)this->shortlist_clubs)[count] = *(s32 *)club;
+        ((s32 *)this->shortlist_clubs)[count] = club->id;
         this->shortlist_count++;
     }
 }

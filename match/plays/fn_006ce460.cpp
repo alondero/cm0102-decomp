@@ -80,10 +80,10 @@ u32 MatchEng::update_period_statistics(s16 minute)
     case 1:
         this->field_f628 = (double)(s8)(random_below(7) + 3);
         this->field_f62c = (double)(s8)(random_below(7) + 3);
-        if (random_below(5) + *(u8 *)&this->home_goals + *(u8 *)&this->away_goals < 10) {
+        if (random_below(5) + (u8)this->home_goals + (u8)this->away_goals < 10) {
             value_7 = 10;
         } else {
-            value_7 = random_below(5) + *(u8 *)&this->home_goals + *(u8 *)&this->away_goals;
+            value_7 = random_below(5) + (u8)this->home_goals + (u8)this->away_goals;
         }
         value_5 = (s32)this + 0x47b1;
         value_6 = (s32)this + 0xf5c0;
@@ -140,10 +140,10 @@ u32 MatchEng::update_period_statistics(s16 minute)
     case 0:
         this->field_f628 = (double)(s8)(random_below(7) + 3);
         this->field_f62c = (double)(s8)(random_below(7) + 3);
-        if (random_below(5) + *(u8 *)&this->home_goals + *(u8 *)&this->away_goals < 10) {
+        if (random_below(5) + (u8)this->home_goals + (u8)this->away_goals < 10) {
             value_4 = 10;
         } else {
-            value_4 = random_below(5) + *(u8 *)&this->home_goals + *(u8 *)&this->away_goals;
+            value_4 = random_below(5) + (u8)this->home_goals + (u8)this->away_goals;
         }
         value_2 = (s32)this + 0x47b1;
         value_3 = (s32)this + 0xf5c0;

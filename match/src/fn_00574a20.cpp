@@ -21,7 +21,7 @@ u32 League::select_league_clubs_eng_prm()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == ENGLISH_PREMIER_DIVISION) {
+            if (division != 0 && division->id == ENGLISH_PREMIER_DIVISION) {
                 set_table_entry(count++, club, 0, 0);
                 if (count == this->team_count) {
                     break;
@@ -36,7 +36,7 @@ u32 League::select_league_clubs_eng_prm()
     }
     this->prize_pool = get_prize_pool(0x3d090);
     this->field_e1 = 1;
-    if (*(u16 *)&game_year > 1999) {
+    if ((u16)game_year > 1999) {
         pay_each_club(12000000, 0);
         return 1;
     }

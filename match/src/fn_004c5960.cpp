@@ -21,7 +21,7 @@ s32 ConmebolMerc::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 va
             return 0;
         }
         if (fate == 0) {
-            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, *(s16 *)(match + 50), *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 16) + 163) + *(s16 *)(match + 52) * 104 + 111), (s8)here::fn_004bf850(50, 100, *(s16 *)(match + 52), 2));
+            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, *(s16 *)(match + 50), *(s16 *)(((Cup *)*(s32 *)(this->stages + 16))->round_table + *(s16 *)(match + 52) * 104 + 111), (s8)here::fn_004bf850(50, 100, *(s16 *)(match + 52), 2));
             return 0;
         }
         if (fate == 1) {

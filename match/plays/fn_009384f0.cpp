@@ -33,7 +33,7 @@ s32 move_point_to_intersection(Preferences *context)
     s32 other_dx = ((s32 *)b_x)[b_end] - other_x;
     s32 other_y = ((s32 *)b_y)[b_start];
     s32 other_dy = ((s32 *)b_y)[b_end] - other_y;
-    s32 point = *(s32 *)new_stack;
+    s32 point = new_stack->id;
     context->favourite_staff[1] = new_stack;
     *(s8 *)(*(s32 *)&context->disliked_clubs[0]->name[36] + point) = *(s8 *)(*(s32 *)&context->disliked_clubs[0]->name[36] + point) | 3;
     target_zone = (s32 *)context->disliked_clubs[0];

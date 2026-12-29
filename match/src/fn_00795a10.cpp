@@ -3,7 +3,7 @@
 char *Notes::set_draft_text(Person *manager, char *text)
 {
     char *result;
-    s32 manager_slot = person_count - *(s32 *)manager - 1;
+    s32 manager_slot = person_count - manager->id - 1;
     if (manager_slot >= 0) {
         if (manager_slot < 16) {
             result = fn_009466d0((char *)(manager_slot * 255 + (s32)this + 128), text, 255);

@@ -17,13 +17,13 @@ u8 Scrman::run_screen_loop()
     s32 exit_code;
     s32 closing_seat;
     s32 level;
-    s32 value_3;
+    Person *value_3;
     s32 value_4;
     s32 value_5;
     s32 value_6;
     s32 value_7;
     s32 value_8;
-    s32 value_9;
+    Person *value_9;
     s32 value_10;
     s32 value_11;
     s32 current_seat;
@@ -193,10 +193,10 @@ u8 Scrman::run_screen_loop()
                         }
                         *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 0;
                         ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->reset_screen(1);
-                        *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2044) + 0x12f53d) = 1;
+                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->field_12f53d = 1;
                         ((void (*)())*(s32 *)*(s32 *)(this->current_seat * 768 + (s32)this + 2018))();
-                        *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2044) + 0x12f53d) = 0;
-                        *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2044) + 0x12f4fa) = 0;
+                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->field_12f53d = 0;
+                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->field_12f4fa = 0;
                         value_50 = this->current_seat * 768;
                         value_49 = value_50 + (s32)this;
                         player = *(s16 *)(value_50 + (s32)this + 2004);
@@ -293,7 +293,7 @@ u8 Scrman::run_screen_loop()
                 }
                 fn_00946ebb((u32)&frame.value_2);
                 value_46 = frame.value_2;
-                if (value_46 >= *(u16 *)&this->field_26279c + *(s32 *)value_47 && value_46 >= this->field_26279e + frame.value) {
+                if (value_46 >= (u16)this->field_26279c + *(s32 *)value_47 && value_46 >= this->field_26279e + frame.value) {
                     exit_code = -5;
                     goto L70_l;
                 }
@@ -623,21 +623,21 @@ u8 Scrman::run_screen_loop()
     if ((u32)(buffer_position_4 + 1) > packet_buffer->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(buffer_position_4 + *(s32 *)packet_buffer) = 7;
+        *(s8 *)(buffer_position_4 + packet_buffer->field_0) = 7;
         packet_buffer->buffer_position++;
     }
     buffer_position_3 = packet_buffer->buffer_position;
     if ((u32)(buffer_position_3 + 4) > packet_buffer->buffer_size) {
         REPORT_ERROR(scrman_source, 136);
     } else {
-        *(s32 *)(buffer_position_3 + *(s32 *)packet_buffer) = 0;
+        *(s32 *)(buffer_position_3 + packet_buffer->field_0) = 0;
         packet_buffer->buffer_position += 4;
     }
     buffer_position_2 = packet_buffer->buffer_position;
     if ((u32)(buffer_position_2 + 4) > packet_buffer->buffer_size) {
         REPORT_ERROR(scrman_source, 136);
     } else {
-        *(s32 *)(*(s32 *)packet_buffer + buffer_position_2) = 0;
+        *(s32 *)(packet_buffer->field_0 + buffer_position_2) = 0;
         packet_buffer->buffer_position += 4;
     }
     buffer_position = packet_buffer->buffer_position;
@@ -645,11 +645,11 @@ u8 Scrman::run_screen_loop()
     if ((u32)(buffer_position + 2) > packet_buffer->buffer_size) {
         REPORT_ERROR(scrman_source, 134);
     } else {
-        *(s16 *)(buffer_position + *(s32 *)packet_buffer) = value_16;
+        *(s16 *)(buffer_position + packet_buffer->field_0) = value_16;
         packet_buffer->buffer_position += 2;
     }
     value_15 = value_16;
-    memcpy((s32 *)(packet_buffer->buffer_position + *(s32 *)packet_buffer), (s32 *)text_buffer, value_15);
+    memcpy((s32 *)(packet_buffer->buffer_position + packet_buffer->field_0), (s32 *)text_buffer, value_15);
     pointer = (s16 *)((s32)this + 2004);
     page_depths = this->page_depths;
     packet_buffer->buffer_position += value_15;
@@ -659,7 +659,7 @@ u8 Scrman::run_screen_loop()
             if (client_number == 0) {
                 ((Display *)((s32)this + 0x3844))->receive_screen_message(this->connection, 0, packet_buffer);
             } else {
-                result = ((T *)this->connection)->send_packet(*(s32 *)packet_buffer, (s32)this->field_3802, client_number);
+                result = ((T *)this->connection)->send_packet(packet_buffer->field_0, (s32)this->field_3802, client_number);
                 if (result == 0) REPORT_ERROR(scrman_source_2, 869);
             }
         }
@@ -687,7 +687,7 @@ u8 Scrman::run_screen_loop()
                     } while (value_12 != 0);
                 }
                 *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = value_10;
-                value_9 = *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                value_9 = (Person *)*(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
                 if (value_9 != 0) {
                     ((void (*)())value_9)();
                 }
@@ -718,7 +718,7 @@ u8 Scrman::run_screen_loop()
                             } while (value_6 != 0);
                         }
                         *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = value_4;
-                        value_3 = *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+                        value_3 = (Person *)*(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
                         if (value_3 != 0) {
                             ((void (*)())value_3)();
                         }

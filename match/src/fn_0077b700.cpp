@@ -18,10 +18,10 @@ void open_transfer_rules_screen(Person *first, u32 second)
     saved = first;
     if (saved != 0) {
         if (((NewsObject *)*(u32 *)g_00b7431c)->find_news(saved, second, (NewsObject2 *)&o_work) == 0) {
-            split_path(g_00a649e8, 0, 0, (char *)(u8 *)&work__1e0, (char *)(u8 *)&work__e0);
+            split_path(g_00a649e8, 0, 0, (char *)&work__1e0, (char *)&work__e0);
             print_to_text(message_text, error_format, version_text(), (u8 *)&work__1e0, (u8 *)&work__e0, 0x4au);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
             return;
         }
     }

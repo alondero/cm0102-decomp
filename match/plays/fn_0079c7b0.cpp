@@ -52,13 +52,13 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
     s32 value_4;
     Club *competition;
     found = 0;
-    if (*(s32 *)fixture == -2) {
+    if (fixture->id == -2) {
         return 0;
     }
     competition = fixture->disliked_clubs[1];
     if (competition != 0) {
         if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition) != 0) {
-            nation_id = *(s32 *)*(s32 *)((s32)fixture->favourite_staff[0] + 83);
+            nation_id = ((Nation *)*(s32 *)((s32)fixture->favourite_staff[0] + 83))->id;
         } else {
             disliked_club = (s32)fixture->disliked_clubs[1];
             value_4 = *(s32 *)(g_00adadfc + *(s32 *)disliked_club * 4);
@@ -68,15 +68,15 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
                 default:
                     nation_5 = (Nation *)*(s32 *)(disliked_club + 93);
                     if (nation_5 != 0) {
-                        home_nation = *(s32 *)nation_5;
+                        home_nation = nation_5->id;
                     } else {
                         nation_4 = (Nation *)*(s32 *)((s32)fixture->favourite_staff[0] + 83);
                         if (nation_4 != 0) {
-                            home_nation = *(s32 *)nation_4;
+                            home_nation = nation_4->id;
                         } else {
                             nation_3 = (Nation *)*(s32 *)((s32)fixture->favourite_staff[1] + 83);
                             if (nation_3 != 0) {
-                                home_nation = *(s32 *)nation_3;
+                                home_nation = nation_3->id;
                             } else {
                                 home_nation = random_below(nation_count);
                             }
@@ -85,7 +85,7 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
                     value = (s32)this->nation_officials + home_nation * 258;
                     count = *(s16 *)(value + 16);
                     if (count > 0) {
-                        disliked_club_2 = *(s32 *)fixture->disliked_clubs[1];
+                        disliked_club_2 = fixture->disliked_clubs[1]->id;
                         pointer_3 = (s32 *)(value + 18);
                         range_start = out_index;
                         range_count = out_index;
@@ -109,13 +109,13 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
                 case 4:
                     continent_3 = (Continent *)*(s32 *)(disliked_club + 89);
                     if (continent_3 != 0) {
-                        continent_id = *(s32 *)continent_3;
+                        continent_id = continent_3->id;
                     } else {
                         nation_12 = (Nation *)*(s32 *)((s32)fixture->favourite_staff[0] + 83);
                         if (nation_12 != 0) {
                             continent_2 = nation_12->continent;
                             if (continent_2 != 0) {
-                                continent_id = *(s32 *)continent_2;
+                                continent_id = continent_2->id;
                                 goto L31_l;
                             }
                         }
@@ -123,7 +123,7 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
                         if (nation_11 != 0) {
                             continent = nation_11->continent;
                             if (continent != 0) {
-                                continent_id = *(s32 *)continent;
+                                continent_id = continent->id;
                                 goto L31_l;
                             }
                         }
@@ -132,17 +132,17 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
                 L31_l:;
                     ;
                     result_2 = random_below(nation_count);
-                    nation_9 = (Nation *)(g_00ae23a8);
+                    nation_9 = (Nation *)g_00ae23a8;
                     nation_count_2 = result_2;
                     do {
                         nation_8 = &nation_9[nation_count_2];
                         continent_4 = nation_8->continent;
                         nation_7 = nation_8;
-                        if (continent_4 != 0 && *(s32 *)continent_4 == continent_id) {
+                        if (continent_4 != 0 && continent_4->id == continent_id) {
                             nation_10 = (Nation *)*(s32 *)((s32)fixture->favourite_staff[0] + 83);
-                            if (nation_10 == 0 || *(s32 *)nation_7 != *(s32 *)nation_10) {
+                            if (nation_10 == 0 || nation_7->id != nation_10->id) {
                                 nation_6 = (Nation *)*(s32 *)((s32)fixture->favourite_staff[1] + 83);
-                                if (nation_6 == 0 || *(s32 *)nation_7 != *(s32 *)nation_6) {
+                                if (nation_6 == 0 || nation_7->id != nation_6->id) {
                                     goto L42_l;
                                 }
                             }
@@ -165,7 +165,7 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
             } else {
                 nation_2 = (Nation *)*(s32 *)((s32)fixture->favourite_staff[0] + 83);
                 if (nation_2 != 0) {
-                    pointer = (s32 *)((s32)this->nation_officials + *(s32 *)nation_2 * 258);
+                    pointer = (s32 *)((s32)this->nation_officials + nation_2->id * 258);
                     goto L50_l;
                 }
                 result = random_below(nation_count);
@@ -176,7 +176,7 @@ u8 OfficialsManager::pick_match_official(Preferences *fixture, s32 out_index)
     } else {
         nation = (Nation *)*(s32 *)((s32)fixture->favourite_staff[0] + 83);
         if (nation != 0) {
-            nation_id = *(s32 *)nation;
+            nation_id = nation->id;
         } else {
             nation_id = random_below(nation_count);
         }

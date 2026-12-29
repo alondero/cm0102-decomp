@@ -16,7 +16,7 @@ struct T {
 fn_00406e40::~fn_00406e40()
 {
     u8 *pointer = (u8 *)this;
-    ((League *)pointer)->free_table((NewsObject2 *)(u8 *)0);
+    ((League *)pointer)->free_table((NewsObject2 *)0);
     u32 block = *(u32 *)(pointer + 186);
     if (block != 0) {
         free_memory(block);
@@ -28,7 +28,7 @@ fn_00406e40::~fn_00406e40()
         do {
             u32 element = ((u32 *)*(u32 *)(pointer + 12))[(u32)index];
             if (element != 0) {
-                ((V0_0 *)(u8 *)element)->call(1);
+                ((V0_0 *)element)->call(1);
             }
             count = *(s32 *)(pointer + 48);
             index++;
@@ -39,7 +39,7 @@ fn_00406e40::~fn_00406e40()
     free_memory(block);
     block = *(u32 *)(pointer + 8);
     if (block != 0) {
-        ((T *)(s32 *)block)->fn_0049f450();
-        delete_object((s32)(void *)block);
+        ((T *)block)->fn_0049f450();
+        delete_object((s32)block);
     }
 }

@@ -7,8 +7,8 @@ void NationAwards::give_yearly_awards(s32 date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(1, 11, year_of((Date *)date), -1);
-    if (*(Date *)(s32)text == *(Date *)date) {
+    *(Words2 *)text = *(Words2 *)&Date(1, 11, year_of((Date *)date), -1);
+    if (*(Date *)text == *(Date *)date) {
         s32 season = award_manager->year_ratings;
         award_top_three_managers((Date *)date, (Club *)*(s32 *)this->awards, SWEDISH_PREMIER_DIVISION);
         award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 4), season, -1, -1, -1, SWEDEN, -1, 0, -1);

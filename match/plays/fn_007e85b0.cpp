@@ -16,12 +16,12 @@ u32 RuleBook::is_player_banned(Person *person, s32 global_only, s16 matches_ahea
     Person *person_2;
     s32 result;
     s16 count;
-    s32 index = ((T *)g_00ae28f0)->get_slot_ban_date(*(s32 *)person, this->field_4, this->field_5);
+    s32 index = ((T *)g_00ae28f0)->get_slot_ban_date(person->id, this->field_4, this->field_5);
     if (index != -1) {
         if (this->records == 0) {
             REPORT_ERROR(ruling_body_source, 816);
         } else {
-            ((T *)g_00ae28f0)->serve_ban_match(*(s32 *)person, this->field_5, 0);
+            ((T *)g_00ae28f0)->serve_ban_match(person->id, this->field_5, 0);
             s16 ban_index = *(s16 *)((s32)this->records + index * 14 + 6);
             if (ban_index != -1) {
                 s32 ban = *(s32 *)(g_00ae28f0 + 4) + ban_index * 20;
@@ -29,13 +29,13 @@ u32 RuleBook::is_player_banned(Person *person, s32 global_only, s16 matches_ahea
                     person_2 = g_00ae2c94;
                     *(s32 *)&frame__28 = *(s32 *)&game_date;
                     *(s32 *)((u8 *)&frame__28 + 4) = (s32)person_2;
-                    if (date_earlier((u32)(u8 *)&frame__28, ban + 4) != 0) {
+                    if (date_earlier((u32)&frame__28, ban + 4) != 0) {
                         if (fixture != 0) {
                             List list;
                             Date date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40));
                             s32 year = *(s32 *)&date.year;
-                            s32 unused = *(s32 *)(ban + 8);
-                            Date date_2 = *(Date *)(s32 *)(ban + 4);
+                            Person *unused = (Person *)*(s32 *)(ban + 8);
+                            Date date_2 = *(Date *)(ban + 4);
                             if (date_later((u32)&date_2, (u32)&date) != 0) {
                             } else {
                                 s32 club = *(s32 *)(fixture + 28);
@@ -56,7 +56,7 @@ u32 RuleBook::is_player_banned(Person *person, s32 global_only, s16 matches_ahea
                                             if (value >= 0) {
                                                 s32 value_2 = *(s32 *)fixture;
                                                 if (value_2 >= 0) {
-                                                    text = (char *)(g_00adadfc);
+                                                    text = (char *)g_00adadfc;
                                                     s8 value_3 = *(s8 *)(((s32 *)text)[value] + 80);
                                                     if (value_3 != -1 && value_3 == *(s8 *)(((s32 *)text)[value_2] + 80)) {
                                                         count++;

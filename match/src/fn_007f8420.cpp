@@ -8,9 +8,9 @@ u32 ScoutManager::is_search_session_open()
     if (manager != 0) {
         s8 index = *(s8 *)manager - *(s8 *)&person_count + 16;
         if (index >= 0 && index <= 15) {
-            s32 session = this->search_sessions[index];
+            SearchEditSession *session = (SearchEditSession *)this->search_sessions[index];
             if (session != 0) {
-                return *(s32 *)(*(s8 *)session * 688 + session + 401) == -2;
+                return *(s32 *)(session->field_0 * 688 + (s32)session + 401) == -2;
             }
         } else {
             split_path(scout_manager_source, 0, 0, file_name, file_type);

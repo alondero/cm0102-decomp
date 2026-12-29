@@ -20,7 +20,7 @@ u32 HumanManager::is_fixture_valid_to_pend(s32 fixture, Person *person)
                     s8 competition = is_managed_by_human_3;
                     if (active_nation_count > 0) {
                         do {
-                            fixtures = fixture_manager->get_fixtures_on_date((Date *)(s32)(u32)&Date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40)), *(s8 *)(fixture + 63), competition);
+                            fixtures = fixture_manager->get_fixtures_on_date((Date *)(u32)&Date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40)), *(s8 *)(fixture + 63), competition);
                             if (fixtures != 0) {
                                 fixtures->field_a = fixtures->field_2;
                                 s32 item = fixtures->next_item();

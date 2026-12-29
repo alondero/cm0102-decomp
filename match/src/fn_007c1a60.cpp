@@ -14,7 +14,7 @@ float PlayerStats::get_last_rating(Player *player)
         REPORT_ERROR(player_stats_source, 1213);
         return 0.0f;
     }
-    Rc *r = &((Rc *)(s32)this->season_records)[*(s32 *)player];
+    Rc *r = &((Rc *)this->season_records)[player->id];
     if (r->b.field != 0) {
         return (float)r->b.field;
     }

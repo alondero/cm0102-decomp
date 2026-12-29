@@ -23,7 +23,7 @@ void FifaRankings::recalculate_ranking_ratings()
     s32 total;
     s32 value = 0;
     for (s32 index = 0; index < nation_count; index++) {
-        text_4 = (char *)*(s32 *)this;
+        text_4 = this->field_0;
         s16 count_2 = *(s16 *)(value + (s32)text_4 + 10);
         pointer = (s32 *)(value + (s32)text_4);
         if (count_2 > 0) {
@@ -54,9 +54,9 @@ void FifaRankings::recalculate_ranking_ratings()
         } else {
             pointer[5] = recent_sum;
         }
-        *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&g_00dd6ec8;
+        *(Words2 *)(s32)frame.text = *(Words2 *)&g_00dd6ec8;
         if (date_later((u32)frame.text, ((T *)&game_date)->fn_0054c8e0((u32)frame.text_2, 365)) != 0) {
-            text_3 = (char *)*(s32 *)this;
+            text_3 = this->field_0;
             discipline = (Discipline *)(value + (s32)text_3);
             if (*(s16 *)(value + (s32)text_3 + 10) < 9) {
                 s16 ban_count = discipline->ban_count;
@@ -68,7 +68,7 @@ void FifaRankings::recalculate_ranking_ratings()
             }
         }
         s32 value_2 = value + 44;
-        *(float *)(*(s32 *)this + value + 12) = (double)(*(s32 *)(*(s32 *)this + value + 40) / 6 + *(s32 *)(*(s32 *)this + value + 24) * 5 / 6 + *(s32 *)(*(s32 *)this + value + 28) * 4 / 6 + *(s32 *)(*(s32 *)this + value + 32) * 3 / 6 + *(s32 *)(*(s32 *)this + value + 36) * 2 / 6 + *(s32 *)(*(s32 *)this + value + 20)) * 0.001;
+        *(float *)((s32)this->field_0 + value + 12) = (double)(*(s32 *)((s32)this->field_0 + value + 40) / 6 + *(s32 *)((s32)this->field_0 + value + 24) * 5 / 6 + *(s32 *)((s32)this->field_0 + value + 28) * 4 / 6 + *(s32 *)((s32)this->field_0 + value + 32) * 3 / 6 + *(s32 *)((s32)this->field_0 + value + 36) * 2 / 6 + *(s32 *)((s32)this->field_0 + value + 20)) * 0.001;
         value = value_2;
     }
 }

@@ -27,7 +27,7 @@ void PlayerRegen::free_lists()
                 iVar1 = (CompScreens *)((s32 *)pointer[0])[(u32)iVar2];
                 if (iVar1 != 0) {
                     iVar1->delete_all_items();
-                    delete_object((s32)(void *)iVar1);
+                    delete_object((s32)iVar1);
                 }
                 iVar2++;
             } while (iVar2 < nation_count);

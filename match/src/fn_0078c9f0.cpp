@@ -30,7 +30,7 @@ fn_0078c9f0::~fn_0078c9f0()
     u32 index = 0u;
     if ((s32)value >= 0) {
         do {
-            u32 element = ((u32 *)self->child_stages)[index];
+            League *element = (League *)((u32 *)self->child_stages)[index];
             if (element) {
                 ((V0_0 *)element)->call(1u);
             }

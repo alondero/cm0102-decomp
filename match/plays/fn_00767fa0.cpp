@@ -54,7 +54,7 @@ void MonthRatings::add_player_rating(s32 match_player)
     } else {
         division = club->division;
         if (division != 0) {
-            division_id = *(s32 *)division;
+            division_id = division->id;
         }
     }
     *(s32 *)((s32)entries + self[1] * 12) = new_id;

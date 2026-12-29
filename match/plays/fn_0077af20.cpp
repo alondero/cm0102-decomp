@@ -97,7 +97,7 @@ u32 Tcpip::receive_packet(s32 value, s32 sender)
                             j = 0;
                             other_server = this;
                             for (j = 0; j < found_count; j++) {
-                                if (strcmp((char *)(s8 *)((s32)this + found_count * 50 + 0xc3c60), (char *)(s8 *)((s32)other_server + 0xc3c60)) == 0) {
+                                if (strcmp((char *)((s32)this + found_count * 50 + 0xc3c60), (char *)((s32)other_server + 0xc3c60)) == 0) {
                                     break;
                                 }
                                 other_server = (Tcpip *)((s32)other_server + 50);
@@ -116,11 +116,11 @@ u32 Tcpip::receive_packet(s32 value, s32 sender)
                                             previous_name = name_slot - 50;
                                             strcpy((char *)(s8 *)*(u8 (*)[50])(s32)&whole_frame[20], previous_name);
                                             strcpy(previous_name, name_slot);
-                                            strcpy(name_slot, (char *)(s8 *)(u32)*(u8 (*)[50])(s32)&whole_frame[20]);
+                                            strcpy(name_slot, (char *)(u32)*(u8 (*)[50])(s32)&whole_frame[20]);
                                             previous_address = name_slot - 500;
                                             strcpy((char *)(s8 *)*(u8 (*)[50])(s32)&whole_frame[20], name_slot - 550);
                                             strcpy(name_slot - 550, previous_address);
-                                            strcpy(previous_address, (char *)(s8 *)(u32)*(u8 (*)[50])(s32)&whole_frame[20]);
+                                            strcpy(previous_address, (char *)(u32)*(u8 (*)[50])(s32)&whole_frame[20]);
                                             has_swapped = 1;
                                         }
                                         name_slot += 50;
@@ -137,7 +137,7 @@ u32 Tcpip::receive_packet(s32 value, s32 sender)
                         if (known_count > 0) {
                             m = 0;
                             do {
-                                if (strcmp((char *)(s8 *)*(u8 (*)[52])(s32)&whole_frame[7], (char *)(s8 *)((s32)this + m * 50 + 0xc3c60)) == 0) {
+                                if (strcmp((char *)(s8 *)*(u8 (*)[52])(s32)&whole_frame[7], (char *)((s32)this + m * 50 + 0xc3c60)) == 0) {
                                     m++;
                                     if (m < known_count) {
                                         remove_slot = (char *)((s32)this + m * 50 + 0xc3c2e);

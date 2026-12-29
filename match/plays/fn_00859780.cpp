@@ -8,7 +8,7 @@ s32 ItalyRules::check_signing_allowed(Club *club, Person *person, Club *from_clu
         division = club->division;
         s32 is_top_division = 1;
         if (division != 0) {
-            s32 value_2 = *(s32 *)division;
+            s32 value_2 = division->id;
             is_top_division = 1;
             if (value_2 != SPANISH_FIRST_DIVISION) {
                 is_top_division = 1;

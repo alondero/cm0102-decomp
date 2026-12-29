@@ -41,14 +41,14 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
     Club *club_3;
     Competition *division;
     Club *club_4;
-    here::fn_00945333(*(s32 *)this, this->nominee_count, 14, (u32)compare_nominee_names);
+    here::fn_00945333(this->field_0, this->nominee_count, 14, (u32)compare_nominee_names);
     this->field_36 = award_manager->add_shortlist(this);
     ((ClubRecords2 *)((s32)this + 56))->copy_date(date);
     Message news(28, 0);
     ((NewsObject *)&news)->set_value(0, nation_slot);
     ((NewsObject *)&news)->set_value(1, award_slot);
     ((NewsObject *)&news)->set_value(2, (*date).day);
-    ((NewsObject *)&news)->set_value(3, *(u16 *)&date->year);
+    ((NewsObject *)&news)->set_value(3, (u16)date->year);
     ((NewsObject *)&news)->set_value(4, 0);
     count = 0;
     while (count < 16) {
@@ -85,7 +85,7 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
                 if (division == 0) {
                     goto L34_l;
                 }
-                if (*(s32 *)division != this->field_29) {
+                if (division->id != this->field_29) {
                     result = value_14;
                     goto L34_l;
                 }
@@ -101,7 +101,7 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
                     if (nation_2 == 0) {
                         goto L34_l;
                     }
-                    if (*(s32 *)nation_2 != this->field_2d) {
+                    if (nation_2->id != this->field_2d) {
                         result = value_11;
                         goto L34_l;
                     }
@@ -122,7 +122,7 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
                         if (continent == 0) {
                             goto L34_l;
                         }
-                        if (*(s32 *)continent != this->field_31) {
+                        if (continent->id != this->field_31) {
                             result = value_7;
                             goto L34_l;
                         }

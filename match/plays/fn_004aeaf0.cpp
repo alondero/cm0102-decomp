@@ -51,7 +51,7 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
     s32 index;
     s32 length;
     s32 count_4;
-    length = strlen((char *)(s8 *)*self);
+    length = strlen((char *)*self);
     value_10 = 0;
     if (*self == 0) {
         return 0;
@@ -63,7 +63,7 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
             break;
         }
         build_line = 0;
-        count_4 = strlen((char *)(s8 *)*self) - 1;
+        count_4 = strlen((char *)*self) - 1;
         while (1) {
             if (count_4 >= 0) {
                 if (*(s8 *)(*self + count_4) == 63) {
@@ -97,11 +97,11 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
                 } else {
                     print_to_text(frame.out, character_format, arguments);
                 }
-                strcat((char *)(s8 *)((u32)text_lines + build_line * 501), frame.out);
+                strcat((char *)((u32)text_lines + build_line * 501), frame.out);
                 if (here::fn_005e5ad0(font, (u32)text_lines + build_line * 501) > right - left + 1) {
                     value_12 = 1;
                     value_11 = 1;
-                    count_3 = strlen((char *)(s8 *)((u32)text_lines + build_line * 501)) - 1;
+                    count_3 = strlen((char *)((u32)text_lines + build_line * 501)) - 1;
                     while (1) {
                         if (count_3 > 0 && value_12 != 0) {
                             if (*(s8 *)((u32)text_lines + (build_line * 501 + count_3)) == 35 && count_3 > 5 && *(s8 *)((u32)g_00adae17 + (build_line * 501 + count_3)) == 35) {
@@ -110,7 +110,7 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
                                 } else {
                                     count_3++;
                                 }
-                                strcpy(frame.text, (char *)(s8 *)((u32)text_lines + (build_line * 501 + count_3)));
+                                strcpy(frame.text, (char *)((u32)text_lines + (build_line * 501 + count_3)));
                                 *(s8 *)((u32)text_lines + (build_line * 501 + count_3)) = 0;
                                 value_12 = 0;
                             } else if (*(s8 *)((u32)text_lines + (build_line * 501 + count_3)) == 32) {
@@ -129,7 +129,7 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
                 }
                 if ((s8)value_10 != 0) {
                     build_line++;
-                    strcpy((char *)(s8 *)((u32)text_lines + build_line * 501), frame.text);
+                    strcpy((char *)((u32)text_lines + build_line * 501), frame.text);
                     value_10 = 0;
                     frame.text[0] = 0;
                 }
@@ -137,7 +137,7 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
                 break;
             }
         }
-        line_count = build_line + (strlen((char *)(s8 *)((u32)text_lines + build_line * 501)) > 0);
+        line_count = build_line + (strlen((char *)((u32)text_lines + build_line * 501)) > 0);
         if (max_lines > 0 && line_count > max_lines && (s8)value_9 == 1) {
             right -= 22;
             value_9 = 2;
@@ -145,8 +145,8 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
             goto L47_l;
         }
     }
-    if (strlen((char *)(s8 *)*self) != 0) {
-        strcpy(text_lines, (char *)(s8 *)*self);
+    if (strlen((char *)*self) != 0) {
+        strcpy(text_lines, (char *)*self);
         line_count = 1;
     }
 L47_l:;
@@ -174,14 +174,14 @@ L47_l:;
         }
     }
     if (self[1] != 0) {
-        *(s32 *)(self[1] + 10) = *(s32 *)(self[1] + 2);
+        ((LinkedList *)self[1])->field_a = ((LinkedList *)self[1])->field_2;
     L61_l:;
         ;
         while (1) {
             item = (s32 *)((LinkedList *)self[1])->next_item();
             if (item != 0) {
                 value_7 = 0;
-                while (value_7 + strlen((char *)item) - 1 <= strlen((char *)(s8 *)*self)) {
+                while (value_7 + strlen((char *)item) - 1 <= strlen((char *)*self)) {
                     text_3 = (char *)here::fn_00945a60(*self + value_7, (s32)item);
                     if (text_3 == 0) {
                         goto L61_l;
@@ -193,7 +193,7 @@ L47_l:;
                     count = 0;
                     value_4 = 0;
                     while (count < line_count) {
-                        value_5 = strlen((char *)(s8 *)((u32)text_lines + count * 501));
+                        value_5 = strlen((char *)((u32)text_lines + count * 501));
                         if (value_6 >= value_4 && value_6 < value_4 + value_5 && value_2 == -1) {
                             value_6 -= value_4;
                             value_2 = count;
@@ -212,14 +212,14 @@ L47_l:;
                         REPORT_ERROR(comp_text_source, 569);
                         goto L61_l;
                     }
-                    strcpy((char *)&frame.value, (char *)(s8 *)((u32)text_lines + value_2 * 501));
+                    strcpy((char *)&frame.value, (char *)((u32)text_lines + value_2 * 501));
                     *(s8 *)((u32)&frame.value + value_6) = 0;
                     top = frame.values[value_2] + here::fn_005e5ad0(font, (u32)&frame.value);
                     if (count == -1) {
                         REPORT_ERROR(comp_text_source, 582);
                         goto L61_l;
                     }
-                    strcpy((char *)&frame.value, (char *)(s8 *)((u32)text_lines + count * 501));
+                    strcpy((char *)&frame.value, (char *)((u32)text_lines + count * 501));
                     *(s8 *)((u32)frame.text_2 + value_3) = 0;
                     bottom = frame.values[count] + here::fn_005e5ad0(font, (u32)&frame.value);
                     if (value_2 == count) {

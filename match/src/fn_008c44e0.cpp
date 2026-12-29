@@ -18,7 +18,7 @@ void TransferManager::reject_broken_offer(TransferOffer *offer, Club *club, s32 
     Club *selling_club;
     Person *contract;
     Club *all_clubs;
-    s32 player_index;
+    Club *player_index;
     Person *all_people;
     s32 entry;
     if (offer->status == 19) {
@@ -39,9 +39,9 @@ void TransferManager::reject_broken_offer(TransferOffer *offer, Club *club, s32 
     }
     offer->status = 16;
     ((T *)this)->fn_008c6db0((s32)offer);
-    player_index = (s32)offer->person_id;
+    player_index = offer->person_id;
     all_people = (Person *)*(s32 *)g_00ae23bc;
-    contract = contract_manager_2->find_contract(&all_people[player_index]);
+    contract = contract_manager_2->find_contract(&all_people[(s32)player_index]);
     all_clubs = clubs;
     found_contract = contract;
     if (contract != 0) {
@@ -49,7 +49,7 @@ void TransferManager::reject_broken_offer(TransferOffer *offer, Club *club, s32 
     } else {
         selling_club = 0;
     }
-    this->player_search->reset_target_slots(&all_clubs[(s32)offer->buying_club_id], &all_people[player_index]);
+    this->player_search->reset_target_slots(&all_clubs[(s32)offer->buying_club_id], &all_people[(s32)player_index]);
     if (offer->exchange_list != 0) {
         offer->exchange_list->field_a = offer->exchange_list->field_2;
         player_entry = offer->exchange_list->next_item();
@@ -75,35 +75,35 @@ void TransferManager::reject_broken_offer(TransferOffer *offer, Club *club, s32 
     }
 L19_l:;
     ;
-    if (*(u8 *)&offer->refusal_count < 3) {
+    if ((u8)offer->refusal_count < 3) {
         goto L33_l;
     }
 L20_l:;
     ;
-    if (*(s32 *)offer != 0) {
-        *(s32 *)(*(s32 *)offer + 10) = *(s32 *)(*(s32 *)offer + 2);
-        linked_entry = ((LinkedList *)*(s32 *)offer)->next_item();
+    if (offer->field_0 != 0) {
+        offer->field_0->field_a = offer->field_0->field_2;
+        linked_entry = offer->field_0->next_item();
         if (linked_entry != 0) {
             do {
-                if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)linked_entry] + 44) != 2 && *(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)linked_entry] + 44) != 3 && *(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)linked_entry] + 44) != 20) {
-                    if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)linked_entry] + 44) == 15) {
+                if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)linked_entry])->status != 2 && ((TransferOffer *)((s32 *)this->field_0)[*(s32 *)linked_entry])->status != 3 && ((TransferOffer *)((s32 *)this->field_0)[*(s32 *)linked_entry])->status != 20) {
+                    if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)linked_entry])->status == 15) {
                         goto L29_l;
                     }
-                    if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)linked_entry] + 44) != 16 && *(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)linked_entry] + 44) != 4) {
+                    if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)linked_entry])->status != 16 && ((TransferOffer *)((s32 *)this->field_0)[*(s32 *)linked_entry])->status != 4) {
                         goto L33_l;
                     }
                 }
-                if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)linked_entry] + 44) != 15) {
+                if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)linked_entry])->status != 15) {
                     goto L30_l;
                 }
             L29_l:;
                 ;
-                if (*(u8 *)(((s32 *)*(s32 *)this)[*(s32 *)linked_entry] + 46) < 3) {
+                if ((u8)((TransferOffer *)((s32 *)this->field_0)[*(s32 *)linked_entry])->refusal_count < 3) {
                     goto L33_l;
                 }
             L30_l:;
                 ;
-                linked_entry = ((LinkedList *)*(s32 *)offer)->next_item();
+                linked_entry = offer->field_0->next_item();
             } while (linked_entry != 0);
         }
     }

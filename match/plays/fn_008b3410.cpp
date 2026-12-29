@@ -22,14 +22,14 @@ void TrainingManager::list_squad_schedules(Club *club, s32 out_entries)
     slot = (Person **)frame.out_players;
     while (left != 0) {
         person = *slot;
-        if (person != 0 && *(s32 *)person < person_count) {
+        if (person != 0 && person->id < person_count) {
             if (person->player == 0) {
                 REPORT_ERROR(training_manager_source, 1503);
             } else {
                 person_club = person->club;
                 if (person_club == club || linked_club != 0 && linked_club == person_club) {
                     *(s32 *)out_entries = (s32)person;
-                    *(s8 *)(out_entries + 4) = *(s8 *)((s32)this->player_schedules + *(s32 *)person->player * 6);
+                    *(s8 *)(out_entries + 4) = *(s8 *)((s32)this->player_schedules + person->player->id * 6);
                     goto L8_l;
                 }
             }

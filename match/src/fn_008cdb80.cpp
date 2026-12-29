@@ -3,13 +3,13 @@
 s32 TransferManager::is_move_form_blocked(TransferOffer *offer, Club *club, Club *old_club, Person *person, Club *new_club, s32 out_reason)
 {
     s32 flags;
-    s32 wage;
+    Club *wage;
     LinkedList *players_2;
-    wage = offer->get_perceived_value(0, 0, 1, 0, 1);
+    wage = (Club *)offer->get_perceived_value(0, 0, 1, 0, 1);
     if (offer != 0) {
         players_2 = offer->exchange_list;
-        if (players_2 == 0 || *(s16 *)players_2 == 0) {
-            flags = manager_manager->judge_player_loss(person, new_club, wage, (s8)(new_club == club));
+        if (players_2 == 0 || players_2->field_0 == 0) {
+            flags = manager_manager->judge_player_loss(person, new_club, (s32)wage, (s8)(new_club == club));
             goto L5_l;
         }
     }

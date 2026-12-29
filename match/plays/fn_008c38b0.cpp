@@ -39,8 +39,8 @@ u32 TransferManager::complete_loan_offer(s32 offer)
     if (is_work_permit_needed(person, club, 1) != 0 && is_work_permit_refused(person, club->nation, (Club *)offer, 0, 0) == 0) {
         if (club_is_5(person) != 0) {
             ((TransferOffer *)frame)->clear_offer();
-            person_id = (Club *)*(s32 *)person;
-            *(s32 *)&frame[8] = *(s32 *)club;
+            person_id = (Club *)person->id;
+            *(s32 *)&frame[8] = club->id;
             *(s32 *)&frame[12] = (s32)person_id;
             *(s8 *)&frame[31] = 0;
             post_transfer_collapsed_news((TransferOffer *)frame, club, 19);

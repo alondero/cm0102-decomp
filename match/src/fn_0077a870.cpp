@@ -5,11 +5,11 @@ struct T {
 
 void NewTransferRuleScreens::close_and_free()
 {
-    u32 self = (u32)this;
+    NewTransferRuleScreens *self = this;
     char *address;
     u64 result = ((T *)self)->close_all_sockets();
-    address = (char *)*(u32 *)self;
-    if ((u32)address != 0u) {
+    address = self->field_0;
+    if (address != 0u) {
         result = (s32)delete_object((s32)address);
     }
     result;

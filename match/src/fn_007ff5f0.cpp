@@ -18,7 +18,7 @@ void Scrman::disconnect_network()
     pointer = (NewTransferRuleScreens *)*(u32 *)(self + 14400);
     if (pointer) {
         ((T *)pointer)->fn_0077a890();
-        result = delete_object((s32)(void *)pointer);
+        result = delete_object((s32)pointer);
     }
     *(u32 *)(self + 14400) = 0;
     result;

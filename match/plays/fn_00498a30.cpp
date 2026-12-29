@@ -49,8 +49,8 @@ void draw_competition_history_screen()
         format_text(text_buffer, g_0099c764, comp->competition->short_name_gender, comp->competition->short_name_gender, comp->competition->short_name);
         screens.draw_title_bar(*(s32 *)frame.out_background, frame.text_colour, text_buffer);
         draw_menubar(4, 0);
-        if (((V50_0 *)(s32)comp)->call() > 0) {
-            format_text((char *)(u32)((u8 *)&o_frame_2d0 + 4), stage_name_format);
+        if (((V50_0 *)comp)->call() > 0) {
+            format_text((char *)((u8 *)&o_frame_2d0 + 4), stage_name_format);
             value_3 = 2;
             *(s32 *)((u8 *)&o_frame_2d0 + 204) = 2;
             *(s32 *)((u8 *)&o_frame_2d0 + 208) = 1;
@@ -91,7 +91,7 @@ void draw_competition_history_screen()
         s32 selected_tab = frame.text_c[7];
         *(s32 *)frame.text_c = 80;
         frame.bottom = 545;
-        here::fn_005ed780((u32)(u8 *)&o_frame_2d0, tab_count + 1, selected_tab, (u32)frame.text_c, (u32)&frame.bottom, 1);
+        here::fn_005ed780((u32)&o_frame_2d0, tab_count + 1, selected_tab, (u32)frame.text_c, (u32)&frame.bottom, 1);
         u32 value_10 = selected_tab - 1;
         switch ((s32)value_10) {
         case 0:

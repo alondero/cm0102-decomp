@@ -21,7 +21,7 @@ u32 CompStats::find_player_record(Player *player)
         sorting_stats = this;
         here::fn_00945333((s32)this->player_records, this->player_record_count, 45, (u32)compare_player_records);
     }
-    values[0] = *(s32 *)player;
+    values[0] = player->id;
     sorting_stats = this;
     return here::fn_00946464((u32)values, (s32)this->player_records, this->player_record_count, 45, (u32)compare_player_records);
 }

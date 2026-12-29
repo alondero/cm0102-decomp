@@ -63,7 +63,7 @@ extern "C" u32 fn_00945667(s32 value, s32 value_2)
                                 small_block_threshold_2 = 1;
                             }
                             small_block_threshold_2 = small_block_threshold_2 + 15 & 0xfffffff0u;
-                            allocate_2 = (char *)(HeapAlloc(g_00de4400, 0, small_block_threshold_2));
+                            allocate_2 = (char *)HeapAlloc(g_00de4400, 0, small_block_threshold_2);
                             if (allocate_2 != 0) {
                                 value_9 = *(s32 *)(value - 4) - 1;
                                 if (value_9 >= small_block_threshold_2) {
@@ -82,7 +82,7 @@ extern "C" u32 fn_00945667(s32 value, s32 value_2)
                             small_block_threshold_2 = 1;
                         }
                         small_block_threshold_2 = small_block_threshold_2 + 15 & 0xfffffff0u;
-                        allocate_2 = (char *)(HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2));
+                        allocate_2 = (char *)HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2);
                     L24_l:;
                         ;
                         if (allocate_2 != 0) {
@@ -133,7 +133,7 @@ extern "C" u32 fn_00945667(s32 value, s32 value_2)
                             }
                         L44_l:;
                             ;
-                            allocate_2 = (char *)(HeapAlloc(g_00de4400, 0, small_block_threshold_2));
+                            allocate_2 = (char *)HeapAlloc(g_00de4400, 0, small_block_threshold_2);
                             if (allocate_2 != 0) {
                                 value_5 = *(u8 *)value_4 * 16;
                                 if (value_5 >= small_block_threshold_2) {
@@ -145,7 +145,7 @@ extern "C" u32 fn_00945667(s32 value, s32 value_2)
                                 goto L50_l;
                             }
                         } else {
-                            allocate_2 = (char *)(HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2));
+                            allocate_2 = (char *)HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2);
                         }
                         if (allocate_2 != 0) {
                             break;
@@ -168,7 +168,7 @@ extern "C" u32 fn_00945667(s32 value, s32 value_2)
                             small_block_threshold_2 = 1;
                         }
                         small_block_threshold_2 = small_block_threshold_2 + 15 & 0xfffffff0u;
-                        allocate_2 = (char *)(HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2));
+                        allocate_2 = (char *)HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2);
                         if (allocate_2 != 0) {
                             goto L60_l;
                         }

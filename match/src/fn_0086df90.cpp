@@ -4,7 +4,7 @@ u32 StaffRecords::get_club_history(Club *club, s32 filter)
 {
     char file_type[256];
     char file_name[256];
-    s32 list;
+    LinkedList *list;
     char *entry;
     u8 kind_3;
     u8 kind_2;
@@ -16,10 +16,10 @@ u32 StaffRecords::get_club_history(Club *club, s32 filter)
         left_button_down = 0;
         return 0;
     }
-    list = (s32)((FileLlist2 *)this->field_4)->read_file_records((Club *)*(s32 *)((s32)this->field_10 + *(s32 *)club * 8), (Club *)*(s32 *)((s32)this->field_10 + *(s32 *)club * 8 + 4));
+    list = (LinkedList *)((FileLlist2 *)this->field_4)->read_file_records((Club *)*(s32 *)((s32)this->field_10 + club->id * 8), (Club *)*(s32 *)((s32)this->field_10 + club->id * 8 + 4));
     if (filter != 0 && list != 0) {
-        *(s32 *)(list + 10) = *(s32 *)(list + 2);
-        entry = (char *)((LinkedList *)list)->next_item();
+        list->field_a = list->field_2;
+        entry = (char *)list->next_item();
         if (entry != 0) {
             do {
                 if ((filter & 1) == 0 || *(u8 *)(entry + 8) > 49) {
@@ -41,13 +41,13 @@ u32 StaffRecords::get_club_history(Club *club, s32 filter)
                             goto L18_l;
                         }
                     }
-                    ((LinkedList *)list)->remove_matching_item(entry);
+                    list->remove_matching_item(entry);
                 }
             L18_l:;
                 ;
-                entry = (char *)((LinkedList *)list)->next_item();
+                entry = (char *)list->next_item();
             } while (entry != 0);
         }
     }
-    return list;
+    return (s32)list;
 }

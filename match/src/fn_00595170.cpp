@@ -21,7 +21,7 @@ fn_00595170_00595420::fn_00595170_00595420(s16 year, s32 competition)
         for (s32 i = 0; i < club_count - nation_count * 2; i = i + 1, club = club + 1) {
             division = club->division;
             if (division != 0) {
-                s32 value = *(s32 *)division;
+                s32 value = division->id;
                 if (value == FINNISH_FIRST_DIVISION_NORTH || value == FINNISH_FIRST_DIVISION_SOUTH) {
                     club->reserve_division = club->division;
                     club->division = &competitions[FINNISH_FIRST_DIVISION];
@@ -48,7 +48,7 @@ fn_00595170_00595420::fn_00595170_00595420(s16 year, s32 competition)
             REPORT_ERROR(fin_prm_source, 112);
             return;
         }
-        comp_stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
         self->stats = comp_stats;
         if (comp_stats == 0) {
             REPORT_ERROR(fin_prm_source, 119);

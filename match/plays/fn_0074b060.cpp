@@ -74,7 +74,7 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, Prefer
     frame.value_2 = 0;
     frame.value = -1;
     Held0t20 o_frame_e0;
-    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&g_00dd6ec8;
+    *(Words2 *)(s32)frame.text = *(Words2 *)&g_00dd6ec8;
     if (date_later((u32)frame.text, (u32)&game_date) == 0 && club != 0 && (club->division != 0 || is_human_club(club) != 0) && club->nation != 0 && (club->stadium != 0 || is_human_club(club) != 0) && (is_human_club(club) != 0 || club->stadium->city != 0)) {
         manager_3 = club->manager;
         if (manager_3 != 0 && manager_3->non_player != 0 && (is_human_club(club) == 0 || topic == 90 || topic == 68) && find_media_entry(person, club, 3039, topic, 0) == 0) {
@@ -170,8 +170,8 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, Prefer
         L50_l:;
             ;
             ((NewsObject *)&news)->set_value(2, type);
-            ((NewsObject *)&news)->set_value(3, *(s32 *)club->nation);
-            ((NewsObject *)&news)->set_value(4, *(s32 *)club);
+            ((NewsObject *)&news)->set_value(3, club->nation->id);
+            ((NewsObject *)&news)->set_value(4, club->id);
             ((NewsObject *)&news)->set_value(9, topic);
             value_14 = topic - 62;
             *(s32 *)frame.text = value_14;
@@ -228,16 +228,16 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, Prefer
             } else {
                 return;
             }
-            euro_flag = *(s32 *)division_3;
+            euro_flag = division_3->id;
         L72_l:;
             ;
             ((NewsObject *)&news)->set_value(7, euro_flag);
-            ((NewsObject *)&news)->set_value(11, *(s32 *)club->manager);
+            ((NewsObject *)&news)->set_value(11, club->manager->id);
             ((NewsObject *)&news)->set_value(12, club->manager->first_name->id);
             ((NewsObject *)&news)->set_value(13, club->manager->second_name->id);
             ((NewsObject *)&news)->set_value(14, club->manager->common_name->id);
             if (person != 0) {
-                ((NewsObject *)&news)->set_value(15, *(s32 *)person);
+                ((NewsObject *)&news)->set_value(15, person->id);
                 ((NewsObject *)&news)->set_value(16, person->first_name->id);
                 ((NewsObject *)&news)->set_value(17, person->second_name->id);
                 ((NewsObject *)&news)->set_value(18, person->common_name->id);
@@ -265,7 +265,7 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, Prefer
             if (person != 0) {
                 club_2 = person->club;
                 if (club_2 != 0) {
-                    ((NewsObject *)&news)->set_value(frame.count++, *(s32 *)club_2);
+                    ((NewsObject *)&news)->set_value(frame.count++, club_2->id);
                     club_job = person->club_job;
                     value_11 = club_job - 1;
                     switch ((s32)value_11) {
@@ -289,7 +289,7 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, Prefer
                 } else {
                     national_job_nation = person->national_job_nation;
                     if (national_job_nation != 0 && person->national_job != 11) {
-                        ((NewsObject *)&news)->set_value(frame.count++, *(s32 *)national_job_nation);
+                        ((NewsObject *)&news)->set_value(frame.count++, national_job_nation->id);
                         national_job = person->national_job;
                         ((NewsObject *)&news)->set_value(frame.count++, national_job);
                     } else {
@@ -342,7 +342,7 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, Prefer
             ;
             nation_2 = club->nation;
             if (nation_2 != 0) {
-                pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, type, *(s32 *)nation_2);
+                pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, type, nation_2->id);
             } else {
                 pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, type, -1);
             }
@@ -400,7 +400,7 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, Prefer
                     if (division != 0 && club->reputation >= 0x1388) {
                         ((NewsObject *)(T *)g_00b7431c)->send_to_nation((char *)&news, club->nation);
                         value_4 = ENGLAND;
-                        nation = *(s32 *)club->nation;
+                        nation = club->nation->id;
                         if (nation == value_4 && club->reputation >= 0x1770) {
                             ((NewsObject *)(T *)g_00b7431c)->send_to_nation((char *)&news, (Nation *)(g_00ae23a8 + SCOTLAND * 290));
                             goto L160_l;

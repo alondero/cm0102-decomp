@@ -2,9 +2,9 @@
 
 void FileLlist::destroy_file_list()
 {
-    u32 self = (u32)this;
+    FileLlist *self = this;
     char *value;
-    value = (char *)*(u32 *)self;
+    value = self->field_0;
     if (value) {
         free_memory((s32)value);
         return;

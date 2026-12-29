@@ -6,18 +6,18 @@ struct Tab { R *r; };
 
 void Injury::add_player_fatigue(Person *player, s16 condition, s16 load_2)
 {
-    if (player != 0 && *(s32 *)player < person_count) {
-        ((Tab *)(s32)this)->r[*(s32 *)player].f10 = condition;
-        if (((Tab *)(s32)this)->r[*(s32 *)player].f12 < -1000) {
-            ((Tab *)(s32)this)->r[*(s32 *)player].f12 = (s32)(((float)((Tab *)(s32)this)->r[*(s32 *)player].f12 * -0.0035 - 2.5) * (double)load_2) + ((Tab *)(s32)this)->r[*(s32 *)player].f12;
+    if (player != 0 && player->id < person_count) {
+        ((Tab *)this)->r[player->id].f10 = condition;
+        if (((Tab *)this)->r[player->id].f12 < -1000) {
+            ((Tab *)this)->r[player->id].f12 = (s32)(((float)((Tab *)this)->r[player->id].f12 * -0.0035 - 2.5) * (double)load_2) + ((Tab *)this)->r[player->id].f12;
             return;
         }
-        if (((Tab *)(s32)this)->r[*(s32 *)player].f12 < -(s16)(player->player->work_rate + player->player->stamina + player->professionalism) + 1200) {
-            ((Tab *)(s32)this)->r[*(s32 *)player].f12 = ((Tab *)(s32)this)->r[*(s32 *)player].f12 + load_2;
+        if (((Tab *)this)->r[player->id].f12 < -(s16)(player->player->work_rate + player->player->stamina + player->professionalism) + 1200) {
+            ((Tab *)this)->r[player->id].f12 = ((Tab *)this)->r[player->id].f12 + load_2;
             return;
         }
-        if (((Tab *)(s32)this)->r[*(s32 *)player].f12 < 1250) {
-            ((Tab *)(s32)this)->r[*(s32 *)player].f12 += random_below(load_2) + 1;
+        if (((Tab *)this)->r[player->id].f12 < 1250) {
+            ((Tab *)this)->r[player->id].f12 += random_below(load_2) + 1;
         }
     }
 }

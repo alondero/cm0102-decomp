@@ -16,7 +16,7 @@ u32 League::create_group(s32 group)
     *(s8 *)((u8 *)&whole_frame[1] + 1) = 0;
     *(s8 *)((u8 *)&whole_frame[1] + 2) = 0;
     *(s8 *)((u8 *)&whole_frame[1] + 3) = 0;
-    s32 round_dates = ((V3c_0 *)(s32)this)->call(group, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
+    s32 round_dates = ((V3c_0 *)this)->call(group, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
     if (group >= 5) {
         group_size = 4;
     }
@@ -33,9 +33,9 @@ u32 League::create_group(s32 group)
             if (index >= (s32)this->entrant_count) {
                 break;
             }
-            s32 entry_list = ((s32 *)this->entry_list)[index];
+            Club *entry_list = (Club *)((s32 *)this->entry_list)[index];
             if (entry_list != 0) {
-                *count = entry_list;
+                *count = (s32)entry_list;
                 taken++;
                 count++;
                 ((s32 *)this->entry_list)[index] = 0;
@@ -43,8 +43,8 @@ u32 League::create_group(s32 group)
             index++;
         } while (taken < (s16)group_size);
     }
-    s32 group_league = (u32)(new fn_0068b100((s32)this, group_size, group_clubs, 1, (s32)this->competition, round_dates, whole_frame[4], this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&whole_frame[1], this->year, group, whole_frame[5], this->field_51, 1, 0, this->field_d9, -1, 0, 2));
-    ((s32 *)this->child_stages)[group] = group_league;
+    League *group_league = (League *)new fn_0068b100((s32)this, group_size, group_clubs, 1, (s32)this->competition, round_dates, whole_frame[4], this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&whole_frame[1], this->year, group, whole_frame[5], this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+    ((s32 *)this->child_stages)[group] = (s32)group_league;
     free_memory(group_clubs);
     free_memory(round_dates);
     child_stage = (League *)((s32 *)this->child_stages)[group];

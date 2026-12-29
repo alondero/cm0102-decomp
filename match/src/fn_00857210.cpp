@@ -23,7 +23,7 @@ u32 League::build_group_stage(s32 group)
     *(s8 *)((u8 *)&value + 2) = 1;
     *(s8 *)((u8 *)&value + 3) = 3;
     s8 needed = 20;
-    s32 rounds = ((V3c_0 *)(s32)this)->call(group, (u32)&value_3, (u32)&value_2, 0);
+    s32 rounds = ((V3c_0 *)this)->call(group, (u32)&value_3, (u32)&value_2, 0);
     if ((s8)group == 0) {
         division_id = SPANISH_SECOND_DIVISION_B2;
     } else {
@@ -52,7 +52,7 @@ u32 League::build_group_stage(s32 group)
             division = club->division;
             if (division != 0) {
                 reserve_division = club->reserve_division;
-                if (reserve_division != 0 && *(s32 *)reserve_division == division_id && *(s32 *)division == SPANISH_SECOND_DIVISION_B) {
+                if (reserve_division != 0 && reserve_division->id == division_id && division->id == SPANISH_SECOND_DIVISION_B) {
                     if (count >= 20) {
                         REPORT_ERROR(spa_second_b_source, 690);
                         club->division = 0;
@@ -80,9 +80,9 @@ u32 League::build_group_stage(s32 group)
         }
         return result;
     }
-    s32 league = (u32)(new fn_0068b100((s32)this, needed, club_list, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, value_4, this->year, group, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2));
+    League *league = (League *)new fn_0068b100((s32)this, needed, club_list, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, value_4, this->year, group, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
     s32 group_index = (s8)group;
-    ((s32 *)this->child_stages)[group_index] = league;
+    ((s32 *)this->child_stages)[group_index] = (s32)league;
     if (((s32 *)this->child_stages)[group_index] == 0) {
         {
             char file_name_5[256];

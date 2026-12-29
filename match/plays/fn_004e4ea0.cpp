@@ -64,7 +64,7 @@ s32 handle_contract_offer_button(s32 button_row)
         offer_club = -1;
         draft_offer = ((HumanManager *)(T *)g_00b63c98)->get_manager_contract(0);
         value_5 = *(s32 *)((u32)page_managers + current_page * 768);
-        person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)draft_offer * 110);
+        person = (Person *)(*(s32 *)g_00ae23bc + (s32)draft_offer->field_0 * 110);
         text[8] = screens.get_page_value(4);
         withdraw_flag = screens.get_page_value(5);
         page_value_4 = screens.get_page_value(6);
@@ -79,7 +79,7 @@ s32 handle_contract_offer_button(s32 button_row)
             offer = (TransferOffer *)*(s32 *)offer_ref;
             page_value_2 = screens.get_page_value(1);
             offer_club = screens.get_page_value(2);
-            value_8 = (s8)((Bits4_4 *)(s32)&draft_offer->squad_status)->field - 2;
+            value_8 = (s8)((Bits4_4 *)&draft_offer->squad_status)->field - 2;
             switch ((s32)value_8) {
             case 0:
                 draft_offer->happiness = 75;
@@ -112,8 +112,8 @@ s32 handle_contract_offer_button(s32 button_row)
         club_2 = club_unless_5(person);
         club = (Club *)*(s32 *)(value_5 + 57);
         if (club != club_2) {
-            Date &date = *(new (text) Date(*(Date *)&game_date));
-            ((T *)(u8 *)&frame__14)->fn_008e56a0((s32)person, (s32)club, 0, -1, 1);
+            Date &date = *(new (text) Date(*&game_date));
+            ((T *)&frame__14)->fn_008e56a0((s32)person, (s32)club, 0, -1, 1);
             club_job = person->club_job;
             value_6 = *(s8 *)(u8 (*)[4])(s32)&text[8];
             *(s8 *)((u8 *)&frame__14 + 17) = value_6;
@@ -125,7 +125,7 @@ s32 handle_contract_offer_button(s32 button_row)
                         *(s8 *)((u8 *)&frame__14 + 48) = value_7;
                         goto L35_l;
                     }
-                    if (((Bits0_6 *)(s32)&contract_manager_2->find_contract(person)->nation_contract_expires.leap)->field != 1) {
+                    if (((Bits0_6 *)&contract_manager_2->find_contract(person)->nation_contract_expires.leap)->field != 1) {
                         contract_manager_2_2 = contract_manager_2;
                         *(s8 *)((u8 *)&frame__14 + 48) = *(s8 *)((u8 *)&frame__14 + 48) & 243 | 3;
                         ((ClubRecords2 *)(u8 *)&date)->copy_date((Date *)&contract_manager_2_2->find_contract(person)->joined_nation.leap);
@@ -148,35 +148,35 @@ s32 handle_contract_offer_button(s32 button_row)
                 }
             }
             page_value_3 = screens.get_page_value(3);
-            transfer_manager = (TransferManager *)(g_00de1f54);
+            transfer_manager = (TransferManager *)g_00de1f54;
             *(s8 *)((u8 *)&frame__14 + 45) = page_value_3;
-            transfer_manager->add_transfer_offer((TransferOffer *)(u8 *)&frame__14, 0);
+            transfer_manager->add_transfer_offer((TransferOffer *)&frame__14, 0);
             page_value_2 = *(s32 *)((u8 *)&frame__14 + 32);
             offer_club = *(s32 *)((u8 *)&frame__14 + 36);
-            ((T *)(u8 *)&frame__14)->fn_008e5710();
+            ((T *)&frame__14)->fn_008e5710();
         }
     L52_l:;
         ;
         contract_manager_2->add_contract_offer((s32)draft_offer, page_value_2, offer_club, *(s32 *)(u8 (*)[4])(s32)&text[8], 0, 1, 0);
         if (offer_ref != 0) {
             transfer_offer = (TransferOffer *)*(s32 *)offer_ref;
-            if ((s32)transfer_offer->person_id == *(s32 *)draft_offer) {
+            if ((s32)transfer_offer->person_id == (s32)draft_offer->field_0) {
                 transfer_offer->field_10 = 1;
-                *(s32 *)draft_offer = -1;
+                draft_offer->field_0 = (Person *)-1;
                 return -10;
             }
             transfer_offer->exchange_list->field_a = transfer_offer->exchange_list->field_2;
-            item = ((LinkedList *)*(s32 *)(*(s32 *)offer_ref + 4))->next_item();
+            item = ((TransferOffer *)*(s32 *)offer_ref)->exchange_list->next_item();
             if (item != 0) {
                 do {
-                    if (*(s32 *)item == *(s32 *)draft_offer) {
+                    if (*(s32 *)item == (s32)draft_offer->field_0) {
                         *(s8 *)(item + 4) = 1;
                     }
-                    item = ((LinkedList *)*(s32 *)(*(s32 *)offer_ref + 4))->next_item();
+                    item = ((TransferOffer *)*(s32 *)offer_ref)->exchange_list->next_item();
                 } while (item != 0);
             }
         }
-        *(s32 *)draft_offer = -1;
+        draft_offer->field_0 = (Person *)-1;
         return -10;
     }
     value = row_first_or_usual((u32)&screens, (s16)button_row);

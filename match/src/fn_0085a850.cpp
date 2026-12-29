@@ -7,12 +7,12 @@ void SquadManager::set_squad_number(Person *person, Club *club, s8 value)
     if (person != 0 && club != 0) {
         if (value >= -50 && value <= 50) {
             s32 contract = (s32)contract_manager_2->find_contract(person);
-            if (contract != 0 && (*(s32 *)(contract + 4) == *(s32 *)club || &clubs[*(s32 *)(contract + 4)] == get_linked_club(club, 0, 1))) {
+            if (contract != 0 && (*(s32 *)(contract + 4) == club->id || &clubs[*(s32 *)(contract + 4)] == get_linked_club(club, 0, 1))) {
                 *(s8 *)(contract + 58) = value;
                 return;
             }
             s32 loan = contract_manager_2->find_second_contract(person);
-            if (loan != 0 && (*(s32 *)(loan + 4) == *(s32 *)club || &clubs[*(s32 *)(loan + 4)] == get_linked_club(club, 0, 1))) {
+            if (loan != 0 && (*(s32 *)(loan + 4) == club->id || &clubs[*(s32 *)(loan + 4)] == get_linked_club(club, 0, 1))) {
                 *(s8 *)(loan + 58) = value;
                 return;
             }

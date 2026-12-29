@@ -15,11 +15,11 @@ void FinFirst::create_playoff_final()
         REPORT_ERROR(fin_first_source, 955);
         return;
     }
-    s32 value_3 = *(s32 *)(this->stages + 4);
-    s32 unused = *(s16 *)(value_3 + 62);
-    for (s32 i = 0; i < *(s16 *)(value_3 + 62); i++) {
-        if (*(s8 *)(*(s32 *)(value_3 + 167) + i * 6 + 5) == 2) {
-            *finalists = *(s32 *)(*(s32 *)(value_3 + 167) + i * 6);
+    Cup *value_3 = (Cup *)*(s32 *)(this->stages + 4);
+    s32 unused = value_3->team_count;
+    for (s32 i = 0; i < value_3->team_count; i++) {
+        if (*(s8 *)((s32)value_3->entrants + i * 6 + 5) == 2) {
+            *finalists = *(s32 *)((s32)value_3->entrants + i * 6);
             break;
         }
     }
@@ -31,8 +31,8 @@ void FinFirst::create_playoff_final()
             break;
         }
     }
-    s32 value_5 = ((V3c_0 *)(s32)this)->call(3, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)(this->stages + 12) = (s32)(u32)(new fn_00522e00((s32)this, 2, (s32)finalists, value, this->competition, value_5, this->year, 3, 1, value_2, 20, 0, 0, 0, 0));
+    s32 value_5 = ((V3c_0 *)this)->call(3, (u32)&value, (u32)&value_2, 0);
+    *(s32 *)(this->stages + 12) = (s32)new fn_00522e00((s32)this, 2, (s32)finalists, value, this->competition, value_5, this->year, 3, 1, value_2, 20, 0, 0, 0, 0);
     if (*(s32 *)(this->stages + 12) == 0) {
         REPORT_ERROR(fin_first_source, 992);
         return;

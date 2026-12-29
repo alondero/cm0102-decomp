@@ -4,6 +4,6 @@ void do_nothing();  // fn_005a53c0
 
 u32 Friendly::free_friendly_lists()
 {
-    u32 self = (u32)this;
-    return fn_009462bb(self + 9u, 0x19, 0xa, (u32)do_nothing);
+    Friendly *self = this;
+    return fn_009462bb((u32)self + 9u, 0x19, 0xa, (u32)do_nothing);
 }

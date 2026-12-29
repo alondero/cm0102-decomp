@@ -33,7 +33,7 @@ fn_006406d0_00640920::fn_006406d0_00640920(s16 year, s32 competition)
                     if (((League *)self)->clear_table(0) == 0) {
                         REPORT_ERROR(ita_ser_a_source, 109);
                     } else {
-                        comp_stats = (CompStats *)(u32)(new fn_0049ee70(self));
+                        comp_stats = (CompStats *)new fn_0049ee70(self);
                         *(s32 *)(self + 8) = (s32)comp_stats;
                         if (comp_stats == 0) {
                             REPORT_ERROR(ita_ser_a_source, 116);

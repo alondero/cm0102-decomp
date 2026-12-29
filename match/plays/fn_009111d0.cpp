@@ -124,7 +124,7 @@ void WcAfricanCup::rank_entrants()
             }
         L90_l:;
             ;
-            competition_manager->set_nation_competition((Nation *)*(s32 *)(((s32 *)sorted)[i++] + 83), this->competition);
+            competition_manager->set_nation_competition(((Club *)((s32 *)sorted)[i++])->nation, this->competition);
         } while (i < this->entrant_count);
     }
     free_memory(sorted);

@@ -38,7 +38,7 @@ u32 is_match_relevant_to_humans(s32 fixture)
     Competition *competition_3;
     s32 value_3;
     competition_3 = (Competition *)*(s32 *)(fixture + 20);
-    value_3 = *(s32 *)competition_3;
+    value_3 = competition_3->id;
     if (value_3 != FRIENDLY && value_3 != RESERVE) {
         if (value_3 != _B_INTERNATIONAL && value_3 != UNDER_21_INTERNATIONAL) {
             if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition_3) != 0) {
@@ -48,7 +48,7 @@ u32 is_match_relevant_to_humans(s32 fixture)
                     person_7 = (Person *)(*(s32 *)g_00ae23bc + person_count * 110 - count_3 * 110 - 110);
                     if (person_7->classification == 1) {
                         club_5 = person_7->club;
-                        if (club_5 != 0 && ((Comp *)*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(fixture + 20) * 4))->can_club_play_in(club_5) != 0) {
+                        if (club_5 != 0 && ((Comp *)*(s32 *)(g_00adadfc + ((Competition *)*(s32 *)(fixture + 20))->id * 4))->can_club_play_in(club_5) != 0) {
                             break;
                         }
                     }
@@ -58,7 +58,7 @@ u32 is_match_relevant_to_humans(s32 fixture)
                     }
                 }
             } else {
-                if (*(s32 *)*(s32 *)(fixture + 20) == INTER_TOTO_CUP && here::fn_004b0870(*(s16 *)(fixture + 48)) != 150) {
+                if (((Competition *)*(s32 *)(fixture + 20))->id == INTER_TOTO_CUP && here::fn_004b0870(*(s16 *)(fixture + 48)) != 150) {
                     goto L10_l;
                 }
                 competition = (Competition *)*(s32 *)(fixture + 20);
@@ -77,7 +77,7 @@ u32 is_match_relevant_to_humans(s32 fixture)
                         if (person_5->classification == 1) {
                             club_4 = person_4->club;
                             if (club_4 != 0) {
-                                if ((s32)club_4->nation == *(s32 *)(*(s32 *)(fixture + 20) + 93)) {
+                                if (club_4->nation == ((Competition *)*(s32 *)(fixture + 20))->nation) {
                                     club_3 = (Club *)*(s32 *)(fixture + 28);
                                     competition_2 = (Competition *)*(s32 *)(fixture + 20);
                                     if (club_3->division != competition_2 && club_3->reserve_division != competition_2) {
@@ -97,7 +97,7 @@ u32 is_match_relevant_to_humans(s32 fixture)
                 }
                 continent = competition->continent;
                 if (continent == 0) {
-                    value_2 = *(s32 *)competition;
+                    value_2 = competition->id;
                     if (value_2 != WORLD_CUP_AFRICAN_QUALIFYING_SECTION && value_2 != AFRICAN_CUP_OF_NATIONS) {
                         if (value_2 == WORLD_CUP_ASIAN_QUALIFYING_SECTION) {
                             value = ASIA;
@@ -137,13 +137,13 @@ u32 is_match_relevant_to_humans(s32 fixture)
                     person_2 = &person_3[person_count - count - 1];
                     person = person_2;
                     if (person_2->classification == 1) {
-                        if (((Comp *)*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(fixture + 20) * 4))->can_club_play_in(get_national_team(person->nation)) != 0) {
+                        if (((Comp *)*(s32 *)(g_00adadfc + ((Competition *)*(s32 *)(fixture + 20))->id * 4))->can_club_play_in(get_national_team(person->nation)) != 0) {
                             break;
                         }
                         club = person->club;
                         if (club != 0) {
                             nation = club->nation;
-                            if (nation->continent == continent || person->nation->continent == continent || ((Comp *)*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(fixture + 20) * 4))->can_club_play_in(get_national_team(nation)) != 0) {
+                            if (nation->continent == continent || person->nation->continent == continent || ((Comp *)*(s32 *)(g_00adadfc + ((Competition *)*(s32 *)(fixture + 20))->id * 4))->can_club_play_in(get_national_team(nation)) != 0) {
                                 break;
                             }
                         }
@@ -158,7 +158,7 @@ u32 is_match_relevant_to_humans(s32 fixture)
             ;
             return result;
         }
-    } else if (is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 && *(s8 *)(*(s32 *)(*(s32 *)(fixture + 28) + 83) + 284) != 0 || is_human_club((Club *)*(s32 *)(fixture + 32)) != 0 && *(s8 *)(*(s32 *)(*(s32 *)(fixture + 32) + 83) + 284) != 0) {
+    } else if (is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 && ((Club *)*(s32 *)(fixture + 28))->nation->league_selected != 0 || is_human_club((Club *)*(s32 *)(fixture + 32)) != 0 && ((Club *)*(s32 *)(fixture + 32))->nation->league_selected != 0) {
         return 1;
     }
 L10_l:;

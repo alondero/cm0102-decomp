@@ -18,8 +18,8 @@ u32 AwardManager2::load_awards(char *save_file)
             return 0;
         } else {
             create_nation_awards(result_2);
-            this->field_10 = (char *)(s32)(u32)(new fn_00931360(day_of(&Date(20, 5, 2001, -1)), value));
-            this->field_c = (char *)(s32)(u32)(new fn_00931360(364, value));
+            this->field_10 = (char *)new fn_00931360(day_of(&Date(20, 5, 2001, -1)), value);
+            this->field_c = (char *)new fn_00931360(364, value);
             flush_buffered((u32)&value);
             return 1;
         }

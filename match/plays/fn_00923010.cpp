@@ -12,7 +12,7 @@ void Weather::get_match_weather(s32 out_weather, Preferences *match)
     s32 climate;
     s32 value_5;
     s32 value_6;
-    s32 name;
+    Nation *name;
     City *city;
     City *city_found;
     Nation *nation;
@@ -25,7 +25,7 @@ void Weather::get_match_weather(s32 out_weather, Preferences *match)
     s8 rain_roll;
     s8 wind_roll;
     city = 0;
-    if (*(s32 *)this != 0 && this->climate_count != 0) {
+    if (this->climates != 0 && this->climate_count != 0) {
         if (match != 0) {
             venue_record = (s32)match->disliked_clubs[2];
             if (venue_record != 0) {
@@ -66,7 +66,7 @@ void Weather::get_match_weather(s32 out_weather, Preferences *match)
         *(s8 *)(out_weather + 3) = 0;
     L14_l:;
         ;
-        climate = *(s32 *)this;
+        climate = this->climates;
     L15_l:;
         ;
         if (match != 0) {
@@ -89,7 +89,7 @@ void Weather::get_match_weather(s32 out_weather, Preferences *match)
             temperature = get_temperature(2, match);
         } else {
             thresholds = (s8 *)(climate + season * 19);
-            wind_roll = *(s8 *)(this->city_weather + *(s32 *)city * 4 + 2);
+            wind_roll = *(s8 *)(this->city_weather + city->id * 4 + 2);
             if (wind_roll < thresholds[32]) {
                 *(s8 *)out_weather = 0;
             } else if (wind_roll < thresholds[33]) {
@@ -101,7 +101,7 @@ void Weather::get_match_weather(s32 out_weather, Preferences *match)
             } else {
                 *(s8 *)out_weather = wind_roll < thresholds[36] ? 4 : 0;
             }
-            rain_roll = *(s8 *)(this->city_weather + *(s32 *)city * 4 + 1);
+            rain_roll = *(s8 *)(this->city_weather + city->id * 4 + 1);
             if (rain_roll >= thresholds[37]) {
                 if (rain_roll < *(s8 *)(climate + season * 19 + 38)) {
                     *(s8 *)(out_weather + 1) = 1;
@@ -123,7 +123,7 @@ void Weather::get_match_weather(s32 out_weather, Preferences *match)
             *(s8 *)(out_weather + 1) = 0;
         L49_l:;
             ;
-            temperature_roll = *(s8 *)(this->city_weather + *(s32 *)city * 4 + 2);
+            temperature_roll = *(s8 *)(this->city_weather + city->id * 4 + 2);
             if (temperature_roll < thresholds[42]) {
                 temperature = get_temperature(1, match);
             } else if (temperature_roll < thresholds[43]) {
@@ -196,20 +196,20 @@ void Weather::get_match_weather(s32 out_weather, Preferences *match)
         return;
     L17_l:;
         ;
-        *(s8 *)(out_weather + 3) = *(s8 *)(this->city_weather + *(s32 *)city * 4 + 3);
+        *(s8 *)(out_weather + 3) = *(s8 *)(this->city_weather + city->id * 4 + 3);
         if (city != 0) {
             climate_index = *(s32 *)&city->name[48];
             if (climate_index >= 0 && climate_index < this->climate_count) {
-                climate = *(s32 *)this + climate_index * 110;
+                climate = this->climates + climate_index * 110;
                 goto L15_l;
             }
-            name = *(s32 *)&city->name[27];
+            name = (Nation *)*(s32 *)&city->name[27];
             if (name != 0) {
-                value_6 = *(s32 *)(name + 122);
+                value_6 = (s32)name->capital;
                 if (value_6 != 0) {
                     value_5 = *(s32 *)(value_6 + 52);
                     if (value_5 >= 0 && value_5 < this->climate_count) {
-                        climate = *(s32 *)this + value_5 * 110;
+                        climate = this->climates + value_5 * 110;
                         goto L15_l;
                     }
                 }

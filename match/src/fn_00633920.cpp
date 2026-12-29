@@ -51,14 +51,14 @@ void Cup::start_new_season_intertoto_cup()
         REPORT_ERROR(intertoto_cup_source, 489);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(intertoto_cup_source, 496);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(intertoto_cup_source, 503);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
     advance_to_round(0);
 }

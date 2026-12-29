@@ -27,14 +27,14 @@ void League::reset_for_next_season()
     this->entry_list = 0;
     this->entrant_count = 0;
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 stage = ((s32 *)this->child_stages)[index];
+        League *stage = (League *)((s32 *)this->child_stages)[index];
         if (stage != 0) {
             ((V0_0 *)stage)->call(1);
         }
     }
     this->year++;
     this->current_stage = (Club *)-1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(hol_cup_source, 516);
         return;
     }

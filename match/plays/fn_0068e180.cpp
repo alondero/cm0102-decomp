@@ -84,7 +84,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
     if (save_path != 0) {
         result = (s32)open_zip_entry(save_path, g_009f18d8, 0, 22, 4);
         if (result != 0) {
-            if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) != 1) {
+            if (read_buffered((char *)&frame__0, 4, 1, (char *)result) != 1) {
                 flush_buffered((u32)&result);
                 result_2 = 0;
                 return result_2;
@@ -179,14 +179,14 @@ u32 ManagerManager::load_manager_config(char *save_path)
                     }
                     ((LinkedList *)self[2])->append_item((u32)&held16x1e, 38);
                 }
-                if (read_buffered((char *)(u32)((u8 *)&frame__0 + 8), 4, 1, (char *)result) == 1) {
+                if (read_buffered((char *)((u8 *)&frame__0 + 8), 4, 1, (char *)result) == 1) {
                     for (n = 0; n < *(s32 *)((u8 *)&frame__0 + 8); n++) {
                         if (read_buffered((char *)(u8 *)(u8 (*)[8])(s32)&text[8], 6, 1, (char *)result) != 1) {
                             goto L29_l;
                         }
                         ((LinkedList *)self[1])->append_item((u32)(u8 *)(u8 (*)[8])(s32)&text[8], 6);
                     }
-                    if (read_buffered((char *)(u32)((u8 *)(u8 (*)[8])(s32)&record_c[8] + 4), 4, 1, (char *)result) == 1) {
+                    if (read_buffered((char *)((u8 *)(u8 (*)[8])(s32)&record_c[8] + 4), 4, 1, (char *)result) == 1) {
                         for (m = 0; m < *(s32 *)((u8 *)(u8 (*)[8])(s32)&record_c[8] + 4); m++) {
                             if (read_buffered((char *)&held4te, 14, 1, (char *)result) != 1) {
                                 goto L35_l;
@@ -194,17 +194,17 @@ u32 ManagerManager::load_manager_config(char *save_path)
                             ((LinkedList *)self[3])->append_item((u32)&held4te, 14);
                         }
                         if (abs(save_version) > 0x3e033) {
-                            if (read_buffered((char *)(u32)((u8 *)&frame__0 + 4), 4, 1, (char *)result) != 1) {
+                            if (read_buffered((char *)((u8 *)&frame__0 + 4), 4, 1, (char *)result) != 1) {
                                 goto L35_l;
                             }
                             for (k = 0; k < *(s32 *)((u8 *)&frame__0 + 4); k++) {
-                                if (read_buffered((char *)(u8 *)&o_frame_50_plain, 4, 1, (char *)result) != 1) {
+                                if (read_buffered((char *)&o_frame_50_plain, 4, 1, (char *)result) != 1) {
                                     goto L40_l;
                                 }
-                                ((LinkedList *)self[4])->append_item((u32)(u8 *)&o_frame_50_plain, 4);
+                                ((LinkedList *)self[4])->append_item((u32)&o_frame_50_plain, 4);
                             }
                             Held5t19 o_frame_1c;
-                            if (read_buffered((char *)(u8 *)&o_frame_c_plain, 4, 1, (char *)result) != 1) {
+                            if (read_buffered((char *)&o_frame_c_plain, 4, 1, (char *)result) != 1) {
                                 goto L40_l;
                             }
                             if (abs(save_version) < 0x3e035) {
@@ -215,7 +215,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
                                     }
                                     *(s32 *)&o_frame_1c = *(s32 *)&held5t15;
                                     *(s8 *)((u8 *)&o_frame_1c + 4) = *(s8 *)((u8 *)&held5t15 + 4);
-                                    ((ClubRecords2 *)(u32)((u8 *)&o_frame_1c + 5))->copy_date((Date *)(u32)((u8 *)&held5t15 + 5));
+                                    ((ClubRecords2 *)((u8 *)&o_frame_1c + 5))->copy_date((Date *)((u8 *)&held5t15 + 5));
                                     *(s8 *)((u8 *)&o_frame_1c + 13) = *(s8 *)((u8 *)&held5t15 + 13);
                                     *(s8 *)((u8 *)&o_frame_1c + 14) = *(s8 *)((u8 *)&held5t15 + 14);
                                     *(s8 *)((u8 *)&o_frame_1c + 15) = *(s8 *)((u8 *)&held5t15 + 15);

@@ -34,11 +34,11 @@ s32 create_belgian_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0041dd40(year, (s32)&competitions[BELGIAN_FIRST_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0041f030(year, (s32)&competitions[BELGIAN_SECOND_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_004216f0(year, (s32)&competitions[BELGIAN_THIRD_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_0041d050(year, (s32)&competitions[BELGIAN_CUP]));
-    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_00420ef0(year, (s32)&competitions[BELGIAN_SUPER_CUP]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_0041dd40(year, (s32)&competitions[BELGIAN_FIRST_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_0041f030(year, (s32)&competitions[BELGIAN_SECOND_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_004216f0(year, (s32)&competitions[BELGIAN_THIRD_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)new fn_0041d050(year, (s32)&competitions[BELGIAN_CUP]);
+    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)new fn_00420ef0(year, (s32)&competitions[BELGIAN_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

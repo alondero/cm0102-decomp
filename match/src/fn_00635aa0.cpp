@@ -19,8 +19,8 @@ u32 IreFirst::set_up_rules_2()
     base[0xbf] = 1;
     base[0xc0] = 0;
     base[0xc1] = 0;
-    vtable = (u8 *)(*(u8 **)base);
-    *(u32 *)(base + 28) = *(u32 *)&IRISH_PREMIER_DIVISION;
+    vtable = *(u8 **)base;
+    *(u32 *)(base + 28) = IRISH_PREMIER_DIVISION;
     base[0x4a] = 3;
     base[0x52] = 2;
     *(u32 *)(base + 32) = 0xffffffffu;

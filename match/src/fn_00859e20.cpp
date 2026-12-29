@@ -20,7 +20,7 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
     if (game_year == 1998) {
         keep_shirts = 1;
     }
-    s16 club_total = ((V58_0 *)(s32)league)->call((u32)&value, 0);
+    s16 club_total = ((V58_0 *)league)->call((u32)&value, 0);
     if (club_total > 0) {
         s32 offset = 0;
         s32 left = club_total;
@@ -42,7 +42,7 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
                         slot = (Person **)out_players;
                         for (s32 left_2 = 50; left_2 != 0; left_2--) {
                             person = *slot;
-                            if (person != 0 && *(s32 *)person < person_count) {
+                            if (person != 0 && person->id < person_count) {
                                 player = person->player;
                                 if (player != 0) {
                                     s8 shirt = player->squad_number;

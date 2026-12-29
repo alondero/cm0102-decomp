@@ -2,8 +2,8 @@
 
 Club *ContractManager2::set_holder_club(Club *source)
 {
-    u32 self = (u32)this;
-    u32 value = *(u32 *)source;
-    *(u32 *)(self + 0x71u) = value;
+    ContractManager2 *self = this;
+    u32 value = source->id;
+    self->field_71 = value;
     return source;
 }

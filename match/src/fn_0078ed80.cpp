@@ -22,7 +22,7 @@ u32 NirPrm::set_up_rules_2()
     s[0xc0] = 1;
     s[0xc1] = 1;
     *(u32 *)(s + 28) = 0xffffffffu;
-    *(u32 *)(s + 32) = *(u32 *)&NORTHERN_IRELAND_FIRST_DIVISION;
+    *(u32 *)(s + 32) = NORTHERN_IRELAND_FIRST_DIVISION;
     s[0x52] = 0;
     s[0x49] = 3;
     s[0x4a] = 3;

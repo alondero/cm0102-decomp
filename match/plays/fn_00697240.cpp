@@ -16,7 +16,7 @@ u32 ManagerManager::rate_player_release(Person *person, Club *club)
     Person *chairman;
     s8 value_2;
     contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
-    value_2 = ((Bits0_6 *)(s32)&contract->name[49])->field;
+    value_2 = ((Bits0_6 *)&contract->name[49])->field;
     if (value_2 != 1 && value_2 != 5) {
         number = (double)club->reputation * 0.2;
         if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {

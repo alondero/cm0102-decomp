@@ -13,7 +13,7 @@ u8 Finance::get_wealth_rating()
     if (is_human_club(club) == 0) {
         reputation = club->reputation;
         balance = *(s64 *)this;
-        text = (char *)*(u32 *)this;
+        text = (char *)this->field_0;
         competition = this->competition;
         if (balance > reputation * 2500 + 0x4c4b40) {
             return 2;

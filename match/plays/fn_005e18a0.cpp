@@ -16,7 +16,7 @@ void Goldcup::create_knockout_round()
     Cup *cup;
     s32 value;
     char *teams;
-    s32 value_2;
+    Cup *value_2;
     s32 unused;
     s32 decider;
     s8 other_group;
@@ -33,7 +33,7 @@ void Goldcup::create_knockout_round()
     s32 unused_3;
     s32 unused_4;
     team_index = 0;
-    decider = (u32)(new fn_0068b100((s32)this, 3, 0, 0, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, 0, (s32)&this->sort_rules, (s32)&this->field_be, this->year, -2, 0, 0, 1, 0, 2, -1, 0, 2));
+    decider = (u32)new fn_0068b100((s32)this, 3, 0, 0, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, 0, (s32)&this->sort_rules, (s32)&this->field_be, this->year, -2, 0, 0, 1, 0, 2, -1, 0, 2);
     value_5 = -1;
     do {
         if (value_5 == -1) {
@@ -69,7 +69,7 @@ void Goldcup::create_knockout_round()
     }
     ((s32 *)teams)[value_3] = *(s32 *)((WcAsiaLeague *)decider)->get_team_entry(0);
     ((s32 *)teams)[(s16)(team_index + 3)] = *(s32 *)((WcAsiaLeague *)decider)->get_team_entry(1);
-    ((V68_0 *)(s32)this)->call(*(s32 *)((WcAsiaLeague *)decider)->get_team_entry(2), -1, 3, 3, 3);
+    ((V68_0 *)this)->call(*(s32 *)((WcAsiaLeague *)decider)->get_team_entry(2), -1, 3, 3, 3);
     other_group = -1;
     while (other_group < 2) {
         if (other_group == -1) {
@@ -97,9 +97,9 @@ void Goldcup::create_knockout_round()
         ((V0_3 *)decider)->call(1);
     }
     shuffle_pointers(teams, 8);
-    value = ((V3c_4 *)(s32)this)->call(2, (u32)&whole_frame[1], (u32)&whole_frame[2], 0);
-    value_2 = (u32)(new fn_00522e00((s32)this, 8, (s32)teams, whole_frame[1], (s32)this->competition, value, this->year, 2, 4, whole_frame[2], 20, 0, 0, 0, 0));
-    *(s32 *)(this->stages + 8) = value_2;
+    value = ((V3c_4 *)this)->call(2, (u32)&whole_frame[1], (u32)&whole_frame[2], 0);
+    value_2 = (Cup *)new fn_00522e00((s32)this, 8, (s32)teams, whole_frame[1], (s32)this->competition, value, this->year, 2, 4, whole_frame[2], 20, 0, 0, 0, 0);
+    *(s32 *)(this->stages + 8) = (s32)value_2;
     free_memory((s32)teams);
     free_memory(value);
     cup = (Cup *)*(s32 *)(this->stages + 8);

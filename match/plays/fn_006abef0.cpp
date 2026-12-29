@@ -13,7 +13,7 @@ void ManagerManager::apply_due_hearings()
     Person *person;
     s8 *match_slot;
     this->hearings->field_a = this->hearings->field_2;
-    for (s32 i = 0; i < *(s16 *)this->hearings; i++) {
+    for (s32 i = 0; i < this->hearings->field_0; i++) {
         s32 entry = this->hearings->next_item();
         if (entry == 0) {
             REPORT_ERROR(manager_manager_source, 0x57f5);
@@ -27,7 +27,7 @@ void ManagerManager::apply_due_hearings()
                 do {
                     s8 offence = *match_slot;
                     if (offence > -1) {
-                        ((T *)g_00ae28f0)->reduce_ban(*(s32 *)person, offence, *(s8 *)(entry + 17), *(s8 *)(entry + 18), *(s16 *)(entry + 19), *(s8 *)(entry + 21), *(s16 *)(entry + 22), *(s8 *)(entry + 24));
+                        ((T *)g_00ae28f0)->reduce_ban(person->id, offence, *(s8 *)(entry + 17), *(s8 *)(entry + 18), *(s16 *)(entry + 19), *(s8 *)(entry + 21), *(s16 *)(entry + 22), *(s8 *)(entry + 24));
                     }
                     match_slot++;
                 } while (value + (s32)match_slot < 4);

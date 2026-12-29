@@ -25,9 +25,9 @@ u32 HumanManager::get_player_note(Person *player, s32 manager)
         }
         s32 value = *(s32 *)manager - person_count + 16;
         if (value >= 0 && value <= this->manager_count - 1) {
-            s32 value_2 = value * 0xa6ef + *(s32 *)this;
+            s32 value_2 = value * 0xa6ef + this->field_0;
             if (*(s32 *)(value_2 + 0xa6e3) != 0) {
-                s32 value_3 = *(s32 *)player;
+                s32 value_3 = player->id;
                 *(s8 *)&text[4] = 0;
                 *(s32 *)text = value_3;
                 s32 value_4 = here::fn_00946464((u32)text, *(s32 *)(value_2 + 0xa6e3), *(s32 *)(value_2 + 0xa6eb), 30, (u32)compare_indexed_records);

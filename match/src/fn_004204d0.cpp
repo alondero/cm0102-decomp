@@ -30,7 +30,7 @@ u32 League::create_period_table(s8 period)
         }
     } else {
         for (s16 index = 0; index < this->team_count; index++) {
-            ((s32 *)club_list)[index] = (*(R59 **)(s32)&this->table_entries)[index].id;
+            ((s32 *)club_list)[index] = (*(R59 **)&this->table_entries)[index].id;
         }
         if (period == 0) {
             value_3 = 1081;
@@ -42,7 +42,7 @@ u32 League::create_period_table(s8 period)
             value_3 = 1083;
             value_2 = 12;
         }
-        ((s32 *)this->child_stages)[period] = (s32)(u32)(new fn_0068b100((s32)this, this->team_count, club_list, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&value, this->year, period, value_3, 0, 1, 0, 2, value_2, 0, 2));
+        ((s32 *)this->child_stages)[period] = (s32)new fn_0068b100((s32)this, this->team_count, club_list, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&value, this->year, period, value_3, 0, 1, 0, 2, value_2, 0, 2);
         this->current_stage = (Club *)period;
         result = here::fn_009452ca(club_list);
     }

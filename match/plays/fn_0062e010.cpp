@@ -75,9 +75,9 @@ void Injury::process_injury_returns()
             for (left = 50; left != 0; left--) {
                 player = *person_3;
                 if (player != 0) {
-                    value_20 = *(s32 *)player;
+                    value_20 = player->id;
                     if (value_20 < person_count_2) {
-                        value_19 = *(s32 *)(value_20 * 31 + *(s32 *)this + 14);
+                        value_19 = *(s32 *)(value_20 * 31 + (s32)this->field_0 + 14);
                         if (value_19 != -1) {
                             game_date_2 = (Club *)*(s32 *)&game_date;
                             value_18 = value_19 * 48 + (s32)this->injury_records;
@@ -86,8 +86,8 @@ void Injury::process_injury_returns()
                             Date result = ((T *)(value_18 + 32))->add_days_to_date(*(s16 *)(value_18 + 42));
                             pointer_2 = (s16 *)&result;
                             if (*(s16 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 2) == pointer_2[1] && (s16)(s32)game_date_2 == *pointer_2 && *(s16 *)(value_18 + 42) > 5) {
-                                value_22 = *(s32 *)player * 31;
-                                text_2 = (char *)*(s32 *)this;
+                                value_22 = player->id * 31;
+                                text_2 = this->field_0;
                                 value_21 = value_22 + (s32)text_2 + 28;
                                 if (*(s8 *)(value_22 + (s32)text_2 + 28) == 0) {
                                     *(s8 *)value_21 = 1;
@@ -185,7 +185,7 @@ void Injury::process_injury_returns()
                     if (date_later((u32)(u8 *)(u8 (*)[8])(s32)&text[8], (u32)&date_2) == 0) {
                         value_10 = pointer[1];
                         *(s32 *)&o_frame_28_plain = *pointer;
-                        if (date_earlier((u32)(u8 *)&o_frame_28_plain, (u32)&date_2) == 0) {
+                        if (date_earlier((u32)&o_frame_28_plain, (u32)&date_2) == 0) {
                             return_records_2 = return_records_3;
                             if (return_records_3 > (u32)this->return_records) {
                                 return_records_2 = return_records_3;
@@ -237,7 +237,7 @@ void Injury::process_injury_returns()
             count = 0;
             if (return_count > 0) {
                 person = g_00ae2c94;
-                Date game_date_3 = *(Date *)&game_date;
+                Date game_date_3 = *&game_date;
                 return_records = this->return_records;
                 year = game_date_3.year;
                 value = (s32)(return_records + 10);

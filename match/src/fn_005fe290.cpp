@@ -20,9 +20,9 @@ s32 HumanManager::is_same_as_pending_fixture(s32 fixture, Person *person)
                 return 0;
             }
         }
-        s32 value = *(s32 *)person - person_count + 16;
+        s32 value = person->id - person_count + 16;
         if (value >= 0 && value <= this->manager_count - 1) {
-            if (*(s8 *)(fixture + 63) == *(s8 *)(*(s32 *)this + value * 0xa6ef + 0x9b13) && *(s16 *)(fixture + 42) == *(s16 *)(*(s32 *)this + value * 0xa6ef + 0x9afe) && *(s16 *)(fixture + 40) == *(s16 *)(*(s32 *)this + value * 0xa6ef + 0x9afc) && *(s32 *)fixture == *(s32 *)(*(s32 *)this + value * 0xa6ef + 0x9ad4) && *(s16 *)(fixture + 52) == *(s16 *)(*(s32 *)this + value * 0xa6ef + 0x9b08) && *(s32 *)(fixture + 12) == *(s32 *)(*(s32 *)this + value * 0xa6ef + 0x9ae0) && *(s32 *)(fixture + 16) == *(s32 *)(*(s32 *)this + value * 0xa6ef + 0x9ae4)) {
+            if (*(s8 *)(fixture + 63) == *(s8 *)(this->field_0 + value * 0xa6ef + 0x9b13) && *(s16 *)(fixture + 42) == *(s16 *)(this->field_0 + value * 0xa6ef + 0x9afe) && *(s16 *)(fixture + 40) == *(s16 *)(this->field_0 + value * 0xa6ef + 0x9afc) && *(s32 *)fixture == *(s32 *)(this->field_0 + value * 0xa6ef + 0x9ad4) && *(s16 *)(fixture + 52) == *(s16 *)(this->field_0 + value * 0xa6ef + 0x9b08) && *(s32 *)(fixture + 12) == *(s32 *)(this->field_0 + value * 0xa6ef + 0x9ae0) && *(s32 *)(fixture + 16) == *(s32 *)(this->field_0 + value * 0xa6ef + 0x9ae4)) {
                 return 1;
             }
         } else {

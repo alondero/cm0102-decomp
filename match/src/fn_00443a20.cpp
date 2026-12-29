@@ -72,7 +72,7 @@ LinkedList *ClubHistory::make_sorted_unique_list_2(LinkedList *list)
                 linked_list = 0;
                 for (index = 0; index < count; index++) {
                     if (linked_list == 0) {
-                        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                        linked_list = (LinkedList *)new fn_0068d020();
                         if (linked_list == 0) {
                             REPORT_ERROR(club_history_source, 718);
                             delete_object((s32)ids);

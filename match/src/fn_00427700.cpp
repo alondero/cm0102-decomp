@@ -2,7 +2,7 @@
 
 void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 *has_groups)
 {
-    u32 value = (u32)this;
+    BraCup *value = this;
     void *pvVar1;
     char scratch[512];
     u8 *unused;
@@ -21,11 +21,11 @@ void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 
                 split_path(bra_cup_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0xa4);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
         } else {
-            set_round_day((u32)pvVar1, 0, 0x12, 0, 0, 6, (s32)*(s16 *)(value + 0x40));
-            set_round_dates_with_time((u32)pvVar1, 0, 0x17, 1, 0, 2, 2, (s32)*(s16 *)(value + 0x40), 0);
+            set_round_day((u32)pvVar1, 0, 0x12, 0, 0, 6, (s32)value->field_40);
+            set_round_dates_with_time((u32)pvVar1, 0, 0x17, 1, 0, 2, 2, (s32)value->field_40, 0);
             *(u16 *)((u32)pvVar1 + 7) = 10;
             *(u16 *)((u32)pvVar1 + 9) = 0;
             *(u16 *)((u32)pvVar1 + 0xb) = 0;
@@ -42,8 +42,8 @@ void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 
             *(u32 *)((u32)pvVar1 + 0x5c) = 0;
             *(u32 *)((u32)pvVar1 + 0x60) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 100) = 0;
-            set_round_day((u32)pvVar1, 1, 9, 2, 0, 3, (s32)*(s16 *)(value + 0x40));
-            set_round_dates_with_time((u32)pvVar1, 1, 0x16, 2, 0, 2, 2, (s32)*(s16 *)(value + 0x40), 0);
+            set_round_day((u32)pvVar1, 1, 9, 2, 0, 3, (s32)value->field_40);
+            set_round_dates_with_time((u32)pvVar1, 1, 0x16, 2, 0, 2, 2, (s32)value->field_40, 0);
             *(u16 *)((u32)pvVar1 + 0x6f) = 0x14;
             *(u16 *)((u32)pvVar1 + 0x71) = 1;
             *(u16 *)((u32)pvVar1 + 0x73) = 0;
@@ -60,8 +60,8 @@ void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 
             *(u32 *)((u32)pvVar1 + 0xc4) = 0;
             *(u32 *)((u32)pvVar1 + 200) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0xcc) = 0;
-            set_round_day((u32)pvVar1, 2, 6, 3, 0, 3, (s32)*(s16 *)(value + 0x40));
-            set_round_dates_with_time((u32)pvVar1, 2, 0x1a, 3, 0, 2, 2, (s32)*(s16 *)(value + 0x40), 0);
+            set_round_day((u32)pvVar1, 2, 6, 3, 0, 3, (s32)value->field_40);
+            set_round_dates_with_time((u32)pvVar1, 2, 0x1a, 3, 0, 2, 2, (s32)value->field_40, 0);
             *(u16 *)((u32)pvVar1 + 0xd7) = 0x1e;
             *(u16 *)((u32)pvVar1 + 0xd9) = 2;
             *(u16 *)((u32)pvVar1 + 0xdb) = 0;
@@ -78,8 +78,8 @@ void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 
             *(u32 *)((u32)pvVar1 + 300) = 0;
             *(u32 *)((u32)pvVar1 + 0x130) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0x134) = 0;
-            set_round_day((u32)pvVar1, 3, 0x12, 4, 0, 3, (s32)*(s16 *)(value + 0x40));
-            set_round_dates_with_time((u32)pvVar1, 3, 7, 5, 0, 2, 2, (s32)*(s16 *)(value + 0x40), 0);
+            set_round_day((u32)pvVar1, 3, 0x12, 4, 0, 3, (s32)value->field_40);
+            set_round_dates_with_time((u32)pvVar1, 3, 7, 5, 0, 2, 2, (s32)value->field_40, 0);
             *(u16 *)((u32)pvVar1 + 0x13f) = 0x28;
             *(u16 *)((u32)pvVar1 + 0x141) = 3;
             *(u16 *)((u32)pvVar1 + 0x143) = 0;
@@ -96,8 +96,8 @@ void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 
             *(u32 *)((u32)pvVar1 + 0x194) = 0;
             *(u32 *)((u32)pvVar1 + 0x198) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0x19c) = 0;
-            set_round_day((u32)pvVar1, 4, 0xf, 5, 0, 3, (s32)*(s16 *)(value + 0x40));
-            set_round_dates_with_time((u32)pvVar1, 4, 0x11, 5, 0, 5, 1, (s32)*(s16 *)(value + 0x40), 0);
+            set_round_day((u32)pvVar1, 4, 0xf, 5, 0, 3, (s32)value->field_40);
+            set_round_dates_with_time((u32)pvVar1, 4, 0x11, 5, 0, 5, 1, (s32)value->field_40, 0);
             *(u16 *)((u32)pvVar1 + 0x1a7) = 0x78;
             *(u16 *)((u32)pvVar1 + 0x1a9) = 4;
             *(u16 *)((u32)pvVar1 + 0x1ab) = 0;
@@ -114,8 +114,8 @@ void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 
             *(u32 *)((u32)pvVar1 + 0x1fc) = 0;
             *(u32 *)((u32)pvVar1 + 0x200) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0x204) = 0;
-            set_round_day((u32)pvVar1, 5, 0x16, 5, 0, 3, (s32)*(s16 *)(value + 0x40));
-            set_round_dates_with_time((u32)pvVar1, 5, 0x18, 5, 0, 5, 1, (s32)*(s16 *)(value + 0x40), 0);
+            set_round_day((u32)pvVar1, 5, 0x16, 5, 0, 3, (s32)value->field_40);
+            set_round_dates_with_time((u32)pvVar1, 5, 0x18, 5, 0, 5, 1, (s32)value->field_40, 0);
             *(u16 *)((u32)pvVar1 + 0x20f) = 0x82;
             *(u16 *)((u32)pvVar1 + 0x211) = 5;
             *(u16 *)((u32)pvVar1 + 0x213) = 0;
@@ -132,8 +132,8 @@ void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 
             *(u32 *)((u32)pvVar1 + 0x264) = 0;
             *(u32 *)((u32)pvVar1 + 0x268) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0x26c) = 0;
-            set_round_day((u32)pvVar1, 6, 0x1d, 5, 0, 3, (s32)*(s16 *)(value + 0x40));
-            set_round_dates_with_time((u32)pvVar1, 6, 1, 6, 0, 5, 1, (s32)*(s16 *)(value + 0x40), 0);
+            set_round_day((u32)pvVar1, 6, 0x1d, 5, 0, 3, (s32)value->field_40);
+            set_round_dates_with_time((u32)pvVar1, 6, 1, 6, 0, 5, 1, (s32)value->field_40, 0);
             *(u16 *)((u32)pvVar1 + 0x277) = 0x96;
             *(u16 *)((u32)pvVar1 + 0x279) = 6;
             *(u16 *)((u32)pvVar1 + 0x27b) = 0;

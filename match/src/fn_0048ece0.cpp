@@ -8,7 +8,7 @@ extern "C" u8 g_00b7431c[];
 
 void Comp::send_promotion_news(Competition *first, Club *second, u32 third, s8 fourth)
 {
-    u32 self = (u32)this;
+    Comp *self = this;
     char work__1e0[256];
     char work__e0[256];
     Club *required;
@@ -18,28 +18,28 @@ void Comp::send_promotion_news(Competition *first, Club *second, u32 third, s8 f
     u32 result;
     required = second;
     if (required == 0) {
-        split_path(comp_source, 0, 0, (char *)(u8 *)&work__1e0, (char *)(u8 *)&work__e0);
+        split_path(comp_source, 0, 0, (char *)&work__1e0, (char *)&work__e0);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__1e0, (u8 *)&work__e0, 0x897u);
         result = show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
         result;
         return;
     }
     Message o_work(35, 0);
-    pointer = (Competition *)*(u32 *)(self + 4u);
-    u32 value = *(u32 *)pointer;
+    pointer = self->competition;
+    u32 value = pointer->id;
     ((NewsObject *)&o_work)->set_value(0, value);
-    value = *(u32 *)required;
+    value = required->id;
     ((NewsObject *)&o_work)->set_value(1, value);
     pointer = (Competition *)third;
-    value = pointer != 0 ? *(u32 *)pointer : 0xffffffffu;
+    value = pointer != 0 ? (u32)pointer->id : 0xffffffffu;
     ((NewsObject *)&o_work)->set_value(2, value);
     optional = first;
-    value = optional != 0 ? *(u32 *)optional : 0xffffffffu;
+    value = optional != 0 ? (u32)optional->id : 0xffffffffu;
     ((NewsObject *)&o_work)->set_value(3, value);
     value = (u32)(s32)fourth;
     ((NewsObject *)&o_work)->set_value(4, value);
-    pointer = (Competition *)*(u32 *)(self + 4u);
+    pointer = self->competition;
     receiver = (NewsObject *)*(u32 *)g_00b7431c;
     result = receiver->send_to_division((char *)&o_work, pointer);
     if (optional != 0) {

@@ -5,19 +5,19 @@ struct Bits0_1 {
 
 void Awol::return_from_awol(Person *person)
 {
-    if (person != 0 && this->person_flags != 0 && ((Bits0_1 *)(*(s32 *)person + (s32)this->person_flags))->field != 0) {
-        if ((s8)(*(s8 *)(*(s32 *)person + (s32)this->person_flags) | 1) != 0) {
-            *(s8 *)(*(s32 *)person + (s32)this->person_flags) = *(s8 *)(*(s32 *)person + (s32)this->person_flags) ^ 1;
+    if (person != 0 && this->person_flags != 0 && ((Bits0_1 *)(person->id + (s32)this->person_flags))->field != 0) {
+        if ((s8)(*(s8 *)(person->id + (s32)this->person_flags) | 1) != 0) {
+            *(s8 *)(person->id + (s32)this->person_flags) = *(s8 *)(person->id + (s32)this->person_flags) ^ 1;
         }
-        if (*(s32 *)this != 0) {
-            *(s32 *)(*(s32 *)this + 10) = *(s32 *)(*(s32 *)this + 2);
-            for (s32 i = 0; i < *(s16 *)*(s32 *)this; i++) {
-                s32 item = ((LinkedList *)*(s32 *)this)->next_item();
+        if (this->field_0 != 0) {
+            this->field_0->field_a = this->field_0->field_2;
+            for (s32 i = 0; i < this->field_0->field_0; i++) {
+                s32 item = this->field_0->next_item();
                 if (item == 0) {
                     break;
                 }
-                if (*(s32 *)item == *(s32 *)person) {
-                    ((LinkedList *)*(s32 *)this)->remove_matching_item((char *)item);
+                if (*(s32 *)item == person->id) {
+                    this->field_0->remove_matching_item((char *)item);
                     break;
                 }
             }

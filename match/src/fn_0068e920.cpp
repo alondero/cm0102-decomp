@@ -41,17 +41,17 @@ char *ManagerManager::save_manager_config(char *save_path)
         REPORT_ERROR(manager_manager_source, 558);
         return flush_buffered((u32)&result_2);
     }
-    if (write_buffered((char *)*(s32 *)this, 73, club_count, (char *)result_2) != club_count) {
+    if (write_buffered(this->club_records, 73, club_count, (char *)result_2) != club_count) {
         REPORT_ERROR(manager_manager_source, 564);
         return flush_buffered((u32)&result_2);
     }
-    s32 vacancies = *(s16 *)this->vacancies;
+    s32 vacancies = this->vacancies->field_0;
     if (write_buffered((char *)&vacancies, 4, 1, (char *)result_2) != 1) {
         REPORT_ERROR(manager_manager_source, 573);
         return flush_buffered((u32)&result_2);
     }
     this->vacancies->field_a = this->vacancies->field_2;
-    for (s32 i = 0; i < *(s16 *)this->vacancies; i++) {
+    for (s32 i = 0; i < this->vacancies->field_0; i++) {
         item_5 = (char *)this->vacancies->next_item();
         if (item_5 == 0) {
             REPORT_ERROR(manager_manager_source, 583);
@@ -62,13 +62,13 @@ char *ManagerManager::save_manager_config(char *save_path)
             return flush_buffered((u32)&result_2);
         }
     }
-    s32 pending_sackings = *(s16 *)this->pending_sackings;
+    s32 pending_sackings = this->pending_sackings->field_0;
     if (write_buffered((char *)&pending_sackings, 4, 1, (char *)result_2) != 1) {
         REPORT_ERROR(manager_manager_source, 598);
         return flush_buffered((u32)&result_2);
     }
     this->pending_sackings->field_a = this->pending_sackings->field_2;
-    for (s32 j = 0; j < *(s16 *)this->pending_sackings; j++) {
+    for (s32 j = 0; j < this->pending_sackings->field_0; j++) {
         item_4 = (char *)this->pending_sackings->next_item();
         if (item_4 == 0) {
             REPORT_ERROR(manager_manager_source, 608);
@@ -79,13 +79,13 @@ char *ManagerManager::save_manager_config(char *save_path)
             return flush_buffered((u32)&result_2);
         }
     }
-    s32 value = *(s16 *)this->field_c;
+    s32 value = this->field_c->field_0;
     if (write_buffered((char *)&value, 4, 1, (char *)result_2) != 1) {
         REPORT_ERROR(manager_manager_source, 623);
         return flush_buffered((u32)&result_2);
     }
     this->field_c->field_a = this->field_c->field_2;
-    for (s32 k = 0; k < *(s16 *)this->field_c; k++) {
+    for (s32 k = 0; k < this->field_c->field_0; k++) {
         item_3 = (char *)this->field_c->next_item();
         if (item_3 == 0) {
             REPORT_ERROR(manager_manager_source, 633);
@@ -96,13 +96,13 @@ char *ManagerManager::save_manager_config(char *save_path)
             return flush_buffered((u32)&result_2);
         }
     }
-    s32 job_offers = *(s16 *)this->job_offers;
+    s32 job_offers = this->job_offers->field_0;
     if (write_buffered((char *)&job_offers, 4, 1, (char *)result_2) != 1) {
         REPORT_ERROR(manager_manager_source, 648);
         return flush_buffered((u32)&result_2);
     }
     this->job_offers->field_a = this->job_offers->field_2;
-    for (s32 m = 0; m < *(s16 *)this->job_offers; m++) {
+    for (s32 m = 0; m < this->job_offers->field_0; m++) {
         item_2 = (char *)this->job_offers->next_item();
         if (item_2 == 0) {
             REPORT_ERROR(manager_manager_source, 658);
@@ -113,13 +113,13 @@ char *ManagerManager::save_manager_config(char *save_path)
             return flush_buffered((u32)&result_2);
         }
     }
-    s32 hearings = *(s16 *)this->hearings;
+    s32 hearings = this->hearings->field_0;
     if (write_buffered((char *)&hearings, 4, 1, (char *)result_2) != 1) {
         REPORT_ERROR(manager_manager_source, 674);
         return flush_buffered((u32)&result_2);
     }
     this->hearings->field_a = this->hearings->field_2;
-    for (s32 n = 0; n < *(s16 *)this->hearings; n++) {
+    for (s32 n = 0; n < this->hearings->field_0; n++) {
         item = (char *)this->hearings->next_item();
         if (item == 0) {
             REPORT_ERROR(manager_manager_source, 684);

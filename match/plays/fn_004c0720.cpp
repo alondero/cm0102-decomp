@@ -21,7 +21,7 @@ u32 estimate_club_strength(Club *club)
     if (club == 0) {
         return -10000000;
     }
-    finance = (Finance *)(g_00ae2a38);
+    finance = (Finance *)g_00ae2a38;
     if (finance == 0) {
         money_score = club->cash / 400;
     } else {

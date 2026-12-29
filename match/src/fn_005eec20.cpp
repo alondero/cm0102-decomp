@@ -15,6 +15,6 @@ void Guio::show_highlight()
     }
     s16 linked_widget = this->linked_widget;
     if (linked_widget != -1) {
-        *(s16 *)(linked_widget * 3057 + *(s32 *)this + 528) = this->field_70;
+        *(s16 *)(linked_widget * 3057 + this->field_0 + 528) = this->field_70;
     }
 }

@@ -40,10 +40,10 @@ fn_0049f450::~fn_0049f450()
             record_history_file = 0;
         }
     }
-    totals = (char *)*(s32 *)self;
+    totals = self->field_0;
     if (totals != 0) {
         free_memory((s32)totals);
-        *(s32 *)self = 0;
+        self->field_0 = 0;
     }
     competition_stats_count--;
     ((T *)&self->field_38a)->do_nothing();

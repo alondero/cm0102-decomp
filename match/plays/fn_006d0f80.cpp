@@ -23,7 +23,7 @@ u32 MatchEng::pick_man_of_match()
                 if (match_pl->position_slot >= 0 || match_pl->minute_went_off != -1) {
                     s16 rating_points = match_pl->rating_points;
                     s16 value_2 = (s32)((double)rating_points * 0.001);
-                    s16 value_3 = match_pl->field_6 * 35 + *(u8 *)&match_pl->field_10 * 125 + *(u8 *)&match_pl->field_c * 250 + rating_points + *(u8 *)&match_pl->field_3 * 50;
+                    s16 value_3 = match_pl->field_6 * 35 + (u8)match_pl->field_10 * 125 + (u8)match_pl->field_c * 250 + rating_points + (u8)match_pl->field_3 * 50;
                     if (best_player == 0 || value_3 > best_score && value_2 >= best_rating) {
                         best_player = match_pl;
                         best_score = value_3;
@@ -38,7 +38,7 @@ u32 MatchEng::pick_man_of_match()
         team_players = (MatchPl *)((s32)team_players + 0x22d8);
     }
     if (best_player != 0) {
-        s32 person = *(s32 *)best_player->person;
+        s32 person = best_player->person->id;
         this->field_477a = person;
         return person;
     }

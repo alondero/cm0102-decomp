@@ -34,7 +34,7 @@ u32 SweFirst::set_up_rules_2()
     }
     p[0x4a] = 3;
     p[0x52] = 2;
-    vtable = (u8 *)(*(u8 **)p);
+    vtable = *(u8 **)p;
     p[0x49] = 5;
     slot = *(u32 (__fastcall **)(void *, u32, u32, u32, u32))(s32)(vtable + 60);
     u32 result = ((V3c_0 *)self)->call(0xffffffffu, (u32)(p + 169), (u32)(p + 58), 0);

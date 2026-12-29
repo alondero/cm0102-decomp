@@ -47,7 +47,7 @@ void NationalTeams::add_club_call_up_news(Club *team, s32 is_youth, s32 fixture,
             if (club != 0 && ((T *)g_00b7431c)->fn_007875e0((s32)club) != 0) {
                 if (list == 0 && is_announcement == 0 && fixture != 0) {
                     opponent_list = find_nearby_opponents(team, fixture);
-                    opponent_count = *(s16 *)opponent_list;
+                    opponent_count = opponent_list->field_0;
                     list = (s32)opponent_list;
                 }
                 if (player_count_2 < 3) {
@@ -62,8 +62,8 @@ void NationalTeams::add_club_call_up_news(Club *team, s32 is_youth, s32 fixture,
                     }
                 }
                 Message message(29, 0);
-                ((NewsObject *)&message)->set_value(0, *(s32 *)team);
-                ((NewsObject *)&message)->set_value(1, *(s32 *)player_club);
+                ((NewsObject *)&message)->set_value(0, team->id);
+                ((NewsObject *)&message)->set_value(1, player_club->id);
                 ((NewsObject *)&message)->set_value(2, is_announcement);
                 ((NewsObject *)&message)->set_value(3, competition_id);
                 left = player_count_2;

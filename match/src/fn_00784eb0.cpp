@@ -12,7 +12,7 @@ s8 NewsObject2::is_blocking_news(Person *reader)
         left_button_down = (s32)reader;
     } else {
         if (get_category() == 2) {
-            s32 transfer_type = *(s32 *)this;
+            s32 transfer_type = this->field_0;
             if (transfer_type == 28 || transfer_type == 29 || transfer_type == 30 || transfer_type == 32 || transfer_type == 33 || transfer_type == 34 || transfer_type == 31 || transfer_type == 35 || transfer_type == 36 || transfer_type == 37 || transfer_type == 27 || transfer_type == 42 || transfer_type == 44 || transfer_type == 47 || transfer_type == 46 || transfer_type == 2 || transfer_type == 41 || transfer_type == 43 || transfer_type == 1 || transfer_type == 3 || transfer_type == 4 || transfer_type == 5 || transfer_type == 6) {
                 return 0;
             }
@@ -45,7 +45,7 @@ s8 NewsObject2::is_blocking_news(Person *reader)
             }
         } else {
             if (get_category() == 7) {
-                s32 chat_type = *(s32 *)this;
+                s32 chat_type = this->field_0;
                 if (chat_type == 1000) {
                     return 0;
                 }
@@ -54,7 +54,7 @@ s8 NewsObject2::is_blocking_news(Person *reader)
                 }
             } else {
                 if (get_category() == 3) {
-                    s32 competition_type = *(s32 *)this;
+                    s32 competition_type = this->field_0;
                     if (competition_type == 2000 || competition_type == 2001 || competition_type == 2002 || competition_type == 2003) {
                         return 0;
                     }
@@ -62,14 +62,14 @@ s8 NewsObject2::is_blocking_news(Person *reader)
             }
         }
         if (get_category() == 6) {
-            s32 manager_type = *(s32 *)this;
+            s32 manager_type = this->field_0;
             if (manager_type != 0x177f && manager_type != 0x1779 && manager_type != 0x1780 && manager_type != 0x177d && manager_type != 0x177a && manager_type != 0x177b && manager_type != 0x1783 && manager_type != 0x1784 && manager_type != 0x1786 && manager_type != 0x177c && manager_type != 0x1775 && manager_type != 0x1778 && manager_type != 0x1774 && manager_type != 0x1777 && manager_type != 0x1776 && manager_type == 0x1770) {
                 s8 is_own = (s32)this->field_5 >= person_count - 16;
                 return is_own;
             }
         } else {
             if (get_category() == 4) {
-                s32 media_type = *(s32 *)this;
+                s32 media_type = this->field_0;
                 if (media_type != 3003 && media_type != 3002 && media_type != 3024 && media_type != 3039 && media_type != 3035 && media_type != 3037 && media_type != 3036 && media_type != 3023 && media_type != 3034 && media_type != 3038 && media_type != 3033 && media_type != 3022 && media_type != 3021) {
                     if (media_type == 3000) {
                         return 1;
@@ -85,7 +85,7 @@ s8 NewsObject2::is_blocking_news(Person *reader)
                 }
             } else {
                 if (get_category() == 5) {
-                    s32 market_type = *(s32 *)this;
+                    s32 market_type = this->field_0;
                     if (market_type != 4028 && market_type != 4029 && market_type != 4030) {
                         if (market_type == 4000) {
                             return 1;
@@ -152,7 +152,7 @@ s8 NewsObject2::is_blocking_news(Person *reader)
                     }
                 } else {
                     if (get_category() == 1) {
-                        s32 network_type = *(s32 *)this;
+                        s32 network_type = this->field_0;
                         if (network_type != 0x138d && network_type != 0x138c && network_type == 0x1388) {
                             return 1;
                         }

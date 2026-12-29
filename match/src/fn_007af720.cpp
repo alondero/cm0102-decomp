@@ -13,13 +13,13 @@ u32 PlayerSearch::add_person_result(Person *person)
         result = 0;
     } else {
         fill_person_record(person, (u32)&held10n18t2d);
-        ((ClubRecords2 *)(u32)((u8 *)&held10n18t2d + 24))->copy_date(&game_date);
+        ((ClubRecords2 *)((u8 *)&held10n18t2d + 24))->copy_date(&game_date);
         *(s8 *)((u8 *)&held10n18t2d + 32) = 0;
         *(s32 *)((u8 *)&held10n18t2d + 33) = 0;
         *(s32 *)((u8 *)&held10n18t2d + 37) = 0;
         *(s8 *)((u8 *)&held10n18t2d + 41) = 0;
         *(s8 *)((u8 *)&held10n18t2d + 42) = 0;
-        early_1 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)this * 110);
+        early_1 = (Person *)(*(s32 *)g_00ae23bc + this->field_0 * 110);
         s32 note = g_00b7433c->find_staff_note(early_1, person);
         if (note != 0) {
             *(s8 *)((u8 *)&held10n18t2d + 44) = *(s8 *)(note + 275);

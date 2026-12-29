@@ -7,7 +7,7 @@ void split_pixel_colour(u32 colour, u32 red, u32 green, u32 blue, Preferences *f
         return;
     }
     table = format;
-    if ((u32)table == 0u) {
+    if (table == 0u) {
         table = (Preferences *)pixel_format;
     }
     u32 mask = colour & 0xffffu;

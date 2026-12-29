@@ -10,12 +10,12 @@ Club *NationalTeams::add_to_squad(Nation *nation, s8 squad_type, Person *person)
 {
     char text[8];
     s8 squad_mask;
-    s32 team;
+    Club *team;
     s8 i;
     if (squad_type != 0 && squad_type != 1) {
-        team = (s32)get_national_team_database(nation);
+        team = get_national_team_database(nation);
     } else {
-        team = (s32)get_national_team(nation);
+        team = get_national_team(nation);
     }
     if (squad_type != 0) {
         squad_mask = 8;
@@ -28,8 +28,8 @@ L7_l:;
     ;
     i = 0;
     while (i < 50) {
-        if (*(s32 *)(team + i * 4 + 215) == 0) {
-            *(s32 *)(team + i * 4 + 215) = (s32)person;
+        if (team->squad[i] == 0) {
+            team->squad[i] = person;
             person->national_job_nation = (Nation *)team;
             ((T *)&person->joined_nation)->copy_date((u32)text, (u32)&game_date);
             person->national_job = 11;
@@ -37,5 +37,5 @@ L7_l:;
         }
         i++;
     }
-    return (Club *)team;
+    return team;
 }

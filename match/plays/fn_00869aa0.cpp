@@ -15,7 +15,7 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
     s32 value;
     s32 value_2;
     s32 days_since;
-    s32 id;
+    Club *id;
     PersonName *person_name;
     PersonName *person_name_2;
     PersonName *person_name_3;
@@ -43,8 +43,8 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
     Person *person_3;
     Club *club_5;
     s32 days_since_3;
-    s32 frame__0_2;
-    s32 value_6;
+    Club *frame__0_2;
+    Person *value_6;
     s32 value_7;
     s32 value_8;
     Person *person_4;
@@ -59,16 +59,16 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
             person_4 = g_00dd6ecc;
             *(s32 *)&frame__100 = *(s32 *)&g_00dd6ec8;
             *(s32 *)((u8 *)&frame__100 + 4) = (s32)person_4;
-            if (date_later((u32)(u8 *)&frame__100, (u32)&game_date) == 0) {
+            if (date_later((u32)&frame__100, (u32)&game_date) == 0) {
                 value_8 = *(s32 *)(record + 114);
                 if (value_8 != -1) {
                     value_7 = *(s32 *)(record + 74);
                     if (value_7 != -1) {
                         if (value_8 == value_7) {
-                            frame__0_2 = *(s32 *)(record + 78);
-                            value_6 = *(s32 *)(record + 82);
-                            *(s32 *)&frame__0 = frame__0_2;
-                            *(s32 *)((u8 *)&frame__0 + 4) = value_6;
+                            frame__0_2 = (Club *)*(s32 *)(record + 78);
+                            value_6 = (Person *)*(s32 *)(record + 82);
+                            *(s32 *)&frame__0 = (s32)frame__0_2;
+                            *(s32 *)((u8 *)&frame__0 + 4) = (s32)value_6;
                             if (*(s16 *)((u8 *)&frame__0 + 2) == *(s16 *)(record + 120) && (s16)frame__0_2 == *(s16 *)(record + 118)) {
                                 ((ClubRecords2 *)(record + 126))->copy_date(&game_date);
                                 goto L16_l;
@@ -127,7 +127,7 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
             ;
             *(s32 *)(record + 74) = -1;
             if (joined == 1) {
-                *(s32 *)(record + 74) = *(s32 *)club;
+                *(s32 *)(record + 74) = ((Club *)club)->id;
                 ((ClubRecords2 *)(record + 78))->copy_date(&game_date);
                 ((ClubRecords2 *)(record + 86))->copy_date((Date *)(u32)&Date(13, 11, 1975, -1));
                 *(s8 *)(record + 180) += 1;
@@ -141,53 +141,53 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
     }
     Held0t11 o_frame_7c;
     ((ClubRecords2 *)&o_frame_7c)->copy_date(&game_date);
-    club_id = *(s32 *)club;
+    club_id = ((Club *)club)->id;
     *(s8 *)((u8 *)&o_frame_7c + 12) = -106;
     *(s32 *)((u8 *)&o_frame_7c + 8) = club_id;
     *(s32 *)((u8 *)&o_frame_7c + 13) = joined;
-    if ((u32)&o_frame_7c == 0) {
+    if (&o_frame_7c == 0) {
         REPORT_ERROR(staff_records_source, 0x1010);
     } else {
-        ((FileLlist *)*self)->append_file_record(self[3] + *(s32 *)person * 8, self[3] + *(s32 *)person * 8 + 4, (char *)&o_frame_7c);
+        ((FileLlist *)*self)->append_file_record(self[3] + ((Person *)person)->id * 8, self[3] + ((Person *)person)->id * 8 + 4, (char *)&o_frame_7c);
     }
-    if (*(s32 *)(club + 191) != 0) {
+    if (((Club *)club)->chairman != 0) {
         Held0t38 held0t38;
         ((ClubRecords2 *)&held0t38)->copy_date(&game_date);
-        value_4 = *(s32 *)person;
-        value_5 = *(s32 *)club;
-        person_name_6 = (PersonName *)*(s32 *)(person + 4);
+        value_4 = ((Person *)person)->id;
+        value_5 = ((Club *)club)->id;
+        person_name_6 = ((Person *)person)->first_name;
         *(s8 *)((u8 *)&held0t38 + 12) = -105;
         *(s32 *)((u8 *)&held0t38 + 8) = value_5;
         *(s32 *)((u8 *)&held0t38 + 13) = joined;
         *(s32 *)((u8 *)&held0t38 + 17) = value_4;
-        person_name_5 = (PersonName *)*(s32 *)(person + 8);
+        person_name_5 = ((Person *)person)->second_name;
         *(s32 *)((u8 *)&held0t38 + 21) = person_name_6->id;
-        person_name_4 = (PersonName *)*(s32 *)(person + 12);
+        person_name_4 = ((Person *)person)->common_name;
         *(s32 *)((u8 *)&held0t38 + 25) = person_name_5->id;
         *(s32 *)((u8 *)&held0t38 + 29) = person_name_4->id;
-        chairman = (Person *)*(s32 *)(club + 191);
-        if (chairman == 0 || (u32)&held0t38 == 0) {
+        chairman = ((Club *)club)->chairman;
+        if (chairman == 0 || &held0t38 == 0) {
             REPORT_ERROR(staff_records_source, 0x1010);
         } else {
-            ((FileLlist *)*self)->append_file_record(self[3] + *(s32 *)chairman * 8, self[3] + *(s32 *)chairman * 8 + 4, (char *)&held0t38);
+            ((FileLlist *)*self)->append_file_record(self[3] + chairman->id * 8, self[3] + chairman->id * 8 + 4, (char *)&held0t38);
         }
     }
     Held0t34 held0t34;
     ((ClubRecords2 *)&held0t34)->copy_date(&game_date);
-    value_3 = *(s32 *)person;
-    person_name_3 = (PersonName *)*(s32 *)(person + 4);
+    value_3 = ((Person *)person)->id;
+    person_name_3 = ((Person *)person)->first_name;
     *(s8 *)((u8 *)&held0t34 + 8) = -106;
     *(s32 *)((u8 *)&held0t34 + 9) = value_3;
-    person_name_2 = (PersonName *)*(s32 *)(person + 8);
+    person_name_2 = ((Person *)person)->second_name;
     *(s32 *)((u8 *)&held0t34 + 13) = person_name_3->id;
-    person_name = (PersonName *)*(s32 *)(person + 12);
+    person_name = ((Person *)person)->common_name;
     *(s32 *)((u8 *)&held0t34 + 17) = person_name_2->id;
-    id = person_name->id;
+    id = (Club *)person_name->id;
     *(s32 *)((u8 *)&held0t34 + 25) = joined;
-    *(s32 *)((u8 *)&held0t34 + 21) = id;
-    if ((u32)&held0t34 == 0) {
+    *(s32 *)((u8 *)&held0t34 + 21) = (s32)id;
+    if (&held0t34 == 0) {
         REPORT_ERROR(staff_records_source, 0x102c);
         return;
     }
-    ((FileLlist *)self[1])->append_file_record(self[4] + *(s32 *)club * 8, self[4] + *(s32 *)club * 8 + 4, (char *)&held0t34);
+    ((FileLlist *)self[1])->append_file_record(self[4] + ((Club *)club)->id * 8, self[4] + ((Club *)club)->id * 8 + 4, (char *)&held0t34);
 }

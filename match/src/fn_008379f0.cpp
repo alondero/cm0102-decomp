@@ -38,14 +38,14 @@ s32 create_swedish_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_0088fb10(year, (s32)&competitions[SWEDISH_PREMIER_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_0088e5e0(year, (s32)&competitions[SWEDISH_FIRST_DIVISION]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_0088fb10(year, (s32)&competitions[SWEDISH_PREMIER_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_0088e5e0(year, (s32)&competitions[SWEDISH_FIRST_DIVISION]);
     s8 count = 2;
     if (*(s32 *)(nation + 12) == 4) {
-        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_008916f0(year, (s32)&competitions[SWEDISH_SECOND_DIVISION]));
+        *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_008916f0(year, (s32)&competitions[SWEDISH_SECOND_DIVISION]);
         count = 3;
     }
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(u32)(new fn_0088cbb0(next_year, (s32)&competitions[SWEDISH_CUP]));
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)new fn_0088cbb0(next_year, (s32)&competitions[SWEDISH_CUP]);
     Date date(27, 11, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

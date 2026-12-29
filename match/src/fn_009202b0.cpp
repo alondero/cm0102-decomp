@@ -41,7 +41,7 @@ fn_009202b0_00920500::fn_009202b0_00920500(s16 year, s32 id)
             if (self->setup_entrant_table() == 0) {
                 REPORT_ERROR(wc_south_american_league_source, 108);
             } else {
-                compstats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                compstats = (CompStats *)new fn_0049ee70((s32)self);
                 self->stats = compstats;
                 if (compstats == 0) {
                     REPORT_ERROR(wc_south_american_league_source, 115);

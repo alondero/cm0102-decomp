@@ -15,7 +15,7 @@ void open_bid_refused_screen(Person *person, s32 club, s16 reason, s8 deal_type)
             s32 item = ((LinkedList *)&list)->next_item();
             if (item != 0) {
                 do {
-                    s32 offer = *(s32 *)((TransferManager *)*(s32 *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)item);
+                    s32 offer = ((TransferManager *)*(s32 *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)item)->id;
                     s8 status = *(s8 *)(offer + 44);
                     if (status == 11 || status == 12 || status == 13 || status == 14 || status == 19) {
                         screens.set_page_value(3, *(s32 *)(offer + 8), 0);

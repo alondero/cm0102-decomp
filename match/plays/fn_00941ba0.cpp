@@ -93,7 +93,7 @@ void set_hinting_size(s32 context, s32 x_ppem, s32 y_ppem)
             if (zone_count > 0) {
                 do {
                     i_2++;
-                    ((s32 *)*(s32 *)zone)[i_2 - 1] = 0;
+                    ((s32 *)zone->id)[i_2 - 1] = 0;
                     ((s32 *)zone->favourite_clubs[0])[i_2 - 1] = 0;
                     ((s32 *)zone->favourite_clubs[1])[i_2 - 1] = 0;
                     ((s32 *)zone->favourite_clubs[2])[i_2 - 1] = 0;

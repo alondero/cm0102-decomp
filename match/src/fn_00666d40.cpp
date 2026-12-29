@@ -10,7 +10,7 @@ s32 ItalyRules::can_sign_player_japan_rules(Club *buyer, Person *person, Club *s
             s8 count = 0;
             while (count < 50) {
                 squad = buyer->squad[count];
-                if (squad != 0 && *(s32 *)squad < person_count && is_foreign_player(squad, this->nation, 1) != 0) {
+                if (squad != 0 && squad->id < person_count && is_foreign_player(squad, this->nation, 1) != 0) {
                     foreign_count++;
                     if (foreign_count > 5) {
                         if (reason_out != 0) {

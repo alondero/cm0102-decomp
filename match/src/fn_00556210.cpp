@@ -8,7 +8,7 @@ void Discipline::update_competition_body(s32 competition)
     if (value != 0) {
         s8 body_index = *(s8 *)(value + 80);
         if (body_index != -1) {
-            s32 value_2 = ((s32 *)*(s32 *)this)[body_index];
+            RuleBook *value_2 = (RuleBook *)((s32 *)this->field_0)[body_index];
             if (value_2 != 0) {
                 ((V0_0 *)value_2)->call();
             }

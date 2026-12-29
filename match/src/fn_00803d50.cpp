@@ -2,11 +2,11 @@
 
 u16 Scrman::count_modal_pages()
 {
-    u32 self = (u32)this;
+    Scrman *self = this;
     u16 *cursor;
     u32 outer = 16;
     u16 sum = 0;
-    cursor = (u16 *)(self + 0x7e6u);
+    cursor = (u16 *)((u32)self + 0x7e6u);
     do {
         u32 inner = 16;
         do {

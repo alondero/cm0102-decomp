@@ -12,7 +12,7 @@ u32 is_managed_by_current_human(s32 club, s32 ignore_absence, s8 forced)
     Person *person_3;
     while (club != 0) {
         person = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
-        person_3 = (Person *)*(s32 *)(club + 207);
+        person_3 = ((Club *)club)->manager;
         if (person_3 != 0 && person == person_3) {
             if (ignore_absence == 0) {
                 if (((HumanManager *)*(s32 *)g_00b63c98)->get_absence_value(person) != 0) {
@@ -27,8 +27,8 @@ u32 is_managed_by_current_human(s32 club, s32 ignore_absence, s8 forced)
                         goto L12_l;
                     }
                 }
-                value = *(s32 *)person_2 - person_count + 16;
-                if (value >= 0 && value <= human_manager->manager_count - 1 && *(s32 *)(value * 0xa6ef + *(s32 *)human_manager + 0x9a01) != 0) {
+                value = person_2->id - person_count + 16;
+                if (value >= 0 && value <= human_manager->manager_count - 1 && *(s32 *)(value * 0xa6ef + human_manager->field_0 + 0x9a01) != 0) {
                     goto L15_l;
                 }
             }
@@ -43,7 +43,7 @@ u32 is_managed_by_current_human(s32 club, s32 ignore_absence, s8 forced)
         if (is_youth_national_team((Club *)club) == 0) {
             return 0;
         }
-        club = (s32)get_national_team((Nation *)*(s32 *)(club + 83));
+        club = (s32)get_national_team(((Club *)club)->nation);
     }
     REPORT_ERROR(human_manager_source, 2879);
     return 0;

@@ -31,14 +31,14 @@ fn_0084e130_0084e3b0::fn_0084e130_0084e3b0(s16 year, s32 competition)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(spa_first_source, 92);
                     } else {
-                        comp_stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = comp_stats;
                         if (comp_stats == 0) {
                             REPORT_ERROR(spa_first_source, 99);
                         } else {
                             self->rank_entrants();
                             if ((s8)(self->competition->nation->league_selected & 4) == 0) {
-                                self->entry_list = (char *)(u32)(new fn_00851020(self->year));
+                                self->entry_list = (char *)new fn_00851020(self->year);
                             } else {
                                 self->entry_list = 0;
                             }

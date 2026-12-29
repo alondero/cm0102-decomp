@@ -13,7 +13,7 @@ u32 Friendly::add_friendly_match(Club *home, s32 date, Club *away, s32 is_home)
     Stadium *stadium;
     record = (ClubRecords2 *)find_friendly_record(0, home);
     if (record == 0) {
-        record = (ClubRecords2 *)(u32)(new fn_0054a110());
+        record = (ClubRecords2 *)new fn_0054a110();
         is_new = 0;
         if (record == 0) {
             REPORT_ERROR(friendly_source, 3691);
@@ -48,7 +48,7 @@ u32 Friendly::add_friendly_match(Club *home, s32 date, Club *away, s32 is_home)
         record->field_14 = home;
     }
     if (this->friendly_records == 0) {
-        list = (LinkedList *)(u32)(new fn_0068d020());
+        list = (LinkedList *)new fn_0068d020();
         this->friendly_records = list;
         if (list == 0) {
             REPORT_ERROR(friendly_source, 3743);

@@ -9,7 +9,7 @@ void League::mark_qualified_runners_up()
     if (this->has_marked_runners_up == 0) {
         this->has_marked_runners_up = 1;
         if (this->playoff_stage == -1) {
-            s32 best_club = *(s32 *)*(s32 *)(((s32 *)this->child_stages)[this->runners_up_stage] + 177);
+            Club *best_club = (Club *)*(s32 *)((League *)((s32 *)this->child_stages)[this->runners_up_stage])->table_entries;
             s32 group = -1;
             if (this->last_group_index >= -1) {
                 do {
@@ -21,9 +21,9 @@ void League::mark_qualified_runners_up()
                     s32 count = table->team_count;
                     s32 entry = (s32)table->table_entries;
                     for (s32 i = 0; i < count; i = i + 1, entry = entry + 59) {
-                        if (*(s32 *)entry == best_club) {
+                        if (*(s32 *)entry == (s32)best_club) {
                             *(s8 *)((s32)table->table_entries + i * 59 + 55) = 7;
-                            ((V44_0 *)(s32)this)->call(best_club, 7, group, 0, 0, 0);
+                            ((V44_0 *)this)->call((s32)best_club, 7, group, 0, 0, 0);
                             return;
                         }
                     }

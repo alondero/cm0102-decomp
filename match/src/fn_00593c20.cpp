@@ -21,7 +21,7 @@ void League::start_new_season_fin_first()
         stats->close_stats_season(1);
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 stage_object = ((s32 *)this->child_stages)[index];
+        League *stage_object = (League *)((s32 *)this->child_stages)[index];
         if (stage_object != 0) {
             ((V0_0 *)stage_object)->call(1);
         }
@@ -35,7 +35,7 @@ void League::start_new_season_fin_first()
     } else {
         this->child_stages = 0;
     }
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(fin_first_source, 539);
         return;
     }
@@ -54,5 +54,5 @@ void League::start_new_season_fin_first()
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
     create_first_league();
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
 }

@@ -10,5 +10,5 @@ struct fn_00448670 { u8 gap_0[0x4]; Date m_4; Date m_c; fn_00448670(); };
 
 fn_00448670::fn_00448670()
 {
-    u32 self = (u32)this;
+    ClubRecords *self = (ClubRecords *)this;
 }

@@ -15,7 +15,7 @@ u32 run_nation_set_up()
         u8 unused[512];
     } frame;
     s32 entry = (u32)nation_slot_handlers;
-    while (entry < (s32)(u32)nation_handlers_end) {
+    while (entry < (s32)nation_handlers_end) {
         s32 value = *(s32 *)(entry - 8);
         if (value == 0 || *(s8 *)(value + 284) != 0) {
             s32 value_2 = *(s32 *)entry;

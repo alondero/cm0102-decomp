@@ -36,7 +36,7 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
     char **slot;
     s32 old_value;
     Person *person;
-    s32 offer;
+    TransferOffer *offer;
     double old_value_double;
     double new_value;
     s32 accepted;
@@ -52,16 +52,16 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
     Club *other_wage;
     Club *buying_club;
     s32 item;
-    s32 transfer_offer;
-    s32 difference;
+    Club *transfer_offer;
+    Club *difference;
     Person *member_copy;
     Person *member;
     Person *all_people;
     s8 positions;
-    s32 players_2;
+    LinkedList *players_2;
     s32 entry;
     TransferOffer *other_offer;
-    s32 other_index;
+    Person *other_index;
     s8 stage;
     LinkedList *linked_offers;
     Club *selling_club;
@@ -72,29 +72,29 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
     Held1bt25 held1bt25;
     flags = *(s8 *)((u8 *)&held1bt25 + 36) & 228 | 4;
     *(s32 *)((u8 *)&held1bt25 + 11) = 0x2710;
-    offer = *(s32 *)offer_ref;
+    offer = (TransferOffer *)offer_ref->id;
     *(s8 *)((u8 *)&held1bt25 + 36) = flags;
-    person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110);
-    buying_club = &clubs[*(s32 *)(offer + 8)];
+    person = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
+    buying_club = &clubs[(s32)offer->buying_club_id];
     selling_club = club_unless_5(person);
     *(s32 *)&frame.out_days[4] = (s32)selling_club;
     if (person->player == 0) {
-        *(s8 *)(offer + 44) = 16;
-        schedule_offer((TransferOffer *)offer, 1, 0);
+        offer->status = 16;
+        schedule_offer(offer, 1, 0);
     } else {
         frame.reason = 0;
         value_2 = 0;
-        if (*(s8 *)(offer + 31) == 1) {
+        if (offer->loan_flag == 1) {
             if (is_preview == 0) {
                 refuse_offer(offer_ref, 0, 0);
             }
-        } else if (((T *)this)->fn_008cd240(*(s32 *)offer_ref, 0, 0) != 0) {
+        } else if (((T *)this)->fn_008cd240(offer_ref->id, 0, 0) != 0) {
             if (is_preview == 0) {
                 accept_offer(offer_ref, 0);
             }
         } else {
             if (selling_club != 0 && is_managed_by_human(selling_club, 1, 1, 0, 0) != 0 && ((HumanManager *)(T *)g_00b63c98)->get_holiday_value(get_acting_manager(selling_club)) != 0) {
-                if (((HumanManager *)(T *)g_00b63c98)->get_match_option(0, get_acting_manager(selling_club)) != 0 && *(s32 *)(offer + 4) != 0) {
+                if (((HumanManager *)(T *)g_00b63c98)->get_match_option(0, get_acting_manager(selling_club)) != 0 && offer->exchange_list != 0) {
                     reject_offer(offer_ref, 0, 0);
                     return;
                 }
@@ -104,16 +104,16 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
                 }
             }
             best_wage = contract_manager_2->calculate_asking_price(selling_club, buying_club, person, (Club *)&frame.reason, 1, 1);
-            linked_offers = (LinkedList *)*(s32 *)offer;
+            linked_offers = offer->field_0;
             *(s32 *)&frame.out_days[12] = (s32)best_wage;
             if (linked_offers != 0 && is_preview == 0) {
                 linked_offers->field_a = linked_offers->field_2;
-                entry = ((LinkedList *)*(s32 *)offer)->next_item();
+                entry = offer->field_0->next_item();
                 if (entry != 0) {
                     do {
-                        other_index = *(s32 *)entry;
-                        other_offer = (TransferOffer *)((s32 *)*(s32 *)this)[other_index];
-                        if (other_index != *(s32 *)(offer + 32)) {
+                        other_index = (Person *)*(s32 *)entry;
+                        other_offer = (TransferOffer *)((s32 *)this->field_0)[(s32)other_index];
+                        if (other_index != offer->offer_id) {
                             stage = other_offer->status;
                             if (stage != 2 && stage != 3 && stage != 20) {
                                 if (stage != 15) {
@@ -129,7 +129,7 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
                             }
                         L31_l:;
                             ;
-                            if (*(u8 *)&other_offer->refusal_count >= 3) {
+                            if ((u8)other_offer->refusal_count >= 3) {
                                 goto L34_l;
                             }
                         L32_l:;
@@ -142,20 +142,20 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
                         }
                     L34_l:;
                         ;
-                        entry = ((LinkedList *)*(s32 *)offer)->next_item();
+                        entry = offer->field_0->next_item();
                     } while (entry != 0);
                     *(s32 *)&frame.out_days[12] = (s32)best_wage;
                 }
             }
             *(s32 *)&frame.out_days[8] = ((TransferOffer2 *)offer)->get_total_value(1, 0, 0, 1);
-            total_wage = ((TransferOffer *)offer)->get_perceived_value(0, 0, 1, 1, 1);
-            base_wage = (Club *)((TransferOffer *)offer)->get_perceived_value(0, 1, 1, 1, 1);
-            players_2 = *(s32 *)(offer + 4);
+            total_wage = offer->get_perceived_value(0, 0, 1, 1, 1);
+            base_wage = (Club *)offer->get_perceived_value(0, 1, 1, 1, 1);
+            players_2 = offer->exchange_list;
             if (players_2 != 0) {
-                *(s32 *)(players_2 + 10) = *(s32 *)(players_2 + 2);
-                item = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
+                players_2->field_a = players_2->field_2;
+                item = offer->exchange_list->next_item();
                 if (item != 0) {
-                    difference = *(s32 *)&frame.out_days[12] - (s32)base_wage;
+                    difference = (Club *)(*(s32 *)&frame.out_days[12] - (s32)base_wage);
                     do {
                         all_people = (Person *)*(s32 *)g_00ae23bc;
                         member = &all_people[*(s32 *)item];
@@ -174,14 +174,14 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
                         } else {
                             *(s16 *)((u8 *)&held1bt25 + 1) = (s8)(positions & 32) != 0 ? 32 : 64;
                         }
-                        transfer_offer = ((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->calculate_transfer_offer((Club *)*(s32 *)&frame.out_days[4], member_copy, (Person *)&held1bt25, (u32)&frame.value, -1, 0);
-                        if (transfer_offer > difference) {
+                        transfer_offer = (Club *)((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->calculate_transfer_offer((Club *)*(s32 *)&frame.out_days[4], member_copy, (Person *)&held1bt25, (u32)&frame.value, -1, 0);
+                        if ((s32)transfer_offer > (s32)difference) {
                             transfer_offer = difference;
                         }
-                        if (is_preview == 0 && this->player_search->try_match_open_slot(member_copy, (Club *)*(s32 *)&frame.out_days[4], transfer_offer, 1) == 0) {
+                        if (is_preview == 0 && this->player_search->try_match_open_slot(member_copy, (Club *)*(s32 *)&frame.out_days[4], (s32)transfer_offer, 1) == 0) {
                             *(s32 *)&frame.out_days[20] = 1;
                         }
-                        item = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
+                        item = offer->exchange_list->next_item();
                     } while (item != 0);
                     best_wage = (Club *)*(s32 *)&frame.out_days[12];
                 }
@@ -193,7 +193,7 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
                 value_2 = 1;
             }
             count = value_2;
-            if (build_exchange_offer(buying_club, person, offer, (s32)&frame.out_offer[(s8)value_2], (u32)frame.out_days + (s8)value_2, best_wage) != 0) {
+            if (build_exchange_offer(buying_club, person, (s32)offer, (s32)&frame.out_offer[(s8)value_2], (u32)frame.out_days + (s8)value_2, best_wage) != 0) {
                 count = value_2 + 1;
             }
             if (build_youth_offer(buying_club, person, (s32)&frame.out_offer[count], (u32)frame.out_days + count, best_wage) != 0) {
@@ -233,10 +233,10 @@ void TransferManager::player_decides_on_offers(Person *offer_ref, s32 is_preview
                     if (accepted == 0) {
                         *(double *)&frame.out_days[20] = (double)total_wage;
                         if ((double)chosen->get_perceived_value(accepted, accepted, accepted, accepted, 1) * 0.75 < *(double *)&frame.out_days[20]) {
-                            status = *(s32 *)(offer + 49) & 15;
+                            status = offer->field_31 & 15;
                             if (status != 1 && status != 2 && is_preview == 0) {
-                                ((SBits0_4 *)(s32)&chosen->completion_timing)->field = ((SBits0_4 *)(offer + 48))->field;
-                                add_counter_offer((TransferOffer *)offer, chosen, accepted);
+                                ((SBits0_4 *)&chosen->completion_timing)->field = ((SBits0_4 *)&offer->completion_timing)->field;
+                                add_counter_offer(offer, chosen, accepted);
                                 goto L96_l;
                             }
                         }

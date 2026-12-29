@@ -36,38 +36,38 @@ u32 ClubHistory::record_season(s32 competition)
         return 0;
     }
     if (has_club_league_table(*(s32 *)*(s32 *)(competition + 4)) != 0) {
-        s32 stage_2 = competition;
+        League *stage_2 = (League *)competition;
         while (1) {
-            if (*(s16 *)(stage_2 + 169) > 7 && *(s32 *)*(s32 *)(competition + 4) != POLISH_FIRST_DIVISION || *(s32 *)*(s32 *)(competition + 4) == POLISH_FIRST_DIVISION && *(s8 *)(stage_2 + 68) == 1) {
-                ((League *)stage_2)->clear_table(news_object2);
+            if (stage_2->round_count > 7 && *(s32 *)*(s32 *)(competition + 4) != POLISH_FIRST_DIVISION || *(s32 *)*(s32 *)(competition + 4) == POLISH_FIRST_DIVISION && stage_2->group_index == 1) {
+                stage_2->clear_table(news_object2);
                 s32 value = *(s32 *)*(s32 *)(competition + 4);
                 *(s16 *)&frame.record_2[4] = *(s16 *)(competition + 64);
                 *(s32 *)frame.record_2 = value;
-                if (*(s16 *)(stage_2 + 62) > (s16)(s32)news_object2) {
+                if (stage_2->team_count > (s16)(s32)news_object2) {
                     s32 value_2 = 0;
                     do {
-                        text = (char *)*(s32 *)(stage_2 + 177);
+                        text = stage_2->table_entries;
                         s32 first_offset = *(s32 *)*(s32 *)(value_2 + (s32)text) * 16 + (s32)this->field_8;
                         frame.record_2[6] = *(s8 *)(value_2 + (s32)text + 4);
-                        text_2 = (char *)*(s32 *)(stage_2 + 177);
+                        text_2 = stage_2->table_entries;
                         s32 value_3 = value_2 + (s32)text_2 + 13;
                         *(s32 *)&frame.record_2[7] = *(s32 *)(value_2 + (s32)text_2 + 13);
                         *(Words2 *)(s32)&frame.record_2[11] = *(Words2 *)(value_3 + 4);
                         *(s16 *)&frame.record_2[19] = *(s16 *)(value_3 + 12);
-                        if (*(s32 *)*(s32 *)(stage_2 + 4) == POLISH_FIRST_DIVISION) {
+                        if (stage_2->competition->id == POLISH_FIRST_DIVISION) {
                             frame.record_2[11] += 14;
                         }
-                        ((FileLlist *)*(s32 *)this)->append_file_record(first_offset, first_offset + 4, frame.record_2);
+                        ((FileLlist *)this->field_0)->append_file_record(first_offset, first_offset + 4, frame.record_2);
                         value_2 += 59;
                         news_object2 = (NewsObject2 *)((s32)news_object2 + 1);
-                    } while ((s32)news_object2 < *(s16 *)(stage_2 + 62));
+                    } while ((s32)news_object2 < stage_2->team_count);
                     news_object2 = 0;
                 }
             }
-            s32 value_4 = *(s8 *)(stage_2 + 68);
+            s32 value_4 = stage_2->group_index;
             if (value_4 < *(s32 *)(competition + 48)) {
-                stage_2 = ((Comp *)competition)->get_stage(value_4 + 1);
-                if (*(s8 *)(stage_2 + 67) != 2) {
+                stage_2 = (League *)((Comp *)competition)->get_stage(value_4 + 1);
+                if (stage_2->stage_type != 2) {
                     break;
                 }
             } else {
@@ -103,7 +103,7 @@ u32 ClubHistory::record_season(s32 competition)
                             s32 first_offset_2 = value_8 + 8;
                             *(s16 *)&frame.record[9] = -1;
                             file_llist->append_file_record(first_offset_2, last_offset, frame.record);
-                            ((s32 *)result)[*(s32 *)*(s32 *)(i * 59 + stage->table)] = 1;
+                            ((s32 *)result)[((Club *)*(s32 *)(i * 59 + stage->table))->id] = 1;
                         }
                     }
                 } else {

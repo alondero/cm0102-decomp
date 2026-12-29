@@ -23,7 +23,7 @@ u32 RusPrm::set_russian_premier_rules()
     s[0xc0] = 0;
     s[0xc1] = 2;
     *(u32 *)(s + 28) = 0xffffffffu;
-    *(u32 *)(s + 32) = *(u32 *)&RUSSIAN_FIRST_DIVISION;
+    *(u32 *)(s + 32) = RUSSIAN_FIRST_DIVISION;
     *(s + 217) |= 0x40;
     s[0x52] = 2;
     s[0x4a] = 3;

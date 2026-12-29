@@ -23,7 +23,7 @@ u32 ItalyRules::days_until_window_closes()
     if (window_count_2 > 0) {
         do {
             if (is_date_in_window(&game_date, this->transfer_windows + count * 12) != 0) {
-                if ((u32)text != 0) {
+                if (text != 0) {
                     value = this->transfer_windows + count * 12;
                     goto L7_l;
                 }
@@ -36,7 +36,7 @@ u32 ItalyRules::days_until_window_closes()
     }
     if (this->window_count == 0) {
         value = (u32)text;
-        if ((u32)text != 0) {
+        if (text != 0) {
             return 365;
         }
     } else {
@@ -50,7 +50,7 @@ L7_l:;
     if (value != 0) {
         argentina_rules = (ArgentinaRules *)(value + 6);
         *(s16 *)text = game_year;
-        value_2 = ((((((((((((((*(Words2 *)(s32)text = *(Words2 *)&argentina_rules->get_date_in_year(*(s32 *)text)))))))))))))), date_later((u32)text, (u32)&((T *)&game_date)->fn_0054c8e0(1)));
+        value_2 = (*(Words2 *)text = *(Words2 *)&argentina_rules->get_date_in_year(*(s32 *)text), date_later((u32)text, (u32)&((T *)&game_date)->fn_0054c8e0(1)));
         if (value_2 != 0) {
             *(s16 *)text = game_year;
             ((ClubRecords2 *)&date)->copy_date(&argentina_rules->get_date_in_year(*(s32 *)text));

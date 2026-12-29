@@ -40,7 +40,7 @@ void Cup::draw_quarter_finals()
         value_2 = result_4;
         value = result_3;
     }
-    *(s32 *)pairings = *(s32 *)((WcAsiaLeague *)((s32 *)this->stages)[value + 8])->get_team_entry(0);
+    pairings->id = *(s32 *)((WcAsiaLeague *)((s32 *)this->stages)[value + 8])->get_team_entry(0);
     s32 value_3 = result_2 * 4 + 32;
     pairings->favourite_clubs[0] = (Club *)*(s32 *)((WcAsiaLeague *)*(s32 *)(value_3 + this->stages))->get_team_entry(1);
     pairings->favourite_clubs[1] = (Club *)*(s32 *)((WcAsiaLeague *)((s32 *)this->stages)[value + 8])->get_team_entry(1);
@@ -53,12 +53,12 @@ void Cup::draw_quarter_finals()
     pairings->favourite_staff[0] = (Person *)*(s32 *)((WcAsiaLeague *)*(s32 *)(this->stages + value_5))->get_team_entry(0);
     favourite_clubs = pairings;
     for (s32 left = 8; left != 0; left--) {
-        ((RusCup2 *)((s32 *)*(s32 *)g_00ae28f0)[this->field_50])->clear_club_flags((Club *)*(s32 *)favourite_clubs);
+        ((RusCup2 *)((s32 *)*(s32 *)g_00ae28f0)[this->field_50])->clear_club_flags((Club *)favourite_clubs->id);
         favourite_clubs = (Preferences *)favourite_clubs->favourite_clubs;
     }
-    s32 value_6 = ((V3c_0 *)(s32)this)->call(12, (u32)whole_frame, (u32)&whole_frame[1], 0);
-    s32 value_7 = (u32)(new fn_00522e00((s32)this, 8, (s32)pairings, *whole_frame, (s32)this->competition, value_6, this->season_year, 12, 2, whole_frame[1], 20, 1, 0, 0, 0));
-    *(s32 *)(this->stages + 48) = value_7;
+    s32 value_6 = ((V3c_0 *)this)->call(12, (u32)whole_frame, (u32)&whole_frame[1], 0);
+    Cup *value_7 = (Cup *)new fn_00522e00((s32)this, 8, (s32)pairings, *whole_frame, (s32)this->competition, value_6, this->season_year, 12, 2, whole_frame[1], 20, 1, 0, 0, 0);
+    *(s32 *)(this->stages + 48) = (s32)value_7;
     free_memory((s32)pairings);
     free_memory(value_6);
     if (*(s32 *)(this->stages + 48) == 0) {
@@ -68,7 +68,7 @@ void Cup::draw_quarter_finals()
     s32 value_8 = 32;
     s32 count = 4;
     do {
-        *(s32 *)(*(s32 *)((WcAsiaLeague *)*(s32 *)(value_8 + this->stages))->get_team_entry(2) + 475) = -1;
+        ((Club *)*(s32 *)((WcAsiaLeague *)*(s32 *)(value_8 + this->stages))->get_team_entry(2))->euro_flag = -1;
         s32 team_entry = ((WcAsiaLeague *)*(s32 *)(value_8 + this->stages))->get_team_entry(3);
         value_8 += 4;
         count--;

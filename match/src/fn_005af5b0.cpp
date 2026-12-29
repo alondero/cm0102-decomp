@@ -7,15 +7,15 @@ s8 find_nation_slot(Club *club)
     u32 sel;
     Nation *base;
     p = club->nation;
-    if ((u32)p == 0u) {
+    if (p == 0u) {
         return 0xffu;
     }
-    u32 q = *(u32 *)p;
-    u32 g1 = *(u32 *)&ENGLAND;
+    u32 q = p->id;
+    u32 g1 = ENGLAND;
     if (q == g1) {
-        sel = *(u32 *)&WALES;
+        sel = WALES;
     } else {
-        if (q != *(u32 *)&WALES) {
+        if (q != (u32)WALES) {
             return g1 | 0xffu;
         }
         sel = g1;

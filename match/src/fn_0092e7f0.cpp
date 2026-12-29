@@ -50,6 +50,6 @@ void League::build_finals_groups()
         create_finals_group_world_cup(i, draw);
     }
     free_memory(draw);
-    ((V5c_0 *)(s32)this)->call();
+    ((V5c_0 *)this)->call();
     ((RusCup2 *)((s32 *)*(s32 *)*(s32 *)g_00ae28f0)[this->field_50])->clear_club_flags(0);
 }

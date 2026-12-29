@@ -2,10 +2,10 @@
 
 JapEmpCup *JapEmpCup::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((JapEmpCup *)self)->destroy_cup();
+    JapEmpCup *self = this;
+    self->destroy_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (JapEmpCup *)self;
+    return self;
 }

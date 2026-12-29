@@ -43,7 +43,7 @@ fn_008bba30::fn_008bba30(s32 file)
                         } else {
                         L9_l:;
                             ;
-                            *(s32 *)self = 0;
+                            self->field_0 = 0;
                             self->offer_count = 0;
                             self->offer_total = 0;
                             self->offers = 0;
@@ -88,7 +88,7 @@ fn_008bba30::fn_008bba30(s32 file)
                                     if (file != 0 && self->load_transfers((char *)file) != 0) {
                                         return;
                                     }
-                                    shortlists = (ShortlistManager *)(u32)(new fn_00839a80(0));
+                                    shortlists = (ShortlistManager *)new fn_00839a80(0);
                                     self->player_search = shortlists;
                                     if (shortlists == 0) {
                                         split_path(transfer_manager_source, 0, 0, frame.file_name, frame.file_type);

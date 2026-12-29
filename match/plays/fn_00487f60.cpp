@@ -15,7 +15,7 @@ namespace here {
 
 char *Coach::build_coach_news_text(s32 news, s32 full_text, CompText *text_out)
 {
-    s32 self = (s32)this;
+    Coach *self = this;
     s32 values[2];
     u8 text[28];
     char arguments[200];
@@ -111,7 +111,7 @@ char *Coach::build_coach_news_text(s32 news, s32 full_text, CompText *text_out)
         }
         if (get_current_language() != 9) {
             if (is_person_named(person, g_0099b3d4) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     if (*(s16 *)&game_date % 2 != 0) {
                         format_text(text_buffer, g_0099b2f4, arguments);
@@ -122,84 +122,84 @@ char *Coach::build_coach_news_text(s32 news, s32 full_text, CompText *text_out)
                 }
             }
             if (is_person_named(person, g_0099b240) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099b180, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099b170) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099b084, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099b074) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099af94, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099af88) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099aecc, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099aebc) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099ae00, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099adf0) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099ad68, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099ad58) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099accc, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099acbc) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099ac18, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099ac08) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099ab38, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099ab28) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099aa40, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099aa30) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099a970, arguments);
                     goto L473_l;
                 }
             }
             if (is_person_named(person, g_0099a960) != 0) {
-                *(Words2 *)(s32)values = *(Words2 *)(s32)((Date *)text)->set_date(11, 11, 1977, -1);
+                *(Words2 *)values = *(Words2 *)((Date *)text)->set_date(11, 11, 1977, -1);
                 if (date_later((u32)values, (s32)&person->date_of_birth) != 0) {
                     format_text(text_buffer, g_0099a88c, arguments);
                     goto L473_l;
@@ -218,7 +218,7 @@ char *Coach::build_coach_news_text(s32 news, s32 full_text, CompText *text_out)
                     format_text(text_buffer, g_0099a604, arguments_3, arguments_3, arguments, out_text, arguments_2);
                     goto L473_l;
                 }
-                if (((Bits0_2 *)(s32)&text[24])->field != 0) {
+                if (((Bits0_2 *)&text[24])->field != 0) {
                     if ((s8)(value_18 & 1) != 0) {
                         format_text(text_buffer, g_0099a4e8, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         goto L474_l;

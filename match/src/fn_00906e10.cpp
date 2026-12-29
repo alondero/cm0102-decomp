@@ -10,8 +10,8 @@ void NationAwards::update_usa_awards(Date *date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(25, 10, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+    *(Words2 *)text = *(Words2 *)&Date(25, 10, year_of(date), -1);
+    if (*(Date *)text == *date) {
         award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 4), AMERICAN_MAJOR_LEAGUE);
         award_best_competition_players(AMERICAN_MAJOR_LEAGUE, date, (Club *)*(s32 *)(this->awards + 12), -1, 1, 17, -1, -1, -1, -1);
         award_best_competition_players(AMERICAN_MAJOR_LEAGUE, date, (Club *)*(s32 *)(this->awards + 16), -1, 6, 17, -1, -1, -1, -1);

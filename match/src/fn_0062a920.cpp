@@ -34,7 +34,7 @@ void Injury::set_starting_condition()
                     } else if (days_lost > 40) {
                         days_lost = 40;
                     }
-                    *(s16 *)(*(s32 *)*squad_2 * 31 + *(s32 *)this + 8) = -(days_lost * 75) + 0x2710;
+                    *(s16 *)(*(s32 *)*squad_2 * 31 + (s32)this->field_0 + 8) = -(days_lost * 75) + 0x2710;
                 } else {
                     if (*(s32 *)(*squad + 57) == (s32)club) {
                         if (*(s8 *)(*squad + 61) == 11) {

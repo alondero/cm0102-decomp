@@ -68,7 +68,7 @@ void update_match_attendance(s32 fixture)
     s32 value_38;
     s32 value_39;
     s32 value_40;
-    text = (char *)(g_00adadfc);
+    text = (char *)g_00adadfc;
     value_29 = *(s32 *)(fixture + 28);
     if (value_29 != -1) {
         value_28 = ((s32 *)text)[value_29];

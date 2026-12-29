@@ -5,7 +5,7 @@ void MonthAward::pick_month_winner(Nation *ratings, s32 age_limit)
 {
     s32 division_id;
     if (this->field_9 != 0) {
-        division_id = *(s32 *)this->field_9;
+        division_id = this->field_9->id;
     } else {
         division_id = -1;
     }

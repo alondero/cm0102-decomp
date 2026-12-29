@@ -30,7 +30,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
     s8 preferred_job;
     s8 status;
     s8 status_2;
-    s32 contract;
+    StaffContracts *contract;
     s8 offer_kind;
     double number;
     double result;
@@ -66,7 +66,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
             contract_count++;
         }
     }
-    contract = contract_manager_2->find_contract_with_club(person, club);
+    contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
     preferred_job = contract_manager_2->pick_preferred_job(person);
     blocked_approach = contract_manager_2->find_blocked_approach(person, value_3, club);
     if (blocked_approach != 0) {
@@ -89,17 +89,17 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
         return;
     }
     if (value == 0 && contract_count < 2 && contract != 0) {
-        status_3 = *(u8 *)(contract + 79) >> 4;
+        status_3 = (u8)contract->squad_status >> 4;
         if (status_3 < 7 && status_3 > 0) {
-            if (club_is_5(person) == 0 && ((Bits0_6 *)(contract + 53))->field != 6) {
+            if (club_is_5(person) == 0 && ((Bits0_6 *)&contract->contract_type)->field != 6) {
                 if (agent != 0) {
                     if (offer_kind == -1) {
-                        offer_kind = *(u8 *)(contract + 79) >> 4;
+                        offer_kind = (u8)contract->squad_status >> 4;
                     }
                     here::fn_004de5d0((s32)agent, (s32)person, offer_kind, preferred_job, 1);
                     return;
                 }
-                here::fn_004de1f0((s32)person, ((Bits4_4 *)(contract + 79))->field, preferred_job, 1);
+                here::fn_004de1f0((s32)person, ((Bits4_4 *)&contract->squad_status)->field, preferred_job, 1);
                 return;
             }
         }
@@ -107,8 +107,8 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
     if (screens.open_page((u32)build_squad_role_page, (char *)(u32)handle_squad_role_button, 1, 0, 0) != 0) {
         screens.set_page_value(0, (s32)person, 0);
         status = 0;
-        if (contract != 0 && ((StaffContracts *)contract)->rate_contract_happiness(person) != 1) {
-            status = *(u8 *)(contract + 79) >> 4;
+        if (contract != 0 && contract->rate_contract_happiness(person) != 1) {
+            status = (u8)contract->squad_status >> 4;
             if (status == 7 || status == 8 || person->player == 0 || ((T *)*(s32 *)(g_00de1f54 + 2134))->is_status_allowed_at_age((s32)person, status) == 0) {
                 status = 0;
             }
@@ -122,7 +122,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
                 }
                 if (status_2 != 7) {
                     if (status_2 != 1) {
-                        if (contract != 0 && ((StaffContracts *)contract)->rate_contract_happiness(person) == 1 && (s8)((Bits4_4 *)(contract + 79))->field <= status_2) {
+                        if (contract != 0 && contract->rate_contract_happiness(person) == 1 && (s8)((Bits4_4 *)&contract->squad_status)->field <= status_2) {
                             goto L75_l;
                         }
                         if (status_2 == 2) {
@@ -182,7 +182,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
         screens.set_page_value(4, preferred_job, 0);
         screens.set_page_value(5, (s32)blocked_approach, 0);
         if (agent != 0) {
-            value_2 = *(s32 *)agent;
+            value_2 = agent->id;
             if (value_2 != 0) {
                 screens.set_page_value(7, *(s32 *)(value_2 + 36), 0);
                 return;

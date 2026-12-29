@@ -3,20 +3,20 @@ extern "C" u8 g_00adadfc[];
 
 s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 money, s32 unused_value)
 {
-    s32 self = (s32)this;
+    WcAfricanCup *self = this;
     s8 format;
     if (stage == -1) {
         if (outcome == 1) {
-            staff_records->record_individual_award(club, (Competition *)*(s32 *)(self + 4), 0, 20, 25);
+            staff_records->record_individual_award(club, self->competition, 0, 20, 25);
             return 0;
         }
         if (outcome != 2) {
             goto L32_l;
         }
-        staff_records->record_monthly_award(club, (Competition *)*(s32 *)(self + 4), *(s16 *)(money + 50), *(s16 *)(money + 48), 25);
+        staff_records->record_monthly_award(club, self->competition, *(s16 *)(money + 50), *(s16 *)(money + 48), 25);
         competition_manager->activate_next_competition(club->nation);
     } else {
-        format = *(s8 *)(self + 186);
+        format = self->format;
         if (format == 0 && stage < 5 || format == 1 && stage < 4 || format == 2 && stage < 6 || format == 3 && stage < 4) {
             if (outcome == 7) {
                 staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
@@ -26,11 +26,11 @@ s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
                 return -1;
             }
             if (outcome == 6) {
-                staff_records->record_individual_award(club, (Competition *)*(s32 *)(self + 4), 0, 150, 45);
+                staff_records->record_individual_award(club, self->competition, 0, 150, 45);
                 return 0;
             }
             if (outcome == -2) {
-                staff_records->record_yearly_award(club, (Competition *)*(s32 *)(self + 4), 20, 45);
+                staff_records->record_yearly_award(club, self->competition, 20, 45);
                 competition_manager->activate_next_competition(club->nation);
                 return 0;
             }
@@ -49,7 +49,7 @@ s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
         if (outcome != 2) {
             goto L32_l;
         }
-        staff_records->record_monthly_award(club, (Competition *)*(s32 *)(self + 4), *(s16 *)(money + 50), *(s16 *)(money + 48), 100);
+        staff_records->record_monthly_award(club, self->competition, *(s16 *)(money + 50), *(s16 *)(money + 48), 100);
         competition_manager->activate_next_competition(club->nation);
     }
 L32_l:;

@@ -37,7 +37,7 @@ u8 MatchOfficial::judge_foul_attempt(MatchPl *fouled, MatchPl *fouler, s8 action
     s32 official_3;
     MatchEng *match_eng_2;
     *(s8 *)out_severity = 0;
-    match_eng_2 = (MatchEng *)*(s32 *)this;
+    match_eng_2 = this->field_0;
     leniency = 1.0;
     if (match_eng_2 == 0) {
         return 0;
@@ -50,7 +50,7 @@ u8 MatchOfficial::judge_foul_attempt(MatchPl *fouled, MatchPl *fouler, s8 action
         this->rating_points -= 250;
         return 0;
     }
-    value = *(s16 *)(*(s32 *)this + 0x8ed0);
+    value = this->field_0->match_clock;
     this->rating_points += 175;
     minute = value / 11;
     if (this->official != 0 && (action == 42 || action == 12 || action == 21) && ((T *)fouled)->is_in_goalmouth(0) == 0 && ((T *)fouled)->is_in_goalmouth(1) == 0 && random_below(-*(s8 *)(this->official + 36) + 50) == 0) {
@@ -76,7 +76,7 @@ u8 MatchOfficial::judge_foul_attempt(MatchPl *fouled, MatchPl *fouler, s8 action
         }
         number = number_2;
         official_2 = (s8 *)this->official;
-        leniency = (double)*(s8 *)(fouled->get_team_index() + *(s32 *)this + 429) / ((double)official_2[39] * 0.5 + 3.0) + number;
+        leniency = (double)*(s8 *)(fouled->get_team_index() + (s32)this->field_0 + 429) / ((double)official_2[39] * 0.5 + 3.0) + number;
         if (fouled->yellow_cards != 0) {
             *(s8 *)out_severity += random_below(-official_2[37] + 21) / -5;
         }
@@ -105,19 +105,19 @@ u8 MatchOfficial::judge_foul_attempt(MatchPl *fouled, MatchPl *fouler, s8 action
 L42_l:;
     ;
     if (this->official != 0) {
-        if (*(u8 *)(*(s32 *)this + fouled->team_side * 54 + 0xf5c9) > *(s8 *)(this->official + 39) + 5) {
+        if (*(u8 *)((s32)this->field_0 + fouled->team_side * 54 + 0xf5c9) > *(s8 *)(this->official + 39) + 5) {
             this->rating_points -= 150;
             strictness++;
             leniency = ((6.0 - (double)random_below(4)) * 0.1 + 1.0) * leniency;
         }
     }
-    match_eng = (MatchEng *)*(s32 *)this;
+    match_eng = this->field_0;
     if (match_eng != 0) {
         fixture = match_eng->fixture;
         if (fixture != 0) {
             disliked_club = fixture->disliked_clubs[1];
             if (disliked_club != 0) {
-                friendly = (Friendly *)(g_00ae2c74);
+                friendly = (Friendly *)g_00ae2c74;
                 if (friendly != 0 && friendly->is_friendly_club_valid((s32)disliked_club) != 0) {
                     strictness--;
                 }
@@ -342,7 +342,7 @@ L42_l:;
             result = 0;
             if (random_below((s32)(150.0 / leniency)) == 0) {
                 result = 1;
-                *(s8 *)out_severity += random_below(*(s8 *)&fouled->dirtiness) + 1;
+                *(s8 *)out_severity += random_below((s8)fouled->dirtiness) + 1;
                 *(s8 *)out_decision = 4;
             }
             goto L145_l;
@@ -546,7 +546,7 @@ L42_l:;
     }
 L145_l:;
     ;
-    if (((MatchEng *)*(s32 *)this)->is_shot_action(action) != 0) {
+    if (this->field_0->is_shot_action(action) != 0) {
         fouler->scale_composure((double)*(s8 *)out_severity * 0.2 + 1.0);
         if (fouler->roll_composure_check(1, 0) != 0) {
             fouler->field_ff++;

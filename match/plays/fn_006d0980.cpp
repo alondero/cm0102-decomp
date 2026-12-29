@@ -40,7 +40,7 @@ u32 MatchEng::injure_player(u32 injury_type, u8 severity, MatchPl *player, u32 c
         if (match_pl_2 != 0) {
             match_pl_2->match_mood -= 10;
         }
-        value_2 = *(s8 *)&severity;
+        value_2 = severity;
         if (value_2 > 50) {
             match_pl->is_injured = 1;
             *(s32 *)(&severity + 4) = value_2 * value_2;

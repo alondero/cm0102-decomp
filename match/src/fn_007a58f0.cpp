@@ -14,7 +14,7 @@ void PlayerRegen::schedule_initial_retirements()
     Held4 unused;
     person = (Person *)*(s32 *)g_00ae23bc;
     for (s32 i = 0; i < person_count; i = i + 1, person = person + 1) {
-        s32 person_id = *(s32 *)person;
+        s32 person_id = person->id;
         if (person_id < person_count - 16 && (s8)(*(s8 *)(person_id * 79 + (s32)person_contract_index + 11) & 48) == 0) {
             s32 contract = (s32)contract_manager_2->find_contract(person);
             if ((contract == 0 || *(s8 *)(contract + 73) == 0) && decide_initial_retirement(person, (u32)&o_frame_c) != 0) {

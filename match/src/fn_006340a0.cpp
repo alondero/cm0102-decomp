@@ -30,8 +30,8 @@ fn_006340a0_00634290::fn_006340a0_00634290(s16 year, s32 competition)
             if (((Cup *)self)->map_fixture_tree() == 0) {
                 REPORT_ERROR(ire_chal_cup_source, 81);
             } else {
-                s32 value = (u32)(new fn_0049ee70(self));
-                *(s32 *)(self + 8) = value;
+                CompStats *value = (CompStats *)new fn_0049ee70(self);
+                *(s32 *)(self + 8) = (s32)value;
                 if (value == 0) {
                     REPORT_ERROR(ire_chal_cup_source, 88);
                 } else {

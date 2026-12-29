@@ -17,6 +17,6 @@ void League::send_period_winner_news(u32 *club, s8 period)
     Message o_local(0x12, 0);
     ((NewsObject *)&o_local)->set_value(0, *club);
     ((NewsObject *)&o_local)->set_value(1, (u32)(s32)period);
-    ((NewsObject *)&o_local)->set_value(2, *(u32 *)*(u32 *)(self_bytes + 4));
-    ((NewsObject *)(T *)*(void **)g_00b7431c)->send_to_division((char *)&o_local, (Competition *)*(u32 *)(self_bytes + 4));
+    ((NewsObject *)&o_local)->set_value(2, (u32)((Competition *)*(u32 *)(self_bytes + 4))->id);
+    ((NewsObject *)*(void **)g_00b7431c)->send_to_division((char *)&o_local, (Competition *)*(u32 *)(self_bytes + 4));
 }

@@ -31,7 +31,7 @@ u32 EuroChampQual::set_up_rules_2()
     *(u16 *)(p + 167) = 0xffff;
     Date o_local_area_10(10, 2, *(u16 *)(p + 64), 5);
     u16 local_word = *(u16 *)&o_local_area_10;
-    vtable = (u16 *)(*(u16 **)p);
+    vtable = *(u16 **)p;
     *(u16 *)(p + 182) = local_word;
     *(u16 *)(p + 184) = 0;
     slot = *(u32 (__fastcall **)(void *, u32, u32, u32, u32))(s32)(vtable + 30);

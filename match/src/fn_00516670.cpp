@@ -17,7 +17,7 @@ fn_00516670::~fn_00516670()
     u32 *self = (u32 *)this;
     char *value;
     CompStats *owned;
-    ((League *)self)->free_table((NewsObject2 *)(u8 *)0);
+    ((League *)self)->free_table((NewsObject2 *)0);
     value = (char *)*(u32 *)((u32)self + 0xbau);
     if (value != 0) {
         free_memory((s32)value);
@@ -26,6 +26,6 @@ fn_00516670::~fn_00516670()
     owned = (CompStats *)self[2];
     if (owned != 0) {
         ((T *)owned)->fn_0049f450();
-        delete_object((s32)(void *)owned);
+        delete_object((s32)owned);
     }
 }

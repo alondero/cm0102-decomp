@@ -20,14 +20,14 @@ void League::start_new_season_ire_super_cup()
         stats->close_stats_season(1);
     }
     for (s32 i = 0; i <= (s32)this->current_stage; i++) {
-        s32 child_stage = ((s32 *)this->child_stages)[i];
+        League *child_stage = (League *)((s32 *)this->child_stages)[i];
         if (child_stage != 0) {
             ((V0_0 *)child_stage)->call(1);
         }
     }
     this->year++;
     this->current_stage = (Club *)-1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(ire_super_cup_source, 349);
         return;
     }

@@ -21,7 +21,7 @@ s8 Discipline::send_ban_news(Person *person, s32 ban, Preferences *fixture)
     s8 manager_count;
     Player *player;
     TransferManager *transfer_manager;
-    transfer_manager = (TransferManager *)(g_00de1f54);
+    transfer_manager = (TransferManager *)g_00de1f54;
     s8 value_index = 0;
     if (transfer_manager != 0) {
         manager_count = transfer_manager->collect_clubs_for_person(person, 218, (u32)club, 30);
@@ -44,7 +44,7 @@ s8 Discipline::send_ban_news(Person *person, s32 ban, Preferences *fixture)
     ((T *)&news)->set_value(value_index++, *(s8 *)ban);
     s16 value_3 = *(s16 *)(ban + 2);
     ((T *)&news)->set_value(value_index++, value_3);
-    *(Words2 *)(s32)text = *(Words2 *)(s32)&game_date;
+    *(Words2 *)text = *(Words2 *)&game_date;
     if (date_earlier((u32)text, ban + 4) != 0) {
         s16 value_4 = *(s16 *)(ban + 4);
         ((T *)&news)->set_value(value_index++, value_4);

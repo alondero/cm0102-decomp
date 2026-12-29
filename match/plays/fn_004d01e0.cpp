@@ -34,7 +34,7 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
     s32 value_2;
     s32 value_3;
     s32 value_4;
-    s32 club;
+    Club *club;
     Club *old_club;
     Person *person;
     s32 value_5;
@@ -76,11 +76,11 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
     PlayerStats *player_stats_2;
     s32 club_index_2;
     Date date;
-    person_2 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110);
+    person_2 = (Person *)(*(s32 *)g_00ae23bc + (s32)contract->field_0 * 110);
     if (person_2 == 0) {
         person = 0;
     } else {
-        person_count_2 = *(s32 *)person_2;
+        person_count_2 = person_2->id;
         if (person_count_2 >= person_count) {
             person = 0;
         } else {
@@ -88,7 +88,7 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
             if (value_5 < 0) {
                 person = 0;
             } else {
-                person = (Person *)(value_5 * 80 + *(s32 *)contract_manager_2);
+                person = (Person *)(value_5 * 80 + (s32)contract_manager_2->field_0);
             }
         }
     }
@@ -100,13 +100,13 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
             club_index = (s32)contract->club_index;
             value_16 = (s32)clubs + club_index;
             club_3 = (Club *)(club_index * 580 + value_16);
-            club_index_2 = *(s32 *)club_3;
+            club_index_2 = club_3->id;
             club_2 = club_3;
             player_stats_2 = (PlayerStats *)player_stats;
-            club = (s32)club_2;
+            club = club_2;
             player_stats_2->archive_season_stats(person_2, -1, 0, 1, club_index_2, 0);
             if (person_2 != 0) {
-                value_22 = *(s32 *)person_2;
+                value_22 = person_2->id;
                 if (value_22 < person_count) {
                     value_21 = *(s32 *)(value_22 * 79 + (s32)person_contract_index);
                     if (value_21 >= 0) {
@@ -116,7 +116,7 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                             if (has_internal_reserves(old_club) != 0) {
                                 value_19 = value_3;
                                 value_18 = *(s8 *)(value_19 + 53);
-                                if (((Bits0_1 *)(s32)&person_2->playing_squad)->field == 0) {
+                                if (((Bits0_1 *)&person_2->playing_squad)->field == 0) {
                                     value_17 = value_18 | 64;
                                     goto L22_l;
                                 }
@@ -140,10 +140,10 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                             tactics_manager->remove_player_from_tactics(person_2->club, person_2, 1, 1);
                             add_person_to_club(club_2, person_2, 11, &game_date, 1, 0);
                             ((ClubRecords2 *)&person_2->joined_club)->copy_date(&date);
-                            value_13 = *(s32 *)(*(s32 *)person_2 * 79 + (s32)person_contract_index + 4);
+                            value_13 = *(s32 *)(person_2->id * 79 + (s32)person_contract_index + 4);
                             if (value_13 > -1) {
                                 staff_contracts = (StaffContracts *)(value_13 * 80 + *self);
-                                *(s32 *)staff_contracts = *(s32 *)contract;
+                                staff_contracts->field_0 = contract->field_0;
                                 staff_contracts->club_index = contract->club_index;
                                 staff_contracts->field_8 = contract->field_8;
                                 staff_contracts->wage = contract->wage;
@@ -163,9 +163,9 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                                 staff_contracts->field_21 = contract->field_21;
                                 start_date->copy_date((Date *)&contract->start_date);
                                 ((ClubRecords2 *)&staff_contracts->expiry_date)->copy_date((Date *)&contract->expiry_date);
-                                ((SBits0_6 *)(s32)&staff_contracts->contract_type)->field = ((SBits0_6 *)(s32)&contract->contract_type)->field;
-                                ((SBits6_1 *)(s32)&staff_contracts->contract_type)->field = ((SBits6_1 *)(s32)&contract->contract_type)->field;
-                                ((Bits7_1 *)(s32)&staff_contracts->contract_type)->field = ((Bits7_1 *)(s32)&contract->contract_type)->field;
+                                ((SBits0_6 *)&staff_contracts->contract_type)->field = ((SBits0_6 *)&contract->contract_type)->field;
+                                ((SBits6_1 *)&staff_contracts->contract_type)->field = ((SBits6_1 *)&contract->contract_type)->field;
+                                ((Bits7_1 *)&staff_contracts->contract_type)->field = ((Bits7_1 *)&contract->contract_type)->field;
                                 staff_contracts->field_36 = contract->field_36;
                                 staff_contracts->field_3a = contract->field_3a;
                                 staff_contracts->field_3b = contract->field_3b;
@@ -178,8 +178,8 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                                 staff_contracts->field_49 = contract->field_49;
                                 staff_contracts->field_4a = contract->field_4a;
                                 staff_contracts->flags = contract->flags;
-                                ((Bits0_4 *)(s32)&staff_contracts->squad_status)->field = ((Bits0_4 *)(s32)&contract->squad_status)->field;
-                                ((Bits4_4 *)(s32)&staff_contracts->squad_status)->field = ((Bits4_4 *)(s32)&contract->squad_status)->field;
+                                ((Bits0_4 *)&staff_contracts->squad_status)->field = ((Bits0_4 *)&contract->squad_status)->field;
+                                ((Bits4_4 *)&staff_contracts->squad_status)->field = ((Bits4_4 *)&contract->squad_status)->field;
                             } else {
                                 value_12 = self[2];
                                 text = (char *)*self;
@@ -189,7 +189,7 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                                 if (value_12 > 0) {
                                     do {
                                         if (*(s32 *)value_10 == -1) {
-                                            person_3 = (Person *)*(s32 *)contract;
+                                            person_3 = contract->field_0;
                                             value_4 = count_3;
                                             *(s32 *)value_10 = (s32)person_3;
                                             *(s32 *)(value_10 + 4) = (s32)contract->club_index;
@@ -209,9 +209,9 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                                             *(s32 *)(value_10 + 33) = (s32)contract->field_21;
                                             ((ClubRecords2 *)(value_10 + 37))->copy_date((Date *)&contract->start_date);
                                             ((ClubRecords2 *)(value_10 + 45))->copy_date((Date *)&contract->expiry_date);
-                                            ((SBits0_6 *)(value_10 + 53))->field = ((SBits0_6 *)(s32)&contract->contract_type)->field;
-                                            ((SBits6_1 *)(value_10 + 53))->field = ((SBits6_1 *)(s32)&contract->contract_type)->field;
-                                            ((Bits7_1 *)(value_10 + 53))->field = ((Bits7_1 *)(s32)&contract->contract_type)->field;
+                                            ((SBits0_6 *)(value_10 + 53))->field = ((SBits0_6 *)&contract->contract_type)->field;
+                                            ((SBits6_1 *)(value_10 + 53))->field = ((SBits6_1 *)&contract->contract_type)->field;
+                                            ((Bits7_1 *)(value_10 + 53))->field = ((Bits7_1 *)&contract->contract_type)->field;
                                             *(s32 *)(value_10 + 54) = contract->field_36;
                                             *(s8 *)(value_10 + 58) = contract->field_3a;
                                             *(s16 *)(value_10 + 59) = contract->field_3b;
@@ -224,10 +224,10 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                                             *(s8 *)(value_10 + 73) = contract->field_49;
                                             *(s32 *)(value_10 + 74) = (s32)contract->field_4a;
                                             *(s8 *)(value_10 + 78) = contract->flags;
-                                            ((Bits0_4 *)(value_10 + 79))->field = ((Bits0_4 *)(s32)&contract->squad_status)->field;
-                                            ((Bits4_4 *)(value_10 + 79))->field = ((Bits4_4 *)(s32)&contract->squad_status)->field;
+                                            ((Bits0_4 *)(value_10 + 79))->field = ((Bits0_4 *)&contract->squad_status)->field;
+                                            ((Bits4_4 *)(value_10 + 79))->field = ((Bits4_4 *)&contract->squad_status)->field;
                                             value_9 = value_4;
-                                            *(s32 *)(*(s32 *)person_2 * 79 + (s32)person_contract_index + 4) = value_9;
+                                            *(s32 *)(person_2->id * 79 + (s32)person_contract_index + 4) = value_9;
                                             return;
                                         }
                                         count_3++;
@@ -247,14 +247,14 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                                     *self = (s32)allocate_2;
                                     if (allocate_2 == 0) REPORT_ERROR(contract_manager_source, 0x1708);
                                 }
-                                *(s32 *)(*(s32 *)person_2 * 79 + (s32)person_contract_index + 4) = self[2];
+                                *(s32 *)(person_2->id * 79 + (s32)person_contract_index + 4) = self[2];
                                 value_6 = self[2];
                                 contract_manager_3 = (ContractManager *)(value_6 * 80 + *self);
                                 self[2] = value_6 + 1;
                                 contract_manager_3->copy_contract(contract);
                             }
                             ((Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances(old_club))->calculate_wage_budget();
-                            ((Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances((Club *)club))->calculate_wage_budget();
+                            ((Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances(club))->calculate_wage_budget();
                             return;
                         }
                     }

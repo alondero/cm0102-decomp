@@ -19,5 +19,5 @@ void delete_nation_competitions()
             *list = 0;
         }
         list += 18;
-    } while ((s32)list < (s32)(u32)g_00b64744);
+    } while ((s32)list < (s32)g_00b64744);
 }

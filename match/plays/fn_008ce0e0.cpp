@@ -74,7 +74,7 @@ void TransferManager::change_contract_happiness(Person *person, Club *club, s32 
         return;
     }
     player_2 = (s32)record;
-    if (((Bits0_6 *)(s32)&record->contract_type)->field == 2) {
+    if (((Bits0_6 *)&record->contract_type)->field == 2) {
         player_2 = (s32)person->player;
         if (player_2 != 0) {
             if (is_professional != 0) {
@@ -107,7 +107,7 @@ L10_l:;
     } else if (reason == -1) {
         goto L160_l;
     }
-    flags = *(u8 *)&record->squad_status;
+    flags = record->squad_status;
     old_reason = flags & 240;
     if (old_reason == 0) {
         reason_index = reason - 1;
@@ -294,7 +294,7 @@ L85_l:;
                 goto L159_l;
             }
         } else {
-            squad_status = *(u8 *)&record->squad_status;
+            squad_status = record->squad_status;
             if ((s8)(squad_status & 240) != 0 && (s8)(squad_status >> 4) < reason) {
                 age_limit = 32;
                 if (person->loyalty > random_below(3) + 15) {
@@ -420,7 +420,7 @@ L85_l:;
     }
 L159_l:;
     ;
-    ((Bits4_4 *)(s32)&record->squad_status)->field = reason;
+    ((Bits4_4 *)&record->squad_status)->field = reason;
 L160_l:;
     ;
     if (clear_flag != 0 && is_professional == 0) {

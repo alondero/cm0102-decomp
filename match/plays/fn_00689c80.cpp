@@ -30,8 +30,8 @@ void League::swap_promoted_clubs(s32 upper, League *lower, s32 release_players, 
         }
     }
     if (pair_swaps != 0) {
-        for (s32 j = 0; j < *(s16 *)(upper + 62); j++) {
-            text_2 = (char *)*(s32 *)(upper + 177);
+        for (s32 j = 0; j < ((League *)upper)->team_count; j++) {
+            text_2 = ((League *)upper)->table_entries;
             s32 value_3 = j * 59 + (s32)text_2;
             if (*(s8 *)(j * 59 + (s32)text_2 + 55) == 3) {
                 s32 team_count = lower->team_count;
@@ -43,15 +43,15 @@ void League::swap_promoted_clubs(s32 upper, League *lower, s32 release_players, 
                         s8 value_4 = *pointer;
                         if (value_4 == 0 || value_4 == 5) {
                             s32 value_5 = (s32)table_entries_2 + count_3 * 59;
-                            move_club_to_division((Club *)*(s32 *)value_5, (Competition *)*(s32 *)(upper + 4), 0);
+                            move_club_to_division((Club *)*(s32 *)value_5, ((League *)upper)->competition, 0);
                             club_2 = (Club *)*(s32 *)value_3;
                             division_2 = club_2->division;
                             competition_2 = lower->competition;
                             club_2->last_division = division_2;
                             club_2->division = competition_2;
                             contract_manager_2->review_loan_listings(club_2, division_2);
-                            text_3 = (char *)(g_00adadfc);
-                            if ((text_3 == 0 || competition_2 == 0 || ((s32 *)text_3)[*(s32 *)competition_2] == 0) && is_managed_by_human(club_2, 1, 1, 0, 0) != 0) {
+                            text_3 = (char *)g_00adadfc;
+                            if ((text_3 == 0 || competition_2 == 0 || ((s32 *)text_3)[competition_2->id] == 0) && is_managed_by_human(club_2, 1, 1, 0, 0) != 0) {
                                 manager_manager->remove_manager(club_2, 1, 7, 0);
                             }
                             count++;
@@ -67,8 +67,8 @@ void League::swap_promoted_clubs(s32 upper, League *lower, s32 release_players, 
             }
         }
     } else {
-        for (s32 k = 0; k < *(s16 *)(upper + 62); k++) {
-            s32 value_6 = k * 59 + *(s32 *)(upper + 177);
+        for (s32 k = 0; k < ((League *)upper)->team_count; k++) {
+            s32 value_6 = k * 59 + (s32)((League *)upper)->table_entries;
             if (*(s8 *)(value_6 + 55) == 3) {
                 club = (Club *)*(s32 *)value_6;
                 competition = lower->competition;
@@ -76,8 +76,8 @@ void League::swap_promoted_clubs(s32 upper, League *lower, s32 release_players, 
                 club->division = competition;
                 club->last_division = division;
                 contract_manager_2->review_loan_listings(club, division);
-                text = (char *)(g_00adadfc);
-                if ((text == 0 || competition == 0 || ((s32 *)text)[*(s32 *)competition] == 0) && is_managed_by_human(club, 1, 1, 0, 0) != 0) {
+                text = (char *)g_00adadfc;
+                if ((text == 0 || competition == 0 || ((s32 *)text)[competition->id] == 0) && is_managed_by_human(club, 1, 1, 0, 0) != 0) {
                     manager_manager->remove_manager(club, 1, 7, 0);
                 }
                 count++;
@@ -89,7 +89,7 @@ void League::swap_promoted_clubs(s32 upper, League *lower, s32 release_players, 
             s32 value_7 = m * 59 + (s32)table_entries;
             s8 value_8 = *(s8 *)(m * 59 + (s32)table_entries + 55);
             if (value_8 == 0 || value_8 == 5) {
-                move_club_to_division((Club *)*(s32 *)value_7, (Competition *)*(s32 *)(upper + 4), 0);
+                move_club_to_division((Club *)*(s32 *)value_7, ((League *)upper)->competition, 0);
                 count_2++;
                 *(s8 *)(value_7 + 55) = -1;
             }

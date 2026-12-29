@@ -17,7 +17,7 @@ s32 FifaConfed::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, 
     } else {
         if (event == 1) {
             if (stage == 0) {
-                staff_records->record_individual_award(club, this->competition, *(s16 *)(match_info + 50), *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 4) + 163) + *(s16 *)(match_info + 52) * 104 + 111), (s8)here::fn_004bf850(50, 100, *(s16 *)(match_info + 52), 2));
+                staff_records->record_individual_award(club, this->competition, *(s16 *)(match_info + 50), *(s16 *)(((Cup *)*(s32 *)(this->stages + 4))->round_table + *(s16 *)(match_info + 52) * 104 + 111), (s8)here::fn_004bf850(50, 100, *(s16 *)(match_info + 52), 2));
                 return 0;
             }
             if (stage == -1) {

@@ -51,7 +51,7 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
     if (is_first_human != 0) {
         is_second_human = is_human_club((Club *)fixture->favourite_staff[1]);
         if (is_second_human != 0) {
-            competition_id = *(s32 *)fixture->disliked_clubs[1];
+            competition_id = fixture->disliked_clubs[1]->id;
             if (competition_id == _B_INTERNATIONAL) {
                 side = 0;
                 do {
@@ -67,8 +67,8 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
                         person_id = *(s32 *)player_slot;
                         if (person_id != -1 && (i < 11 || *(s8 *)(player_slot + 50) != -1)) {
                             person = (Person *)(*(s32 *)g_00ae23bc + person_id * 110);
-                            if (person == 0 || *(s32 *)person < person_count) {
-                                *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 13) = 1;
+                            if (person == 0 || person->id < person_count) {
+                                *(s8 *)(person->id * 79 + (s32)person_contract_index + 13) = 1;
                             }
                         }
                         i = i + 1;
@@ -86,14 +86,14 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
                         other_team = (s32)fixture->favourite_staff[1];
                     }
                     j = 0;
-                    *(s16 *)(self[1] + *(s32 *)*(s32 *)(other_team + 83) * 110 + 2) += 1;
+                    *(s16 *)(self[1] + ((Nation *)*(s32 *)(other_team + 83))->id * 110 + 2) += 1;
                     other_slot = other_side * 1573 + (s32)match + 400;
                     do {
                         other_person_id = *(s32 *)other_slot;
                         if (other_person_id != -1 && (j < 11 || *(s8 *)(other_slot + 50) != -1)) {
                             other_person = (Person *)(*(s32 *)g_00ae23bc + other_person_id * 110);
-                            if (other_person == 0 || *(s32 *)other_person < person_count) {
-                                *(s8 *)(*(s32 *)other_person * 79 + (s32)person_contract_index + 12) = *(s8 *)(*(s32 *)other_person * 79 + (s32)person_contract_index + 12) | 2;
+                            if (other_person == 0 || other_person->id < person_count) {
+                                *(s8 *)(other_person->id * 79 + (s32)person_contract_index + 12) = *(s8 *)(other_person->id * 79 + (s32)person_contract_index + 12) | 2;
                                 if (*(s32 *)(other_team + 83) == (s32)other_person->second_nation) {
                                     other_person->second_nation = other_person->nation;
                                     other_person->nation = (Nation *)*(s32 *)(other_team + 83);
@@ -116,14 +116,14 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
                         } else {
                             full_team = (s32)fixture->favourite_staff[1];
                         }
-                        *(s16 *)(self[1] + *(s32 *)*(s32 *)(full_team + 83) * 110 + 2) += 1;
+                        *(s16 *)(self[1] + ((Nation *)*(s32 *)(full_team + 83))->id * 110 + 2) += 1;
                         full_slot = full_side * 1573 + (s32)match + 400;
                         k = 0;
                         do {
                             full_person_id = *(s32 *)full_slot;
                             if (full_person_id != -1 && (k < 11 || *(s8 *)(full_slot + 50) != -1)) {
                                 full_person = (Person *)(*(s32 *)g_00ae23bc + full_person_id * 110);
-                                if (full_person == 0 || *(s32 *)full_person < person_count) {
+                                if (full_person == 0 || full_person->id < person_count) {
                                     if (full_person->international_caps == 0) {
                                         if (*(s32 *)(full_team + 83) == (s32)full_person->second_nation) {
                                             full_person->second_nation = full_person->nation;
@@ -138,7 +138,7 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
                                     goals_slot = (s32)&full_person->international_goals;
                                     full_person->international_caps += 1;
                                     full_person->international_goals += *(s8 *)(full_slot + 33);
-                                    ((T *)g_00de1f54)->record_nation_game((s32)full_person, *(s16 *)(self[1] + *(s32 *)*(s32 *)(full_team + 83) * 110 + 2));
+                                    ((T *)g_00de1f54)->record_nation_game((s32)full_person, *(s16 *)(self[1] + ((Nation *)*(s32 *)(full_team + 83))->id * 110 + 2));
                                 }
                             }
                             k = k + 1;
@@ -182,7 +182,7 @@ u32 NationalTeams::record_international_match(Preferences *fixture, char *match)
                     member_id = *(s32 *)team_slot;
                     if (member_id != -1 && (m < 11 || *(s8 *)(team_slot + 50) != -1)) {
                         member = &people[member_id];
-                        if (member == 0 || *(s32 *)member < person_count) {
+                        if (member == 0 || member->id < person_count) {
                             team_players[player_total++] = member;
                         }
                     }

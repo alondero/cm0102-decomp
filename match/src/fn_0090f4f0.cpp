@@ -10,41 +10,41 @@ struct T {
 
 fn_0090f4f0::~fn_0090f4f0()
 {
-    s32 self = (s32)this;
+    WcAfricanCup *self = (WcAfricanCup *)this;
     char frame[12];
     char *text;
-    s32 entrants = *(s32 *)(self + 167);
+    s32 entrants = self->entry_records;
     if (entrants != 0) {
         free_memory(entrants);
     }
-    s32 round_rules = *(s32 *)(self + 163);
+    s32 round_rules = self->field_a3;
     if (round_rules != 0) {
         free_memory(round_rules);
     }
-    if (*(s32 *)(self + 173) != 0) {
-        for (s32 i = 0; i < *(s16 *)(self + 60); i++) {
-            s32 round_data = ((s32 *)*(s32 *)(self + 173))[i];
+    if (self->round_ties != 0) {
+        for (s32 i = 0; i < self->field_3c; i++) {
+            s32 round_data = ((s32 *)self->round_ties)[i];
             if (round_data != 0) {
                 free_memory(round_data);
             }
         }
-        free_memory(*(s32 *)(self + 173));
+        free_memory(self->round_ties);
     }
-    for (s32 j = 0; j <= *(s32 *)(self + 48); j++) {
-        s32 group = ((s32 *)*(s32 *)(self + 12))[j];
+    for (s32 j = 0; j <= self->current_stage; j++) {
+        League *group = (League *)((s32 *)self->stages)[j];
         if (group != 0) {
             ((V0_0 *)group)->call(1);
         }
     }
-    s32 value = *(s32 *)(self + 12);
+    s32 value = self->stages;
     if (value != 0) {
         free_memory(value);
-        *(s32 *)(self + 12) = 0;
+        self->stages = 0;
     }
-    text = (char *)*(s32 *)(self + 8);
+    text = (char *)self->statistics;
     if (text != 0) {
         ((T *)text)->fn_0049f450();
         delete_object((s32)text);
     }
-    free_memory(*(s32 *)(self + 178));
+    free_memory((s32)self->entrant_clubs);
 }

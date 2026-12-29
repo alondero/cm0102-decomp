@@ -8,9 +8,9 @@ SLOT(5, V14_0, u32, (u32, s32));
 u32 update_all_competitions(s8 flag)
 {
     char *table;
-    u32 (__fastcall *method)(u32, u32, s32);
+    u32(__fastcall *method)(u32, u32, s32);
     FixMan *receiver_1;
-    u32 count = *(u32 *)&competition_count;
+    u32 count = competition_count;
     u32 index = 0;
     if ((s32)count > 0) {
         do {
@@ -21,7 +21,7 @@ u32 update_all_competitions(s8 flag)
                 method = (u32 (__fastcall *)(u32, u32, s32))*(u32 *)(vtable + 0x14u);
                 ((V14_0 *)receiver)->call((u32)&game_date, (s32)flag);
             }
-            count = *(u32 *)&competition_count;
+            count = competition_count;
             index += 1u;
         } while ((s32)index < (s32)count);
     }

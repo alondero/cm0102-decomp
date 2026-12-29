@@ -29,13 +29,13 @@ void TransferManager::add_work_permit(Person *person, Nation *nation, s16 year, 
             return;
         }
     }
-    *(s32 *)((s32)this->work_permits + this->work_permit_count * 14) = *(s32 *)person;
-    *(s32 *)((s32)this->work_permits + this->work_permit_count * 14 + 10) = *(s32 *)nation;
+    *(s32 *)((s32)this->work_permits + this->work_permit_count * 14) = person->id;
+    *(s32 *)((s32)this->work_permits + this->work_permit_count * 14 + 10) = nation->id;
     *(s16 *)((s32)this->work_permits + this->work_permit_count * 14 + 8) = year;
     *(s16 *)((s32)this->work_permits + this->work_permit_count * 14 + 6) = 0;
     *(s16 *)((s32)this->work_permits + this->work_permit_count * 14 + 4) = 0;
     this->work_permit_count++;
-    *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) | 32;
+    *(s8 *)((s32)this->person_flags + person->id * 8) = *(s8 *)((s32)this->person_flags + person->id * 8) | 32;
     if (resort != 0) {
         here::fn_00945333((s32)this->work_permits, this->work_permit_count, 14, (u32)compare_ids_empty_last);
     }

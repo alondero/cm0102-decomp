@@ -10,7 +10,7 @@ u8 MatchEvents::is_commentary_finished(s32 widgets)
     s16 i = 0;
     while (1) {
         if (((s32 *)widgets)[i] != 0) {
-            u32 value = *(u32 *)&this->field_2d6c[i];
+            u32 value = this->field_2d6c[i];
             if (now <= this->field_2dac + value && now >= value) {
                 is_waiting = 0;
             } else {

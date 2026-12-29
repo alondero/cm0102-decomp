@@ -31,7 +31,7 @@ void SimulatedStats::save(char *path)
         left_button_down = 0;
         return;
     }
-    if (write_buffered(this->groups, 68, *(s32 *)this, (char *)value) != *(s32 *)this) {
+    if (write_buffered(this->groups, 68, this->field_0, (char *)value) != this->field_0) {
         {
             char file_name_3[256];
             {

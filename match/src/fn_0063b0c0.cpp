@@ -24,7 +24,7 @@ u32 League::collect_super_cup_clubs()
     club = clubs;
     for (s16 index = 0; index < club_count; index = index + 1, club = club + 1) {
         nation_3 = club->nation;
-        if (nation_3 != 0 && *(s32 *)nation_3 == REPUBLIC_OF_IRELAND && club->euro_flag == EUROPEAN_CHAMPIONS_CUP && added < this->team_count) {
+        if (nation_3 != 0 && nation_3->id == REPUBLIC_OF_IRELAND && club->euro_flag == EUROPEAN_CHAMPIONS_CUP && added < this->team_count) {
             set_table_entry((s8)added++, club, 0, 0);
         }
         if (added == this->team_count) {
@@ -34,7 +34,7 @@ u32 League::collect_super_cup_clubs()
     clubs_4 = clubs;
     for (s16 i = 0; i < club_count; i = i + 1, clubs_4 = clubs_4 + 1) {
         nation_2 = clubs_4->nation;
-        if (nation_2 != 0 && *(s32 *)nation_2 == REPUBLIC_OF_IRELAND && clubs_4->euro_flag == UEFA_CUP && added < this->team_count) {
+        if (nation_2 != 0 && nation_2->id == REPUBLIC_OF_IRELAND && clubs_4->euro_flag == UEFA_CUP && added < this->team_count) {
             set_table_entry((s8)added++, clubs_4, 0, 0);
         }
         if (added == this->team_count) {
@@ -44,7 +44,7 @@ u32 League::collect_super_cup_clubs()
     clubs_3 = clubs;
     for (s16 j = 0; j < club_count; j = j + 1, clubs_3 = clubs_3 + 1) {
         nation = clubs_3->nation;
-        if (nation != 0 && *(s32 *)nation == REPUBLIC_OF_IRELAND && clubs_3->euro_flag == INTER_TOTO_CUP && added < this->team_count) {
+        if (nation != 0 && nation->id == REPUBLIC_OF_IRELAND && clubs_3->euro_flag == INTER_TOTO_CUP && added < this->team_count) {
             set_table_entry((s8)added++, clubs_3, 0, 0);
         }
         if (added == this->team_count) {
@@ -57,7 +57,7 @@ u32 League::collect_super_cup_clubs()
             break;
         }
         division = clubs_2->division;
-        if (division != 0 && *(s32 *)division == IRISH_PREMIER_DIVISION) {
+        if (division != 0 && division->id == IRISH_PREMIER_DIVISION) {
             set_table_entry((s8)added++, clubs_2, 0, 0);
         }
     }

@@ -10,8 +10,8 @@ void NationAwards::give_scottish_year_awards(Date *date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(23, 4, year_of((Date *)(s32)date), 6);
-    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+    *(Words2 *)text = *(Words2 *)&Date(23, 4, year_of(date), 6);
+    if (*(Date *)text == *date) {
         award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 28), SCOTTISH_PREMIER_DIVISION);
         award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 52), SCOTTISH_FIRST_DIVISION);
         award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 76), SCOTTISH_SECOND_DIVISION);

@@ -14,14 +14,14 @@ void League::start_new_season_wc_south_american_league()
     if (this->stats != 0) {
         this->stats->close_stats_season(1);
     }
-    if (this->year < *(u16 *)&game_year) {
+    if (this->year < (u16)game_year) {
         do {
             this->year += 4;
-        } while (this->year < *(u16 *)&game_year);
+        } while (this->year < (u16)game_year);
     }
     this->is_stage_created = 0;
     count_host_nations();
-    if (((V8c_0 *)(s32)this)->call() == 0) {
+    if (((V8c_0 *)this)->call() == 0) {
         REPORT_ERROR(wc_south_american_league_source, 737);
         return;
     }

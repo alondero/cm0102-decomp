@@ -18,7 +18,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
         char text_c[52];
         char out_players[200];
     } frame;
-    s32 self = (s32)this;
+    SquadManager *self = this;
     s32 result;
     s8 low;
     s8 value;
@@ -34,7 +34,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
     Player *player;
     s32 left;
     s32 value_8;
-    *(s32 *)&frame.text[8] = self;
+    *(s32 *)&frame.text[8] = (s32)self;
     if (person != 0) {
         memset((s32 *)frame.text_c, 0, 50);
         get_combined_squad(club, (u32)frame.out_players, 0);
@@ -63,7 +63,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
         frame.text[4] = -1;
         while (1) {
             if ((s8)result == 0) {
-                if (*(s32 *)person < person_count) {
+                if (person->id < person_count) {
                     result = ((T *)self)->fn_0085a760((s32)person, (s32)club);
                     if ((s8)result == 0) {
                         player = person->player;
@@ -166,7 +166,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
                                     }
                                     low--;
                                 }
-                                self = *(s32 *)&frame.text[8];
+                                self = (SquadManager *)*(s32 *)&frame.text[8];
                                 result = 1;
                                 continue;
                             }
@@ -175,7 +175,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
                 }
             L63_l:;
                 ;
-                self = *(s32 *)&frame.text[8];
+                self = (SquadManager *)*(s32 *)&frame.text[8];
                 result = 1;
             } else {
                 break;

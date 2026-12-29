@@ -144,7 +144,7 @@ u32 generate_extra_staff()
             if (nation_7 == (s32)club || *(s32 *)nation_7 != ENGLAND || club_8->reputation > 500) {
                 if (club_8 == club) {
                     REPORT_ERROR(database_source, 0x349f);
-                } else if (*(s32 *)club_8 >= club_count - nation_count * 2) {
+                } else if (club_8->id >= club_count - nation_count * 2) {
                     goto L50_l;
                 }
                 nation_6 = (s32)club_8->nation;
@@ -186,7 +186,7 @@ u32 generate_extra_staff()
                                         common_names_5 = common_names;
                                         person_name_4 = common_names_5;
                                         do {
-                                            if (*(s8 *)person_name_4 == 0) {
+                                            if (person_name_4->name[0] == 0) {
                                                 g_009b59b4 = count_15;
                                                 if (count_15 == -1) {
                                                     break;
@@ -251,7 +251,7 @@ u32 generate_extra_staff()
             if (value_15 == 0 || *(s32 *)value_15 != ENGLAND || club_6->reputation > 500) {
                 if (club_6 == 0) {
                     REPORT_ERROR(database_source, 0x349f);
-                } else if (*(s32 *)club_6 >= club_count - nation_count * 2) {
+                } else if (club_6->id >= club_count - nation_count * 2) {
                     goto L93_l;
                 }
                 nation_5 = club_6->nation;
@@ -293,7 +293,7 @@ u32 generate_extra_staff()
                                         common_names_4 = common_names;
                                         person_name_3 = common_names_4;
                                         do {
-                                            if (*(s8 *)person_name_3 == 0) {
+                                            if (person_name_3->name[0] == 0) {
                                                 g_009b59b4 = count_10;
                                                 if (count_10 == -1) {
                                                     break;
@@ -359,7 +359,7 @@ u32 generate_extra_staff()
             if (value_8 == 0 || *(s32 *)value_8 != ENGLAND || club_4->reputation > 500) {
                 if (club_4 == 0) {
                     REPORT_ERROR(database_source, 0x349f);
-                } else if (*(s32 *)club_4 >= club_count - nation_count * 2) {
+                } else if (club_4->id >= club_count - nation_count * 2) {
                     goto L137_l;
                 }
                 nation_4 = club_4->nation;
@@ -401,7 +401,7 @@ u32 generate_extra_staff()
                                         common_names_3 = common_names;
                                         person_name_2 = common_names_3;
                                         do {
-                                            if (*(s8 *)person_name_2 == 0) {
+                                            if (person_name_2->name[0] == 0) {
                                                 g_009b59b4 = count_5;
                                                 if (count_5 == -1) {
                                                     break;
@@ -463,10 +463,10 @@ u32 generate_extra_staff()
         do {
             club_2 = (Club *)((s32)clubs + (s32)club_3);
             nation_3 = club_2->nation;
-            if (nation_3 == 0 || *(s32 *)nation_3 != ENGLAND || club_2->reputation > 500) {
+            if (nation_3 == 0 || nation_3->id != ENGLAND || club_2->reputation > 500) {
                 if (club_2 == 0) {
                     REPORT_ERROR(database_source, 0x349f);
-                } else if (*(s32 *)club_2 >= club_count - nation_count * 2) {
+                } else if (club_2->id >= club_count - nation_count * 2) {
                     goto L157_l;
                 }
                 club_2 = (Club *)((s32)clubs + (s32)club_3);
@@ -493,7 +493,7 @@ u32 generate_extra_staff()
                             common_names_2 = common_names;
                             person_name = common_names_2;
                             do {
-                                if (*(s8 *)person_name == 0) {
+                                if (person_name->name[0] == 0) {
                                     g_009b59b4 = count;
                                     if (count == -1) {
                                         break;

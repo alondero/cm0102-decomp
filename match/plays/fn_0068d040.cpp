@@ -2,21 +2,21 @@
 
 u32 CompScreens::delete_all_items()
 {
-    s32 self = (s32)this;
-    s32 node;
-    s32 next;
-    s32 result = *(s32 *)(self + 2);
+    CompScreens *self = this;
+    ListNode *node;
+    ListNode *next;
+    ListNode *result = (ListNode *)self->field_2;
     if (result != 0) {
         do {
-            node = *(s32 *)(self + 2);
-            next = *(s32 *)(node + 6);
+            node = (ListNode *)self->field_2;
+            next = node->field_6;
             if (node != 0) {
-                ((ListNode *)node)->delete_item();
-                node = (s32)delete_object(node);
+                node->delete_item();
+                node = (ListNode *)(s32)delete_object((s32)node);
             }
-            *(s32 *)(self + 2) = next;
+            self->field_2 = (s32)next;
         } while (next != 0);
-        return node;
+        return (s32)node;
     }
-    return result;
+    return (s32)result;
 }

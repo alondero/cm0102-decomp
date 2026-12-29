@@ -7,7 +7,7 @@ u32 League::update_runners_up_table()
 {
     s32 result;
     WcAsiaLeague *mini_league;
-    s32 table;
+    League *table;
     Date first_date(*(s16 *)this->fixture_list, (s16)(*(s16 *)(this->fixture_list + 2) + this->year));
     Date last_date(*(s16 *)(this->round_count * 65 + (s32)this->fixture_list - 65), (s16)(*(s16 *)(this->round_count * 65 + (s32)this->fixture_list - 63) + this->year));
     s32 group = -1;
@@ -15,12 +15,12 @@ u32 League::update_runners_up_table()
         s32 offset = 0;
         for (; group <= this->last_group_index; group++) {
             if (group > -1) {
-                table = ((s32 *)this->child_stages)[group];
+                table = (League *)((s32 *)this->child_stages)[group];
             } else {
-                table = (s32)this;
+                table = this;
             }
-            ((League *)table)->clear_table(0);
-            s32 second_club = *(s32 *)((WcAsiaLeague *)table)->get_team_entry(1);
+            table->clear_table(0);
+            Club *second_club = (Club *)*(s32 *)((WcAsiaLeague *)table)->get_team_entry(1);
             s32 teams = allocate(16);
             if (teams == 0) {
                 {
@@ -34,22 +34,22 @@ u32 League::update_runners_up_table()
                 return result;
             }
             for (s32 i = 0; i < 4; i++) {
-                ((s32 *)teams)[i] = *(s32 *)*(s32 *)((WcAsiaLeague *)table)->get_team_entry(i);
+                ((s32 *)teams)[i] = ((Club *)*(s32 *)((WcAsiaLeague *)table)->get_team_entry(i))->id;
             }
-            mini_league = (WcAsiaLeague *)(u32)(new fn_0088c6d0(4, teams, -1, -1, (u32)&first_date, (u32)&last_date, *(s32 *)this->competition, this->points_for_win, this->points_for_draw, (s32)&this->sort_rules, (*(s16 *)(table + 62) - 1) * *(s16 *)(table + 62) * 2, (s32)this->match_list));
+            mini_league = (WcAsiaLeague *)new fn_0088c6d0(4, teams, -1, -1, (u32)&first_date, (u32)&last_date, this->competition->id, this->points_for_win, this->points_for_draw, (s32)&this->sort_rules, (table->team_count - 1) * table->team_count * 2, (s32)this->match_list);
             s32 j = 0;
             while (j < 4) {
-                if (*(s32 *)mini_league->get_team_entry(j) == second_club) {
-                    memcpy((s32 *)(*(s32 *)(((s32 *)this->child_stages)[this->runners_up_stage] + 177) + offset), (s32 *)(mini_league->table + j * 59), 59);
-                    *(s32 *)(*(s32 *)(((s32 *)this->child_stages)[this->runners_up_stage] + 177) + offset + 9) = 0;
+                if (*(s32 *)mini_league->get_team_entry(j) == (s32)second_club) {
+                    memcpy((s32 *)((s32)((League *)((s32 *)this->child_stages)[this->runners_up_stage])->table_entries + offset), (s32 *)(mini_league->table + j * 59), 59);
+                    *(s32 *)((s32)((League *)((s32 *)this->child_stages)[this->runners_up_stage])->table_entries + offset + 9) = 0;
                     offset += 59;
-                    *(s32 *)(*(s32 *)(((s32 *)this->child_stages)[this->runners_up_stage] + 177) + offset - 54) = 0;
+                    *(s32 *)((s32)((League *)((s32 *)this->child_stages)[this->runners_up_stage])->table_entries + offset - 54) = 0;
                     break;
                 }
                 j++;
             }
             if (mini_league != 0) {
-                ((V0_0 *)(s32)mini_league)->call(1);
+                ((V0_0 *)mini_league)->call(1);
             }
             free_memory(teams);
         }

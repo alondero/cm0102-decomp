@@ -24,15 +24,15 @@ u8 Dispute::save_dispute_file(char *save_name)
         flush_buffered((u32)&file);
         return 0;
     }
-    s32 entry_count = *(s16 *)*(s32 *)this;
+    s32 entry_count = this->field_0->field_0;
     if (write_buffered((char *)&entry_count, 4, 1, (char *)file) != 1) {
         REPORT_ERROR(dispute_source, 264);
         flush_buffered((u32)&file);
         return 0;
     }
-    *(s32 *)(*(s32 *)this + 10) = *(s32 *)(*(s32 *)this + 2);
-    for (s32 index = 0; index < *(s16 *)*(s32 *)this; index++) {
-        item = (char *)((LinkedList *)*(s32 *)this)->next_item();
+    this->field_0->field_a = this->field_0->field_2;
+    for (s32 index = 0; index < this->field_0->field_0; index++) {
+        item = (char *)this->field_0->next_item();
         if (item == 0) {
             REPORT_ERROR(dispute_source, 273);
             flush_buffered((u32)&file);

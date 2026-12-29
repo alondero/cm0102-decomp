@@ -2,8 +2,8 @@
 
 void SearchEng::destroy_search_engine()
 {
-    u32 self = (u32)this;
-    u32 value = *(u32 *)(self + 0x34);
+    SearchEng *self = this;
+    u32 value = self->results;
     if (value) {
         free_memory(value);
         return;

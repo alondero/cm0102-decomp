@@ -197,13 +197,13 @@ u32 load_truetype_glyph(Club *memory, Club *stream, s8 keep_instructions, s16 si
         if (point_total > 0) {
             do {
                 flag_index++;
-                flag = *(s8 *)(*(s32 *)stream->name + *(s32 *)stream);
+                flag = *(s8 *)(*(s32 *)stream->name + stream->id);
                 *(s8 *)(flag_index + flag_block - 1) = flag;
                 name = *(s32 *)stream->name + 1;
                 value_4 = flag & 8;
                 *(s32 *)stream->name = name;
                 if (value_4 != 0) {
-                    value_3 = *(u8 *)(name + *(s32 *)stream);
+                    value_3 = *(u8 *)(name + stream->id);
                     *(s32 *)stream->name = name + 1;
                     value = value_3 - 1;
                     if (value_3 > 0) {
@@ -232,7 +232,7 @@ u32 load_truetype_glyph(Club *memory, Club *stream, s8 keep_instructions, s16 si
             point_flags = *(s8 *)(j + flag_block);
             if ((s8)(point_flags & 2) != 0) {
                 x_position = *(s32 *)stream->name;
-                x_byte = *(u8 *)(x_position + *(s32 *)stream);
+                x_byte = *(u8 *)(x_position + stream->id);
                 if ((s8)(point_flags & 16) != 0) {
                     x_value += x_byte;
                     *(s32 *)stream->name = x_position + 1;
@@ -242,7 +242,7 @@ u32 load_truetype_glyph(Club *memory, Club *stream, s8 keep_instructions, s16 si
                 }
             } else if ((s8)(point_flags & 16) == 0) {
                 x_offset = *(s32 *)stream->name;
-                x_base = *(s32 *)stream;
+                x_base = stream->id;
                 x_high = *(u8 *)(x_base + x_offset);
                 x_offset++;
                 *(s32 *)stream->name = x_offset;
@@ -261,7 +261,7 @@ u32 load_truetype_glyph(Club *memory, Club *stream, s8 keep_instructions, s16 si
             *(s8 *)(flag_block + k) = y_flags & 1;
             if (is_short != 0) {
                 y_position = *(s32 *)stream->name;
-                y_byte = *(u8 *)(*(s32 *)stream + y_position);
+                y_byte = *(u8 *)(stream->id + y_position);
                 if ((s8)(y_flags & 32) != 0) {
                     y_value += y_byte;
                     *(s32 *)stream->name = y_position + 1;
@@ -271,7 +271,7 @@ u32 load_truetype_glyph(Club *memory, Club *stream, s8 keep_instructions, s16 si
                 }
             } else if ((s8)(y_flags & 32) == 0) {
                 y_offset = *(s32 *)stream->name;
-                y_base = *(s32 *)stream;
+                y_base = stream->id;
                 y_high = *(u8 *)(y_base + y_offset);
                 y_offset++;
                 *(s32 *)stream->name = y_offset;

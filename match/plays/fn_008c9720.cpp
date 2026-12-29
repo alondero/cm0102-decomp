@@ -157,7 +157,7 @@ void TransferManager::move_player_to_club(Person *person, Club *club, s32 offer)
     ContractManager *contract_manager_2_2;
     Club *team;
     s8 club_job_2;
-    s32 team_nation;
+    Nation *team_nation;
     Club *old_contract;
     Notes *manager_store;
     Person *manager_2;
@@ -184,7 +184,7 @@ void TransferManager::move_player_to_club(Person *person, Club *club, s32 offer)
             }
         }
     }
-    contract = (s32)contract_manager_2->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)club);
+    contract = (s32)contract_manager_2->find_offer((Club *)person->id, (Club *)club->id);
     if (contract == 0) {
         ((StaffContracts *)&o_frame_4c)->set_offer_terms(person, club, -1, -1, 11, 0, 0);
         *(s8 *)((u8 *)&o_frame_4c + 0x69) = 11;
@@ -193,7 +193,7 @@ void TransferManager::move_player_to_club(Person *person, Club *club, s32 offer)
     }
     }
     if (person->national_job == 5) {
-        team_nation = (s32)person->national_job_nation;
+        team_nation = person->national_job_nation;
         if (team_nation != 0 && *(s8 *)(offer + 17) != 9) {
             manager_manager->remove_manager((Club *)team_nation, 4, 0, 0);
         }
@@ -207,11 +207,11 @@ void TransferManager::move_player_to_club(Person *person, Club *club, s32 offer)
     }
     Held1d held1d;
     contract_manager_2_2 = contract_manager_2;
-    *(s32 *)((u8 *)&held1d + 16) = *(s32 *)club;
+    *(s32 *)((u8 *)&held1d + 16) = club->id;
     if (club_unless_5(person) != 0) {
         seller_contract = contract_manager_2->find_contract(person);
         found_contract = seller_contract;
-        if (seller_contract != 0 && ((Bits0_6 *)(s32)&seller_contract->nation_contract_expires.leap)->field != 5) {
+        if (seller_contract != 0 && ((Bits0_6 *)&seller_contract->nation_contract_expires.leap)->field != 5) {
             *(s32 *)((u8 *)&held1d + 20) = *(s32 *)&clubs[(s32)seller_contract->first_name];
         } else {
             *(s32 *)((u8 *)&held1d + 20) = *(s32 *)0;
@@ -219,9 +219,9 @@ void TransferManager::move_player_to_club(Person *person, Club *club, s32 offer)
     } else {
         *(s32 *)((u8 *)&held1d + 20) = -1;
     }
-    Date result_2 = ((ClubRecords2 *)(u32)((u8 *)&held1d + 29))->copy_date(&game_date);
+    Date result_2 = ((ClubRecords2 *)((u8 *)&held1d + 29))->copy_date(&game_date);
     first_name = person->first_name;
-    *(s32 *)&held1d = *(s32 *)person;
+    *(s32 *)&held1d = person->id;
     second_name = person->second_name;
     *(s32 *)((u8 *)&held1d + 4) = first_name->id;
     common_name = person->common_name;
@@ -243,7 +243,7 @@ L35_l:;
     if (is_player_job(*(s8 *)(offer + 17)) == 0) {
         *(s8 *)((u8 *)&held1d + 28) = 5;
     }
-    if (*(s32 *)person == *(s32 *)(offer + 12)) {
+    if (person->id == *(s32 *)(offer + 12)) {
         *(s32 *)((u8 *)&held1d + 24) = *(s32 *)(offer + 27);
     } else {
         *(s32 *)((u8 *)&held1d + 24) = 0;
@@ -259,13 +259,13 @@ L35_l:;
         }
     }
     add_past_transfer((u32)&held1d);
-    squad_2 = *(s32 *)club * 9 + (s32)this->player_search->club_budgets;
+    squad_2 = club->id * 9 + (s32)this->player_search->club_budgets;
     was_listed = 0;
     if (is_managed_by_human(club, 0, 1, 0, 0) == 0) {
         was_listed = 0;
         if (squad_2 != 0) {
             squad_records = *(s32 *)squad_2;
-            person_id = *(s32 *)person;
+            person_id = person->id;
             i = 0;
             while (i < 25) {
                 record = i * 37 + squad_records;
@@ -324,7 +324,7 @@ L35_l:;
     if (is_managed_by_human(club, 1, 1, 0, 0) != 0 && ((ScoutManager *)*(s32 *)&scout_manager)->is_person_searched(person, club->manager) != 0) {
         ((ScoutManager *)*(s32 *)&scout_manager)->remove_from_search(person, club->manager);
     }
-    *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) & 239;
+    *(s8 *)((s32)this->person_flags + person->id * 8) = *(s8 *)((s32)this->person_flags + person->id * 8) & 239;
     if (contract_manager_2->find_second_contract(person) != 0) {
         if (club != person->club && get_linked_club(club, 0, 1) != person->club) {
             contract_manager_2->end_loan_spell(person);
@@ -400,7 +400,7 @@ L121_l:;
             person->squad_selected_for = 0;
         }
         if (value_39 == 0) {
-            ((T *)player_stats)->archive_season_stats((s32)person, *(s32 *)((u8 *)&held1d + 24), (s8)(*(s8 *)((u8 *)&held1d + 28) == 1), 0, *(s32 *)club, is_exchange);
+            ((T *)player_stats)->archive_season_stats((s32)person, *(s32 *)((u8 *)&held1d + 24), (s8)(*(s8 *)((u8 *)&held1d + 28) == 1), 0, club->id, is_exchange);
         }
     }
     if (club_of(person) != 0) {
@@ -408,7 +408,7 @@ L121_l:;
         count = 4;
         do {
             value_37 = value_36 + 5;
-            value_35 = (s32)person_contract_index + *(s32 *)person * 79 + value_36;
+            value_35 = (s32)person_contract_index + person->id * 79 + value_36;
             value_34 = value_35 + 19;
             value_38 = value_35 + 14;
             count--;
@@ -417,12 +417,12 @@ L121_l:;
             value_36 = value_37;
         } while (count != 0);
         value_33 = (s32)club_of(person);
-        *(s32 *)(*(s32 *)person * 79 + (s32)person_contract_index + 34) = *(s32 *)value_33;
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 38) = game_year - *(s8 *)&person->joined_club.year;
+        *(s32 *)(person->id * 79 + (s32)person_contract_index + 34) = *(s32 *)value_33;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 38) = game_year - *(s8 *)&person->joined_club.year;
     }
     if (person->club != 0) {
         if (has_first_contract_flag(person, 0) == 0) {
-            *(s8 *)(*(s32 *)person->club * 9 + (s32)this->player_search->club_budgets + 8) = 100;
+            *(s8 *)(person->club->id * 9 + (s32)this->player_search->club_budgets + 8) = 100;
         }
         tactics_manager->remove_player_from_tactics(person->club, person, 1, 1);
         tactics_manager->remove_player_from_tactics(person->club, person, 0, 1);
@@ -464,7 +464,7 @@ L121_l:;
         }
     }
     if (person->player != 0 && is_player_job(person->club_job) != 0) {
-        if (*(s32 *)person == *(s32 *)(offer + 12)) {
+        if (person->id == *(s32 *)(offer + 12)) {
             total_value = ((TransferOffer2 *)offer)->get_total_value(0, 0, 0, 1);
         } else {
             total_value = contract_manager_2->calculate_player_value(person, club, 0, -1, 0);
@@ -567,7 +567,7 @@ L121_l:;
         if (value_18 > 100) {
             value_18 = 100;
         }
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 10) += value_18;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 10) += value_18;
         player_2 = person->player;
         if (club->nation == person->nation) {
             home_reputation = player_2->home_reputation;
@@ -639,8 +639,8 @@ L121_l:;
 L238_l:;
     ;
     update_work_permit(person, club);
-    *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 207;
-    *(s8 *)((s32)this->person_flags + *(s32 *)person * 8 + 7) = person->international_caps;
+    *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) & 207;
+    *(s8 *)((s32)this->person_flags + person->id * 8 + 7) = person->international_caps;
     ((Awol *)(T *)g_00ad9c6c)->return_from_awol(person);
     ((T *)g_00b6b7c8)->apply_departure_reaction((s32)person, (s32)club, (s32)old_club, was_key_player);
 }

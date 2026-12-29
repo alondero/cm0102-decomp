@@ -80,7 +80,7 @@ char *NationalTeams::format_squad_request_news(s32 news, s32 full, CompText *com
         }
     L7_l:;
         ;
-        strcpy(frame.out, (char *)(s8 *)(first_club + 56));
+        strcpy(frame.out, (char *)(first_club + 56));
     L18_l:;
         ;
         team_offset = team_id * 581;

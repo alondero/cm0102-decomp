@@ -24,7 +24,7 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
             if (result_2 != 0) {
                 s32 screen_surface_3 = screen_surface;
                 frame.values[0] = 108;
-                result = (char *)(((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_3 + 100))(screen_surface_3, (u32)frame.rect, (u32)frame.values, 33, 0));
+                result = (char *)((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_3 + 100))(screen_surface_3, (u32)frame.rect, (u32)frame.values, 33, 0);
                 if (result == 0) {
                     s32 count = frame.rect[1];
                     s32 value_5 = frame.values[9];
@@ -62,7 +62,7 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
                             count++;
                         } while (count <= frame.rect[3]);
                     }
-                    return (char *)(((s32 (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0));
+                    return (char *)((s32 (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
                 }
                 return result;
             }

@@ -39,7 +39,7 @@ s32 run_squad_confirm_click(s32 widget)
             List fixtures;
             Date match_date((s16)screens.get_page_value(6), (s16)screens.get_page_value(7));
             Date day_before = ((T *)&match_date)->fn_0054c8e0(1);
-            fixture_manager->collect_club_fixtures(*(s32 *)&day_before, *(s32 *)&day_before.year, *(s32 *)&match_date, *(s32 *)&match_date.year, *(s32 *)team, (LinkedList *)&fixtures, -1, -2, -1);
+            fixture_manager->collect_club_fixtures(*(s32 *)&day_before, *(s32 *)&day_before.year, *(s32 *)&match_date, *(s32 *)&match_date.year, team->id, (LinkedList *)&fixtures, -1, -2, -1);
             *(s32 *)((u8 *)&fixtures + 10) = *(s32 *)((u8 *)&fixtures + 2);
             s32 fixture = ((LinkedList *)&fixtures)->next_item();
             if (fixture != 0) {

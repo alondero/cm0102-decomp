@@ -2,24 +2,24 @@
 
 u32 PlayerSearch::clear_results(u32 flag)
 {
-    u32 self = (u32)this;
+    PlayerSearch *self = this;
     char *p;
-    p = (char *)*(u32 *)(self + 0x1ee);
+    p = self->results;
     if (p) {
         free_memory((s32)p);
-        *(u32 *)(self + 0x1ee) = 0;
+        self->results = 0;
     }
-    s32 n = *(s32 *)(self + 0x190);
-    *(u32 *)(self + 0x1f2) = 0;
-    *(u32 *)(self + 0x1f6) = 0;
-    *(u32 *)(self + 0x2a4) = 0;
+    s32 n = self->club_index;
+    self->result_capacity = 0;
+    self->result_count = 0;
+    self->field_2a4 = 0;
     if (n > -1 && flag) {
-        p = (char *)*(u32 *)(self + 0x170);
+        p = self->club_report;
         if (p) {
-            *(u32 *)(self + 0x190) = 0xffffffffu;
+            self->club_index = 0xffffffffu;
             report_list.remove_matching_item(p);
-            delete_object((s32)(void *)p);
-            *(u32 *)(self + 0x170) = 0;
+            delete_object((s32)p);
+            self->club_report = 0;
         }
     }
     return 1;

@@ -38,7 +38,7 @@ void TeamAward::send_team_award_news()
                 }
                 ((NewsObject *)&message)->set_value(0, this->field_d);
                 ((NewsObject *)&message)->set_value(1, this->field_11);
-                ((NewsObject *)&message)->set_value(2, *(u16 *)&this->field_244);
+                ((NewsObject *)&message)->set_value(2, (u16)this->field_244);
                 ((NewsObject *)&message)->set_value(3, this->field_24c);
                 s32 left = count;
                 ((NewsObject *)&message)->set_value(4, left);

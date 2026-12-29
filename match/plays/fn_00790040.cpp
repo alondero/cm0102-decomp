@@ -23,7 +23,7 @@ s32 NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is
             s32 value = NORWEGIAN_FIRST_DIVISION;
             division = (Club *)&all_clubs->division;
             do {
-                s32 value_2 = *(s32 *)division;
+                s32 value_2 = division->id;
                 if (value_2 != 0 && *(s32 *)value_2 == value) {
                     division_teams++;
                 }

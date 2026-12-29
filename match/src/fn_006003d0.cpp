@@ -26,9 +26,9 @@ void HumanManager::remove_player_note(Person *player, s32 manager)
             REPORT_ERROR(human_manager_source, 2574);
             return;
         }
-        Store_ *store = (Store_ *)(value * 0xa6ef + *(s32 *)this);
+        Store_ *store = (Store_ *)(value * 0xa6ef + this->field_0);
         if (store->rows != 0) {
-            s32 id = *(s32 *)player;
+            s32 id = player->id;
             key.flag = 0;
             key.id = id;
             s32 found = here::fn_00946464((u32)&key, (s32)store->rows, store->count, 30, (u32)compare_indexed_records);

@@ -38,7 +38,7 @@ void open_ban_news_page(Person *person, s32 news_index)
         screens.set_page_value(1, person_2->first_name->id, 0);
         screens.set_page_value(2, person_2->second_name->id, 0);
         screens.set_page_value(3, person_2->common_name->id, 0);
-        screens.set_page_value(4, *(s32 *)person_2, 0);
+        screens.set_page_value(4, person_2->id, 0);
         screens.set_page_value(5, *(s8 *)&text[9], 0);
         screens.set_page_value(6, *(s16 *)&text[14], 0);
         screens.set_page_value(8, value_2, 0);

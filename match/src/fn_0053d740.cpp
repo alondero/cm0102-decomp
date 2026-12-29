@@ -6,14 +6,14 @@ u32 is_eu_person(Person *person, Nation *nation)
     Nation *other_nation;
     first_nation = person->nation;
     if (first_nation->group_membership != 2) {
-        s32 value = *(s32 *)first_nation;
+        s32 value = first_nation->id;
         if (value != SWITZERLAND) {
             other_nation = person->second_nation;
             if (other_nation != 0 && other_nation->group_membership == 2) {
                 return 1;
             }
             if (nation != 0) {
-                s32 value_2 = *(s32 *)nation;
+                s32 value_2 = nation->id;
                 if (value_2 == GERMANY && first_nation->continent == &continents[EUROPE]) {
                     return 1;
                 }

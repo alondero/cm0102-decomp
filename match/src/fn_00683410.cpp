@@ -19,7 +19,7 @@ s32 compare_table_rows_by_name(s32 left, s32 right)
             if (result == 0) {
                 s32 value_4 = *(s32 *)right;
                 s32 value_5 = *(s32 *)left;
-                return strcmp((char *)(s8 *)(value_5 + 4), (char *)(s8 *)(value_4 + 4));
+                return strcmp((char *)(value_5 + 4), (char *)(value_4 + 4));
             }
             return result;
         }

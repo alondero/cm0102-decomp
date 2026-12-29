@@ -16,19 +16,19 @@ void TransferManager::post_loan_date_news(TransferOffer *offer, StaffContracts *
     s8 club_count_2 = collect_interested_clubs(offer, 95, (u32)clubs_2, 30);
     if (club_count_2 != 0) {
         Message news(4022, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
         ((NewsObject *)&news)->set_value(4, (s32)offer->buying_club_id);
         contract = contract_manager_2->find_contract(person);
         found_contract = contract;
-        if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+        if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
             own_club = &clubs[(s32)contract->first_name];
         } else {
             own_club = 0;
         }
-        ((NewsObject *)&news)->set_value(5, *(s32 *)own_club);
+        ((NewsObject *)&news)->set_value(5, own_club->id);
         ((NewsObject *)&news)->set_value(7, 0);
         ((NewsObject *)&news)->set_value(8, loan_terms->expiry_date);
         ((NewsObject *)&news)->set_value(9, loan_terms->expiry_year);

@@ -18,14 +18,14 @@ u8 Notes::save_notes(char *save_file)
     }
     s32 manager_index = 0;
     while (manager_index < 16) {
-        s32 entry_count = *(s16 *)*self;
+        s32 entry_count = ((LinkedList *)*self)->field_0;
         if (write_buffered((char *)&entry_count, 4, 1, (char *)file) != 1) {
             REPORT_ERROR(notes_source, 196);
             flush_buffered((u32)&file);
             return 0;
         }
-        *(s32 *)(*self + 10) = *(s32 *)(*self + 2);
-        for (s32 i = 0; i < *(s16 *)*self; i++) {
+        ((LinkedList *)*self)->field_a = ((LinkedList *)*self)->field_2;
+        for (s32 i = 0; i < ((LinkedList *)*self)->field_0; i++) {
             note = (char *)((LinkedList *)*self)->next_item();
             if (note == 0) {
                 REPORT_ERROR(notes_source, 206);
@@ -38,14 +38,14 @@ u8 Notes::save_notes(char *save_file)
                 return 0;
             }
         }
-        entry_count = *(s16 *)self[1];
+        entry_count = ((LinkedList *)self[1])->field_0;
         if (write_buffered((char *)&entry_count, 4, 1, (char *)file) != 1) {
             REPORT_ERROR(notes_source, 221);
             flush_buffered((u32)&file);
             return 0;
         }
-        *(s32 *)(self[1] + 10) = *(s32 *)(self[1] + 2);
-        for (s32 j = 0; j < *(s16 *)self[1]; j++) {
+        ((LinkedList *)self[1])->field_a = ((LinkedList *)self[1])->field_2;
+        for (s32 j = 0; j < ((LinkedList *)self[1])->field_0; j++) {
             reminder = (char *)((LinkedList *)self[1])->next_item();
             if (reminder == 0) {
                 REPORT_ERROR(notes_source, 231);

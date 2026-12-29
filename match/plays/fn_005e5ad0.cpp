@@ -36,7 +36,7 @@ s32 get_text_width(s16 font, s32 value)
         if (font == -1) {
             return 0;
         }
-        if ((u32)out != 0) {
+        if (out != 0) {
             value_4 = out[0];
             value_3 = value_4;
             result = 0;

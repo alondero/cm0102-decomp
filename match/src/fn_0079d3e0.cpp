@@ -2,12 +2,12 @@
 
 float OfficialsManager::get_official_rating(u32 key)
 {
-    u32 self = (u32)this;
+    OfficialsManager *self = this;
     char *base;
     if (key == 0) {
         return g_00969084;
     }
     u32 index = *(u32 *)key;
-    base = (char *)*(u32 *)self;
+    base = self->field_0;
     return *(float *)((u32)base + index * 17u + 4u);
 }

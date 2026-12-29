@@ -2,10 +2,10 @@
 
 BraRegMinasGerais *BraRegMinasGerais::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((BraRegMinasGerais *)self)->destroy_2();
+    BraRegMinasGerais *self = this;
+    self->destroy_2();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (BraRegMinasGerais *)self;
+    return self;
 }

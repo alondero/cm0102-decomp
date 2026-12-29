@@ -44,7 +44,7 @@ u32 ContractManager::add_decision_date(Person *person, Date *date, s8 period, s8
             if (person == 0) {
                 value_3 = 0;
             } else {
-                person_count_2 = *(s32 *)person;
+                person_count_2 = person->id;
                 if (person_count_2 >= person_count) {
                     value_3 = 0;
                 } else {
@@ -52,7 +52,7 @@ u32 ContractManager::add_decision_date(Person *person, Date *date, s8 period, s8
                     if (value_4 < 0) {
                         value_3 = 0;
                     } else {
-                        value_3 = value_4 * 80 + *(s32 *)this;
+                        value_3 = value_4 * 80 + (s32)this->field_0;
                     }
                 }
             }
@@ -63,7 +63,7 @@ u32 ContractManager::add_decision_date(Person *person, Date *date, s8 period, s8
             }
             if (value_2 > 150) {
                 value = *(s32 *)text;
-                *(s32 *)((s32)this->decisions + this->decision_count * 14) = *(s32 *)person;
+                *(s32 *)((s32)this->decisions + this->decision_count * 14) = person->id;
                 {
                     char text_2[8];
                     ((T *)((s32)this->decisions + this->decision_count * 14 + 4))->copy_date((u32)text_2, ((T *)date)->fn_0054c8e0((u32)text, (u8)value * 90 / 200));
@@ -76,7 +76,7 @@ u32 ContractManager::add_decision_date(Person *person, Date *date, s8 period, s8
         value = *(s32 *)text;
     L19_l:;
         ;
-        *(s32 *)((s32)this->decisions + this->decision_count * 14) = *(s32 *)person;
+        *(s32 *)((s32)this->decisions + this->decision_count * 14) = person->id;
         {
             char text_3[8];
             ((T *)((s32)this->decisions + this->decision_count * 14 + 4))->copy_date((u32)text, ((T *)date)->fn_0054c8e0((u32)text_3, (u8)value * 50 / 200));
@@ -86,7 +86,7 @@ u32 ContractManager::add_decision_date(Person *person, Date *date, s8 period, s8
     }
 L20_l:;
     ;
-    *(s32 *)((s32)this->decisions + this->decision_count * 14) = *(s32 *)person;
+    *(s32 *)((s32)this->decisions + this->decision_count * 14) = person->id;
     *(s8 *)((s32)this->decisions + this->decision_count * 14 + 12) = period;
     {
         char text_4[8];

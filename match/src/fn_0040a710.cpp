@@ -20,7 +20,7 @@ void ArgentinaRules::reset_counts_on_window(s32 date)
         club = clubs;
         for (s32 index = 0; index < club_count; index = index + 1, club = club + 1) {
             if (club->nation == this->field_a) {
-                *(s8 *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) = 0;
+                *(s8 *)(club->id * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) = 0;
             }
         }
     }

@@ -13,6 +13,6 @@ void Awol::end_awol_record(s32 record)
         if ((s8)(*(s8 *)((s32)this->person_flags + *(s32 *)record) | 1) != 0) {
             *(s8 *)((s32)this->person_flags + *(s32 *)record) = *(s8 *)((s32)this->person_flags + *(s32 *)record) ^ 1;
         }
-        ((LinkedList *)*(s32 *)this)->remove_matching_item((char *)record);
+        this->field_0->remove_matching_item((char *)record);
     }
 }

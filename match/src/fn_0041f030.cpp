@@ -32,7 +32,7 @@ fn_0041f030_0041f280::fn_0041f030_0041f280(s16 year, s32 id)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(bel_second_source, 100);
                     } else {
-                        compstats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        compstats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = compstats;
                         if (compstats == 0) {
                             REPORT_ERROR(bel_second_source, 107);

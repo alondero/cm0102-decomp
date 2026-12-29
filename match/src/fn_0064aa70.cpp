@@ -30,8 +30,8 @@ fn_0064aa70_0064acc0::fn_0064aa70_0064acc0(s16 year, s32 competition)
                     if (((League *)self)->clear_table(0) == 0) {
                         REPORT_ERROR(ita_ser_c1a_source, 99);
                     } else {
-                        s32 value = (u32)(new fn_0049ee70(self));
-                        *(s32 *)(self + 8) = value;
+                        CompStats *value = (CompStats *)new fn_0049ee70(self);
+                        *(s32 *)(self + 8) = (s32)value;
                         if (value == 0) {
                             REPORT_ERROR(ita_ser_c1a_source, 106);
                         } else {

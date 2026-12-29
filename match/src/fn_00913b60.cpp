@@ -20,8 +20,8 @@ void WcAsiaLeague::build_third_round()
         *teams = *(s32 *)((WcAsiaLeague *)*(s32 *)(this->stages + 36))->get_team_entry(1);
         teams[1] = *(s32 *)((WcAsiaLeague *)*(s32 *)(this->stages + 40))->get_team_entry(1);
     }
-    s32 fixtures = ((V3c_0 *)(s32)this)->call(11, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
-    *(s32 *)(this->stages + 44) = (s32)(u32)(new fn_00522e00((s32)this, 2, (s32)teams, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 11, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
+    s32 fixtures = ((V3c_0 *)this)->call(11, (u32)&frame__0, (u32)&frame__4, 0);
+    *(s32 *)(this->stages + 44) = (s32)new fn_00522e00((s32)this, 2, (s32)teams, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 11, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     free_memory((s32)teams);
     free_memory(fixtures);
     cup = (Cup *)*(s32 *)(this->stages + 44);

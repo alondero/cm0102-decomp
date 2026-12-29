@@ -2,57 +2,57 @@
 
 u32 League::setup_fra_second_league()
 {
-    u32 self = (u32)this;
+    League *self = this;
     char scratch[512];
     char *allocation;
     Club *club;
     Competition *competition;
     Competition *base;
-    *(u16 *)(self + 0x3e) = 20;
+    self->team_count = 20;
     u8 found = 0;
     allocation = (char *)allocate(0x49c);
-    *(u32 *)(self + 0xb1) = (u32)allocation;
+    self->table_entries = allocation;
     if (!allocation) {
         split_path(fra_second_source, 0, 0, &scratch[256], scratch);
         print_to_text(message_text, error_format, version_text(), &scratch[256], scratch, 0x171);
         show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
         return 0;
     }
-    u32 count = *(u32 *)&club_count;
+    u32 count = club_count;
     club = clubs;
     u32 scanned = 0;
     if ((s32)count > 0) {
         do {
             competition = club->division;
             if (competition) {
-                u32 id = *(u32 *)competition;
-                u32 target = *(u32 *)&FRENCH_SECOND_DIVISION;
+                u32 id = competition->id;
+                u32 target = FRENCH_SECOND_DIVISION;
                 if (id == target) {
-                    ((League *)self)->set_table_entry(found++, club, 0, 0);
-                    if ((u16)(s16)(s8)found == *(u16 *)(self + 0x3e)) {
+                    self->set_table_entry(found++, club, 0, 0);
+                    if ((u16)(s16)(s8)found == (u16)self->team_count) {
                         break;
                     }
                 }
             }
-            count = *(u32 *)&club_count;
+            count = club_count;
             ++scanned;
             club++;
         } while ((s32)(s16)scanned < (s32)count);
     }
-    if ((u16)(s16)(s8)found != *(u16 *)(self + 0x3e)) {
+    if ((u16)(s16)(s8)found != (u16)self->team_count) {
         return 0;
     }
-    *(u32 *)(self + 0x28) = 0;
-    *(u8 *)(self + 0xe1) = 2;
-    u32 id_2 = *(u32 *)&FRENCH_FIRST_DIVISION;
+    self->prize_pool = 0;
+    self->field_e1 = 2;
+    u32 id_2 = FRENCH_FIRST_DIVISION;
     base = competitions;
-    ((League *)self)->pay_each_club(0x1e8480, &base[id_2]);
-    id_2 = *(u32 *)&FRENCH_SECOND_DIVISION;
+    self->pay_each_club(0x1e8480, &base[id_2]);
+    id_2 = FRENCH_SECOND_DIVISION;
     base = competitions;
-    ((League *)self)->pay_each_club(0x16e360, &base[id_2]);
-    id_2 = *(u32 *)&FRENCH_NATIONAL;
+    self->pay_each_club(0x16e360, &base[id_2]);
+    id_2 = FRENCH_NATIONAL;
     base = competitions;
-    ((League *)self)->pay_each_club(0x16e360, &base[id_2]);
+    self->pay_each_club(0x16e360, &base[id_2]);
     return 1;
 }

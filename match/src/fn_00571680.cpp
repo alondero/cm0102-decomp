@@ -30,7 +30,7 @@ fn_00571680_005718c0::fn_00571680_005718c0(s16 year, s32 competition)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(eng_first_source, 96);
                     } else {
-                        comp_stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = comp_stats;
                         if (comp_stats == 0) {
                             REPORT_ERROR(eng_first_source, 104);

@@ -46,7 +46,7 @@ fn_007e9420::~fn_007e9420()
     block = (char *)*(u32 *)(cup + 8);
     if (block != 0) {
         ((T *)block)->fn_0049f450();
-        delete_object((s32)(void *)block);
+        delete_object((s32)block);
     }
     count = *(s32 *)(cup + 48);
     i = 0;
@@ -54,7 +54,7 @@ fn_007e9420::~fn_007e9420()
         do {
             elem = ((u32 *)*(u32 *)(cup + 12))[i];
             if (elem != 0) {
-                ((V0_0 *)(u8 *)elem)->call(1);
+                ((V0_0 *)elem)->call(1);
             }
             count = *(s32 *)(cup + 48);
             i++;

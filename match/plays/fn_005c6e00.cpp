@@ -27,7 +27,7 @@ Club *Friendly::create_friendly_slot(Club *club, s8 kind, ClubRecords2 *date_rec
             *(s32 *)(slot + 45) = 0;
             *(s16 *)(slot + 15) = match_a;
             flags = (s8 *)(slot + 37);
-            strcpy((char *)(s8 *)(slot + 49), name);
+            strcpy((char *)(slot + 49), name);
             club_list = (s32 *)(slot + 21);
             s32 count_2 = 4;
             do {

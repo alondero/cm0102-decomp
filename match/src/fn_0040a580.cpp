@@ -17,6 +17,6 @@ fn_0040a580::fn_0040a580(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 v
     : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
 {
     u32 self = (u32)this;
-    ((ArgentinaRules *)(u8 *)self)->create_transfer_windows();
+    ((ArgentinaRules *)self)->create_transfer_windows();
     *(u8 *)(self + 0x13u) = 0x14;
 }

@@ -22,7 +22,7 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
         char out_2[2000];
         char text[10000];
     } frame;
-    s32 self = (s32)this;
+    TacticsScreens *self = this;
     s8 count;
     s8 value_2;
     Person *person;
@@ -52,8 +52,8 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
     s32 incoming;
     s8 subs_made;
     ((CompUtil *)value)->clear_comp_text();
-    if (*(s32 *)(self + 4) != 0) {
-        subs_made = *(s8 *)(self + 0x4a1f);
+    if (self->match_engine != 0) {
+        subs_made = self->field_4a1f;
         frame.text[0] = 0;
         if (subs_made > 3) {
             {
@@ -68,29 +68,29 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
             i = 0;
             if (subs_made > 0) {
                 do {
-                    pointer = (s8 *)(i + self);
-                    incoming = self + *(s8 *)(i + self + 0x4a0d) * 446 + 0x2735;
-                    if (*(s32 *)(self + 8) == 0 && squad_numbers->has_numbered_squad((Club *)*(s32 *)self, 0) != 0) {
-                        on_number = abs(((T *)squad_numbers)->fn_0085a760(*(s32 *)(incoming + 105), *(s32 *)self));
+                    pointer = (s8 *)(i + (s32)self);
+                    incoming = (s32)self + *(s8 *)(i + (s32)self + 0x4a0d) * 446 + 0x2735;
+                    if (self->field_8 == 0 && squad_numbers->has_numbered_squad(self->field_0, 0) != 0) {
+                        on_number = abs(((T *)squad_numbers)->fn_0085a760(*(s32 *)(incoming + 105), (s32)self->field_0));
                     } else {
                         on_number = pointer[18957] + 1;
                     }
                     {
                         char out_3[200];
                         format_person_name((Person *)*(s32 *)(incoming + 105), out_3, 200, 1);
-                        if (is_human_club((Club *)*(s32 *)self) != 0) {
+                        if (is_human_club(self->field_0) != 0) {
                             ((CompText *)value)->add_replacement(out_3, 2012, *(s32 *)(incoming + 105));
                         } else {
                             ((CompText *)value)->add_replacement(out_3, 2007, *(s32 *)(incoming + 105));
                         }
-                        value_10 = self + pointer[18966] * 446 + 0x2735;
-                        if (*(s32 *)(self + 8) == 0 && squad_numbers->has_numbered_squad((Club *)*(s32 *)self, 0) != 0) {
-                            off_number = abs(((T *)squad_numbers)->fn_0085a760(*(s32 *)(value_10 + 105), *(s32 *)self));
+                        value_10 = (s32)self + pointer[18966] * 446 + 0x2735;
+                        if (self->field_8 == 0 && squad_numbers->has_numbered_squad(self->field_0, 0) != 0) {
+                            off_number = abs(((T *)squad_numbers)->fn_0085a760(*(s32 *)(value_10 + 105), (s32)self->field_0));
                         } else {
                             off_number = pointer[18966] + 1;
                         }
                         format_person_name((Person *)*(s32 *)(value_10 + 105), frame.out, 200, 1);
-                        if (is_human_club((Club *)*(s32 *)self) != 0) {
+                        if (is_human_club(self->field_0) != 0) {
                             ((CompText *)value)->add_replacement(frame.out, 2012, *(s32 *)(value_10 + 105));
                         } else {
                             ((CompText *)value)->add_replacement(frame.out, 2007, *(s32 *)(value_10 + 105));
@@ -102,13 +102,13 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
                     }
                     strcat(frame.text, text_buffer);
                     i = i + 1;
-                } while (i < *(s8 *)(self + 0x4a1f));
+                } while (i < self->field_4a1f);
             }
         }
         shirt_2 = 0;
         while (shirt_2 < 20) {
             shirt_person_2 = (Person *)((T *)self)->get_shirt_person(shirt_2, 0);
-            if (shirt_person_2 != 0 && *(s32 *)shirt_person_2 == *(s32 *)(self + 0x4a20)) {
+            if (shirt_person_2 != 0 && shirt_person_2->id == self->captain_id) {
                 goto L32_l;
             }
             shirt_2 = shirt_2 + 1;
@@ -118,13 +118,13 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
         ;
         if (((T *)self)->get_shirt_position(shirt_2, 0, 0) == 0) {
             best_shirt = -1;
-            if (*(s32 *)(self + 4) != 0) {
+            if (self->match_engine != 0) {
                 best_score = 0;
                 value_9 = 0;
-                match_pl = (MatchPl *)(self + 0x2735);
+                match_pl = (MatchPl *)((s32)self + 0x2735);
                 do {
                     if (match_pl->position_slot >= 0) {
-                        result = rate_captain_suitability(0, match_pl, (Club *)*(s32 *)self);
+                        result = rate_captain_suitability(0, match_pl, self->field_0);
                         if (best_shirt == -1 || result > best_score) {
                             best_shirt = value_9;
                             best_score = result;
@@ -134,12 +134,12 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
                     value_9 = value_9 + 1;
                 } while (value_9 < 20);
                 if (best_shirt > -1) {
-                    value_8 = best_shirt * 446 + self;
+                    value_8 = best_shirt * 446 + (s32)self;
                     value_7 = value_8 + 0x2735;
                     {
                         char out_4[200];
                         format_person_name((Person *)*(s32 *)(value_8 + 0x279e), out_4, 200, 1);
-                        if (is_human_club((Club *)*(s32 *)self) != 0) {
+                        if (is_human_club(self->field_0) != 0) {
                             ((CompText *)value)->add_replacement(out_4, 2012, *(s32 *)(value_7 + 105));
                         } else {
                             ((CompText *)value)->add_replacement(out_4, 2007, *(s32 *)(value_7 + 105));
@@ -158,14 +158,14 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
         while (shirt < 20) {
             if (shirt < 0 || shirt > 19) {
                 REPORT_ERROR(tactics_screens_source, 0x1b8e);
-            } else if (*(s32 *)(self + 3553) == 0 || shirt < (s8)(((Bits0_4 *)(self + 3551))->field + 11)) {
+            } else if (self->field_de1 == 0 || shirt < (s8)(((Bits0_4 *)((s32)self + 3551))->field + 11)) {
                 shirt_position = ((T *)self)->get_shirt_position(shirt, 0, 0);
                 if (shirt_position == 0) {
                     is_shirt_off_pitch_2 = ((T *)self)->is_shirt_off_pitch(shirt, shirt_position);
                     if (is_shirt_off_pitch_2 == 0) {
                         shirt_person = (Person *)((T *)self)->get_shirt_person(shirt, is_shirt_off_pitch_2);
                         if (shirt_person != 0) {
-                            person_2 = (Person **)(self + 0x4a2c);
+                            person_2 = (Person **)((s32)self + 0x4a2c);
                             value_4 = 5;
                             do {
                                 value_5 = 2;
@@ -219,7 +219,7 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
                         }
                     }
                     strcpy(frame.arguments, frame.out_2);
-                    if (is_human_club((Club *)*(s32 *)self) != 0) {
+                    if (is_human_club(self->field_0) != 0) {
                         ((CompText *)value)->add_replacement(out_5, 2012, (s32)person);
                     } else {
                         ((CompText *)value)->add_replacement(out_5, 2007, (s32)person);
@@ -237,7 +237,7 @@ u32 TacticsScreens::build_tactics_warnings(s32 value)
             }
             strcat(frame.text, text_buffer);
         }
-        if (frame.text[0] != 0 && *(s32 *)(self + 12) != 0) {
+        if (frame.text[0] != 0 && self->field_c != 0) {
             format_text(text_buffer, g_00a8c57c);
             if (frame.text[0] != 0) {
                 strcat(frame.text, g_009ed918);

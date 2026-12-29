@@ -8,21 +8,21 @@ struct E14 { u8 p[4]; s8 f4, f5, f6, f7; s16 f8, f10, f12; };
 
 u32 T::set_table_entry(s8 slot, s32 club, s8 flag, s32 table)
 {
-    s32 self = (s32)this;
+    League *self = (League *)this;
     char unused[256];
     char unused_2[256];
     s32 result;
-    if (club != 0 && *(s8 *)(club + 100) == 3) {
-        *(s8 *)(club + 100) = 2;
+    if (club != 0 && ((Club *)club)->professional_status == 3) {
+        ((Club *)club)->professional_status = 2;
     }
-    if (*(s16 *)(self + 167) == -1 && *(s16 *)(self + 62) > 0) {
-        if (*(s16 *)(self + 62) > 50) {
+    if (self->matches_per_team == -1 && self->team_count > 0) {
+        if (self->team_count > 50) {
             REPORT_ERROR(league_source, 4073);
         }
-        *(s16 *)(self + 167) = (*(s16 *)(self + 62) - 1) * *(s16 *)(self + 60);
+        self->matches_per_team = (self->team_count - 1) * self->times_played;
     }
     if (table == 0) {
-        table = *(s32 *)(self + 177);
+        table = (s32)self->table_entries;
     }
     *(s32 *)(table + slot * 59) = club;
     *(s8 *)(table + slot * 59 + 4) = slot;
@@ -43,10 +43,10 @@ u32 T::set_table_entry(s8 slot, s32 club, s8 flag, s32 table)
     *(s8 *)(table + slot * 59 + 56) = flag;
     *(s8 *)(table + slot * 59 + 55) = -1;
     *(s8 *)(table + slot * 59 + 57) = 1;
-    *(s8 *)(table + slot * 59 + 58) = *(s8 *)(self + 62);
+    *(s8 *)(table + slot * 59 + 58) = *(s8 *)&self->team_count;
     *(s32 *)(table + slot * 59 + 5) = 0;
-    if (*(s16 *)(self + 60) > 0) {
-        s32 allocate_2 = allocate(*(s16 *)(self + 167));
+    if (self->times_played > 0) {
+        s32 allocate_2 = allocate(self->matches_per_team);
         *(s32 *)(table + slot * 59 + 9) = allocate_2;
         if (allocate_2 == 0) {
             {
@@ -63,12 +63,12 @@ u32 T::set_table_entry(s8 slot, s32 club, s8 flag, s32 table)
         *(s32 *)(table + slot * 59 + 9) = 0;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (*(s8 *)(self + 197 + i) == 0) {
+        if (*(s8 *)((s32)&self->sort_rules + i) == 0) {
             break;
         }
-        if (*(s8 *)(self + 197 + i) == 4) {
-            *(s32 *)(table + slot * 59 + 5) = allocate(*(s16 *)(self + 62) * 14 - 14);
-                for (s32 j = 0; j < *(s16 *)(self + 62) - 1; j++) {
+        if (*(s8 *)((s32)&self->sort_rules + i) == 4) {
+            *(s32 *)(table + slot * 59 + 5) = allocate(self->team_count * 14 - 14);
+                for (s32 j = 0; j < self->team_count - 1; j++) {
                     ((E14 *)*(s32 *)(table + slot * 59 + 5))[j].f4 = 0;
                     ((E14 *)*(s32 *)(table + slot * 59 + 5))[j].f5 = 0;
                     ((E14 *)*(s32 *)(table + slot * 59 + 5))[j].f4 = 0;
@@ -81,7 +81,7 @@ u32 T::set_table_entry(s8 slot, s32 club, s8 flag, s32 table)
             break;
         }
     }
-    s32 result_2 = *(s16 *)(self + 62);
+    s32 result_2 = self->team_count;
     if (slot == result_2 - 1) {
         if (*(s32 *)(table + slot * 59 + 5) != 0) {
             s32 value_3 = 0;
@@ -100,10 +100,10 @@ u32 T::set_table_entry(s8 slot, s32 club, s8 flag, s32 table)
                             }
                             value_5 = value_5 + 1;
                             value_6 = value_6 + 59;
-                        } while (value_5 < *(s16 *)(self + 62));
+                        } while (value_5 < self->team_count);
                         value_3 = value_7;
                     }
-                    result_2 = *(s16 *)(self + 62);
+                    result_2 = self->team_count;
                     value_3 = value_3 + 1;
                     value_4 = value_4 + 59;
                 } while (value_3 < result_2);

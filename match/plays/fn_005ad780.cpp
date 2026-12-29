@@ -45,11 +45,11 @@ char *FixMan::check_fixture_conflicts(s32 fixture, s32 result_code, s32 strict)
     frame.day_list[6] = 6;
     s8 competition_detail_level = get_competition_detail_level(competition_3, (Preferences *)fixture);
     frame.day_list[7] = competition_detail_level;
-    s32 value = *(s32 *)(fixture + 28);
+    Club *value = (Club *)*(s32 *)(fixture + 28);
     s32 value_2 = 8;
     value_2 = 8;
     if (value != 0) {
-        competition_2 = (Competition *)*(s32 *)(value + 87);
+        competition_2 = value->division;
         if (competition_2 != 0) {
             s8 competition_detail_level_2 = get_competition_detail_level(competition_2, 0);
             frame.codes[4] = 9;
@@ -59,9 +59,9 @@ char *FixMan::check_fixture_conflicts(s32 fixture, s32 result_code, s32 strict)
     }
     s8 value_3 = value_2;
     s8 count_2 = value_2;
-    s32 value_4 = *(s32 *)(fixture + 32);
+    Club *value_4 = (Club *)*(s32 *)(fixture + 32);
     if (value_4 != 0) {
-        competition = (Competition *)*(s32 *)(value_4 + 87);
+        competition = value_4->division;
         count_2 = value_3;
         if (competition != 0) {
             count_2 = value_2 + 1;
@@ -106,7 +106,7 @@ char *FixMan::check_fixture_conflicts(s32 fixture, s32 result_code, s32 strict)
             } while (count_3 != 0);
         }
     }
-    conflicts = (u32)(new fn_0068d020());
+    conflicts = (u32)new fn_0068d020();
     if (conflicts == 0) {
         REPORT_ERROR(fix_man_source, 3101);
         conflicts = 0;

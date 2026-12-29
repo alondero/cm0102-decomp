@@ -12,5 +12,5 @@ struct fn_0088c990 : fn_00682300 { virtual ~fn_0088c990(); virtual void fn_00685
 fn_0088c990::~fn_0088c990()
 {
     u32 *pointer = (u32 *)this;
-    ((League *)pointer)->free_table((NewsObject2 *)(u8 *)0);
+    ((League *)pointer)->free_table((NewsObject2 *)0);
 }

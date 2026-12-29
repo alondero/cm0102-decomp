@@ -3,8 +3,8 @@
 u32 has_history_file(char *argument)
 {
     char *stream;
-    u32 config = (u32)game_settings;
-    u32 mode = *(u32 *)(config + 8);
+    GameConfig *config = game_settings;
+    u32 mode = config->language;
     if (mode != 0 && mode != 1) {
         return 0;
     }

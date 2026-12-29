@@ -21,17 +21,17 @@ u32 ClubRecords::pick_player_of_year(Club *club, s32 record)
     number = 0.6;
     best_person = 0;
     best_score = -1000.0;
-    if (*(s8 *)((s32)this->club_records + *(s32 *)club * 106 + 16) != 0 || club->reputation >= 3000) {
+    if (*(s8 *)((s32)this->club_records + club->id * 106 + 16) != 0 || club->reputation >= 3000) {
         do {
             if (best_person != 0) {
                 goto L28_l;
             }
-            value_2 = *(s8 *)((s32)this->club_records + *(s32 *)club * 106 + 16);
+            value_2 = *(s8 *)((s32)this->club_records + club->id * 106 + 16);
             squad = club->squad;
             count = 50;
             while (count != 0) {
                 person = *squad;
-                if (person != 0 && *(s32 *)person < person_count) {
+                if (person != 0 && person->id < person_count) {
                     player = person->player;
                     if (player != 0 && person->club == club) {
                         area_stats = ((PlayerStats2 *)player_stats)->get_area_stats(player, 6);

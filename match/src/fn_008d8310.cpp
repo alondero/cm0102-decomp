@@ -18,19 +18,19 @@ void TransferManager::post_offer_rejected_news(TransferOffer *offer, s32 reason)
     person = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
     contract = contract_manager_2->find_contract(person);
     found_contract = contract;
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
         own_club = &clubs[(s32)contract->first_name];
     } else {
         own_club = 0;
     }
     s8 club_count_2 = collect_interested_clubs(offer, 47, (u32)clubs_2, 30);
     Message news(4014, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(0, person->id);
     ((NewsObject *)&news)->set_value(1, person->first_name->id);
     ((NewsObject *)&news)->set_value(2, person->second_name->id);
     ((NewsObject *)&news)->set_value(3, person->common_name->id);
     if (own_club != 0) {
-        value = *(s32 *)own_club;
+        value = own_club->id;
     } else {
         value = -1;
     }
@@ -41,14 +41,14 @@ void TransferManager::post_offer_rejected_news(TransferOffer *offer, s32 reason)
     if (own_club != 0) {
         seller_manager = own_club->manager;
         if (seller_manager != 0) {
-            ((NewsObject *)&news)->set_value(8, *(s32 *)seller_manager);
+            ((NewsObject *)&news)->set_value(8, seller_manager->id);
         }
     }
-    s32 buyer_index = (s32)offer->buying_club_id;
-    if (buyer_index > -1) {
-        buyer_manager = clubs[buyer_index].manager;
+    Club *buyer_index = offer->buying_club_id;
+    if ((s32)buyer_index > -1) {
+        buyer_manager = clubs[(s32)buyer_index].manager;
         if (buyer_manager != 0) {
-            ((NewsObject *)&news)->set_value(9, *(s32 *)buyer_manager);
+            ((NewsObject *)&news)->set_value(9, buyer_manager->id);
         }
     }
     if (club_count_2 > 0) {

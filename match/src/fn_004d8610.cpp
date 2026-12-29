@@ -40,7 +40,7 @@ s8 ContractManager::check_contract_request(StaffContracts *contract)
     } else {
         club = &clubs[(s32)contract->club_index];
         person_2 = (Person *)*(s32 *)g_00ae23bc;
-        person_slot = &person_2[*(s32 *)contract];
+        person_slot = &person_2[(s32)contract->field_0];
         person = person_slot;
         player = person_slot->player;
         result = (s32)player;
@@ -84,8 +84,8 @@ s8 ContractManager::check_contract_request(StaffContracts *contract)
                         result = (s32)club_exchange_offers;
                         if (club_exchange_offers == 0) {
                             Message message(3007, (s32)club_exchange_offers);
-                            ((NewsObject *)&message)->set_value(0, *(s32 *)club);
-                            ((NewsObject *)&message)->set_value(2, *(s32 *)person);
+                            ((NewsObject *)&message)->set_value(0, club->id);
+                            ((NewsObject *)&message)->set_value(2, person->id);
                             ((NewsObject *)&message)->set_value(3, person->first_name->id);
                             ((NewsObject *)&message)->set_value(4, person->second_name->id);
                             ((NewsObject *)&message)->set_value(5, person->common_name->id);
@@ -104,7 +104,7 @@ s8 ContractManager::check_contract_request(StaffContracts *contract)
                             ;
                             nation = person->nation;
                             if (nation != 0) {
-                                ((NewsObject *)&message)->set_value(10, *(s32 *)nation);
+                                ((NewsObject *)&message)->set_value(10, nation->id);
                             } else {
                                 ((NewsObject *)&message)->set_value(10, -1);
                             }

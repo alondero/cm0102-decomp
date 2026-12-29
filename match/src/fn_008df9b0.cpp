@@ -43,7 +43,7 @@ void TransferManager::cancel_offers_for_player(Person *person)
         offer_item = ((LinkedList *)&offer_list)->next_item();
         if (offer_item != 0) {
             do {
-                offer = (TransferOffer *)((s32 *)*(s32 *)this)[*(s32 *)offer_item];
+                offer = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)offer_item];
                 if (offer->status == 19) {
                     remove_future_transfer(offer);
                 }
@@ -67,17 +67,17 @@ void TransferManager::cancel_offers_for_player(Person *person)
                 if (((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)&clubs[(s32)offer->buying_club_id]) != 0) {
                     {
                     Message message(4017, 0);
-                    ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+                    ((NewsObject *)&message)->set_value(0, person->id);
                     ((NewsObject *)&message)->set_value(1, person->first_name->id);
                     ((NewsObject *)&message)->set_value(2, person->second_name->id);
                     ((NewsObject *)&message)->set_value(3, person->common_name->id);
                     ((NewsObject *)&message)->set_value(4, (s32)offer->buying_club_id);
                     contract_5 = contract_manager_2->find_contract(person);
                     found_contract = contract_5;
-                    if (contract_5 != 0 && ((Bits0_6 *)(s32)&contract_5->nation_contract_expires.leap)->field != 5 && &clubs[(s32)contract_5->first_name] != 0) {
+                    if (contract_5 != 0 && ((Bits0_6 *)&contract_5->nation_contract_expires.leap)->field != 5 && &clubs[(s32)contract_5->first_name] != 0) {
                         contract_4 = contract_manager_2->find_contract(person);
                         found_contract = contract_4;
-                        value = *(s32 *)(contract_4 != 0 && ((Bits0_6 *)(s32)&contract_4->nation_contract_expires.leap)->field != 5 ? &clubs[(s32)contract_4->first_name] : 0);
+                        value = *(s32 *)(contract_4 != 0 && ((Bits0_6 *)&contract_4->nation_contract_expires.leap)->field != 5 ? &clubs[(s32)contract_4->first_name] : 0);
                     } else {
                         value = 0;
                     }
@@ -97,10 +97,10 @@ void TransferManager::cancel_offers_for_player(Person *person)
         item = ((LinkedList *)&offer_list)->next_item();
         if (item != 0) {
             do {
-                transfer_offer = (TransferOffer *)((s32 *)*(s32 *)this)[*(s32 *)item];
+                transfer_offer = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)item];
                 contract_2 = contract_manager_2->find_contract((Person *)(*(s32 *)g_00ae23bc + (s32)transfer_offer->person_id * 110));
                 found_contract = contract_2;
-                if (contract_2 != 0 && ((Bits0_6 *)(s32)&contract_2->nation_contract_expires.leap)->field != 5) {
+                if (contract_2 != 0 && ((Bits0_6 *)&contract_2->nation_contract_expires.leap)->field != 5) {
                     owner_club = &clubs[(s32)contract_2->first_name];
                 } else {
                     owner_club = 0;
@@ -109,22 +109,22 @@ void TransferManager::cancel_offers_for_player(Person *person)
                     target_person = (Person *)(*(s32 *)g_00ae23bc + (s32)transfer_offer->person_id * 110);
                     {
                     Message o_frame_1d4(4017, 0);
-                    ((NewsObject *)&o_frame_1d4)->set_value(0, *(s32 *)person);
+                    ((NewsObject *)&o_frame_1d4)->set_value(0, person->id);
                     ((NewsObject *)&o_frame_1d4)->set_value(1, person->first_name->id);
                     ((NewsObject *)&o_frame_1d4)->set_value(2, person->second_name->id);
                     ((NewsObject *)&o_frame_1d4)->set_value(3, person->common_name->id);
-                    ((NewsObject *)&o_frame_1d4)->set_value(4, *(s32 *)owner_club);
+                    ((NewsObject *)&o_frame_1d4)->set_value(4, owner_club->id);
                     contract_3 = contract_manager_2->find_contract(person);
                     found_contract = contract_3;
-                    if (contract_3 != 0 && ((Bits0_6 *)(s32)&contract_3->nation_contract_expires.leap)->field != 5) {
+                    if (contract_3 != 0 && ((Bits0_6 *)&contract_3->nation_contract_expires.leap)->field != 5) {
                         club = &clubs[(s32)contract_3->first_name];
                     } else {
                         club = 0;
                     }
-                    ((NewsObject *)&o_frame_1d4)->set_value(5, *(s32 *)club);
+                    ((NewsObject *)&o_frame_1d4)->set_value(5, club->id);
                     ((NewsObject *)&o_frame_1d4)->set_value(6, (s32)transfer_offer->fee);
                     ((NewsObject *)&o_frame_1d4)->set_value(7, person->value + (s32)transfer_offer->fee);
-                    ((NewsObject *)&o_frame_1d4)->set_value(8, *(s32 *)target_person);
+                    ((NewsObject *)&o_frame_1d4)->set_value(8, target_person->id);
                     ((NewsObject *)&o_frame_1d4)->set_value(9, target_person->first_name->id);
                     ((NewsObject *)&o_frame_1d4)->set_value(10, target_person->second_name->id);
                     ((NewsObject *)&o_frame_1d4)->set_value(11, target_person->common_name->id);
@@ -141,18 +141,18 @@ void TransferManager::cancel_offers_for_player(Person *person)
     club_count_2 = collect_clubs_for_person(person, 10, (u32)local_fc, 20);
     if (club_count_2 != 0) {
         Message o_frame_f4(4017, 0);
-        ((NewsObject *)&o_frame_f4)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&o_frame_f4)->set_value(0, person->id);
         ((NewsObject *)&o_frame_f4)->set_value(1, person->first_name->id);
         ((NewsObject *)&o_frame_f4)->set_value(2, person->second_name->id);
         ((NewsObject *)&o_frame_f4)->set_value(3, person->common_name->id);
         contract = contract_manager_2->find_contract(person);
         found_contract = contract;
-        if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+        if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
             own_club = &clubs[(s32)contract->first_name];
         } else {
             own_club = 0;
         }
-        ((NewsObject *)&o_frame_f4)->set_value(5, *(s32 *)own_club);
+        ((NewsObject *)&o_frame_f4)->set_value(5, own_club->id);
         ((NewsObject *)&o_frame_f4)->set_value(12, 2);
         for (s8 i = 0; i < club_count_2; i++) {
             for (j = 0; j < told_count; j++) {

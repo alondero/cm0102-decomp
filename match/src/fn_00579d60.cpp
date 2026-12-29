@@ -14,7 +14,7 @@ s32 ItalyRules::can_loan_player(Club *club, s32 person, char *reason_text, s32 r
         division = club->division;
         if ((s32)division == *(s32 *)(value + 87) && division != 0) {
             s32 value_2 = ENGLISH_PREMIER_DIVISION;
-            if (*(s32 *)division == value_2) {
+            if (division->id == value_2) {
                 if (reason_text != 0) {
                     format_text(reason_text, g_009c4590, competitions[value_2].name_gender, competitions[value_2].name_gender, competitions[value_2].name);
                 }
@@ -24,7 +24,7 @@ s32 ItalyRules::can_loan_player(Club *club, s32 person, char *reason_text, s32 r
                 return 0;
             }
         }
-        if (*(s8 *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) >= 5) {
+        if (*(s8 *)(club->id * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) >= 5) {
             if (reason_text != 0) {
                 format_text(reason_text, g_009c4534, club->short_name_gender, club->short_name_gender, club->short_name);
             }

@@ -16,7 +16,7 @@ fn_00554dc0::fn_00554dc0(u32 arg)
     u32 *self = (u32 *)this;
     char *input;
     input = (char *)arg;
-    *(u32 *)((u32)self + 0x0eu) = *(u32 *)g_00ae23a8 + *(u32 *)&DENMARK * 0x122u;
+    *(u32 *)((u32)self + 0x0eu) = *(u32 *)g_00ae23a8 + (u32)DENMARK * 0x122u;
     *(u32 *)((u32)self + 0x13u) = 6;
     *(u8 *)((u32)self + 0x12u) = 1;
     if (input == 0 || ((NationAwards *)self)->load_from_file(input) == 0) {

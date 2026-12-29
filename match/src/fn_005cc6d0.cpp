@@ -14,10 +14,10 @@ u32 init_game_objects(char *config_path)
     }
     strcpy(g_00ae2c98, config_path);
     fn_009532a6(g_00ae2c98);
-    game_settings = (GameConfig *)(s32)(u32)(new fn_005d72c0());
-    hall_of_fame = (HallOfFame *)(s32)(u32)(new fn_005ef0b0());
+    game_settings = (GameConfig *)new fn_005d72c0();
+    hall_of_fame = (HallOfFame *)new fn_005ef0b0();
     is_game_running = 1;
-    if ((u32)g_00ae2c98 != 0 && g_00ae2c98[0] != 0) {
+    if (g_00ae2c98 != 0 && g_00ae2c98[0] != 0) {
         text = (char *)here::fn_00945a60((u32)g_00ae2c98, (u32)g_009cd238);
         if (text == 0) {
             g_009cd1fc = text;

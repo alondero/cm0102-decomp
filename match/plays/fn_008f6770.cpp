@@ -17,7 +17,7 @@ void open_status_screen(Person *person, Person *news_owner, s32 news_id, s32 is_
     Club *club;
     if (screens.open_page((u32)draw_status_screen, (char *)(u32)here::fn_008f7640, 1, 0, 0) != 0) {
         contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, (Club *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57));
-        screens.set_page_value(0, *(s32 *)person, 0);
+        screens.set_page_value(0, person->id, 0);
         screens.set_page_value(1, person->value, 0);
         screens.set_page_value(2, 0, 0);
         screens.set_page_value(7, (s32)news_owner, 0);
@@ -41,7 +41,7 @@ void open_status_screen(Person *person, Person *news_owner, s32 news_id, s32 is_
             screens.set_page_value(6, listed_flag, 0);
             screens.set_page_value(13, listed_flag, 0);
             screens.set_page_value(14, asking_price != 0, 0);
-            screens.set_page_value(3, (s8)((Bits4_4 *)(s32)&contract->squad_status)->field, 0);
+            screens.set_page_value(3, (s8)((Bits4_4 *)&contract->squad_status)->field, 0);
             screens.set_page_value(10, (u8)(contract->flags & 4) >> 2, 0);
         } else {
             screens.set_page_value(3, 7, 0);

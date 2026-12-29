@@ -99,9 +99,9 @@ void draw_physio_request_page()
                     physio = *entry;
                     format_person_name(physio, frame.out, 150, 1);
                     if (chosen_physio != physio) {
-                        ((SearchEditSession *)&screens)->add_button(list_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, frame.out, 1, *(s32 *)physio);
+                        ((SearchEditSession *)&screens)->add_button(list_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, frame.out, 1, physio->id);
                     } else {
-                        ((SearchEditSession *)&screens)->add_button(list_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, frame.out, 1, *(s32 *)physio);
+                        ((SearchEditSession *)&screens)->add_button(list_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, frame.out, 1, physio->id);
                     }
                     entry++;
                     count--;

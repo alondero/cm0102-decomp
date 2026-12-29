@@ -2,10 +2,10 @@
 
 Cup2 *Cup2::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((Cup2 *)self)->destruct_cup();
+    Cup2 *self = this;
+    self->destruct_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (Cup2 *)self;
+    return self;
 }

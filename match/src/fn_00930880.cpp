@@ -89,7 +89,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
     if (is_body != 0) {
         if (!has_no_third && first_id % 10 != 0 && gender_2 == 0) {
             comp = this->competition;
-            if (*(s32 *)comp != FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR) {
+            if (comp->id != FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR) {
                 if (third_index > -1) {
                     switch (variant) {
                     default:
@@ -148,13 +148,13 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
         }
         format_text(text_buffer, g_00ad5b68, this->competition->name_gender, this->competition->name_gender, text_2, this->competition->name, out, text);
     } else {
-        if (*(s32 *)this->competition != FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR) {
+        if (this->competition->id != FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR) {
             switch ((runner_index / (variant < 1 ? 1 : variant) + winner_index) % 6) {
             case 0:
                 format_text(text_buffer, g_00ad5b38, arguments);
                 goto L49_l;
             case 1:
-            { s32 w = (s32)this->competition; s8 c = *(s8 *)(w + 82); format_text(text_buffer, g_00ad5adc, c, c, arguments, w + 56); }
+            { Club *w = this->competition; s8 c = w->short_name_gender; format_text(text_buffer, g_00ad5adc, c, c, arguments, (s32)w->short_name); }
                 goto L49_l;
             case 2:
                 format_text(text_buffer, g_00ad5aac, arguments);

@@ -8,7 +8,7 @@ u32 KorLeagueCup::set_up_rules_2()
     void *vtable;
     u32 (__fastcall *slot)(void *, s32, void *, void *, s32);
     base = (u8 *)self;
-    vtable = (void *)(*(void **)self);
+    vtable = *(void **)self;
     base[0xc7] = 0;
     base[0xbf] = 0;
     base[0xc0] = 0;

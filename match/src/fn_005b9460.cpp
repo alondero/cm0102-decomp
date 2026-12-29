@@ -14,7 +14,7 @@ fn_005b9460::~fn_005b9460()
 {
     u8 *pointer = (u8 *)this;
     char *block;
-    ((League *)pointer)->free_table((NewsObject2 *)(u8 *)0);
+    ((League *)pointer)->free_table((NewsObject2 *)0);
     block = (char *)*(u32 *)(pointer + 186);
     if (block != 0) {
         free_memory((s32)block);
@@ -26,7 +26,7 @@ fn_005b9460::~fn_005b9460()
         do {
             u32 element = ((u32 *)*(u32 *)(pointer + 12))[(u32)index];
             if (element != 0) {
-                ((V0_0 *)(u8 *)element)->call(1);
+                ((V0_0 *)element)->call(1);
             }
             count = *(s32 *)(pointer + 48);
             index++;

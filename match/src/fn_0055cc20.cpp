@@ -22,9 +22,9 @@ u32 __fastcall fn_0055cc20(s32 self, s32 second, s32 ban, s32 out_text, s32 size
         return (s32)result;
     }
     s8 arguments = ((Discipline *)self)->describe_ban_scope(ban + 12, out_text_2, 100, (u8)((u8)*(s8 *)(ban + 19) >> 1 & 1), 4);
-    s32 value = ban + 4;
+    Date *value = (Date *)(ban + 4);
     if (((T *)value)->fn_00456740(*(s32 *)&game_date, (s32)g_00ae2c94) != 0) {
-        ((Date *)value)->format_short_numeric_date(text, 50, 255);
+        value->format_short_numeric_date(text, 50, 255);
         s8 value_2 = *(s8 *)ban;
         if (value_2 > 0) {
             if (value_2 == 1) {

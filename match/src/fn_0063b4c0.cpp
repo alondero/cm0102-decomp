@@ -10,7 +10,7 @@ u32 IreSuperCup::set_up_rules_2()
     base = (u8 *)self;
     base[0xc4] = 2;
     base[0xc7] = 2;
-    vtable = (void *)(*(void **)self);
+    vtable = *(void **)self;
     base[0xbe] = 0;
     base[0xbf] = 0;
     base[0xc0] = 0;

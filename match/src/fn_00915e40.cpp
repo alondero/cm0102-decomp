@@ -10,7 +10,7 @@ u32 Cup::update_for_date_wc_concacaf_cup(s32 date, s32 news)
 {
     u8 date_copy[8];
     Date draw_date(10, 0, this->season_year, -1);
-    *(Words2 *)(s32)date_copy = *(Words2 *)date;
+    *(Words2 *)date_copy = *(Words2 *)date;
     if (*(s16 *)&date_copy[2] == draw_date.year && (s16)*(s32 *)date_copy == draw_date.day && news != 0) {
         competition_manager->clear_continent_competitions(&continents[NORTH_AMERICA], 0);
         s16 i = 0;
@@ -30,16 +30,16 @@ u32 Cup::update_for_date_wc_concacaf_cup(s32 date, s32 news)
             do {
                 if (stage == -1) {
                     for (s16 j = 0; j < this->team_count; j++) {
-                        competition_manager->set_nation_competition((Nation *)*(s32 *)(*(s32 *)((s32)this->entrants + j * 6) + 83), this->competition);
+                        competition_manager->set_nation_competition(((Club *)*(s32 *)((s32)this->entrants + j * 6))->nation, this->competition);
                     }
                 } else {
                     s16 k = 0;
-                    s32 cup = ((s32 *)this->stages)[stage];
-                    if (*(s16 *)(cup + 62) > 0) {
+                    League *cup = (League *)((s32 *)this->stages)[stage];
+                    if (cup->team_count > 0) {
                         do {
-                            competition_manager->set_nation_competition((Nation *)*(s32 *)(*(s32 *)(k * 59 + *(s32 *)(cup + 177)) + 83), this->competition);
+                            competition_manager->set_nation_competition(((Club *)*(s32 *)(k * 59 + (s32)cup->table_entries))->nation, this->competition);
                             k++;
-                        } while (k < *(s16 *)(cup + 62));
+                        } while (k < cup->team_count);
                     }
                 }
                 stage++;

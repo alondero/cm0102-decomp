@@ -72,7 +72,7 @@ u32 draw_squad_menu(Club *club, s16 colour, s16 paper, s32 param_b, s32 param_b_
                 value_5 = 1;
             L10_l:;
                 ;
-                if (*(s8 *)((s32)competition_manager->field_36 + *(s32 *)club->nation) != 0) {
+                if (*(s8 *)((s32)competition_manager->field_36 + club->nation->id) != 0) {
                     format_text(text_buffer, g_00991534);
                 } else {
                     format_text(text_buffer, g_00991524);

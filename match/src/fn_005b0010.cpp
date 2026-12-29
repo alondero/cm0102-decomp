@@ -17,7 +17,7 @@ u32 FogOfWar::read_fog_table(char *file)
     s32 person_count_2 = count;
     if (person_count_2 >= 0 && person_count_2 <= person_count) {
         this->person_record = (Person *)(*(s32 *)g_00ae23bc + person_count_2 * 110);
-        if (read_buffered((char *)*(s32 *)this, 9, person_count, file) != person_count) {
+        if (read_buffered(this->field_0, 9, person_count, file) != person_count) {
             {
                 char unused_3[256];
                 {

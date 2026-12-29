@@ -23,8 +23,8 @@ void BraRegSanta::start_playoff_cup()
         entrants[1] = *(s32 *)(this->table + 177);
         entrants[2] = *(s32 *)(this->table + 59);
         entrants[3] = *(s32 *)(this->table + 118);
-        s32 schedule = ((V3c_0 *)(s32)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)this->stages = (s32)(u32)(new fn_00522e00((s32)this, 4, (s32)entrants, value_3, this->competition, schedule, this->year, 0, 1, value_2, 20, 0, 1, 0, (u32)&value));
+        s32 schedule = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
+        *(s32 *)this->stages = (s32)new fn_00522e00((s32)this, 4, (s32)entrants, value_3, this->competition, schedule, this->year, 0, 1, value_2, 20, 0, 1, 0, (u32)&value);
         cup = (Cup *)*(s32 *)this->stages;
         if (cup == 0) {
             REPORT_ERROR(bra_reg_santa_source, 559);

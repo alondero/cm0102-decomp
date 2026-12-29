@@ -26,11 +26,11 @@ u32 open_news_offer_submit(Person *first, u32 second)
     other = (Person *)((NewsObject *)&o_scratch)->get_value(7);
     receiver = *(u32 *)g_00de1f54;
     pointer = ((TransferManager *)receiver)->get_offer_slot(value);
-    record = (TransferOffer *)*(u32 *)pointer;
+    record = (TransferOffer *)pointer->id;
     if (record && record->field_24 != other) {
         goto create_l;
     }
-    if (*(u8 *)&record->status == 3) {
+    if ((u8)record->status == 3) {
         goto create_l;
     }
     eax = here::fn_008f2e10((u32)pointer, (u32)first, second);

@@ -38,11 +38,11 @@ static __forceinline u32 lookup_address(u32 result)
 
 void TransferManager::post_clause_payment_news(u32 input, u32 value_arg, u32 byte_arg, TransferOffer *skip_arg)
 {
-    u32 unused_this = (u32)this;
+    TransferManager *unused_this = this;
     Person *record;
     Person *result;
     Club *target;
-    if ((u32)skip_arg == 0u) {
+    if (skip_arg == 0u) {
         u32 index = load_word(input);
         record = (Person *)(*(u32 *)g_00ae23bc + index * 0x6eu);
         u32 receiver = (u32)contract_manager_2;
@@ -59,12 +59,12 @@ void TransferManager::post_clause_payment_news(u32 input, u32 value_arg, u32 byt
             ((NewsObject *)&o_message)->set_value(5u, value_arg);
             ((NewsObject *)&o_message)->set_value(6u, load_word(input + 9u));
             ((NewsObject *)&o_message)->set_value(7u, (u32)(s32)*(s8 *)&byte_arg);
-            target = (Club *)(lookup_address(lookup_record((u32)record)));
+            target = (Club *)lookup_address(lookup_record((u32)record));
             ((NewsObject *)&o_message)->set_value(8u, load_word((u32)target));
-            target = (Club *)(indexed_address(load_word(input + 9u)));
+            target = (Club *)indexed_address(load_word(input + 9u));
             receiver = *(u32 *)g_00b7431c;
             ((NewsObject *)receiver)->send_to_club((char *)&o_message, target);
-            target = (Club *)(lookup_address(lookup_record((u32)record)));
+            target = (Club *)lookup_address(lookup_record((u32)record));
             receiver = *(u32 *)g_00b7431c;
             ((NewsObject *)receiver)->send_to_club((char *)&o_message, target);
         }

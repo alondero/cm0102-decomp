@@ -18,20 +18,20 @@ struct T {
 
 fn_00592440::~fn_00592440()
 {
-    u32 self = (u32)this;
+    FinCup *self = (FinCup *)this;
     u32 *array_slot;
     s16 *count_slot;
     char *child;
-    u32 value = *(u32 *)(self + 0xa7u);
+    u32 value = self->entry_records;
     if (value != 0) {
         free_memory(value);
     }
-    value = *(u32 *)(self + 0xa3u);
+    value = self->field_a3;
     if (value != 0) {
         free_memory(value);
     }
-    array_slot = (u32 *)(self + 0xadu);
-    count_slot = (s16 *)(self + 0x3cu);
+    array_slot = (u32 *)&self->round_ties;
+    count_slot = &self->field_3c;
     if (*array_slot != 0) {
         for (s32 index = 0; index < *count_slot; index++) {
             u32 element = ((u32 *)*array_slot)[index];
@@ -41,9 +41,9 @@ fn_00592440::~fn_00592440()
         }
         free_memory(*array_slot);
     }
-    child = (char *)*(u32 *)(self + 8u);
+    child = (char *)self->statistics;
     if (child != 0) {
         ((T *)child)->fn_0049f450();
-        delete_object((s32)(void *)child);
+        delete_object((s32)child);
     }
 }

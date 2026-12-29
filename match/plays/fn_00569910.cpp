@@ -19,7 +19,7 @@ u8 Dispute::load_dispute_file(char *save_name)
     if (abs(save_version) >= 0x3e046 && save_name != 0) {
         result = (s32)open_zip_entry(save_name, g_009c384c, 0, 22, 4);
         if (result != 0) {
-            if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) == 1) {
+            if (read_buffered((char *)&frame__0, 4, 1, (char *)result) == 1) {
                 frame__0_2 = *(s32 *)&frame__0;
                 if (frame__0_2 == 0) {
                     flush_buffered((u32)&result);
@@ -29,8 +29,8 @@ u8 Dispute::load_dispute_file(char *save_name)
                 self[1] = (s32)allocate_2;
                 if (allocate_2 != 0) {
                     read_count = read_buffered(allocate_2, 1, *(s32 *)&frame__0, (char *)result);
-                    if (read_count == *(s32 *)&frame__0 && read_buffered((char *)(u32)((u8 *)&frame__0 + 4), 4, 1, (char *)result) == 1) {
-                        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                    if (read_count == *(s32 *)&frame__0 && read_buffered((char *)((u8 *)&frame__0 + 4), 4, 1, (char *)result) == 1) {
+                        linked_list = (LinkedList *)new fn_0068d020();
                         *self = (s32)linked_list;
                         for (index = 0; index < *(s32 *)((u8 *)&frame__0 + 4); index++) {
                             if (read_buffered((char *)&held8t11, 17, 1, (char *)result) != 1) {

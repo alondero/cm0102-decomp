@@ -203,7 +203,7 @@ u32 on_schedule_input(s16 row)
                     }
                     if (value_21 == 22) {
                         screens.set_page_value(14, 0, 0);
-                        pointer = (s32 *)(row_second((u32)&screens, row));
+                        pointer = (s32 *)row_second((u32)&screens, row);
                         screens.set_page_value(30, (s32)pointer, 0);
                         club_2 = (Club *)pointer[4];
                         if (club == club_2) {
@@ -232,7 +232,7 @@ u32 on_schedule_input(s16 row)
                             person = g_00ae2c94;
                             *(s32 *)&frame__8 = *(s32 *)&game_date;
                             *(s32 *)((u8 *)&frame__8 + 4) = (s32)person;
-                            if (date_later((u32)(u8 *)&frame__8, (s32)date) != 0) {
+                            if (date_later((u32)&frame__8, (s32)date) != 0) {
                                 format_text(text_buffer, g_00990910, *(s8 *)(*(s32 *)(value_18 + 4) + 82), *(s8 *)(*(s32 *)(value_18 + 4) + 82), 100, *(s32 *)(value_18 + 4) + 56, frame.text);
                             } else {
                                 format_text(text_buffer, g_009908c8, *(s8 *)(*(s32 *)(value_18 + 4) + 82), *(s8 *)(*(s32 *)(value_18 + 4) + 82), 100, *(s32 *)(value_18 + 4) + 56, frame.text);

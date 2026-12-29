@@ -78,7 +78,7 @@ u32 T::get_wage_limit_for_job(s8 job)
         value_3 = league_standard;
         wage = (s32)(((double)value_3 / (double)(state_of_development * 20)) * (double)base_wage);
         if (state_of_development == 1) {
-            value_13 = *(s32 *)nation;
+            value_13 = nation->id;
             if (value_13 != ENGLAND && value_13 != ITALY && value_13 != SPAIN) {
                 if (value_13 != JAPAN) {
                     if (value_13 == UNITED_STATES) {

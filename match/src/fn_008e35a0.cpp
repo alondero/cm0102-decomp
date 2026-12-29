@@ -19,7 +19,7 @@ void TransferManager::post_player_permit_refused_news(TransferOffer *offer, Pers
     contract = contract_manager_2->find_contract(person);
     clubs_2 = clubs;
     found_contract = contract;
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
         own_club = &clubs_2[(s32)contract->first_name];
     } else {
         own_club = 0;
@@ -27,13 +27,13 @@ void TransferManager::post_player_permit_refused_news(TransferOffer *offer, Pers
     buying_club = &clubs_2[(s32)offer->buying_club_id];
     if (((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)buying_club) != 0 || own_club != 0 && ((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)own_club) != 0) {
         Message news(4027, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)own_club);
-        ((NewsObject *)&news)->set_value(1, *(s32 *)buying_club);
-        ((NewsObject *)&news)->set_value(2, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, own_club->id);
+        ((NewsObject *)&news)->set_value(1, buying_club->id);
+        ((NewsObject *)&news)->set_value(2, person->id);
         ((NewsObject *)&news)->set_value(3, person->first_name->id);
         ((NewsObject *)&news)->set_value(4, person->second_name->id);
         ((NewsObject *)&news)->set_value(5, person->common_name->id);
-        ((NewsObject *)&news)->set_value(6, *(s32 *)refused_person);
+        ((NewsObject *)&news)->set_value(6, refused_person->id);
         ((NewsObject *)&news)->set_value(7, refused_person->first_name->id);
         ((NewsObject *)&news)->set_value(8, refused_person->second_name->id);
         ((NewsObject *)&news)->set_value(9, refused_person->common_name->id);

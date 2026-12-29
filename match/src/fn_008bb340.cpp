@@ -22,7 +22,7 @@ s32 compare_by_player_text(s32 first, s32 second)
         return -1;
     }
     format_player_position(person->player, out_text, 200, 4);
-    format_player_position((Player *)*(s32 *)(*(s32 *)second + 97), out_text_2, 200, 4);
+    format_player_position(((Person *)*(s32 *)second)->player, out_text_2, 200, 4);
     s32 difference = compare_text_folded(out_text, out_text_2, 1, 0);
     if (difference == 0) {
         name_person = (Person *)*(s32 *)first;

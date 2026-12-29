@@ -4,7 +4,7 @@ s8 NewsObject2::get_category()
 {
     char unused[256];
     char unused_2[256];
-    s32 news_type = *(s32 *)this;
+    s32 news_type = this->field_0;
     if (news_type >= 1 && news_type < 1000) {
         return 2;
     }

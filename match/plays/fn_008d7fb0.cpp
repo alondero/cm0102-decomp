@@ -24,8 +24,8 @@ void TransferManager::compose_contract_talks_news(NewsObject2 *news, s32 full_te
     if (state == 0) {
         s32 value_8 = ((NewsObject *)news)->get_value(7);
         value_7 = (Person *)((NewsObject *)news)->get_value(8);
-        transfer_manager = (TransferManager *)(g_00de1f54);
-        transfer_offer = (TransferOffer **)*(s32 *)transfer_manager;
+        transfer_manager = (TransferManager *)g_00de1f54;
+        transfer_offer = (TransferOffer **)transfer_manager->field_0;
         if (value_8 < transfer_manager->offer_total) {
             transfer_offer = &transfer_offer[value_8];
         }

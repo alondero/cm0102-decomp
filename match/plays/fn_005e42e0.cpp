@@ -50,7 +50,7 @@ void dim_screen_area(s32 left, s32 top, s32 right, s32 bottom)
                 *u32_2 = value_2;
                 u32_2++;
                 count++;
-            } while ((s32)u32_2 <= (s32)(u32)&g_00b0be2e);
+            } while ((s32)u32_2 <= (s32)&g_00b0be2e);
         }
         s32 screen_surface_2 = screen_surface;
         frame.values[0] = 108;

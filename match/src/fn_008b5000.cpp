@@ -20,7 +20,7 @@ u8 TrainingManager::list_players_on_schedule(LinkedList *out_list, TrainingEditS
     for (left = 50; left != 0; left--) {
         person = (Person *)*(s32 *)players_2;
         if (person != 0) {
-            if (*(s8 *)((s32)players_2 + 4) != *(s32 *)this) {
+            if (*(s8 *)((s32)players_2 + 4) != this->field_0) {
                 type = this->field_15;
                 if (type != -1 && (type != 0 || ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2)) {
                     goto L13_l;

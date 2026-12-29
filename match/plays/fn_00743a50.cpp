@@ -33,7 +33,7 @@ void Media::add_player_quoted_news(Person *person, Club *club, s32 topic, s8 res
             value = 0;
         L12_l:;
             ;
-            ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&message)->set_value(0, person->id);
             ((NewsObject *)&message)->set_value(1, person->first_name->id);
             ((NewsObject *)&message)->set_value(2, person->second_name->id);
             common_name = person->common_name;
@@ -42,7 +42,7 @@ void Media::add_player_quoted_news(Person *person, Club *club, s32 topic, s8 res
             } else {
                 ((NewsObject *)&message)->set_value(3, -1);
             }
-            ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+            ((NewsObject *)&message)->set_value(4, club->id);
             current_reputation = person->player->current_reputation;
             if (current_reputation > 0x109a && current_reputation > club->reputation && (contract_manager_2->get_player_happiness_level(person, contract) == 1 || contract_manager_2->get_player_happiness_level(person, contract) == 2) && *(s8 *)&person->year_of_birth > 22) {
                 if (person->loyalty < 10 && person->ambition > 15 && person->temperament < 6) {
@@ -67,13 +67,13 @@ void Media::add_player_quoted_news(Person *person, Club *club, s32 topic, s8 res
             ;
             ((NewsObject *)&message)->set_value(5, variant);
             ((NewsObject *)&message)->set_value(6, response);
-            ((NewsObject *)&message)->set_value(7, *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager + 6) < 4000);
+            ((NewsObject *)&message)->set_value(7, *(s16 *)(club->id * 73 + (s32)manager_manager->club_records + 6) < 4000);
             ((NewsObject *)&message)->set_value(8, topic);
-            ((NewsObject *)&message)->set_value(9, *(s32 *)club->manager);
+            ((NewsObject *)&message)->set_value(9, club->manager->id);
             ((NewsObject *)&message)->set_value(10, club->manager->first_name->id);
             ((NewsObject *)&message)->set_value(11, club->manager->second_name->id);
             ((NewsObject *)&message)->set_value(12, club->manager->common_name->id);
-            transfer_manager = (TransferManager *)(g_00de1f54);
+            transfer_manager = (TransferManager *)g_00de1f54;
             if (transfer_manager != 0) {
                 result = transfer_manager->collect_clubs_for_person(person, 538, (u32)out_clubs, 30);
             } else {

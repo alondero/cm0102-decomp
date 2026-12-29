@@ -35,7 +35,7 @@ u32 PlayerStats::get_years_since_club(Person *person, Club *club)
         }
         return 0xffff;
     }
-    if (*(s32 *)person < person_count) {
+    if (person->id < person_count) {
         if (person->club == club) {
             return 0;
         }
@@ -57,7 +57,7 @@ u32 PlayerStats::get_years_since_club(Person *person, Club *club)
             while (1) {
                 if (i < history_count) {
                     s32 club_id = *(s32 *)(cursor + 2);
-                    if (club_id >= 0 && club_id == *(s32 *)club) {
+                    if (club_id >= 0 && club_id == club->id) {
                         s32 year = *(u16 *)cursor;
                         if (year > latest_year) {
                             latest_year = year;

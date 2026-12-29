@@ -14,7 +14,7 @@ void *Plot::init_plot(u32 min_x, u32 min_y, u32 max_x, u32 max_y, s32 series_cap
     void *self = (void *)this;
     cm_obj_007c6fc0 *obj;
     char scratch[512];
-    obj = (cm_obj_007c6fc0 *)((cm_obj_007c6fc0 *)self);
+    obj = (cm_obj_007c6fc0 *)self;
     obj->f04 = min_x;
     obj->f08 = min_y;
     obj->f0c = max_x;
@@ -33,6 +33,6 @@ void *Plot::init_plot(u32 min_x, u32 min_y, u32 max_x, u32 max_y, s32 series_cap
     split_path(source_file_path_4, (char *)0u, (char *)0u, &scratch[256], scratch);
     print_to_text(message_text, error_format, version_text(), &scratch[256], scratch, 0x2fu);
     show_message(error_title, message_text, 0);
-    *(u32 *)&left_button_down = 0u;
+    left_button_down = 0u;
     return self;
 }

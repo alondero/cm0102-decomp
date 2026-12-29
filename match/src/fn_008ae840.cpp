@@ -5,7 +5,7 @@ s32 __stdcall fn_00944c40(s32, s32, s32);
 u16 Tcpip::accept_connection()
 {
     s16 free_index_2 = -1;
-    if (*(s32 *)this != 0) {
+    if (this->field_0 != 0) {
         s16 i = 0;
         while (i < 20) {
             s32 listener = this->listen_sockets[i];
@@ -17,12 +17,12 @@ u16 Tcpip::accept_connection()
                         if (free_index_2 != -1) {
                             break;
                         }
-                        if (((s32 *)*(s32 *)this)[j] == -1) {
+                        if (((s32 *)this->field_0)[j] == -1) {
                             free_index_2 = j;
                         }
                     }
                     if (j < this->max_connections) {
-                        ((s32 *)*(s32 *)this)[free_index_2] = accepted;
+                        ((s32 *)this->field_0)[free_index_2] = accepted;
                         return free_index_2;
                     }
                     fn_00944c3a(accepted);

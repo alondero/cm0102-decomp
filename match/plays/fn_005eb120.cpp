@@ -11,7 +11,7 @@ void League::promote_lower_clubs_gre_prm()
     Club **club;
     Club *clubs_2;
     Competition *division;
-    s32 league = *(s32 *)(g_00adadfc + GREEK_SECOND_DIVISION * 4);
+    WcAsiaLeague *league = (WcAsiaLeague *)*(s32 *)(g_00adadfc + GREEK_SECOND_DIVISION * 4);
     s32 candidate_count = 0;
     s32 candidates = allocate(club_count * 4);
     if (candidates == 0) {
@@ -21,7 +21,7 @@ void League::promote_lower_clubs_gre_prm()
     clubs_2 = clubs;
     for (s32 i = 0; i < club_count; i = i + 1, clubs_2 = clubs_2 + 1) {
         division = clubs_2->division;
-        if (division != 0 && *(s32 *)division == GREEK_LOWER_DIVISION) {
+        if (division != 0 && division->id == GREEK_LOWER_DIVISION) {
             ((s32 *)candidates)[(s16)candidate_count++] = (s32)clubs_2;
         }
     }
@@ -32,10 +32,10 @@ void League::promote_lower_clubs_gre_prm()
             move_club_to_division(*club, &competitions[GREEK_SECOND_DIVISION], 1);
             club++;
         }
-        for (s32 j = 0; j < *(s16 *)(league + 62); j++) {
-            if (*(s8 *)(((WcAsiaLeague *)league)->get_team_entry(j) + 55) == 3) {
+        for (s32 j = 0; j < league->team_count; j++) {
+            if (*(s8 *)(league->get_team_entry(j) + 55) == 3) {
                 competition = &competitions[GREEK_LOWER_DIVISION];
-                relegate_club((Club *)*(s32 *)((WcAsiaLeague *)league)->get_team_entry(j), competition, 1);
+                relegate_club((Club *)*(s32 *)league->get_team_entry(j), competition, 1);
             }
         }
     }

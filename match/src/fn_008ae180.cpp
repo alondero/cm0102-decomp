@@ -2,29 +2,29 @@
 
 Tcpip *Tcpip::construct_tcpip(s16 max_connections)
 {
-    s32 self = (s32)this;
+    Tcpip *self = this;
     char unused[256];
     char unused_2[256];
     char *sockets;
     s32 *entry;
-    *(s16 *)(self + 4) = max_connections;
-    *(s32 *)(self + 1206) = 0;
-    entry = (s32 *)(self + 648);
+    self->max_connections = max_connections;
+    self->is_listening = 0;
+    entry = self->broadcast_sockets;
     for (s32 left = 20; left != 0; left--) {
         entry[20] = -1;
         *entry = -1;
         entry++;
     }
-    sockets = allocate_object(*(s16 *)(self + 4) * 4);
-    *(s32 *)self = (s32)sockets;
+    sockets = allocate_object(self->max_connections * 4);
+    self->field_0 = sockets;
     if (sockets == 0) {
         REPORT_ERROR(tcpip_source, 124);
     }
     s16 i = 0;
-    if (*(s16 *)(self + 4) > 0) {
+    if (self->max_connections > 0) {
         do {
-            ((s32 *)*(s32 *)self)[i++] = -1;
-        } while (i < *(s16 *)(self + 4));
+            ((s32 *)self->field_0)[i++] = -1;
+        } while (i < self->max_connections);
     }
-    return (Tcpip *)self;
+    return self;
 }

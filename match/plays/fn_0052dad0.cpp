@@ -265,13 +265,13 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
     Preferences *preferences_12;
     s32 value_103;
     Club *club_5;
-    s32 preferences_13;
+    Preferences *preferences_13;
     s32 value_104;
     Club *club_6;
-    s32 preferences_14;
+    Preferences *preferences_14;
     s32 value_105;
     Club *club_7;
-    s32 preferences_15;
+    Preferences *preferences_15;
     s32 index_3;
     s32 nearby_stadium;
     Stadium *nearby_stadium_2;
@@ -458,7 +458,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             competitions_6 = competitions;
             nation_20 = competitions_6[index_7].nation;
             if (nation_20 != 0) {
-                nation_19 = *(s32 *)nation_20;
+                nation_19 = nation_20->id;
             } else {
                 nation_19 = -1;
             }
@@ -466,7 +466,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             competitions_5 = competitions;
             continent_4 = competitions_5[index_7].continent;
             if (continent_4 != 0) {
-                continent_3 = *(s32 *)continent_4;
+                continent_3 = continent_4->id;
             } else {
                 continent_3 = -1;
             }
@@ -474,7 +474,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             competitions_4 = competitions;
             foreground_4 = competitions_4[index_7].foreground;
             if (foreground_4 != 0) {
-                foreground = *(s32 *)foreground_4;
+                foreground = foreground_4->id;
             } else {
                 foreground = -1;
             }
@@ -482,7 +482,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             competitions_3 = competitions;
             background_4 = competitions_3[index_7].background;
             if (background_4 != 0) {
-                background = *(s32 *)background_4;
+                background = background_4->id;
             } else {
                 background = -1;
             }
@@ -768,98 +768,98 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             } while (value_117 != 0);
         }
         for (index_5 = 0; index_5 < nation_count; index_5 = index_5 + 1) {
-            nation_18 = (Nation *)(g_00ae23a8);
+            nation_18 = (Nation *)g_00ae23a8;
             continent_2 = nation_18[index_5].continent;
             if (continent_2 != 0) {
-                continent = *(s32 *)continent_2;
+                continent = continent_2->id;
             } else {
                 continent = -1;
             }
             nation_18[index_5].continent = (Continent *)continent;
-            nation_17 = (Nation *)(g_00ae23a8);
+            nation_17 = (Nation *)g_00ae23a8;
             capital_2 = nation_17[index_5].capital;
             if (capital_2 != 0) {
-                capital = *(s32 *)capital_2;
+                capital = capital_2->id;
             } else {
                 capital = -1;
             }
             nation_17[index_5].capital = (City *)capital;
-            nation_16 = (Nation *)(g_00ae23a8);
+            nation_16 = (Nation *)g_00ae23a8;
             national_stadium_2 = nation_16[index_5].national_stadium;
             if (national_stadium_2 != 0) {
-                national_stadium = *(s32 *)national_stadium_2;
+                national_stadium = national_stadium_2->id;
             } else {
                 national_stadium = -1;
             }
             nation_16[index_5].national_stadium = (Stadium *)national_stadium;
-            nation_15 = (Nation *)(g_00ae23a8);
+            nation_15 = (Nation *)g_00ae23a8;
             foreground_1_2 = nation_15[index_5].foreground_1;
             if (foreground_1_2 != 0) {
-                foreground_1 = *(s32 *)foreground_1_2;
+                foreground_1 = foreground_1_2->id;
             } else {
                 foreground_1 = -1;
             }
             nation_15[index_5].foreground_1 = (Colour *)foreground_1;
-            nation_14 = (Nation *)(g_00ae23a8);
+            nation_14 = (Nation *)g_00ae23a8;
             foreground_2_2 = nation_14[index_5].foreground_2;
             if (foreground_2_2 != 0) {
-                foreground_2 = *(s32 *)foreground_2_2;
+                foreground_2 = foreground_2_2->id;
             } else {
                 foreground_2 = -1;
             }
             nation_14[index_5].foreground_2 = (Colour *)foreground_2;
-            nation_13 = (Nation *)(g_00ae23a8);
+            nation_13 = (Nation *)g_00ae23a8;
             foreground_3_2 = nation_13[index_5].foreground_3;
             if (foreground_3_2 != 0) {
-                foreground_3 = *(s32 *)foreground_3_2;
+                foreground_3 = foreground_3_2->id;
             } else {
                 foreground_3 = -1;
             }
             nation_13[index_5].foreground_3 = (Colour *)foreground_3;
-            nation_12 = (Nation *)(g_00ae23a8);
+            nation_12 = (Nation *)g_00ae23a8;
             background_1_2 = nation_12[index_5].background_1;
             if (background_1_2 != 0) {
-                background_1 = *(s32 *)background_1_2;
+                background_1 = background_1_2->id;
             } else {
                 background_1 = -1;
             }
             nation_12[index_5].background_1 = (Colour *)background_1;
-            nation_11 = (Nation *)(g_00ae23a8);
+            nation_11 = (Nation *)g_00ae23a8;
             background_2_2 = nation_11[index_5].background_2;
             if (background_2_2 != 0) {
-                background_2 = *(s32 *)background_2_2;
+                background_2 = background_2_2->id;
             } else {
                 background_2 = -1;
             }
             nation_11[index_5].background_2 = (Colour *)background_2;
-            nation_10 = (Nation *)(g_00ae23a8);
+            nation_10 = (Nation *)g_00ae23a8;
             background_3_2 = nation_10[index_5].background_3;
             if (background_3_2 != 0) {
-                background_3 = *(s32 *)background_3_2;
+                background_3 = background_3_2->id;
             } else {
                 background_3 = -1;
             }
             nation_10[index_5].background_3 = (Colour *)background_3;
-            nation_9 = (Nation *)(g_00ae23a8);
+            nation_9 = (Nation *)g_00ae23a8;
             nation_8 = (Nation *)*(s32 *)((s32)&nation_9[index_5] + 272);
             if (nation_8 != 0) {
-                value_116 = *(s32 *)nation_8;
+                value_116 = nation_8->id;
             } else {
                 value_116 = -1;
             }
             *(s32 *)((s32)&nation_9[index_5] + 272) = value_116;
-            nation_7 = (Nation *)(g_00ae23a8);
+            nation_7 = (Nation *)g_00ae23a8;
             nation_6 = (Nation *)*(s32 *)((s32)&nation_7[index_5] + 276);
             if (nation_6 != 0) {
-                value_115 = *(s32 *)nation_6;
+                value_115 = nation_6->id;
             } else {
                 value_115 = -1;
             }
             *(s32 *)((s32)&nation_7[index_5] + 276) = value_115;
-            nation_5 = (Nation *)(g_00ae23a8);
+            nation_5 = (Nation *)g_00ae23a8;
             nation_4 = (Nation *)*(s32 *)((s32)&nation_5[index_5] + 280);
             if (nation_4 != 0) {
-                value_114 = *(s32 *)nation_4;
+                value_114 = nation_4->id;
             } else {
                 value_114 = -1;
             }
@@ -903,7 +903,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             stadiums_4 = stadiums;
             city_2 = stadiums_4[index_3].city;
             if (city_2 != 0) {
-                city = *(s32 *)city_2;
+                city = city_2->id;
             } else {
                 city = -1;
             }
@@ -911,41 +911,41 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             stadiums_3 = stadiums;
             nearby_stadium_2 = stadiums_3[index_3].nearby_stadium;
             if (nearby_stadium_2 != 0) {
-                nearby_stadium = *(s32 *)nearby_stadium_2;
+                nearby_stadium = nearby_stadium_2->id;
             } else {
                 nearby_stadium = -1;
             }
             stadiums_3[index_3].nearby_stadium = (Stadium *)nearby_stadium;
         }
         for (index_2 = 0; index_2 < preference_count; index_2 = index_2 + 1) {
-            preferences_15 = (s32)preferences;
-            club_7 = (Club *)*(s32 *)(preferences_15 + index_2 * 52 + 4);
+            preferences_15 = preferences;
+            club_7 = (Club *)*(s32 *)preferences_15[index_2].favourite_clubs;
             if (club_7 != 0) {
-                value_105 = *(s32 *)club_7;
+                value_105 = club_7->id;
             } else {
                 value_105 = -1;
             }
-            *(s32 *)(preferences_15 + index_2 * 52 + 4) = value_105;
-            preferences_14 = (s32)preferences;
-            club_6 = (Club *)*(s32 *)(preferences_14 + index_2 * 52 + 8);
+            *(s32 *)preferences_15[index_2].favourite_clubs = value_105;
+            preferences_14 = preferences;
+            club_6 = (Club *)*(s32 *)((s32)&preferences_14[index_2] + 8);
             if (club_6 != 0) {
-                value_104 = *(s32 *)club_6;
+                value_104 = club_6->id;
             } else {
                 value_104 = -1;
             }
-            *(s32 *)(preferences_14 + index_2 * 52 + 8) = value_104;
-            preferences_13 = (s32)preferences;
-            club_5 = (Club *)*(s32 *)(preferences_13 + index_2 * 52 + 12);
+            *(s32 *)((s32)&preferences_14[index_2] + 8) = value_104;
+            preferences_13 = preferences;
+            club_5 = (Club *)*(s32 *)((s32)&preferences_13[index_2] + 12);
             if (club_5 != 0) {
-                value_103 = *(s32 *)club_5;
+                value_103 = club_5->id;
             } else {
                 value_103 = -1;
             }
-            *(s32 *)(preferences_13 + index_2 * 52 + 12) = value_103;
+            *(s32 *)((s32)&preferences_13[index_2] + 12) = value_103;
             preferences_12 = preferences;
             disliked_club_6 = preferences_12[index_2].disliked_clubs[0];
             if (disliked_club_6 != 0) {
-                disliked_club_5 = *(s32 *)disliked_club_6;
+                disliked_club_5 = disliked_club_6->id;
             } else {
                 disliked_club_5 = -1;
             }
@@ -953,7 +953,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             preferences_11 = preferences;
             disliked_club_4 = preferences_11[index_2].disliked_clubs[1];
             if (disliked_club_4 != 0) {
-                disliked_club_3 = *(s32 *)disliked_club_4;
+                disliked_club_3 = disliked_club_4->id;
             } else {
                 disliked_club_3 = -1;
             }
@@ -961,7 +961,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             preferences_10 = preferences;
             disliked_club_2 = preferences_10[index_2].disliked_clubs[2];
             if (disliked_club_2 != 0) {
-                disliked_club = *(s32 *)disliked_club_2;
+                disliked_club = disliked_club_2->id;
             } else {
                 disliked_club = -1;
             }
@@ -969,7 +969,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             preferences_9 = preferences;
             favourite_staff_6 = preferences_9[index_2].favourite_staff[0];
             if (favourite_staff_6 != 0) {
-                favourite_staff_5 = *(s32 *)favourite_staff_6;
+                favourite_staff_5 = favourite_staff_6->id;
             } else {
                 favourite_staff_5 = -1;
             }
@@ -977,7 +977,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             preferences_8 = preferences;
             favourite_staff_4 = preferences_8[index_2].favourite_staff[1];
             if (favourite_staff_4 != 0) {
-                favourite_staff_3 = *(s32 *)favourite_staff_4;
+                favourite_staff_3 = favourite_staff_4->id;
             } else {
                 favourite_staff_3 = -1;
             }
@@ -985,7 +985,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             preferences_7 = preferences;
             favourite_staff_2 = preferences_7[index_2].favourite_staff[2];
             if (favourite_staff_2 != 0) {
-                favourite_staff = *(s32 *)favourite_staff_2;
+                favourite_staff = favourite_staff_2->id;
             } else {
                 favourite_staff = -1;
             }
@@ -993,7 +993,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             preferences_6 = preferences;
             disliked_staff_6 = preferences_6[index_2].disliked_staff[0];
             if (disliked_staff_6 != 0) {
-                disliked_staff_5 = *(s32 *)disliked_staff_6;
+                disliked_staff_5 = disliked_staff_6->id;
             } else {
                 disliked_staff_5 = -1;
             }
@@ -1001,7 +1001,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             preferences_5 = preferences;
             disliked_staff_4 = preferences_5[index_2].disliked_staff[1];
             if (disliked_staff_4 != 0) {
-                disliked_staff_3 = *(s32 *)disliked_staff_4;
+                disliked_staff_3 = disliked_staff_4->id;
             } else {
                 disliked_staff_3 = -1;
             }
@@ -1009,7 +1009,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             preferences_4 = preferences;
             disliked_staff_2 = preferences_4[index_2].disliked_staff[2];
             if (disliked_staff_2 != 0) {
-                disliked_staff = *(s32 *)disliked_staff_2;
+                disliked_staff = disliked_staff_2->id;
             } else {
                 disliked_staff = -1;
             }
@@ -1019,7 +1019,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             non_players_10 = non_players;
             person_19 = non_players_10[index].field_23;
             if (person_19 != 0) {
-                value_102 = *(s32 *)person_19;
+                value_102 = person_19->id;
             } else {
                 value_102 = -1;
             }
@@ -1027,7 +1027,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             non_players_9 = non_players;
             person_18 = non_players_9[index].field_27;
             if (person_18 != 0) {
-                value_101 = *(s32 *)person_18;
+                value_101 = person_18->id;
             } else {
                 value_101 = -1;
             }
@@ -1035,7 +1035,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             non_players_8 = non_players;
             person_17 = non_players_8[index].field_2b;
             if (person_17 != 0) {
-                value_100 = *(s32 *)person_17;
+                value_100 = person_17->id;
             } else {
                 value_100 = -1;
             }
@@ -1043,7 +1043,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             non_players_7 = non_players;
             person_16 = non_players_7[index].field_2f;
             if (person_16 != 0) {
-                value_99 = *(s32 *)person_16;
+                value_99 = person_16->id;
             } else {
                 value_99 = -1;
             }
@@ -1051,7 +1051,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             non_players_6 = non_players;
             person_15 = non_players_6[index].field_33;
             if (person_15 != 0) {
-                value_98 = *(s32 *)person_15;
+                value_98 = person_15->id;
             } else {
                 value_98 = -1;
             }
@@ -1059,7 +1059,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             non_players_5 = non_players;
             person_14 = non_players_5[index].field_37;
             if (person_14 != 0) {
-                value_97 = *(s32 *)person_14;
+                value_97 = person_14->id;
             } else {
                 value_97 = -1;
             }
@@ -1067,7 +1067,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             non_players_4 = non_players;
             person_13 = non_players_4[index].field_3b;
             if (person_13 != 0) {
-                value_96 = *(s32 *)person_13;
+                value_96 = person_13->id;
             } else {
                 value_96 = -1;
             }
@@ -1075,7 +1075,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             non_players_3 = non_players;
             person_12 = non_players_3[index].field_3f;
             if (person_12 != 0) {
-                value_95 = *(s32 *)person_12;
+                value_95 = person_12->id;
             } else {
                 value_95 = -1;
             }
@@ -1109,7 +1109,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             person_8 = (Person *)*(s32 *)g_00ae23bc;
             nation_3 = person_8[n].nation;
             if (nation_3 != 0) {
-                nation_2 = *(s32 *)nation_3;
+                nation_2 = nation_3->id;
             } else {
                 nation_2 = -1;
             }
@@ -1117,7 +1117,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             person_7 = (Person *)*(s32 *)g_00ae23bc;
             second_nation_2 = person_7[n].second_nation;
             if (second_nation_2 != 0) {
-                second_nation = *(s32 *)second_nation_2;
+                second_nation = second_nation_2->id;
             } else {
                 second_nation = -1;
             }
@@ -1125,7 +1125,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             person_6 = (Person *)*(s32 *)g_00ae23bc;
             national_job_nation_2 = person_6[n].national_job_nation;
             if (national_job_nation_2 != 0) {
-                national_job_nation = *(s32 *)national_job_nation_2;
+                national_job_nation = national_job_nation_2->id;
             } else {
                 national_job_nation = -1;
             }
@@ -1133,7 +1133,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             person_5 = (Person *)*(s32 *)g_00ae23bc;
             club_4 = person_5[n].club;
             if (club_4 != 0) {
-                club_3 = *(s32 *)club_4;
+                club_3 = club_4->id;
             } else {
                 club_3 = -1;
             }
@@ -1141,7 +1141,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             person_4 = (Person *)*(s32 *)g_00ae23bc;
             player_2 = person_4[n].player;
             if (player_2 != 0) {
-                player = *(s32 *)player_2;
+                player = player_2->id;
             } else {
                 player = -1;
             }
@@ -1149,7 +1149,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             person_3 = (Person *)*(s32 *)g_00ae23bc;
             preferences_3 = person_3[n].preferences;
             if (preferences_3 != 0) {
-                preferences_2 = *(s32 *)preferences_3;
+                preferences_2 = preferences_3->id;
             } else {
                 preferences_2 = -1;
             }
@@ -1157,7 +1157,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             person_2 = (Person *)*(s32 *)g_00ae23bc;
             non_player_2 = person_2[n].non_player;
             if (non_player_2 != 0) {
-                non_player = *(s32 *)non_player_2;
+                non_player = non_player_2->id;
             } else {
                 non_player = -1;
             }
@@ -1209,7 +1209,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
             staff_history_2 = g_00ae23cc;
             club_2 = staff_history_2[k].club;
             if (club_2 != 0) {
-                club = *(s32 *)club_2;
+                club = club_2->id;
             } else {
                 club = -1;
             }
@@ -1270,7 +1270,7 @@ u32 save_database(char *path, s32 is_packed, s32 extra_a, s32 extra_b)
     }
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 1, 24, -1);
     value_74 = (u32)g_00ae1ab3;
-    while (value_74 < (s32)(u32)g_00ae2075) {
+    while (value_74 < (s32)g_00ae2075) {
         if (*(s32 *)value_74 == 3) {
             memcpy((s32 *)*(u8 (*)[1476])(s32)&whole_frame[640], (s32 *)((u32)g_00ae1a80 + value_72 * 67), 67);
             break;
@@ -1336,7 +1336,7 @@ L358_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 2, 24, -1);
     value_69 = 0;
     value_71 = (u32)g_00ae1ab3;
-    while (value_71 < (s32)(u32)g_00ae2075) {
+    while (value_71 < (s32)g_00ae2075) {
         if (*(s32 *)value_71 == 7) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_69 * 67), 67);
             break;
@@ -1404,7 +1404,7 @@ L382_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 3, 24, -1);
     value_66 = 0;
     value_68 = (u32)g_00ae1ab3;
-    while (value_68 < (s32)(u32)g_00ae2075) {
+    while (value_68 < (s32)g_00ae2075) {
         if (*(s32 *)value_68 == 13) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_66 * 67), 67);
             break;
@@ -1461,7 +1461,7 @@ L405_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 4, 24, -1);
     value_63 = 0;
     value_65 = (u32)g_00ae1ab3;
-    while (value_65 < (s32)(u32)g_00ae2075) {
+    while (value_65 < (s32)g_00ae2075) {
         if (*(s32 *)value_65 == 14) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_63 * 67), 67);
             break;
@@ -1518,7 +1518,7 @@ L428_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 5, 24, -1);
     value_60 = 0;
     value_62 = (u32)g_00ae1ab3;
-    while (value_62 < (s32)(u32)g_00ae2075) {
+    while (value_62 < (s32)g_00ae2075) {
         if (*(s32 *)value_62 == 15) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_60 * 67), 67);
             break;
@@ -1575,7 +1575,7 @@ L451_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 6, 24, -1);
     value_57 = 0;
     value_59 = (u32)g_00ae1ab3;
-    while (value_59 < (s32)(u32)g_00ae2075) {
+    while (value_59 < (s32)g_00ae2075) {
         if (*(s32 *)value_59 == 21) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_57 * 67), 67);
             break;
@@ -1632,7 +1632,7 @@ L474_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 7, 24, -1);
     value_53 = 0;
     value_56 = (u32)g_00ae1ab3;
-    while (value_56 < (s32)(u32)g_00ae2075) {
+    while (value_56 < (s32)g_00ae2075) {
         if (*(s32 *)value_56 == 0) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_53 * 67), 67);
             break;
@@ -1689,7 +1689,7 @@ L497_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 8, 24, -1);
     value_49 = 0;
     value_52 = (u32)g_00ae1ab3;
-    while (value_52 < (s32)(u32)g_00ae2075) {
+    while (value_52 < (s32)g_00ae2075) {
         if (*(s32 *)value_52 == 1) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_49 * 67), 67);
             break;
@@ -1746,7 +1746,7 @@ L520_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 9, 24, -1);
     value_45 = 0;
     value_48 = (u32)g_00ae1ab3;
-    while (value_48 < (s32)(u32)g_00ae2075) {
+    while (value_48 < (s32)g_00ae2075) {
         if (*(s32 *)value_48 == 11) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_45 * 67), 67);
             break;
@@ -1803,7 +1803,7 @@ L543_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 10, 24, -1);
     value_41 = 0;
     value_44 = (u32)g_00ae1ab3;
-    while (value_44 < (s32)(u32)g_00ae2075) {
+    while (value_44 < (s32)g_00ae2075) {
         if (*(s32 *)value_44 == 12) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_41 * 67), 67);
             break;
@@ -1860,7 +1860,7 @@ L566_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 11, 24, -1);
     value_36 = 0;
     value_40 = (u32)g_00ae1ab3;
-    while (value_40 < (s32)(u32)g_00ae2075) {
+    while (value_40 < (s32)g_00ae2075) {
         if (*(s32 *)value_40 == 16) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_36 * 67), 67);
             break;
@@ -1926,7 +1926,7 @@ L593_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 12, 24, -1);
     value_32 = 0;
     value_35 = (u32)g_00ae1ab3;
-    while (value_35 < (s32)(u32)g_00ae2075) {
+    while (value_35 < (s32)g_00ae2075) {
         if (*(s32 *)value_35 == 18) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_32 * 67), 67);
             break;
@@ -1983,7 +1983,7 @@ L616_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 13, 24, -1);
     value_28 = 0;
     value_31 = (u32)g_00ae1ab3;
-    while (value_31 < (s32)(u32)g_00ae2075) {
+    while (value_31 < (s32)g_00ae2075) {
         if (*(s32 *)value_31 == 19) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_28 * 67), 67);
             break;
@@ -2040,7 +2040,7 @@ L639_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 14, 24, -1);
     value_24 = 0;
     value_27 = (u32)g_00ae1ab3;
-    while (value_27 < (s32)(u32)g_00ae2075) {
+    while (value_27 < (s32)g_00ae2075) {
         if (*(s32 *)value_27 == 20) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_24 * 67), 67);
             break;
@@ -2097,7 +2097,7 @@ L662_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 15, 24, -1);
     value_21 = 0;
     value_23 = (u32)g_00ae1ab3;
-    while (value_23 < (s32)(u32)g_00ae2075) {
+    while (value_23 < (s32)g_00ae2075) {
         if (*(s32 *)value_23 == 2) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_21 * 67), 67);
             break;
@@ -2154,7 +2154,7 @@ L685_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 16, 24, -1);
     value_18 = 0;
     value_20 = (u32)g_00ae1ab3;
-    while (value_20 < (s32)(u32)g_00ae2075) {
+    while (value_20 < (s32)g_00ae2075) {
         if (*(s32 *)value_20 == 4) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_18 * 67), 67);
             break;
@@ -2177,7 +2177,7 @@ L685_l:;
                 value_19 = whole_frame_2 * 67;
                 if (result_3 != 0) {
                     nation_count_2 = nation_count;
-                    nation = (Nation *)(g_00ae23a8);
+                    nation = (Nation *)g_00ae23a8;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 59) + value_19) = 0;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 63) + value_19) = 2;
                     *(s32 *)((u32)(*(u8 (*)[1476])(s32)&whole_frame[640] + 55) + value_19) = nation_count_2;
@@ -2211,7 +2211,7 @@ L708_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 17, 24, -1);
     value_15 = 0;
     value_17 = (u32)g_00ae1ab3;
-    while (value_17 < (s32)(u32)g_00ae2075) {
+    while (value_17 < (s32)g_00ae2075) {
         if (*(s32 *)value_17 == 5) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_15 * 67), 67);
             break;
@@ -2268,7 +2268,7 @@ L731_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 18, 24, -1);
     value_12 = 0;
     value_14 = (u32)g_00ae1ab3;
-    while (value_14 < (s32)(u32)g_00ae2075) {
+    while (value_14 < (s32)g_00ae2075) {
         if (*(s32 *)value_14 == 6) {
             *(s32 *)&whole_frame[4] = whole_frame_2;
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_12 * 67), 67);
@@ -2327,7 +2327,7 @@ L754_l:;
     whole_frame_5 = 0;
     value_10 = (u32)g_00ae1ab3;
     *(s32 *)*(u8 (*)[7])(s32)&whole_frame[12] = 0;
-    while (value_10 < (s32)(u32)g_00ae2075) {
+    while (value_10 < (s32)g_00ae2075) {
         value_11 = *(s32 *)value_10;
         if (value_11 == 8 || value_11 == 22) {
             *(s32 *)*(u8 (*)[7])(s32)&whole_frame[12] = whole_frame_5;
@@ -2349,7 +2349,7 @@ L760_l:;
             if (whole_frame_5 < 22) {
                 value_9 = whole_frame_2 * 67;
                 entry_name_3 = (char *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + value_9);
-                if (strcmp(entry_name_3, (char *)(s8 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + *(s32 *)&whole_frame[4] * 67)) == 0) {
+                if (strcmp(entry_name_3, (char *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + *(s32 *)&whole_frame[4] * 67)) == 0) {
                     strcpy(entry_name_3, g_009b5d08);
                 }
                 if (is_packed != 0) {
@@ -2400,7 +2400,7 @@ L785_l:;
     whole_frame_4 = 0;
     value_8 = (u32)g_00ae1ab3;
     *(s32 *)*(u8 (*)[7])(s32)&whole_frame[12] = 0;
-    while (value_8 < (s32)(u32)g_00ae2075) {
+    while (value_8 < (s32)g_00ae2075) {
         if (*(s32 *)value_8 == 9) {
             *(s32 *)*(u8 (*)[7])(s32)&whole_frame[12] = whole_frame_4;
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + whole_frame_4 * 67), 67);
@@ -2421,7 +2421,7 @@ L790_l:;
             if (whole_frame_4 < 22) {
                 value_7 = whole_frame_2 * 67;
                 entry_name_2 = (char *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + value_7);
-                if (strcmp(entry_name_2, (char *)(s8 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + *(s32 *)&whole_frame[4] * 67)) == 0) {
+                if (strcmp(entry_name_2, (char *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + *(s32 *)&whole_frame[4] * 67)) == 0) {
                     strcpy(entry_name_2, g_009b5ccc);
                 }
                 if (is_packed != 0) {
@@ -2472,7 +2472,7 @@ L815_l:;
     whole_frame_3 = 0;
     value_6 = (u32)g_00ae1ab3;
     *(s32 *)*(u8 (*)[7])(s32)&whole_frame[12] = 0;
-    while (value_6 < (s32)(u32)g_00ae2075) {
+    while (value_6 < (s32)g_00ae2075) {
         if (*(s32 *)value_6 == 10) {
             *(s32 *)*(u8 (*)[7])(s32)&whole_frame[12] = whole_frame_3;
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + whole_frame_3 * 67), 67);
@@ -2493,7 +2493,7 @@ L820_l:;
             if (*(s32 *)*(u8 (*)[7])(s32)&whole_frame[12] < 22) {
                 value_5 = whole_frame_2 * 67;
                 entry_name = (char *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + value_5);
-                if (strcmp(entry_name, (char *)(s8 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + *(s32 *)&whole_frame[4] * 67)) == 0) {
+                if (strcmp(entry_name, (char *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + *(s32 *)&whole_frame[4] * 67)) == 0) {
                     strcpy(entry_name, g_009b5c98);
                 }
                 if (is_packed != 0) {
@@ -2542,7 +2542,7 @@ L845_l:;
     screens.send_message_packet((char *)(u32)*(u8 (*)[104])(s32)&whole_frame[20], 22, 24, -1);
     value_3 = 0;
     value_4 = (u32)g_00ae1ab3;
-    while (value_4 < (s32)(u32)g_00ae2075) {
+    while (value_4 < (s32)g_00ae2075) {
         if (*(s32 *)value_4 == 17) {
             memcpy((s32 *)((u32)*(u8 (*)[1476])(s32)&whole_frame[640] + whole_frame_2 * 67), (s32 *)((u32)g_00ae1a80 + value_3 * 67), 67);
             break;

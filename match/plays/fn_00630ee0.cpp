@@ -51,12 +51,12 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
         Message message(2001, 0);
         ((NewsObject *)&message)->set_value(0, is_return);
         ((NewsObject *)&message)->set_value(1, type);
-        ((NewsObject *)&message)->set_value(2, *(s32 *)player);
+        ((NewsObject *)&message)->set_value(2, player->id);
         ((NewsObject *)&message)->set_value(3, player->first_name->id);
         ((NewsObject *)&message)->set_value(4, player->second_name->id);
         ((NewsObject *)&message)->set_value(5, player->common_name->id);
         ((NewsObject *)&message)->set_value(6, player->date_of_birth.day);
-        ((NewsObject *)&message)->set_value(7, *(u16 *)&player->date_of_birth.year);
+        ((NewsObject *)&message)->set_value(7, (u16)player->date_of_birth.year);
         ((NewsObject *)&message)->set_value(8, days);
         club = player->club;
         value_3 = -1;
@@ -197,12 +197,12 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                 if (type == 77) {
                     if (result == 0) {
                         value_3 = 2;
-                        *(s8 *)(*(s32 *)player * 31 + *(s32 *)this + 18) = -1;
-                        *(s8 *)(*(s32 *)player * 31 + *(s32 *)this + 19) = 0;
+                        *(s8 *)(player->id * 31 + (s32)this->field_0 + 18) = -1;
+                        *(s8 *)(player->id * 31 + (s32)this->field_0 + 19) = 0;
                         loyalty = player->loyalty;
                     } else if (result < 5) {
                         value_3 = 1;
-                        *(s8 *)(*(s32 *)player * 31 + *(s32 *)this + 19) = 0;
+                        *(s8 *)(player->id * 31 + (s32)this->field_0 + 19) = 0;
                         if (player->loyalty > 15) {
                             loyalty = player->ambition;
                             value_3 = 1;
@@ -256,12 +256,12 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                 if (type == 79) {
                     if (result < 0x7530) {
                         value_3 = 2;
-                        *(s8 *)(*(s32 *)player * 31 + *(s32 *)this + 18) = -1;
-                        *(s8 *)(*(s32 *)player * 31 + *(s32 *)this + 19) = 0;
+                        *(s8 *)(player->id * 31 + (s32)this->field_0 + 18) = -1;
+                        *(s8 *)(player->id * 31 + (s32)this->field_0 + 19) = 0;
                         goto L100_l;
                     }
                     if (random_below(5) == 0) {
-                        value = *(s32 *)player * 31 + *(s32 *)this + 19;
+                        value = player->id * 31 + (s32)this->field_0 + 19;
                         value_3 = 3;
                         *(s8 *)value += random_below(4) + 1;
                         goto L100_l;
@@ -271,7 +271,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                     if (type == 78) {
                         if (result < 0x733c) {
                             value_3 = 2;
-                            *(s8 *)(*(s32 *)player * 31 + *(s32 *)this + 18) = -1;
+                            *(s8 *)(player->id * 31 + (s32)this->field_0 + 18) = -1;
                             goto L93_l;
                         }
                         if (result >= 0x7530) {
@@ -285,10 +285,10 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                 value_3 = 1;
             L93_l:;
                 ;
-                *(s8 *)(*(s32 *)player * 31 + *(s32 *)this + 19) = 0;
+                *(s8 *)(player->id * 31 + (s32)this->field_0 + 19) = 0;
             L100_l:;
                 ;
-                *(s8 *)(*(s32 *)player * 79 + (s32)person_contract_index + 12) = *(s8 *)(*(s32 *)player * 79 + (s32)person_contract_index + 12) & 254;
+                *(s8 *)(player->id * 79 + (s32)person_contract_index + 12) = *(s8 *)(player->id * 79 + (s32)person_contract_index + 12) & 254;
             }
         }
     L85_l:;

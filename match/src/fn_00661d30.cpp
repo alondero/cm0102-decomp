@@ -31,8 +31,8 @@ fn_00661d30_00661f20::fn_00661d30_00661f20(s16 year, s32 competition)
             if (((Cup *)self)->map_fixture_tree() == 0) {
                 REPORT_ERROR(jap_emp_cup_source, 85);
             } else {
-                s32 value = (u32)(new fn_0049ee70(self));
-                *(s32 *)(self + 8) = value;
+                CompStats *value = (CompStats *)new fn_0049ee70(self);
+                *(s32 *)(self + 8) = (s32)value;
                 if (value == 0) {
                     REPORT_ERROR(jap_emp_cup_source, 92);
                 } else {

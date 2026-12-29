@@ -15,15 +15,15 @@ u8 Fine::save_fines(char *path)
         REPORT_ERROR(fine_source, 273);
         return 0;
     }
-    s32 record_count = *(s16 *)*(s32 *)this;
+    s32 record_count = this->field_0->field_0;
     if (write_buffered((char *)&record_count, 4, 1, (char *)file) != 1) {
         REPORT_ERROR(fine_source, 281);
         flush_buffered((u32)&file);
         return 0;
     }
-    *(s32 *)(*(s32 *)this + 10) = *(s32 *)(*(s32 *)this + 2);
-    for (s32 index = 0; index < *(s16 *)*(s32 *)this; index++) {
-        entry = (char *)((LinkedList *)*(s32 *)this)->next_item();
+    this->field_0->field_a = this->field_0->field_2;
+    for (s32 index = 0; index < this->field_0->field_0; index++) {
+        entry = (char *)this->field_0->next_item();
         if (entry == 0) {
             REPORT_ERROR(fine_source, 291);
             flush_buffered((u32)&file);
@@ -45,14 +45,14 @@ u8 Fine::save_fines(char *path)
         flush_buffered((u32)&file);
         return 0;
     }
-    record_count = *(s16 *)this->fines;
+    record_count = this->fines->field_0;
     if (write_buffered((char *)&record_count, 4, 1, (char *)file) != 1) {
         REPORT_ERROR(fine_source, 323);
         flush_buffered((u32)&file);
         return 0;
     }
     this->fines->field_a = this->fines->field_2;
-    for (s32 i = 0; i < *(s16 *)this->fines; i++) {
+    for (s32 i = 0; i < this->fines->field_0; i++) {
         award = (char *)this->fines->next_item();
         if (award == 0) {
             REPORT_ERROR(fine_source, 333);

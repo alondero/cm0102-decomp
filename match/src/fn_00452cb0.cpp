@@ -11,14 +11,14 @@ u32 ClubRecords::queue_record_news(u32 club_id, u8 record_type)
         self[10] = cap;
         new_ptr = (char *)fn_00945667(self[9], cap * 6u);
         self[9] = (u32)new_ptr;
-        if ((u32)new_ptr == 0u) {
+        if (new_ptr == 0u) {
             {
                 char file_name[256];
                 char file_type[256];
                 split_path(club_records_source, (char *)0u, (char *)0u, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x174fu);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0u;
+                left_button_down = 0u;
             }
             return 0u;
         }

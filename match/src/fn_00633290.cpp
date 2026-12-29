@@ -2,7 +2,7 @@
 
 u32 Cup::record_match_result_intertoto_cup(u32 input, u32 argument)
 {
-    u32 self = (u32)this;
+    Cup *self = this;
     s8 b;
     u32 object;
     UefaSeeding *receiver;
@@ -35,5 +35,5 @@ u32 Cup::record_match_result_intertoto_cup(u32 input, u32 argument)
             receiver->add_nation_points((Nation *)object, 1);
         }
     }
-    return ((Cup *)self)->apply_match_result(input, argument);
+    return self->apply_match_result(input, argument);
 }

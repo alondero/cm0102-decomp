@@ -62,7 +62,7 @@ u8 ManagerManager::would_accept_job(Person *person, Club *club, double min_inter
             }
             if (person->national_job_nation == 0 || person->national_job != 5) {
                 non_player = person->non_player;
-                if ((non_player != 0 && non_player->current_reputation <= 0x128e || club->reputation >= 2250) && (*(u8 *)&person->international_caps <= 75 || club->reputation >= 3250) && (person->player != 0 || player_regen->is_retiring(person) == 0)) {
+                if ((non_player != 0 && non_player->current_reputation <= 0x128e || club->reputation >= 2250) && ((u8)person->international_caps <= 75 || club->reputation >= 3250) && (person->player != 0 || player_regen->is_retiring(person) == 0)) {
                     if (club->reputation < 2500 && person->nation == club->nation && person->non_player->home_reputation < 1500 && person->club == 0 && person->national_job_nation == 0) {
                         return 1;
                     }

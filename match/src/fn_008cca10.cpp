@@ -12,13 +12,13 @@ u32 TransferManager::get_agreed_future_move(Person *person, Person *out_record)
     s32 *id_ptr;
     s32 unused;
     List out_list;
-    if ((s8)(*(s8 *)((s32)this->person_flags + *(s32 *)person * 8) & 16) != 0) {
+    if ((s8)(*(s8 *)((s32)this->person_flags + person->id * 8) & 16) != 0) {
         if (find_offers_for_player(person, (LinkedList *)&out_list, 0) != 0) {
             *(s32 *)((u8 *)&out_list + 10) = *(s32 *)((u8 *)&out_list + 2);
             entry = ((LinkedList *)&out_list)->next_item();
             if (entry != 0) {
                 while (1) {
-                    if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)entry] + 44) != 19) {
+                    if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)entry])->status != 19) {
                         entry = ((LinkedList *)&out_list)->next_item();
                         if (entry == 0) {
                             break;
@@ -39,7 +39,7 @@ u32 TransferManager::get_agreed_future_move(Person *person, Person *out_record)
             swap_entry = ((LinkedList *)&out_list)->next_item();
             if (swap_entry != 0) {
                 while (1) {
-                    if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)swap_entry] + 44) != 19) {
+                    if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)swap_entry])->status != 19) {
                         swap_entry = ((LinkedList *)&out_list)->next_item();
                         if (swap_entry == 0) {
                             break;
@@ -54,7 +54,7 @@ u32 TransferManager::get_agreed_future_move(Person *person, Person *out_record)
                 }
             }
         }
-        *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) & 239;
+        *(s8 *)((s32)this->person_flags + person->id * 8) = *(s8 *)((s32)this->person_flags + person->id * 8) & 239;
         return 0;
     L15_l:;
         ;
@@ -72,7 +72,7 @@ u32 TransferManager::get_agreed_future_move(Person *person, Person *out_record)
                             break;
                         }
                     } else {
-                        *(s32 *)out_record = (s32)records + i * 12;
+                        out_record->id = (s32)records + i * 12;
                         break;
                     }
                 }

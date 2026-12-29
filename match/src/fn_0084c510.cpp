@@ -17,9 +17,9 @@ u32 SimulatedStats::load(char *path)
             REPORT_ERROR(simulated_stats_source, 484);
             return 0;
         }
-        groups = (char *)allocate(*(s32 *)this * 68);
+        groups = (char *)allocate(this->field_0 * 68);
         this->groups = groups;
-        if (read_buffered(groups, 68, *(s32 *)this, (char *)value) != *(s32 *)this) {
+        if (read_buffered(groups, 68, this->field_0, (char *)value) != this->field_0) {
             REPORT_ERROR(simulated_stats_source, 495);
             return 0;
         }

@@ -44,13 +44,13 @@ u8 HumanManager::find_squad_order_slot(Person *player, s32 manager)
         }
         return 255;
     }
-    s8 value_2 = ((Tab *)(s32)this)->r[value].a[0x9a69];
+    s8 value_2 = ((Tab *)this)->r[value].a[0x9a69];
     if (value_2 == 1) {
         value_2 = 0;
     }
-    s32 *list = (s32 *)&((Tab *)(s32)this)->r[value].a[value_2 * 0x1ecd + 0x1e05];
+    s32 *list = (s32 *)&((Tab *)this)->r[value].a[value_2 * 0x1ecd + 0x1e05];
     for (s8 i = 0; i < 50; i++) {
-        if (list[(s8)i] == *(s32 *)player) {
+        if (list[(s8)i] == player->id) {
             return i;
         }
     }

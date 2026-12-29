@@ -90,7 +90,7 @@ u32 AsiaClubChamp::pick_qualifiers()
     frame.values[3] = value_36;
     value_35 = JAPAN;
     value_34 = KAMPUCHEA;
-    *(Words2 *)(s32)&frame.values[4] = *(Words2 *)(s32)&INDIA;
+    *(Words2 *)(s32)&frame.values[4] = *(Words2 *)&INDIA;
     value_33 = LAOS;
     frame.values[6] = value_35;
     value_32 = MACAU;
@@ -99,7 +99,7 @@ u32 AsiaClubChamp::pick_qualifiers()
     frame.values[9] = value_32;
     value_31 = MYANMAR;
     value_30 = NEPAL;
-    *(Words2 *)(s32)frame.text_3 = *(Words2 *)(s32)&MALAYSIA;
+    *(Words2 *)(s32)frame.text_3 = *(Words2 *)&MALAYSIA;
     value_29 = NORTH_KOREA;
     frame.values_2[0] = value_31;
     value_28 = SINGAPORE;
@@ -126,12 +126,12 @@ u32 AsiaClubChamp::pick_qualifiers()
     frame.values_2[12] = value_19;
     value_18 = JORDAN;
     value_17 = KAZAKHSTAN;
-    *(Words2 *)(s32)&frame.values_2[13] = *(Words2 *)(s32)&IRAN;
+    *(Words2 *)(s32)&frame.values_2[13] = *(Words2 *)&IRAN;
     frame.values_2[15] = value_18;
     frame.values_2[16] = value_17;
     value_16 = LEBANON;
     value_15 = OMAN;
-    *(Words2 *)(s32)&frame.values_2[17] = *(Words2 *)(s32)&KUWAIT;
+    *(Words2 *)(s32)&frame.values_2[17] = *(Words2 *)&KUWAIT;
     value_14 = PALESTINE;
     frame.values_2[19] = value_16;
     value_13 = QATAR;
@@ -154,7 +154,7 @@ u32 AsiaClubChamp::pick_qualifiers()
     *(s32 *)&frame.text[8] = 0;
     *(s32 *)&frame.text_2[16] = 0;
     *(s32 *)&frame.text[12] = 0;
-    *(Words2 *)(s32)frame.text_4 = *(Words2 *)(s32)&TURKMENISTAN;
+    *(Words2 *)(s32)frame.text_4 = *(Words2 *)&TURKMENISTAN;
     value_9 = YEMEN;
     *(s16 *)&frame.text_2[20] = 0;
     *(s16 *)&frame.text[16] = 0;
@@ -173,7 +173,7 @@ u32 AsiaClubChamp::pick_qualifiers()
     if (latest_placed_club != 0) {
         nation_2 = latest_placed_club->nation;
         if (nation_2 != 0) {
-            value_8 = *(s32 *)nation_2;
+            value_8 = nation_2->id;
         }
     }
     count_7 = 0;
@@ -216,7 +216,7 @@ L9_l:;
             nation = clubs_2->nation;
             if (nation != 0) {
                 continent = nation->continent;
-                if (continent != 0 && *(s32 *)continent == value_7 && (s16)count_2 < 1200) {
+                if (continent != 0 && continent->id == value_7 && (s16)count_2 < 1200) {
                     qualifiers_2 = (Club **)this->qualifiers;
                     if (clubs_2 != *qualifiers_2 && clubs_2 != qualifiers_2[16]) {
                         (&frame.value)[(s16)count_2++] = (s32)clubs_2;

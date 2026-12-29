@@ -15,7 +15,7 @@ void League::apply_lower_promotions()
     s16 unused_2;
     s8 reserve_count;
     s16 moved;
-    s32 sub_league;
+    WcAsiaLeague *sub_league;
     s32 j;
     s32 value_3;
     Club *team_entry;
@@ -36,7 +36,7 @@ void League::apply_lower_promotions()
         linked_club_3 = get_linked_club(club, (Person *)&out_info, 1);
         if (linked_club_3 != 0 && out_info == 0) {
             division_4 = linked_club_3->division;
-            if (division_4 != 0 && *(s32 *)division_4 == SPANISH_SECOND_DIVISION && *(s32 *)club->division != SPANISH_FIRST_DIVISION) {
+            if (division_4 != 0 && division_4->id == SPANISH_SECOND_DIVISION && club->division->id != SPANISH_FIRST_DIVISION) {
                 *(s8 *)(((WcAsiaLeague *)lower_league)->get_team_entry(i) + 55) = 3;
                 ((Comp *)lower_league)->send_promotion_news(this->competition, club, (u32)linked_club_3, 1);
             }
@@ -47,19 +47,19 @@ void League::apply_lower_promotions()
             relegate_club((Club *)*(s32 *)((WcAsiaLeague *)lower_league)->get_team_entry(i), &competitions[value_4], 1);
         }
     }
-    sub_league = (s32)this->entry_list;
+    sub_league = (WcAsiaLeague *)this->entry_list;
     moved = 0;
     j = 0;
     moved = 0;
-    if (*(s16 *)(sub_league + 62) > 0) {
+    if (sub_league->team_count > 0) {
         while (1) {
             if (moved < reserve_count) {
-                team_entry = (Club *)*(s32 *)((WcAsiaLeague *)sub_league)->get_team_entry(j);
+                team_entry = (Club *)*(s32 *)sub_league->get_team_entry(j);
                 linked_club_2 = get_linked_club(team_entry, (Person *)&out_info, 1);
                 value_3 = SPANISH_SECOND_DIVISION;
                 if (linked_club_2 != 0 && out_info == 0) {
                     division_3 = linked_club_2->division;
-                    if (division_3 != 0 && *(s32 *)division_3 == value_3) {
+                    if (division_3 != 0 && division_3->id == value_3) {
                         goto L19_l;
                     }
                 }
@@ -67,9 +67,9 @@ void League::apply_lower_promotions()
                 moved++;
             L19_l:;
                 ;
-                sub_league = (s32)this->entry_list;
+                sub_league = (WcAsiaLeague *)this->entry_list;
                 j++;
-                if (j >= *(s16 *)(sub_league + 62)) {
+                if (j >= sub_league->team_count) {
                     break;
                 }
             } else {
@@ -85,13 +85,13 @@ void League::apply_lower_promotions()
                 if (moved < reserve_count) {
                     division_2 = clubs_2->division;
                     if (division_2 != 0) {
-                        value_2 = *(s32 *)division_2;
+                        value_2 = division_2->id;
                         if (value_2 == SPANISH_SECOND_DIVISION_B1 || value_2 == SPANISH_SECOND_DIVISION_B2 || value_2 == SPANISH_SECOND_DIVISION_B3 || value_2 == SPANISH_SECOND_DIVISION_B4) {
                             linked_club = get_linked_club(clubs_2, (Person *)&out_info, 1);
                             value = SPANISH_SECOND_DIVISION;
                             if (linked_club != 0 && out_info == 0) {
                                 division = linked_club->division;
-                                if (division != 0 && *(s32 *)division == value) {
+                                if (division != 0 && division->id == value) {
                                     goto L35_l;
                                 }
                             }

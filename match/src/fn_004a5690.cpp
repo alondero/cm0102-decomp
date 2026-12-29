@@ -28,12 +28,12 @@ u32 CompStats::describe_record_from_book(s32 book, s8 record_type, s32 text_out)
     s32 value;
     s8 short_name_gender_4;
     Club *club_4;
-    s32 value_2;
+    Date *value_2;
     s32 club_record;
     s32 value_3;
     s8 short_name_gender_5;
     Club *club_5;
-    s32 value_4;
+    Date *value_4;
     s32 club_record_2;
     s32 value_5;
     s8 short_name_gender_6;
@@ -494,9 +494,9 @@ u32 CompStats::describe_record_from_book(s32 book, s8 record_type, s32 text_out)
                 value_3 = *(s32 *)(book + 227);
                 short_name_gender_5 = club_5->short_name_gender;
                 if (value_3 > 1) {
-                    value_4 = book + 231;
+                    value_4 = (Date *)(book + 231);
                     {
-                        ((Date *)value_4)->format_short_numeric_date(date, 20, 255);
+                        value_4->format_short_numeric_date(date, 20, 255);
                         club_record_2 = (s32)find_club_record(&clubs[*(s32 *)(book + 247)]);
                         if (club_record_2 != 0 && *(s32 *)(book + 227) == *(s32 *)(club_record_2 + 65) && ((T *)value_4)->fn_004a7f20(*(s32 *)(club_record_2 + 69), *(s32 *)(club_record_2 + 73)) != 0) {
                             strcpy(out_2, g_0098c014);
@@ -529,9 +529,9 @@ u32 CompStats::describe_record_from_book(s32 book, s8 record_type, s32 text_out)
                 value = *(s32 *)(book + 251);
                 short_name_gender_4 = club_4->short_name_gender;
                 if (value > 1) {
-                    value_2 = book + 255;
+                    value_2 = (Date *)(book + 255);
                     {
-                        ((Date *)value_2)->format_short_numeric_date(date, 20, 255);
+                        value_2->format_short_numeric_date(date, 20, 255);
                         club_record = (s32)find_club_record(&clubs[*(s32 *)(book + 271)]);
                         if (club_record != 0 && *(s32 *)(book + 251) == *(s32 *)(club_record + 85) && ((T *)value_2)->fn_004a7f20(*(s32 *)(club_record + 89), *(s32 *)(club_record + 93)) != 0) {
                             strcpy(out_2, g_0098c014);

@@ -26,7 +26,7 @@ u32 ArgSecond::set_up_rules_2()
     *(u32 *)(p + 28) = (u32)ARGENTINE_PREMIER_DIVISION;
     *(u16 *)(p + 217) = 3;
     p[0x4a] = 3;
-    vtable = (u8 *)(*(u8 **)p);
+    vtable = *(u8 **)p;
     *(u32 *)(p + 32) = 0xffffffffu;
     p[0x49] = 5;
     slot = *(u32 (__fastcall **)(void *, u32, u32, u32, u32))(s32)(vtable + 60);

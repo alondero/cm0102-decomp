@@ -2,9 +2,9 @@
 
 u8 MatchEng::is_friendly_match()
 {
-    u32 self = (u32)this;
+    MatchEng *self = this;
     Preferences *pointer;
-    pointer = (Preferences *)*(u32 *)(self + 0x4792);
-    u32 value = *(u32 *)pointer;
+    pointer = self->fixture;
+    u32 value = pointer->id;
     return value == 0xfffffffeu;
 }

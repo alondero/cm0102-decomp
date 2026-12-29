@@ -11,7 +11,7 @@ void open_award_from_news(Person *first_parameter, u32 second_parameter)
     AwardManager *table;
     u32 *row;
     Message o_local_area(0, 0);
-    ((NewsObject *)(u32 *)*(u32 *)g_00b7431c)->find_news(first_parameter, second_parameter, (NewsObject2 *)&o_local_area);
+    ((NewsObject *)*(u32 *)g_00b7431c)->find_news(first_parameter, second_parameter, (NewsObject2 *)&o_local_area);
     u32 row_index = ((NewsObject *)&o_local_area)->get_value(0);
     u32 column_index = ((NewsObject *)&o_local_area)->get_value(1);
     table = award_manager;

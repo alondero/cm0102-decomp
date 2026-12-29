@@ -14,7 +14,7 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
             return -1;
         }
         if (stage == 7) {
-            if (*(s32 *)club->reserve_division == BELGIAN_THIRD_DIVISION_A) {
+            if (club->reserve_division->id == BELGIAN_THIRD_DIVISION_A) {
                 stages_3 = (s32)this;
             } else {
                 stages_3 = *(s32 *)this->stages;
@@ -33,7 +33,7 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
                 if (club->division != this->competition) {
                     table_row_2 = ((League *)*(s32 *)(g_00adadfc + BELGIAN_SECOND_DIVISION * 4))->find_table_row(club, 0);
                 } else {
-                    if (*(s32 *)club->reserve_division == BELGIAN_THIRD_DIVISION_A) {
+                    if (club->reserve_division->id == BELGIAN_THIRD_DIVISION_A) {
                         stages_2 = (s32)this;
                     } else {
                         stages_2 = *(s32 *)this->stages;
@@ -47,7 +47,7 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
                     if (club->division == this->competition) {
                         table_row_2[55] = 0;
                         staff_records->record_promotion(club, this->competition, 100);
-                        return *(s32 *)club->division;
+                        return club->division->id;
                     }
                 } else {
                     if (round != 2 && round != -1) {
@@ -56,19 +56,19 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
                     if (club->division != this->competition) {
                         table_row_2[55] = 3;
                         staff_records->record_relegation(club, this->competition);
-                        return *(s32 *)club->division;
+                        return club->division->id;
                     }
                 }
                 table_row_2[55] = -2;
             L31_l:;
                 ;
-                return *(s32 *)club->division;
+                return club->division->id;
             }
             if (stage == 9) {
                 if (club->division != this->competition) {
                     return -1;
                 }
-                if (*(s32 *)club->reserve_division == BELGIAN_THIRD_DIVISION_A) {
+                if (club->reserve_division->id == BELGIAN_THIRD_DIVISION_A) {
                     stages = (s32)this;
                 } else {
                     stages = *(s32 *)this->stages;

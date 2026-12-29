@@ -20,7 +20,7 @@ u32 ContractManager::get_asking_price(Club *club, Club *buying_club, Person *per
     if (person == 0) {
         person_2 = 0;
     } else {
-        s32 person_count_2 = *(s32 *)person;
+        s32 person_count_2 = person->id;
         if (person_count_2 >= person_count) {
             person_2 = 0;
         } else {
@@ -28,7 +28,7 @@ u32 ContractManager::get_asking_price(Club *club, Club *buying_club, Person *per
             if (value_2 < 0) {
                 person_2 = 0;
             } else {
-                person_2 = (Person *)(value_2 * 80 + *(s32 *)contract_manager_2);
+                person_2 = (Person *)(value_2 * 80 + (s32)contract_manager_2->field_0);
             }
         }
     }
@@ -46,7 +46,7 @@ u32 ContractManager::get_asking_price(Club *club, Club *buying_club, Person *per
         return person->value;
     }
     contract = (Club *)find_contract_with_club(person, club_2);
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->name[49])->field == 2 && contract->short_name[17] == 0) {
+    if (contract != 0 && ((Bits0_6 *)&contract->name[49])->field == 2 && contract->short_name[17] == 0) {
         value = (Club *)person->value;
         if (((T *)contract)->fn_00867b50() != 0) {
             name_2 = (Club *)*(s32 *)&contract->name[29];

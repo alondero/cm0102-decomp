@@ -2,7 +2,7 @@
 
 void place_point_between(s32 hinter, Preferences *outline, s16 is_x, u32 value, s16 first, s16 second, s16 target)
 {
-    s32 hinted;
+    Person *hinted;
     s32 from_second;
     s32 units_ptr;
     s32 half;
@@ -13,11 +13,11 @@ void place_point_between(s32 hinter, Preferences *outline, s16 is_x, u32 value, 
     units_ptr = hinter + 668;
     if (is_x != 0) {
         coords = *(s32 *)(hinter + 18);
-        hinted = (s32)outline->disliked_clubs[2];
+        hinted = (Person *)outline->disliked_clubs[2];
         scale = *(s32 *)(hinter + 670) * 64;
     } else {
         coords = *(s32 *)(hinter + 22);
-        hinted = (s32)outline->favourite_staff[0];
+        hinted = outline->favourite_staff[0];
         scale = *(s32 *)(hinter + 674) * 64;
     }
     target_coord = ((s16 *)coords)[target];

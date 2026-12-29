@@ -98,12 +98,12 @@ u32 SimulatedStats::simulate_weekly_matches()
         fn_009463af((u32)g_00dd7287, 1573, 2, (u32)here::fn_00453c30, (u32)here::fn_00453c10);
         at_exit((u32)destroy_static_screens);
     }
-    for (i_2 = 0; i_2 < *(s32 *)this; i_2++) {
-        first_group = random_below(*(s32 *)this);
+    for (i_2 = 0; i_2 < this->field_0; i_2++) {
+        first_group = random_below(this->field_0);
         do {
-            value_22 = first_group - random_below(*(s32 *)this / 150);
-            second_group = value_22 + random_below(*(s32 *)this / 150);
-        } while (second_group < 0 || second_group >= *(s32 *)this);
+            value_22 = first_group - random_below(this->field_0 / 150);
+            second_group = value_22 + random_below(this->field_0 / 150);
+        } while (second_group < 0 || second_group >= this->field_0);
         first_slot = random_below(*(s32 *)((s32)this->groups + first_group * 68));
         second_slot = random_below(*(s32 *)((s32)this->groups + second_group * 68));
         groups = this->groups;
@@ -114,7 +114,7 @@ u32 SimulatedStats::simulate_weekly_matches()
         *(s32 *)(value_21 + (s32)this->groups) = value_19;
     }
     offset = 0;
-    for (group = 0; group < *(s32 *)this; group = group + 1, offset = offset + 68) {
+    for (group = 0; group < this->field_0; group = group + 1, offset = offset + 68) {
         if (game_date.day % 7 == group % 7 && (((DbFiles *)&game_date)->month_index() <= 4 || ((DbFiles *)&game_date)->month_index() >= 7)) {
             available = 0;
             j = 0;
@@ -219,7 +219,7 @@ u32 SimulatedStats::simulate_weekly_matches()
                     clubs_2 = clubs;
                     value_4 = (s32)clubs_2 + *pointer;
                     club = &clubs_2[pointer[-1]];
-                    *(Words2 *)(s32)&frame.fixture[12] = *(Words2 *)(s32)(pointer - 1);
+                    *(Words2 *)(s32)&frame.fixture[12] = *(Words2 *)(pointer - 1);
                     *(s32 *)&frame.fixture[28] = (s32)club;
                     *(s32 *)&frame.fixture[32] = value_4 + *(s32 *)&frame.fixture[16] * 580;
                     virtual_staff_2 = (VirtualStaff *)virtual_staff;
@@ -243,7 +243,7 @@ u32 SimulatedStats::simulate_weekly_matches()
                     frame.fixture[76] = -1;
                     frame.fixture[77] = 0;
                     virtual_staff_2->fill_fixture_squads((Preferences *)frame.fixture, -2, 0);
-                    match = (MatchEng *)(u32)(new fn_006b7e50());
+                    match = (MatchEng *)new fn_006b7e50();
                     if (match == 0) {
                         REPORT_ERROR(simulated_stats_source, 350);
                     } else if (((T *)match)->set_up_match((u32)frame.fixture, 1, 0, 0) != 0) {
@@ -264,5 +264,5 @@ u32 SimulatedStats::simulate_weekly_matches()
             }
         }
     }
-    return *(s32 *)this;
+    return this->field_0;
 }

@@ -2,10 +2,10 @@
 
 JapSuper *JapSuper::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((JapSuper *)self)->destroy_two_team_cup();
+    JapSuper *self = this;
+    self->destroy_two_team_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (JapSuper *)self;
+    return self;
 }

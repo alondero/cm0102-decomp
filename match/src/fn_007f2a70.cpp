@@ -16,7 +16,7 @@ void League::start_new_season_sco_prm()
     CompStats *stats;
     char *fixtures;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(0);
+    ((Vb0_0 *)this)->call(0);
     if (this->year == 1999) {
         clubs[ELGIN_CITY].division = &competitions[SCOTTISH_THIRD_DIVISION];
         clubs[PETERHEAD].division = &competitions[SCOTTISH_THIRD_DIVISION];
@@ -31,7 +31,7 @@ void League::start_new_season_sco_prm()
     if ((s32)this->current_stage >= 0) {
         s32 index = 0;
         do {
-            s32 stage = ((s32 *)this->child_stages)[index];
+            League *stage = (League *)((s32 *)this->child_stages)[index];
             if (stage != 0) {
                 ((V0_1 *)stage)->call(1);
             }
@@ -48,7 +48,7 @@ void League::start_new_season_sco_prm()
     this->year++;
     this->stage = 0;
     this->child_stages = 0;
-    if (((V8c_2 *)(s32)this)->call() == 0) {
+    if (((V8c_2 *)this)->call() == 0) {
         REPORT_ERROR(sco_prm_source, 824);
         return;
     }
@@ -69,7 +69,7 @@ void League::start_new_season_sco_prm()
     ((V8_3 *)g_00adadfc[SCOTTISH_FIRST_DIVISION])->call();
     ((V8_3 *)g_00adadfc[SCOTTISH_SECOND_DIVISION])->call();
     { V8_3 **p = (V8_3 **)g_00adadfc; p[SCOTTISH_THIRD_DIVISION]->call(); }
-    ((V5c_4 *)(s32)this)->call();
+    ((V5c_4 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

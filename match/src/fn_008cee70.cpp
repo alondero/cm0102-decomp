@@ -25,12 +25,12 @@ u16 TransferManager::get_offer_completion_date(TransferOffer *offer, s32 out_dat
     person = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
     contract = contract_manager_2->find_contract(person);
     found_contract = contract;
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
         club = &clubs[(s32)contract->first_name];
     } else {
         club = 0;
     }
-    s8 timing = ((Bits0_4 *)(s32)&offer->completion_timing)->field;
+    s8 timing = ((Bits0_4 *)&offer->completion_timing)->field;
     if (timing == 0) {
         {
             ((T *)out_date)->copy_date((u32)&game_date);
@@ -66,7 +66,7 @@ u16 TransferManager::get_offer_completion_date(TransferOffer *offer, s32 out_dat
                 {
                     {
                         Words2 when = ((T *)out_date)->copy_date((u32)&((T *)&own_contract->joined_nation.leap)->add_days_to_date(1));
-                        when = *(Words2 *)(s32)&game_date;
+                        when = *(Words2 *)&game_date;
                         if (date_later((u32)&when, out_date) != 0) {
                             ((T *)out_date)->copy_date((u32)&game_date);
                             return 0;

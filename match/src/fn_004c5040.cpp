@@ -25,7 +25,7 @@ void League::start_new_season_conmebol_merc()
         free_memory((s32)entry_list);
     }
     for (s32 i = 0; i <= (s32)this->current_stage; i++) {
-        s32 child_stage = ((s32 *)this->child_stages)[i];
+        League *child_stage = (League *)((s32 *)this->child_stages)[i];
         if (child_stage != 0) {
             ((V0_0 *)child_stage)->call(1);
         }
@@ -33,5 +33,5 @@ void League::start_new_season_conmebol_merc()
     this->year++;
     this->current_stage = (Club *)-1;
     this->is_stage_created = 0;
-    if (((V8c_1 *)(s32)this)->call() == 0) REPORT_ERROR(conmebol_merc_source, 454);
+    if (((V8c_1 *)this)->call() == 0) REPORT_ERROR(conmebol_merc_source, 454);
 }

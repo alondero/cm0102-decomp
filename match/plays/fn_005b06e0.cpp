@@ -36,8 +36,8 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     s32 value_16;
     Nation *nation_2;
     Nation *nation_3;
-    s32 value_17;
-    person = (Person *)*(s32 *)&viewer;
+    Club *value_17;
+    person = (Person *)viewer;
     value_2 = *(s32 *)(&viewer + 1);
     nation_3 = person->nation;
     same_nation = 0;
@@ -49,11 +49,11 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     club_4 = person->club;
     value_7 = 0;
     if (club_4 != 0) {
-        value_17 = *(s32 *)(value_2 + 57);
+        value_17 = (Club *)*(s32 *)(value_2 + 57);
         value_12 = 0;
         if (value_17 != 0) {
             value_12 = 0;
-            if ((s32)club_4->nation == *(s32 *)(value_17 + 83)) {
+            if (club_4->nation == value_17->nation) {
                 value_12 = 1;
             }
         }
@@ -89,9 +89,9 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
         }
     }
     if (value_2 != 0 && nation_2 != 0) {
-        *(s32 *)&viewer = nation_2->reputation / 10;
-        value_16 = *(s32 *)&viewer;
-        *(s32 *)&viewer = *(u8 *)(value_2 + 34);
+        viewer = nation_2->reputation / 10;
+        value_16 = viewer;
+        viewer = *(u8 *)(value_2 + 34);
         if ((double)value_16 * (double)*(s32 *)&viewer <= 8.5) {
             value_15 = *(s32 *)(value_2 + 97);
             if (value_15 != 0) {

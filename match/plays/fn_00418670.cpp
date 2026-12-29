@@ -18,7 +18,7 @@ u8 AwardShortlist::load_awol(char *save_file)
     LinkedList *linked_list_2;
     s32 unused_2;
     s32 k;
-    s32 value;
+    LinkedList *value;
     s32 unused_3;
     s32 buffered;
     char *allocate_2;
@@ -29,7 +29,7 @@ u8 AwardShortlist::load_awol(char *save_file)
     if (save_file != 0) {
         result = (s32)open_zip_entry(save_file, g_009880e8, 0, 22, 4);
         if (result != 0) {
-            if (read_buffered((char *)(u32)((u8 *)&frame__0 + 4), 4, 1, (char *)result) != 1) {
+            if (read_buffered((char *)((u8 *)&frame__0 + 4), 4, 1, (char *)result) != 1) {
                 flush_buffered((u32)&result);
                 return 0;
             }
@@ -39,17 +39,17 @@ u8 AwardShortlist::load_awol(char *save_file)
                 self[3] = (s32)allocate_2;
                 if (allocate_2 != 0) {
                     buffered = read_buffered(allocate_2, 1, *(s32 *)((u8 *)&frame__0 + 4), (char *)result);
-                    if (buffered == *(s32 *)((u8 *)&frame__0 + 4) && read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) == 1) {
-                        value = (u32)(new fn_0068d020());
-                        *self = value;
+                    if (buffered == *(s32 *)((u8 *)&frame__0 + 4) && read_buffered((char *)&frame__0, 4, 1, (char *)result) == 1) {
+                        value = (LinkedList *)new fn_0068d020();
+                        *self = (s32)value;
                         for (k = 0; k < *(s32 *)&frame__0; k++) {
                             if (read_buffered((char *)&held4, 12, 1, (char *)result) != 1) {
                                 goto L16_l;
                             }
                             ((LinkedList *)*self)->append_item((u32)&held4, 12);
                         }
-                        if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) == 1) {
-                            linked_list_2 = (LinkedList *)(u32)(new fn_0068d020());
+                        if (read_buffered((char *)&frame__0, 4, 1, (char *)result) == 1) {
+                            linked_list_2 = (LinkedList *)new fn_0068d020();
                             self[1] = (s32)linked_list_2;
                             for (j = 0; j < *(s32 *)&frame__0; j++) {
                                 if (read_buffered((char *)&held4td, 13, 1, (char *)result) != 1) {
@@ -57,10 +57,10 @@ u8 AwardShortlist::load_awol(char *save_file)
                                 }
                                 ((LinkedList *)self[1])->append_item((u32)&held4td, 13);
                             }
-                            linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                            linked_list = (LinkedList *)new fn_0068d020();
                             self[2] = (s32)linked_list;
                             if (abs(save_version) > 0x3e005) {
-                                if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) != 1) {
+                                if (read_buffered((char *)&frame__0, 4, 1, (char *)result) != 1) {
                                     goto L28_l;
                                 }
                                 for (i = 0; i < *(s32 *)&frame__0; i++) {

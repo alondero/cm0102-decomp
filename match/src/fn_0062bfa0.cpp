@@ -21,7 +21,7 @@ void Injury::reset_player_fitness(s32 index)
             } while (item != 0);
         }
     }
-    s32 entry = index * 31 + *(s32 *)this;
+    s32 entry = index * 31 + (s32)this->field_0;
     if (*(s32 *)(entry + 14) != -1) {
         clear_player_injury((Person *)(*(s32 *)g_00ae23bc + index * 110), 0);
     }

@@ -11,54 +11,54 @@ fn_0068b100_0068b6a0::fn_0068b100_0068b6a0(s32 source, s16 team_count, s32 clubs
     u8 frame[4];
     char *allocate_2;
     char *allocate_3;
-    *(s16 *)((s32)this + 62) = team_count;
-    *(s16 *)((s32)this + 60) = meetings;
-    *(s32 *)((s32)this + 4) = competition;
-    *(s16 *)((s32)this + 169) = round_total;
-    *(s8 *)((s32)this + 194) = value;
-    *(s8 *)((s32)this + 195) = value_2;
-    *(s8 *)((s32)this + 196) = value_3;
-    *(s8 *)((s32)this + 81) = value_6;
+    ((League *)this)->team_count = team_count;
+    ((League *)this)->times_played = meetings;
+    ((League *)this)->competition = (Competition *)competition;
+    ((League *)this)->round_count = round_total;
+    ((League *)this)->points_for_win = value;
+    ((League *)this)->points_for_draw = value_2;
+    ((League *)this)->field_c4 = value_3;
+    ((League *)this)->field_51 = value_6;
     for (s32 i = 0; i < 4; i++) {
         *(s8 *)(i + (s32)this + 197) = *(s8 *)(i + flags_a);
     }
     for (s32 j = 0; j < 4; j++) {
         *(s8 *)(j + (s32)this + 190) = *(s8 *)(j + flags_b);
     }
-    *(s16 *)((s32)this + 64) = year_offset;
-    *(s32 *)((s32)this + 48) = -1;
-    *(s32 *)((s32)this + 44) = -1;
-    *(s32 *)((s32)this + 32) = -1;
-    *(s32 *)((s32)this + 28) = -1;
-    *(s8 *)((s32)this + 68) = value_4;
-    *(s8 *)((s32)this + 66) = value_7;
-    *(s16 *)((s32)this + 58) = value_5;
-    *(s8 *)((s32)this + 67) = 2;
-    *(s16 *)((s32)this + 171) = value_8;
-    *(s16 *)((s32)this + 217) = value_9;
-    *(s16 *)((s32)this + 167) = value_10;
-    *(s8 *)((s32)this + 73) = *(s8 *)(source + 73);
-    *(s8 *)((s32)this + 74) = *(s8 *)(source + 74);
-    *(s32 *)((s32)this + 40) = value_11;
-    *(s8 *)((s32)this + 225) = value_12;
+    ((League *)this)->year = year_offset;
+    ((League *)this)->current_stage = (Club *)-1;
+    ((League *)this)->stage = (char *)-1;
+    ((League *)this)->field_20 = -1;
+    ((League *)this)->field_1c = -1;
+    ((League *)this)->group_index = value_4;
+    ((League *)this)->field_42 = value_7;
+    ((League *)this)->competition_name_id = value_5;
+    ((League *)this)->stage_type = 2;
+    ((League *)this)->field_ab = value_8;
+    ((League *)this)->field_d9 = value_9;
+    ((League *)this)->matches_per_team = value_10;
+    ((League *)this)->field_49 = *(s8 *)(source + 73);
+    ((League *)this)->field_4a = *(s8 *)(source + 74);
+    ((League *)this)->prize_pool = (char *)value_11;
+    ((League *)this)->field_e1 = value_12;
     if (round_dates != 0) {
-        allocate_3 = (char *)allocate(*(s16 *)((s32)this + 169) * 65);
-        *(s32 *)((s32)this + 186) = (s32)allocate_3;
+        allocate_3 = (char *)allocate(((League *)this)->round_count * 65);
+        ((League *)this)->fixture_list = allocate_3;
         if (allocate_3 == 0) {
             REPORT_ERROR(league_stage_source, 96);
             return;
         }
-        memcpy((s32 *)allocate_3, (s32 *)round_dates, *(s16 *)((s32)this + 169) * 65);
+        memcpy((s32 *)allocate_3, (s32 *)round_dates, ((League *)this)->round_count * 65);
     } else {
-        *(s32 *)((s32)this + 186) = 0;
+        ((League *)this)->fixture_list = 0;
     }
-    allocate_2 = (char *)allocate(*(s16 *)((s32)this + 62) * 59);
-    *(s32 *)((s32)this + 177) = (s32)allocate_2;
+    allocate_2 = (char *)allocate(((League *)this)->team_count * 59);
+    ((League *)this)->table_entries = allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(league_stage_source, 111);
         return;
     }
-    s32 value_13 = *(s16 *)((s32)this + 62);
+    s32 value_13 = ((League *)this)->team_count;
     s8 slot = 0;
     if (value_13 > 0) {
         do {
@@ -70,7 +70,7 @@ fn_0068b100_0068b6a0::fn_0068b100_0068b6a0(s32 source, s16 team_count, s32 clubs
             slot++;
         } while (slot < value_13);
     }
-    if (*(s32 *)((s32)this + 186) != 0) {
+    if (((League *)this)->fixture_list != 0) {
         s32 fixtures = ((League *)this)->make_fixture_list();
         if (fixtures == 0) {
             REPORT_ERROR(league_stage_source, 127);
@@ -78,15 +78,15 @@ fn_0068b100_0068b6a0::fn_0068b100_0068b6a0(s32 source, s16 team_count, s32 clubs
         }
     } else {
         s32 allocate_4 = allocate(65);
-        *(s32 *)((s32)this + 186) = allocate_4;
+        ((League *)this)->fixture_list = (char *)allocate_4;
         if (allocate_4 == 0) {
             REPORT_ERROR(league_stage_source, 138);
             return;
         }
         *(s16 *)allocate_4 = game_date.day;
-        *(s16 *)(*(s32 *)((s32)this + 186) + 2) = game_year - *(s16 *)((s32)this + 64);
-        *(s8 *)(*(s32 *)((s32)this + 186) + 4) = 0;
-        *(s16 *)((s32)this + 169) = 1;
+        *(s16 *)((s32)((League *)this)->fixture_list + 2) = game_year - ((League *)this)->year;
+        *(s8 *)((s32)((League *)this)->fixture_list + 4) = 0;
+        ((League *)this)->round_count = 1;
     }
     ((League *)this)->clear_table(0);
 }

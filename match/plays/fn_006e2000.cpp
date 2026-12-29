@@ -201,7 +201,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
         match_pl_8 = (MatchPl **)result;
         count_36 = count_6;
         do {
-            match_pl_7 = (MatchPl *)*(s32 *)(manager + 35);
+            match_pl_7 = ((MatchMan *)manager)->field_23;
             person_16 = (Person *)*(s32 *)(value_42 + (s32)match_pl_8);
             count_37 = 0;
             while (count_37 < 20) {
@@ -223,11 +223,11 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
     if ((flags & 0x400000) != 0) {
         saved_lineup = 0;
         if (club != 0) {
-            person_15 = (Person *)*(s32 *)(club + 207);
+            person_15 = ((Club *)club)->manager;
             saved_lineup = 0;
             if (person_15 != 0) {
                 person_count_3 = person_count;
-                value_41 = *(s32 *)person_15;
+                value_41 = person_15->id;
                 saved_lineup = 0;
                 if (value_41 >= person_count_3 - 16) {
                     saved_lineup = 0;
@@ -551,7 +551,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
                 player_2 = person_3->player;
                 if (player_2 != 0) {
                     if (manager != 0) {
-                        match_pl_2 = (MatchPl *)*(s32 *)(manager + 35);
+                        match_pl_2 = ((MatchMan *)manager)->field_23;
                         count_4 = 0;
                         while (count_4 < 20) {
                             if (match_pl_2->person == person_3) {
@@ -577,7 +577,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
                                 player = person_2->player;
                                 if (player != 0) {
                                     if (manager != 0) {
-                                        match_pl = (MatchPl *)*(s32 *)(manager + 35);
+                                        match_pl = ((MatchMan *)manager)->field_23;
                                         count_3 = 0;
                                         while (count_3 < 20) {
                                             if (match_pl->person == person_2) {

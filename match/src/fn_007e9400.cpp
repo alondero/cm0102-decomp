@@ -2,10 +2,10 @@
 
 RusCup *RusCup::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((RusCup *)self)->destroy_russian_cup();
+    RusCup *self = this;
+    self->destroy_russian_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (RusCup *)self;
+    return self;
 }

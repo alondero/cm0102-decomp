@@ -6,7 +6,7 @@ s8 is_in_six_nation_group(Club *club)
     if (club != 0) {
         nation = club->nation;
         if (nation != 0) {
-            s32 value = *(s32 *)nation;
+            s32 value = nation->id;
             if (value == ENGLAND || value == FRANCE || value == GERMANY || value == ITALY || value == SPAIN || value == HOLLAND) {
                 return 1;
             }

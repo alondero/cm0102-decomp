@@ -56,10 +56,10 @@ u32 League::collect_cup_entrants()
     value_3 = 0;
     for (index = 0; index < club_count; index++) {
         nation = club_2->nation;
-        if (nation != 0 && *(s32 *)nation == REPUBLIC_OF_IRELAND) {
+        if (nation != 0 && nation->id == REPUBLIC_OF_IRELAND) {
             reserve_division = club_2->reserve_division;
             if (reserve_division != 0) {
-                value_9 = *(s32 *)reserve_division;
+                value_9 = reserve_division->id;
                 if (value_9 != 0) {
                     if (value_9 == IRISH_GROUP_A) {
                         first_slot = 0;

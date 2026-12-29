@@ -7,7 +7,7 @@ namespace here {
 
 Printouts *Printouts::load_pundit_lists(s8 language)
 {
-    s32 self = (s32)this;
+    Printouts *self = this;
     char text[1000];
     char text_2[500];
     u8 frame[4];
@@ -28,12 +28,12 @@ Printouts *Printouts::load_pundit_lists(s8 language)
     s32 unused_2;
     LinkedList *national_list;
     s32 unused_3;
-    *(s16 *)(self + 8) = 0;
-    national_list = (LinkedList *)(u32)(new fn_0068d020());
-    *(s32 *)self = (s32)national_list;
-    local_list = (LinkedList *)(u32)(new fn_0068d020());
-    *(s32 *)(self + 4) = (s32)local_list;
-    if (*(s32 *)self != 0 && local_list != 0) {
+    self->field_8 = 0;
+    national_list = (LinkedList *)new fn_0068d020();
+    self->field_0 = national_list;
+    local_list = (LinkedList *)new fn_0068d020();
+    self->field_4 = local_list;
+    if (self->field_0 != 0 && local_list != 0) {
         switch (language) {
         case 7:
             path = build_file_path(extra_data_folder, g_00a79458);
@@ -76,31 +76,31 @@ Printouts *Printouts::load_pundit_lists(s8 language)
         file = open_file(text_2, text_read_mode);
         if (file == 0) {
             if (language != 0 && language != 1) {
-                return (Printouts *)self;
+                return self;
             }
             strcpy(text_2, build_file_path(extra_data_folder, g_00a793e0));
             file = open_file(text_2, text_read_mode);
             if (file == 0) {
-                return (Printouts *)self;
+                return self;
             }
         }
-        if (((Printouts *)self)->read_pundit_line(file, text) != 0) {
+        if (self->read_pundit_line(file, text) != 0) {
             do {
-            } while (((Printouts *)self)->read_pundit_line(file, text) != 0);
+            } while (self->read_pundit_line(file, text) != 0);
         }
         close_file((s32)file);
         if (here::fn_00945a60((u32)g_00ae2c98, (u32)g_00a793d8) != 0) {
             out_file = open_file(g_00a793c8, g_00a793d4);
             if (out_file != 0) {
                 print_to_file((s32)out_file, g_00a793ac);
-                *(s32 *)(*(s32 *)(self + 4) + 10) = *(s32 *)(*(s32 *)(self + 4) + 2);
-                for (i = 0; i < *(s16 *)*(s32 *)(self + 4); i++) {
-                    pundit = ((LinkedList *)*(s32 *)(self + 4))->next_item();
+                self->field_4->field_a = self->field_4->field_2;
+                for (i = 0; i < self->field_4->field_0; i++) {
+                    pundit = self->field_4->next_item();
                     if (pundit == 0) {
                         break;
                     }
                     city = *(s32 *)(pundit + 203);
-                    if (city != -1 && (((((((((((((((((nation = *(s32 *)(pundit + 207))))))))))))))))), nation != -1)) {
+                    if (city != -1 && (nation = *(s32 *)(pundit + 207), nation != -1)) {
                         print_to_text(text_buffer, g_00a7936c, *(s8 *)(pundit + 211), *(s8 *)(pundit + 202), *(s16 *)pundit, pundit + 2, (s32)g_00ae23ac + city * 56 + 4, *(s32 *)g_00ae23a8 + nation * 290 + 4);
                     } else {
                         if (*(s32 *)(pundit + 203) != -1) {
@@ -111,9 +111,9 @@ Printouts *Printouts::load_pundit_lists(s8 language)
                     }
                     print_to_file((s32)out_file, text_buffer);
                 }
-                *(s32 *)(*(s32 *)self + 10) = *(s32 *)(*(s32 *)self + 2);
-                for (j = 0; j < *(s16 *)*(s32 *)self; j++) {
-                    other_pundit = ((LinkedList *)*(s32 *)self)->next_item();
+                self->field_0->field_a = self->field_0->field_2;
+                for (j = 0; j < self->field_0->field_0; j++) {
+                    other_pundit = self->field_0->next_item();
                     if (other_pundit == 0) {
                         break;
                     }
@@ -142,5 +142,5 @@ Printouts *Printouts::load_pundit_lists(s8 language)
             }
         }
     }
-    return (Printouts *)self;
+    return self;
 }

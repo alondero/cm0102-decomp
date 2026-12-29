@@ -16,7 +16,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
         char out_x[69];
         u8 unused_2[12];
     } frame;
-    s32 self = (s32)this;
+    MatchEng *self = this;
     MatchPl *player;
     s32 value_2;
     s32 value_3;
@@ -110,12 +110,12 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
     s32 value_58;
     s32 team;
     frame.out_x[45] = passer->position_slot;
-    *(s32 *)&frame.out_x[49] = self;
+    *(s32 *)&frame.out_x[49] = (s32)self;
     team = passer->team_side;
     *(s32 *)&frame.out_x[25] = 0;
     value_58 = team * 159;
     *(s32 *)&frame.out_x[21] = 0;
-    if ((s8)(((Formation *)(team * 11 + self + value_58 * 40 + 0x91e2))->get_man_status(*(s32 *)&frame.out_x[45]) & 1) != 0) {
+    if ((s8)(((Formation *)(team * 11 + (s32)self + value_58 * 40 + 0x91e2))->get_man_status(*(s32 *)&frame.out_x[45]) & 1) != 0) {
         return 0;
     }
     preferred = passer->get_marking_target();
@@ -124,7 +124,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
     }
     passer_team = passer->team_side;
     frame.out_x[2] = passer_team == 0;
-    preferences_2 = (Preferences *)*(s32 *)(self + 0x4792);
+    preferences_2 = self->fixture;
     if (passer_team != 0) {
         *(s32 *)&frame.out_x[33] = (s32)preferences_2->favourite_staff[1];
         *(s32 *)&frame.out_x[37] = (s32)preferences_2->favourite_staff[0];
@@ -133,7 +133,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
         *(s32 *)&frame.out_x[33] = (s32)preferences_2->favourite_staff[0];
         *(s32 *)&frame.out_x[37] = (s32)favourite_staff;
     }
-    ((MatchEng *)self)->get_formation_position(passer, (u32)frame.out_x, (u32)&frame.value, 1);
+    self->get_formation_position(passer, (u32)frame.out_x, (u32)&frame.value, 1);
     target_row = frame.value;
     row = target_row - 2;
     value_57 = target_row + 1;
@@ -152,13 +152,13 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                         value_33 = frame.value;
                         if (*(s32 *)&frame.out_x[17] == value_33 - 2) {
                             if (value_35 == frame.out_x[0] - 1) {
-                                ball_holder = (MatchPl *)*(s32 *)(self + 0xf582);
+                                ball_holder = self->ball_carrier;
                                 if (ball_holder != 0) {
                                     pitch_column_3 = passer->pitch_column;
                                     frame.out_x[53] = passer->pitch_row;
                                     frame.out_x[57] = pitch_column_3;
                                     if (ball_holder->get_distance_to_square(*(s32 *)&frame.out_x[57], *(s32 *)&frame.out_x[53]) <= 2.0) {
-                                        match_pl_4 = (MatchPl *)*(s32 *)(self + 0xf582);
+                                        match_pl_4 = self->ball_carrier;
                                         pitch_column_2 = match_pl_4->pitch_column;
                                         value_53 = pitch_column_2 - frame.out_x[0];
                                         pitch_row = match_pl_4->pitch_row;
@@ -177,7 +177,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                                         frame.out_x[61] = frame.out_x[4];
                                         value_49 = value_51 * 32 - value_50;
                                         frame.out_x[4] = 0;
-                                        opponent = (s8 *)(self + value_49 * 40 + 0x4796);
+                                        opponent = (s8 *)((s32)self + value_49 * 40 + 0x4796);
                                         for (left = 20; left != 0; left--) {
                                             if (opponent[25] >= 0 && ((T *)opponent)->get_player_flags() != 1) {
                                                 distance_2 = ((MatchPl *)opponent)->get_distance_to_square(*(s32 *)&frame.out_x[65], *(s32 *)&frame.out_x[61]);
@@ -189,7 +189,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                                             }
                                             opponent += 446;
                                         }
-                                        player = (MatchPl *)*(s32 *)(self + 0xf582);
+                                        player = self->ball_carrier;
                                         frame.out_x[4] = pressure;
                                         pitch_column = player->pitch_column;
                                         if (passer->team_side == 0) {
@@ -280,7 +280,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                                                 *(s32 *)&frame.out_x[21] = (s32)player;
                                                 *(s32 *)&frame.out_x[25] = value_37;
                                             }
-                                            self = *(s32 *)&frame.out_x[49];
+                                            self = (MatchEng *)*(s32 *)&frame.out_x[49];
                                         } else {
                                             goto L183_l;
                                         }
@@ -292,7 +292,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                             value_23 = frame.out_x[13];
                             if (value_23 <= 8) {
                                 value_3 = frame.out_x[2];
-                                value_34 = self + *(s32 *)&frame.out_x[17] * 90 + value_23 * 1080 + 0x215e;
+                                value_34 = (s32)self + *(s32 *)&frame.out_x[17] * 90 + value_23 * 1080 + 0x215e;
                                 *(s32 *)&frame.out_x[41] = value_34;
                                 if (*(s8 *)(value_3 + value_34 + 88) != 0) {
                                     value_31 = abs(value_23 - frame.out_x[0]);
@@ -306,7 +306,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                                     frame.out_x[1] = 0;
                                     value_29 = value_30 - value_3;
                                     *(s32 *)&frame.out_x[29] = 20;
-                                    pointer = (s8 *)(self + value_29 * 1280 - value_3 * 40 + 0x4796);
+                                    pointer = (s8 *)((s32)self + value_29 * 1280 - value_3 * 40 + 0x4796);
                                     do {
                                         if (pointer[25] >= 0 && ((T *)pointer)->get_player_flags() != 1) {
                                             distance = ((MatchPl *)pointer)->get_distance_to_square(*(s32 *)&frame.out_x[13], *(s32 *)&frame.out_x[45]);
@@ -350,7 +350,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                                         value_2 = value_3 * 11;
                                         do {
                                             player = (MatchPl *)*(s32 *)(*(s32 *)&frame.out_x[41] + frame.out_x[4] * 4 + value_2 * 4);
-                                            if ((s32)player != *(s32 *)(self + 0xf582)) {
+                                            if (player != self->ball_carrier) {
                                                 value_19 = player->field_101;
                                                 frame.out_x[3] = value_19;
                                                 if (value_19 != 3) {
@@ -365,8 +365,8 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                                                             goto L182_l;
                                                         }
                                                     }
-                                                    if ((s32)player != *(s32 *)(self + 0xf582) && (s32)player != *(s32 *)(self + 0xf57a)) {
-                                                        if ((*(s32 *)(passer->team_side * 0x18e3 + self + 0x9766) & 1024) != 0 && passer->field_10a != 0) {
+                                                    if (player != self->ball_carrier && player != self->delivery_target) {
+                                                        if ((*(s32 *)(passer->team_side * 0x18e3 + (s32)self + 0x9766) & 1024) != 0 && passer->field_10a != 0) {
                                                             if (((T *)player)->fn_00715f30() < 0) {
                                                             } else {
                                                                 goto L182_l;
@@ -402,7 +402,7 @@ MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
                                                             has_ball_2 = player->has_ball();
                                                             match_pl = (MatchPl *)(s32)has_ball_2;
                                                             value_12 = (s32)(has_ball_2 >> 32);
-                                                            if ((s8)(s32)match_pl == 0 && (s32)player != *(s32 *)(self + 0xf57a)) {
+                                                            if ((s8)(s32)match_pl == 0 && player != self->delivery_target) {
                                                                 value_11 += 20;
                                                             } else {
                                                                 goto L189_l;

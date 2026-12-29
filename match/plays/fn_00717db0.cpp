@@ -55,7 +55,7 @@ s32 draw_competition_day_screen()
     competition = &competitions[*page_data];
     set_competition_background(competition, 0, 0);
     get_competition_colours(competition, (u32)&frame.text_colour, (u32)&frame.colour);
-    s32 value_2 = *(s32 *)competition;
+    s32 value_2 = competition->id;
     if (value_2 == FRIENDLY && page_data[2] > page_data[1]) {
         format_text(text_buffer, g_00a1631c);
     } else if (value_2 == RESERVE && page_data[2] > page_data[1]) {
@@ -76,22 +76,22 @@ s32 draw_competition_day_screen()
     s32 last_day = (s32)(page_data + 2);
     if (*(s8 *)(*(s32 *)(day * 105 + match_day_3->matches) + 67) == -1) {
         if (*(s32 *)last_day > day) {
-            text_5 = (char *)here::fn_0054d040(*(s8 *)match_day_3, 1);
-            s8 value_3 = here::fn_0054d130(*(s8 *)match_day);
-            format_text(text_buffer, g_00a162f0, here::fn_0054d130(*(s8 *)match_day), value_3, text_5);
+            text_5 = (char *)here::fn_0054d040(match_day_3->field_0, 1);
+            s8 value_3 = here::fn_0054d130(match_day->field_0);
+            format_text(text_buffer, g_00a162f0, here::fn_0054d130(match_day->field_0), value_3, text_5);
         } else {
-            text_4 = (char *)here::fn_0054d040(*(s8 *)match_day_3, 1);
-            s8 value_4 = here::fn_0054d130(*(s8 *)match_day);
-            format_text(text_buffer, g_00a162d0, here::fn_0054d130(*(s8 *)match_day), value_4, text_4);
+            text_4 = (char *)here::fn_0054d040(match_day_3->field_0, 1);
+            s8 value_4 = here::fn_0054d130(match_day->field_0);
+            format_text(text_buffer, g_00a162d0, here::fn_0054d130(match_day->field_0), value_4, text_4);
         }
     } else if (*(s32 *)last_day > day) {
-        text_3 = (char *)here::fn_0054d040(*(s8 *)match_day_3, 1);
-        s8 value_5 = here::fn_0054d130(*(s8 *)match_day);
-        format_text(text_buffer, g_00a162b0, here::fn_0054d130(*(s8 *)match_day), value_5, text_3);
+        text_3 = (char *)here::fn_0054d040(match_day_3->field_0, 1);
+        s8 value_5 = here::fn_0054d130(match_day->field_0);
+        format_text(text_buffer, g_00a162b0, here::fn_0054d130(match_day->field_0), value_5, text_3);
     } else {
-        text_2 = (char *)here::fn_0054d040(*(s8 *)match_day_3, 1);
-        s8 value_6 = here::fn_0054d130(*(s8 *)match_day);
-        format_text(text_buffer, g_00a16290, here::fn_0054d130(*(s8 *)match_day), value_6, text_2);
+        text_2 = (char *)here::fn_0054d040(match_day_3->field_0, 1);
+        s8 value_6 = here::fn_0054d130(match_day->field_0);
+        format_text(text_buffer, g_00a16290, here::fn_0054d130(match_day->field_0), value_6, text_2);
     }
     screens.draw_heading(text_buffer, 1);
     if ((s32)match_day->field_15 > 1) {
@@ -142,7 +142,7 @@ s32 draw_competition_day_screen()
                         } else if (value_10 == RESERVE && param_c[2] > param_c[1]) {
                             format_text(text_buffer, g_00a16310);
                         } else {
-                            strcpy(text_buffer, (char *)(s8 *)(value_11 + 56));
+                            strcpy(text_buffer, (char *)(value_11 + 56));
                         }
                         if (param_c[4] != 0) {
                             ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, black_colour, 1, 1, light_grey_colour, text_buffer, 0, 1, (s32)param_c, result);

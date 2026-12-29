@@ -32,8 +32,8 @@ void WcConcacafCup::build_first_round_groups()
         teams[2] = (Club *)*(s32 *)(this->entrant_list + 116);
         *(s32 *)(this->entrant_list + 116) = 0;
     }
-    s32 fixtures = ((V3c_0 *)(s32)this)->call(0, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)this->stages = (s32)(u32)(new fn_0068b100((s32)this, size, (s32)teams, 2, (s32)this->competition, fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 0, value, 15, 4, 0, 40, -1, 0, 2));
+    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value_2, (u32)&value, 0);
+    *(s32 *)this->stages = (s32)new fn_0068b100((s32)this, size, (s32)teams, 2, (s32)this->competition, fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 0, value, 15, 4, 0, 40, -1, 0, 2);
     if (*(s32 *)this->stages == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1425);
         return;
@@ -49,8 +49,8 @@ void WcConcacafCup::build_first_round_groups()
         teams[2] = (Club *)*(s32 *)(this->entrant_list + 120);
         *(s32 *)(this->entrant_list + 120) = 0;
     }
-    s32 second_fixtures = ((V3c_0 *)(s32)this)->call(1, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(this->stages + 4) = (s32)(u32)(new fn_0068b100((s32)this, second_size, (s32)teams, 2, (s32)this->competition, second_fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 1, value, 15, 4, 0, 40, -1, 0, 2));
+    s32 second_fixtures = ((V3c_0 *)this)->call(1, (u32)&value_2, (u32)&value, 0);
+    *(s32 *)(this->stages + 4) = (s32)new fn_0068b100((s32)this, second_size, (s32)teams, 2, (s32)this->competition, second_fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 1, value, 15, 4, 0, 40, -1, 0, 2);
     if (*(s32 *)(this->stages + 4) == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1459);
         return;

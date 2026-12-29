@@ -52,13 +52,13 @@ void League::rebalance_two_divisions()
         club_2 = (Club *)*(s32 *)value;
         if (club_2->division != competition && ((T *)g_00b7431c)->fn_007875e0((s32)club_2) != 0) {
             Message message(19, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)*(s32 *)value);
-            ((NewsObject *)&message)->set_value(1, *(s32 *)competition);
+            ((NewsObject *)&message)->set_value(0, ((Club *)*(s32 *)value)->id);
+            ((NewsObject *)&message)->set_value(1, competition->id);
             ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&message, (Club *)*(s32 *)value);
         }
         place++;
         s32 value_2 = value + 4;
-        *(s32 *)(*(s32 *)value + 87) = (s32)competition;
+        ((Club *)*(s32 *)value)->division = competition;
         value = value_2;
     } while (place < 36);
 }

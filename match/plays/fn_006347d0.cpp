@@ -7,7 +7,7 @@ s32 IreChalCup::draw_cup_entrants()
         s32 values[200];
         u8 unused[512];
     } frame;
-    s32 self = (s32)this;
+    IreChalCup *self = this;
     s32 value;
     s32 value_2;
     s32 value_3;
@@ -39,9 +39,9 @@ s32 IreChalCup::draw_cup_entrants()
     s32 allocate_2;
     pool_count = 0;
     pool_size = 0;
-    *(s16 *)(self + 62) = 42;
+    self->team_count = 42;
     allocate_2 = allocate(252);
-    *(s32 *)(self + 167) = allocate_2;
+    self->entrants = allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(ire_chal_cup_source, 301);
         return -1;
@@ -54,18 +54,18 @@ s32 IreChalCup::draw_cup_entrants()
             division = club->division;
             if (division != 0) {
                 if (pool_count < 200) {
-                    value_18 = *(s32 *)division;
+                    value_18 = division->id;
                     if (value_18 == IRISH_MUNSTER_SENIOR_LEAGUE || value_18 == IRISH_LEINSTER_SENIOR_LEAGUE || value_18 == IRISH_CONNACHT_SENIOR_LEAGUE || value_18 == IRISH_ULSTER_SENIOR_LEAGUE) {
                         frame.values[pool_count++] = (s32)club;
                         goto L15_l;
                     }
                 }
                 if (division != 0) {
-                    value_17 = *(s32 *)division;
+                    value_17 = division->id;
                     if (value_17 == IRISH_PREMIER_DIVISION || value_17 == IRISH_FIRST_DIVISION) {
                         seeded_offset += 6;
-                        *(s32 *)(seeded_offset + *(s32 *)(self + 167) + 114) = (s32)club;
-                        *(s8 *)(seeded_offset + *(s32 *)(self + 167) + 119) = 0;
+                        *(s32 *)(seeded_offset + self->entrants + 114) = (s32)club;
+                        *(s8 *)(seeded_offset + self->entrants + 119) = 0;
                     }
                 }
             }
@@ -82,8 +82,8 @@ s32 IreChalCup::draw_cup_entrants()
         value_16 = frame.values[result_4];
         if (value_16 != 0 && *(s32 *)*(s32 *)(value_16 + 87) == IRISH_MUNSTER_SENIOR_LEAGUE) {
             value_15 = (s32)&frame.values[result_4];
-            *(s32 *)(value_13 + *(s32 *)(self + 167)) = frame.values[result_4];
-            value_14 = *(s32 *)(self + 167);
+            *(s32 *)(value_13 + self->entrants) = frame.values[result_4];
+            value_14 = self->entrants;
             *(s32 *)value_15 = 0;
             *(s8 *)(value_13 + value_14 + 5) = 0;
             value_13 += 6;
@@ -98,8 +98,8 @@ s32 IreChalCup::draw_cup_entrants()
         value_12 = frame.values[result_3];
         if (value_12 != 0 && *(s32 *)*(s32 *)(value_12 + 87) == IRISH_LEINSTER_SENIOR_LEAGUE) {
             value_11 = (s32)&frame.values[result_3];
-            *(s32 *)(value_9 + *(s32 *)(self + 167) + 30) = frame.values[result_3];
-            value_10 = *(s32 *)(self + 167);
+            *(s32 *)(value_9 + self->entrants + 30) = frame.values[result_3];
+            value_10 = self->entrants;
             *(s32 *)value_11 = 0;
             *(s8 *)(value_9 + value_10 + 35) = 0;
             value_9 += 6;
@@ -114,8 +114,8 @@ s32 IreChalCup::draw_cup_entrants()
         value_8 = frame.values[result_2];
         if (value_8 != 0 && *(s32 *)*(s32 *)(value_8 + 87) == IRISH_ULSTER_SENIOR_LEAGUE) {
             value_7 = (s32)&frame.values[result_2];
-            *(s32 *)(value_5 + *(s32 *)(self + 167) + 60) = frame.values[result_2];
-            value_6 = *(s32 *)(self + 167);
+            *(s32 *)(value_5 + self->entrants + 60) = frame.values[result_2];
+            value_6 = self->entrants;
             *(s32 *)value_7 = 0;
             *(s8 *)(value_5 + value_6 + 65) = 0;
             value_5 += 6;
@@ -130,8 +130,8 @@ s32 IreChalCup::draw_cup_entrants()
         value_4 = frame.values[result];
         if (value_4 != 0 && *(s32 *)*(s32 *)(value_4 + 87) == IRISH_CONNACHT_SENIOR_LEAGUE) {
             value_3 = (s32)&frame.values[result];
-            *(s32 *)(value + *(s32 *)(self + 167) + 90) = frame.values[result];
-            value_2 = *(s32 *)(self + 167);
+            *(s32 *)(value + self->entrants + 90) = frame.values[result];
+            value_2 = self->entrants;
             *(s32 *)value_3 = 0;
             *(s8 *)(value + value_2 + 95) = 0;
             value += 6;

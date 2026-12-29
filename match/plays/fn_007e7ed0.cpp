@@ -17,7 +17,7 @@ void RuleBook::expire_old_records()
             if (ban_index == -1) {
                 person_ban = ((Discipline *)(T *)g_00ae28f0)->find_parked_ban((char *)person_id, this->field_4);
             } else {
-                discipline = (Discipline *)(g_00ae28f0);
+                discipline = (Discipline *)g_00ae28f0;
                 s8 years = 2;
                 s32 ban = (s32)discipline->ban_records + ban_index * 20;
                 if (this->field_17 == -1) {
@@ -26,7 +26,7 @@ void RuleBook::expire_old_records()
                         years = 4;
                     }
                 }
-                if (*(u16 *)&game_year - *(u16 *)(ban + 6) >= years) {
+                if ((u16)game_year - *(u16 *)(ban + 6) >= years) {
                     ((T *)discipline)->remove_ban(person_id, ban_index);
                     person_ban = ((Discipline *)(T *)g_00ae28f0)->find_parked_ban((char *)*(s32 *)record, this->field_4);
                 } else {

@@ -2,13 +2,13 @@
 
 Setup *Setup::construct_setup()
 {
-    s32 self = (s32)this;
-    *(s8 *)(self + 8) = -1;
-    *(s8 *)(self + 9) = -1;
-    *(s32 *)(self + 4) = 4;
-    *(s32 *)self = 129;
-    *(s32 *)(self + 10) = 0;
-    *(s16 *)(self + 14) = 1;
-    *(s8 *)(self + 16) = 1;
-    return (Setup *)self;
+    Setup *self = this;
+    self->field_8 = -1;
+    self->field_9 = -1;
+    self->field_4 = 4;
+    self->field_0 = 129;
+    self->field_a = 0;
+    self->field_e = 1;
+    self->field_10 = 1;
+    return self;
 }

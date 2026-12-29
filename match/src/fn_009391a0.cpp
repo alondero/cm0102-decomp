@@ -12,7 +12,7 @@ u32 get_reference_shift(s32 context, s32 out_x, s32 out_y, s32 out_point)
         point = *(s32 *)(context + 56);
         zone = (s32 *)*(s32 *)(context + 12);
     }
-    distance = (TeamAward *)(((s32 (*)(s32, s32, s32))*(s32 *)(context + 70))(context, ((s32 *)*zone)[point] - ((s32 *)zone[2])[point], ((s32 *)zone[1])[point] - ((s32 *)zone[3])[point]));
+    distance = (TeamAward *)((s32 (*)(s32, s32, s32))*(s32 *)(context + 70))(context, ((s32 *)*zone)[point] - ((s32 *)zone[2])[point], ((s32 *)zone[1])[point] - ((s32 *)zone[3])[point]);
     s16 dot = *(s16 *)(context + 64);
     if (dot != 0x4000) {
         s16 free_x = *(s16 *)(context + 24);

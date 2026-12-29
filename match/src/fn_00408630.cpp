@@ -17,7 +17,7 @@ void League::create_knockout_stage()
     Club *club[8];
     s32 *child_stages;
     char *entry;
-    ((V34_0 *)(s32)this)->call(0);
+    ((V34_0 *)this)->call(0);
     s16 relegated = 0;
     for (s16 place = 0; place < this->team_count && relegated < 2; place++) {
         s32 club_index = *(s32 *)(this->average_count * 19 + this->average_table - place * 19 - 19);
@@ -25,9 +25,9 @@ void League::create_knockout_stage()
         if (entry != 0 && entry[55] != 3) {
             entry[55] = 3;
             relegated++;
-            ((V68_1 *)(s32)this)->call((s32)&clubs[club_index], -2, 30, 30, 30);
+            ((V68_1 *)this)->call((s32)&clubs[club_index], -2, 30, 30, 30);
             this->entry_list = (char *)&clubs[club_index];
-            ((V40_2 *)(s32)this)->call((s32)&clubs[club_index], 3, -1, 0, 0);
+            ((V40_2 *)this)->call((s32)&clubs[club_index], 3, -1, 0, 0);
         }
     }
     memset((s32 *)club, 0, 32);
@@ -39,7 +39,7 @@ void League::create_knockout_stage()
     here::fn_00945333(this->average_table, this->average_count, 19, (u32)compare_by_sort_column);
     s16 average_count = this->average_count;
     for (s16 i = 0; i < this->average_count; i++) {
-        if (*(s32 *)(this->average_table + i * 19) != *(s32 *)*(s32 *)this->table_entries) {
+        if (*(s32 *)(this->average_table + i * 19) != ((Club *)*(s32 *)this->table_entries)->id) {
             s16 count = 0;
             while (count < 8 && (club[count] == 0 || *(s32 *)club[count] != *(s32 *)(this->average_table + i * 19))) {
                 count++;
@@ -60,8 +60,8 @@ void League::create_knockout_stage()
         }
     }
     here::fn_00945333(this->average_table, average_count, 19, (u32)compare_by_score_descending);
-    s32 fixtures = ((V3c_3 *)(s32)this)->call(3, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)(this->child_stages + 12) = (s32)(u32)(new fn_00522e00((s32)this, 8, (u32)club, value, (s32)this->competition, fixtures, this->year, 3, 1, value_2, 20, 1, 0, 0, 0));
+    s32 fixtures = ((V3c_3 *)this)->call(3, (u32)&value, (u32)&value_2, 0);
+    *(s32 *)(this->child_stages + 12) = (s32)new fn_00522e00((s32)this, 8, (u32)club, value, (s32)this->competition, fixtures, this->year, 3, 1, value_2, 20, 1, 0, 0, 0);
     if (*(s32 *)(this->child_stages + 12) == 0) {
         REPORT_ERROR(arg_second_source, 995);
     } else {

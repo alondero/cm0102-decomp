@@ -20,7 +20,7 @@ u32 League::fill_entrant_clubs_bra_reg_parana()
     if (club_count > 0) {
         do {
             division = club->reserve_division;
-            if (division != 0 && *(s32 *)division == BRAZILIAN_PARANA_STATE_CHAMPIONSHIP) {
+            if (division != 0 && division->id == BRAZILIAN_PARANA_STATE_CHAMPIONSHIP) {
                 set_table_entry(count++, club, 0, 0);
                 if (count == this->team_count) {
                     break;

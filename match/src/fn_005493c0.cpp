@@ -21,7 +21,7 @@ u8 has_hard_working_squad(Club *club)
     squad = club->squad;
     for (s32 left = 50; left != 0; left--) {
         person = *squad;
-        if (person != 0 && person->player != 0 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && *(s32 *)person < person_count) {
+        if (person != 0 && person->player != 0 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && person->id < person_count) {
             player = person->player;
             if (player->current_ability > min_ability && player->work_rate > 14) {
                 count++;

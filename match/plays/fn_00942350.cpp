@@ -16,7 +16,7 @@ s32 load_font_glyph(Finance *font, s32 entry_index, s32 keep_instructions, s32 o
     *(s16 *)out_advance = 0;
     *(s16 *)out_height = 0;
     s32 i = 0;
-    s32 directory = *(s32 *)font;
+    s32 directory = font->field_0;
     s32 table_count = *(s16 *)(directory + 8);
     if (table_count > 0) {
         s32 entries = *(s32 *)(directory + 16);

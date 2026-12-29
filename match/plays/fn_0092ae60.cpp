@@ -62,7 +62,7 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
     if (continent != -1) {
         i_2 = 0;
         entry = (s32 *)nation_slot_continents;
-        while ((s32)entry < (s32)(u32)g_00b6473c) {
+        while ((s32)entry < (s32)g_00b6473c) {
             entry_comp = *entry;
             comp_table = competitions;
             if (entry_comp != 0 && *(s32 *)entry_comp == continent && entry[-1] == 0) {
@@ -132,7 +132,7 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
                     if (club_nation != 0) {
                         continent_of_club = club_nation->continent;
                         if (continent_of_club != 0) {
-                            if (*(s32 *)continent_of_club == continent && club_5->reputation >= (s16)min_reputation) {
+                            if (continent_of_club->id == continent && club_5->reputation >= (s16)min_reputation) {
                                 frame.values[(s16)found++] = (s32)club_5;
                                 if ((s16)found >= 2000) {
                                     break;
@@ -193,7 +193,7 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
     }
     count_5 = 0;
     nation_season_table_2 = (s32 *)nation_season_table;
-    while ((s32)nation_season_table_2 < (s32)(u32)&active_nation_count) {
+    while ((s32)nation_season_table_2 < (s32)&active_nation_count) {
         value_7 = *nation_season_table_2;
         if (value_7 != 0 && *(s32 *)value_7 == nation) {
             value_4 = count_5 * 72;
@@ -249,7 +249,7 @@ L60_l:;
             do {
                 nation_2 = clubs_2->nation;
                 if (nation_2 != 0) {
-                    if (*(s32 *)nation_2 == nation && clubs_2->reputation >= (s16)reputation) {
+                    if (nation_2->id == nation && clubs_2->reputation >= (s16)reputation) {
                         frame.values[(s16)count_2++] = (s32)clubs_2;
                         if ((s16)count_2 >= 1000) {
                             value_2 = chosen_count;

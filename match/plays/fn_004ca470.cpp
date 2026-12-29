@@ -26,7 +26,7 @@ u8 ContractManager::get_player_happiness_level(Person *person, StaffContracts *c
             if ((s8)(contract->contract_type & 63) == 5) {
                 return 8;
             }
-            value = (s8)((Bits4_4 *)(s32)&contract->squad_status)->field;
+            value = (s8)((Bits4_4 *)&contract->squad_status)->field;
             switch ((s32)value) {
             case 1:
                 happiness_5 = contract->happiness;

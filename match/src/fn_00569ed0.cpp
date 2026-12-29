@@ -13,11 +13,11 @@ void Dispute::resolve_due_disputes()
     Person *person_3;
     Person *manager;
     LinkedList *linked_list;
-    linked_list = (LinkedList *)*(s32 *)this;
+    linked_list = this->field_0;
     if (linked_list != 0) {
         linked_list->field_a = linked_list->field_2;
-        for (s32 i = 0; i < *(s16 *)*(s32 *)this; i++) {
-            s32 entry = ((LinkedList *)*(s32 *)this)->next_item();
+        for (s32 i = 0; i < this->field_0->field_0; i++) {
+            s32 entry = this->field_0->next_item();
             if (entry == 0) {
                 break;
             }
@@ -28,7 +28,7 @@ void Dispute::resolve_due_disputes()
                     person = &person_2[value];
                     club = person->club;
                     person_3 = person;
-                    if (club != 0 && *(s32 *)club == *(s32 *)(entry + 4)) {
+                    if (club != 0 && club->id == *(s32 *)(entry + 4)) {
                         if (*(s8 *)(entry + 16) != 0) {
                             post_dispute_news(person_3, club, 1, 0, 0);
                         } else {
@@ -48,7 +48,7 @@ void Dispute::resolve_due_disputes()
                         }
                     }
                     *(s8 *)((s32)this->dispute_flags + *(s32 *)entry) = 0;
-                    ((LinkedList *)*(s32 *)this)->remove_matching_item((char *)entry);
+                    this->field_0->remove_matching_item((char *)entry);
                 }
             }
         }

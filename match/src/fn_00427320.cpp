@@ -3,7 +3,7 @@ SLOT(23, V5c_0, void, ());
 
 void League::create_first_stage()
 {
-    ((V5c_0 *)(s32)this)->call();
+    ((V5c_0 *)this)->call();
     s32 table_entries_bra_champ_cup = create_table_entries_bra_champ_cup();
     if (table_entries_bra_champ_cup == 0) {
         {

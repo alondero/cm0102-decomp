@@ -5,7 +5,7 @@ u32 read_variable_integer(Club *stream)
     s8 byte;
     s32 result = 0;
     s8 shift = 0;
-    s32 base = *(s32 *)stream;
+    s32 base = stream->id;
     do {
         s32 position = *(s32 *)stream->name;
         s8 next_shift = shift + 7;

@@ -25,7 +25,7 @@ Club *NewsObject::send_to_club(char *news, Club *club)
         } else {
             manager = club->manager;
             news[222] = 0;
-            if (manager != 0 && *(s32 *)manager >= person_count - 16) {
+            if (manager != 0 && manager->id >= person_count - 16) {
                 return (Club *)deliver_news(news, manager, 0);
             }
         }

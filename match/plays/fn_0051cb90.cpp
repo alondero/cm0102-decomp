@@ -12,7 +12,7 @@ void before() {}
 
 u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
 {
-    s32 self = (s32)this;
+    Cup *self = this;
     char frame__158[32];
     s32 value;
     s32 value_2;
@@ -54,12 +54,12 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
     s16 value_26;
     s8 value_27;
     s32 value_28;
-    value_3 = *(s32 *)*(s32 *)(self + 4);
+    value_3 = self->competition->id;
     if (tie == -1) {
-        value_26 = *(s16 *)(*(s32 *)(self + 163) + round * 104 + 26);
+        value_26 = *(s16 *)(self->round_table + round * 104 + 26);
         tie = 0;
         if (value_26 > 0) {
-            value_28 = ((s32 *)*(s32 *)(self + 173))[round];
+            value_28 = ((s32 *)self->round_ties)[round];
             while (1) {
                 value_27 = *(s8 *)(tie * 53 + value_28 + 52);
                 if (value_27 != 1) {
@@ -91,27 +91,27 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
 L12_l:;
     ;
     if (is_first_leg != 0) {
-        *(s8 *)(((s32 *)*(s32 *)(self + 173))[round] + tie * 53 + 52) = 2;
+        *(s8 *)(((s32 *)self->round_ties)[round] + tie * 53 + 52) = 2;
     } else {
         value_17 = tie * 53;
-        *(s8 *)(((s32 *)*(s32 *)(self + 173))[round] + value_17 + 52) = 3;
-        value_21 = *(s32 *)(self + 173);
+        *(s8 *)(((s32 *)self->round_ties)[round] + value_17 + 52) = 3;
+        value_21 = self->round_ties;
         value_20 = value_21 + round * 4;
         pointer = (s16 *)(((s32 *)value_21)[round] + value_17);
         if (*pointer != -1 && pointer[1] != -1) {
-            competition = (Competition *)*(s32 *)(self + 4);
+            competition = self->competition;
             if (competition != 0) {
-                value_25 = *(s32 *)competition;
+                value_25 = competition->id;
                 *(s32 *)&fixture[20] = (s32)competition;
                 *(s32 *)fixture = value_25;
             } else {
                 *(s32 *)fixture = -1;
                 *(s32 *)&fixture[20] = 0;
             }
-            value_24 = *(s16 *)(self + 58);
-            *(s16 *)&fixture[44] = *(s16 *)(self + 64);
+            value_24 = self->field_3a;
+            *(s16 *)&fixture[44] = self->season_year;
             *(s16 *)&fixture[50] = value_24;
-            value_22 = *(s32 *)(self + 163);
+            value_22 = self->round_table;
             value_6 = round * 104;
             value_2 = value_6;
             player = (Player *)(value_6 + value_22);
@@ -126,7 +126,7 @@ L12_l:;
             world_reputation = player->world_reputation;
             *(s16 *)&fixture[77] = *(s16 *)&fixture[77] & 0xf4ff;
             *(s16 *)&fixture[56] = world_reputation;
-            value_23 = *(s8 *)(self + 68);
+            value_23 = self->group_index;
             *(s8 *)&fixture[67] = -1;
             *(s8 *)&fixture[68] = -1;
             *(s8 *)&fixture[75] = -1;
@@ -146,19 +146,19 @@ L12_l:;
             *(s8 *)&fixture[64] = 1;
             *(s8 *)&fixture[65] = 1;
             if (player->consistency < 2 && (s16)(*(s32 *)&fixture[56] & 2048) != 0) {
-                *(s16 *)&fixture[56] = *(s8 *)(*(s32 *)(self + 167) + *(s16 *)(value_17 + *(s32 *)value_20) * 6 + 4) < *(s8 *)(*(s32 *)(self + 167) + *(s16 *)(value_17 + *(s32 *)value_20 + 2) * 6 + 4) ? 2048 : 0x1000;
+                *(s16 *)&fixture[56] = *(s8 *)((s32)self->entrants + *(s16 *)(value_17 + *(s32 *)value_20) * 6 + 4) < *(s8 *)((s32)self->entrants + *(s16 *)(value_17 + *(s32 *)value_20 + 2) * 6 + 4) ? 2048 : 0x1000;
                 value_6 = value_2;
             }
             ((V7c_0 *)self)->call((u32)fixture);
-            value_14 = *(s32 *)(self + 163);
+            value_14 = self->round_table;
             value_13 = value_6 + value_14;
             if (*(s8 *)(value_6 + value_14 + 33) < 2 && *(s8 *)(value_13 + 32) > 0) {
                 *(s8 *)&fixture[78] = *(s8 *)&fixture[78] | 4;
             } else {
                 *(s16 *)&fixture[77] = *(s16 *)&fixture[77] & 0xfbff;
             }
-            value_19 = *(s32 *)(self + 173) + round * 4;
-            text = (char *)*(s32 *)(self + 167);
+            value_19 = self->round_ties + round * 4;
+            text = self->entrants;
             value = value_19;
             value_18 = *(s32 *)((s32)text + *(s16 *)(value_17 + *(s32 *)value_19) * 6);
             *(s32 *)&fixture[28] = value_18;
@@ -174,18 +174,18 @@ L12_l:;
             } else {
                 *(s32 *)&fixture[16] = -1;
             }
-            value_15 = *(s16 *)(self + 64);
+            value_15 = self->season_year;
             *(s16 *)&fixture[40] = *(s8 *)(value_13 + 5) + value_15;
             *(s16 *)&fixture[42] = *(s16 *)(value_13 + 3);
             *(s8 *)&fixture[63] = *(s8 *)(value_13 + 6);
-            if (round < *(s16 *)(self + 60) - 1) {
+            if (round < self->round_count - 1) {
                 *(s16 *)&fixture[38] = *(s16 *)(value_13 + 107);
                 *(s16 *)&fixture[36] = *(s8 *)(value_13 + 109) + value_15;
             } else {
                 *(s16 *)&fixture[38] = 0;
                 *(s16 *)&fixture[36] = 0;
             }
-            g_00dd7ef4->assign_match_stadium(*(s32 *)(value_13 + 19), (u32)fixture, *(s32 *)(self + 36));
+            g_00dd7ef4->assign_match_stadium(*(s32 *)(value_13 + 19), (u32)fixture, self->field_24);
             game_date_3 = (Club *)*(s32 *)&game_date;
             *(s32 *)((u8 *)&frame__158 + 28) = (s32)g_00ae2c94;
             *(s32 *)((u8 *)&frame__158 + 24) = (s32)game_date_3;
@@ -196,12 +196,12 @@ L12_l:;
                 *(s16 *)&fixture[40] = result_2.year;
             }
             fixture_manager->schedule_fixture((Preferences *)fixture, 1);
-            if ((((T *)g_00b7431c)->fn_007875e0(*(s32 *)&fixture[28]) != 0 || ((T *)g_00b7431c)->fn_007875e0(*(s32 *)&fixture[32]) != 0) && (s16)(*(s16 *)(value_6 + *(s32 *)(self + 163) + 13) & 256) == 0) {
+            if ((((T *)g_00b7431c)->fn_007875e0(*(s32 *)&fixture[28]) != 0 || ((T *)g_00b7431c)->fn_007875e0(*(s32 *)&fixture[32]) != 0) && (s16)(*(s16 *)(value_6 + self->round_table + 13) & 256) == 0) {
                 Message news(20, 0);
-                ((NewsObject *)&news)->set_value(0, *(s32 *)*(s32 *)(self + 4));
-                ((NewsObject *)&news)->set_value(1, *(s16 *)(self + 58));
-                ((NewsObject *)&news)->set_value(2, *(s16 *)(value_6 + *(s32 *)(self + 163) + 7));
-                ((NewsObject *)&news)->set_value(5, *(s8 *)(value_6 + *(s32 *)(self + 163) + 33) == 2);
+                ((NewsObject *)&news)->set_value(0, self->competition->id);
+                ((NewsObject *)&news)->set_value(1, self->field_3a);
+                ((NewsObject *)&news)->set_value(2, *(s16 *)(value_6 + self->round_table + 7));
+                ((NewsObject *)&news)->set_value(5, *(s8 *)(value_6 + self->round_table + 33) == 2);
                 ((NewsObject *)&news)->set_value(6, *(s32 *)&fixture[4]);
                 ((NewsObject *)&news)->set_value(7, *(u16 *)&fixture[42]);
                 ((NewsObject *)&news)->set_value(8, *(u16 *)&fixture[40]);
@@ -216,7 +216,7 @@ L12_l:;
                 ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, (Club *)*(s32 *)&fixture[32]);
             }
             if (*(s32 *)(g_00adadfc + value_3 * 4) != 0) {
-                value_11 = *(s32 *)(self + 163);
+                value_11 = self->round_table;
                 value_10 = value_6 + value_11;
                 if (*(s8 *)(value_6 + value_11 + 33) == 2) {
                     if (*(s8 *)(value_10 + 32) > 0) {
@@ -226,8 +226,8 @@ L12_l:;
                     }
                     *(s16 *)&fixture[48] = *(s16 *)(value_10 + 7) + 4;
                     {
-                    Date date(*(s16 *)(value_10 + 3), (s16)(*(s8 *)(value_10 + 5) + *(s16 *)(self + 64)));
-                    ((ClubRecords2 *)&date)->copy_date(&((T *)&date)->add_days_to_date(*(u8 *)(value_6 + *(s32 *)(self + 163) + 34)));
+                    Date date(*(s16 *)(value_10 + 3), (s16)(*(s8 *)(value_10 + 5) + self->season_year));
+                    ((ClubRecords2 *)&date)->copy_date(&((T *)&date)->add_days_to_date(*(u8 *)(value_6 + self->round_table + 34)));
                     year = *(s32 *)&date.year;
                     value_9 = *(s32 *)&date;
                     *(s16 *)&fixture[40] = year;
@@ -248,9 +248,9 @@ L12_l:;
                     *(s32 *)&fixture[32] = *(s32 *)&fixture[28];
                     value_8 = *(s32 *)&fixture[12];
                     *(s32 *)&fixture[12] = *(s32 *)&fixture[16];
-                    value_5 = *(s32 *)(self + 163);
+                    value_5 = self->round_table;
                     *(s32 *)&fixture[16] = value_8;
-                    value_4 = *(s32 *)(self + 36);
+                    value_4 = self->field_24;
                     *(s32 *)&fixture[28] = value_7;
                     g_00dd7ef4->assign_match_stadium(*(s32 *)(value_6 + value_5 + 19), (u32)fixture, value_4);
                     game_date_2 = (Club *)*(s32 *)&game_date;

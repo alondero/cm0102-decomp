@@ -34,7 +34,7 @@ u32 Coach::get_report_error_margin(Person *coach, Person *player)
                             return base_margin;
                         }
                     }
-                    s32 seed = *(s32 *)coach + *(s32 *)player;
+                    s32 seed = coach->id + player->id;
                     if (club_is_5(player) != 0) {
                         return seed % 10;
                     }

@@ -78,7 +78,7 @@ s32 IrePrm::get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_
             set_round_draw(rounds, round, 0, -1, -1, -1, 0);
             round++;
             Words2 when;
-            if ((((((((*(Words2 *)&when = *(Words2 *)&Date(25, 11, this->year, -1))))))), *(Date *)&when == Date(26, 11, this->year, 6)) || (((((((*(Words2 *)&when = *(Words2 *)&Date(24, 11, this->year, -1))))))), *(Date *)&when == Date(26, 11, this->year, 6))) {
+            if ((when = *(Words2 *)&Date(25, 11, this->year, -1), *(Date *)&when == Date(26, 11, this->year, 6)) || (when = *(Words2 *)&Date(24, 11, this->year, -1), *(Date *)&when == Date(26, 11, this->year, 6))) {
                 set_round_date(rounds, round, 22, 11, 0, 2, 2, this->year, 0);
                 set_round_draw(rounds, round, 0, -1, -1, -1, 0);
             } else {

@@ -51,7 +51,7 @@ void ShortlistManager::allot_transfer_budget(Club *club)
     s8 list_c;
     s32 slot_count;
     s8 i;
-    s32 contract;
+    StaffContracts *contract;
     Person *person;
     Person *person_2;
     s32 value_10;
@@ -80,7 +80,7 @@ void ShortlistManager::allot_transfer_budget(Club *club)
     s32 value_26;
     s32 value_27;
     s8 kind;
-    s32 value_28;
+    Person *value_28;
     s32 count_2;
     s32 slot;
     s32 value_29;
@@ -100,7 +100,7 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                 budget = 0;
             }
             club_budgets = this->club_budgets;
-            value_3 = *(s32 *)club * 9;
+            value_3 = club->id * 9;
             record = value_3 + (s32)club_budgets;
             if (*(s8 *)(value_3 + (s32)club_budgets + 4) == 1) {
                 here::fn_00945333(*(s32 *)record, 40, 37, (u32)compare_shortlist_slots);
@@ -214,12 +214,12 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                         if (kind == 11 || *(s32 *)(value_7 + 19) <= -1) {
                             value_6 = *(s32 *)(value_7 + 15);
                             if (value_6 <= -1 && kind != 7) {
-                                value_28 = *(s32 *)(value_7 + 23);
-                                if (value_28 > -1) {
+                                value_28 = (Person *)*(s32 *)(value_7 + 23);
+                                if ((s32)value_28 > -1) {
                                     if (value_6 == -1) {
                                         *(s32 *)(value_7 + 23) = value_6;
                                     } else if (kind == 11) {
-                                        offer_slot = *(s32 *)((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)value_28);
+                                        offer_slot = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot(value_28)->id;
                                         if (offer_slot != 0) {
                                             left = remaining - *(s32 *)(offer_slot + 27);
                                             remaining = left;
@@ -314,9 +314,9 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                                     if (person_2->club == club) {
                                         club_2 = club_of(person);
                                         if (club_2 != club && has_contract_status_flags_database(person, 0) == 0) {
-                                            contract = contract_manager_2->find_contract_with_club(person, club);
+                                            contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
                                             if (contract != 0) {
-                                                squad_status = (s8)((Bits4_4 *)(contract + 79))->field;
+                                                squad_status = (s8)((Bits4_4 *)&contract->squad_status)->field;
                                             } else {
                                                 squad_status = 4;
                                             }
@@ -334,7 +334,7 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                                                 }
                                                 if (contract != 0) {
                                                     *(Words2 *)(s32)frame.list_c = *(Words2 *)((T *)&game_date)->fn_0054c8e0((u32)frame.values, random_below(100) + 30);
-                                                    if (date_later((u32)frame.list_c, contract + 37) != 0) {
+                                                    if (date_later((u32)frame.list_c, (s32)&contract->start_date) != 0) {
                                                         left = remaining;
                                                         goto L101_l;
                                                     }

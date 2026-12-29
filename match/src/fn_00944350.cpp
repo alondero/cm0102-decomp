@@ -10,7 +10,7 @@ void free_pool_memory(Finance *pool, u32 value)
         if (count > 0) {
             slot = blocks;
             while (count != 0) {
-                s32 block = *(s32 *)slot;
+                s32 block = slot->id;
                 if (block != 0) {
                     free_memory(block);
                 }

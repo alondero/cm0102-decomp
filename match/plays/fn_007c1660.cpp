@@ -16,7 +16,7 @@ u32 PlayerStats::format_recent_ratings(Player *player, char *out_text, s32 size)
     if (out_text == 0 || size < 51) {
         REPORT_ERROR(player_stats_source, 1060);
     }
-    s32 player_index = *(s32 *)player;
+    s32 player_index = player->id;
     if (player_index >= player_count) {
         return print_to_text(out_text, g_0098ba0c);
     }

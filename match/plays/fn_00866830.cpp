@@ -27,7 +27,7 @@ void before() {}
 
 u32 StaffContracts::calculate_contract_value(Person *person, s32 terms)
 {
-    s32 value;
+    Player *value;
     s32 value_2;
     s32 result;
     double adjusted;
@@ -60,7 +60,7 @@ u32 StaffContracts::calculate_contract_value(Person *person, s32 terms)
     Club *club_2;
     s32 value_19;
     Club *club_3;
-    s32 value_20;
+    Club *value_20;
     s32 value_21;
     u32 count_2;
     s8 *count_3;
@@ -120,8 +120,8 @@ u32 StaffContracts::calculate_contract_value(Person *person, s32 terms)
         *(s8 *)((u8 *)&held25x2dt50 + 32) = value_38;
         *(s32 *)((u8 *)&held25x2dt50 + 24) = value_37;
         *(s32 *)((u8 *)&held25x2dt50 + 33) = *(s32 *)(terms + 33);
-        ((ClubRecords2 *)(u32)((u8 *)&held25x2dt50 + 37))->copy_date((Date *)(terms + 37));
-        ((ClubRecords2 *)(u32)((u8 *)&held25x2dt50 + 45))->copy_date((Date *)(terms + 45));
+        ((ClubRecords2 *)((u8 *)&held25x2dt50 + 37))->copy_date((Date *)(terms + 37));
+        ((ClubRecords2 *)((u8 *)&held25x2dt50 + 45))->copy_date((Date *)(terms + 45));
         value_36 = *(s8 *)(terms + 53);
         ((SBits0_6 *)((u8 *)&held25x2dt50 + 53))->field = value_36;
         ((SBits6_1 *)((u8 *)&held25x2dt50 + 53))->field = (u8)value_36 >> 6;
@@ -221,7 +221,7 @@ u32 StaffContracts::calculate_contract_value(Person *person, s32 terms)
         value_3 = this->field_8;
         value_22 = this->field_8;
         player = person->player;
-        value = (s32)player;
+        value = player;
         number = weekly_value + (double)value_3 / ((double)days_left * 0.2222222238779068);
         if (player != 0) {
             world_reputation = player->world_reputation;
@@ -306,11 +306,11 @@ u32 StaffContracts::calculate_contract_value(Person *person, s32 terms)
                             goto L90_l;
                         }
                     } else {
-                        value_20 = (s32)this->field_21;
-                        if (value_20 < 0xf4240 && *(s32 *)(terms + 33) < 0xf4240) {
+                        value_20 = this->field_21;
+                        if ((s32)value_20 < 0xf4240 && *(s32 *)(terms + 33) < 0xf4240) {
                             goto L67_l;
                         }
-                        if (value_20 >= 0x4c4b40 || *(s32 *)(terms + 33) >= 0x4c4b40) {
+                        if ((s32)value_20 >= 0x4c4b40 || *(s32 *)(terms + 33) >= 0x4c4b40) {
                             number = number * 1.0099999904632568;
                             goto L93_l;
                         }

@@ -15,12 +15,12 @@ u32 open_job_info_screen()
         if (person != 0) {
             club = person->club;
             if (club != 0) {
-                nation_index = *(s32 *)club->nation;
+                nation_index = club->nation->id;
                 goto L10_l;
             }
             nation = person->nation;
             if ((s8)(nation->league_selected & 2) != 0) {
-                nation_index = *(s32 *)nation;
+                nation_index = nation->id;
                 goto L10_l;
             }
             national_job_nation = (s32)person->national_job_nation;

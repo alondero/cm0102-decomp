@@ -10,7 +10,7 @@ SLOT(15, V3c_0, u32, (u32, u32 *, u32 *, u32));
 
 void IreFirst::start_promotion_playoff()
 {
-    u32 self = (u32)this;
+    IreFirst *self = this;
     u32 *clubs;
     s32 i;
     u32 p;
@@ -24,13 +24,13 @@ void IreFirst::start_promotion_playoff()
             split_path(ire_first_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x274);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
     u32 found_2 = 0;
-    for (i = 0; i < *(s16 *)(self + 0x3e); i++) {
-        p = *(u32 *)(self + 0xb1) + i * 0x3b;
+    for (i = 0; i < self->team_count; i++) {
+        p = (u32)self->table + i * 0x3b;
         if (*(u8 *)(p + 0x37) == 1) {
             found_2 = 1;
             *clubs = *(u32 *)p;
@@ -43,33 +43,33 @@ void IreFirst::start_promotion_playoff()
             split_path(ire_first_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x284);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
-    u32 other = ((u32 *)*(u32 *)g_00adadfc)[*(u32 *)&IRISH_PREMIER_DIVISION];
+    WcAsiaLeague *other = (WcAsiaLeague *)((u32 *)*(u32 *)g_00adadfc)[(u32)IRISH_PREMIER_DIVISION];
     u32 found = 0;
     i = 0;
-    if (*(s16 *)(other + 0x3e) <= 0) {
+    if (other->team_count <= 0) {
         return;
     }
     do {
-        p = ((WcAsiaLeague *)(void *)other)->get_team_entry(i);
+        p = other->get_team_entry(i);
         if (*(u8 *)(p + 0x37) == 2) {
-            p = ((WcAsiaLeague *)(void *)other)->get_team_entry(i);
+            p = other->get_team_entry(i);
             found = 1;
             clubs[1] = *(u32 *)p;
         }
         i++;
-    } while (i < *(s16 *)(other + 0x3e));
+    } while (i < other->team_count);
     if (!found) {
         return;
     }
     u32 schedule = ((V3c_0 *)self)->call(0, &b, &a, 0);
-    *(u32 *)*(u32 *)(self + 0xc) = (u32)(new fn_00522e00(self, 2, (u32)clubs, (s16)b, *(u32 *)(self + 4), schedule, *(u16 *)(self + 0x40), 0, 1, (u16)a, 0x14, 0, 0, 0, 0));
+    *(u32 *)self->stages = (u32)new fn_00522e00((u32)self, 2, (u32)clubs, (s16)b, (u32)self->competition, schedule, (u16)self->year, 0, 1, (u16)a, 0x14, 0, 0, 0, 0);
     free_memory((s32)clubs);
     free_memory(schedule);
-    p = *(u32 *)*(u32 *)(self + 0xc);
+    p = *(u32 *)self->stages;
     if (!p) {
         {
             char file_name_3[256];
@@ -77,7 +77,7 @@ void IreFirst::start_promotion_playoff()
             split_path(ire_first_source, 0, 0, file_name_3, file_type_4);
             print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x2a5);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else {
         ((Cup *)p)->advance_to_round(0);

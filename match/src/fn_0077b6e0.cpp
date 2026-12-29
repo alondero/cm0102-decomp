@@ -2,12 +2,12 @@
 
 char *NewTransferRuleScreens::free_network_buffer()
 {
-    u32 self = (u32)this;
+    NewTransferRuleScreens *self = this;
     char *value;
-    value = (char *)*(u32 *)self;
+    value = self->field_0;
     if (value != 0) {
-        value = delete_object((s32)(void *)value);
+        value = delete_object((s32)value);
     }
-    *(u32 *)self = 0;
+    self->field_0 = 0;
     return value;
 }

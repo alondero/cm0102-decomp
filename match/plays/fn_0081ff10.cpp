@@ -70,7 +70,7 @@ void draw_manager_status()
                     format_text(text_buffer, g_00a806c8, frame.arguments);
                 } else {
                     strcat(text_buffer, g_00a806c4);
-                    strcat(text_buffer, (char *)(s8 *)((u32)frame.arguments + i_2 * 20));
+                    strcat(text_buffer, (char *)((u32)frame.arguments + i_2 * 20));
                 }
             }
             yellow_colour_2 = yellow_colour;
@@ -82,7 +82,7 @@ void draw_manager_status()
     if (people == 0) {
         REPORT_ERROR(setup_source, 0x39d8);
     } else {
-        manager = (Person *)((s32)&people[person_count] - 15);
+        manager = (Person *)&people[person_count - 1].classification;
         human_count = 0;
         for (left_2 = 16; left_2 != 0; left_2--) {
             if (*(s8 *)manager == 1) {
@@ -232,7 +232,7 @@ L82_l:;
         REPORT_ERROR(setup_source, 0x39d8);
         shown_count = 0;
     } else {
-        person_2 = (Person *)((s32)&person_3[person_count] - 15);
+        person_2 = (Person *)&person_3[person_count - 1].classification;
         shown_count = 0;
         for (left = 16; left != 0; left--) {
             if (*(s8 *)person_2 == 1) {

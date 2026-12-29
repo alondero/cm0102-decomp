@@ -69,7 +69,7 @@ void draw_contract_tab(s32 top, s32 bottom)
     *(s8 *)&row_data[1] = 7;
     Text text_2(0);
     person = (Person *)screens.get_page_value(0);
-    if (person->club_job != 1 && (person->national_job != 5 || person->club != 0 && person->club_job == 11) && person->club_job != 2 && *(s32 *)person < person_count - 16 && (person == 0 || *(s32 *)person < person_count)) {
+    if (person->club_job != 1 && (person->national_job != 5 || person->club != 0 && person->club_job == 11) && person->club_job != 2 && person->id < person_count - 16 && (person == 0 || person->id < person_count)) {
         count = (bottom - top) / here::fn_005e5cd0(2);
         table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, top, 780, bottom, 2, (u32)row_data, count, 0, 1, 0, -1);
         row = 0;
@@ -151,7 +151,7 @@ void draw_contract_tab(s32 top, s32 bottom)
         if (contract != 0 && ((Bits0_6 *)(contract + 53))->field == 2 && person->player != 0 && (person->club_job == 11 || person->club_job == 13 || person->club_job == 15 || person->club_job == 12) && g_00ae233c == 1) {
             format_text(text_buffer, g_00a8671c, empty_text);
             ((T *)&screens)->add_label(table, 0, row, 2, 0, 1, 2, light_grey_colour, (u32)text_buffer);
-            D4 today = *(D4 *)(s32)&current_date;
+            D4 today = *(D4 *)&current_date;
             if (before(today, *(D4 *)(contract + 37))) {
                 char arguments_4[200];
                 ((Date *)(contract + 37))->format_short_numeric_date(arguments_4, 200, 255);

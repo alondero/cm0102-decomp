@@ -24,9 +24,9 @@ Person *Media::pick_random_pundit(Club *club, Person *person)
             if (attempts >= 100) {
                 goto L24_l;
             }
-        } while (*(s8 *)&candidate->year_of_birth < 37 || *(u8 *)&candidate->international_caps < 50 || candidate->non_player == 0 || candidate->player != 0 && candidate->club != 0 || club->manager == candidate);
+        } while (*(s8 *)&candidate->year_of_birth < 37 || (u8)candidate->international_caps < 50 || candidate->non_player == 0 || candidate->player != 0 && candidate->club != 0 || club->manager == candidate);
         if (attempts < 100) {
-            score = random_below(candidate->nation->reputation * *(u8 *)&candidate->international_caps);
+            score = random_below(candidate->nation->reputation * (u8)candidate->international_caps);
             if (person == 0) {
                 if (candidate->nation != club->nation) {
                     goto L24_l;

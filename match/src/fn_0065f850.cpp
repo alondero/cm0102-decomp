@@ -14,26 +14,26 @@ struct T {
 
 fn_0065f850::~fn_0065f850()
 {
-    u32 self = (u32)this;
+    ItaSuper *self = (ItaSuper *)this;
     char *child;
-    u32 pointer = *(u32 *)(self + 0xa7u);
+    u32 pointer = self->entry_records;
     if (pointer != 0) {
         free_memory(pointer);
     }
-    pointer = *(u32 *)(self + 0xa3u);
+    pointer = self->field_a3;
     if (pointer != 0) {
         free_memory(pointer);
     }
-    if (*(u32 *)(self + 0xadu) != 0) {
-        for (s32 index = 0; index < *(s16 *)(self + 0x3cu); ++index) {
-            pointer = ((u32 *)*(u32 *)(self + 0xadu))[index];
+    if (self->round_ties != 0) {
+        for (s32 index = 0; index < self->field_3c; ++index) {
+            pointer = ((u32 *)self->round_ties)[index];
             if (pointer != 0) {
                 free_memory(pointer);
             }
         }
-        free_memory(*(u32 *)(self + 0xadu));
+        free_memory((u32)self->round_ties);
     }
-    child = (char *)*(u32 *)(self + 8u);
+    child = (char *)self->statistics;
     if (child != 0) {
         ((T *)child)->fn_0049f450();
         delete_object((s32)child);

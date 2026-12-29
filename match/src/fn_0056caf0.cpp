@@ -34,15 +34,15 @@ s8 Cup::update_for_date(s32 date, s32 allow_setup)
             REPORT_ERROR(eng_cc_cup_source, 353);
             return 0;
         }
-        if (((V8c_0 *)(s32)this)->call() < 0) {
+        if (((V8c_0 *)this)->call() < 0) {
             REPORT_ERROR(eng_cc_cup_source, 360);
             return 0;
         }
-        if (((V94_1 *)(s32)this)->call() < 0) {
+        if (((V94_1 *)this)->call() < 0) {
             REPORT_ERROR(eng_cc_cup_source, 367);
             return 0;
         }
-        ((V5c_2 *)(s32)this)->call();
+        ((V5c_2 *)this)->call();
     }
     return update_on_date(date, allow_setup);
 }

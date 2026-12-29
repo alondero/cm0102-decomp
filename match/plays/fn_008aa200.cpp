@@ -44,7 +44,7 @@ u32 TacticsScreens::format_shirt_number(s8 shirt, char *out, s32 out_size, s32 n
                 if (opponent != 0) {
                     club = this->opponent_club;
                 } else {
-                    club = (Club *)*(s32 *)this;
+                    club = this->field_0;
                 }
                 if (squad_numbers->has_numbered_squad(club, 0) != 0) {
                     match = this->match_engine;
@@ -55,20 +55,20 @@ u32 TacticsScreens::format_shirt_number(s8 shirt, char *out, s32 out_size, s32 n
                             player = (Club *)((s32)this + shirt * 446 + 0x2735);
                         }
                         if (player->name[21] != -5) {
-                            s32 person = (s32)player->stadium;
+                            Stadium *person = player->stadium;
                             if (person != 0) {
                                 if (opponent != 0) {
                                     opponent_club_4 = this->opponent_club;
                                 } else {
-                                    opponent_club_4 = (Club *)*(s32 *)this;
+                                    opponent_club_4 = this->field_0;
                                 }
-                                if (((T *)squad_numbers)->fn_0085a760(person, (s32)opponent_club_4) != 0) {
+                                if (((T *)squad_numbers)->fn_0085a760((s32)person, (s32)opponent_club_4) != 0) {
                                     if (opponent != 0) {
                                         opponent_club_3 = this->opponent_club;
                                     } else {
-                                        opponent_club_3 = (Club *)*(s32 *)this;
+                                        opponent_club_3 = this->field_0;
                                     }
-                                    print_to_text(out, number_format, abs(((T *)squad_numbers)->fn_0085a760(person, (s32)opponent_club_3)));
+                                    print_to_text(out, number_format, abs(((T *)squad_numbers)->fn_0085a760((s32)person, (s32)opponent_club_3)));
                                     return 1;
                                 }
                             }
@@ -77,19 +77,19 @@ u32 TacticsScreens::format_shirt_number(s8 shirt, char *out, s32 out_size, s32 n
                         if (opponent != 0) {
                             selected = (Person *)this->shirt_people[shirt];
                         } else {
-                            selected = tactics_manager->get_selected_player((Club *)*(s32 *)this, shirt, this->field_8);
+                            selected = tactics_manager->get_selected_player(this->field_0, shirt, this->field_8);
                         }
                         if (selected != 0) {
                             if (opponent != 0) {
                                 opponent_club_2 = this->opponent_club;
                             } else {
-                                opponent_club_2 = (Club *)*(s32 *)this;
+                                opponent_club_2 = this->field_0;
                             }
                             if (((T *)squad_numbers)->fn_0085a760((s32)selected, (s32)opponent_club_2) != 0) {
                                 if (opponent != 0) {
                                     opponent_club = this->opponent_club;
                                 } else {
-                                    opponent_club = (Club *)*(s32 *)this;
+                                    opponent_club = this->field_0;
                                 }
                                 print_to_text(out, number_format, abs(((T *)squad_numbers)->fn_0085a760((s32)selected, (s32)opponent_club)));
                             }

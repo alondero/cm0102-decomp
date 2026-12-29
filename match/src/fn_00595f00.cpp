@@ -11,7 +11,7 @@ void League::apply_promotion_relegation()
     s32 value_2 = *(s32 *)(league[3] + 8);
     if (*(s16 *)(value_2 + 62) > 0) {
         do {
-            if (*(s8 *)(*(s32 *)(value_2 + 167) + index * 6 + 5) == 1 && *(s32 *)(*(s32 *)(*(s32 *)(value_2 + 167) + index * 6) + 87) != league[1]) {
+            if (*(s8 *)(*(s32 *)(value_2 + 167) + index * 6 + 5) == 1 && (s32)((Club *)*(s32 *)(*(s32 *)(value_2 + 167) + index * 6))->division != league[1]) {
                 move_club_to_division((Club *)*(s32 *)(*(s32 *)(value_2 + 167) + index * 6), (Competition *)league[1], 1);
             }
             index++;

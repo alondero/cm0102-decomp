@@ -20,7 +20,7 @@ u32 open_news_job_offer(Person *person, u32 type)
             split_path(manager_screens_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x68e);
             result = show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return result;
     }
@@ -32,7 +32,7 @@ u32 open_news_job_offer(Person *person, u32 type)
             split_path(manager_screens_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x695);
             result = show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return result;
     }

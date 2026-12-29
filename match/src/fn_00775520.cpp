@@ -14,5 +14,5 @@ one:
     } else {
         squad_type = 2;
     }
-    if (is_youth_national_team(team) != 0) { return *(s8 *)(squad_type * 20 + *(s32 *)team->nation * 110 + this->nation_records + 67); } return *(s8 *)(squad_type * 20 + *(s32 *)team->nation * 110 + this->nation_records + 67);
+    if (is_youth_national_team(team) != 0) { return *(s8 *)(squad_type * 20 + team->nation->id * 110 + this->nation_records + 67); } return *(s8 *)(squad_type * 20 + team->nation->id * 110 + this->nation_records + 67);
 }

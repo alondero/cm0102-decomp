@@ -45,13 +45,13 @@ u32 HumanManager::remove_from_squad_order(Person *player, s32 manager)
         }
         return result;
     }
-    s8 value_2 = ((Tab *)(s32)this)->r[value].a[0x9a69];
+    s8 value_2 = ((Tab *)this)->r[value].a[0x9a69];
     if (value_2 == 1) {
         value_2 = 0;
     }
-    s32 *list = (s32 *)&((Tab *)(s32)this)->r[value].a[value_2 * 0x1ecd + 0x1e05];
+    s32 *list = (s32 *)&((Tab *)this)->r[value].a[value_2 * 0x1ecd + 0x1e05];
     for (i = 0; i < 50; i++) {
-        if (list[i] == *(s32 *)player) {
+        if (list[i] == player->id) {
             list[i] = -1;
             break;
         }

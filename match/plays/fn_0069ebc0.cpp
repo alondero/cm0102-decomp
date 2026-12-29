@@ -70,7 +70,7 @@ L8_l:;
             nation_3 = club_2->nation;
             if (nation_3 != 0 && nation_3->league_selected != 0) {
                 division = club_2->division;
-                if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+                if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
                     goto L23_l;
                 }
             }
@@ -98,7 +98,7 @@ L24_l:;
     }
 L30_l:;
     ;
-    ((T *)(*(s32 *)club * 73 + *(s32 *)this + 32))->copy_date((u32)frame.text, (s32)((Date *)frame.text_2)->set_date(23, 7, 1971, -1));
+    ((T *)(club->id * 73 + (s32)this->club_records + 32))->copy_date((u32)frame.text, (s32)((Date *)frame.text_2)->set_date(23, 7, 1971, -1));
     if (person->non_player == 0) {
         {
             {
@@ -305,10 +305,10 @@ L30_l:;
     }
 L114_l:;
     ;
-    if (*(s32 *)person >= person_count - 16) {
+    if (person->id >= person_count - 16) {
         ((NewsObject *)(T *)g_00b7431c)->answer_all_news(person, club_2);
         nation_2 = club->nation;
-        if (nation_2 != 0 && ((Bits0_1 *)(s32)&nation_2->league_selected)->field != 0) {
+        if (nation_2 != 0 && ((Bits0_1 *)&nation_2->league_selected)->field != 0) {
             if (club_2 != 0) {
                 nation = club_2->nation;
                 if (nation != 0) {
@@ -372,7 +372,7 @@ L114_l:;
     }
 L146_l:;
     ;
-    if (*(s32 *)person >= person_count - 16) {
+    if (person->id >= person_count - 16) {
         ((ScoutManager *)*(s32 *)&scout_manager)->refresh_job_searches(person);
         training_manager->assign_squad_schedules((s32 *)person, club_2, club);
     }

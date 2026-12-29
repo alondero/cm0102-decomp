@@ -18,7 +18,7 @@ extern "C" s32 fn_0094b003(s32 flag)
     s32 err = 0;
     F9 *f;
     for (s32 i = 0; i < g_00de42c0; i++) {
-        f = (F9 *)(g_00de32bc[i]);
+        f = (F9 *)g_00de32bc[i];
         if (f != 0 && (f->flag & 0x83)) {
             if (flag == 1) {
                 if (fn_0094af63((s32)f) != -1) {

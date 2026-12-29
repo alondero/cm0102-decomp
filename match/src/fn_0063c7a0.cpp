@@ -2,10 +2,10 @@
 
 ItaC1Super *ItaC1Super::delete_this(u8 flags)
 {
-    u32 self = (u32)this;
-    ((ItaC1Super *)self)->destroy_cup();
+    ItaC1Super *self = this;
+    self->destroy_cup();
     if (flags & 1u) {
-        delete_object((s32)(void *)self);
+        delete_object((s32)self);
     }
-    return (ItaC1Super *)self;
+    return self;
 }

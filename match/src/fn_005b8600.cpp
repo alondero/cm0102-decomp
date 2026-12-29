@@ -17,13 +17,13 @@ u32 read_formation_header(char *path, char *name, char *description, s32 encoded
             s32 same_order = read_file_signature(file) != -0xe00000f;
             if (read_file((u32)&value, 4, 1, file) == 1) {
                 if (same_order == 0) {
-                    value = (*(u32 *)&value & 0xff0000 | *(u32 *)&value >> 16) >> 8 | (*(u32 *)&value & 0xff00 | *(u32 *)&value * 0x10000) * 256;
+                    value = ((u32)value & 0xff0000 | (u32)value >> 16) >> 8 | ((u32)value & 0xff00 | (u32)value * 0x10000) * 256;
                 }
                 s32 magic = value;
                 if (encoded != 0) {
                     value = magic - 0x75bcd15;
                 }
-                if (value >= (s32)(u32)g_0098ec59 && read_file((s32)name, 50, 1, file) == 1) {
+                if (value >= (s32)g_0098ec59 && read_file((s32)name, 50, 1, file) == 1) {
                     u32 count = 0;
                     if (strlen(name) != 0) {
                         do {

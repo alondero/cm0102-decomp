@@ -136,7 +136,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                 nation_count_11 = this->nation_count;
                 *(s32 *)&frame.text[12] = 1;
                 if (nation_count_11 > 0) {
-                    nation_id = *(s32 *)nation_10;
+                    nation_id = nation_10->id;
                     record = (s32)this;
                     do {
                         if (*(s32 *)record == nation_id) {
@@ -259,7 +259,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                 }
                                 if (nation_club_2->euro_flag != -1) {
                                     nation_club_2 = get_latest_placed_club((Competition *)*(s32 *)&frame.text[20], 1);
-                                    if (nation_club_2 == 0 || nation_club_2->nation == 0 || *(s32 *)row[1] == BELGIUM) {
+                                    if (nation_club_2 == 0 || nation_club_2->nation == 0 || ((Nation *)row[1])->id == BELGIUM) {
                                         nation_club_2 = find_nation_club(list, count, *row, 1, 1, 0);
                                     }
                                     if (nation_club_2->euro_flag != -1) {
@@ -268,7 +268,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                             *(s32 *)&frame.text[20] = *(s32 *)*(s32 *)&frame.text[20];
                                             nation_slot_key_nation_2 = find_nation_slot_key_nation(nation_7);
                                             if (*(s16 *)(*(s32 *)(g_00adadfc + *(s32 *)&frame.text[20] * 4) + 64) != *(u16 *)((u32)g_00b63d7b + nation_slot_key_nation_2 * 72)) {
-                                                value_22 = *(s32 *)row[1];
+                                                value_22 = ((Nation *)row[1])->id;
                                                 if (value_22 != SPAIN && value_22 != BELGIUM) {
                                                     value_21 = *(s32 *)&frame.text[20];
                                                     value_19 = -1;
@@ -351,7 +351,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                     nation_count_6 = this->nation_count;
                                     count_5 = 0;
                                     if (nation_count_6 > 0) {
-                                        nation_5 = *(s32 *)nation_club_2->nation;
+                                        nation_5 = nation_club_2->nation->id;
                                         value_17 = (s32)this;
                                         do {
                                             if (*(s32 *)value_17 == nation_5) {
@@ -410,7 +410,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                     nation_count_5 = this->nation_count;
                                     count_3 = 0;
                                     if (nation_count_5 > 0) {
-                                        value_11 = *(s32 *)nation_3;
+                                        value_11 = nation_3->id;
                                         value_12 = (s32)this;
                                         do {
                                             if (*(s32 *)value_12 == value_11) {
@@ -448,7 +448,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                     nation_count_4 = this->nation_count;
                                     value_8 = (s32)this;
                                     for (j = 0; j < nation_count_4; j++) {
-                                        if (*(s32 *)value_8 == *(s32 *)club_2->nation) {
+                                        if (*(s32 *)value_8 == club_2->nation->id) {
                                             *(s32 *)&frame.text[28] = j;
                                             break;
                                         }
@@ -468,7 +468,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                     nation_count_3 = this->nation_count;
                                     count_2 = 0;
                                     if (nation_count_3 > 0) {
-                                        nation = *(s32 *)club_3->nation;
+                                        nation = club_3->nation->id;
                                         value_7 = (s32)this;
                                         do {
                                             if (*(s32 *)value_7 == nation) {
@@ -503,7 +503,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                         if (value_2 == -1) {
                             value_5 = (s32)this;
                             for (i = 0; i < this->nation_count; i++) {
-                                if (*(s32 *)value_5 == *(s32 *)club->nation) {
+                                if (*(s32 *)value_5 == club->nation->id) {
                                     value_2 = i;
                                     break;
                                 }

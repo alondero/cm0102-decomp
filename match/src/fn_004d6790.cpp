@@ -19,8 +19,8 @@ void ContractManager::post_contract_message(s32 contract, s8 kind, s32 detail, s
         Message news_2(3005, 0);
         club = &clubs[*(s32 *)(contract + 4)];
         person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110);
-        ((NewsObject *)&news_2)->set_value(0, *(s32 *)club);
-        ((NewsObject *)&news_2)->set_value(2, *(s32 *)person);
+        ((NewsObject *)&news_2)->set_value(0, club->id);
+        ((NewsObject *)&news_2)->set_value(2, person->id);
         ((NewsObject *)&news_2)->set_value(3, person->first_name->id);
         ((NewsObject *)&news_2)->set_value(4, person->second_name->id);
         ((NewsObject *)&news_2)->set_value(5, person->common_name->id);
@@ -40,7 +40,7 @@ void ContractManager::post_contract_message(s32 contract, s8 kind, s32 detail, s
             if (item != 0) {
                 do {
                     s32 other_club = *(s32 *)(item + 4);
-                    if (other_club != *(s32 *)club) {
+                    if (other_club != club->id) {
                         nation = clubs[other_club].nation;
                         if (nation != 0 && is_special_rules_nation(nation) != 0) {
                             ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news_2, &clubs[*(s32 *)(item + 4)]);

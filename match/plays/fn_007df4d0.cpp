@@ -91,7 +91,7 @@ s8 RuleBook::record_ireland_cards(s32 card, Preferences *match)
                     ((ClubRecords2 *)&date_2)->copy_date(&((T *)&date_2)->add_days_to_date(1));
                 } while (((T *)&date_2)->weekday() != 3);
             }
-            ((ClubRecords2 *)(u32)((u8 *)&held4n14t70 + 20))->copy_date(&date_2);
+            ((ClubRecords2 *)((u8 *)&held4n14t70 + 20))->copy_date(&date_2);
             *(s8 *)((u8 *)&held4n14t70 + 12) = 16;
             *(s8 *)((u8 *)&held4n14t70 + 13) = -1;
             *(s8 *)((u8 *)&held4n14t70 + 14) = -1;
@@ -109,13 +109,13 @@ s8 RuleBook::record_ireland_cards(s32 card, Preferences *match)
         *(s8 *)&held4t14 = ban_matches;
         *(s16 *)((u8 *)&held4t14 + 2) = -1;
         *(s8 *)((u8 *)&held4t14 + 1) = 0;
-        ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&((T *)&game_date)->add_days_to_date(14));
+        ((ClubRecords2 *)((u8 *)&held4t14 + 4))->copy_date(&((T *)&game_date)->add_days_to_date(14));
         *(s16 *)((u8 *)&held4t14 + 17) = (s8)weight;
         *(s8 *)((u8 *)&held4t14 + 16) = reason;
         ((Bits1_1 *)((u8 *)&held4t14 + 19))->field = 0;
         ((Bits2_1 *)((u8 *)&held4t14 + 19))->field = *(s8 *)(card + 72) == 0 & 1;
         person_id = (char *)*(s32 *)card;
-        discipline = (Discipline *)(g_00ae28f0);
+        discipline = (Discipline *)g_00ae28f0;
         *(s8 *)((u8 *)&held4t14 + 12) = 16;
         *(s8 *)((u8 *)&held4t14 + 13) = -1;
         *(s8 *)((u8 *)&held4t14 + 14) = -1;

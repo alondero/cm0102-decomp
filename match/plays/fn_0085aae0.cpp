@@ -47,7 +47,7 @@ u32 SquadManager::pick_registration_squad(Club *club, s8 phase, s32 second_list)
     entry = (Person **)frame.out_players;
     for (left = 50; left != 0; left--) {
         person = *entry;
-        if (person != 0 && *(s32 *)person < person_count) {
+        if (person != 0 && person->id < person_count) {
             if (club_is_5(person) == 0 && contract_manager_2->find_second_contract(person) == 0 && (s8)(person->squad_selected_for & 24) == 0) {
                 frame.values_3[count_2++] = (s32)person;
                 squad_selected_for = person->squad_selected_for;

@@ -13,7 +13,7 @@ void League::start_new_season_rus_prm()
     CompStats *stats;
     char *fixtures;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     move_russian_clubs();
     free_table(0);
     fixtures = this->fixture_list;
@@ -34,7 +34,7 @@ void League::start_new_season_rus_prm()
     this->stage = 0;
     this->current_stage = (Club *)-1;
     this->field_4c = 1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(rus_prm_source, 436);
         return;
     }
@@ -52,7 +52,7 @@ void League::start_new_season_rus_prm()
     }
     ((League *)((s32 *)*(s32 *)g_00adadfc)[RUSSIAN_FIRST_DIVISION])->adjust_club_values(1, 3, -3, 1);
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[RUSSIAN_FIRST_DIVISION])->call();
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

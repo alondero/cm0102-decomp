@@ -25,10 +25,10 @@ u32 TrainingManager::find_learning_records(Person *person, s32 out_first)
         REPORT_ERROR(training_manager_source, 2467);
         return 0;
     }
-    if ((s8)(*(s8 *)((s32)this->player_schedules + *(s32 *)player * 6 + 5) & 16) == 0) {
+    if ((s8)(*(s8 *)((s32)this->player_schedules + player->id * 6 + 5) & 16) == 0) {
         return 0;
     }
-    values[0] = *(s32 *)person;
+    values[0] = person->id;
     match = (s32 *)here::fn_00946464((u32)values, (s32)this->learning_records, this->learning_record_count, 8, (u32)compare_person_ids);
     if (match == 0) {
         return 0;

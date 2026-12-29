@@ -24,16 +24,16 @@ void ManagerManager::fix_missing_jobs()
             if (get_acting_manager(club) == 0 && is_in_running_competition(club) != 0 && (get_linked_club(club, (Person *)&frame.out_info, 1) == 0 || frame.out_info != 0)) {
                 vacancies = 0;
                 this->vacancies->field_a = this->vacancies->field_2;
-                if (*(s16 *)this->vacancies > 0) {
+                if (this->vacancies->field_0 > 0) {
                     while (1) {
                         item = this->vacancies->next_item();
                         if (item == 0) {
                             REPORT_ERROR(manager_manager_source, 0x311e);
                             return;
                         }
-                        if (*(s32 *)(item + 14) != *(s32 *)club) {
+                        if (*(s32 *)(item + 14) != club->id) {
                             vacancies++;
-                            if (vacancies >= *(s16 *)this->vacancies) {
+                            if (vacancies >= this->vacancies->field_0) {
                                 break;
                             }
                         } else {

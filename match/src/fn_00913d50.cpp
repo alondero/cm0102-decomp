@@ -12,21 +12,21 @@ void WcAsiaLeague::build_playoff()
     s32 unused;
     s32 unused_2;
     s16 i;
-    s32 cup;
-    cup = *(s32 *)(this->stages + 44);
+    Cup *cup;
+    cup = (Cup *)*(s32 *)(this->stages + 44);
     teams = (s32 *)allocate(8);
     if (teams == 0) {
         REPORT_ERROR(wc_asia_league_source, 1425);
     } else {
         i = 0;
-        if (*(s16 *)(cup + 62) > 0) {
-            while (i < *(s16 *)(cup + 62)) {
+        if (cup->team_count > 0) {
+            while (i < cup->team_count) {
                 if (this->host_count == 1) {
-                    if (*(s8 *)(*(s32 *)(cup + 167) + i * 6 + 5) == 2) {
+                    if (*(s8 *)((s32)cup->entrants + i * 6 + 5) == 2) {
                         goto L9_l;
                     }
                 } else {
-                    if (*(s8 *)(*(s32 *)(cup + 167) + i * 6 + 5) == 1) {
+                    if (*(s8 *)((s32)cup->entrants + i * 6 + 5) == 1) {
                         goto L9_l;
                     }
                 }
@@ -35,13 +35,13 @@ void WcAsiaLeague::build_playoff()
             goto L10_l;
         L9_l:;
             ;
-            *teams = *(s32 *)(*(s32 *)(cup + 167) + i * 6);
+            *teams = *(s32 *)((s32)cup->entrants + i * 6);
         }
     L10_l:;
         ;
         teams[1] = ((WcOceaniaLeague *)((s32 *)*(s32 *)g_00adadfc)[WORLD_CUP_EUROPEAN_QUALIFYING_SECTION])->find_unqualified_club();
-        fixtures = ((V3c_0 *)(s32)this)->call(12, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
-        *(s32 *)(this->stages + 48) = (s32)(u32)(new fn_00522e00((s32)this, 2, (s32)teams, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 12, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
+        fixtures = ((V3c_0 *)this)->call(12, (u32)&frame__0, (u32)&frame__4, 0);
+        *(s32 *)(this->stages + 48) = (s32)new fn_00522e00((s32)this, 2, (s32)teams, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 12, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
         free_memory((s32)teams);
         free_memory(fixtures);
         if (*(s32 *)(this->stages + 48) == 0) {

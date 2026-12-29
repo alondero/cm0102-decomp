@@ -84,7 +84,7 @@ char *ManagerManager::describe_board_answer(s32 news, s32 want_body, CompText *c
                         format_text(text_buffer, g_00a109f8, clubs[club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name);
                         goto L58_l;
                     }
-                    if (*(double *)(club_index * 73 + *(s32 *)this + 56) > 7500000.0) {
+                    if (*(double *)(club_index * 73 + (s32)this->club_records + 56) > 7500000.0) {
                         format_text(text_buffer, g_00a10944, clubs[club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name);
                         goto L58_l;
                     }

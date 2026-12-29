@@ -2,10 +2,10 @@
 
 GerFirst *GerFirst::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((GerFirst *)self)->destroy_den_league();
+    GerFirst *self = this;
+    self->destroy_den_league();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (GerFirst *)self;
+    return self;
 }

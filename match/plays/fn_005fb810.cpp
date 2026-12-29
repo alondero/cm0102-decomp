@@ -42,9 +42,9 @@ s32 HumanManager::reset_manager_record(Person *person)
     s32 *pointer;
     s32 value;
     s8 unset8;
-    s32 value_2 = (s32)this;
+    HumanManager *value_2 = this;
     Search search;
-    ((ClubScreens2 *)(u8 *)&frame__10)->construct();
+    ((ClubScreens2 *)&frame__10)->construct();
     if (person == 0) {
         person = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
         if (person == 0) {
@@ -53,7 +53,7 @@ s32 HumanManager::reset_manager_record(Person *person)
             return result;
         }
     }
-    s32 value_3 = *(s32 *)person - person_count + 16;
+    s32 value_3 = person->id - person_count + 16;
     if (value_3 < 0 || value_3 > this->manager_count - 1) {
         REPORT_ERROR(human_manager_source, 186);
         result = 0;
@@ -65,7 +65,7 @@ s32 HumanManager::reset_manager_record(Person *person)
     create_user_folder(g_009cf14c, frame.out_path_4);
     s32 value_4 = value_3 * 5;
     s32 value_5 = 5;
-    s32 value_6 = value_4 * 0x21c0 + *(s32 *)this - value_3 * 465;
+    s32 value_6 = value_4 * 0x21c0 + this->field_0 - value_3 * 465;
     s32 value_7 = value_6 + 0x18e5;
     do {
         memcpy((s32 *)(value_7 - 0x18e5), (s32 *)tactics_manager->get_formation(0, 0), 0x18e3);
@@ -111,7 +111,7 @@ s32 HumanManager::reset_manager_record(Person *person)
     *(s32 *)(value_6 + 0x9a01) = 0;
     *(s8 *)(value_6 + 0x9a05) = 0;
     staff_contracts = (StaffContracts *)(value_6 + 0x9a09);
-    *(s32 *)staff_contracts = *(s32 *)&search;
+    staff_contracts->field_0 = (Person *)*(s32 *)&search;
     staff_contracts->club_index = (Club *)*(s32 *)((u8 *)&search + 4);
     staff_contracts->field_8 = *(s32 *)((u8 *)&search + 8);
     staff_contracts->wage = *(s32 *)((u8 *)&search + 12);
@@ -134,11 +134,11 @@ s32 HumanManager::reset_manager_record(Person *person)
     } while ((u32)(value_13 + (s32)count) < 5);
     start_date = (ClubRecords2 *)&staff_contracts->start_date;
     staff_contracts->field_21 = (Club *)*(s32 *)((u8 *)&search + 33);
-    start_date->copy_date((Date *)(u32)((u8 *)&search + 37));
-    ((ClubRecords2 *)&staff_contracts->expiry_date)->copy_date((Date *)(u32)((u8 *)&search + 45));
-    ((SBits0_6 *)(s32)&staff_contracts->contract_type)->field = ((SBits0_6 *)((u8 *)&search + 53))->field;
-    ((SBits6_1 *)(s32)&staff_contracts->contract_type)->field = ((SBits6_1 *)((u8 *)&search + 53))->field;
-    ((Bits7_1 *)(s32)&staff_contracts->contract_type)->field = ((Bits7_1 *)((u8 *)&search + 53))->field;
+    start_date->copy_date((Date *)((u8 *)&search + 37));
+    ((ClubRecords2 *)&staff_contracts->expiry_date)->copy_date((Date *)((u8 *)&search + 45));
+    ((SBits0_6 *)&staff_contracts->contract_type)->field = ((SBits0_6 *)((u8 *)&search + 53))->field;
+    ((SBits6_1 *)&staff_contracts->contract_type)->field = ((SBits6_1 *)((u8 *)&search + 53))->field;
+    ((Bits7_1 *)&staff_contracts->contract_type)->field = ((Bits7_1 *)((u8 *)&search + 53))->field;
     staff_contracts->field_36 = *(s32 *)((u8 *)&search + 54);
     staff_contracts->field_3a = *(s8 *)((u8 *)&search + 58);
     staff_contracts->field_3b = *(s16 *)((u8 *)&search + 59);
@@ -153,7 +153,7 @@ s32 HumanManager::reset_manager_record(Person *person)
     staff_contracts->flags = *(s8 *)((u8 *)&search + 78);
     s8 squad_status = staff_contracts->squad_status;
     s8 value_14 = (squad_status ^ unset8) & 15;
-    ((Bits0_4 *)(s32)&staff_contracts->squad_status)->field = unset8;
+    ((Bits0_4 *)&staff_contracts->squad_status)->field = unset8;
     staff_contracts->squad_status = (value_14 ^ squad_status ^ *(u16 *)((u8 *)&search + 78) >> 8) & 15 ^ *(u16 *)((u8 *)&search + 78) >> 8;
     *(s32 *)(value_6 + 0x9a59) = 0;
     *(s32 *)(value_6 + 0x9a5d) = 0;

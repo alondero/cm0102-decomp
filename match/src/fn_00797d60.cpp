@@ -20,7 +20,7 @@ void League::start_new_season_oceania_club_champ()
     s32 i = 0;
     if ((s32)this->current_stage >= 0) {
         do {
-            s32 group = ((s32 *)this->child_stages)[i];
+            League *group = (League *)((s32 *)this->child_stages)[i];
             if (group != 0) {
                 ((V0_0 *)group)->call(1);
             }
@@ -31,5 +31,5 @@ void League::start_new_season_oceania_club_champ()
     this->current_stage = (Club *)-1;
     this->is_stage_created = 0;
     host_countries->fix_duplicate_host();
-    ((V8c_1 *)(s32)this)->call();
+    ((V8c_1 *)this)->call();
 }

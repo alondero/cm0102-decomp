@@ -207,7 +207,7 @@ void draw_reject_bid_screen()
         bid_count = 0;
         if (item != 0) {
             do {
-                offer_slot = *(s32 *)((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)item);
+                offer_slot = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)item)->id;
                 if (*(s8 *)(offer_slot + 44) == 0) {
                     bid_count++;
                     if (((T *)g_00de1f54)->is_refusal_reason_valid(reason, offer_slot) == 0) {

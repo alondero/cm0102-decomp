@@ -8,7 +8,7 @@ void NationalTeams::clear_human_competitions(Competition *competition)
     ManagerManager *transfers;
     Club *team;
     Nation *nation;
-    s32 team_total = ((V58_0 *)((s32 *)*(s32 *)g_00adadfc)[*(s32 *)competition])->call((u32)values, 0);
+    s32 team_total = ((V58_0 *)((s32 *)*(s32 *)g_00adadfc)[competition->id])->call((u32)values, 0);
     s32 i = 0;
     values[1] = team_total;
     if (team_total > 0) {
@@ -16,7 +16,7 @@ void NationalTeams::clear_human_competitions(Competition *competition)
             team = (Club *)((s32 *)values[0])[i];
             nation = team->nation;
             if (is_human_club(team) != 0) {
-                *(s32 *)(this->nation_records + *(s32 *)nation * 110 + 4) = -1;
+                *(s32 *)(this->nation_records + nation->id * 110 + 4) = -1;
                 transfers = manager_manager;
                 if (transfers != 0) {
                     transfers->judge_competition_finish(competition, team);

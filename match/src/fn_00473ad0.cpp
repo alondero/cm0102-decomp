@@ -76,7 +76,7 @@ void draw_tournament_entrants()
                 } else {
                     ((T *)&screens)->add_button(table, 1, row, 1, 0, 1, 2, yellow_colour, (s32)club->nation->short_name, 2005, (s32)get_national_team(club->nation));
                     if (club->division != 0) {
-                        if (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] != 0) {
+                        if (((s32 *)*(s32 *)g_00adadfc)[club->division->id] != 0) {
                             ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 2, orange_colour, (s32)club->division->short_name, 2000, (s32)club->division);
                         } else {
                             ((T *)&screens)->add_label(table, 2, row, 1, 0, 1, 2, orange_colour, (s32)club->division->short_name);

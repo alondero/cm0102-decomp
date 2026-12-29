@@ -12,7 +12,7 @@ void AwardManager::record_match_ratings(StaffContracts *record, char *base)
     Competition *p;
     Nation *q;
     group = 0;
-    if (*(u8 *)&record->field_3a == 1) {
+    if ((u8)record->field_3a == 1) {
         return;
     }
     if (record != 0) {

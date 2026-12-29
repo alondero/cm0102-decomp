@@ -27,10 +27,10 @@ fn_0088fb10_0088fe20::fn_0088fb10_0088fe20(s16 year, s32 competition)
         for (s32 i = 0; i < club_count - nation_count * 2; i = i + 1, club = club + 1) {
             division = club->division;
             if (division != 0) {
-                s32 division_id = *(s32 *)division;
+                s32 division_id = division->id;
                 if (division_id != SWEDISH_SECOND_DIVISION_NORTH && division_id != SWEDISH_SECOND_DIVISION_EAST_SVEALAND && division_id != SWEDISH_SECOND_DIVISION_WEST_SVEALAND && division_id != SWEDISH_SECOND_DIVISION_EAST_GOTALAND && division_id != SWEDISH_SECOND_DIVISION_WEST_GOTALAND && division_id != SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND) {
                     nation = club->nation;
-                    if (nation != 0 && *(s32 *)nation == SWEDEN && division_id != SWEDISH_PREMIER_DIVISION && division_id != SWEDISH_FIRST_DIVISION && division_id != SWEDISH_SECOND_DIVISION) {
+                    if (nation != 0 && nation->id == SWEDEN && division_id != SWEDISH_PREMIER_DIVISION && division_id != SWEDISH_FIRST_DIVISION && division_id != SWEDISH_SECOND_DIVISION) {
                         new_division = SWEDISH_LOWER_DIVISION;
                     } else {
                         continue;
@@ -62,7 +62,7 @@ fn_0088fb10_0088fe20::fn_0088fb10_0088fe20(s16 year, s32 competition)
             REPORT_ERROR(swe_prm_source, 152);
             return;
         }
-        stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+        stats = (CompStats *)new fn_0049ee70((s32)self);
         self->stats = stats;
         if (stats == 0) {
             REPORT_ERROR(swe_prm_source, 159);

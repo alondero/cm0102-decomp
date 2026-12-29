@@ -21,11 +21,11 @@ u32 Friendly::find_friendly_opponent_in_nation(s32 club, char *entries, s32 coun
     s32 *nation_2;
     s32 *nation_3;
     s32 item;
-    s32 value_5;
+    LinkedList *value_5;
     s32 value_6;
     s32 value_7;
     club_3 = &clubs[*(s32 *)club];
-    value_7 = *(s32 *)nation;
+    value_7 = nation->id;
     *(s32 *)frame.text = 0;
     frame.text[4] = 0;
     *(s32 *)&frame.text[10] = 0;
@@ -38,7 +38,7 @@ u32 Friendly::find_friendly_opponent_in_nation(s32 club, char *entries, s32 coun
     value_2 = here::fn_00946464((u32)&frame.value, (u32)entries, count, 4, (u32)compare_friendly_by_nation);
     if (value_2 != 0) {
         if (value_2 > (u32)entries) {
-            value_6 = *(s32 *)nation;
+            value_6 = nation->id;
             do {
                 value_3 = value_2 - 4;
                 if (*(s32 *)(*(s32 *)(value_2 - 4) + 6) != value_6) {
@@ -60,9 +60,9 @@ u32 Friendly::find_friendly_opponent_in_nation(s32 club, char *entries, s32 coun
                 }
                 club_2 = &clubs_2[*(s32 *)result];
                 if (*(s8 *)(result + 5) <= max_reputation_gap && (*(s16 *)&game_date != this->field_34e8 || club_2->euro_flag != INTER_TOTO_CUP) && club_3 != club_2) {
-                    value_5 = *(s32 *)(result + 10);
+                    value_5 = (LinkedList *)*(s32 *)(result + 10);
                     if (value_5 != 0) {
-                        *(s32 *)(value_5 + 10) = *(s32 *)(value_5 + 2);
+                        value_5->field_a = value_5->field_2;
                         item = ((LinkedList *)*(s32 *)(result + 10))->next_item();
                         if (item != 0) {
                             do {

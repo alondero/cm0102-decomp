@@ -15,41 +15,41 @@ struct T {
 
 fn_00583a00::~fn_00583a00()
 {
-    u32 self = (u32)this;
+    EuropeanCup *self = (EuropeanCup *)this;
     char *p;
     s32 i;
-    u32 eax = *(u32 *)(self + 0xa7u);
+    u32 eax = self->field_a7;
     if (eax != 0u) {
         free_memory(eax);
     }
-    eax = *(u32 *)(self + 0xa3u);
+    eax = self->rounds;
     if (eax != 0u) {
         free_memory(eax);
     }
-    if (*(u32 *)(self + 0xadu) != 0u) {
-        for (i = 0; i < *(s16 *)(self + 0x3cu); i += 1u) {
-            eax = ((u32 *)*(u32 *)(self + 0xadu))[i];
+    if (self->round_ties != 0u) {
+        for (i = 0; i < self->field_3c; i += 1u) {
+            eax = ((u32 *)self->round_ties)[i];
             if (eax != 0u) {
                 free_memory(eax);
             }
         }
-        free_memory(*(u32 *)(self + 0xadu));
+        free_memory((u32)self->round_ties);
     }
-    for (i = 0; i <= *(s32 *)(self + 0x30u); i += 1u) {
-        u32 obj = ((u32 *)*(u32 *)(self + 0x0cu))[i];
+    for (i = 0; i <= self->field_30; i += 1u) {
+        u32 obj = ((u32 *)self->field_c)[i];
         if (obj != 0u) {
             u32 vt = *(u32 *)obj;
             u32 target = *(u32 *)vt;
             ((V0_0 *)obj)->call(1u);
         }
     }
-    u32 value = *(u32 *)(self + 0x0cu);
+    u32 value = self->field_c;
     if (value != 0u) {
         free_memory(value);
-        *(u32 *)(self + 0x0cu) = 0u;
+        self->field_c = 0u;
     }
-    p = (char *)*(u32 *)(self + 0x08u);
-    if ((u32)p != 0u) {
+    p = (char *)self->history;
+    if (p != 0u) {
         ((T *)p)->fn_0049f450();
         delete_object((s32)p);
     }

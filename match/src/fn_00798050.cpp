@@ -26,8 +26,8 @@ u32 OceaniaClubChamp::create_oceania_knockout()
     qualifiers[1] = *(s32 *)(*(s32 *)(*(s32 *)this->stages + 177) + 59);
     qualifiers[2] = *(s32 *)(this->table + 59);
     qualifiers[3] = *(s32 *)*(s32 *)(*(s32 *)this->stages + 177);
-    s32 rounds = ((V3c_0 *)(s32)this)->call(1, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
-    *(s32 *)(this->stages + 4) = (s32)(u32)(new fn_00522e00((s32)this, 4, (s32)qualifiers, *(s32 *)&frame__0, (s32)this->competition, rounds, this->year, 1, 2, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
+    s32 rounds = ((V3c_0 *)this)->call(1, (u32)&frame__0, (u32)&frame__4, 0);
+    *(s32 *)(this->stages + 4) = (s32)new fn_00522e00((s32)this, 4, (s32)qualifiers, *(s32 *)&frame__0, (s32)this->competition, rounds, this->year, 1, 2, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     free_memory(rounds);
     free_memory((s32)qualifiers);
     cup = (Cup *)*(s32 *)(this->stages + 4);

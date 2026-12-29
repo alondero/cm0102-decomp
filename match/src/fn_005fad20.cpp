@@ -30,7 +30,7 @@ u32 HostCountry::choose_stadium_nation_hosts()
         if (candidate_count >= 50) {
             break;
         }
-        if (nation_3->continent != 0 && *(s32 *)nation_3->continent == EUROPE && nation_3->state_of_development == 1 && nation_3->league_standard > 7 && nation_3->national_stadium != 0 && nation_3->national_stadium->capacity > 0x9c40) {
+        if (nation_3->continent != 0 && nation_3->continent->id == EUROPE && nation_3->state_of_development == 1 && nation_3->league_standard > 7 && nation_3->national_stadium != 0 && nation_3->national_stadium->capacity > 0x9c40) {
             count_3 = 0;
             value_4 = 0;
             if (candidate_count > 0) {
@@ -77,7 +77,7 @@ u32 HostCountry::choose_stadium_nation_hosts()
             value_2 = value_3;
         }
     }
-    result = *(s32 *)this;
+    result = (s32)this->field_0;
     value = 0;
     count = 0;
     for (; value < this->host_count; value = value + 1, result = result + 34) {

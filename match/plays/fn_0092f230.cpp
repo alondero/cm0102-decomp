@@ -19,9 +19,9 @@ void League::seed_qualifiers()
     s32 unused_2;
     s32 pot_slot;
     s32 value_3;
-    s32 value_4;
-    s32 nation;
-    s32 club;
+    Continent *value_4;
+    Nation *nation;
+    Club *club;
     s8 fixed;
     s32 fixed_count;
     Club *holder;
@@ -157,17 +157,17 @@ void League::seed_qualifiers()
         k = 0;
         pot_slot = (s32)&this->entrant_count;
         while (k < 32) {
-            club = *(s32 *)((s32)this->qualified + k * 6);
-            *(s32 *)(pot_slot - 4) = *(s32 *)club;
+            club = (Club *)*(s32 *)((s32)this->qualified + k * 6);
+            *(s32 *)(pot_slot - 4) = club->id;
             if (k < 8) {
                 *(s8 *)pot_slot = 0;
                 *(s8 *)((s32)this->qualified + k * 6 + 4) = 3;
             } else {
-                nation = *(s32 *)(club + 83);
+                nation = club->nation;
                 if (nation != 0) {
-                    value_4 = *(s32 *)(nation + 113);
+                    value_4 = nation->continent;
                     if (value_4 != 0) {
-                        value_3 = *(s32 *)value_4;
+                        value_3 = value_4->id;
                         if (value_3 == EUROPE) {
                             *(s8 *)pot_slot = 1;
                             *(s8 *)((s32)this->qualified + k * 6 + 4) = 10;

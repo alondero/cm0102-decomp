@@ -3,7 +3,7 @@
 s32 SearchEditSession::store_search_session()
 {
     PlayerSearch *search;
-    ((ScoutManager *)*(s32 *)&scout_manager)->set_manager_flag(*(s8 *)this, 0);
+    ((ScoutManager *)*(s32 *)&scout_manager)->set_manager_flag(this->field_0, 0);
     s8 i = 0;
     search = (PlayerSearch *)((s32)this + 1);
     do {

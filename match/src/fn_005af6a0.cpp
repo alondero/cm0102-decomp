@@ -11,7 +11,7 @@ void FogOfWar::clear_fog_of_war()
                 free_memory(data);
                 *(u32 *)item = 0;
             }
-            delete_object((s32)(void *)item);
+            delete_object((s32)item);
         }
     }
 }

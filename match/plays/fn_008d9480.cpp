@@ -137,7 +137,7 @@ void TransferManager::compose_transfer_offer_news(s32 news, s32 full_text, CompT
                             }
                         } else {
                             if (value_10 != value_11) {
-                                format_money_amount(frame.text_2, 100, ((Cash *)(u8 *)(u32)&Money(value_10))->get_converted_amount(6), 6);
+                                format_money_amount(frame.text_2, 100, ((Cash *)(u32)&Money(value_10))->get_converted_amount(6), 6);
                                 format_name_by_indexes(value_20, value_19, value_18, frame.text_4, 300, 1, value_17);
                                 format_text(text_buffer, g_00a9663c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name, clubs[seller_id].short_name, frame.text_4, frame.text_2);
                                 value_16 = value_17 * 110;
@@ -195,7 +195,7 @@ void TransferManager::compose_transfer_offer_news(s32 news, s32 full_text, CompT
                 if (nation_3 != 0) {
                     continent_3 = nation_3->continent;
                     if (continent_3 != 0) {
-                        if (*(s32 *)continent_3 == EUROPE) {
+                        if (continent_3->id == EUROPE) {
                             format_text(text_buffer, g_00a96018, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, club_3->short_name_gender, club_3->short_name_gender, clubs_2[seller_id].short_name, frame.text, club_3->short_name);
                             goto L101_l;
                         }
@@ -210,7 +210,7 @@ void TransferManager::compose_transfer_offer_news(s32 news, s32 full_text, CompT
                     if (nation_2 != 0) {
                         continent_2 = nation_2->continent;
                         if (continent_2 != 0) {
-                            if (*(s32 *)continent_2 == EUROPE) {
+                            if (continent_2->id == EUROPE) {
                                 format_text(text_buffer, g_00a95f1c, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, 100, 100, club_2->short_name_gender, club_2->short_name_gender, clubs_2[seller_id].short_name, frame.text, club_2->short_name);
                                 goto L101_l;
                             }
@@ -226,7 +226,7 @@ void TransferManager::compose_transfer_offer_news(s32 news, s32 full_text, CompT
                     nation = club->nation;
                     if (nation != 0) {
                         continent = nation->continent;
-                        if (continent != 0 && *(s32 *)continent == EUROPE) {
+                        if (continent != 0 && continent->id == EUROPE) {
                             format_text(text_buffer, g_00a95d44, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, club->short_name_gender, club->short_name_gender, clubs_2[seller_id].short_name, frame.text, club->short_name);
                             goto L101_l;
                         }

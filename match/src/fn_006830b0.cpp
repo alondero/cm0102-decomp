@@ -19,7 +19,7 @@ void League::move_club_to_division(Club *club, Competition *competition, s32 che
     }
     if (competition != 0) {
         if (*(s32 *)g_00adadfc != 0) {
-            s32 date = *(s32 *)competition;
+            s32 date = competition->id;
             s32 value = ((s32 *)*(s32 *)g_00adadfc)[date];
             if (value != 0 && club->stadium != 0 && *(s8 *)(value + 67) == 2) {
                 s16 capacity_wanted = *(s16 *)(value + 226);
@@ -28,7 +28,7 @@ void League::move_club_to_division(Club *club, Competition *competition, s32 che
                 }
             }
         }
-        if (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)competition] != 0 && club->professional_status == 3) {
+        if (((s32 *)*(s32 *)g_00adadfc)[competition->id] != 0 && club->professional_status == 3) {
             club->professional_status = 2;
         }
     }

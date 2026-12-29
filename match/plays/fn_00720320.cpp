@@ -273,10 +273,10 @@ L26_l:;
         ((T *)&screens)->send_control_word((s16)(first_widget + 23), whole_frame_2);
     }
     if (shown_stats == 0) {
-        shown_stats = (TacticsScreens2 *)(u32)(new New0);
+        shown_stats = (TacticsScreens2 *)new New0;
         screens.set_page_value(29, (s32)shown_stats, 0);
     }
-    *(s32 *)shown_stats = *(s32 *)stats;
+    shown_stats->field_0 = *(s32 *)stats;
     shown_stats->club_id = *(s32 *)(stats + 4);
     shown_stats->field_8 = *(s16 *)(stats + 8);
     value_16 = stats - (s32)shown_stats;

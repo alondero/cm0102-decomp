@@ -39,9 +39,9 @@ s8 RuleBook::record_brazil_regional_cards(s32 card, Preferences *match)
         if (reds > 1) {
             Held4n14t70 o_frame_2c;
             person = g_00ae2c94;
-            Date game_date_2 = *(Date *)&game_date;
+            Date game_date_2 = *&game_date;
             if (build_ban_from_card((u32)&o_frame_2c, card, 1) != 0) {
-                ((ClubRecords2 *)(u32)((u8 *)&o_frame_2c + 20))->copy_date(&((T *)&game_date_2)->add_days_to_date(7));
+                ((ClubRecords2 *)((u8 *)&o_frame_2c + 20))->copy_date(&((T *)&game_date_2)->add_days_to_date(7));
                 *(s8 *)((u8 *)&o_frame_2c + 12) = -1;
                 *(s8 *)((u8 *)&o_frame_2c + 13) = 7;
                 *(s8 *)((u8 *)&o_frame_2c + 14) = -1;
@@ -73,13 +73,13 @@ s8 RuleBook::record_brazil_regional_cards(s32 card, Preferences *match)
     *(s8 *)&held4t14 = 1;
     *(s16 *)((u8 *)&held4t14 + 2) = -1;
     *(s8 *)((u8 *)&held4t14 + 1) = 0;
-    ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&game_date);
+    ((ClubRecords2 *)((u8 *)&held4t14 + 4))->copy_date(&game_date);
     s8 suspended = *(s8 *)(card + 72);
     ((Bits1_1 *)((u8 *)&held4t14 + 19))->field = 0;
     *(s16 *)((u8 *)&held4t14 + 17) = (s8)weight;
     ((Bits2_1 *)((u8 *)&held4t14 + 19))->field = suspended == 0 & 1;
     person_id = (char *)*(s32 *)card;
-    discipline = (Discipline *)(g_00ae28f0);
+    discipline = (Discipline *)g_00ae28f0;
     *(s8 *)((u8 *)&held4t14 + 16) = reason;
     *(s8 *)((u8 *)&held4t14 + 12) = -1;
     *(s8 *)((u8 *)&held4t14 + 13) = 7;

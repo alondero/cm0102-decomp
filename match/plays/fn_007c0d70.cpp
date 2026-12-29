@@ -53,7 +53,7 @@ u32 PlayerStats2::record_match_stats(s32 fixture, char *match_sheet)
     s32 competition_id_2;
     s8 value_10;
     s32 value_11;
-    s32 team_id;
+    Club *team_id;
     s32 value_12;
     side = 0;
     if (fixture == 0) {
@@ -80,15 +80,15 @@ u32 PlayerStats2::record_match_stats(s32 fixture, char *match_sheet)
     do {
         if (*(s32 *)fixture != -2) {
             if (side == 0) {
-                team_id = *(s32 *)(fixture + 28);
+                team_id = (Club *)*(s32 *)(fixture + 28);
             } else {
-                team_id = *(s32 *)(fixture + 32);
+                team_id = (Club *)*(s32 *)(fixture + 32);
             }
             if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(fixture + 20)) != 0) {
                 stats_type = is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 ? 5 : 1;
             } else {
                 value_12 = *(s32 *)*(s32 *)(fixture + 20);
-                if (value_12 != RESERVE && value_12 != UNDER_21_INTERNATIONAL && value_12 != _B_INTERNATIONAL && (team_id != *(s32 *)(fixture + 28) || *(s8 *)(fixture + 64) != 0) && (team_id != *(s32 *)(fixture + 32) || *(s8 *)(fixture + 65) != 0)) {
+                if (value_12 != RESERVE && value_12 != UNDER_21_INTERNATIONAL && value_12 != _B_INTERNATIONAL && ((s32)team_id != *(s32 *)(fixture + 28) || *(s8 *)(fixture + 64) != 0) && ((s32)team_id != *(s32 *)(fixture + 32) || *(s8 *)(fixture + 65) != 0)) {
                     competition_id_2 = *(s32 *)fixture;
                     value_11 = *(s32 *)(g_00adadfc + competition_id_2 * 4);
                     if (value_11 == 0) {
@@ -135,12 +135,12 @@ u32 PlayerStats2::record_match_stats(s32 fixture, char *match_sheet)
         value = side;
         while (i < 20) {
             if (i <= 10 || entry->minute_came_on != -1) {
-                person_id = *(s32 *)entry;
+                person_id = entry->field_0;
                 if (person_id != -1) {
                     player_index = entry->club_id;
                     if (player_index != -1) {
                         person = (Person *)(*(s32 *)g_00ae23bc + person_id * 110);
-                        if (person != 0 && *(s32 *)person >= person_count) {
+                        if (person != 0 && person->id >= person_count) {
                             value = side;
                         } else {
                             player_data = &players[player_index];
@@ -194,12 +194,12 @@ u32 PlayerStats2::record_match_stats(s32 fixture, char *match_sheet)
                                     *(s8 *)(area_stats + 13) += 1;
                                 }
                                 *(s16 *)(area_stats + 14) += entry->match_rating;
-                                *(s16 *)(area_stats + 16) += *(u8 *)&entry->field_3e;
-                                *(s16 *)(area_stats + 18) += *(u8 *)&entry->field_3f;
-                                *(s16 *)(area_stats + 20) += *(u8 *)&entry->field_42;
-                                *(s16 *)(area_stats + 22) += *(u8 *)&entry->field_28;
-                                *(s16 *)(area_stats + 24) += *(u8 *)&entry->field_25;
-                                *(s16 *)(area_stats + 26) += *(u8 *)&entry->field_26;
+                                *(s16 *)(area_stats + 16) += (u8)entry->field_3e;
+                                *(s16 *)(area_stats + 18) += (u8)entry->field_3f;
+                                *(s16 *)(area_stats + 20) += (u8)entry->field_42;
+                                *(s16 *)(area_stats + 22) += (u8)entry->field_28;
+                                *(s16 *)(area_stats + 24) += (u8)entry->field_25;
+                                *(s16 *)(area_stats + 26) += (u8)entry->field_26;
                                 if (i < 11) {
                                     value_8 = entry->field_34;
                                     if (value_8 > -1) {
@@ -244,7 +244,7 @@ u32 PlayerStats2::record_match_stats(s32 fixture, char *match_sheet)
                                 }
                             }
                             *(s16 *)(history_entry + 32) += 1;
-                            *(s16 *)(history_entry + 34) += *(u8 *)&entry->field_21;
+                            *(s16 *)(history_entry + 34) += (u8)entry->field_21;
                             if (contract_manager_2->find_second_contract(person) == 0 && contract_manager_2->find_contract(person) != 0) {
                                 contract = (s32)contract_manager_2->find_contract(person);
                                 *(s16 *)(contract + 59) += 1;
@@ -255,7 +255,7 @@ u32 PlayerStats2::record_match_stats(s32 fixture, char *match_sheet)
                             value_4 = history_entry + 38;
                             *(s8 *)(history_entry + 36) = value_3 * 16 | ((Bits4_4 *)(history_entry + 36))->field;
                             *(s8 *)(history_entry + 37) = *(s8 *)value_4 * 16 | value_3 >> 4;
-                            ((Bits0_4 *)(history_entry + 38))->field = ((Bits0_4 *)(s32)&entry->match_rating)->field;
+                            ((Bits0_4 *)(history_entry + 38))->field = ((Bits0_4 *)&entry->match_rating)->field;
                             value = side;
                         }
                     }

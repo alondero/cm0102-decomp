@@ -14,17 +14,17 @@ s32 ItalyRules::check_deal_allowed(s32 offer, Club *club, Date *date, s32 reason
     person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110);
     contract = contract_manager_2->find_contract(person);
     found_contract = contract;
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
         club_3 = &clubs[(s32)contract->first_name];
     } else {
         club_3 = 0;
     }
     club_2 = &clubs[*(s32 *)(offer + 8)];
     if (club == club_2) {
-        return ((V10_0 *)(s32)this)->call((s32)club_2, (s32)person, (s32)club_3, (s32)date, reason);
+        return ((V10_0 *)this)->call((s32)club_2, (s32)person, (s32)club_3, (s32)date, reason);
     }
     if (*(s32 *)(offer + 4) != 0) {
-        return ((V10_0 *)(s32)this)->call((s32)club_3, (s32)person, (s32)club_2, (s32)date, reason);
+        return ((V10_0 *)this)->call((s32)club_3, (s32)person, (s32)club_2, (s32)date, reason);
     }
     return can_complete_offer(offer, club, date, reason);
 }

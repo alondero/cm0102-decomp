@@ -14,8 +14,8 @@ void NationAwards::give_norway_awards_on_date(Date *date)
     char unused[8];
     s16 unused_2 = values[1];
     s16 unused_3 = date->year;
-    *(Words2 *)(s32)local_dt = *(Words2 *)&Date(20, 10, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)local_dt == *(Date *)(s32)date) {
+    *(Words2 *)local_dt = *(Words2 *)&Date(20, 10, year_of(date), -1);
+    if (*(Date *)local_dt == *date) {
         award_season_best(date, (Club *)*(s32 *)this->awards, -1, -1, -1, NORWAY, -1, 0, 17);
         award_season_best(date, (Club *)*(s32 *)(this->awards + 4), -1, -1, -1, NORWAY, -1, 1, 17);
         award_season_best(date, (Club *)*(s32 *)(this->awards + 8), -1, -1, -1, NORWAY, -1, 6, 17);

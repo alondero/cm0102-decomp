@@ -4,7 +4,7 @@ TrainingManager *TrainingManager::get_manager_schedule(Person *manager, s8 idx)
 {
     char file_type[256];
     char file_name[256];
-    s32 manager_index = person_count - *(s32 *)manager - 1;
+    s32 manager_index = person_count - manager->id - 1;
     if (manager_index >= 0 && manager_index < 16) {
         if (idx < 0 || idx >= 10) {
             idx = 1;

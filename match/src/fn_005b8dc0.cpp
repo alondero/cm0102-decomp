@@ -49,14 +49,14 @@ bool T::fn_005b8dc0()
             REPORT_ERROR(formation_source, 258);
             value_4 = 1;
         } else {
-            value_4 = ((s16 *)(s32)this)[i + 167];
+            value_4 = ((s16 *)this)[i + 167];
         }
         if ((s16)(value_4 & 2176) != 0) {
             if (i < 0 || i > 10) {
                 REPORT_ERROR(formation_source, 258);
                 slot_player = 1;
             } else {
-                slot_player = ((s16 *)(s32)this)[i + 167];
+                slot_player = ((s16 *)this)[i + 167];
             }
             if ((s8)(slot_player & 4) != 0) {
                 return 0;
@@ -83,7 +83,7 @@ bool T::fn_005b8dc0()
             REPORT_ERROR(formation_source, 258);
             value = 1;
         } else {
-            value = ((s16 *)(s32)this)[i + 167];
+            value = ((s16 *)this)[i + 167];
         }
         slot_player = value & 2176;
         if (slot_player != 0) {

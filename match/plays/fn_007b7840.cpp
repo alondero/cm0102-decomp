@@ -67,7 +67,7 @@ u32 write_search_started_news(s32 news_item, s32 part, s32 value)
                 format_text(text_buffer, g_00a7048c, *(s8 *)(value_9 + g_00ae23a8 + 55), *(s8 *)(value_9 + g_00ae23a8 + 55), frame.text_ec, frame.out);
                 ((CompText *)value)->set_text(text_buffer);
                 value_8 = *(s32 *)((u8 *)&held10t19 + 12);
-                if (value_8 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_8 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)(u32)((u8 *)&held10t19 + 16)) != 0) {
+                if (value_8 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_8 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)((u8 *)&held10t19 + 16)) != 0) {
                     ((CompText *)value)->add_replacement(frame.text_ec, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10t19 + 12) * 110);
                     scout_search_5 = (PlayerSearch *)((T *)*(s32 *)&scout_manager)->get_scout_search(*(s8 *)&frame.text[1], 0);
                     scout_index_5 = scout_search_5->scout_index;
@@ -89,7 +89,7 @@ u32 write_search_started_news(s32 news_item, s32 part, s32 value)
                         format_text(text_buffer, g_00a703b4, competition_2->name_gender, competition_2->name_gender, frame.text_ec, frame.out);
                         ((CompText *)value)->set_text(text_buffer);
                         value_7 = *(s32 *)((u8 *)&held10t19 + 12);
-                        if (value_7 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_7 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)(u32)((u8 *)&held10t19 + 16)) != 0) {
+                        if (value_7 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_7 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)((u8 *)&held10t19 + 16)) != 0) {
                             ((CompText *)value)->add_replacement(frame.text_ec, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10t19 + 12) * 110);
                             scout_search_4 = (PlayerSearch *)((T *)*(s32 *)&scout_manager)->get_scout_search(*(s8 *)&frame.text[1], 0);
                             scout_index_4 = scout_search_4->scout_index;
@@ -111,7 +111,7 @@ u32 write_search_started_news(s32 news_item, s32 part, s32 value)
                 }
                 ((CompText *)value)->set_text(text_buffer);
                 value_6 = *(s32 *)((u8 *)&held10t19 + 12);
-                if (value_6 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_6 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)(u32)((u8 *)&held10t19 + 16)) != 0) {
+                if (value_6 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_6 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)((u8 *)&held10t19 + 16)) != 0) {
                     ((CompText *)value)->add_replacement(frame.text_ec, 2007, *(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10t19 + 12) * 110);
                     scout_search_3 = (PlayerSearch *)((T *)*(s32 *)&scout_manager)->get_scout_search(*(s8 *)&frame.text[1], 0);
                     scout_index_3 = scout_search_3->scout_index;
@@ -130,7 +130,7 @@ u32 write_search_started_news(s32 news_item, s32 part, s32 value)
                 format_text(text_buffer, g_00a70304, *(s8 *)(value_5 + g_00ae23a8 + 55), *(s8 *)(value_5 + g_00ae23a8 + 55), frame.out);
                 ((CompText *)value)->set_text(text_buffer);
                 value_4 = *(s32 *)((u8 *)&held10t19 + 12);
-                if (value_4 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_4 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)(u32)((u8 *)&held10t19 + 16)) != 0) {
+                if (value_4 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_4 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)((u8 *)&held10t19 + 16)) != 0) {
                     scout_search = (PlayerSearch *)((T *)*(s32 *)&scout_manager)->get_scout_search(*(s8 *)&frame.text[1], 0);
                 } else {
                     goto L49_l;
@@ -141,7 +141,7 @@ u32 write_search_started_news(s32 news_item, s32 part, s32 value)
                     format_text(text_buffer, g_00a702dc, 100, 100, frame.out);
                     ((CompText *)value)->set_text(text_buffer);
                     value_3 = *(s32 *)((u8 *)&held10t19 + 12);
-                    if (value_3 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_3 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)(u32)((u8 *)&held10t19 + 16)) != 0) {
+                    if (value_3 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_3 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)((u8 *)&held10t19 + 16)) != 0) {
                         scout_search_2 = (PlayerSearch *)((T *)*(s32 *)&scout_manager)->get_scout_search(*(s8 *)&frame.text[1], 0);
                         scout_index_2 = scout_search_2->scout_index;
                         if (scout_index_2 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + scout_index_2 * 110), scout_search_2->field_174, scout_search_2->field_178, scout_search_2->field_17c, (CompStats *)((s32)scout_search_2 + 388)) != 0) {
@@ -158,7 +158,7 @@ u32 write_search_started_news(s32 news_item, s32 part, s32 value)
                     format_text(text_buffer, g_00a702b4, competition->name_gender, competition->name_gender, frame.out);
                     ((CompText *)value)->set_text(text_buffer);
                     value_2 = *(s32 *)((u8 *)&held10t19 + 12);
-                    if (value_2 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_2 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)(u32)((u8 *)&held10t19 + 16)) != 0) {
+                    if (value_2 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_2 * 110), (Club *)*(s32 *)&held10t19, (Club *)*(s32 *)((u8 *)&held10t19 + 4), (char *)*(s32 *)((u8 *)&held10t19 + 8), (CompStats *)((u8 *)&held10t19 + 16)) != 0) {
                         scout_search = (PlayerSearch *)((T *)*(s32 *)&scout_manager)->get_scout_search(*(s8 *)&frame.text[1], 0);
                     } else {
                         goto L49_l;

@@ -7,7 +7,7 @@ void before() {}
 
 u32 T::set_fixture_year(s32 year)
 {
-    s32 self = (s32)this;
+    FixMan *self = (FixMan *)this;
     u8 frame[4];
     s32 result;
     FixMan *fix_man;
@@ -17,18 +17,18 @@ u32 T::set_fixture_year(s32 year)
     CompScreens *comp_screens_3;
     FixMan *other_fixtures;
     s32 year_2;
-    if ((s16)year != *(s16 *)(self + 0x1130)) {
-        if (((FixMan *)self)->save_fixture_file(0) == 0) {
+    if ((s16)year != self->year) {
+        if (self->save_fixture_file(0) == 0) {
             REPORT_ERROR(fix_man_source, 294);
             result = 0;
             return result;
         }
-        other_fixtures = (FixMan *)*(s32 *)(self + 0x112c);
+        other_fixtures = self->other_year_fixtures;
         if (other_fixtures != 0) {
-            u16 year_3 = *(u16 *)&other_fixtures->year;
+            u16 year_3 = other_fixtures->year;
             s32 value = year_3;
             if (year_3 == (u16)year) {
-                if (*(u16 *)(self + 0x1130) == year_3 + 1) {
+                if ((u16)self->year == year_3 + 1) {
                     year_2 = value - 1;
                 } else {
                     year_2 = value + 1;
@@ -36,7 +36,7 @@ u32 T::set_fixture_year(s32 year)
                 ((T *)other_fixtures)->set_fixture_year(year_2);
             }
         }
-        pointer = (s32 *)(self + 8);
+        pointer = (s32 *)((s32)self + 8);
         s32 value_2 = 366;
         do {
             for (s16 i = 0; i < active_nation_count; i = i + 1) {
@@ -69,31 +69,31 @@ u32 T::set_fixture_year(s32 year)
             pointer = pointer + 3;
             value_2 = value_2 - 1;
         } while (value_2 != 0);
-        fix_man = (FixMan *)*(s32 *)(self + 0x112c);
-        if (fix_man != 0 && fix_man->year == (s16)year && *(s8 *)(self + 0x1183) != 0) {
+        fix_man = self->other_year_fixtures;
+        if (fix_man != 0 && fix_man->year == (s16)year && self->field_1183 != 0) {
             if (fix_man != 0) {
                 fix_man->clear_fixture_days();
                 delete_object((s32)fix_man);
             }
-            *(s32 *)(self + 0x112c) = 0;
+            self->other_year_fixtures = 0;
         }
-        *(s16 *)(self + 0x1130) = year;
+        self->year = year;
         if (is_leap_year(year) != 0) {
-            *(s8 *)(self + 0x1132) = 1;
+            self->field_1132 = 1;
         } else {
-            *(s8 *)(self + 0x1132) = 0;
+            self->field_1132 = 0;
         }
         s16 value_4 = 0;
         do {
             for (s16 j = 0; j < active_nation_count; j = j + 1) {
-                s32 value_5 = (u32)(new fn_0068d020());
+                LinkedList *value_5 = (LinkedList *)new fn_0068d020();
                 s32 value_6 = j * 4;
-                *(s32 *)(value_6 + *(s32 *)(self + value_4 * 12)) = value_5;
-                s32 value_7 = (u32)(new fn_0068d020());
-                *(s32 *)(*(s32 *)(self + value_4 * 12 + 4) + value_6) = value_7;
-                s32 value_8 = (u32)(new fn_0068d020());
-                *(s32 *)(*(s32 *)(self + value_4 * 12 + 8) + value_6) = value_8;
-                if (*(s32 *)(value_6 + *(s32 *)(self + value_4 * 12)) == 0 || *(s32 *)(*(s32 *)(self + value_4 * 12 + 4) + value_6) == 0 || *(s32 *)(*(s32 *)(self + value_4 * 12 + 8) + value_6) == 0) {
+                *(s32 *)(value_6 + *(s32 *)((s32)self + value_4 * 12)) = (s32)value_5;
+                LinkedList *value_7 = (LinkedList *)new fn_0068d020();
+                *(s32 *)(*(s32 *)((s32)self + value_4 * 12 + 4) + value_6) = (s32)value_7;
+                LinkedList *value_8 = (LinkedList *)new fn_0068d020();
+                *(s32 *)(*(s32 *)((s32)self + value_4 * 12 + 8) + value_6) = (s32)value_8;
+                if (*(s32 *)(value_6 + *(s32 *)((s32)self + value_4 * 12)) == 0 || *(s32 *)(*(s32 *)((s32)self + value_4 * 12 + 4) + value_6) == 0 || *(s32 *)(*(s32 *)((s32)self + value_4 * 12 + 8) + value_6) == 0) {
                     REPORT_ERROR(fix_man_source, 368);
                     result = 0;
                     return result;
@@ -101,7 +101,7 @@ u32 T::set_fixture_year(s32 year)
             }
             value_4 = value_4 + 1;
         } while (value_4 < 366);
-        ((FixMan *)self)->load_fixture_file();
+        self->load_fixture_file();
         result = 1;
         return result;
     }

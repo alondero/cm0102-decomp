@@ -47,119 +47,119 @@ struct fn_007dcf90 { u8 body[0x2b]; fn_007dcf90(s32); };
 
 void Discipline::create_ruling_bodies(s32 save_file)
 {
-    s32 self = (s32)this;
+    Discipline *self = this;
     u8 frame[4];
     char *result;
     result = (char *)allocate_zeroed(43, 4);
-    *(s32 *)self = (s32)result;
+    self->field_0 = result;
     if (result == 0) {
         REPORT_ERROR(discipline_source, 0x161e);
     } else {
-        *(s32 *)*(s32 *)self = (s32)(u32)(new fn_007df180(save_file));
-        *(s32 *)(*(s32 *)self + 4) = (s32)(u32)(new fn_007dd400(save_file));
-        *(s32 *)(*(s32 *)self + 8) = (s32)(u32)(new fn_007e29e0(save_file));
+        *(s32 *)self->field_0 = (s32)new fn_007df180(save_file);
+        *(s32 *)((s32)self->field_0 + 4) = (s32)new fn_007dd400(save_file);
+        *(s32 *)((s32)self->field_0 + 8) = (s32)new fn_007e29e0(save_file);
         if (*(s8 *)(*(s32 *)g_00ae23a8 + ARGENTINA * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 12) = (s32)(u32)(new fn_007db100(save_file));
+            *(s32 *)((s32)self->field_0 + 12) = (s32)new fn_007db100(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + BELGIUM * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 16) = (s32)(u32)(new fn_007dbca0(save_file));
-            *(s32 *)(*(s32 *)self + 20) = (s32)(u32)(new fn_007db8f0(save_file));
+            *(s32 *)((s32)self->field_0 + 16) = (s32)new fn_007dbca0(save_file);
+            *(s32 *)((s32)self->field_0 + 20) = (s32)new fn_007db8f0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + BRAZIL * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 24) = (s32)(u32)(new fn_007dc080(save_file));
-            *(s32 *)(*(s32 *)self + 28) = (s32)(u32)(new fn_007dc3c0(save_file));
+            *(s32 *)((s32)self->field_0 + 24) = (s32)new fn_007dc080(save_file);
+            *(s32 *)((s32)self->field_0 + 28) = (s32)new fn_007dc3c0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + DENMARK * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 32) = (s32)(u32)(new fn_007dcae0(save_file));
+            *(s32 *)((s32)self->field_0 + 32) = (s32)new fn_007dcae0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + ENGLAND * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 36) = (s32)(u32)(new fn_007dcf90(save_file));
+            *(s32 *)((s32)self->field_0 + 36) = (s32)new fn_007dcf90(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + FINLAND * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 40) = (s32)(u32)(new fn_007dd990(save_file));
-            *(s32 *)(*(s32 *)self + 44) = (s32)(u32)(new fn_007dd660(save_file));
+            *(s32 *)((s32)self->field_0 + 40) = (s32)new fn_007dd990(save_file);
+            *(s32 *)((s32)self->field_0 + 44) = (s32)new fn_007dd660(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + FRANCE * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 48) = (s32)(u32)(new fn_007ddcc0(save_file));
+            *(s32 *)((s32)self->field_0 + 48) = (s32)new fn_007ddcc0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + GERMANY * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 52) = (s32)(u32)(new fn_007de620(save_file));
-            *(s32 *)(*(s32 *)self + 56) = (s32)(u32)(new fn_007de2e0(save_file));
+            *(s32 *)((s32)self->field_0 + 52) = (s32)new fn_007de620(save_file);
+            *(s32 *)((s32)self->field_0 + 56) = (s32)new fn_007de2e0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + HOLLAND * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 60) = (s32)(u32)(new fn_007ded90(save_file));
+            *(s32 *)((s32)self->field_0 + 60) = (s32)new fn_007ded90(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + REPUBLIC_OF_IRELAND * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 64) = (s32)(u32)(new fn_007df480(save_file));
+            *(s32 *)((s32)self->field_0 + 64) = (s32)new fn_007df480(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + ITALY * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 68) = (s32)(u32)(new fn_007dfd70(save_file));
-            *(s32 *)(*(s32 *)self + 72) = (s32)(u32)(new fn_007df960(save_file));
+            *(s32 *)((s32)self->field_0 + 68) = (s32)new fn_007dfd70(save_file);
+            *(s32 *)((s32)self->field_0 + 72) = (s32)new fn_007df960(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + JAPAN * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 76) = (s32)(u32)(new fn_007e0490(save_file));
-            *(s32 *)(*(s32 *)self + 80) = (s32)(u32)(new fn_007e01b0(save_file));
+            *(s32 *)((s32)self->field_0 + 76) = (s32)new fn_007e0490(save_file);
+            *(s32 *)((s32)self->field_0 + 80) = (s32)new fn_007e01b0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + NORWAY * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 84) = (s32)(u32)(new fn_007e1150(save_file));
-            *(s32 *)(*(s32 *)self + 88) = (s32)(u32)(new fn_007e0ef0(save_file));
+            *(s32 *)((s32)self->field_0 + 84) = (s32)new fn_007e1150(save_file);
+            *(s32 *)((s32)self->field_0 + 88) = (s32)new fn_007e0ef0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + PORTUGAL * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 92) = (s32)(u32)(new fn_007e1a60(save_file));
+            *(s32 *)((s32)self->field_0 + 92) = (s32)new fn_007e1a60(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + SCOTLAND * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 96) = (s32)(u32)(new fn_007e2470(save_file));
-            *(s32 *)(*(s32 *)self + 100) = (s32)(u32)(new fn_007e21a0(save_file));
+            *(s32 *)((s32)self->field_0 + 96) = (s32)new fn_007e2470(save_file);
+            *(s32 *)((s32)self->field_0 + 100) = (s32)new fn_007e21a0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + SPAIN * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 104) = (s32)(u32)(new fn_007e2f80(save_file));
-            *(s32 *)(*(s32 *)self + 108) = (s32)(u32)(new fn_007e2c30(save_file));
+            *(s32 *)((s32)self->field_0 + 104) = (s32)new fn_007e2f80(save_file);
+            *(s32 *)((s32)self->field_0 + 108) = (s32)new fn_007e2c30(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + SWEDEN * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 112) = (s32)(u32)(new fn_007e3650(save_file));
-            *(s32 *)(*(s32 *)self + 116) = (s32)(u32)(new fn_007e32d0(save_file));
+            *(s32 *)((s32)self->field_0 + 112) = (s32)new fn_007e3650(save_file);
+            *(s32 *)((s32)self->field_0 + 116) = (s32)new fn_007e32d0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + UNITED_STATES * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 120) = (s32)(u32)(new fn_007e40f0(save_file));
+            *(s32 *)((s32)self->field_0 + 120) = (s32)new fn_007e40f0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + POLAND * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 124) = (s32)(u32)(new fn_007e1610(save_file));
+            *(s32 *)((s32)self->field_0 + 124) = (s32)new fn_007e1610(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + GREECE * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 128) = (s32)(u32)(new fn_007de960(save_file));
+            *(s32 *)((s32)self->field_0 + 128) = (s32)new fn_007de960(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + CROATIA * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 132) = (s32)(u32)(new fn_007dc700(save_file));
+            *(s32 *)((s32)self->field_0 + 132) = (s32)new fn_007dc700(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + AUSTRALIA * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 136) = (s32)(u32)(new fn_007db5b0(save_file));
+            *(s32 *)((s32)self->field_0 + 136) = (s32)new fn_007db5b0(save_file);
         }
         if (is_continent_selected(&continents[OCEANIA]) != 0) {
-            *(s32 *)(*(s32 *)self + 140) = (s32)(u32)(new fn_007e13d0(save_file));
+            *(s32 *)((s32)self->field_0 + 140) = (s32)new fn_007e13d0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + NORTHERN_IRELAND * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 144) = (s32)(u32)(new fn_007e0af0(save_file));
+            *(s32 *)((s32)self->field_0 + 144) = (s32)new fn_007e0af0(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + TURKEY * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 148) = (s32)(u32)(new fn_007e3d60(save_file));
-            *(s32 *)(*(s32 *)self + 152) = (s32)(u32)(new fn_007e3a10(save_file));
+            *(s32 *)((s32)self->field_0 + 148) = (s32)new fn_007e3d60(save_file);
+            *(s32 *)((s32)self->field_0 + 152) = (s32)new fn_007e3a10(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + RUSSIA * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 156) = (s32)(u32)(new fn_007e1e00(save_file));
+            *(s32 *)((s32)self->field_0 + 156) = (s32)new fn_007e1e00(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + WALES * 290 + 284) != 0) {
-            *(s32 *)(*(s32 *)self + 160) = (s32)(u32)(new fn_007e43c0(save_file));
+            *(s32 *)((s32)self->field_0 + 160) = (s32)new fn_007e43c0(save_file);
         }
         if (abs(save_version) < 0x3e044) {
-            *(s32 *)(*(s32 *)self + 164) = (u32)(new fn_007db360(0));
+            *(s32 *)((s32)self->field_0 + 164) = (u32)new fn_007db360(0);
         } else {
-            *(s32 *)(*(s32 *)self + 164) = (s32)(u32)(new fn_007db360(save_file));
+            *(s32 *)((s32)self->field_0 + 164) = (s32)new fn_007db360(save_file);
         }
         if (*(s8 *)(*(s32 *)g_00ae23a8 + SOUTH_KOREA * 290 + 284) != 0) {
             if (abs(save_version) < 0x3e047) {
-                *(s32 *)(*(s32 *)self + 168) = (u32)(new fn_007e0730(0));
+                *(s32 *)((s32)self->field_0 + 168) = (u32)new fn_007e0730(0);
             } else {
-                *(s32 *)(*(s32 *)self + 168) = (s32)(u32)(new fn_007e0730(save_file));
+                *(s32 *)((s32)self->field_0 + 168) = (s32)new fn_007e0730(save_file);
             }
         }
     }

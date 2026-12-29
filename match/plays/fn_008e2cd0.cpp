@@ -3,7 +3,7 @@ extern "C" u8 g_00ae23bc[];
 
 u32 TransferManager::compose_transfer_blocked_news(s32 news, s32 full_text, CompText *comp_text)
 {
-    s32 self = (s32)this;
+    TransferManager *self = this;
     s32 result;
     s32 result_2;
     s8 blocked_count;

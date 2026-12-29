@@ -13,7 +13,7 @@ u32 TransferManager::pay_bonus_clause(Person *person, s32 count, s32 kind, Trans
     Club *seller;
     Club *club;
     if (club_of(person) != 0) {
-        values[0] = *(s32 *)person;
+        values[0] = person->id;
         if ((s8)kind == 5) {
             clause = here::fn_00946464((u32)values, (s32)this->bonus_clauses, this->bonus_clause_count, 13, (u32)compare_person_ids);
         } else {

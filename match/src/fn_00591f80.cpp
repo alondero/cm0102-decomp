@@ -25,7 +25,7 @@ u32 fill_save_game_summary(s32 summary)
             } else {
                 format_text(name, g_009c8134, staff + 56);
             }
-            strcat((char *)(s8 *)summary, name);
+            strcat((char *)summary, name);
         }
     }
     first = 1;
@@ -38,7 +38,7 @@ u32 fill_save_game_summary(s32 summary)
             } else {
                 format_text(name, g_009c8134, staff + 56);
             }
-            strcat((char *)(s8 *)(summary + 1000), name);
+            strcat((char *)(summary + 1000), name);
         }
     }
     if (first != 0) {
@@ -51,9 +51,9 @@ u32 fill_save_game_summary(s32 summary)
             if (man->club != 0 && man->national_job_nation != 0) {
                 format_text((char *)(summary + i * 120 + 2080), g_009c80f4, man->club->short_name, man->national_job_nation->short_name);
             } else if (man->club != 0) {
-                strcpy((char *)(s8 *)(summary + i * 120 + 2080), man->club->short_name);
+                strcpy((char *)(summary + i * 120 + 2080), man->club->short_name);
             } else if (man->national_job_nation != 0) {
-                strcpy((char *)(s8 *)(summary + i * 120 + 2080), man->national_job_nation->short_name);
+                strcpy((char *)(summary + i * 120 + 2080), man->national_job_nation->short_name);
             } else {
                 *(s8 *)(summary + i * 120 + 2080) = 0;
             }
@@ -69,7 +69,7 @@ u32 fill_save_game_summary(s32 summary)
     char *result_2;
     ((T *)(summary + 3940))->copy_date((u32)text, (u32)&game_date);
     result_2 = version_text();
-    strcpy((char *)(s8 *)(summary + 2000), result_2);
+    strcpy((char *)(summary + 2000), result_2);
     session_start_time_2 = fn_00946ebb((u32)&value);
     total_play_time += session_start_time_2 - session_start_time;
     value = session_start_time_2;

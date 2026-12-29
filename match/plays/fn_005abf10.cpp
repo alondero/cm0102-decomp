@@ -7,16 +7,16 @@ void before() {}
 
 u32 T::get_fixture_list(s32 year, u16 day, u8 slot, s8 competition)
 {
-    s32 self = (s32)this;
+    FixMan *self = (FixMan *)this;
     char unused[260];
     u8 frame[4];
     LinkedList *linked_list;
     FixMan *fix_man;
     s32 unused_2;
     FixMan *fix_man_2;
-    if ((s16)year != *(s16 *)(self + 0x1130)) {
+    if ((s16)year != self->year) {
         do {
-            fix_man_2 = (FixMan *)*(s32 *)(self + 0x112c);
+            fix_man_2 = self->other_year_fixtures;
             if (fix_man_2 != 0) {
                 if (fix_man_2->year != (s16)year) {
                     if (fix_man_2 != 0) {
@@ -27,8 +27,8 @@ u32 T::get_fixture_list(s32 year, u16 day, u8 slot, s8 competition)
                     goto L9_l;
                 }
             }
-            fix_man = (FixMan *)(u32)(new fn_005a9cf0(year, self, 0));
-            *(s32 *)(self + 0x112c) = (s32)fix_man;
+            fix_man = (FixMan *)new fn_005a9cf0(year, (s32)self, 0);
+            self->other_year_fixtures = fix_man;
             if (fix_man == 0) {
                 REPORT_ERROR(fix_man_source, 1665);
                 linked_list = 0;
@@ -36,9 +36,9 @@ u32 T::get_fixture_list(s32 year, u16 day, u8 slot, s8 competition)
             }
         L9_l:;
             ;
-            self = *(s32 *)(self + 0x112c);
-        } while ((s16)year != *(s16 *)(self + 0x1130));
+            self = self->other_year_fixtures;
+        } while ((s16)year != self->year);
     }
-    linked_list = (LinkedList *)((s32 *)*(s32 *)(self + day * 12 + slot * 4))[competition];
+    linked_list = (LinkedList *)((s32 *)*(s32 *)((s32)self + day * 12 + slot * 4))[competition];
     return (u32)linked_list;
 }

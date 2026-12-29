@@ -14,7 +14,7 @@ u32 get_club_season_dates(Club *club, s32 start_out, s32 end_out)
     if (nation != 0) {
         s32 count = 0;
         nation_season_table_2 = (Nation **)nation_season_table;
-        while ((s32)nation_season_table_2 < (s32)(u32)&active_nation_count) {
+        while ((s32)nation_season_table_2 < (s32)&active_nation_count) {
             if (*nation_season_table_2 == nation) {
                 value = (u32)nation_season_table + count * 72;
                 s32 value_2 = value + 57;

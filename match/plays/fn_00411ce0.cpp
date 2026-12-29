@@ -23,6 +23,6 @@ u32 AusNsl::set_up_rules_2()
     this->field_20 = -1;
     this->field_d9 = 40;
     this->field_49 = 4;
-    this->field_ba = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
+    this->field_ba = ((V3c_0 *)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
     return 1;
 }

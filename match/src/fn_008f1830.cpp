@@ -30,9 +30,9 @@ u32 open_news_offer(Person *person, u32 type)
     second = (Person *)((NewsObject *)&o_work)->get_value(7);
     receiver = *(u32 *)g_00de1f54;
     pointer = ((TransferManager *)receiver)->get_offer_slot(first);
-    record = (TransferOffer *)*(u32 *)pointer;
+    record = (TransferOffer *)pointer->id;
     if (record->field_24 == second) {
-        status = *(u8 *)&record->status;
+        status = record->status;
         if (status != 3 && status != 2) {
             result = here::fn_008e9350(*(u32 *)g_00ae23bc + (u32)record->person_id * 110u, (u32)pointer);
             goto done_l;

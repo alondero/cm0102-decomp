@@ -32,6 +32,6 @@ u32 Tactics::set_captain(Club *club, Person *person, s32 reserve)
     if (slot == -1) {
         return 0;
     }
-    *(s32 *)((s32)this->club_tactics + slot * 145 + 82) = *(s32 *)person;
+    *(s32 *)((s32)this->club_tactics + slot * 145 + 82) = person->id;
     return 1;
 }

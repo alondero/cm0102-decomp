@@ -123,7 +123,7 @@ u32 FixMan::collect_club_fixtures(s32 start_day, s32 start_year, u16 end_day, u1
                                                         }
                                                     }
                                                 }
-                                                if (competition == -1 || competition == *(s32 *)item) {
+                                                if (competition == -1 || competition == item->field_0) {
                                                     if (result_list != 0 && result_list->append_item((s32)item, 79) == 0) {
                                                     L46_l:;
                                                         ;

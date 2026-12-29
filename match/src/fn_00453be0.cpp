@@ -10,7 +10,7 @@ namespace here {
 
 u32 T::construct_pages()
 {
-    u32 self = (u32)this;
-    fn_009463af(self + 0x11fu, 0x625, 2, (u32)here::fn_00453c30, (u32)fn_00453c10);
-    return self;
+    ClubScreens *self = (ClubScreens *)this;
+    fn_009463af((u32)self + 0x11fu, 0x625, 2, (u32)here::fn_00453c30, (u32)fn_00453c10);
+    return (u32)self;
 }

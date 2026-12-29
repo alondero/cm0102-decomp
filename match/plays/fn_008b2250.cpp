@@ -18,7 +18,7 @@ void TrainingManager::set_person_schedule(Person *person, s8 schedule)
         player = person->player;
         if (player != 0) {
             player_schedules = this->player_schedules;
-            s32 value = *(s32 *)player * 6 + (s32)player_schedules;
+            s32 value = player->id * 6 + (s32)player_schedules;
             s32 state = value;
             if (schedule != *(s8 *)value) {
                 update_player_training(person, 0);

@@ -31,11 +31,11 @@ u32 Tcpip::connect_to_peer(s32 port, s32 address)
     s32 value_3;
     s16 max_count;
     free_index_2 = -1;
-    result = (char *)*(s32 *)this;
+    result = this->field_0;
     frame.value = 1;
     if (result != 0) {
         if (this->is_listening == 0) {
-            result = (char *)(fn_00944c2e(257, (s32)&this->listen_sockets[20]));
+            result = (char *)fn_00944c2e(257, (s32)&this->listen_sockets[20]);
             if (result == 0) {
                 this->is_listening = 1;
                 result = (char *)test_loopback_connection();
@@ -54,7 +54,7 @@ u32 Tcpip::connect_to_peer(s32 port, s32 address)
                 if ((s16)free_index_2 != -1) {
                     goto L10_l;
                 }
-                if (((s32 *)*(s32 *)this)[(s16)(s32)result] == -1) {
+                if (((s32 *)this->field_0)[(s16)(s32)result] == -1) {
                     free_index_2 = (s32)result;
                 }
                 idx = free_index_2;
@@ -65,8 +65,8 @@ u32 Tcpip::connect_to_peer(s32 port, s32 address)
             }
         L10_l:;
             ;
-            ((s32 *)*(s32 *)this)[idx] = fn_00944c8e(2, 1, 0);
-            sockets = (char *)*(s32 *)this;
+            ((s32 *)this->field_0)[idx] = fn_00944c8e(2, 1, 0);
+            sockets = this->field_0;
             new_socket = ((s32 *)sockets)[idx];
             value_3 = (s32)sockets + idx * 4;
             if (new_socket == -1) {
@@ -75,32 +75,32 @@ u32 Tcpip::connect_to_peer(s32 port, s32 address)
             }
             status = fn_00944c88(new_socket, 0xffff, 4, (u32)&frame.value, 4);
             if (status == -1) {
-                ((s32 *)*(s32 *)this)[idx] = status;
+                ((s32 *)this->field_0)[idx] = status;
                 return (u16)(status | status);
             }
             *(s16 *)frame.text = 2;
             *(s32 *)&frame.text[4] = *(s32 *)(address + 4);
             net_port = fn_00944c64(port);
-            text_5 = (char *)*(s32 *)this;
+            text_5 = this->field_0;
             *(s16 *)&frame.text[2] = net_port;
             if (fn_00944c82(((s32 *)text_5)[idx], (u32)frame.text, 16) != -1) {
-                text_4 = (char *)*(s32 *)this;
+                text_4 = this->field_0;
                 frame.part_c = 1;
                 fn_00944c7c(((s32 *)text_4)[idx], -0x7ffb9982, (u32)&frame.part_c);
-                text_3 = (char *)*(s32 *)this;
+                text_3 = this->field_0;
                 *(s16 *)&frame.value_2 = 0;
                 *(s16 *)((u8 *)&frame.value_2 + 2) = 0;
                 fn_00944c88(((s32 *)text_3)[idx], 0xffff, 128, (u32)&frame.value_2, 4);
-                fn_00944c88(((s32 *)*(s32 *)this)[idx], 0xffff, 8, (u32)&frame.value, 4);
-                fn_00944c88(((s32 *)*(s32 *)this)[idx], 0xffff, 1, (u32)&frame.value, 4);
-                text_2 = (char *)*(s32 *)this;
+                fn_00944c88(((s32 *)this->field_0)[idx], 0xffff, 8, (u32)&frame.value, 4);
+                fn_00944c88(((s32 *)this->field_0)[idx], 0xffff, 1, (u32)&frame.value, 4);
+                text_2 = this->field_0;
                 frame.value = 0x3a98;
                 fn_00944c88(((s32 *)text_2)[idx], 0xffff, 0x1001, (u32)&frame.value, 4);
-                fn_00944c88(((s32 *)*(s32 *)this)[idx], 0xffff, 0x1002, (u32)&frame.value, 4);
+                fn_00944c88(((s32 *)this->field_0)[idx], 0xffff, 0x1002, (u32)&frame.value, 4);
                 return (u16)idx;
             }
             fn_00944c3a(idx);
-            result = (char *)*(s32 *)this;
+            result = this->field_0;
             ((s32 *)result)[idx] = -1;
         } else {
             result = 0;

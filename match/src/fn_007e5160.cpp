@@ -15,13 +15,13 @@ s32 write_person_record(Person *person, NewsObject *news, s32 index)
         REPORT_ERROR(record_utils_source, 451);
         return 0;
     }
-    ((T *)news)->set_value((*(s8 *)index)++, *(s32 *)person);
+    ((T *)news)->set_value((*(s8 *)index)++, person->id);
     ((T *)news)->set_value((*(s8 *)index)++, (s32)person->first_name);
     ((T *)news)->set_value((*(s8 *)index)++, (s32)person->second_name);
     ((T *)news)->set_value((*(s8 *)index)++, (s32)person->common_name);
     s16 birth_day = person->date_of_birth.day;
     ((T *)news)->set_value((*(s8 *)index)++, birth_day);
-    u16 birth_year = *(u16 *)&person->date_of_birth.year;
+    u16 birth_year = person->date_of_birth.year;
     ((T *)news)->set_value((*(s8 *)index)++, birth_year);
     return 1;
 }

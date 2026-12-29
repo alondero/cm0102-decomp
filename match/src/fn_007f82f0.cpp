@@ -16,8 +16,8 @@ void ScoutManager::set_search_person(s32 person)
     } else {
         if (*(s32 *)((u32)page_managers + current_page * 768) != 0) {
             if ((s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16) >= 0 && (s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16) <= 15) {
-                if (this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] != 0 && *(s32 *)(*(s8 *)this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] * 688 + this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] + 401) == -2) {
-                    ((PlayerSearch *)(*(s8 *)this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] * 688 + this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] + 1))->set_report_club(*(s32 *)person);
+                if (this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] != 0 && *(s32 *)(((SearchEditSession *)this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)])->field_0 * 688 + this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] + 401) == -2) {
+                    ((PlayerSearch *)(((SearchEditSession *)this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)])->field_0 * 688 + this->search_sessions[(s8)(*(s8 *)*(s32 *)((u32)page_managers + current_page * 768) - *(s8 *)&person_count + 16)] + 1))->set_report_club(*(s32 *)person);
                     return;
                 }
             } else {

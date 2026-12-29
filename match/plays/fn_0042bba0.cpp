@@ -47,7 +47,7 @@ void fill_state_qualifiers()
     s32 value_21;
     s32 value_22;
     s32 value_23;
-    text = (char *)(g_00adadfc);
+    text = (char *)g_00adadfc;
     count = 0;
     value_23 = BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
     frame.values_2[0] = ((s32 *)text)[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP];

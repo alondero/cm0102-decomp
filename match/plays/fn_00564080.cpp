@@ -109,7 +109,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         value = *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4);
         left_button_down = 0;
     } else {
-        value = *(s8 *)*(s32 *)packet;
+        value = *(s8 *)packet->field_0;
         packet->buffer_position = 1;
         *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4) = value;
     }
@@ -120,7 +120,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         remote_player = player;
         packet->read_word_2((u32)*(u8 (*)[8])(s32)&whole_frame[12]);
         value_9 = *(s16 *)*(u8 (*)[8])(s32)&whole_frame[12];
-        memcpy((s32 *)*(u8 (*)[260])(s32)&whole_frame[6644], (s32 *)(*(s32 *)packet + packet->buffer_position), value_9);
+        memcpy((s32 *)*(u8 (*)[260])(s32)&whole_frame[6644], (s32 *)(packet->field_0 + packet->buffer_position), value_9);
         buffer_position_47 = value_9 + packet->buffer_position;
         packet->buffer_position = buffer_position_47;
         buffer_position_48 = buffer_position_47 + 1;
@@ -136,7 +136,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s8 whole_frame_6 = *(s8 *)(buffer_position_47 + *(s32 *)packet);
+            s8 whole_frame_6 = *(s8 *)(buffer_position_47 + packet->field_0);
             packet->buffer_position = buffer_position_48;
             *(s8 *)&whole_frame[6] = whole_frame_6;
         }
@@ -153,7 +153,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            this->new_area_count = *(s16 *)(buffer_position_46 + *(s32 *)packet);
+            this->new_area_count = *(s16 *)(buffer_position_46 + packet->field_0);
             packet->buffer_position += 2;
         }
         buffer_position_45 = packet->buffer_position;
@@ -169,7 +169,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            this->new_widget_count = *(s16 *)(buffer_position_45 + *(s32 *)packet);
+            this->new_widget_count = *(s16 *)(buffer_position_45 + packet->field_0);
             packet->buffer_position += 2;
         }
         buffer_position_44 = packet->buffer_position;
@@ -185,7 +185,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            this->hotkey = *(s8 *)(buffer_position_44 + *(s32 *)packet);
+            this->hotkey = *(s8 *)(buffer_position_44 + packet->field_0);
             packet->buffer_position++;
         }
         buffer_position_43 = packet->buffer_position;
@@ -201,7 +201,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            this->hotkey_result = *(s16 *)(buffer_position_43 + *(s32 *)packet);
+            this->hotkey_result = *(s16 *)(buffer_position_43 + packet->field_0);
             packet->buffer_position += 2;
         }
         this->screen_colour = *(s8 *)&whole_frame[6];
@@ -268,7 +268,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s16 whole_frame_7 = *(s16 *)(buffer_position_49 + *(s32 *)packet);
+                        s16 whole_frame_7 = *(s16 *)(buffer_position_49 + packet->field_0);
                         packet->buffer_position = buffer_position_50;
                         *(s32 *)&whole_frame[24] = (u16)whole_frame_7;
                     }
@@ -284,7 +284,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s16 whole_frame_8 = *(s16 *)(buffer_position_51 + *(s32 *)packet);
+                        s16 whole_frame_8 = *(s16 *)(buffer_position_51 + packet->field_0);
                         packet->buffer_position = buffer_position_52;
                         *(s32 *)&whole_frame[32] = (u16)whole_frame_8;
                     }
@@ -300,7 +300,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s16 whole_frame_9 = *(s16 *)(buffer_position_53 + *(s32 *)packet);
+                        s16 whole_frame_9 = *(s16 *)(buffer_position_53 + packet->field_0);
                         packet->buffer_position = buffer_position_54;
                         *(s32 *)&whole_frame[40] = (u16)whole_frame_9;
                     }
@@ -316,7 +316,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s16 whole_frame_10 = *(s16 *)(buffer_position_55 + *(s32 *)packet);
+                        s16 whole_frame_10 = *(s16 *)(buffer_position_55 + packet->field_0);
                         packet->buffer_position = buffer_position_56;
                         *(s32 *)&whole_frame[28] = (u16)whole_frame_10;
                     }
@@ -332,7 +332,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s8 value_10 = *(s8 *)(buffer_position_57 + *(s32 *)packet);
+                        s8 value_10 = *(s8 *)(buffer_position_57 + packet->field_0);
                         packet->buffer_position = buffer_position_58;
                         *(s8 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 4) = value_10;
                     }
@@ -348,14 +348,14 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s8 whole_frame_11 = *(s8 *)(buffer_position_59 + *(s32 *)packet);
+                        s8 whole_frame_11 = *(s8 *)(buffer_position_59 + packet->field_0);
                         packet->buffer_position = buffer_position_60;
                         *(s8 *)&whole_frame[6] = whole_frame_11;
                     }
                     if (*(s8 *)&whole_frame[6] != 0) {
                         packet->read_word_2((u32)*(u8 (*)[8])(s32)&whole_frame[12]);
                         s32 value_11 = *(s16 *)*(u8 (*)[8])(s32)&whole_frame[12];
-                        memcpy((s32 *)*(u8 (*)[32])(s32)&whole_frame[692], (s32 *)(packet->buffer_position + *(s32 *)packet), value_11);
+                        memcpy((s32 *)*(u8 (*)[32])(s32)&whole_frame[692], (s32 *)(packet->buffer_position + packet->field_0), value_11);
                         packet->buffer_position = value_11 + packet->buffer_position;
                     } else {
                         memset((s32 *)*(u8 (*)[32])(s32)&whole_frame[692], 1, (u8)*(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 4));
@@ -372,7 +372,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s8 value_12 = *(s8 *)(buffer_position_61 + *(s32 *)packet);
+                        s8 value_12 = *(s8 *)(buffer_position_61 + packet->field_0);
                         packet->buffer_position = buffer_position_62;
                         *(s8 *)(*(u8 (*)[10])(s32)&whole_frame[104] + 4) = value_12;
                     }
@@ -388,14 +388,14 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s8 whole_frame_12 = *(s8 *)(buffer_position_63 + *(s32 *)packet);
+                        s8 whole_frame_12 = *(s8 *)(buffer_position_63 + packet->field_0);
                         packet->buffer_position = buffer_position_64;
                         *(s8 *)&whole_frame[6] = whole_frame_12;
                     }
                     if (*(s8 *)&whole_frame[6] != 0) {
                         packet->read_word_2((u32)&whole_frame[54]);
                         s32 whole_frame_13 = *(s16 *)&whole_frame[54];
-                        memcpy((s32 *)*(u8 (*)[32])(s32)&whole_frame[724], (s32 *)(packet->buffer_position + *(s32 *)packet), whole_frame_13);
+                        memcpy((s32 *)*(u8 (*)[32])(s32)&whole_frame[724], (s32 *)(packet->buffer_position + packet->field_0), whole_frame_13);
                         packet->buffer_position = whole_frame_13 + packet->buffer_position;
                     } else {
                         memset((s32 *)*(u8 (*)[32])(s32)&whole_frame[724], 1, (u8)*(s32 *)(*(u8 (*)[10])(s32)&whole_frame[104] + 4));
@@ -412,7 +412,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s32 whole_frame_14 = *(s32 *)(buffer_position_65 + *(s32 *)packet);
+                        s32 whole_frame_14 = *(s32 *)(buffer_position_65 + packet->field_0);
                         packet->buffer_position = buffer_position_66;
                         *(s32 *)&whole_frame[36] = whole_frame_14;
                     }
@@ -428,7 +428,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s16 whole_frame_15 = *(s16 *)(buffer_position_67 + *(s32 *)packet);
+                        s16 whole_frame_15 = *(s16 *)(buffer_position_67 + packet->field_0);
                         packet->buffer_position = buffer_position_68;
                         *(s32 *)&whole_frame[20] = (u16)whole_frame_15;
                     }
@@ -444,7 +444,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s16 value_13 = *(s16 *)(buffer_position_69 + *(s32 *)packet);
+                        s16 value_13 = *(s16 *)(buffer_position_69 + packet->field_0);
                         packet->buffer_position = buffer_position_70;
                         *(s16 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4) = value_13;
                     }
@@ -520,7 +520,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         show_message(error_title, message_text, 0);
                         left_button_down = 0;
                     } else {
-                        s32 whole_frame_16 = *(s32 *)(buffer_position_71 + *(s32 *)packet);
+                        s32 whole_frame_16 = *(s32 *)(buffer_position_71 + packet->field_0);
                         packet->buffer_position = buffer_position_72;
                         *(s32 *)*(u8 (*)[8])(s32)&whole_frame[12] = whole_frame_16;
                     }
@@ -562,7 +562,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s32 whole_frame_17 = *(s32 *)(buffer_position_73 + *(s32 *)packet);
+                            s32 whole_frame_17 = *(s32 *)(buffer_position_73 + packet->field_0);
                             packet->buffer_position = buffer_position_74;
                             *(s32 *)*(u8 (*)[6])(s32)&whole_frame[48] = whole_frame_17;
                         }
@@ -584,7 +584,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s32 whole_frame_18 = *(s32 *)(buffer_position_75 + *(s32 *)packet);
+                            s32 whole_frame_18 = *(s32 *)(buffer_position_75 + packet->field_0);
                             packet->buffer_position = buffer_position_76;
                             *(s32 *)&whole_frame[36] = whole_frame_18;
                         }
@@ -606,7 +606,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s32 whole_frame_19 = *(s32 *)(buffer_position_77 + *(s32 *)packet);
+                            s32 whole_frame_19 = *(s32 *)(buffer_position_77 + packet->field_0);
                             packet->buffer_position = buffer_position_78;
                             *(s32 *)&whole_frame[56] = whole_frame_19;
                         }
@@ -628,7 +628,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s16 whole_frame_20 = *(s16 *)(buffer_position_79 + *(s32 *)packet);
+                            s16 whole_frame_20 = *(s16 *)(buffer_position_79 + packet->field_0);
                             packet->buffer_position = buffer_position_80;
                             *(s16 *)&whole_frame[24] = whole_frame_20;
                         }
@@ -650,7 +650,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s16 whole_frame_21 = *(s16 *)(buffer_position_81 + *(s32 *)packet);
+                            s16 whole_frame_21 = *(s16 *)(buffer_position_81 + packet->field_0);
                             packet->buffer_position = buffer_position_82;
                             *(s16 *)&whole_frame[32] = whole_frame_21;
                         }
@@ -672,7 +672,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s16 whole_frame_22 = *(s16 *)(buffer_position_83 + *(s32 *)packet);
+                            s16 whole_frame_22 = *(s16 *)(buffer_position_83 + packet->field_0);
                             packet->buffer_position = buffer_position_84;
                             *(s16 *)&whole_frame[40] = whole_frame_22;
                         }
@@ -694,7 +694,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s16 whole_frame_23 = *(s16 *)(buffer_position_85 + *(s32 *)packet);
+                            s16 whole_frame_23 = *(s16 *)(buffer_position_85 + packet->field_0);
                             packet->buffer_position = buffer_position_86;
                             *(s16 *)&whole_frame[28] = whole_frame_23;
                         }
@@ -716,7 +716,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s8 whole_frame_24 = *(s8 *)(buffer_position_87 + *(s32 *)packet);
+                            s8 whole_frame_24 = *(s8 *)(buffer_position_87 + packet->field_0);
                             packet->buffer_position = buffer_position_88;
                             *(s8 *)&whole_frame[7] = whole_frame_24;
                         }
@@ -738,7 +738,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s16 whole_frame_25 = *(s16 *)(buffer_position_89 + *(s32 *)packet);
+                            s16 whole_frame_25 = *(s16 *)(buffer_position_89 + packet->field_0);
                             packet->buffer_position = buffer_position_90;
                             *(s16 *)*(u8 (*)[7])(s32)&whole_frame[84] = whole_frame_25;
                         }
@@ -762,7 +762,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s16 whole_frame_26 = *(s16 *)(buffer_position_91 + *(s32 *)packet);
+                            s16 whole_frame_26 = *(s16 *)(buffer_position_91 + packet->field_0);
                             packet->buffer_position = buffer_position_92;
                             *(s16 *)&whole_frame[20] = whole_frame_26;
                         }
@@ -777,7 +777,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         if (buffer_position_94 > packet->buffer_size) {
                             REPORT_ERROR(scrman_source, 149);
                         } else {
-                            s16 whole_frame_27 = *(s16 *)(buffer_position_93 + *(s32 *)packet);
+                            s16 whole_frame_27 = *(s16 *)(buffer_position_93 + packet->field_0);
                             packet->buffer_position = buffer_position_94;
                             *(s16 *)&whole_frame[80] = whole_frame_27;
                         }
@@ -790,7 +790,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         if (buffer_position_96 > packet->buffer_size) {
                             REPORT_ERROR(scrman_source, 151);
                         } else {
-                            s32 whole_frame_28 = *(s32 *)(buffer_position_95 + *(s32 *)packet);
+                            s32 whole_frame_28 = *(s32 *)(buffer_position_95 + packet->field_0);
                             packet->buffer_position = buffer_position_96;
                             *(s32 *)&whole_frame[60] = whole_frame_28;
                         }
@@ -803,7 +803,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         if (buffer_position_98 > packet->buffer_size) {
                             REPORT_ERROR(scrman_source, 143);
                         } else {
-                            s8 whole_frame_29 = *(s8 *)(buffer_position_97 + *(s32 *)packet);
+                            s8 whole_frame_29 = *(s8 *)(buffer_position_97 + packet->field_0);
                             packet->buffer_position = buffer_position_98;
                             *(s8 *)&whole_frame[5] = whole_frame_29;
                         }
@@ -817,7 +817,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         if (buffer_position_100 > packet->buffer_size) {
                             REPORT_ERROR(scrman_source, 149);
                         } else {
-                            s16 whole_frame_30 = *(s16 *)(buffer_position_99 + *(s32 *)packet);
+                            s16 whole_frame_30 = *(s16 *)(buffer_position_99 + packet->field_0);
                             packet->buffer_position = buffer_position_100;
                             *(s16 *)&whole_frame[76] = whole_frame_30;
                         }
@@ -827,7 +827,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                     if ((*(s32 *)*(u8 (*)[8])(s32)&whole_frame[12] & 0x4000) != 0) {
                         packet->read_word_2((u32)&whole_frame[54]);
                         s32 whole_frame_31 = *(s16 *)&whole_frame[54];
-                        memcpy((s32 *)*(u8 (*)[256])(s32)&whole_frame[1012], (s32 *)(packet->buffer_position + *(s32 *)packet), whole_frame_31);
+                        memcpy((s32 *)*(u8 (*)[256])(s32)&whole_frame[1012], (s32 *)(packet->buffer_position + packet->field_0), whole_frame_31);
                         packet->buffer_position = whole_frame_31 + packet->buffer_position;
                         if ((*(s32 *)*(u8 (*)[6])(s32)&whole_frame[48] & 1024) != 0) {
                             localise_data_path((char *)(u32)*(u8 (*)[256])(s32)&whole_frame[1012], 1);
@@ -850,7 +850,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             }
                         } else {
                             value_7 = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4);
-                            s16 whole_frame_32 = *(s16 *)(buffer_position_101 + *(s32 *)packet);
+                            s16 whole_frame_32 = *(s16 *)(buffer_position_101 + packet->field_0);
                             packet->buffer_position = buffer_position_102;
                             *(s16 *)*(u8 (*)[12])(s32)&whole_frame[92] = whole_frame_32;
                         }
@@ -866,7 +866,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         if (buffer_position_104 > packet->buffer_size) {
                             REPORT_ERROR(scrman_source, 146);
                         } else {
-                            s32 whole_frame_33 = *(s32 *)(buffer_position_103 + *(s32 *)packet);
+                            s32 whole_frame_33 = *(s32 *)(buffer_position_103 + packet->field_0);
                             packet->buffer_position = buffer_position_104;
                             *(s32 *)&whole_frame[72] = whole_frame_33;
                         }
@@ -879,7 +879,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         if (buffer_position_106 > packet->buffer_size) {
                             REPORT_ERROR(scrman_source, 147);
                         } else {
-                            s32 whole_frame_34 = *(s32 *)(buffer_position_105 + *(s32 *)packet);
+                            s32 whole_frame_34 = *(s32 *)(buffer_position_105 + packet->field_0);
                             packet->buffer_position = buffer_position_106;
                             *(s32 *)&whole_frame[68] = whole_frame_34;
                         }
@@ -892,7 +892,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         if (buffer_position_108 > packet->buffer_size) {
                             REPORT_ERROR(scrman_source, 144);
                         } else {
-                            s16 whole_frame_35 = *(s16 *)(buffer_position_107 + *(s32 *)packet);
+                            s16 whole_frame_35 = *(s16 *)(buffer_position_107 + packet->field_0);
                             packet->buffer_position = buffer_position_108;
                             *(s16 *)&whole_frame[64] = whole_frame_35;
                         }
@@ -914,7 +914,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            s16 whole_frame_36 = *(s16 *)(buffer_position_109 + *(s32 *)packet);
+                            s16 whole_frame_36 = *(s16 *)(buffer_position_109 + packet->field_0);
                             packet->buffer_position = buffer_position_110;
                             *(s16 *)&whole_frame[8] = whole_frame_36;
                         }
@@ -1018,7 +1018,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                 }
             }
         }
-        value_5 = *(s8 *)(buffer_position_41 + *(s32 *)packet);
+        value_5 = *(s8 *)(buffer_position_41 + packet->field_0);
         packet->buffer_position = buffer_position_42;
         *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4) = value_5;
         ((T *)this)->send_screen((s32)network, player, *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4));
@@ -1038,7 +1038,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 value_25 = *(s16 *)(buffer_position_39 + *(s32 *)packet);
+            s16 value_25 = *(s16 *)(buffer_position_39 + packet->field_0);
             packet->buffer_position = buffer_position_40;
             *(s16 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4) = value_25;
         }
@@ -1056,7 +1056,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s32 whole_frame_37 = *(s32 *)(buffer_position_37 + *(s32 *)packet);
+            s32 whole_frame_37 = *(s32 *)(buffer_position_37 + packet->field_0);
             packet->buffer_position = buffer_position_38;
             *(s32 *)*(u8 (*)[6])(s32)&whole_frame[48] = whole_frame_37;
         }
@@ -1074,7 +1074,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_38 = *(s16 *)(buffer_position_35 + *(s32 *)packet);
+            s16 whole_frame_38 = *(s16 *)(buffer_position_35 + packet->field_0);
             packet->buffer_position = buffer_position_36;
             *(s32 *)&whole_frame[24] = (u16)whole_frame_38;
         }
@@ -1092,7 +1092,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_39 = *(s16 *)(buffer_position_33 + *(s32 *)packet);
+            s16 whole_frame_39 = *(s16 *)(buffer_position_33 + packet->field_0);
             packet->buffer_position = buffer_position_34;
             *(s32 *)&whole_frame[32] = (u16)whole_frame_39;
         }
@@ -1110,7 +1110,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_40 = *(s16 *)(buffer_position_31 + *(s32 *)packet);
+            s16 whole_frame_40 = *(s16 *)(buffer_position_31 + packet->field_0);
             packet->buffer_position = buffer_position_32;
             *(s32 *)&whole_frame[40] = (u16)whole_frame_40;
         }
@@ -1128,7 +1128,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_41 = *(s16 *)(buffer_position_29 + *(s32 *)packet);
+            s16 whole_frame_41 = *(s16 *)(buffer_position_29 + packet->field_0);
             packet->buffer_position = buffer_position_30;
             *(s32 *)&whole_frame[28] = (u16)whole_frame_41;
         }
@@ -1146,7 +1146,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s8 whole_frame_42 = *(s8 *)(buffer_position_27 + *(s32 *)packet);
+            s8 whole_frame_42 = *(s8 *)(buffer_position_27 + packet->field_0);
             packet->buffer_position = buffer_position_28;
             *(s8 *)&whole_frame[7] = whole_frame_42;
         }
@@ -1164,7 +1164,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_43 = *(s16 *)(buffer_position_25 + *(s32 *)packet);
+            s16 whole_frame_43 = *(s16 *)(buffer_position_25 + packet->field_0);
             packet->buffer_position = buffer_position_26;
             *(s32 *)*(u8 (*)[7])(s32)&whole_frame[84] = (u16)whole_frame_43;
         }
@@ -1182,7 +1182,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s32 whole_frame_44 = *(s32 *)(buffer_position_23 + *(s32 *)packet);
+            s32 whole_frame_44 = *(s32 *)(buffer_position_23 + packet->field_0);
             packet->buffer_position = buffer_position_24;
             *(s32 *)&whole_frame[36] = whole_frame_44;
         }
@@ -1200,7 +1200,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_45 = *(s16 *)(buffer_position_21 + *(s32 *)packet);
+            s16 whole_frame_45 = *(s16 *)(buffer_position_21 + packet->field_0);
             packet->buffer_position = buffer_position_22;
             *(s32 *)&whole_frame[20] = (u16)whole_frame_45;
         }
@@ -1218,7 +1218,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_46 = *(s16 *)(buffer_position_19 + *(s32 *)packet);
+            s16 whole_frame_46 = *(s16 *)(buffer_position_19 + packet->field_0);
             packet->buffer_position = buffer_position_20;
             *(s32 *)&whole_frame[80] = (u16)whole_frame_46;
         }
@@ -1236,7 +1236,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s32 whole_frame_47 = *(s32 *)(buffer_position_17 + *(s32 *)packet);
+            s32 whole_frame_47 = *(s32 *)(buffer_position_17 + packet->field_0);
             packet->buffer_position = buffer_position_18;
             *(s32 *)&whole_frame[60] = whole_frame_47;
         }
@@ -1254,7 +1254,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s8 whole_frame_48 = *(s8 *)(buffer_position_15 + *(s32 *)packet);
+            s8 whole_frame_48 = *(s8 *)(buffer_position_15 + packet->field_0);
             packet->buffer_position = buffer_position_16;
             *(s8 *)&whole_frame[5] = whole_frame_48;
         }
@@ -1272,13 +1272,13 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_49 = *(s16 *)(buffer_position_13 + *(s32 *)packet);
+            s16 whole_frame_49 = *(s16 *)(buffer_position_13 + packet->field_0);
             packet->buffer_position = buffer_position_14;
             *(s32 *)&whole_frame[76] = (u16)whole_frame_49;
         }
         packet->read_word_2((u32)&whole_frame[54]);
         whole_frame_4 = *(s16 *)&whole_frame[54];
-        memcpy((s32 *)*(u8 (*)[256])(s32)&whole_frame[1012], (s32 *)(*(s32 *)packet + packet->buffer_position), whole_frame_4);
+        memcpy((s32 *)*(u8 (*)[256])(s32)&whole_frame[1012], (s32 *)(packet->field_0 + packet->buffer_position), whole_frame_4);
         buffer_position_11 = whole_frame_4 + packet->buffer_position;
         packet->buffer_position = buffer_position_11;
         buffer_position_12 = buffer_position_11 + 2;
@@ -1294,7 +1294,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_50 = *(s16 *)(buffer_position_11 + *(s32 *)packet);
+            s16 whole_frame_50 = *(s16 *)(buffer_position_11 + packet->field_0);
             packet->buffer_position = buffer_position_12;
             *(s16 *)*(u8 (*)[12])(s32)&whole_frame[92] = whole_frame_50;
         }
@@ -1312,7 +1312,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s32 whole_frame_51 = *(s32 *)(buffer_position_9 + *(s32 *)packet);
+            s32 whole_frame_51 = *(s32 *)(buffer_position_9 + packet->field_0);
             packet->buffer_position = buffer_position_10;
             *(s32 *)&whole_frame[72] = whole_frame_51;
         }
@@ -1330,7 +1330,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s32 whole_frame_52 = *(s32 *)(buffer_position_7 + *(s32 *)packet);
+            s32 whole_frame_52 = *(s32 *)(buffer_position_7 + packet->field_0);
             packet->buffer_position = buffer_position_8;
             *(s32 *)&whole_frame[68] = whole_frame_52;
         }
@@ -1348,7 +1348,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_53 = *(s16 *)(buffer_position_5 + *(s32 *)packet);
+            s16 whole_frame_53 = *(s16 *)(buffer_position_5 + packet->field_0);
             packet->buffer_position = buffer_position_6;
             *(s32 *)&whole_frame[64] = (u16)whole_frame_53;
         }
@@ -1366,7 +1366,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s32 whole_frame_54 = *(s32 *)(buffer_position_3 + *(s32 *)packet);
+            s32 whole_frame_54 = *(s32 *)(buffer_position_3 + packet->field_0);
             packet->buffer_position = buffer_position_4;
             *(s32 *)&whole_frame[56] = whole_frame_54;
         }
@@ -1380,7 +1380,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         if ((s8)(*(s8 *)&gui_utils->field_c & 8) != 0) {
             text_2 = gui_utils->field_54;
             if (text_2 != 0) {
-                strcpy(text_2, (char *)(s8 *)((s32)gui_utils + 128));
+                strcpy(text_2, (char *)((s32)gui_utils + 128));
             }
         }
         buffer_position = packet->buffer_position;
@@ -1397,7 +1397,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
             result = show_message(error_title, message_text, 0);
             left_button_down = 0;
         } else {
-            s16 whole_frame_55 = *(s16 *)(buffer_position + *(s32 *)packet);
+            s16 whole_frame_55 = *(s16 *)(buffer_position + packet->field_0);
             packet->buffer_position = buffer_position_2;
             *(s16 *)&whole_frame[8] = whole_frame_55;
         }
@@ -1432,7 +1432,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                 whole_frame_3 = *(s32 *)&whole_frame[160];
                 left_button_down = 0;
             } else {
-                whole_frame_3 = *(s32 *)(buffer_position_112 + *(s32 *)packet);
+                whole_frame_3 = *(s32 *)(buffer_position_112 + packet->field_0);
                 packet->buffer_position = buffer_position_113;
             }
             s32 buffer_position_114 = packet->buffer_position;
@@ -1450,7 +1450,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                 left_button_down = 0;
                 value_4 = whole_frame_3;
             } else {
-                value_4 = *(s32 *)(buffer_position_114 + *(s32 *)packet);
+                value_4 = *(s32 *)(buffer_position_114 + packet->field_0);
                 packet->buffer_position = buffer_position_115;
             }
             s32 buffer_position_116 = packet->buffer_position;
@@ -1468,7 +1468,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                 left_button_down = 0;
                 value_3 = value_4;
             } else {
-                value_3 = *(s32 *)(buffer_position_116 + *(s32 *)packet);
+                value_3 = *(s32 *)(buffer_position_116 + packet->field_0);
                 packet->buffer_position = buffer_position_117;
             }
             s32 buffer_position_118 = packet->buffer_position;
@@ -1486,7 +1486,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                 left_button_down = 0;
                 value_2 = value_3;
             } else {
-                value_2 = *(s32 *)(buffer_position_118 + *(s32 *)packet);
+                value_2 = *(s32 *)(buffer_position_118 + packet->field_0);
                 packet->buffer_position = buffer_position_119;
             }
             s32 value_26 = *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 4);
@@ -1512,7 +1512,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                     show_message(error_title, message_text, 0);
                     left_button_down = 0;
                 } else {
-                    s32 whole_frame_57 = *(s32 *)(buffer_position_120 + *(s32 *)packet);
+                    s32 whole_frame_57 = *(s32 *)(buffer_position_120 + packet->field_0);
                     packet->buffer_position = buffer_position_121;
                     *(s32 *)*(u8 (*)[6])(s32)&whole_frame[48] = whole_frame_57;
                 }
@@ -1551,7 +1551,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         }
                     }
                 }
-                s16 whole_frame_58 = *(s16 *)(buffer_position_122 + *(s32 *)packet);
+                s16 whole_frame_58 = *(s16 *)(buffer_position_122 + packet->field_0);
                 packet->buffer_position = buffer_position_123;
                 *(s32 *)&whole_frame[24] = (u16)whole_frame_58;
                 packet->read_word_2((u32)&whole_frame[32]);
@@ -1827,7 +1827,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                     text = (char *)((s32 *)*(s32 *)result_3)[value_28];
                     if (text != 0) {
                         *(s32 *)(result_3 + 4) = value_28 + 1;
-                        strcpy(text, (char *)(s8 *)(u32)*(u8 (*)[256])(s32)&whole_frame[1012]);
+                        strcpy(text, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[1012]);
                         return 0xffff;
                     }
                     return 0xffff;

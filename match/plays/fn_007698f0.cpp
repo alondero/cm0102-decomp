@@ -34,13 +34,13 @@ void NationAwards::award_league_team(s32 competition_id, Club *team_award)
         }
         entries = competition->stats->get_sorted_player_records(17, (u32)&frame.value, -1, -1);
         if (frame.value != 0) {
-            competitions_2 = (char *)(g_00adadfc);
+            competitions_2 = (char *)g_00adadfc;
             formation = 3;
             formation = 3;
             if (competitions_2 != 0) {
                 division = (Competition *)*(s32 *)&team_award->name[5];
                 if (division != 0) {
-                    comp = ((s32 *)competitions_2)[*(s32 *)division];
+                    comp = ((s32 *)competitions_2)[division->id];
                     if (comp != 0) {
                         formation = *(s8 *)(comp + 73);
                     }

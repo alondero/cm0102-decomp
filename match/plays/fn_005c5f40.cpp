@@ -96,24 +96,24 @@ void Friendly::process_friendly_day(Date *date, s32 allow_human)
         L29_l:;
             ;
             Message message(7, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)*(s32 *)(date + 2));
-            ((NewsObject *)&message)->set_value(1, *(s32 *)*(s32 *)((s32)date + 20));
+            ((NewsObject *)&message)->set_value(0, ((Club *)*(s32 *)(date + 2))->id);
+            ((NewsObject *)&message)->set_value(1, ((Club *)*(s32 *)((s32)date + 20))->id);
             ((NewsObject *)&message)->set_value(2, *(s32 *)*(s32 *)((s32)date + 12));
             ((NewsObject *)&message)->set_value(3, (*date).day);
-            ((NewsObject *)&message)->set_value(4, *(u16 *)&date->year);
+            ((NewsObject *)&message)->set_value(4, (u16)date->year);
             ((NewsObject *)&message)->set_value(5, *(s8 *)(date + 3));
             ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&message, (Club *)*(s32 *)((s32)date + 12));
         }
         if (*(s8 *)(date + 3) == 3) {
             competition = this->competition;
-            value_2 = *(s32 *)competition;
+            value_2 = competition->id;
             *(s32 *)&fixture[20] = (s32)competition;
             club_2 = (Club *)*(s32 *)(date + 2);
             *(s32 *)fixture = value_2;
             stadium = club_2->stadium;
             *(s32 *)&fixture[24] = (s32)stadium;
             if (stadium != 0) {
-                *(s32 *)&fixture[4] = *(s32 *)stadium;
+                *(s32 *)&fixture[4] = stadium->id;
             } else {
                 *(s32 *)&fixture[4] = -1;
             }
@@ -144,8 +144,8 @@ void Friendly::process_friendly_day(Date *date, s32 allow_human)
             *(s32 *)&fixture[8] = -1;
             *(s8 *)&fixture[59] = -1;
             day = (*date).day;
-            *(s32 *)&fixture[12] = *(s32 *)club;
-            *(Words2 *)(s32)&fixture[28] = *(Words2 *)(s32)(date + 2);
+            *(s32 *)&fixture[12] = club->id;
+            *(Words2 *)&fixture[28] = *(Words2 *)(date + 2);
             year = date->year;
             *(s32 *)&fixture[16] = *(s32 *)*(s32 *)&fixture[32];
             *(s16 *)&fixture[42] = day;
@@ -161,7 +161,7 @@ void Friendly::process_friendly_day(Date *date, s32 allow_human)
         L37_l:;
             ;
             *(s16 *)&fixture[77] = *(s32 *)&fixture[77] & 0xff99 | 153;
-            fixture_manager_2 = (FixMan *)*(s32 *)&fixture_manager;
+            fixture_manager_2 = fixture_manager;
             *(s8 *)&fixture[66] = -1;
             *(s8 *)&fixture[61] = 0;
             *(s8 *)&fixture[62] = 0;

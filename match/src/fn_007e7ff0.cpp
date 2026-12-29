@@ -29,7 +29,7 @@ void RuleBook::record_fixture_discipline(Preferences *fixture, char *stats, s32 
     use_filter = 0;
     human = 0;
     if (((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)fixture->disliked_clubs[1]) == 0) {
-        if (*(s32 *)fixture != RESERVE) {
+        if (fixture->id != RESERVE) {
             goto L3_l;
         }
     }
@@ -47,8 +47,8 @@ L3_l:;
                 player = (Person *)*(s32 *)((s32)fixture->favourite_staff[0] + offset + 215);
                 if (*(s32 *)((s32)fixture->favourite_staff[0] + offset + 215) != 0 && *(s32 *)*(s32 *)((s32)fixture->favourite_staff[0] + offset + 215) < person_count) {
                     contract = contract_manager_2->find_contract(player);
-                    if (contract == 0 || ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
-                        ((Discipline *)*(s32 *)g_00ae28f0)->serve_ban_match(*(s32 *)player, this->field_5, 1);
+                    if (contract == 0 || ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
+                        ((Discipline *)*(s32 *)g_00ae28f0)->serve_ban_match(player->id, this->field_5, 1);
                     }
                 }
                 offset += 4;
@@ -61,10 +61,10 @@ L3_l:;
         } else {
             for (offset = 0, k = 50; k != 0; k--, offset += 4) {
                 { s32 base = (s32)fixture->favourite_staff[1]; away_player = (Person *)*(s32 *)(base + offset + 215); }
-                if (away_player != 0 && *(s32 *)away_player < person_count) {
+                if (away_player != 0 && away_player->id < person_count) {
                     away_contract = contract_manager_2->find_contract(away_player);
-                    if (away_contract == 0 || ((Bits0_6 *)(s32)&away_contract->nation_contract_expires.leap)->field != 5) {
-                        ((Discipline *)*(s32 *)g_00ae28f0)->serve_ban_match(*(s32 *)away_player, this->field_5, 1);
+                    if (away_contract == 0 || ((Bits0_6 *)&away_contract->nation_contract_expires.leap)->field != 5) {
+                        ((Discipline *)*(s32 *)g_00ae28f0)->serve_ban_match(away_player->id, this->field_5, 1);
                     }
                 }
             }
@@ -86,15 +86,15 @@ L3_l:;
             person_id = *(s32 *)(entry - 50);
             if (person_id != -1 && *(s32 *)(entry - 46) != -1 && (j <= 10 || *(s8 *)entry != -1)) {
                 people = (Person *)*(s32 *)g_00ae23bc;
-                if ((&people[person_id] == 0 || *(s32 *)&people[person_id] < person_count) && ((Discipline *)*(s32 *)g_00ae28f0)->ban_for_misconduct(entry - 50, fixture, this) == 0) {
+                if ((&people[person_id] == 0 || people[person_id].id < person_count) && ((Discipline *)*(s32 *)g_00ae28f0)->ban_for_misconduct(entry - 50, fixture, this) == 0) {
                     if (human == 0) {
                         player_contract = contract_manager_2->find_contract(&people[person_id]);
-                        if (player_contract != 0 && ((Bits0_6 *)(s32)&player_contract->nation_contract_expires.leap)->field == 5) {
+                        if (player_contract != 0 && ((Bits0_6 *)&player_contract->nation_contract_expires.leap)->field == 5) {
                             goto L56_l;
                         }
                     }
-                    if (use_filter == 0 || *(s32 *)fixture == RESERVE && *(s8 *)(entry - 5) != 0 && *(u8 *)(entry - 6) < 2 && (*(u8 *)(entry - 4) >= 10 || *(u8 *)(entry - 3) >= 10)) {
-                        ((V8_0 *)(s32)this)->call(entry - 50, (s32)fixture);
+                    if (use_filter == 0 || fixture->id == RESERVE && *(s8 *)(entry - 5) != 0 && *(u8 *)(entry - 6) < 2 && (*(u8 *)(entry - 4) >= 10 || *(u8 *)(entry - 3) >= 10)) {
+                        ((V8_0 *)this)->call(entry - 50, (s32)fixture);
                     }
                 }
             }

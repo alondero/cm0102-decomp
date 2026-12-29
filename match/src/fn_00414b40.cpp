@@ -36,7 +36,7 @@ s32 is_record_of_current_nation(s32 person, s32 contract)
         }
     }
     if (contract != 0) {
-        if (*(s32 *)(contract + 20) != 0 && ((((((((((((((value_6 = *(s32 *)(*(s32 *)(contract + 20) + 93)))))))))))))), value_6 != 0 && *(s32 *)value_6 == FRANCE)) {
+        if (*(s32 *)(contract + 20) != 0 && (value_6 = *(s32 *)(*(s32 *)(contract + 20) + 93), value_6 != 0 && *(s32 *)value_6 == FRANCE)) {
             goto L16_l;
         }
         if (*(s32 *)(contract + 20) != 0) {

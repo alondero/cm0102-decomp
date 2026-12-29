@@ -19,14 +19,14 @@ u8 T::get_club_link_kind(u32 person, u32 club)
     Club *club_3;
     Club *club_4;
     Club *club_5;
-    member = (Person *)*(s32 *)&person;
+    member = (Person *)person;
     linked = 0;
     s8 club_job = member->club_job;
     if (club_job != 12 && is_player_job(club_job) != 0) {
         club_5 = member->club;
         club_3 = (Club *)*(s32 *)(&person + 1);
         if (club_5 != 0 && club_5 == club_3 && is_player_job(member->club_job) != 0 && has_internal_reserves(club_3) != 0) {
-            if (((Bits0_1 *)(s32)&member->playing_squad)->field == 0) {
+            if (((Bits0_1 *)&member->playing_squad)->field == 0) {
                 return 1;
             }
             return 2;
@@ -35,7 +35,7 @@ u8 T::get_club_link_kind(u32 person, u32 club)
         if (club_4 != 0) {
             linked = get_linked_club(club_4, (Person *)&person, 1);
             if (linked != 0) {
-                if (*(s32 *)&person != 0) {
+                if (person != 0) {
                     if (club_3 == member->club) {
                         return 4;
                     }
@@ -49,7 +49,7 @@ u8 T::get_club_link_kind(u32 person, u32 club)
         if (member == 0) {
             person_2 = 0;
         } else {
-            s32 value_2 = *(s32 *)member;
+            s32 value_2 = member->id;
             if (value_2 >= person_count_2) {
                 person_2 = 0;
             } else {
@@ -57,7 +57,7 @@ u8 T::get_club_link_kind(u32 person, u32 club)
                 if (value_3 < 0) {
                     person_2 = 0;
                 } else {
-                    person_2 = (Person *)(value_3 * 80 + *(s32 *)contract_manager_2);
+                    person_2 = (Person *)(value_3 * 80 + (s32)contract_manager_2->field_0);
                 }
             }
         }
@@ -68,7 +68,7 @@ u8 T::get_club_link_kind(u32 person, u32 club)
                 if (member == 0) {
                     value = 0;
                 } else {
-                    s32 value_4 = *(s32 *)member;
+                    s32 value_4 = member->id;
                     if (value_4 >= person_count_2) {
                         value = 0;
                     } else {
@@ -76,7 +76,7 @@ u8 T::get_club_link_kind(u32 person, u32 club)
                         if (value_5 < 0) {
                             value = 0;
                         } else {
-                            value = value_5 * 80 + *(s32 *)(s32)this;
+                            value = value_5 * 80 + (s32)((ContractManager *)this)->field_0;
                         }
                     }
                 }

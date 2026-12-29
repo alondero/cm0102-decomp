@@ -2,10 +2,10 @@
 
 LeagueStage *LeagueStage::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((LeagueStage *)self)->destroy_league_stage();
+    LeagueStage *self = this;
+    self->destroy_league_stage();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (LeagueStage *)self;
+    return self;
 }

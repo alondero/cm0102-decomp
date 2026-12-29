@@ -12,7 +12,7 @@ u32 PlayerRegen::rate_as_future_staff(Person *person)
     if (person->non_player != 0) {
         return -0x2710;
     }
-    if ((s8)(*(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 48) != 0) {
+    if ((s8)(*(s8 *)(person->id * 79 + (s32)person_contract_index + 11) & 48) != 0) {
         return -0x2710;
     }
     s8 age = *(s8 *)&person->year_of_birth;
@@ -48,7 +48,7 @@ u32 PlayerRegen::rate_as_future_staff(Person *person)
             return random_below(total + 75);
         }
     } else {
-        total += *(u8 *)&person->international_caps * *(u8 *)&person->international_caps;
+        total += (u8)person->international_caps * (u8)person->international_caps;
         if (person->player->world_reputation > random_below(0x2710)) {
             total = total * 2;
         }

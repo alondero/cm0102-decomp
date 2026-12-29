@@ -46,10 +46,10 @@ u32 League::draw_groups()
         } while (count_2 != 0);
         host_count = host_total;
     }
-    nation = (Nation *)(g_00ae23a8);
+    nation = (Nation *)g_00ae23a8;
     for (s16 nation_index = 0; nation_index < nation_count; nation_index = nation_index + 1, nation = nation + 1) {
         continent = nation->continent;
-        if (continent != 0 && *(s32 *)continent == AFRICA && team_count < 50) {
+        if (continent != 0 && continent->id == AFRICA && team_count < 50) {
             s32 already_in = 0;
             if (host_count > 0) {
                 entry_list = (s32 *)this->entry_list;

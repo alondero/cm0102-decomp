@@ -3,7 +3,7 @@
 u32 NewsObject::find_news(Person *person, s32 news_id, NewsObject2 *found_item)
 {
     u8 whole_frame[512];
-    s32 scan;
+    NewsObject2 *scan;
     s32 item_count;
     s32 j;
     NewsObject2 *item;
@@ -20,14 +20,14 @@ u32 NewsObject::find_news(Person *person, s32 news_id, NewsObject2 *found_item)
         return 0;
     }
     if (person != 0) {
-        human_index = *(s32 *)person - person_count + 16;
+        human_index = person->id - person_count + 16;
         if (human_index < 0) {
             REPORT_ERROR(news_source, 0x2268);
             return 0;
         }
         first_slot = *(s32 *)((s32)this->human_news + human_index * 12);
         if (first_slot != -1) {
-            item = (NewsObject2 *)(first_slot * 223 + *(s32 *)this);
+            item = (NewsObject2 *)(first_slot * 223 + (s32)this->field_0);
             do {
                 if (item->news_id == news_id) {
                     found_item->copy_from(item);
@@ -43,14 +43,14 @@ u32 NewsObject::find_news(Person *person, s32 news_id, NewsObject2 *found_item)
     item_count = this->field_4;
     j = 0;
     if (item_count > 0) {
-        scan = *(s32 *)this;
+        scan = (NewsObject2 *)this->field_0;
         do {
-            if (*(s32 *)(scan + 214) == news_id) {
-                found_item->copy_from((NewsObject2 *)scan);
+            if (scan->news_id == news_id) {
+                found_item->copy_from(scan);
                 return 1;
             }
             j++;
-            scan += 223;
+            scan++;
         } while (j < item_count);
         return 0;
     }

@@ -21,14 +21,14 @@ u32 T::get_selected_player(s32 club, s8 shirt, s32 reserve)
         if (shirt >= 0 && shirt <= 19) {
             s32 slot = ((Tactics *)this)->get_tactics_slot((Club *)club, reserve);
             if (slot != -1) {
-                s32 person_id = *(s32 *)(*(s32 *)((s32)this + 1537) + slot * 145 + shirt * 4 + 2);
+                s32 person_id = *(s32 *)((s32)((Tactics *)this)->club_tactics + slot * 145 + shirt * 4 + 2);
                 if (person_id > -1) {
                     if (*(s32 *)(*(s32 *)g_00ae23bc + person_id * 110 + 97) == 0) {
-                        *(s32 *)(*(s32 *)((s32)this + 1537) + slot * 145 + shirt * 4 + 2) = -1;
+                        *(s32 *)((s32)((Tactics *)this)->club_tactics + slot * 145 + shirt * 4 + 2) = -1;
                         return 0;
                     }
-                    if (is_human_club((Club *)club) != 0 && (*(s32 *)(*(s32 *)g_00ae23bc + person_id * 110 + 36) == 0 || *(s32 *)(*(s32 *)(*(s32 *)g_00ae23bc + person_id * 110 + 36) + 83) != *(s32 *)(club + 83))) {
-                        *(s32 *)(*(s32 *)((s32)this + 1537) + slot * 145 + shirt * 4 + 2) = -1;
+                    if (is_human_club((Club *)club) != 0 && (*(s32 *)(*(s32 *)g_00ae23bc + person_id * 110 + 36) == 0 || *(s32 *)(*(s32 *)(*(s32 *)g_00ae23bc + person_id * 110 + 36) + 83) != (s32)((Club *)club)->nation)) {
+                        *(s32 *)((s32)((Tactics *)this)->club_tactics + slot * 145 + shirt * 4 + 2) = -1;
                         return 0;
                     }
                     return *(s32 *)g_00ae23bc + person_id * 110;

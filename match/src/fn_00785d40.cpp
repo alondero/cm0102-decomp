@@ -21,7 +21,7 @@ s32 NewsObject::deliver_news(char *news, Person *person, s32 value)
     }
     news[4] = ((NewsObject2 *)news)->is_blocking_news(person);
     *(s32 *)(news + 218) = 0;
-    s32 human_index = *(s32 *)person - person_count + 16;
+    s32 human_index = person->id - person_count + 16;
     if (human_index < 0) {
         REPORT_ERROR(news_source, 0x1f58);
         return 0;
@@ -72,9 +72,9 @@ s32 NewsObject::deliver_news(char *news, Person *person, s32 value)
         if (g_00dd6bec != 0 || ((HumanManager *)*(s32 *)g_00b63c98)->get_holiday_value(person) != 0) {
             item_memory = (char *)*self;
             ((NewsObject2 *)(slot * 223 + (s32)item_memory))->answer_news_automatically(person, (s32)person->club);
-            s32 nation_team = (s32)person->national_job_nation;
+            Nation *nation_team = person->national_job_nation;
             if (nation_team != 0) {
-                ((NewsObject2 *)(slot * 223 + *self))->answer_news_automatically(person, nation_team);
+                ((NewsObject2 *)(slot * 223 + *self))->answer_news_automatically(person, (s32)nation_team);
             }
         }
         entry[2]++;

@@ -126,7 +126,7 @@ void draw_loan_bid_screen()
     format_person_name(person, frame.out, 400, 5);
     if (offer != 0) {
         value_5 = *(s32 *)(offer + 8);
-        if (value_5 != *(s32 *)club_3) {
+        if (value_5 != club_3->id) {
             format_text(text_buffer, g_00aa1364, clubs[value_5].short_name_gender, clubs[value_5].short_name_gender, clubs[value_5].short_name, frame.out);
             goto L14_l;
         }

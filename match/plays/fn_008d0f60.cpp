@@ -57,7 +57,7 @@ u32 TransferManager::delete_offer(TransferOffer *offer)
     if ((s32)offer_index < (s32)this->first_free_offer) {
         this->first_free_offer = offer_index;
     }
-    ((s32 *)*(s32 *)this)[(s32)offer->offer_id] = 0;
+    ((s32 *)this->field_0)[(s32)offer->offer_id] = 0;
     if (offer != 0) {
         ((T *)offer)->fn_008e5710();
         delete_object((s32)offer);

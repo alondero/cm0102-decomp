@@ -10,7 +10,7 @@ u32 RusCup::pick_russian_cup_clubs()
         u8 unused[512];
         s32 values[100];
     } frame;
-    s32 self = (s32)this;
+    RusCup *self = this;
     Club *bottom_club;
     Competition *competition;
     Competition *table;
@@ -36,15 +36,15 @@ u32 RusCup::pick_russian_cup_clubs()
     competition_3 = &table[RUSSIAN_SECOND_DIVISION_EAST];
     s32 value = RUSSIAN_PREMIER_DIVISION;
     competition_2 = &table[RUSSIAN_FIRST_DIVISION];
-    *(s16 *)(self + 62) = 48;
+    self->team_count = 48;
     competition = &table[value];
     s32 slots = allocate(288);
-    *(s32 *)(self + 167) = slots;
+    self->field_a7 = slots;
     if (slots == 0) {
         REPORT_ERROR(rus_cup_source, 328);
         return -1;
     }
-    holder = get_latest_placed_club((Competition *)*(s32 *)(self + 4), 0);
+    holder = get_latest_placed_club(self->competition, 0);
     club = clubs;
     s32 left = club_count - nation_count * 2;
     if (left > 0) {
@@ -63,12 +63,12 @@ u32 RusCup::pick_russian_cup_clubs()
         if (top_club->division == competition_2) {
             entered++;
             s32 value_2 = entered;
-            *(s32 *)(*(s32 *)(self + 167) - value_2 * 6 + 192) = (s32)top_club;
+            *(s32 *)(self->field_a7 - value_2 * 6 + 192) = (s32)top_club;
             s32 value_3 = value_2 * 6;
-            *(s8 *)(*(s32 *)(self + 167) - value_3 + 197) = 0;
-            *(s8 *)(*(s32 *)(self + 167) - value_3 + 196) = 2;
+            *(s8 *)(self->field_a7 - value_3 + 197) = 0;
+            *(s8 *)(self->field_a7 - value_3 + 196) = 2;
             if (top_club == holder) {
-                *(s8 *)(*(s32 *)(self + 167) - value_3 + 196) = 1;
+                *(s8 *)(self->field_a7 - value_3 + 196) = 1;
             }
         }
     }
@@ -81,11 +81,11 @@ u32 RusCup::pick_russian_cup_clubs()
         entered++;
         s32 value_4 = entered;
         s32 value_5 = pick + 4;
-        *(s32 *)(*(s32 *)(self + 167) - value_4 * 6 + 192) = *(s32 *)pick;
+        *(s32 *)(self->field_a7 - value_4 * 6 + 192) = *(s32 *)pick;
         s32 value_6 = value_4 * 6;
-        *(s8 *)(*(s32 *)(self + 167) - value_6 + 197) = 0;
+        *(s8 *)(self->field_a7 - value_6 + 197) = 0;
         j++;
-        *(s8 *)(*(s32 *)(self + 167) - value_6 + 196) = 2;
+        *(s8 *)(self->field_a7 - value_6 + 196) = 2;
         pick = value_5;
     }
     bottom_club = clubs;
@@ -93,10 +93,10 @@ u32 RusCup::pick_russian_cup_clubs()
         if (bottom_club->division == competition) {
             s32 value_7 = entered * 6;
             entered++;
-            *(s32 *)(value_7 + *(s32 *)(self + 167)) = (s32)bottom_club;
-            *(s8 *)(value_7 + *(s32 *)(self + 167) + 5) = 0;
-            *(s8 *)(value_7 + *(s32 *)(self + 167) + 4) = 1;
+            *(s32 *)(value_7 + self->field_a7) = (s32)bottom_club;
+            *(s8 *)(value_7 + self->field_a7 + 5) = 0;
+            *(s8 *)(value_7 + self->field_a7 + 4) = 1;
         }
     }
-    return entered >= *(s16 *)(self + 62);
+    return entered >= self->team_count;
 }

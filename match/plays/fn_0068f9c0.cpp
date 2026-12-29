@@ -66,7 +66,7 @@ void ManagerManager::update_managers_daily()
         if (value_6 != 0 && *(s8 *)(value_7 + 31) != 0) {
             year = *(u16 *)value_7;
             if (*(u16 *)&date_2.year > year || *(u16 *)&date_2.year >= year && date_2.day > *(s16 *)(value_7 - 2)) {
-                *(s8 *)(*(s32 *)value_6 * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)value_6 * 73 + *(s32 *)this + 2) & 254;
+                *(s8 *)(*(s32 *)value_6 * 73 + (s32)this->club_records + 2) = *(s8 *)(*(s32 *)value_6 * 73 + (s32)this->club_records + 2) & 254;
             }
         }
         value_7 += 110;
@@ -86,13 +86,13 @@ void ManagerManager::update_managers_daily()
             if (date_later((u32)((u8 *)&frame__2d + 3), item + 22) != 0) {
                 person_3 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(item + 6) * 110);
                 club_2 = &clubs[*(s32 *)(item + 14)];
-                if (*(s32 *)person_3 >= person_count - 16) {
+                if (person_3->id >= person_count - 16) {
                     if (person_3->classification == 0) {
-                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + *(s32 *)this + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
+                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + (s32)this->club_records + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
                         this->vacancies->remove_matching_item((char *)item);
                         open_manager_vacancy(club_2, person_3);
                     } else if (person_3->club != 0 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person_3->joined_club, (Person *)person_3->joined_club.leap) < 90) {
-                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + *(s32 *)this + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
+                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + (s32)this->club_records + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
                         open_manager_vacancy(club_2, person_3);
                         this->vacancies->remove_matching_item((char *)item);
                     } else {
@@ -101,22 +101,22 @@ void ManagerManager::update_managers_daily()
                         open_manager_vacancy(club_2, person_3);
                     }
                 } else if (person_3->non_player == 0) {
-                    ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + *(s32 *)this + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
+                    ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + (s32)this->club_records + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
                     this->vacancies->remove_matching_item((char *)item);
                     open_manager_vacancy(club_2, person_3);
                 } else {
                     if (contract_manager_2->find_second_contract(person_3) != 0) {
-                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + *(s32 *)this + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
-                    } else if ((s8)(*(s8 *)(*(s32 *)person_3 * 79 + (s32)person_contract_index + 11) & 48) != 0 && (person_3->non_player == 0 || person_3->player == 0)) {
-                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + *(s32 *)this + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
+                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + (s32)this->club_records + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
+                    } else if ((s8)(*(s8 *)(person_3->id * 79 + (s32)person_contract_index + 11) & 48) != 0 && (person_3->non_player == 0 || person_3->player == 0)) {
+                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + (s32)this->club_records + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
                     } else {
                         if (get_acting_manager(club_2) != 0) {
-                            ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + *(s32 *)this + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
+                            ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + (s32)this->club_records + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
                             this->vacancies->remove_matching_item((char *)item);
                             goto L197_l;
                         }
                         if (((TransferManager *)(T *)g_00de1f54)->is_person_wanted(person_3, 0) != 0) {
-                            ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + *(s32 *)this + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
+                            ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + (s32)this->club_records + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
                             this->vacancies->remove_matching_item((char *)item);
                             goto L197_l;
                         }
@@ -142,7 +142,7 @@ void ManagerManager::update_managers_daily()
                         }
                     L54_l:;
                         ;
-                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + *(s32 *)this + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
+                        ((ClubRecords2 *)(*(s32 *)(item + 14) * 73 + (s32)this->club_records + 32))->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
                         if (person_3->non_player == 0) {
                             REPORT_ERROR(manager_manager_source, 1506);
                         }
@@ -203,7 +203,7 @@ void ManagerManager::update_managers_daily()
                                 contract_manager_2->clear_first_contract(person_3);
                                 goto L148_l;
                             }
-                            if (*(s32 *)person_3 < person_count - 16 && club_3 != 0 && (s32)club_3 == (s32)person_3->national_job_nation) {
+                            if (person_3->id < person_count - 16 && club_3 != 0 && (s32)club_3 == (s32)person_3->national_job_nation) {
                                 value_4 = person_3->national_job - 5;
                                 switch ((s32)value_4) {
                                 case 1:
@@ -326,12 +326,12 @@ void ManagerManager::update_managers_daily()
                         ;
                         if (person_3->player != 0 && club_3 != 0 && is_human_club(club_3) == 0 && club_2 != 0 && is_human_club(club_2) == 0) {
                             Held1d held1d;
-                            value_2 = *(s32 *)club_3;
-                            *(s32 *)((u8 *)&held1d + 16) = *(s32 *)club_2;
+                            value_2 = club_3->id;
+                            *(s32 *)((u8 *)&held1d + 16) = club_2->id;
                             *(s32 *)((u8 *)&held1d + 20) = value_2;
-                            ((ClubRecords2 *)(u32)((u8 *)&held1d + 29))->copy_date(&game_date);
+                            ((ClubRecords2 *)((u8 *)&held1d + 29))->copy_date(&game_date);
                             first_name = person_3->first_name;
-                            *(s32 *)&held1d = *(s32 *)person_3;
+                            *(s32 *)&held1d = person_3->id;
                             if (first_name != 0) {
                                 *(s32 *)((u8 *)&held1d + 4) = first_name->id;
                             } else {
@@ -349,7 +349,7 @@ void ManagerManager::update_managers_daily()
                             } else {
                                 *(s32 *)((u8 *)&held1d + 12) = -1;
                             }
-                            transfer_manager = (TransferManager *)(g_00de1f54);
+                            transfer_manager = (TransferManager *)g_00de1f54;
                             *(s8 *)((u8 *)&held1d + 28) = 5;
                             *(s32 *)((u8 *)&held1d + 24) = 0;
                             transfer_manager->add_past_transfer((u32)&held1d);
@@ -365,7 +365,7 @@ void ManagerManager::update_managers_daily()
                             person_3->club = club_2;
                             if (player != 0 && player->current_reputation + 750 > club_2->reputation && count_club_squad(club_2, 0, 0) < 45) {
                                 nation = club_2->nation;
-                                if (nation != 0 && *(s32 *)nation != ITALY) {
+                                if (nation != 0 && nation->id != ITALY) {
                                     count = 0;
                                     squad = (s32 *)club_2->squad;
                                     while (count < 50) {
@@ -395,16 +395,16 @@ void ManagerManager::update_managers_daily()
                             ;
                             club_finances = (Finance *)((Finance *)(T *)g_00ae2a38)->get_club_finances(club_2);
                             if (club_finances != 0) {
-                                *(s8 *)(*(s32 *)club_2 * 73 + *(s32 *)this + 1) = club_finances->get_wealth_rating();
+                                *(s8 *)(club_2->id * 73 + (s32)this->club_records + 1) = club_finances->get_wealth_rating();
                             } else {
-                                *(s8 *)(*(s32 *)club_2 * 73 + *(s32 *)this + 1) = 0;
+                                *(s8 *)(club_2->id * 73 + (s32)this->club_records + 1) = 0;
                             }
                         } else {
                             person_3->national_job_nation = (Nation *)club_2;
-                            *(s8 *)(*(s32 *)club_2 * 73 + *(s32 *)this + 1) = 0;
+                            *(s8 *)(club_2->id * 73 + (s32)this->club_records + 1) = 0;
                             person_3->national_job = 5;
                         }
-                        if (*(s32 *)person_3 >= person_count - 16) {
+                        if (person_3->id >= person_count - 16) {
                             ((ScoutManager *)*(s32 *)&scout_manager)->refresh_job_searches(person_3);
                             training_manager->assign_squad_schedules((s32 *)person_3, club_3, club_2);
                         }
@@ -419,7 +419,7 @@ void ManagerManager::update_managers_daily()
                                 goto L50_l;
                             }
                         }
-                        if (*(s32 *)person_3 < person_count - 16 && is_human_club(club_2) != 0 && is_youth_national_team(club_2) == 0 && club_2->reputation > 0x1770) {
+                        if (person_3->id < person_count - 16 && is_human_club(club_2) != 0 && is_youth_national_team(club_2) == 0 && club_2->reputation > 0x1770) {
                             club_3 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(item + 6) * 110 + 57);
                             if (club_3 != 0) {
                                 goto L51_l;

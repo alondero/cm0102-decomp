@@ -35,14 +35,14 @@ u32 Media::pick_rival_manager(Club *club)
             if (rival_3 != 0) {
                 manager_4 = rival_3->manager;
                 if (manager_4 != 0 && random_below(manager_4->sportsmanship) == 0 && random_below(rival_3->manager->ambition) > 5 && rival_3->division == candidate_club->division && candidate_club->reputation + 750 < rival_3->reputation && random_below(3) != 0) {
-                    return *(s32 *)rival_3->manager;
+                    return rival_3->manager->id;
                 }
             }
             rival_2 = candidate_club->rivals[1];
             if (rival_2 != 0) {
                 manager_3 = rival_2->manager;
                 if (manager_3 != 0 && random_below(manager_3->sportsmanship) == 0 && random_below(rival_2->manager->ambition) > 5 && rival_2->division == candidate_club->division && candidate_club->reputation + 750 < rival_2->reputation && random_below(3) != 0) {
-                    return *(s32 *)rival_2->manager;
+                    return rival_2->manager->id;
                 }
             }
             rival = candidate_club->rivals[2];
@@ -56,7 +56,7 @@ u32 Media::pick_rival_manager(Club *club)
             }
         L34_l:;
             ;
-            return *(s32 *)rival->manager;
+            return rival->manager->id;
         L35_l:;
             ;
             i = 0;

@@ -27,14 +27,14 @@ extern "C" char *fn_00944e84(u32 small_block_threshold_2)
             if (result != 0) {
                 return result;
             }
-            return (char *)((*(s32 (__stdcall **)(s32, s32, s32))g_00967154)(*(s32 *)g_00de4400, 0, value));
+            return (char *)(*(s32 (__stdcall **)(s32, s32, s32))g_00967154)(*(s32 *)g_00de4400, 0, value);
         }
-        return (char *)((*(s32 (__stdcall **)(s32, s32, s32))g_00967154)(*(s32 *)g_00de4400, 0, value));
+        return (char *)(*(s32 (__stdcall **)(s32, s32, s32))g_00967154)(*(s32 *)g_00de4400, 0, value);
     }
     if (small_block_threshold_2 == 0) {
         small_block_threshold_2 = 1;
     }
     value = small_block_threshold_2 + 15 & 0xfffffff0u;
     ;
-    return (char *)((*(s32 (__stdcall **)(s32, s32, s32))g_00967154)(*(s32 *)g_00de4400, 0, value));
+    return (char *)(*(s32 (__stdcall **)(s32, s32, s32))g_00967154)(*(s32 *)g_00de4400, 0, value);
 }

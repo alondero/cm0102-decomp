@@ -31,7 +31,7 @@ u32 remove_person_from_club(Club *club, Person *person, Date *date, s32 clear_pe
             REPORT_ERROR(database_source, 0x36ea);
         } else {
             if (date != 0) {
-                if (*(s32 *)club >= club_count - nation_count * 2) {
+                if (club->id >= club_count - nation_count * 2) {
                     {
                         char text[8];
                         ((T *)&person->joined_nation)->copy_date((u32)text, (s32)date);
@@ -43,7 +43,7 @@ u32 remove_person_from_club(Club *club, Person *person, Date *date, s32 clear_pe
                     }
                 }
             }
-            value = *(s32 *)club;
+            value = club->id;
             if (value >= club_count - nation_count * 2) {
                 national_job = person->national_job;
             } else {
@@ -261,7 +261,7 @@ break;
         L82_l:;
             ;
             if (clear_person_fields != 0) {
-                if (*(s32 *)club >= club_count - nation_count * 2) {
+                if (club->id >= club_count - nation_count * 2) {
                     person->national_job_nation = 0;
                     return 1;
                 }

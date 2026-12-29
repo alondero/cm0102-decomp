@@ -2,7 +2,7 @@
 
 void Display::report_screen_send_size(NewTransferRuleScreens *object, u32 arg)
 {
-    u32 self = (u32)this;
+    Display *self = this;
     char *first;
     char *second;
     char *third;
@@ -15,15 +15,15 @@ void Display::report_screen_send_size(NewTransferRuleScreens *object, u32 arg)
         0;
         return;
     }
-    first = ((Display *)self)->send_screen(object, arg, 0);
+    first = self->send_screen(object, arg, 0);
     total = first;
-    if (!*(u32 *)(self + 0x12f505)) {
-        second = ((Display *)self)->send_screen(object, arg, 2);
-        third = ((Display *)self)->send_screen(object, arg, 1);
-        fourth = ((Display *)self)->send_screen(object, arg, 3);
+    if (!self->is_local_only) {
+        second = self->send_screen(object, arg, 2);
+        third = self->send_screen(object, arg, 1);
+        fourth = self->send_screen(object, arg, 3);
         total = (char *)((u32)fourth + (u32)first + (u32)third + (u32)second);
     }
-    s32 b = *(s16 *)(self + 0x12e9a0);
-    s32 a = *(s16 *)(self + 0x12e99e);
+    s32 b = self->widget_count;
+    s32 a = self->area_count;
     print_to_text(text_buffer, g_009c3764, total, first, a, second, b, third, fourth);
 }

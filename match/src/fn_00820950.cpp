@@ -23,7 +23,7 @@ s32 run_manager_status_input(s32 key)
         REPORT_ERROR(setup_source, 0x39d8);
         human_count = 0;
     } else {
-        person_4 = (Person *)((s32)&people[person_count] - 15);
+        person_4 = (Person *)&people[person_count - 1].classification;
         human_count = 0;
         for (s32 left = 16; left != 0; left--) {
             if (*(s8 *)person_4 == 1) {
@@ -66,7 +66,7 @@ s32 run_manager_status_input(s32 key)
     }
     s32 action = row_first_or_usual((u32)&screens, (s16)key);
     if (action == 24) {
-        person = (Person *)(row_second((u32)&screens, (s16)key));
+        person = (Person *)row_second((u32)&screens, (s16)key);
         switch (strlen(((HumanManager *)*(s32 *)g_00b63c98)->get_manager_text_buffer(person)) + 1) {
         default:
             result_2 = screens.open_page((u32)draw_enter_password, (char *)(u32)run_enter_password_input, 1, 0, 0);

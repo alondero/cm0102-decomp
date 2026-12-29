@@ -32,17 +32,17 @@ void draw_continent_major_list(s32 top, s32 bottom)
     *(s8 *)&frame.row_data[3] = 5;
     *(s8 *)&frame.row_data[4] = 1;
     *(s8 *)&frame.row_data[5] = 1;
-    s32 continent = screens.get_page_value(7);
+    Continent *continent = (Continent *)screens.get_page_value(7);
     row = 0;
     if (continent == 0) {
         REPORT_ERROR(find_screens_source, 625);
     }
     format_text(text_buffer, g_009c9f10);
     s32 result = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, top, 235, top + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
-    draw_continent_menu(result, 4, (Continent *)continent);
+    draw_continent_menu(result, 4, continent);
     top += 25;
-    get_continent_adjective((Continent *)continent, frame.out, 100, 2);
-    format_text(text_buffer, g_009c9fb4, *(s8 *)(continent + 30), *(s8 *)(continent + 30), frame.out);
+    get_continent_adjective(continent, frame.out, 100, 2);
+    format_text(text_buffer, g_009c9fb4, continent->field_1e, continent->field_1e, frame.out);
     screens.draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
     s32 top_2 = top + 40;
     s32 club_list = allocate(club_count * 4);
@@ -59,7 +59,7 @@ void draw_continent_major_list(s32 top, s32 bottom)
             club_3 = &clubs[count_2];
             if (is_human_club(club_3) == 0) {
                 nation = club_3->nation;
-                if (nation != 0 && (s32)nation->continent == continent) {
+                if (nation != 0 && nation->continent == continent) {
                     count++;
                     *club_4 = club_3;
                     club_4++;
@@ -93,7 +93,7 @@ void draw_continent_major_list(s32 top, s32 bottom)
             ((SearchEditSession *)&screens)->add_button(list, column + 1, (s32)row, 1, 0, 12, 2, yellow_colour, club->nation->code, 2005, (s32)get_national_team(club->nation));
             division = club->division;
             if (division != 0) {
-                if (*(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+                if (*(s32 *)(g_00adadfc + division->id * 4) != 0) {
                     ((SearchEditSession *)&screens)->add_button(list, column + 2, (s32)row, 1, 0, 12, 2, orange_colour, division->code, 2000, (s32)division);
                 } else {
                     ((SearchEditSession *)&screens)->add_label(list, column + 2, (s32)row, 1, 0, 12, 2, orange_colour, division->code);

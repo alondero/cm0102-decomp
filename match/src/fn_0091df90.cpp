@@ -30,7 +30,7 @@ fn_0091df90_0091e200::fn_0091df90_0091e200(s16 year, s32 id)
         *(s16 *)(self + 217) = 40;
         ((League *)self)->collect_entrants_wc_oceania_league();
         *(s32 *)(self + 44) = 3;
-        compstats = (CompStats *)(u32)(new fn_0049ee70(self));
+        compstats = (CompStats *)new fn_0049ee70(self);
         *(s32 *)(self + 8) = (s32)compstats;
         if (compstats == 0) {
             REPORT_ERROR(wc_oceania_league_source, 99);

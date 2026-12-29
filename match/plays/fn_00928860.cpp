@@ -47,7 +47,7 @@ L5_l:;
                 break;
             }
             division = club->last_division;
-            if (division != 0 && *(s32 *)division == WELSH_PREMIER_DIVISION && club->last_position <= (s8)place_limit && club != holder) {
+            if (division != 0 && division->id == WELSH_PREMIER_DIVISION && club->last_position <= (s8)place_limit && club != holder) {
                 count++;
                 ((s32 *)this->entry_list)[count - 1] = (s32)club;
             }
@@ -61,7 +61,7 @@ L5_l:;
             break;
         }
         other_division = other_club->last_division;
-        if (other_division != 0 && *(s32 *)other_division == WELSH_PREMIER_DIVISION && other_club->last_position > (s8)place_limit && other_club != holder) {
+        if (other_division != 0 && other_division->id == WELSH_PREMIER_DIVISION && other_club->last_position > (s8)place_limit && other_club != holder) {
             count++;
             ((s32 *)this->entry_list)[count - 1] = (s32)other_club;
         }
@@ -72,7 +72,7 @@ L5_l:;
             break;
         }
         third_division = third_club->division;
-        if (third_division != 0 && *(s32 *)third_division == WELSH_PREMIER_DIVISION && third_club != holder) {
+        if (third_division != 0 && third_division->id == WELSH_PREMIER_DIVISION && third_club != holder) {
             count++;
             ((s32 *)this->entry_list)[count - 1] = (s32)third_club;
         }

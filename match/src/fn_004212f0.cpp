@@ -71,9 +71,9 @@ u32 BelSuper::create_table_entries()
     *(s8 *)(this->entry_records + 11) = 0;
     if (this->field_40 == 2001) {
         s32 entry_records_2 = this->entry_records;
-        s32 value_2 = *(s32 *)entry_records_2;
+        Club *value_2 = (Club *)*(s32 *)entry_records_2;
         *(s32 *)entry_records_2 = *(s32 *)(entry_records_2 + 6);
-        *(s32 *)(this->entry_records + 6) = value_2;
+        *(s32 *)(this->entry_records + 6) = (s32)value_2;
     }
     return 1;
 }

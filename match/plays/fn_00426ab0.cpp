@@ -22,10 +22,10 @@ void BraChampCup::record_final_placings()
         value += 6;
         favourite_clubs = (Preferences *)preferences_2->favourite_clubs;
         count--;
-        *(s32 *)preferences_2 = *(s32 *)(value + (s32)this->entrant_clubs - 6);
+        preferences_2->id = *(s32 *)(value + (s32)this->entrant_clubs - 6);
         preferences_2 = favourite_clubs;
     } while (count != 0);
-    this->history->add_club_result((Club *)*(s32 *)sorted_clubs, 1);
+    this->history->add_club_result((Club *)sorted_clubs->id, 1);
     this->history->add_club_result(sorted_clubs->favourite_clubs[0], 2);
     this->history->add_club_result(sorted_clubs->favourite_clubs[1], 3);
     this->history->add_club_result(sorted_clubs->favourite_clubs[2], 3);

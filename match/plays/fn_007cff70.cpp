@@ -27,8 +27,8 @@ void League::swap_in_regional_clubs()
             division = club->division;
             if (division != 0) {
                 nation = club->nation;
-                if (nation != 0 && *(s32 *)nation == PORTUGAL) {
-                    s32 division_id = *(s32 *)division;
+                if (nation != 0 && nation->id == PORTUGAL) {
+                    s32 division_id = division->id;
                     if (division_id == PORTUGUESE_THIRD_DIVISION || division_id == A_LOWER_DIVISION) {
                         ((s32 *)clubs_list)[(s16)count++] = (s32)club;
                     }

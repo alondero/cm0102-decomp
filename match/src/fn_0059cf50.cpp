@@ -2,11 +2,11 @@
 
 void Finance::recalculate_wage_budgets()
 {
-    s32 account = *(s32 *)this;
-    for (s32 index = 0; index < club_count; index = index + 1, account = account + 359) {
+    Finance *account = (Finance *)this->field_0;
+    for (s32 index = 0; index < club_count; index = index + 1, account = (Finance *)((s32)account + 359)) {
         if (is_human_club(&clubs[index]) != 0) {
             break;
         }
-        ((Finance *)account)->calculate_wage_budget();
+        account->calculate_wage_budget();
     }
 }

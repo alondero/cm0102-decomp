@@ -2,10 +2,10 @@
 
 CroA2b *CroA2b::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((CroA2b *)self)->destroy_bel_first();
+    CroA2b *self = this;
+    self->destroy_bel_first();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (CroA2b *)self;
+    return self;
 }

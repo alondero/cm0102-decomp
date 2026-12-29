@@ -16,7 +16,7 @@ struct T {
 fn_00926100::~fn_00926100()
 {
     void *self = (void *)this;
-    ((League *)self)->free_table((NewsObject2 *)(void *)0);
+    ((League *)self)->free_table((NewsObject2 *)0);
     u32 pointer = *(u32 *)((u32)self + 0xbau);
     if (pointer != 0u) {
         free_memory(pointer);
@@ -46,7 +46,7 @@ fn_00926100::~fn_00926100()
     }
     pointer = *(u32 *)((u32)self + 8u);
     if (pointer != 0u) {
-        ((T *)(s32 *)pointer)->fn_0049f450();
-        delete_object((s32)(void *)pointer);
+        ((T *)pointer)->fn_0049f450();
+        delete_object((s32)pointer);
     }
 }

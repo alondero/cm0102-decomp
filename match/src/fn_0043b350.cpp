@@ -2,10 +2,10 @@
 
 BraRegSanta *BraRegSanta::delete_this(u8 flags)
 {
-    u32 self = (u32)this;
-    ((BraRegSanta *)self)->destroy_2();
+    BraRegSanta *self = this;
+    self->destroy_2();
     if (flags & 1) {
-        delete_object((s32)(void *)self);
+        delete_object((s32)self);
     }
-    return (BraRegSanta *)self;
+    return self;
 }

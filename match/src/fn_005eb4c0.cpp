@@ -2,10 +2,10 @@
 
 GreSecond *GreSecond::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((GreSecond *)self)->destroy_den_league();
+    GreSecond *self = this;
+    self->destroy_den_league();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (GreSecond *)self;
+    return self;
 }

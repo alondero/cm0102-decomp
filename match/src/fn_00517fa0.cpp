@@ -5,7 +5,7 @@ struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s3
 u32 CroatiaAwards::create_awards(char *file)
 {
     u8 frame[4];
-    s32 result;
+    MonthAward *result;
     s32 nation = this->field_13;
     s32 award_index = 0;
     this->field_8 = 9;
@@ -17,20 +17,20 @@ u32 CroatiaAwards::create_awards(char *file)
             char file_type[256];
             split_path(g_009b5538, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 104);
-            result = show_message(error_title, message_text, 0);
+            result = (MonthAward *)show_message(error_title, message_text, 0);
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->awards = (s32)(u32)(new fn_008af520(nation, award_index++, CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A1_DIVISION, 1, 2, (s32)file, 1));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation, award_index++, CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR, 1500, 800, CROATIAN_A1_DIVISION, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation, award_index++, CROATIAN_A1_DIVISION_TOP_GOALSCORER, 1200, 600, CROATIAN_A1_DIVISION, 1, 0, 1, (s32)file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_008af520(nation, award_index++, CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A2_A_DIVISION, 1, 2, (s32)file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation, award_index++, CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation, award_index++, CROATIAN_A2A_DIVISION_TOP_GOALSCORER, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 1, (s32)file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_008af520(nation, award_index++, CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A2_B_DIVISION, 1, 2, (s32)file, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_0092fe80(nation, award_index++, CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 0, (s32)file, 1));
-        result = (u32)(new fn_0092fe80(nation, award_index, CROATIAN_A2B_DIVISION_TOP_GOALSCORER, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 1, (s32)file, 1));
-        *(s32 *)(this->awards + 32) = result;
+        *(s32 *)this->awards = (s32)new fn_008af520(nation, award_index++, CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A1_DIVISION, 1, 2, (s32)file, 1);
+        *(s32 *)(this->awards + 4) = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR, 1500, 800, CROATIAN_A1_DIVISION, 1, 0, 0, (s32)file, 1);
+        *(s32 *)(this->awards + 8) = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A1_DIVISION_TOP_GOALSCORER, 1200, 600, CROATIAN_A1_DIVISION, 1, 0, 1, (s32)file, 1);
+        *(s32 *)(this->awards + 12) = (s32)new fn_008af520(nation, award_index++, CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A2_A_DIVISION, 1, 2, (s32)file, 1);
+        *(s32 *)(this->awards + 16) = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 0, (s32)file, 1);
+        *(s32 *)(this->awards + 20) = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A2A_DIVISION_TOP_GOALSCORER, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 1, (s32)file, 1);
+        *(s32 *)(this->awards + 24) = (s32)new fn_008af520(nation, award_index++, CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A2_B_DIVISION, 1, 2, (s32)file, 1);
+        *(s32 *)(this->awards + 28) = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 0, (s32)file, 1);
+        result = (MonthAward *)new fn_0092fe80(nation, award_index, CROATIAN_A2B_DIVISION_TOP_GOALSCORER, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 1, (s32)file, 1);
+        *(s32 *)(this->awards + 32) = (s32)result;
     }
-    return result;
+    return (s32)result;
 }

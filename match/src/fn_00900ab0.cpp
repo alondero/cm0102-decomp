@@ -38,8 +38,8 @@ void TurSecondB::create_promotion_league()
             ;
         }
     }
-    s32 rounds = ((V3c_0 *)(s32)this)->call(4, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)(this->stages + 16) = (s32)(u32)(new fn_0068b100((s32)this, 10, (u32)teams, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, 4, value_2, 20, 1, 0, 3, -1, 0, 2));
+    s32 rounds = ((V3c_0 *)this)->call(4, (u32)&value_3, (u32)&value_2, 0);
+    *(s32 *)(this->stages + 16) = (s32)new fn_0068b100((s32)this, 10, (u32)teams, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, 4, value_2, 20, 1, 0, 3, -1, 0, 2);
     if (*(s32 *)(this->stages + 16) == 0) {
         REPORT_ERROR(tur_second_b_source, 768);
     } else {

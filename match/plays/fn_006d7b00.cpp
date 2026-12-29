@@ -176,7 +176,7 @@ u32 MatchEvents::show_commentary_line(s32 record, TacticsScreens2 *teams, s32 va
                             if (value_96 != 0) {
                                 club_id = teams->club_id;
                             } else {
-                                club_id = *(s32 *)teams;
+                                club_id = teams->field_0;
                             }
                             here::fn_0053b640((s32)&clubs[club_id], *(s8 *)(value_96 * 1573 + (s32)teams + 338), (u32)&frame.state, (u32)frame.text);
                             value_10 = *(s8 *)(record + 13);
@@ -362,7 +362,7 @@ u32 MatchEvents::show_commentary_line(s32 record, TacticsScreens2 *teams, s32 va
                                             value_68 = *(s8 *)(record + 6);
                                             if (value_69 == 50) {
                                                 if (value_68 != 0) {
-                                                    club_id_3 = *(s32 *)teams;
+                                                    club_id_3 = teams->field_0;
                                                 } else {
                                                     club_id_3 = teams->club_id;
                                                 }
@@ -371,7 +371,7 @@ u32 MatchEvents::show_commentary_line(s32 record, TacticsScreens2 *teams, s32 va
                                                 if (value_68 != 0) {
                                                     club_id_2 = teams->club_id;
                                                 } else {
-                                                    club_id_2 = *(s32 *)teams;
+                                                    club_id_2 = teams->field_0;
                                                 }
                                                 club = &clubs[club_id_2];
                                             }
@@ -471,7 +471,7 @@ u32 MatchEvents::show_commentary_line(s32 record, TacticsScreens2 *teams, s32 va
                                         case 44:
                                             value_50 = *(s8 *)(record + 6);
                                             if (value_50 != 0) {
-                                                club_id = *(s32 *)teams;
+                                                club_id = teams->field_0;
                                             } else {
                                                 club_id = teams->club_id;
                                             }

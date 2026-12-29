@@ -17,7 +17,7 @@ void League::promote_regional_clubs()
     Club *club_2;
     Competition *division;
     s32 index = 0;
-    s32 regional_league = *(s32 *)(g_00adadfc + GERMAN_SECOND_DIVISION * 4);
+    WcAsiaLeague *regional_league = (WcAsiaLeague *)*(s32 *)(g_00adadfc + GERMAN_SECOND_DIVISION * 4);
     s32 candidate_count = 0;
     s32 candidates = allocate(club_count * 4);
     if (candidates == 0) {
@@ -28,7 +28,7 @@ void League::promote_regional_clubs()
     if (club_count > 0) {
         do {
             division = club_2->division;
-            if (division != 0 && club_2->nation != 0 && *(s32 *)division == GERMAN_REGIONAL && (get_linked_club(club_2, (Person *)&frame.out_info, 1) == 0 || frame.out_info != 0)) {
+            if (division != 0 && club_2->nation != 0 && division->id == GERMAN_REGIONAL && (get_linked_club(club_2, (Person *)&frame.out_info, 1) == 0 || frame.out_info != 0)) {
                 ((s32 *)candidates)[(s16)candidate_count++] = (s32)club_2;
             }
             index++;
@@ -41,10 +41,10 @@ void League::promote_regional_clubs()
                 move_club_to_division(*club, &competitions[GERMAN_SECOND_DIVISION], 1);
                 club++;
             }
-            for (s32 i = 0; i < *(s16 *)(regional_league + 62); i++) {
-                if (*(s8 *)(((WcAsiaLeague *)regional_league)->get_team_entry(i) + 55) == 3) {
+            for (s32 i = 0; i < regional_league->team_count; i++) {
+                if (*(s8 *)(regional_league->get_team_entry(i) + 55) == 3) {
                     competition = &competitions[GERMAN_REGIONAL];
-                    relegate_club((Club *)*(s32 *)((WcAsiaLeague *)regional_league)->get_team_entry(i), competition, 1);
+                    relegate_club((Club *)*(s32 *)regional_league->get_team_entry(i), competition, 1);
                 }
             }
             free_memory(candidates);

@@ -40,9 +40,9 @@ void SweCup::build_swe_cup_knockout()
             group++;
             value = (u8)group;
         } while (group < 7);
-        s32 fixtures = ((V3c_0 *)(s32)this)->call(7, (u32)&whole_frame[1], (u32)&whole_frame[2], 0);
-        s32 cup_round = (u32)(new fn_00522e00((s32)this, 64, winners, whole_frame[1], (s32)this->competition, fixtures, this->year, 7, 1, whole_frame[2], 20, 0, 0, 0, 0));
-        *(s32 *)(this->stages + 28) = cup_round;
+        s32 fixtures = ((V3c_0 *)this)->call(7, (u32)&whole_frame[1], (u32)&whole_frame[2], 0);
+        Cup *cup_round = (Cup *)new fn_00522e00((s32)this, 64, winners, whole_frame[1], (s32)this->competition, fixtures, this->year, 7, 1, whole_frame[2], 20, 0, 0, 0, 0);
+        *(s32 *)(this->stages + 28) = (s32)cup_round;
         free_memory(fixtures);
         round = (Cup *)*(s32 *)(this->stages + 28);
         if (round == 0) {

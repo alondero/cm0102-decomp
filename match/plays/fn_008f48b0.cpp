@@ -67,7 +67,7 @@ s32 click_shortlist_confirm_screen(s32 click)
                     contract = contract_manager_2->find_contract(person);
                     *(s32 *)((u8 *)&held1bt28 + 11) = (s16)random_below(0x4e20);
                     *(s32 *)((u8 *)&held1bt28 + 3) = (s16)random_below(0x9c40);
-                    if (balance->get_transfer_funds(person, 1, 0, 1, 0) <= 0 || *(s64 *)balance <= 0) {
+                    if (balance->get_transfer_funds(person, 1, 0, 1, 0) <= 0 || balance->field_0 <= 0) {
                         *(s32 *)((u8 *)&held1bt28 + 11) = -0x2710;
                     }
                     refused = (Person *)((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->can_afford_to_approach((u32)&held1bt28, contract, club, (u32)&value);
@@ -81,7 +81,7 @@ s32 click_shortlist_confirm_screen(s32 click)
                         price = 0;
                     }
                     needed = (double)(s32)price * 0.75;
-                    if ((double)balance->get_transfer_funds(person, 1, 0, 1, 0) >= needed || (double)*(s64 *)balance >= needed) {
+                    if ((double)balance->get_transfer_funds(person, 1, 0, 1, 0) >= needed || (double)balance->field_0 >= needed) {
                         ((Media *)(T *)g_00b6b7c8)->add_transfer_bid_interest(person, club, price, 0.0);
                         return -9;
                     }

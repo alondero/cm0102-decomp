@@ -213,7 +213,7 @@ void Discipline::format_global_ban_news(s32 a1, s32 a2, CompText *a3)
     }
 L9_l:;
     ;
-    v1 = matches_person_identity((Person *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame_a0 + 12) * 110), (Club *)*(s32 *)&o_frame_a0, (Club *)*(s32 *)((u8 *)&o_frame_a0 + 4), (char *)*(s32 *)((u8 *)&o_frame_a0 + 8), (CompStats *)(u32)((u8 *)&o_frame_a0 + 16));
+    v1 = matches_person_identity((Person *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&o_frame_a0 + 12) * 110), (Club *)*(s32 *)&o_frame_a0, (Club *)*(s32 *)((u8 *)&o_frame_a0 + 4), (char *)*(s32 *)((u8 *)&o_frame_a0 + 8), (CompStats *)((u8 *)&o_frame_a0 + 16));
     if (v81 != 0) {
         *(s32 *)((u8 *)&o_frame_a0 + 24) = ((MatchStats *)match_stats)->matches_index_entry(*(s32 *)((u8 *)&o_frame_0 + 27), *(s32 *)((u8 *)&o_frame_0 + 17), *(s32 *)((u8 *)&o_frame_0 + 21), *(s32 *)&o_frame_0, *(s32 *)((u8 *)&o_frame_0 + 2));
     }

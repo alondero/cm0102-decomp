@@ -19,7 +19,7 @@ void OceaniaNations::rank_entrants()
     }
     memcpy((s32 *)sorted_clubs, (s32 *)this->field_ee, this->field_f2 * 4);
     here::fn_00945333((s32)sorted_clubs, this->field_f2, 4, (u32)compare_club_reputation_nulls_last);
-    this->statistics->add_club_result((Club *)*(s32 *)sorted_clubs, 1);
+    this->statistics->add_club_result((Club *)sorted_clubs->id, 1);
     this->statistics->add_club_result(sorted_clubs->favourite_clubs[0], 2);
     this->statistics->add_club_result(sorted_clubs->favourite_clubs[1], 3);
     this->statistics->add_club_result(sorted_clubs->favourite_clubs[2], 3);

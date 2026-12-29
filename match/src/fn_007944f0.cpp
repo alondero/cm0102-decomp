@@ -23,7 +23,7 @@ fn_007944f0::fn_007944f0(u32 a, u32 b, u32 c, u32 d, u32 e)
             split_path(g_00a69870, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x51u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else {
         *(u8 *)allocation = 0x11;

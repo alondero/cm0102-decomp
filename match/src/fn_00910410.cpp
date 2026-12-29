@@ -44,7 +44,7 @@ void WcAfricanCup::start_new_season_2()
     if (seeding != 0) {
         seeding->close_stats_season(1);
     }
-    while (this->year < *(u16 *)&game_year) {
+    while (this->year < (u16)game_year) {
         this->year += 4;
     }
     this->field_ab = 0;
@@ -64,16 +64,16 @@ void WcAfricanCup::start_new_season_2()
         this->stage_count = 5;
     }
     this->stages = allocate(this->stage_count * 4);
-    ((V5c_1 *)(s32)this)->call();
+    ((V5c_1 *)this)->call();
     if (((T *)this)->set_up_qualifying_entrants() < 0) {
         REPORT_ERROR(wc_african_cup_source, 895);
         return;
     }
-    if (((V8c_2 *)(s32)this)->call() < 0) {
+    if (((V8c_2 *)this)->call() < 0) {
         REPORT_ERROR(wc_african_cup_source, 902);
         return;
     }
-    if (((V94_3 *)(s32)this)->call() < 0) {
+    if (((V94_3 *)this)->call() < 0) {
         REPORT_ERROR(wc_african_cup_source, 909);
         return;
     }

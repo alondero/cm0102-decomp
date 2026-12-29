@@ -31,7 +31,7 @@ u32 TransferManager::check_offer_work_permits(TransferOffer *offer, s32 quiet)
         selling_club = 0;
     }
     if (is_work_permit_needed(person, buying_club, 0) != 0) {
-        own_contract = contract_manager_2->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)buying_club);
+        own_contract = contract_manager_2->find_offer((Club *)person->id, (Club *)buying_club->id);
         if (own_contract != 0 && is_work_permit_refused(person, buying_club->nation, own_contract, 0, 0) == 0) {
             post_transfer_collapsed_news(offer, buying_club, 19);
             offer->status = 16;
@@ -73,12 +73,12 @@ u32 TransferManager::check_offer_work_permits(TransferOffer *offer, s32 quiet)
             while (1) {
                 member = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110);
                 if (is_work_permit_needed(member, selling_club, 0) != 0) {
-                    member_contract = contract_manager_2->find_offer((Club *)*(s32 *)member, (Club *)*(s32 *)selling_club);
+                    member_contract = contract_manager_2->find_offer((Club *)member->id, (Club *)selling_club->id);
                     if (member_contract != 0 && is_work_permit_refused(member, selling_club->nation, member_contract, 0, 0) == 0) {
                         new_fee = (Club *)(member->value + (s32)offer->fee);
                         post_player_permit_refused_news(offer, member, new_fee);
                         offer->exchange_list->remove_matching_item(item_ptr);
-                        *(s8 *)((s32)this->person_flags + *(s32 *)member * 8 + 2) = *(s8 *)((s32)this->person_flags + *(s32 *)member * 8 + 2) - 1;
+                        *(s8 *)((s32)this->person_flags + member->id * 8 + 2) = *(s8 *)((s32)this->person_flags + member->id * 8 + 2) - 1;
                         offer->fee = new_fee;
                     } else {
                         if (quiet == 0) {

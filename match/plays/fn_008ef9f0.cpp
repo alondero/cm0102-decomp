@@ -39,14 +39,14 @@ s32 click_offer_confirm_screen(s32 click)
         draft_slot = (Person *)screens.get_page_value(0);
         old_slot = (Person *)screens.get_page_value(2);
         if (draft_slot != 0) {
-            draft = (s8 *)*(s32 *)draft_slot;
+            draft = (s8 *)draft_slot->id;
         } else {
-            draft = (s8 *)*(s32 *)old_slot;
+            draft = (s8 *)old_slot->id;
         }
         if (action == 35) {
-            ((TransferManager *)(T *)g_00de1f54)->counter_offer((TransferOffer *)*(s32 *)old_slot, club_2, 8);
+            ((TransferManager *)(T *)g_00de1f54)->counter_offer((TransferOffer *)old_slot->id, club_2, 8);
             if (draft_slot != 0 && draft_slot != old_slot) {
-                text_6 = (char *)*(s32 *)draft_slot;
+                text_6 = (char *)draft_slot->id;
                 if (text_6 != 0) {
                     ((T *)text_6)->fn_008e5710();
                     delete_object((s32)text_6);
@@ -55,9 +55,9 @@ s32 click_offer_confirm_screen(s32 click)
                 goto L15_l;
             }
         } else if (action == 2) {
-            shortlist_entry = *(s8 *)(*(s32 *)draft_slot + 45) == (s8)action;
+            shortlist_entry = *(s8 *)(draft_slot->id + 45) == (s8)action;
             if (old_slot != 0) {
-                if (club_2 != 0 && *(s32 *)club_2 == *(s32 *)(*(s32 *)old_slot + 8)) {
+                if (club_2 != 0 && club_2->id == *(s32 *)(old_slot->id + 8)) {
                     ((TransferManager *)(T *)g_00de1f54)->cancel_offer(old_slot, (Person *)shortlist_entry, 0);
                 } else {
                     ((TransferManager *)(T *)g_00de1f54)->reject_offer(old_slot, shortlist_entry, 0);
@@ -66,23 +66,23 @@ s32 click_offer_confirm_screen(s32 click)
             if (draft_slot == 0 || draft_slot == old_slot) {
                 goto L15_l;
             }
-            text_5 = (char *)*(s32 *)draft_slot;
+            text_5 = (char *)draft_slot->id;
             if (text_5 != 0) {
                 ((T *)text_5)->fn_008e5710();
                 delete_object((s32)text_5);
-                *(s32 *)draft_slot = 0;
+                draft_slot->id = 0;
                 return -10;
             }
         } else if (action == 1) {
-            ((TransferManager *)(T *)g_00de1f54)->add_transfer_offer((TransferOffer *)*(s32 *)draft_slot, 0);
+            ((TransferManager *)(T *)g_00de1f54)->add_transfer_offer((TransferOffer *)draft_slot->id, 0);
             if (draft_slot == 0 || draft_slot == old_slot) {
                 goto L15_l;
             }
-            text_4 = (char *)*(s32 *)draft_slot;
+            text_4 = (char *)draft_slot->id;
             if (text_4 != 0) {
                 ((T *)text_4)->fn_008e5710();
                 delete_object((s32)text_4);
-                *(s32 *)draft_slot = 0;
+                draft_slot->id = 0;
                 return -10;
             }
         } else if (action == 27) {
@@ -90,29 +90,29 @@ s32 click_offer_confirm_screen(s32 click)
             if (draft_slot == 0 || draft_slot == old_slot) {
                 goto L15_l;
             }
-            text_3 = (char *)*(s32 *)draft_slot;
+            text_3 = (char *)draft_slot->id;
             if (text_3 != 0) {
                 ((T *)text_3)->fn_008e5710();
                 delete_object((s32)text_3);
-                *(s32 *)draft_slot = 0;
+                draft_slot->id = 0;
                 return -10;
             }
         } else if (action == 28) {
-            transfer_offer = (TransferOffer *)*(s32 *)draft_slot;
+            transfer_offer = (TransferOffer *)draft_slot->id;
             person = (Person *)(*(s32 *)g_00ae23bc + (s32)transfer_offer->person_id * 110);
-            ((TransferManager *)(T *)g_00de1f54)->add_counter_offer((TransferOffer *)*(s32 *)old_slot, transfer_offer, transfer_offer->field_2d == 2);
-            if (*(s32 *)(*(s32 *)draft_slot + 27) != *(s32 *)(*(s32 *)old_slot + 27)) {
+            ((TransferManager *)(T *)g_00de1f54)->add_counter_offer((TransferOffer *)old_slot->id, transfer_offer, transfer_offer->field_2d == 2);
+            if (*(s32 *)(draft_slot->id + 27) != *(s32 *)(old_slot->id + 27)) {
                 club = club_of(person);
-                ((TransferManager *)(T *)g_00de1f54)->change_contract_happiness(person, club, ((TransferOffer2 *)*(s32 *)draft_slot)->get_total_value(1, 0, 0, 1), (u32)&click, -1, 0, 1);
+                ((TransferManager *)(T *)g_00de1f54)->change_contract_happiness(person, club, ((TransferOffer2 *)draft_slot->id)->get_total_value(1, 0, 0, 1), (u32)&click, -1, 0, 1);
             }
             if (draft_slot == 0 || draft_slot == old_slot) {
                 goto L15_l;
             }
-            text_2 = (char *)*(s32 *)draft_slot;
+            text_2 = (char *)draft_slot->id;
             if (text_2 != 0) {
                 ((T *)text_2)->fn_008e5710();
                 delete_object((s32)text_2);
-                *(s32 *)draft_slot = 0;
+                draft_slot->id = 0;
                 return -10;
             }
         } else if (action == 29) {
@@ -125,17 +125,17 @@ s32 click_offer_confirm_screen(s32 click)
             if (draft_slot == 0 || draft_slot == old_slot) {
                 goto L15_l;
             }
-            text = (char *)*(s32 *)draft_slot;
+            text = (char *)draft_slot->id;
             if (text != 0) {
                 ((T *)text)->fn_008e5710();
                 delete_object((s32)text);
-                *(s32 *)draft_slot = 0;
+                draft_slot->id = 0;
                 return -10;
             }
         } else {
             goto L56_l;
         }
-        *(s32 *)draft_slot = 0;
+        draft_slot->id = 0;
     L15_l:;
         ;
         return -10;

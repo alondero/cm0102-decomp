@@ -20,7 +20,7 @@ void open_tactics_screen(Club *club, s32 view, MatchEng *match, s32 flag_4, s32 
         REPORT_ERROR(tactics_screens_source, 387);
         return;
     }
-    state = (s32 *)(u32)(new fn_008a7440((s32)club, (s32)match, view, flag_4, opponent, flag_6));
+    state = (s32 *)new fn_008a7440((s32)club, (s32)match, view, flag_4, opponent, flag_6);
     s32 draw = (u32)redraw_tactics_screen;
     if (view == 0) {
         draw = (u32)draw_tactics_screen;

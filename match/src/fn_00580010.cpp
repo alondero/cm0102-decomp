@@ -6,13 +6,13 @@ SLOT(4, V10_0, u32, (u32, u32));
 
 u32 League::make_split_fixtures()
 {
-    u32 self = (u32)this;
-    ((League *)self)->update_table_status();
-    u32 value = *(u32 *)(self + 0xfb);
+    League *self = this;
+    self->update_table_status();
+    u32 value = self->has_marked_runners_up;
     if (value) {
         return value;
     }
-    u32 table = *(u32 *)self;
+    u32 table = self->field_0;
     value = ((V10_0 *)self)->call(1, 0);
     if ((u8)value) {
         value = ((T *)self)->mark_playoff_winners_qualified();

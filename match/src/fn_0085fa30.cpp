@@ -5,8 +5,8 @@ struct Bits0_6 {
 
 u32 StaffContracts::format_expiry_short(char *out, s8 month_only)
 {
-    if (month_only != 1 || ((Bits0_6 *)(s32)&this->contract_type)->field != 2) {
-        s8 type = ((Bits0_6 *)(s32)&this->contract_type)->field;
+    if (month_only != 1 || ((Bits0_6 *)&this->contract_type)->field != 2) {
+        s8 type = ((Bits0_6 *)&this->contract_type)->field;
         if (type == 3) {
             return (u32)format_text(out, g_00a8370c);
         }
@@ -20,7 +20,7 @@ u32 StaffContracts::format_expiry_short(char *out, s8 month_only)
         return result;
     }
     s8 month = ((DbFiles *)&this->expiry_date)->month_index();
-    s16 year = *(s16 *)&this->expiry_year;
+    s16 year = this->expiry_year;
     switch (month) {
     case 0:
         return (u32)format_text(out, g_00a83908, year);

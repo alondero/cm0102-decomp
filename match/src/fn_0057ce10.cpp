@@ -34,14 +34,14 @@ fn_0057ce10_0057d0a0::fn_0057ce10_0057d0a0(s16 year, s32 competition)
         } while ((*(s16 *)(self + 64) - 1990) % 4 != 0);
     }
     *(s16 *)(self + 217) = 36;
-    *(s32 *)(self + 16) = (s32)(u32)(new fn_0068d020());
+    *(s32 *)(self + 16) = (s32)new fn_0068d020();
     *(s8 *)(self + 81) = 15;
     if (((League *)self)->load_stored_league(1) == 0) {
         if (((EuroChampQual *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(euro_champ_qual_source, 94);
             return;
         }
-        comp_stats = (CompStats *)(u32)(new fn_0049ee70(self));
+        comp_stats = (CompStats *)new fn_0049ee70(self);
         *(s32 *)(self + 8) = (s32)comp_stats;
         if (comp_stats == 0) {
             REPORT_ERROR(euro_champ_qual_source, 102);

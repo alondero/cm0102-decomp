@@ -4,7 +4,7 @@ extern "C" u8 g_00de1f54[];
 
 s32 ItalyRules::check_loan_allowed(s32 offer, Club *club, Date *date, s32 reason)
 {
-    s32 self = (s32)this;
+    ItalyRules *self = this;
     Club *current_club;
     Person *contract;
     s32 value = 0;
@@ -16,12 +16,12 @@ s32 ItalyRules::check_loan_allowed(s32 offer, Club *club, Date *date, s32 reason
         current_club = 0;
     }
     if (club == current_club && *(s32 *)(offer + 4) == 0) {
-        return ((ItalyRules *)self)->can_complete_offer(offer, club, date, reason);
+        return self->can_complete_offer(offer, club, date, reason);
     }
-    if (((ItalyRules *)self)->is_window_open(date, (u32)&value) != 0) {
+    if (self->is_window_open(date, (u32)&value) != 0) {
         s8 loan_count = 1;
         if (*(s8 *)(value + 1) == 1) {
-            contract = (Person *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332));
+            contract = (Person *)(club->id * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332));
             if (club == current_club) {
                 loan_count = *(s8 *)*(s32 *)(offer + 4);
             }
@@ -33,7 +33,7 @@ s32 ItalyRules::check_loan_allowed(s32 offer, Club *club, Date *date, s32 reason
                 return 0;
             }
         }
-        return ((ItalyRules *)self)->can_complete_offer(offer, club, date, reason);
+        return self->can_complete_offer(offer, club, date, reason);
     }
     if (reason != 0) {
         *(s16 *)reason = 9;

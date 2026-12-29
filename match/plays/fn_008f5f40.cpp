@@ -94,7 +94,7 @@ L6_l:;
     value_13 = row_first_or_usual((u32)&screens, (s16)click);
     if (value_13 == 2) {
         if (by_month != 0) {
-            value_12 = *(u16 *)&g_00dd6eca;
+            value_12 = g_00dd6eca;
             if (year <= value_12) {
                 if (year == value_12) {
                     if (month <= ((DbFiles *)&g_00dd6ec8)->month_index()) {
@@ -121,7 +121,7 @@ L6_l:;
             screens.set_page_value(6, 1, 0);
             return -11;
         }
-        if (year > *(u16 *)&g_00dd6eca) {
+        if (year > (u16)g_00dd6eca) {
             screens.set_page_value(2, year - 1, 0);
             page_value_4 = screens.get_page_value(4);
             if (page_value_4 != 0) {
@@ -138,7 +138,7 @@ L47_l:;
     value_10 = row_first_or_usual((u32)&screens, (s16)click);
     if (value_10 == 3) {
         if (by_month != 0) {
-            game_year_2 = *(u16 *)&game_year;
+            game_year_2 = game_year;
             if (year >= game_year_2) {
                 if (year == game_year_2) {
                     if (month >= ((DbFiles *)&game_date)->month_index()) {
@@ -165,7 +165,7 @@ L47_l:;
             screens.set_page_value(6, 1, 0);
             return -11;
         }
-        if (year < *(u16 *)&game_year) {
+        if (year < (u16)game_year) {
             screens.set_page_value(2, year + 1, 0);
             page_value_2 = screens.get_page_value(4);
             if (page_value_2 != 0) {

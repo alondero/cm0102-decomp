@@ -51,8 +51,8 @@ s32 BraRegRio::start_title_decider()
         }
         return result;
     }
-    s32 schedule = ((V3c_0 *)(s32)this)->call(2, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)(this->stages + 8) = (s32)(u32)(new fn_00522e00((s32)this, 2, (s32)finalists, value_3, this->competition, schedule, this->year, 2, 1, value_2, 20, 0, 1, 0, (u32)&value));
+    s32 schedule = ((V3c_0 *)this)->call(2, (u32)&value_3, (u32)&value_2, 0);
+    *(s32 *)(this->stages + 8) = (s32)new fn_00522e00((s32)this, 2, (s32)finalists, value_3, this->competition, schedule, this->year, 2, 1, value_2, 20, 0, 1, 0, (u32)&value);
     cup = (Cup *)*(s32 *)(this->stages + 8);
     if (cup == 0) {
         {

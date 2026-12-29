@@ -27,7 +27,7 @@ u32 ConMercCup::set_up_rules_2()
     *(u32 *)(base + 28) = 0xffffffffu;
     *(u32 *)(base + 32) = 0xffffffffu;
     Date o_scratch(1, 7, *(u16 *)(base + 64), 0xffffffffu);
-    vtable = (u8 *)(*(u8 **)base);
+    vtable = *(u8 **)base;
     *(u16 *)(base + 182) = *(u16 *)&o_scratch;
     *(u16 *)(base + 184) = 0;
     *(u32 *)(base + 40) = 2000000;

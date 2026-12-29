@@ -15,7 +15,7 @@ void League::start_new_season_ger_first()
     if (((s32 *)*(s32 *)g_00adadfc)[GERMAN_REGIONAL] != 0) {
         mark_reserve_side_relegations();
     }
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     if (((s32 *)*(s32 *)g_00adadfc)[GERMAN_REGIONAL] != 0) {
         promote_second_division_clubs();
     } else {
@@ -33,7 +33,7 @@ void League::start_new_season_ger_first()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(ger_first_source, 748);
         return;
     }
@@ -55,7 +55,7 @@ void League::start_new_season_ger_first()
     if (value != 0) {
         ((V8_2 *)value)->call();
     }
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

@@ -21,11 +21,11 @@ s16 UefaSeeding::build_club_entries(s32 out_list)
     }
     club = clubs;
     for (s16 i = 0; i < club_count; i++, club = club + 1) {
-            if (club->nation != 0 && is_human_club(club) == 0 && club->nation->continent != 0 && *(s32 *)club->nation->continent == EUROPE) {
+            if (club->nation != 0 && is_human_club(club) == 0 && club->nation->continent != 0 && club->nation->continent->id == EUROPE) {
                 club->euro_flag = -1;
-                *(s32 *)((s32)g_00ae2d14 + *(s32 *)club * 6) = -1;
+                *(s32 *)((s32)g_00ae2d14 + club->id * 6) = -1;
                 *(s32 *)((s32)list + count * 12) = (s32)club;
-                *(s32 *)((s32)list + count * 12 + 4) = *(s32 *)club->nation;
+                *(s32 *)((s32)list + count * 12 + 4) = club->nation->id;
                 *(s8 *)((s32)list + count * 12 + 8) = club->reputation / 500;
                 if (club->last_division != 0) {
                     *(s16 *)((s32)list + count * 12 + 9) = club->last_division->reputation;
@@ -42,7 +42,7 @@ s16 UefaSeeding::build_club_entries(s32 out_list)
             }
     }
     s32 result = here::fn_00945333((s32)list, count, 12, (u32)compare_club_entries);
-    if (*(s16 *)&this->year == 2001) {
+    if ((s16)this->year == 2001) {
         result = ((T *)this)->apply_euro_config((s32)list, count);
     }
     return (u16)count;

@@ -11,11 +11,11 @@ u32 Injury::describe_time_out(Person *player, char *out, s32 size, s8 use_longer
     if (player == 0) {
         REPORT_ERROR(injury_source, 0x106d);
         result = 0;
-    } else if (*(s32 *)player >= person_count) {
+    } else if (player->id >= person_count) {
         result = 0;
     } else {
         update_player_fitness(player);
-        s32 value_2 = *(s32 *)(*(s32 *)player * 31 + *(s32 *)this + 14);
+        s32 value_2 = *(s32 *)(player->id * 31 + (s32)this->field_0 + 14);
         if (value_2 == -1) {
             result = 0;
             *out = 0;

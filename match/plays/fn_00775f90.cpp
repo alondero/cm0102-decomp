@@ -27,7 +27,7 @@ void NationalTeams::call_up_replacement(Nation *nation, s32 squad_type, s8 posit
     PlayerRegen *rules;
     s32 groups_left;
     positions = get_player_position_mask(leaver->player);
-    nation_record = this->nation_records + *(s32 *)nation * 110;
+    nation_record = this->nation_records + nation->id * 110;
     youth_offset = (s8)squad_type == 2 ? 21 : 0;
     first_index = *(s32 *)(youth_offset + nation_record + 8);
     if (position_group > 0) {
@@ -49,14 +49,14 @@ void NationalTeams::call_up_replacement(Nation *nation, s32 squad_type, s8 posit
                 rules = player_regen;
                 if (rules == 0 || rules->get_retirement_flags(candidate) == 0 || (s8)squad_type == 0) {
                     other_team = (s32)candidate->national_job_nation;
-                    if ((other_team == 0 || *(s32 *)(other_team + 83) == (s32)nation) && (candidate->nation == nation || other_team == 0 && candidate->international_caps == 0 && (s8)(*(s8 *)(*(s32 *)candidate * 79 + (s32)person_contract_index + 12) & 2) == 0 && candidate->second_nation == nation) && ((Discipline *)(T *)g_00ae28f0)->check_player_suspended(candidate, (s32)&competitions[FIFA_WORLD_CUP], 1, 0) == 0 && (s8)(get_player_position_mask(candidate->player) & positions & 127) != 0) {
+                    if ((other_team == 0 || *(s32 *)(other_team + 83) == (s32)nation) && (candidate->nation == nation || other_team == 0 && candidate->international_caps == 0 && (s8)(*(s8 *)(candidate->id * 79 + (s32)person_contract_index + 12) & 2) == 0 && candidate->second_nation == nation) && ((Discipline *)(T *)g_00ae28f0)->check_player_suspended(candidate, (s32)&competitions[FIFA_WORLD_CUP], 1, 0) == 0 && (s8)(get_player_position_mask(candidate->player) & positions & 127) != 0) {
                         current_team = (s32)candidate->national_job_nation;
                         if (current_team != 0) {
                             if (candidate->national_job == 11) {
                                 if (is_youth_national_team((Club *)current_team) != 0) {
                                     current_type = 2;
                                 } else {
-                                    current_type = ((Bits3_1 *)(s32)&candidate->playing_squad)->field;
+                                    current_type = ((Bits3_1 *)&candidate->playing_squad)->field;
                                 }
                                 if (current_type != (s8)squad_type && ((T *)(nation_record + current_type * 20 + 58))->fn_00456770(*(s32 *)&game_date, (s32)g_00ae2c94) != 0 && (current_type != 0 || is_managed_by_human((Club *)candidate->national_job_nation, 0, 1, 0, 0) == 0)) {
                                     ((T *)this)->fn_007762f0((s32)nation, current_type, (s32)candidate);

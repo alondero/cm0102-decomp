@@ -37,7 +37,7 @@ s32 click_send_player_screen(s32 widget)
             }
         }
         ((Injury *)*(s32 *)g_00b63d28)->injure_player(choice, 0, person, 0, 1, -1, 0, 0);
-        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 12) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 12) & 254;
+        *(s8 *)(person->id * 79 + (s32)person_contract_index + 12) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 12) & 254;
         return -9;
     }
     s32 second_button = row_first_or_usual((u32)&screens, (s16)widget);

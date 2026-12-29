@@ -15,7 +15,7 @@ u32 TrainingManager::undo_or_redo_training(Person *person, s32 redo)
     if (person != 0) {
         player = person->player;
         if (player != 0) {
-            state = (s8 *)((s32)this->player_schedules + *(s32 *)player * 6);
+            state = (s8 *)((s32)this->player_schedules + player->id * 6);
             if (redo != 0) {
                 s8 value_2 = g_00de1f40;
                 changes[0] = g_00de1f3f;

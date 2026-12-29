@@ -19,7 +19,7 @@ void FinlandAwards::post_penalty_news(Person *person, s8 reason, s8 severity, s8
                 club_value = person->club;
                 if (club_value == 0 || ((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)club_value) != 0) {
                     Message message(3014, 0);
-                    ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+                    ((NewsObject *)&message)->set_value(0, person->id);
                     ((NewsObject *)&message)->set_value(1, person->first_name->id);
                     ((NewsObject *)&message)->set_value(2, person->second_name->id);
                     ((NewsObject *)&message)->set_value(3, person->common_name->id);

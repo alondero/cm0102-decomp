@@ -22,8 +22,8 @@ void SweSecond::build_second_winner_playoff()
             }
         }
     }
-    s32 fixtures = ((V3c_0 *)(s32)this)->call(5, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(this->stages + 20) = (s32)(u32)(new fn_00522e00((s32)this, 6, (u32)values, value_2, (s32)this->competition, fixtures, this->year, 5, 1, value, 20, 0, 0, 0, 0));
+    s32 fixtures = ((V3c_0 *)this)->call(5, (u32)&value_2, (u32)&value, 0);
+    *(s32 *)(this->stages + 20) = (s32)new fn_00522e00((s32)this, 6, (u32)values, value_2, (s32)this->competition, fixtures, this->year, 5, 1, value, 20, 0, 0, 0, 0);
     if (*(s32 *)(this->stages + 20) == 0) {
         REPORT_ERROR(swe_second_source, 736);
     } else {

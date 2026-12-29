@@ -80,7 +80,7 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
     s32 value_32;
     s32 value_33;
     s32 does_club_favour_person_2;
-    s32 contract_2;
+    StaffContracts *contract_2;
     s32 result_8;
     s8 loyalty_3;
     s8 work_rate;
@@ -115,12 +115,12 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
             if (contract != 0) {
                 if (is_human_club(club) == 0) {
                     division = club->division;
-                    if (division == 0 || *(s32 *)(g_00adadfc + *(s32 *)division * 4) == 0) {
+                    if (division == 0 || *(s32 *)(g_00adadfc + division->id * 4) == 0) {
                         return;
                     }
                 }
                 if (is_human_club(club) == 0) {
-                    comp_stats = (CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 8);
+                    comp_stats = (CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + club->division->id * 4) + 8);
                     if (comp_stats == 0) {
                         return;
                     }
@@ -140,8 +140,8 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                     switch (value_44) {
                     case 3:
                         manager_manager_13 = manager_manager;
-                        *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_13 + 8) -= 100;
-                        value_43 = *(s32 *)club * 73 + *(s32 *)manager_manager_13 + 8;
+                        *(s16 *)(club->id * 73 + (s32)manager_manager_13->club_records + 8) -= 100;
+                        value_43 = club->id * 73 + (s32)manager_manager_13->club_records + 8;
                         value_42 = *(s16 *)value_43;
                         if (value_42 < 1) {
                             value_41 = 1;
@@ -152,9 +152,9 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                         }
                         *(s16 *)value_43 = value_41;
                         manager_manager_12 = manager_manager;
-                        *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_12 + 6) -= 50;
-                        value_39 = *(s32 *)club * 73;
-                        text_2 = (char *)*(s32 *)manager_manager_12;
+                        *(s16 *)(club->id * 73 + (s32)manager_manager_12->club_records + 6) -= 50;
+                        value_39 = club->id * 73;
+                        text_2 = manager_manager_12->club_records;
                         value_40 = value_39 + (s32)text_2 + 6;
                         value_38 = *(s16 *)(value_39 + (s32)text_2 + 6);
                         if (value_38 < 1) {
@@ -168,16 +168,16 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                         *(s16 *)value_40 = value_38;
                         return;
                     case 2:
-                        contract_2 = (s32)contract_manager_2->find_contract(person);
+                        contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
                         does_club_favour_person_3 = does_club_favour_person(person, club);
                         manager_manager_11 = manager_manager;
-                        value_37 = *(s32 *)club * 73 + *(s32 *)manager_manager_11 + 8;
+                        value_37 = club->id * 73 + (s32)manager_manager_11->club_records + 8;
                         if (does_club_favour_person_3 != 0) {
                             *(s16 *)value_37 -= 50;
                         } else {
                             *(s16 *)value_37 += 200;
                         }
-                        value_36 = *(s32 *)club * 73 + *(s32 *)manager_manager_11 + 8;
+                        value_36 = club->id * 73 + (s32)manager_manager_11->club_records + 8;
                         value_35 = *(s16 *)value_36;
                         if (value_35 < 1) {
                             value_34 = 1;
@@ -196,7 +196,7 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                             if (contract_2 != 0) {
                                 result_9 = random_below(person->pressure);
                                 if (result_9 < random_below(10)) {
-                                    ((StaffContracts *)contract_2)->add_concern(2048);
+                                    contract_2->add_concern(2048);
                                     goto L53_l;
                                 }
                             }
@@ -215,7 +215,7 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                         L53_l:;
                             ;
                             adjust_player_morale(person, -10, 1);
-                            if (((StaffContracts *)contract_2)->wants_to_leave() != 0) {
+                            if (contract_2->wants_to_leave() != 0) {
                                 loyalty_3 = person->loyalty;
                                 if (loyalty_3 > 1) {
                                     result_8 = random_below(loyalty_3);
@@ -226,11 +226,11 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                 if (random_below(person->loyalty) == 0) {
                                     add_disliked_person(person, other, 1);
                                     if (random_below(person->pressure) == 0) {
-                                        ((StaffContracts *)contract_2)->add_complaint(8, 0);
-                                        ((StaffContracts *)contract_2)->add_complaint(0x2000, 0);
+                                        contract_2->add_complaint(8, 0);
+                                        contract_2->add_complaint(0x2000, 0);
                                         return;
                                     }
-                                    ((StaffContracts *)contract_2)->add_complaint(8, 0);
+                                    contract_2->add_complaint(8, 0);
                                     return;
                                 }
                             }
@@ -239,14 +239,14 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                     case 1:
                         does_club_favour_person_2 = does_club_favour_person(person, club);
                         manager_manager_10 = manager_manager;
-                        value_33 = *(s32 *)club * 73 + *(s32 *)manager_manager_10 + 8;
+                        value_33 = club->id * 73 + (s32)manager_manager_10->club_records + 8;
                         if (does_club_favour_person_2 != 0) {
                             *(s16 *)value_33 += 200;
                         } else {
                             *(s16 *)value_33 -= 50;
                         }
-                        value_31 = *(s32 *)club * 73;
-                        text = (char *)*(s32 *)manager_manager_10;
+                        value_31 = club->id * 73;
+                        text = manager_manager_10->club_records;
                         value_32 = value_31 + (s32)text + 8;
                         value_30 = *(s16 *)(value_31 + (s32)text + 8);
                         if (value_30 < 1) {
@@ -288,7 +288,7 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                             if (person_4 == person) {
                                 result_7 = random_below(8);
                                 adjust_player_morale(person_4, (s8)(result_7 - random_below(8)), 1);
-                            } else if (person_4 != 0 && person_4->player != 0 && *(s32 *)person_4 < person_count) {
+                            } else if (person_4 != 0 && person_4->player != 0 && person_4->id < person_count) {
                                 result_6 = random_below(5);
                                 adjust_player_morale(person_4, (s8)(result_6 - random_below(5)), 1);
                             }
@@ -303,8 +303,8 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                             if (person_3 == person) {
                                 if (does_club_favour_person(person, club) != 0) {
                                     manager_manager_9 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_9 + 8) -= 500;
-                                    value_27 = *(s32 *)club * 73 + *(s32 *)manager_manager_9 + 8;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_9->club_records + 8) -= 500;
+                                    value_27 = club->id * 73 + (s32)manager_manager_9->club_records + 8;
                                     value_26 = *(s16 *)value_27;
                                     if (value_26 < 1) {
                                         value_25 = 1;
@@ -315,11 +315,11 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                     }
                                     *(s16 *)value_27 = value_25;
                                     manager_manager_7 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_7 + 6) -= 200;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_7->club_records + 6) -= 200;
                                 } else if (does_club_dislike_person(person, club) != 0) {
                                     manager_manager_8 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_8 + 8) += 500;
-                                    value_24 = *(s32 *)club * 73 + *(s32 *)manager_manager_8 + 8;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_8->club_records + 8) += 500;
+                                    value_24 = club->id * 73 + (s32)manager_manager_8->club_records + 8;
                                     value_23 = *(s16 *)value_24;
                                     if (value_23 < 1) {
                                         value_22 = 1;
@@ -330,11 +330,11 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                     }
                                     *(s16 *)value_24 = value_22;
                                     manager_manager_7 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_7 + 6) += 200;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_7->club_records + 6) += 200;
                                 } else {
                                     goto L122_l;
                                 }
-                                value_21 = *(s32 *)club * 73 + *(s32 *)manager_manager_7 + 6;
+                                value_21 = club->id * 73 + (s32)manager_manager_7->club_records + 6;
                                 value_20 = *(s16 *)value_21;
                                 if (value_20 < 1) {
                                     value_19 = 1;
@@ -348,14 +348,14 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                 ;
                                 if (is_favourite_person_of(person, club->chairman) != 0) {
                                     manager_manager_6 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_6 + 6) -= 500;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_6->club_records + 6) -= 500;
                                 } else if (is_disliked_person_of(person, club->chairman) != 0) {
                                     manager_manager_6 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_6 + 6) += 200;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_6->club_records + 6) += 200;
                                 } else {
                                     goto L132_l;
                                 }
-                                value_18 = *(s32 *)club * 73 + *(s32 *)manager_manager_6 + 6;
+                                value_18 = club->id * 73 + (s32)manager_manager_6->club_records + 6;
                                 value_17 = *(s16 *)value_18;
                                 if (value_17 < 1) {
                                     value_16 = 1;
@@ -380,7 +380,7 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                 } else {
                                     adjust_player_morale(person, 10, 1);
                                 }
-                            } else if (person_3 != 0 && person_3->player != 0 && *(s32 *)person_3 < person_count) {
+                            } else if (person_3 != 0 && person_3->player != 0 && person_3->id < person_count) {
                                 if (is_favourite_person_of(person, person_3) != 0) {
                                     adjust_player_morale(person_3, (s8)(person_3->professionalism / 2 - 15), 1);
                                 } else if (is_disliked_person_of(person, person_3) != 0) {
@@ -407,8 +407,8 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                             if (person_2 == person) {
                                 if (does_club_favour_person(person, club) != 0) {
                                     manager_manager_5 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_5 + 8) += 200;
-                                    value_15 = *(s32 *)club * 73 + *(s32 *)manager_manager_5 + 8;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_5->club_records + 8) += 200;
+                                    value_15 = club->id * 73 + (s32)manager_manager_5->club_records + 8;
                                     value_14 = *(s16 *)value_15;
                                     if (value_14 < 1) {
                                         value_13 = 1;
@@ -419,11 +419,11 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                     }
                                     *(s16 *)value_15 = value_13;
                                     manager_manager_3 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_3 + 6) += 100;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_3->club_records + 6) += 100;
                                 } else if (does_club_dislike_person(person, club) != 0) {
                                     manager_manager_4 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_4 + 8) -= 100;
-                                    value_12 = *(s32 *)club * 73 + *(s32 *)manager_manager_4 + 8;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_4->club_records + 8) -= 100;
+                                    value_12 = club->id * 73 + (s32)manager_manager_4->club_records + 8;
                                     value_11 = *(s16 *)value_12;
                                     if (value_11 < 1) {
                                         value_10 = 1;
@@ -434,11 +434,11 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                     }
                                     *(s16 *)value_12 = value_10;
                                     manager_manager_3 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_3 + 6) -= 100;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_3->club_records + 6) -= 100;
                                 } else {
                                     goto L180_l;
                                 }
-                                value_9 = *(s32 *)club * 73 + *(s32 *)manager_manager_3 + 6;
+                                value_9 = club->id * 73 + (s32)manager_manager_3->club_records + 6;
                                 value_8 = *(s16 *)value_9;
                                 if (value_8 < 1) {
                                     value_7 = 1;
@@ -452,14 +452,14 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                 ;
                                 if (is_favourite_person_of(person, club->chairman) != 0) {
                                     manager_manager_2 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_2 + 6) += 250;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_2->club_records + 6) += 250;
                                 } else if (is_disliked_person_of(person, club->chairman) != 0) {
                                     manager_manager_2 = manager_manager;
-                                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_2 + 6) -= 250;
+                                    *(s16 *)(club->id * 73 + (s32)manager_manager_2->club_records + 6) -= 250;
                                 } else {
                                     goto L190_l;
                                 }
-                                value_6 = *(s32 *)club * 73 + *(s32 *)manager_manager_2 + 6;
+                                value_6 = club->id * 73 + (s32)manager_manager_2->club_records + 6;
                                 value_5 = *(s16 *)value_6;
                                 if (value_5 < 1) {
                                     value_4 = 1;
@@ -490,7 +490,7 @@ void Media::apply_player_response_effects(Person *person, Club *club, s32 topic,
                                 } else {
                                     adjust_player_morale(person, 10, 1);
                                 }
-                            } else if (person_2 != 0 && person_2->player != 0 && *(s32 *)person_2 < person_count) {
+                            } else if (person_2 != 0 && person_2->player != 0 && person_2->id < person_count) {
                                 if (is_favourite_person_of(person, person_2) != 0) {
                                     adjust_player_morale(person_2, 10, 1);
                                 } else if (is_disliked_person_of(person, person_2) != 0) {

@@ -10,7 +10,7 @@ u32 T::is_transfer_window_open(u32 club, u32 date, u32 person, u32 value, u32 va
     s32 out_reason;
     s32 reason_out;
     s32 second_answer;
-    s32 old_nation;
+    Nation *old_nation;
     s32 date_args;
     s32 rules;
     s32 *rules_slot;
@@ -19,7 +19,7 @@ u32 T::is_transfer_window_open(u32 club, u32 date, u32 person, u32 value, u32 va
     s16 reason;
     s8 i;
     Nation *nation;
-    team = (Club *)*(s32 *)&club;
+    team = (Club *)club;
     nation = team->nation;
     i = 0;
     rules_slot = (s32 *)((s32)this + 2220);
@@ -40,7 +40,7 @@ L4_l:;
     }
     if (rules != 0) {
         date_args = *(s32 *)(&club + 2);
-        answer = (Person *)(((V10_0 *)rules)->call((s32)team, date_args, *(s32 *)(&club + 3), *(s32 *)(&club + 1), (u32)&club));
+        answer = (Person *)((V10_0 *)rules)->call((s32)team, date_args, *(s32 *)(&club + 3), *(s32 *)(&club + 1), (u32)&club);
         if (out_reason != 0) {
             *(s16 *)out_reason = *(s16 *)&club;
         }
@@ -54,11 +54,11 @@ L4_l:;
                         }
                         return 0;
                     }
-                    old_nation = *(s32 *)(date_args + 26);
+                    old_nation = (Nation *)*(s32 *)(date_args + 26);
                     extra = *(s32 *)(&club + 1);
                     *(s32 *)(date_args + 26) = (s32)team->nation;
                     second_answer = ((V10_0 *)rules)->call((s32)team, date_args, *(s32 *)(&club + 3), extra, (u32)&club);
-                    *(s32 *)(date_args + 26) = old_nation;
+                    *(s32 *)(date_args + 26) = (s32)old_nation;
                     if (second_answer == 0) {
                         reason_out = *(s32 *)(&club + 5);
                         if (reason_out != 0) {

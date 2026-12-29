@@ -34,7 +34,7 @@ u32 ShortlistManager::judge_transfer_bid(Club *club, Person *person, s64 bid, Cl
         if (club->manager == person) {
             return 2;
         }
-        if (contract != 0 && ((Bits0_6 *)(s32)&contract->name[49])->field == 2) {
+        if (contract != 0 && ((Bits0_6 *)&contract->name[49])->field == 2) {
             if (check_willing != 0) {
                 is_managed_by_human_2 = (Club *)is_managed_by_human(club, 0, 1, 0, 0);
                 if (is_managed_by_human_2 != 0) {

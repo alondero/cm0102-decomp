@@ -35,7 +35,7 @@ u8 ShortlistManager::get_planned_squad_status(Person *person, Club *club, Person
         if (current_club == club) {
             contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
             if (contract != 0) {
-                return ((Bits4_4 *)(s32)&contract->short_name[23])->field;
+                return ((Bits4_4 *)&contract->short_name[23])->field;
             }
             return 7;
         }
@@ -47,7 +47,7 @@ u8 ShortlistManager::get_planned_squad_status(Person *person, Club *club, Person
         }
         contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
         if (contract != 0) {
-            return ((Bits4_4 *)(s32)&contract->short_name[23])->field;
+            return ((Bits4_4 *)&contract->short_name[23])->field;
         }
         return 7;
     }
@@ -56,5 +56,5 @@ L19_l:;
     if (job_out != 0) {
         *(s8 *)job_out = *(s8 *)slot;
     }
-    return ((Bits1_4 *)(s32)&slot->national_job_nation)->field;
+    return ((Bits1_4 *)&slot->national_job_nation)->field;
 }

@@ -43,7 +43,7 @@ u32 ClubRecords::record_transfer_fee(TransferOffer *offer)
             record = buyer_season + 791;
             *(s32 *)(buyer_season + 787) = (s32)fee_2;
             fill_person_record(person, record);
-            *(s32 *)(buyer_season + 815) = *(s32 *)seller;
+            *(s32 *)(buyer_season + 815) = seller->id;
             {
                 char text[8];
                 ((T *)(buyer_season + 819))->copy_date((u32)text, (u32)&game_date);
@@ -65,12 +65,12 @@ u32 ClubRecords::record_transfer_fee(TransferOffer *offer)
                     if (*(s32 *)(buyer_all_time + 787) >= buyer->reputation * 1000 + 0x493e0) {
                         value_2 = (s32)this->field_24;
                         for (j = 0; j < (s32)this->field_2c; j++) {
-                            if (*(s32 *)value_2 == *(s32 *)buyer && *(s8 *)(value_2 + 4) == 28) {
+                            if (*(s32 *)value_2 == buyer->id && *(s8 *)(value_2 + 4) == 28) {
                                 goto L14_l;
                             }
                             value_2 += 6;
                         }
-                        queue_record_news(*(s32 *)buyer, 28);
+                        queue_record_news(buyer->id, 28);
                     L14_l:;
                         ;
                         add_favourite_person(buyer->chairman, person, 1);
@@ -85,7 +85,7 @@ u32 ClubRecords::record_transfer_fee(TransferOffer *offer)
             *(s32 *)(seller_season + 828) = (s32)fee;
             fill_person_record(person, seller_season + 832);
             club_records2 = (ClubRecords2 *)(seller_season + 860);
-            *(s32 *)(seller_season + 856) = *(s32 *)buyer;
+            *(s32 *)(seller_season + 856) = buyer->id;
             {
                 char text_2[8];
                 ((T *)club_records2)->copy_date((u32)text_2, (u32)&game_date);
@@ -105,12 +105,12 @@ u32 ClubRecords::record_transfer_fee(TransferOffer *offer)
                     if (*(s32 *)(seller_all_time + 828) >= seller->reputation * 1000 + 0x493e0) {
                         value = (s32)this->field_24;
                         for (i = 0; i < (s32)this->field_2c; i++) {
-                            if (*(s32 *)value == *(s32 *)seller && *(s8 *)(value + 4) == 29) {
+                            if (*(s32 *)value == seller->id && *(s8 *)(value + 4) == 29) {
                                 return 1;
                             }
                             value += 6;
                         }
-                        queue_record_news(*(s32 *)seller, 29);
+                        queue_record_news(seller->id, 29);
                     }
                 }
             }

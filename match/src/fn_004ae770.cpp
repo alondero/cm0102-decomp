@@ -2,7 +2,7 @@
 
 u32 CompText::append_text(char *drive)
 {
-    s32 self = (s32)this;
+    CompText *self = this;
     char *old_text;
     char *joined;
     if (drive == 0) {
@@ -18,10 +18,10 @@ u32 CompText::append_text(char *drive)
         left_button_down = 0;
         return 0;
     }
-    old_text = (char *)*(s32 *)self;
+    old_text = self->text;
     if (old_text != 0) {
         joined = allocate_object(strlen(old_text) + strlen(drive) + 1);
-        *(s32 *)self = (s32)joined;
+        self->text = joined;
         if (joined == 0) {
             {
                 char file_name_2[256];
@@ -39,5 +39,5 @@ u32 CompText::append_text(char *drive)
         delete_object((s32)old_text);
         return 1;
     }
-    return ((CompText *)self)->set_text(drive);
+    return self->set_text(drive);
 }

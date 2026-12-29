@@ -38,7 +38,7 @@ void KorLeagueCup::rank_entrants()
         } while (value_2 < this->entrant_count);
     }
     here::fn_00945333(ranked_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 value_3 = ((V3c_0 *)(s32)this)->call(1, (u32)&frame.value, (u32)&frame.part_e, 0);
+    s32 value_3 = ((V3c_0 *)this)->call(1, (u32)&frame.value, (u32)&frame.part_e, 0);
     s16 value_4 = frame.value - 1;
     if (value_4 >= 0) {
         s32 value_5 = value_4;

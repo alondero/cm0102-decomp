@@ -27,7 +27,7 @@ void Plot::draw_plot_lines(s32 left, s32 top, s32 right, s32 bottom, char *x_lab
     s32 bottom_2 = bottom - 30;
     draw_plot_axes(left_2, top_2, left, bottom_2, 0, x_label, y_label);
     for (s32 i = 0; i < this->series_count; i++) {
-        s32 series = i * 18 + *(s32 *)this;
+        s32 series = i * 18 + this->field_0;
         s32 j = 0;
         if (*(s32 *)(series + 8) > 0) {
             do {
@@ -50,8 +50,8 @@ void Plot::draw_plot_lines(s32 left, s32 top, s32 right, s32 bottom, char *x_lab
                     previous_y = screen_y;
                 }
                 ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, previous_x, previous_y, screen_x, screen_y, 0, 0, 1024, *(s16 *)(series + 12), 0, 0, 0, 0, 0, 0, 0, 0, -1);
-                ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, previous_x, previous_y - 1, screen_x, screen_y - 1, 0, 0, 1024, *(s16 *)(i * 18 + *(s32 *)this + 12), 0, 0, 0, 0, 0, 0, 0, 0, -1);
-                series = *(s32 *)this + i * 18;
+                ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, previous_x, previous_y - 1, screen_x, screen_y - 1, 0, 0, 1024, *(s16 *)(i * 18 + this->field_0 + 12), 0, 0, 0, 0, 0, 0, 0, 0, -1);
+                series = this->field_0 + i * 18;
                 j++;
                 previous_x = screen_x;
                 previous_y = screen_y;

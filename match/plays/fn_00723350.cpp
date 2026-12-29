@@ -212,10 +212,10 @@ void update_player_ratings()
         side_offset = value_21 + 1573;
     } while (side_offset < 3146);
     if (shown_stats == 0) {
-        shown_stats = (TacticsScreens2 *)(u32)(new New0);
+        shown_stats = (TacticsScreens2 *)new New0;
         screens.set_page_value(29, (s32)shown_stats, 0);
     }
-    *(s32 *)shown_stats = *(s32 *)stats;
+    shown_stats->field_0 = stats->field_0;
     shown_stats->club_id = stats->club_id;
     shown_stats->field_8 = stats->field_8;
     value_14 = (s32)stats - (s32)shown_stats;

@@ -27,8 +27,8 @@ void TransferManager::compose_loan_request_news(NewsObject2 *news, s32 full_text
     if (state == 1) {
         s32 offer_index = ((NewsObject *)news)->get_value(6);
         value_5 = (Person *)((NewsObject *)news)->get_value(7);
-        transfer_manager = (TransferManager *)(g_00de1f54);
-        transfer_offer = (TransferOffer **)*(s32 *)transfer_manager;
+        transfer_manager = (TransferManager *)g_00de1f54;
+        transfer_offer = (TransferOffer **)transfer_manager->field_0;
         if (offer_index < transfer_manager->offer_total) {
             transfer_offer = &transfer_offer[offer_index];
         }

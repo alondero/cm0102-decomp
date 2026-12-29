@@ -41,7 +41,7 @@ Person *TacticsScreens::get_shirt_person(s8 shirt, s32 opponent)
                 if (opponent != 0) {
                     return (Person *)this->shirt_people[shirt];
                 }
-                return tactics_manager->get_selected_player((Club *)*(s32 *)this, shirt, this->field_8);
+                return tactics_manager->get_selected_player(this->field_0, shirt, this->field_8);
             }
         }
     }

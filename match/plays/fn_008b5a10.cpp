@@ -225,7 +225,7 @@ void draw_training_screen()
         }
         value_20 = i;
         value_21 = value_20 * 212;
-        strcpy((char *)(s8 *)((u32)((u8 *)&values + 4) + value_21), (char *)(s8 *)(current_schedule_3 * 155 + (s32)session + 259));
+        strcpy((char *)((u32)((u8 *)&values + 4) + value_21), (char *)(current_schedule_3 * 155 + (s32)session + 259));
         current = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4);
     L60_l:;
         ;
@@ -243,7 +243,7 @@ void draw_training_screen()
     }
     *(s32 *)whole_frame = 80;
     *(s32 *)&whole_frame[24] = 545;
-    here::fn_005ed780((u32)(u8 *)&values, 10, current, (u32)whole_frame, (u32)&whole_frame[24], 1);
+    here::fn_005ed780((u32)&values, 10, current, (u32)whole_frame, (u32)&whole_frame[24], 1);
     table_2 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, *(s32 *)whole_frame, 485, *(s32 *)whole_frame + 20, 3, 0, 1, 0, 1, 0, -1);
     format_text(text_buffer, g_00a8d138, empty_text);
     value_19 = *(s8 *)(session->current_schedule * 155 + (s32)session + 271);
@@ -428,7 +428,7 @@ void draw_training_screen()
     table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, *(s32 *)whole_frame, 780, *(s32 *)whole_frame + 20, 9, 0, 1, 0, 1, 0, -1);
     ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, *(s32 *)whole_frame, 780, *(s32 *)&whole_frame[24], 1, 0, 1, 0, 2, 0, -1);
     if (*(s16 *)*(s32 *)*(u8 (*)[8])(s32)&whole_frame[4] != 0) {
-        list = (LinkedList *)(u32)(new fn_0068d020());
+        list = (LinkedList *)new fn_0068d020();
         *(s32 *)(*(s32 *)*(u8 (*)[8])(s32)&whole_frame[4] + 10) = *(s32 *)(*(s32 *)*(u8 (*)[8])(s32)&whole_frame[4] + 2);
         item = ((LinkedList *)*(s32 *)*(u8 (*)[8])(s32)&whole_frame[4])->next_item();
         if (item != 0) {
@@ -456,7 +456,7 @@ void draw_training_screen()
         value_5 = value_6;
         *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = value_6;
         value_12 = (s32)((double)value_13 / (double)*(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) + 0.5);
-        value_14 = *(s16 *)list;
+        value_14 = list->field_0;
         training_schedule_4 = *(s32 *)training_schedule;
         *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = value_12;
         right = value_14 >= (s16)value_6 ? 758 : 780;
@@ -724,7 +724,7 @@ void draw_training_screen()
                 if (club != 0) {
                     value_3 = param_c->value;
                     if (value_3 != 0) {
-                        format_money_amount(text_buffer, 2000, ((Cash *)(u8 *)(u32)&Money(value_3))->get_converted_amount(5), 5);
+                        format_money_amount(text_buffer, 2000, ((Cash *)(u32)&Money(value_3))->get_converted_amount(5), 5);
                         goto L425_l;
                     }
                 }

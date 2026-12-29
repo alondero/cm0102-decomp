@@ -17,7 +17,7 @@ extern "C" char *fn_0094e159(char *text, char *text_2, u32 value)
             }
             value = 260;
         }
-        text_3 = (char *)(GetFullPathNameA(value_2, value, (s32)allocate_2, (u32)&text_2));
+        text_3 = (char *)GetFullPathNameA(value_2, value, (s32)allocate_2, (u32)&text_2);
         if ((u32)text_3 >= value) {
             if (text == 0) {
                 free_memory((s32)allocate_2);

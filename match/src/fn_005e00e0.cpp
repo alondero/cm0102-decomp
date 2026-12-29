@@ -16,7 +16,7 @@ s32 ItalyRules::check_transfer_allowed_germany_rules(Club *club, Person *person,
             if (club != 0 && club->nation == this->nation) {
                 division_3 = club->division;
                 if (division_3 != 0) {
-                    value_2 = *(s32 *)division_3;
+                    value_2 = division_3->id;
                     if (value_2 != GERMAN_FIRST_DIVISION && value_2 != GERMAN_SECOND_DIVISION) {
                         if (reason_out != 0) {
                             *(s16 *)reason_out = 9;

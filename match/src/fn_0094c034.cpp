@@ -9,10 +9,10 @@ extern "C" u32 fn_0094c034(char *text)
     s32 value_4;
     s32 allocate_2;
     if (fn_0094ec7b(*(s32 *)(text + 16)) != 0) {
-        if ((s32)text == (u32)g_00ad92e0) {
+        if (text == g_00ad92e0) {
             value_3 = 0;
         } else {
-            if ((s32)text != (u32)g_00ad9300) {
+            if (text != g_00ad9300) {
                 return 0;
             }
             value_3 = 1;

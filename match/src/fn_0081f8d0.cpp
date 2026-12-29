@@ -43,7 +43,7 @@ void draw_network_game_list()
     network_connection_2 = network_connection;
     s32 row = 0;
     if (network_connection_2 != 0) {
-        if ((u32)g_00dd6cd0 != 0) {
+        if (g_00dd6cd0 != 0) {
             game_count = network_connection_2->server_count;
             memcpy((s32 *)g_00dd6cd0, (s32 *)((s32)network_connection_2 + 0xc3a6c), 500);
         } else {

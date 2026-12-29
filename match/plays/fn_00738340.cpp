@@ -24,7 +24,7 @@ u32 Media::change_fan_confidence(Club *club, Person *person, s16 topic, s16 chan
     if (club == 0) {
         old_value = 0;
     } else {
-        old_value = *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager + 8);
+        old_value = *(s16 *)(club->id * 73 + (s32)manager_manager->club_records + 8);
     }
     delta = (s32)((double)(s16)(change - (s32)((double)(old_value - 0x1388) * -0.05)) * 0.75);
     if (does_club_favour_person(club->manager, club) != 0) {
@@ -67,8 +67,8 @@ L18_l:;
     ;
     manager_manager_2 = manager_manager;
     if (club != 0) {
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_2 + 8) += delta;
-        value_2 = *(s32 *)club * 73 + *(s32 *)manager_manager_2 + 8;
+        *(s16 *)(club->id * 73 + (s32)manager_manager_2->club_records + 8) += delta;
+        value_2 = club->id * 73 + (s32)manager_manager_2->club_records + 8;
         value = *(s16 *)value_2;
         if (value < 1) {
             does_club_dislike_person_2 = 1;
@@ -85,7 +85,7 @@ L18_l:;
         ((NewsObject *)&message)->set_value(1, topic);
         ((NewsObject *)&message)->set_value(2, response);
         ((NewsObject *)&message)->set_value(3, random_below(4));
-        ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&message)->set_value(4, club->id);
         if (delta < -750) {
             ((NewsObject *)&message)->set_value(5, 5);
         } else if (delta < 0) {
@@ -95,12 +95,12 @@ L18_l:;
         } else {
             ((NewsObject *)&message)->set_value(5, 3);
         }
-        ((NewsObject *)&message)->set_value(6, *(s32 *)club->manager);
+        ((NewsObject *)&message)->set_value(6, club->manager->id);
         ((NewsObject *)&message)->set_value(7, club->manager->first_name->id);
         ((NewsObject *)&message)->set_value(8, club->manager->second_name->id);
         ((NewsObject *)&message)->set_value(9, club->manager->common_name->id);
         if (person != 0) {
-            ((NewsObject *)&message)->set_value(10, *(s32 *)person);
+            ((NewsObject *)&message)->set_value(10, person->id);
             ((NewsObject *)&message)->set_value(11, person->first_name->id);
             ((NewsObject *)&message)->set_value(12, person->second_name->id);
             ((NewsObject *)&message)->set_value(13, person->common_name->id);
@@ -122,7 +122,7 @@ L18_l:;
         if (club == 0) {
             value_6 = 0;
         } else {
-            value_6 = *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager + 8);
+            value_6 = *(s16 *)(club->id * 73 + (s32)manager_manager->club_records + 8);
         }
         ((NewsObject *)&message)->set_value((s8)(value_5 + 1), value_6);
         ((NewsObject *)&message)->set_value((s8)(value_5 + 2), 0);

@@ -61,11 +61,11 @@ void EngAutoCup::start_new_season_2()
         REPORT_ERROR(eng_auto_cup_source, 504);
         return;
     }
-    if (((V8c_1 *)(s32)this)->call() < 0) {
+    if (((V8c_1 *)this)->call() < 0) {
         REPORT_ERROR(eng_auto_cup_source, 511);
         return;
     }
-    if (((V94_2 *)(s32)this)->call() < 0) {
+    if (((V94_2 *)this)->call() < 0) {
         REPORT_ERROR(eng_auto_cup_source, 518);
         return;
     }
@@ -75,5 +75,5 @@ void EngAutoCup::start_new_season_2()
         free_memory(entrants_2);
         this->entrants = 0;
     }
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
 }

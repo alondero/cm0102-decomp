@@ -25,7 +25,7 @@ u32 League::pick_competition_entrants_conmebol_liber()
     s16 index = 0;
     if (club_count > 0) {
         do {
-            if (club->euro_flag == *(s32 *)this->competition && entered < (s32)this->entrant_count) {
+            if (club->euro_flag == this->competition->id && entered < (s32)this->entrant_count) {
                 entered++;
                 ((s32 *)this->entry_list)[entered - 1] = (s32)club;
             }

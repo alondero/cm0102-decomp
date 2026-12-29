@@ -19,15 +19,15 @@ char *ContractManager::destroy_contract_manager()
     if (value != 0) {
         value = (char *)here::fn_009452ca((u32)value);
     }
-    u32 object = self[13];
+    CompScreens *object = (CompScreens *)self[13];
     if (object != 0) {
-        ((CompScreens *)object)->delete_all_items();
-        value = delete_object((s32)(void *)object);
+        object->delete_all_items();
+        value = delete_object((s32)object);
     }
-    object = self[14];
+    object = (CompScreens *)self[14];
     if (object != 0) {
-        ((CompScreens *)object)->delete_all_items();
-        value = delete_object((s32)(void *)object);
+        object->delete_all_items();
+        value = delete_object((s32)object);
     }
     return value;
 }

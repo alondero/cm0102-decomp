@@ -12,9 +12,9 @@ void T::adjust_team_ratings_around(void *player, float amount)
     double v;
     owner = (u8 *)player;
     s32 row = (s32)(s8)owner[0x27];
-    row_base = (u8 *)((u8 *)self + 0x4796 + (u32)row * 8920u);
+    row_base = (u8 *)self + 0x4796 + (u32)row * 8920u;
     for (s32 i = 0; i < 0x14; i++) {
-        entry = (u8 *)(row_base + (u32)i * 0x1beu);
+        entry = row_base + (u32)i * 0x1beu;
         u32 active = *(u32 *)(entry + 105);
         if (active != 0) {
             if (entry != owner) {

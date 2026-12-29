@@ -26,6 +26,6 @@ u32 FraThird::set_up_rules_2()
     this->field_4a = 3;
     this->matches_per_team = -1;
     this->field_d9 = 131;
-    this->rounds = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
+    this->rounds = ((V3c_0 *)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
     return 1;
 }

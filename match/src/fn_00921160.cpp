@@ -8,7 +8,7 @@ s8 League::update_for_date_wc_south_american_league(s32 date, NewsObject2 *news)
 {
     s32 value;
     s32 unused = *(s32 *)(date + 4);
-    Date today = *(Date *)(s32 *)date;
+    Date today = *(Date *)date;
     Date draw_date(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 draw_year = draw_date.year;
     *(Words2 *)&value = *(Words2 *)date;
@@ -28,12 +28,12 @@ s8 League::update_for_date_wc_south_american_league(s32 date, NewsObject2 *news)
             return (s8)0;
         }
         this->is_stage_created = (NewsObject2 *)1;
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         competition_manager->clear_continent_competitions(&continents[SOUTH_AMERICA], 0);
         s16 i = 0;
         if (this->team_count > 0) {
             do {
-                competition_manager->set_nation_competition((Nation *)*(s32 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 83), this->competition);
+                competition_manager->set_nation_competition(((Club *)*(s32 *)(i * 59 + (s32)this->table_entries))->nation, this->competition);
                 i++;
             } while (i < this->team_count);
         }

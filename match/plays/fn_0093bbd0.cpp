@@ -29,7 +29,7 @@ u32 decode_point_delta(Club *stream, s32 out_x, s32 out_y)
     s16 value_7;
     u8 value_8;
     position = *(s32 *)stream->name;
-    value = *(s32 *)stream;
+    value = stream->id;
     high_byte = *(u8 *)(value + position);
     name = position + 1;
     *(s32 *)stream->name = name;

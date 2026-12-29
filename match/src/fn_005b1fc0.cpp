@@ -4,10 +4,10 @@ namespace here {
     void fn_009466d0(s32, s32, s32) throw();
 }
 inline s32 get() {
-    s32 v = here::fn_0090bde0((u32)((u8 *)&video_folder), (u32)((u8 *)&g_009cc2c8));
-    if (v == 0) v = here::fn_0090bde0((u32)((u8 *)&extra_data_folder), (u32)((u8 *)&g_009cc2c8));
+    s32 v = here::fn_0090bde0((u32)(((u8 *)&video_folder)), (u32)(((u8 *)&g_009cc2c8)));
+    if (v == 0) v = here::fn_0090bde0((u32)(((u8 *)&extra_data_folder)), (u32)(((u8 *)&g_009cc2c8)));
     if (v != 0) {
-        here::fn_009466d0((u32)((u8 *)&font_folder), v, 260);
+        here::fn_009466d0((u32)(((u8 *)&font_folder)), v, 260);
         *(s8 *)((u8 *)&g_00ae2b67) = 0;
         return 1;
     }

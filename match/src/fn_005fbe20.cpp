@@ -15,14 +15,14 @@ void HumanManager::choose_active_profile(s32 flag, Club *club, Person *person)
     if (club == 0) {
         club = person->club;
     }
-    value_2 = *(s32 *)person;
+    value_2 = person->id;
     value = value_2 - person_count;
     value += 16;
     if (value < 0 || value > this->manager_count - 1) {
         REPORT_ERROR(human_manager_source, 359);
     } else {
         if (club != 0 && is_youth_national_team(club) != 0) {
-            *(s8 *)(*(s32 *)this + value * 0xa6ef + 0x9a69) = 4;
+            *(s8 *)(this->field_0 + value * 0xa6ef + 0x9a69) = 4;
             return;
         }
         if (flag != 0) {
@@ -30,21 +30,21 @@ void HumanManager::choose_active_profile(s32 flag, Club *club, Person *person)
                 goto L16_l;
             }
             if (is_human_club(club) != 0) {
-                *(s8 *)(*(s32 *)this + value * 0xa6ef + 0x9a69) = 3;
+                *(s8 *)(this->field_0 + value * 0xa6ef + 0x9a69) = 3;
                 return;
             }
         }
         if (club != 0 && is_human_club(club) != 0) {
-            *(s8 *)(*(s32 *)this + value * 0xa6ef + 0x9a69) = 2;
+            *(s8 *)(this->field_0 + value * 0xa6ef + 0x9a69) = 2;
             return;
         }
     L16_l:;
         ;
         if (flag != 0) {
-            *(s8 *)(*(s32 *)this + value * 0xa6ef + 0x9a69) = 1;
+            *(s8 *)(this->field_0 + value * 0xa6ef + 0x9a69) = 1;
             return;
         }
-        *(s8 *)(*(s32 *)this + value * 0xa6ef + 0x9a69) = 0;
+        *(s8 *)(this->field_0 + value * 0xa6ef + 0x9a69) = 0;
         return;
     }
 }

@@ -6,7 +6,7 @@ u32 IrelandRules::can_loan_player(Club *club, Person *person, char *reason_text,
     Club *owner_club;
     Person *contract;
     Person *contract_2;
-    if (*(s8 *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) >= 5) {
+    if (*(s8 *)(club->id * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) >= 5) {
         if (reason_text != 0) {
             format_text(reason_text, g_009c4534, club->short_name_gender, club->short_name_gender, club->short_name);
         }

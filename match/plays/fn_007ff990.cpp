@@ -10,7 +10,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 s32 T::close_player_seat(s32 person, s16 seat)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    Scrman *self = (Scrman *)this;
     s16 i;
     s32 next;
     s16 old_page;
@@ -27,11 +27,11 @@ s32 T::close_player_seat(s32 person, s16 seat)
         seat = 0;
         do {
             found_seat = seat;
-            level = ((s16 *)self)[found_seat + 7173] - 1;
+            level = self->page_depths[found_seat] - 1;
             if (level >= 0) {
                 do {
                     offset = level * 48 + found_seat * 768;
-                    if (*(s32 *)(offset + self + 2006) == person) {
+                    if (*(s32 *)(offset + (s32)self + 2006) == person) {
                         goto L11_l;
                     }
                     level--;
@@ -44,13 +44,13 @@ s32 T::close_player_seat(s32 person, s16 seat)
     }
 L11_l:;
     ;
-    if (*(s16 *)(self + 0x382a) == seat) {
-        *(s16 *)(self + 0x382a) = 0;
+    if (self->current_seat == seat) {
+        self->current_seat = 0;
     }
     old_page = current_page;
     current_page = seat;
     if (level == 0) {
-        page = *(s32 *)(seat * 768 + self + 2018);
+        page = *(s32 *)(seat * 768 + (s32)self + 2018);
         if (page != 0) {
             leave = *(s32 *)(page + 4);
             if (leave != 0) {
@@ -58,14 +58,14 @@ L11_l:;
             }
         }
     } else {
-        copy_page_row(seat * 768 + level * 48 + self + 2004, seat * 768 + self + 2004, 48);
+        copy_page_row(seat * 768 + level * 48 + (s32)self + 2004, seat * 768 + (s32)self + 2004, 48);
     }
     row = seat * 256 + seat * 512;
     screens.clear_page_history();
-    ((T *)*(s32 *)(row + self + 2044))->fn_0055f290(seat);
+    ((T *)*(s32 *)(row + (s32)self + 2044))->fn_0055f290(seat);
     callback = resume_control_callback;
     if (callback != 0) {
-        ((void (*)(s16))callback)(*(s16 *)(row + self + 2004));
+        ((void (*)(s16))callback)(*(s16 *)(row + (s32)self + 2004));
     }
     next = 1;
     *(s16 *)&g_00b77c5a[32] = old_page;
@@ -100,14 +100,14 @@ L11_l:;
         g_00b74c46 = -1;
         g_00b74c48 = 0;
         *(s32 *)g_00b74c50 = -1;
-        return ((Scrman *)self)->open_page(*(s32 *)(self + 0x37d4), (char *)*(s32 *)(self + 0x37d8), *(s32 *)(self + 0x37dc), (char *)*(s32 *)(self + 0x37e0), (char *)*(s32 *)(self + 0x37e4));
+        return self->open_page(self->field_37d4, self->field_37d8, self->field_37dc, self->field_37e0, self->field_37e4);
     }
-    *(s32 *)(self + 0x3802) = 0;
-    if (*(u32 *)(self + 0x3806) < 1) {
+    self->field_3802 = 0;
+    if (self->field_3806 < 1) {
         REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)*(s32 *)(self + 0x37fe) = 4;
-        *(s32 *)(self + 0x3802) += 1;
+        *(s8 *)self->packet_buffer = 4;
+        self->field_3802++;
     }
-    return ((T *)*(s32 *)(self + 0x3840))->send_packet(*(s32 *)(self + 0x37fe), *(s32 *)(self + 0x3802), seat);
+    return ((T *)self->connection)->send_packet(self->packet_buffer, (s32)self->field_3802, seat);
 }

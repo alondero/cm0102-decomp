@@ -7,10 +7,10 @@ u8 MatchOfficial::judge_offside(MatchPl *player, s16 action, s32 out_decision, s
 {
     s8 result = 0;
     s32 official;
-    if (((MatchEng *)*(s32 *)this)->check_offside_outcome() != 0) {
+    if (this->field_0->check_offside_outcome() != 0) {
         return 0;
     }
-    if ((s8)(((MatchEng *)*(s32 *)this)->get_outfield_slot_value(player) & 1) != 0 && ((T *)player)->is_in_goalmouth(player->team_side) != 0) {
+    if ((s8)(this->field_0->get_outfield_slot_value(player) & 1) != 0 && ((T *)player)->is_in_goalmouth(player->team_side) != 0) {
         return 0;
     }
     official = this->official;
@@ -24,7 +24,7 @@ u8 MatchOfficial::judge_offside(MatchPl *player, s16 action, s32 out_decision, s
     this->rating_points += 175;
     if (action != 37) {
         if (random_below(155) == 0) {
-                if (*(s8 *)(*(s32 *)this + 0x8ea9) <= 1) {
+                if (this->field_0->field_8ea9 <= 1) {
                 goto L17_l;
             }
         } else {

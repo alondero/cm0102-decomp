@@ -18,17 +18,17 @@ char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
         allocate_2 = (char *)allocate(this->record_size);
         list = 0;
         if (allocate_2 == 0) {
-            split_path(g_009c7540, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67], (char *)(u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4));
+            split_path(g_009c7540, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67], (char *)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4));
             print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[67], (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), 543, g_009c7a14);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
             show_message(message_title, message_body, 0);
             list = 0;
         } else {
-            list = (u32)(new fn_0068d020());
-            file = open_file((char *)*(s32 *)this, binary_read_mode);
+            list = (u32)new fn_0068d020();
+            file = open_file(this->field_0, binary_read_mode);
             if (file == 0) {
-                split_path(g_009c7540, file, file, (char *)(u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67]);
+                split_path(g_009c7540, file, file, (char *)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67]);
                 print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[67], 554, g_009c79e4);
                 format_text(message_title, g_009c7970);
                 format_text(message_body, g_009c78b0, message_text);
@@ -40,7 +40,7 @@ char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
             } else {
                 fn_00946a22((s32)file, (s32)first_offset, 0);
                 if (read_file((s32)allocate_2, this->record_size, 1, file) != 1) {
-                    split_path(g_009c7540, 0, 0, (char *)(u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67]);
+                    split_path(g_009c7540, 0, 0, (char *)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67]);
                     print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[67], 566, g_009c79b4);
                     format_text(message_title, g_009c7970);
                     format_text(message_body, g_009c78b0, message_text);

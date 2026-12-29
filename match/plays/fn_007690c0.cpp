@@ -125,12 +125,12 @@ void NationAwards::award_competition_players(s32 competition_id, s32 date, YearA
                     if (*(s32 *)&frame.out_count[4] != 0) {
                         nation = winner->nation;
                         if (nation != 0) {
-                            team_id = *(s32 *)get_national_team(nation);
+                            team_id = get_national_team(nation)->id;
                         }
                     } else {
                         club = winner->club;
                         if (club != 0) {
-                            team_id = *(s32 *)club;
+                            team_id = club->id;
                         }
                     }
                     if (place == 0) {
@@ -153,7 +153,7 @@ void NationAwards::award_competition_players(s32 competition_id, s32 date, YearA
                         *(s32 *)&frame.text[58] = nickname_id;
                         *(s32 *)&frame.text[70] = team_id;
                         stat_value = frame.values_2[place];
-                        *(s32 *)&frame.text[62] = *(s32 *)winner;
+                        *(s32 *)&frame.text[62] = winner->id;
                         *(s32 *)&frame.text[66] = stat_value;
                     }
                     place++;

@@ -97,7 +97,7 @@ u32 ShortlistManager::fits_position_list(Person *person, s8 list)
             player = (s8 *)person->non_player;
             if (player != 0) {
                 player = (s8 *)(person_count - 16);
-                if (*(s32 *)person < (s32)player) {
+                if (person->id < (s32)player) {
                     return 1;
                 }
                 goto L44_l;

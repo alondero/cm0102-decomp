@@ -37,7 +37,7 @@ void Injury::apply_match_fatigue(s32 match, char *team_data)
             value = *(s32 *)(value_2 - 48);
             if (value != -1) {
                 player = (Person *)(*(s32 *)g_00ae23bc + value * 110);
-                if (player == 0 || *(s32 *)player < person_count) {
+                if (player == 0 || player->id < person_count) {
                     if (team_data[76] != 0) {
                         if (index < 11) {
                             value_6 = 90;

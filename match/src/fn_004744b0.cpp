@@ -33,11 +33,11 @@ u32 click_friendly_invite(s32 item)
         ((NewsObject *)*(s32 *)g_00b7431c)->set_news_value(person, message_index, 5, *(s8 *)(friendly + 3), 0);
         ((NewsObject *)*(s32 *)g_00b7431c)->set_news_value(person, message_index, 6, 0, 0);
         Message message(7, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)*(s32 *)(friendly + 2));
-        ((NewsObject *)&message)->set_value(1, *(s32 *)*(s32 *)((s32)friendly + 20));
+        ((NewsObject *)&message)->set_value(0, ((Club *)*(s32 *)(friendly + 2))->id);
+        ((NewsObject *)&message)->set_value(1, ((Club *)*(s32 *)((s32)friendly + 20))->id);
         ((NewsObject *)&message)->set_value(2, *(s32 *)*(s32 *)((s32)friendly + 12));
         ((NewsObject *)&message)->set_value(3, (*friendly).day);
-        ((NewsObject *)&message)->set_value(4, *(u16 *)&friendly->year);
+        ((NewsObject *)&message)->set_value(4, (u16)friendly->year);
         ((NewsObject *)&message)->set_value(5, *(s8 *)(friendly + 3));
         ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, (Club *)*(s32 *)((s32)friendly + 12));
         ((Friendly *)*(s32 *)g_00ae2c74)->process_friendly_day(friendly, 0);

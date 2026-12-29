@@ -25,7 +25,7 @@ u32 MatchDay::prepare_next_background_match()
                     s32 match = index * 105 + this->matches;
                     if (*(s8 *)(match + 71) != -2 && (this->field_33 != 1 || *(s32 *)(*(s32 *)(match + 99) + 16) != (s32)ignore_absence) && is_managed_by_human((Club *)*(s32 *)(match + 32), (s32)ignore_absence, *(s8 *)(match + 68), ignore_absence, (s32)ignore_absence) == 0 && is_managed_by_human((Club *)*(s32 *)(match + 36), (s32)ignore_absence, *(s8 *)(match + 69), ignore_absence, (s32)ignore_absence) == 0 && *(s8 *)(match + 71) == -1 && *(s32 *)(match + 87) == (s32)ignore_absence && *(s32 *)(match + 83) == (s32)ignore_absence) {
                         ((VirtualStaff *)virtual_staff)->fill_fixture_squads((Preferences *)(match + 4), -3, (s32)ignore_absence);
-                        engine = (Person *)(u32)(new fn_006b7e50());
+                        engine = (Person *)new fn_006b7e50();
                         *(s32 *)(match + 87) = (s32)engine;
                         if (engine == ignore_absence) {
                             REPORT_ERROR(match_day_source, 1714);

@@ -55,7 +55,7 @@ void PlayerRegen::remove_from_squads(Person *person)
         value_2 = 1;
         goto L20_l;
     case 16:
-        print_to_text(text_buffer, g_00a70150, person->first_name, person->second_name, *(s32 *)person);
+        print_to_text(text_buffer, g_00a70150, person->first_name, person->second_name, person->id);
         break;
     default:
         person->club_job = 16;
@@ -92,7 +92,7 @@ L20_l:;
         value = 1;
         goto L28_l;
     case 16:
-        print_to_text(text_buffer, g_00a70150, person->first_name, person->second_name, *(s32 *)person);
+        print_to_text(text_buffer, g_00a70150, person->first_name, person->second_name, person->id);
         break;
     default:
         person->national_job = 16;

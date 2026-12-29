@@ -13,12 +13,12 @@ void NationAwards::give_awards_on_date_ireland_rules(Date *date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(1, 4, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)text == *(Date *)(s32)date) {
-        s32 winner_id = award_manager->recent_ratings;
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)this->awards, winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, -1);
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 4), winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, 23);
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 8), winner_id, -1, -1, -1, REPUBLIC_OF_IRELAND, -1, 5, -1);
+    *(Words2 *)text = *(Words2 *)&Date(1, 4, year_of(date), -1);
+    if (*(Date *)text == *date) {
+        YearRatings2 *winner_id = (YearRatings2 *)award_manager->recent_ratings;
+        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)this->awards, (s32)winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, -1);
+        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 4), (s32)winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, 23);
+        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 8), (s32)winner_id, -1, -1, -1, REPUBLIC_OF_IRELAND, -1, 5, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 20), -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 24), 23, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 28), -1, 0, 2, -1, -1, -1, -1);

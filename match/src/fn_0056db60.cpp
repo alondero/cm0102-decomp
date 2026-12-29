@@ -32,7 +32,7 @@ fn_0056db60_0056dda0::fn_0056db60_0056dda0(s16 year, s32 competition)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(eng_conf_source, 99);
                     } else {
-                        comp_stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = comp_stats;
                         if (comp_stats == 0) {
                             REPORT_ERROR(eng_conf_source, 107);

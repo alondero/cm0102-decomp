@@ -15,10 +15,10 @@ u32 SweCup::build_swe_cup_entries()
         return -1;
     }
     for (s32 i = 0; i < this->team_count; i++) {
-        ((E6 *)this->entry_records)[i].a = (*(s32 **)(s32)&this->entrant_clubs)[i];
+        ((E6 *)this->entry_records)[i].a = (*(s32 **)&this->entrant_clubs)[i];
         ((E6 *)this->entry_records)[i].b = 0;
         ((E6 *)this->entry_records)[i].c = 0;
-        (*(s32 **)(s32)&this->entrant_clubs)[i] = 0;
+        (*(s32 **)&this->entrant_clubs)[i] = 0;
     }
     return 1;
 }

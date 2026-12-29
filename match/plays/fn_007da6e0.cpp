@@ -105,7 +105,7 @@ u8 Printouts::read_pundit_line(char *file, char *line)
                     if (ground != 0) {
                         club_city = ground->city;
                         if (club_city != 0) {
-                            city_id = *(s32 *)club_city;
+                            city_id = club_city->id;
                             if (city_id == -1) {
                                 return 1;
                             }
@@ -129,7 +129,7 @@ u8 Printouts::read_pundit_line(char *file, char *line)
     }
     read_quoted_field_rb_argentina(quoted_field_rb_argentina, (u32)frame.out_3);
     if ((u32)frame.out_3 != 0 && frame.out_3[0] != 0) {
-        nation = (Nation *)(g_00ae23a8);
+        nation = (Nation *)g_00ae23a8;
         nation_index = 0;
         if (nation_count > 0) {
             nation_name = nation->short_name;
@@ -177,6 +177,6 @@ L50_l:;
         this->field_4->append_item((u32)frame.text, 212);
         return 1;
     }
-    ((LinkedList *)*(s32 *)this)->append_item((u32)frame.text, 212);
+    this->field_0->append_item((u32)frame.text, 212);
     return 1;
 }

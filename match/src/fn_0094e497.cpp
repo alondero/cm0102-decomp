@@ -9,7 +9,7 @@ extern "C" UEF g_00967090;
 extern "C" s32 fn_0094e497(u32 xcptnum, void *pxcptinfoptrs)
 {
     XA *pxcptact;
-    void (*phandler)(s32, s32);
+    void(*phandler)(s32, s32);
     void *oldpxcptinfoptrs;
     s32 oldfpecode;
     s32 indx;
@@ -19,7 +19,7 @@ extern "C" s32 fn_0094e497(u32 xcptnum, void *pxcptinfoptrs)
             return 1;
         }
         if (phandler != (void (*)(s32, s32))1) {
-            oldpxcptinfoptrs = (void *)(g_00de3148);
+            oldpxcptinfoptrs = (void *)g_00de3148;
             g_00de3148 = pxcptinfoptrs;
             if (pxcptact->sig == 8) {
                 for (indx = g_00ad95c8; indx < g_00ad95c8 + g_00ad95cc; indx++) {

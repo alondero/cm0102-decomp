@@ -63,7 +63,7 @@ void leave_shared_match()
                             }
                             if (is_last != 0) {
                                 if (*(s32 *)(match + 87) == 0) {
-                                    engine = (MatchEng *)(u32)(new fn_006b7e50());
+                                    engine = (MatchEng *)new fn_006b7e50();
                                     *(s32 *)(match + 87) = (s32)engine;
                                     if (engine == 0) {
                                         REPORT_ERROR(match_day_source, 2635);
@@ -84,7 +84,7 @@ void leave_shared_match()
                                     } while (*(s8 *)(match + 103) != 2);
                                 }
                                 if (*(s8 *)(match + 103) != 8) {
-                                    record = (char *)(u32)(new New1);
+                                    record = (char *)new New1;
                                     *(s32 *)(match + 95) = (s32)record;
                                     if (record == 0) {
                                         REPORT_ERROR(match_day_source, 2664);

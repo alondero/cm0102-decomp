@@ -12,7 +12,7 @@ namespace here {
 
 u32 BraRegGaucho::start_playoff_cup()
 {
-    u32 self = (u32)this;
+    BraRegGaucho *self = this;
     u8 scratch_words_0[4];
     u32 scratch_words_4[1];
     u32 scratch_words_8[1];
@@ -35,17 +35,17 @@ u32 BraRegGaucho::start_playoff_cup()
             split_path(bra_reg_gaucho_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x217);
             result = show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return result;
     }
-    *members = *(u32 *)*(u32 *)(self + 0xb1);
-    members[1] = *(u32 *)(*(u32 *)(self + 0xb1) + 0xb1);
-    members[2] = *(u32 *)(*(u32 *)(self + 0xb1) + 0x3b);
-    members[3] = *(u32 *)(*(u32 *)(self + 0xb1) + 0x76);
+    *members = *(u32 *)self->table;
+    members[1] = *(u32 *)(self->table + 0xb1);
+    members[2] = *(u32 *)(self->table + 0x3b);
+    members[3] = *(u32 *)(self->table + 0x76);
     u32 virtual_result = ((V3c_0 *)self)->call(0, (void *)scratch_words_8, (void *)scratch_words_4, 0);
-    *(u32 *)*(u32 *)(self + 12) = (u32)(new fn_00522e00(self, 4, (u32)members, scratch_words_8[0], *(u32 *)(self + 4), virtual_result, *(u16 *)(self + 0x40), 0, 1, scratch_words_4[0], 0x14, 0, 1, 0, (u32)scratch_words_0));
-    object = (Cup *)*(u32 *)*(u32 *)(self + 12);
+    *(u32 *)self->stages = (u32)new fn_00522e00((u32)self, 4, (u32)members, scratch_words_8[0], self->competition, virtual_result, (u16)self->year, 0, 1, scratch_words_4[0], 0x14, 0, 1, 0, (u32)scratch_words_0);
+    object = (Cup *)*(u32 *)self->stages;
     if (object == 0) {
         {
             char file_name_1[256];
@@ -53,14 +53,14 @@ u32 BraRegGaucho::start_playoff_cup()
             split_path(bra_reg_gaucho_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x22b);
             result = show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return result;
     } else {
         object->advance_to_round(0);
         here::fn_009452ca(virtual_result);
         result = here::fn_009452ca((u32)members);
-        *(u32 *)(self + 0x30) = 0;
+        self->current_stage = 0;
         return result;
     }
     return result;

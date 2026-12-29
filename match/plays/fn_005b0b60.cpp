@@ -24,7 +24,7 @@ u32 FogOfWar::load_font_2(s32 size)
     char *text_2;
     char *result_2;
     char *text_3;
-    font_handle = (s32 *)*(s32 *)this;
+    font_handle = (s32 *)this->field_0;
     free_font_tables();
     current_font_2 = current_font;
     switch (size) {

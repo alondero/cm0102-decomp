@@ -6,7 +6,7 @@ struct T {
 
 u32 MatchEng::set_up_kick_off()
 {
-    s32 self = (s32)this;
+    MatchEng *self = this;
     MatchPl *match_pl;
     s32 value;
     s8 from_column;
@@ -17,34 +17,34 @@ u32 MatchEng::set_up_kick_off()
     s8 to_row;
     MatchPl *match_pl_2;
     float best_distance = 10000.0;
-    s8 team = *(s8 *)(self + 0x8eae);
+    s8 team = self->restart_team;
     if (team < 0 || team > 1) {
         team = 0;
     }
-    *(s8 *)(self + 0x8eae) = -1;
-    *(s8 *)(self + 0x8ea7) = 4;
+    self->restart_team = -1;
+    self->ball_column = 4;
     if (team == 0) {
-        *(s8 *)(self + 0x8ea8) = 5;
+        self->ball_row = 5;
     } else {
-        *(s8 *)(self + 0x8ea8) = 6;
+        self->ball_row = 6;
     }
     for (s32 i = 0; i < 2; i++) {
-        match_pl_2 = (MatchPl *)(self + 0x4796);
+        match_pl_2 = (MatchPl *)((s32)self + 0x4796);
         s32 count = 20;
-        player = (MatchPl *)(self + i * 0x22d8 + 0x4796);
+        player = (MatchPl *)((s32)self + i * 0x22d8 + 0x4796);
         do {
             s8 position_slot = player->position_slot;
             if (position_slot >= 0) {
                 s32 value_3 = position_slot * 27;
                 if (player->team_side == 1) {
-                    u8 value_4 = *(u8 *)(*(s32 *)(self + 0xf572) + value_3 * 8 + 166);
+                    u8 value_4 = *(u8 *)(self->field_f572 + value_3 * 8 + 166);
                     from_row = value_4 >> 4;
                     from_column = value_4 & 15;
                     if (from_row < 6) {
                         from_row = 6;
                     }
                 } else {
-                    u8 value_5 = *(u8 *)(*(s32 *)(self + 0xf56e) + value_3 * 8 + 158);
+                    u8 value_5 = *(u8 *)(self->field_f56e + value_3 * 8 + 158);
                     from_row = value_5 >> 4;
                     from_column = value_5 & 15;
                     if (from_row >= 6) {
@@ -73,7 +73,7 @@ u32 MatchEng::set_up_kick_off()
         } while (count != 0);
     }
     s32 match_engine = team * 223;
-    match_pl = (MatchPl *)(self + match_engine * 40 + 0x4796);
+    match_pl = (MatchPl *)((s32)self + match_engine * 40 + 0x4796);
     taker = 0;
     for (s32 left = 20; left != 0; left--) {
         s8 position_slot_2 = match_pl->position_slot;
@@ -84,7 +84,7 @@ u32 MatchEng::set_up_kick_off()
             } else {
                 match_engine = match_pl->match_engine;
                 if (match_engine != 0) {
-                    double distance = ((T *)match_pl)->get_distance_to_square(*(s8 *)(self + 0x8ea7), *(s8 *)(self + 0x8ea8));
+                    double distance = ((T *)match_pl)->get_distance_to_square(self->ball_column, self->ball_row);
                     if (best_distance > distance) {
                         best_distance = distance;
                         taker = match_pl;
@@ -100,7 +100,7 @@ u32 MatchEng::set_up_kick_off()
             s8 value_6 = 4 - from_column;
             s8 value_7 = 11 - from_row;
             if (value_6 == 0 && value_7 == 0) {
-                s16 facing_direction = *(s16 *)(self + 0x8ed8);
+                s16 facing_direction = self->field_8ed8;
                 taker->facing_direction = (s8)facing_direction;
                 return (u16)facing_direction;
             }
@@ -110,7 +110,7 @@ u32 MatchEng::set_up_kick_off()
             s8 value_8 = 4 - from_column;
             s8 value_9 = -from_row;
             if (value_8 == 0 && value_9 == 0) {
-                s16 facing_direction_2 = *(s16 *)(self + 0x8ed8);
+                s16 facing_direction_2 = self->field_8ed8;
                 taker->facing_direction = (s8)facing_direction_2;
                 return (u16)facing_direction_2;
             }
@@ -121,6 +121,6 @@ u32 MatchEng::set_up_kick_off()
         taker->facing_direction = (s8)facing_direction_3;
         return (u16)facing_direction_3;
     }
-    *(s8 *)self = 1;
+    self->field_0 = 1;
     return match_engine;
 }

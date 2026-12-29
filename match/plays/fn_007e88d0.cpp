@@ -50,10 +50,10 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
     if (size < 100) {
         REPORT_ERROR(ruling_body_source, 967);
     } else {
-        index = ((T *)g_00ae28f0)->get_slot_ban_date(*(s32 *)person, this->field_4, this->field_5);
+        index = ((T *)g_00ae28f0)->get_slot_ban_date(person->id, this->field_4, this->field_5);
         if (index != -1) {
             record = (s32)this->records + index * 14;
-            ((T *)g_00ae28f0)->serve_ban_match(*(s32 *)person, this->field_5, 0);
+            ((T *)g_00ae28f0)->serve_ban_match(person->id, this->field_5, 0);
             ban_index = *(s16 *)(record + 6);
             if (ban_index != -1) {
                 ban = *(s32 *)(g_00ae28f0 + 4) + ban_index * 20;
@@ -78,7 +78,7 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
                 if ((s8)(*(s8 *)(ban + 19) & 2) != 0 && this->field_5 == 0) {
                     format_text(frame.out_2, g_009c3478);
                 } else {
-                    ((V10_0 *)(s32)this)->call((u32)frame.out_2, 100, 4);
+                    ((V10_0 *)this)->call((u32)frame.out_2, 100, 4);
                 }
                 ((Discipline *)(T *)g_00ae28f0)->describe_ban_reason(ban, frame.text, 30);
                 person_2 = g_00ae2c94;
@@ -124,8 +124,8 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
                 result = 1;
                 return result;
             }
-            if (((V14_1 *)(s32)this)->call(record, (u32)&frame.value_2, (u32)&frame.value, (s32)division) != 0) {
-                ((V10_0 *)(s32)this)->call((u32)frame.text_4, 100, 4);
+            if (((V14_1 *)this)->call(record, (u32)&frame.value_2, (u32)&frame.value, (s32)division) != 0) {
+                ((V10_0 *)this)->call((u32)frame.text_4, 100, 4);
                 cards_left = frame.value_2;
                 if (cards_left > -1) {
                     if (cards_left == 1) {

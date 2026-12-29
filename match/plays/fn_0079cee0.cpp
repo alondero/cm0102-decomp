@@ -29,14 +29,14 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
     s32 value_6;
     found = 0;
     if (competition != 0) {
-        competition_id = *(s32 *)competition;
+        competition_id = competition->id;
         value_6 = *(s32 *)(g_00adadfc + competition_id * 4);
         if (value_6 != 0) {
             value_5 = *(s8 *)(value_6 + 66);
             if (value_5 != 4 && value_5 != 2 && has_club_league_table(competition_id) != 0) {
                 nation = competition->nation;
                 if (nation != 0) {
-                    nation_id = *(s32 *)nation;
+                    nation_id = nation->id;
                 } else {
                     nation_id = random_below(nation_count);
                 }
@@ -48,7 +48,7 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
                     pointer = (s32 *)((s32)pointer_2 + 18);
                     do {
                         if (found == 0) {
-                            if (pointer[3] == *(s32 *)competition) {
+                            if (pointer[3] == competition->id) {
                                 range_start = *pointer;
                                 found = 1;
                                 range_count = pointer[1];
@@ -110,11 +110,11 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
                         do {
                             value_2 += 17;
                             range_count--;
-                            *(s8 *)(value_2 + *(s32 *)this - 2) = 0;
-                            *(s16 *)(value_2 + *(s32 *)this - 9) = zero;
-                            *(s16 *)(value_2 + *(s32 *)this - 7) = zero;
-                            *(s16 *)(value_2 + *(s32 *)this - 5) = zero;
-                            *(s32 *)(value_2 + *(s32 *)this - 13) = zero;
+                            *(s8 *)(value_2 + (s32)this->field_0 - 2) = 0;
+                            *(s16 *)(value_2 + (s32)this->field_0 - 9) = zero;
+                            *(s16 *)(value_2 + (s32)this->field_0 - 7) = zero;
+                            *(s16 *)(value_2 + (s32)this->field_0 - 5) = zero;
+                            *(s32 *)(value_2 + (s32)this->field_0 - 13) = zero;
                         } while (range_count != 0);
                     }
                 }

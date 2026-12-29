@@ -76,7 +76,7 @@ s32 print_club_report(Club *club, s32 competitive_only, s8 sections, char *file_
         *(s16 *)text = game_year;
         print_start_date.copy_date((Date *)(u32)&Date(0, *(s16 *)text));
     }
-    print_end_date.copy_date((Date *)((T *)(u8 *)&o_frame_3a)->init_year_day(*(s16 *)&print_start_date, (s16)(print_year + 1)));
+    print_end_date.copy_date((Date *)((T *)&o_frame_3a)->init_year_day(*(s16 *)&print_start_date, (s16)(print_year + 1)));
     path = file_name;
     if (file_name == 0) {
         path = print_file_path;
@@ -120,7 +120,7 @@ s32 print_club_report(Club *club, s32 competitive_only, s8 sections, char *file_
             while (1) {
                 person = (Person *)*(s32 *)((LinkedList *)&list)->next_item();
                 contract = (s32)contract_manager_2->find_contract(person);
-                if (contract != other_division && *(s32 *)club != *(s32 *)(contract + 4) && contract_manager_2->find_second_contract(person) != 0 && *(s32 *)(contract_manager_2->find_second_contract(person) + 4) == *(s32 *)club) {
+                if (contract != other_division && club->id != *(s32 *)(contract + 4) && contract_manager_2->find_second_contract(person) != 0 && *(s32 *)(contract_manager_2->find_second_contract(person) + 4) == club->id) {
                     contract = contract_manager_2->find_second_contract(person);
                 }
                 print_line[0] = 0;
@@ -176,7 +176,7 @@ s32 print_club_report(Club *club, s32 competitive_only, s8 sections, char *file_
                 result_7 = pad_to_width(frame.out, 3);
                 strcat(print_line, result_7);
                 strcat(print_line, g_00a78880);
-                international_caps = *(u8 *)&person->international_caps;
+                international_caps = person->international_caps;
                 if (international_caps != 0) {
                     print_to_text(frame.out, number_format, international_caps);
                 } else {
@@ -185,7 +185,7 @@ s32 print_club_report(Club *club, s32 competitive_only, s8 sections, char *file_
                 result_6 = pad_to_width(frame.out, 3);
                 strcat(print_line, result_6);
                 strcat(print_line, g_00a78880);
-                international_goals = *(u8 *)&person->international_goals;
+                international_goals = person->international_goals;
                 if (international_goals != 0) {
                     print_to_text(frame.out, number_format, international_goals);
                 } else {
@@ -227,7 +227,7 @@ s32 print_club_report(Club *club, s32 competitive_only, s8 sections, char *file_
                     value = person->value;
                     if (value != 0) {
                         *(s32 *)&o_frame_3a = value;
-                        ((Cash *)(u8 *)&o_frame_3a)->format_amount(frame.out, 200, 5);
+                        ((Cash *)&o_frame_3a)->format_amount(frame.out, 200, 5);
                         goto L60_l;
                     }
                 }

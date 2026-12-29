@@ -11,7 +11,7 @@ void Friendly::clear_friendly_club(Club *club)
         if (this->release_date_count > 0) {
             s32 offset = 0;
             do {
-                if (*(s32 *)(offset + (s32)this->release_dates + 8) == *(s32 *)club) {
+                if (*(s32 *)(offset + (s32)this->release_dates + 8) == club->id) {
                     *(s32 *)(offset + (s32)this->release_dates + 8) = -1;
                 }
                 index++;

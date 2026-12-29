@@ -11,7 +11,7 @@ namespace here {
 
 u32 MatchDay::mark_human_matches()
 {
-    s32 self = (s32)this;
+    MatchDay *self = this;
     s32 i;
     s32 *competition_entry;
     s32 unused;
@@ -38,19 +38,19 @@ u32 MatchDay::mark_human_matches()
     s32 value_6;
     ((HumanManager *)(T *)g_00b63c98)->clear_stale_pending_fixtures();
     value_6 = 0;
-    *(s8 *)(self + 41) = 0;
-    *(s8 *)(self + 42) = 0;
-    *(s32 *)(self + 43) = 0;
-    if (*(s32 *)(self + 9) > 0) {
+    self->field_29 = 0;
+    self->field_2a = 0;
+    self->field_2b = 0;
+    if (self->field_9 > 0) {
         i = 0;
         while (1) {
-            competition_entry = (s32 *)(*(s32 *)(self + 1) + i * 24);
+            competition_entry = (s32 *)(self->field_1 + i * 24);
             value_5 = (s32)(competition_entry + 2);
             competition_entry[5] = value_6;
             nation_index = competition_entry[1];
             if (nation_index <= *(s32 *)value_5) {
                 do {
-                    nation_entry = (s32 *)(nation_index * 84 + *(s32 *)(self + 13));
+                    nation_entry = (s32 *)(nation_index * 84 + self->field_d);
                     count = 0;
                     value_4 = *nation_entry;
                     nation_entry[3] = 0;
@@ -69,7 +69,7 @@ u32 MatchDay::mark_human_matches()
                                 }
                             }
                             nation_entry[3] = 1;
-                            *(s32 *)(self + 43) = 1;
+                            self->field_2b = 1;
                         L12_l:;
                             ;
                             count++;
@@ -78,7 +78,7 @@ u32 MatchDay::mark_human_matches()
                     match_index = nation_entry[1];
                     if (match_index <= nation_entry[2]) {
                         do {
-                            match = match_index * 105 + *(s32 *)(self + 25);
+                            match = match_index * 105 + self->matches;
                             value_2 = match + 68;
                             value_3 = match + 32;
                             *(s32 *)(match + 83) = 0;
@@ -96,17 +96,17 @@ u32 MatchDay::mark_human_matches()
                             value = 1;
                             *(s32 *)(match + 83) = 1;
                             if (competition_entry[5] == 0) {
-                                *(s8 *)(self + 41) += 1;
+                                self->field_29 += 1;
                             }
                             if (nation_entry[4] == 0) {
-                                *(s8 *)(self + 42) += 1;
+                                self->field_2a += 1;
                             }
                             competition_entry[5] = 1;
                             nation_entry[4] = 1;
                         L25_l:;
                             ;
                             nation_entry[3] = value;
-                            *(s32 *)(self + 43) = value;
+                            self->field_2b = value;
                         L26_l:;
                             ;
                             match_index++;
@@ -116,7 +116,7 @@ u32 MatchDay::mark_human_matches()
                 } while (nation_index <= competition_entry[2]);
             }
             i++;
-            if (i >= *(s32 *)(self + 9)) {
+            if (i >= self->field_9) {
                 break;
             }
             value_6 = 0;

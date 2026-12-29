@@ -6,7 +6,7 @@ namespace here {
 u32 WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s32 out_flag)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    WcAfricanCup *self = this;
     s32 final_size;
     s32 zero;
     if (stage == -1) {
@@ -21,8 +21,8 @@ u32 WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s3
             REPORT_ERROR(wc_african_cup_source, 222);
             return 0;
         }
-        set_round_day(group_rounds, 0, 18, 0, 0, 4, *(s16 *)(self + 64));
-        set_round_dates_with_time(group_rounds, 0, 8, 3, 0, 5, 1, *(s16 *)(self + 64), 0);
+        set_round_day(group_rounds, 0, 18, 0, 0, 4, self->year);
+        set_round_dates_with_time(group_rounds, 0, 8, 3, 0, 5, 1, self->year, 0);
         *(s16 *)(group_rounds + 7) = 10;
         *(s16 *)(group_rounds + 9) = 0;
         *(s16 *)(group_rounds + 11) = 0;
@@ -36,7 +36,7 @@ u32 WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s3
         *(s32 *)(group_rounds + 92) = 0;
         *(s32 *)(group_rounds + 96) = 0;
         *(s32 *)(group_rounds + 100) = 0;
-        s8 variant = *(s8 *)(self + 186);
+        s8 variant = self->format;
         if (variant == 0) {
             *(s16 *)(group_rounds + 26) = 25;
             *(s16 *)(group_rounds + 24) = 50;
@@ -54,7 +54,7 @@ u32 WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s3
         *(s16 *)(group_rounds + 28) = 48;
         return group_rounds;
     }
-    s8 format = *(s8 *)(self + 186);
+    s8 format = self->format;
     if ((format != 0 || stage >= 5) && (format != 1 || stage >= 4) && (format != 2 || stage >= 6) && (format != 3 || stage >= 4)) {
         if (format == 2 && stage == 6 || format == 3 && stage == 4) {
             zero = 0;
@@ -68,14 +68,14 @@ u32 WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s3
                 REPORT_ERROR(wc_african_cup_source, 369);
                 return 0;
             }
-            set_round_day(final_round, 0, 29, 8, 1, 0, *(s16 *)(self + 64));
-            set_round_dates_with_time(final_round, 0, 20, 9, 1, 5, 1, *(s16 *)(self + 64), 0);
+            set_round_day(final_round, 0, 29, 8, 1, 0, self->year);
+            set_round_dates_with_time(final_round, 0, 20, 9, 1, 5, 1, self->year, 0);
             *(s16 *)(final_round + 7) = 150;
             *(s16 *)(final_round + 9) = 0;
             *(s16 *)(final_round + 11) = 0;
             *(s16 *)(final_round + 13) = 0;
             *(s8 *)(final_round + 23) = 10;
-            if (*(s8 *)(self + 186) == 2) {
+            if (self->format == 2) {
                 final_size = 6;
                 *(s16 *)(final_round + 26) = 3;
                 *(s16 *)(final_round + 24) = 6;
@@ -111,42 +111,42 @@ u32 WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s3
             REPORT_ERROR(wc_african_cup_source, 294);
         } else {
             if (rounds_total == 10) {
-                here::fn_0068a160(rounds, 0, 17, 5, 0, 5, 1, *(s16 *)(self + 64), 0);
+                here::fn_0068a160(rounds, 0, 17, 5, 0, 5, 1, self->year, 0);
                 set_round_draw(rounds, 0, 0, -1, -1, -1, 0);
                 round = 1;
             }
-            here::fn_0068a160(rounds, round, 8, 6, 0, 6, 1, *(s16 *)(self + 64), 0);
+            here::fn_0068a160(rounds, round, 8, 6, 0, 6, 1, self->year, 0);
             set_round_draw(rounds, round, 0, -1, -1, -1, 0);
             s16 second_round = (s8)(round + 1);
-            here::fn_0068a160(rounds, second_round, 27, 0, 1, 5, 1, *(s16 *)(self + 64), 0);
+            here::fn_0068a160(rounds, second_round, 27, 0, 1, 5, 1, self->year, 0);
             set_round_draw(rounds, second_round, 0, -1, -1, -1, 0);
             s8 next_round = round + 2;
             if (rounds_total == 10) {
                 s16 fourth_round = next_round;
-                here::fn_0068a160(rounds, fourth_round, 24, 1, 1, 5, 1, *(s16 *)(self + 64), 0);
+                here::fn_0068a160(rounds, fourth_round, 24, 1, 1, 5, 1, self->year, 0);
                 set_round_draw(rounds, fourth_round, 0, -1, -1, -1, 0);
                 next_round = round + 3;
             }
-            here::fn_0068a160(rounds, next_round, 10, 2, 1, 5, 1, *(s16 *)(self + 64), 0);
+            here::fn_0068a160(rounds, next_round, 10, 2, 1, 5, 1, self->year, 0);
             set_round_draw(rounds, next_round, 0, -1, -1, -1, 0);
             s16 fifth_round = (s8)(next_round + 1);
-            here::fn_0068a160(rounds, fifth_round, 21, 3, 1, 5, 1, *(s16 *)(self + 64), 0);
+            here::fn_0068a160(rounds, fifth_round, 21, 3, 1, 5, 1, self->year, 0);
             set_round_draw(rounds, fifth_round, 0, -1, -1, -1, 0);
             s16 sixth_round = (s8)(next_round + 2);
-            here::fn_0068a160(rounds, sixth_round, 5, 4, 1, 5, 1, *(s16 *)(self + 64), 0);
+            here::fn_0068a160(rounds, sixth_round, 5, 4, 1, 5, 1, self->year, 0);
             set_round_draw(rounds, sixth_round, 0, -1, -1, -1, 0);
             s8 seventh_round = next_round + 3;
             if (rounds_total == 10) {
                 s16 eighth_round = seventh_round;
-                here::fn_0068a160(rounds, eighth_round, 30, 5, 1, 5, 1, *(s16 *)(self + 64), 0);
+                here::fn_0068a160(rounds, eighth_round, 30, 5, 1, 5, 1, self->year, 0);
                 set_round_draw(rounds, eighth_round, 0, -1, -1, -1, 0);
                 seventh_round = next_round + 4;
             }
-            here::fn_0068a160(rounds, seventh_round, 14, 6, 1, 5, 1, *(s16 *)(self + 64), 0);
+            here::fn_0068a160(rounds, seventh_round, 14, 6, 1, 5, 1, self->year, 0);
             set_round_draw(rounds, seventh_round, 0, -1, -1, -1, 0);
             if (rounds_total == 10) {
                 s16 last_round = (s8)(seventh_round + 1);
-                here::fn_0068a160(rounds, last_round, 17, 6, 1, 2, 2, *(s16 *)(self + 64), 0);
+                here::fn_0068a160(rounds, last_round, 17, 6, 1, 2, 2, self->year, 0);
                 set_round_draw(rounds, last_round, 0, -1, -1, -1, 0);
             }
             return rounds;

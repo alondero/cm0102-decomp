@@ -42,12 +42,12 @@ void ManagerManager::find_blamed_and_praised_players(Preferences *derby_data, Cl
                 *(s8 *)out_position = 0;
                 *(s8 *)out_form_a = 0;
                 *(s8 *)out_form_b = 0;
-                s32 disliked_club = (s32)derby_data->disliked_clubs[1];
-                if (disliked_club != 0 && (s32)club->division == disliked_club) {
+                Competition *disliked_club = (Competition *)derby_data->disliked_clubs[1];
+                if (disliked_club != 0 && club->division == disliked_club) {
                     *(s8 *)out_same_division = 1;
                     division = club->division;
                     if (division != 0) {
-                        s32 value_2 = *(s32 *)(g_00adadfc + *(s32 *)division * 4);
+                        s32 value_2 = *(s32 *)(g_00adadfc + division->id * 4);
                         if (value_2 != 0) {
                             comp_stats = (CompStats *)*(s32 *)(value_2 + 8);
                             if (comp_stats != 0) {
@@ -55,7 +55,7 @@ void ManagerManager::find_blamed_and_praised_players(Preferences *derby_data, Cl
                                 if (club_record != 0 && *(u8 *)(club_record + 4) > 8) {
                                     *(s8 *)out_form_b = *(s8 *)(club_record + 116);
                                     *(s8 *)out_form_a = *(s8 *)(club_record + 115);
-                                    *(s8 *)out_position = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 44);
+                                    *(s8 *)out_position = *(s8 *)(club->id * 73 + (s32)this->club_records + 44);
                                     if (*(s32 *)(club_record + 25) == 2) {
                                         *(s8 *)out_streak = 2;
                                     } else if (*(s32 *)(club_record + 45) == 2) {
@@ -140,11 +140,11 @@ void ManagerManager::find_blamed_and_praised_players(Preferences *derby_data, Cl
                     }
                 }
                 if (blame_count != 0) {
-                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) += club->chairman->ambition * 10;
+                    *(s16 *)(club->id * 73 + (s32)this->club_records + 6) += club->chairman->ambition * 10;
                     return;
                 }
                 if (praise_count != 0) {
-                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) += -(club->chairman->ambition * 10);
+                    *(s16 *)(club->id * 73 + (s32)this->club_records + 6) += -(club->chairman->ambition * 10);
                 }
                 return;
             }

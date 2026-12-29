@@ -109,7 +109,7 @@ void Discipline::format_ban_news(s32 news, s32 is_title, CompText *out_text)
     if (value_42 != 0) {
         format_global_ban_news(news, is_title, out_text);
     } else {
-        result_2 = matches_person_identity((Person *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10t1c + 12) * 110), (Club *)*(s32 *)&held10t1c, (Club *)*(s32 *)((u8 *)&held10t1c + 4), (char *)*(s32 *)((u8 *)&held10t1c + 8), (CompStats *)(u32)((u8 *)&held10t1c + 16));
+        result_2 = matches_person_identity((Person *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held10t1c + 12) * 110), (Club *)*(s32 *)&held10t1c, (Club *)*(s32 *)((u8 *)&held10t1c + 4), (char *)*(s32 *)((u8 *)&held10t1c + 8), (CompStats *)((u8 *)&held10t1c + 16));
         result = ((MatchStats *)match_stats)->matches_index_entry(*(s32 *)((u8 *)&held0t1f + 27), *(s32 *)((u8 *)&held0t1f + 17), *(s32 *)((u8 *)&held0t1f + 21), *(s32 *)&held0t1f, *(s32 *)((u8 *)&held0t1f + 2));
         if (is_title == 0) {
             format_name_by_indexes((Club *)*(s32 *)&held10t1c, (Club *)*(s32 *)((u8 *)&held10t1c + 4), (char *)*(s32 *)((u8 *)&held10t1c + 8), frame.arguments, 200, 5, *(s32 *)((u8 *)&held10t1c + 12));

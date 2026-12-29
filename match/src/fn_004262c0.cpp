@@ -20,14 +20,14 @@ void League::start_new_season_bra_champ_cup()
         stats->close_stats_season(1);
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 child = ((s32 *)this->child_stages)[index];
+        League *child = (League *)((s32 *)this->child_stages)[index];
         if (child != 0) {
             ((V0_0 *)child)->call(1);
         }
     }
     this->year++;
     this->current_stage = (Club *)-1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(bra_champ_cup_source, 508);
         return;
     }

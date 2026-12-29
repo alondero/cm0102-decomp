@@ -19,7 +19,7 @@ void RuleBook::save_rule_book(u32 *file)
     LinkedList *p;
     LinkedList *p_2;
     char *r;
-    void (__fastcall *f)(u32, u32);
+    void(__fastcall *f)(u32, u32);
     u32 self = (u32)pointer;
     u32 argp = (u32)file;
     u32 res = write_buffered((char *)(self + 0x13), 4, 1, (char *)*file);
@@ -30,7 +30,7 @@ void RuleBook::save_rule_book(u32 *file)
             split_path(ruling_body_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0xae);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -44,7 +44,7 @@ void RuleBook::save_rule_book(u32 *file)
                 split_path(ruling_body_source, 0, 0, file_name_1, file_type_2);
                 print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0xb8);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return;
         }
@@ -52,7 +52,7 @@ void RuleBook::save_rule_book(u32 *file)
     s16 id = 0;
     p = (LinkedList *)*(u32 *)(self + 7);
     if (p != 0) {
-        id = *(s16 *)p;
+        id = p->field_0;
     }
     res = write_buffered((char *)&id, 2, 1, (char *)*file);
     if (res != 1) {
@@ -62,7 +62,7 @@ void RuleBook::save_rule_book(u32 *file)
             split_path(ruling_body_source, 0, 0, file_name_3, file_type_4);
             print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0xc7);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -79,7 +79,7 @@ void RuleBook::save_rule_book(u32 *file)
                     split_path(ruling_body_source, 0, 0, file_name_5, file_type_6);
                     print_to_text(message_text, error_format, version_text(), file_name_5, file_type_6, 0xd5);
                     show_message(error_title, message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 return;
             }

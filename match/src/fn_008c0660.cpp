@@ -17,16 +17,16 @@ void TransferManager::agree_offer(Person *offer_ref, s32 mark_read)
     Person *person;
     s32 blocked;
     if (mark_read != 0) {
-        *(s8 *)(*(s32 *)offer_ref + 45) = 1;
+        *(s8 *)(offer_ref->id + 45) = 1;
     }
-    blocked = contract_manager_2->respond_to_offer_entry(*(s32 *)offer_ref);
-    *(s8 *)(*(s32 *)offer_ref + 44) = 8;
-    post_offer_accepted_news((TransferOffer *)*(s32 *)offer_ref);
+    blocked = contract_manager_2->respond_to_offer_entry(offer_ref->id);
+    *(s8 *)(offer_ref->id + 44) = 8;
+    post_offer_accepted_news((TransferOffer *)offer_ref->id);
     if (blocked != 0) {
-        post_offer_rejected_news((TransferOffer *)*(s32 *)offer_ref, 0);
-        *(s8 *)(*(s32 *)offer_ref + 44) = 15;
-        *(s8 *)(*(s32 *)offer_ref + 46) = 3;
-        pointer = (s32 *)*(s32 *)offer_ref;
+        post_offer_rejected_news((TransferOffer *)offer_ref->id, 0);
+        *(s8 *)(offer_ref->id + 44) = 15;
+        *(s8 *)(offer_ref->id + 46) = 3;
+        pointer = (s32 *)offer_ref->id;
         person = (Person *)(*(s32 *)g_00ae23bc + pointer[3] * 110);
         contract = contract_manager_2->find_contract(person);
         clubs_2 = clubs;
@@ -38,7 +38,7 @@ void TransferManager::agree_offer(Person *offer_ref, s32 mark_read)
         }
         this->player_search->reset_target_slots(&clubs_2[pointer[2]], person);
         if (pointer[1] != 0) {
-            *(s32 *)(pointer[1] + 10) = *(s32 *)(pointer[1] + 2);
+            ((LinkedList *)pointer[1])->field_a = ((LinkedList *)pointer[1])->field_2;
             item_2 = ((LinkedList *)pointer[1])->next_item();
             if (item_2 != 0) {
                 do {
@@ -47,8 +47,8 @@ void TransferManager::agree_offer(Person *offer_ref, s32 mark_read)
                 } while (item_2 != 0);
             }
         }
-        schedule_offer((TransferOffer *)*(s32 *)offer_ref, 10, 0);
-        value = *(s32 *)offer_ref;
+        schedule_offer((TransferOffer *)offer_ref->id, 10, 0);
+        value = offer_ref->id;
         if (*(s8 *)(value + 44) != 2 && *(s8 *)(value + 44) != 3 && *(s8 *)(value + 44) != 20) {
             if (*(s8 *)(value + 44) == 15) {
                 goto L16_l;
@@ -68,24 +68,24 @@ void TransferManager::agree_offer(Person *offer_ref, s32 mark_read)
     L17_l:;
         ;
         if (*(s32 *)value != 0) {
-            *(s32 *)(*(s32 *)value + 10) = *(s32 *)(*(s32 *)value + 2);
+            ((LinkedList *)*(s32 *)value)->field_a = ((LinkedList *)*(s32 *)value)->field_2;
             item = ((LinkedList *)*(s32 *)value)->next_item();
             if (item != 0) {
                 do {
-                    if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)item] + 44) != 2 && *(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)item] + 44) != 3 && *(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)item] + 44) != 20) {
-                        if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)item] + 44) == 15) {
+                    if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item])->status != 2 && ((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item])->status != 3 && ((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item])->status != 20) {
+                        if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item])->status == 15) {
                             goto L26_l;
                         }
-                        if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)item] + 44) != 16 && *(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)item] + 44) != 4) {
+                        if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item])->status != 16 && ((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item])->status != 4) {
                             return;
                         }
                     }
-                    if (*(s8 *)(((s32 *)*(s32 *)this)[*(s32 *)item] + 44) != 15) {
+                    if (((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item])->status != 15) {
                         goto L27_l;
                     }
                 L26_l:;
                     ;
-                    if (*(u8 *)(((s32 *)*(s32 *)this)[*(s32 *)item] + 46) < 3) {
+                    if ((u8)((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item])->refusal_count < 3) {
                         return;
                     }
                 L27_l:;

@@ -207,7 +207,7 @@ void update_latest_scores()
                                         ((T *)&screens)->send_control_state(control_13, yellow_colour);
                                         screens.send_control_text(control_13, text_buffer);
                                         screens.send_control_dword(control_13, 2021);
-                                        ((T *)&screens)->send_control_value(control_13, ((u16)(*(s16 *)(value_20 + 50) & 2047) | *(s32 *)*(s32 *)(value_20 + 20) * 2048) * 2048 | (u16)(*(s16 *)(value_20 + 48) & 2047));
+                                        ((T *)&screens)->send_control_value(control_13, ((u16)(*(s16 *)(value_20 + 50) & 2047) | ((Competition *)*(s32 *)(value_20 + 20))->id * 2048) * 2048 | (u16)(*(s16 *)(value_20 + 48) & 2047));
                                     } else {
                                         control_12 = first_widget + count_2 * 6;
                                         ((T *)&screens)->send_control_area(control_12, 125, 0, right, 0);
@@ -238,7 +238,7 @@ void update_latest_scores()
                         }
                     L35_l:;
                         ;
-                        print_to_text(text_buffer, text_format, *(s32 *)(value_20 + 28) + 56);
+                        print_to_text(text_buffer, text_format, (s32)((Club *)*(s32 *)(value_20 + 28))->short_name);
                         is_managed_by_human_3 = is_managed_by_human((Club *)*(s32 *)(value_20 + 28), 0, 1, 0, 0);
                         control_9 = first_widget + count_2 * 6;
                         if (is_managed_by_human_3 != 0) {
@@ -271,7 +271,7 @@ void update_latest_scores()
                             print_to_text(text_buffer, g_00a16d14, (s8)arguments);
                         }
                         screens.send_control_text((s16)(control_9 + 3), text_buffer);
-                        print_to_text(text_buffer, text_format, *(s32 *)(value_20 + 32) + 56);
+                        print_to_text(text_buffer, text_format, (s32)((Club *)*(s32 *)(value_20 + 32))->short_name);
                         is_managed_by_human_2 = is_managed_by_human((Club *)*(s32 *)(value_20 + 32), 0, 1, 0, 0);
                         control_10 = control_9 + 4;
                         if (is_managed_by_human_2 != 0) {
@@ -562,7 +562,7 @@ void update_latest_scores()
                                                                                 } else {
                                                                                     print_to_text((char *)(u32)*(u8 (*)[20])(s32)&whole_frame[4], g_00990b40, value_34 + 1);
                                                                                 }
-                                                                                strcat(text_buffer, (char *)(s8 *)(u32)*(u8 (*)[20])(s32)&whole_frame[4]);
+                                                                                strcat(text_buffer, (char *)(u32)*(u8 (*)[20])(s32)&whole_frame[4]);
                                                                             } else {
                                                                                 match_eng = (MatchEng *)*(s32 *)(value_16 + 87);
                                                                                 if (match_eng != 0 && match_eng->is_past_alert_minute() != 0) {
@@ -607,7 +607,7 @@ void update_latest_scores()
                                                             value_23 = value_24 * 110;
                                                             if (matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_23), club_2, club, common_index, comp_stats) != 0) {
                                                                 if (value_21 == 0) {
-                                                                    club_id = *(s32 *)tactics_screens2;
+                                                                    club_id = tactics_screens2->field_0;
                                                                 } else {
                                                                     club_id = tactics_screens2->club_id;
                                                                 }

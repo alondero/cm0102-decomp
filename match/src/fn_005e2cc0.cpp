@@ -54,7 +54,7 @@ void shut_down_display()
             free_memory(value_4);
         }
         pointer_7 += 5;
-    } while ((s32)pointer_7 <= (s32)(u32)g_00ae45b0);
+    } while ((s32)pointer_7 <= (s32)g_00ae45b0);
     pointer_6 = (s32 *)g_00ae4848;
     do {
         s32 value_5 = *pointer_6;
@@ -62,7 +62,7 @@ void shut_down_display()
             free_memory(value_5);
         }
         pointer_6 += 5;
-    } while ((s32)pointer_6 <= (s32)(u32)g_00ae59b4);
+    } while ((s32)pointer_6 <= (s32)g_00ae59b4);
     pointer_5 = (s32 *)g_00ae5c4c;
     do {
         s32 value_6 = *pointer_5;
@@ -70,7 +70,7 @@ void shut_down_display()
             free_memory(value_6);
         }
         pointer_5 += 5;
-    } while ((s32)pointer_5 <= (s32)(u32)g_00ae6db8);
+    } while ((s32)pointer_5 <= (s32)g_00ae6db8);
     pointer_4 = (s32 *)g_00ae7050;
     do {
         s32 value_7 = *pointer_4;
@@ -78,7 +78,7 @@ void shut_down_display()
             free_memory(value_7);
         }
         pointer_4 += 5;
-    } while ((s32)pointer_4 <= (s32)(u32)g_00ae81bc);
+    } while ((s32)pointer_4 <= (s32)g_00ae81bc);
     pointer_3 = (s32 *)g_00ae8454;
     do {
         s32 value_8 = *pointer_3;
@@ -86,7 +86,7 @@ void shut_down_display()
             free_memory(value_8);
         }
         pointer_3 += 5;
-    } while ((s32)pointer_3 <= (s32)(u32)g_00ae95c0);
+    } while ((s32)pointer_3 <= (s32)g_00ae95c0);
     pointer_2 = (s32 *)g_00ae9858;
     do {
         s32 value_9 = *pointer_2;
@@ -94,7 +94,7 @@ void shut_down_display()
             free_memory(value_9);
         }
         pointer_2 += 5;
-    } while ((s32)pointer_2 <= (s32)(u32)g_00aea9c4);
+    } while ((s32)pointer_2 <= (s32)g_00aea9c4);
     pointer = (s32 *)g_00aeac5c;
     do {
         s32 value_10 = *pointer;
@@ -102,5 +102,5 @@ void shut_down_display()
             free_memory(value_10);
         }
         pointer += 5;
-    } while ((s32)pointer <= (s32)(u32)g_00aebdc8);
+    } while ((s32)pointer <= (s32)g_00aebdc8);
 }

@@ -22,7 +22,7 @@ s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, 
             if (reserve_division_3 == 0) {
                 return 0;
             }
-            s32 value_4 = *(s32 *)reserve_division_3;
+            s32 value_4 = reserve_division_3->id;
             if (value_4 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
                 league = (s32)this;
             } else if (value_4 == TURKISH_2_DIVISION_CATEGORY_B_G2) {
@@ -48,7 +48,7 @@ s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, 
             if (stage < 10) {
                 reserve_division_2 = club->reserve_division;
                 if (reserve_division_2 != 0) {
-                    s32 value_5 = *(s32 *)reserve_division_2;
+                    s32 value_5 = reserve_division_2->id;
                     if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
                         stages_2 = (s32)this;
                     } else if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G2) {
@@ -83,7 +83,7 @@ s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, 
             if (reserve_division == 0) {
                 return 0;
             }
-            s32 value_6 = *(s32 *)reserve_division;
+            s32 value_6 = reserve_division->id;
             if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
                 stages = (s32)this;
             } else if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G2) {

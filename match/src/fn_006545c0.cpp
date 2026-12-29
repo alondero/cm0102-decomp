@@ -5,8 +5,8 @@ void before() {}
 void ItaSerC2a::load_real_fixtures()
 {
     u8 frame[4];
-    s32 fixtures = (u32)(new fn_00645800_005a53c0[this->team_count / 2 * this->round_count]);
-    this->field_ea = fixtures;
+    Date *fixtures = (Date *)new fn_00645800_005a53c0[this->team_count / 2 * this->round_count];
+    this->field_ea = (s32)fixtures;
     if (fixtures == 0) {
         REPORT_ERROR(ita_ser_c2a_source, 974);
     } else {

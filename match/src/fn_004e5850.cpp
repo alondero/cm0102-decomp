@@ -31,17 +31,17 @@ s32 compare_player_ratings(s32 left, s32 right)
     s16 value_3 = 0;
     value_3 = 0;
     if (value != 0) {
-        s32 value_4 = *(s32 *)(value + 97);
+        Player *value_4 = (Player *)*(s32 *)(value + 97);
         if (value_4 != 0) {
-            value_3 = *(s16 *)(value_4 + 9);
+            value_3 = value_4->home_reputation;
         }
     }
     s16 value_5 = 0;
     value_5 = 0;
     if (value_2 != 0) {
-        s32 value_6 = *(s32 *)(value_2 + 97);
+        Player *value_6 = (Player *)*(s32 *)(value_2 + 97);
         if (value_6 != 0) {
-            value_5 = *(s16 *)(value_6 + 9);
+            value_5 = value_6->home_reputation;
         }
     }
     if (value_3 < value_5) {

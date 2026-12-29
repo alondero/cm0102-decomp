@@ -15,12 +15,12 @@ inline void destroy(T *list)
 
 void Printouts::free_pundit_lists()
 {
-    if (*(T **)(s32)this != 0) {
-        destroy(*(T **)(s32)this);
-        *(T **)(s32)this = 0;
+    if (this->field_0 != 0) {
+        destroy((T *)this->field_0);
+        this->field_0 = 0;
     }
-    if (((T **)(s32)this)[1] != 0) {
-        destroy(((T **)(s32)this)[1]);
-        ((T **)(s32)this)[1] = 0;
+    if (this->field_4 != 0) {
+        destroy((T *)this->field_4);
+        this->field_4 = 0;
     }
 }

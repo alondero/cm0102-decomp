@@ -24,16 +24,16 @@ void draw_continent_under21_list(s32 top, s32 bottom)
     row.colours[1] = 1;
     row.colours[2] = 5;
     row.colours[3] = 1;
-    s32 continent = screens.get_page_value(4);
+    Continent *continent = (Continent *)screens.get_page_value(4);
     if (continent == 0) {
         REPORT_ERROR(find_screens_source, 490);
     }
     format_text(text_buffer, g_009c9f10);
     s32 result = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((T *)&screens)->draw_button(110, top, 235, top + 20, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 0, 0));
-    draw_continent_menu(result, 3, (Continent *)continent);
+    draw_continent_menu(result, 3, continent);
     top += 25;
-    get_continent_adjective((Continent *)continent, out, 100, 17);
-    format_text(text_buffer, g_009c9f84, *(s8 *)(continent + 30), *(s8 *)(continent + 30), out);
+    get_continent_adjective(continent, out, 100, 17);
+    format_text(text_buffer, g_009c9f84, continent->field_1e, continent->field_1e, out);
     ((T *)&screens)->draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, (u32)text_buffer, 1);
     top += 40;
     s32 club_list = allocate(club_count * 4);
@@ -49,7 +49,7 @@ void draw_continent_under21_list(s32 top, s32 bottom)
         do {
             clubs_2 = clubs;
             row.club = (s32)&clubs_2[count_2];
-            if (is_human_club(&clubs_2[count_2]) != 0 && *(s32 *)(row.club + 83) != 0 && *(s32 *)(*(s32 *)(row.club + 83) + 113) == continent) {
+            if (is_human_club(&clubs_2[count_2]) != 0 && *(s32 *)(row.club + 83) != 0 && *(s32 *)(*(s32 *)(row.club + 83) + 113) == (s32)continent) {
                 found++;
                 *count = row.club;
                 count++;

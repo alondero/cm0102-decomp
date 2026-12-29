@@ -15,9 +15,9 @@ u32 MiniCup::set_up_entrants(s32 club_ids)
         return 0;
     }
     for (s32 i = 0; i < this->team_count; i++) {
-        (*(R6 **)(s32)&this->field_a7)[i].id = ((s32 *)club_ids)[i];
-        (*(R6 **)(s32)&this->field_a7)[i].b = 0;
-        (*(R6 **)(s32)&this->field_a7)[i].a = 0;
+        (*(R6 **)&this->field_a7)[i].id = ((s32 *)club_ids)[i];
+        (*(R6 **)&this->field_a7)[i].b = 0;
+        (*(R6 **)&this->field_a7)[i].a = 0;
     }
     return 1;
 }

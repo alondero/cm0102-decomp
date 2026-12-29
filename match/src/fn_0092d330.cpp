@@ -30,7 +30,7 @@ void League::start_new_season_world_cup()
         compstats->close_stats_season(1);
     }
     for (s32 i = 0; i <= (s32)this->current_stage; i++) {
-        s32 stage = ((s32 *)this->child_stages)[i];
+        League *stage = (League *)((s32 *)this->child_stages)[i];
         if (stage != 0) {
             ((V0_1 *)stage)->call(1);
         }
@@ -40,7 +40,7 @@ void League::start_new_season_world_cup()
     this->current_stage = (Club *)-1;
     this->field_4b = 1;
     collect_entrants_world_cup();
-    if (((V8c_2 *)(s32)this)->call() == 0) {
+    if (((V8c_2 *)this)->call() == 0) {
         REPORT_ERROR(world_cup_source, 818);
         return;
     }

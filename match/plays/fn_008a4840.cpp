@@ -24,7 +24,7 @@ u32 on_team_instructions_click(s32 click)
         if (cancel_code == 2) {
             if (state->field_e40 == 0) {
                 state->is_changed = 0;
-                *(s32 *)saved_state = *(s32 *)state;
+                saved_state->field_0 = state->field_0;
                 saved_state->match_engine = state->match_engine;
                 saved_state->field_8 = state->field_8;
                 saved_state->field_c = state->field_c;

@@ -20,7 +20,7 @@ u32 League::add_division_teams_nir_prm()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == NORTHERN_IRELAND_PREMIER_DIVISION) {
+            if (division != 0 && division->id == NORTHERN_IRELAND_PREMIER_DIVISION) {
                 set_table_entry(team_count++, club, 0, 0);
                 if (team_count == this->team_count) {
                     break;

@@ -18,11 +18,11 @@ s8 Injury::send_injury_news(Person *player, s32 injury, s32 extra)
     s8 result;
     Player *player_2;
     Club *club_6;
-    s32 id;
+    Club *id;
     PersonName *common_name;
-    s32 id_2;
+    Club *id_2;
     PersonName *second_name;
-    s32 id_3;
+    Club *id_3;
     PersonName *first_name;
     TransferManager *transfer_manager;
     transfer_manager = (TransferManager *)*(s32 *)g_00de1f54;
@@ -31,39 +31,39 @@ s8 Injury::send_injury_news(Person *player, s32 injury, s32 extra)
     } else {
         result = 0;
     }
-    s32 national_job_nation = (s32)player->national_job_nation;
+    Nation *national_job_nation = player->national_job_nation;
     if (national_job_nation != 0 && result < 30) {
         club[result++] = (Club *)national_job_nation;
     }
     Message news(2000, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)player);
+    ((NewsObject *)&news)->set_value(0, player->id);
     first_name = player->first_name;
     if (first_name != 0) {
-        id_3 = first_name->id;
+        id_3 = (Club *)first_name->id;
     } else {
         id_3 = 0;
     }
-    ((NewsObject *)&news)->set_value(1, id_3);
+    ((NewsObject *)&news)->set_value(1, (s32)id_3);
     second_name = player->second_name;
     if (second_name != 0) {
-        id_2 = second_name->id;
+        id_2 = (Club *)second_name->id;
     } else {
         id_2 = 0;
     }
-    ((NewsObject *)&news)->set_value(2, id_2);
+    ((NewsObject *)&news)->set_value(2, (s32)id_2);
     common_name = player->common_name;
     if (common_name != 0) {
-        id = common_name->id;
+        id = (Club *)common_name->id;
     } else {
         id = 0;
     }
-    ((NewsObject *)&news)->set_value(3, id);
+    ((NewsObject *)&news)->set_value(3, (s32)id);
     ((NewsObject *)&news)->set_value(4, *(s8 *)injury);
     ((NewsObject *)&news)->set_value(5, *(s16 *)(injury + 32));
     ((NewsObject *)&news)->set_value(6, *(u16 *)(injury + 34));
     ((NewsObject *)&news)->set_value(7, *(s16 *)(injury + 40));
     ((NewsObject *)&news)->set_value(8, player->date_of_birth.day);
-    ((NewsObject *)&news)->set_value(9, *(u16 *)&player->date_of_birth.year);
+    ((NewsObject *)&news)->set_value(9, (u16)player->date_of_birth.year);
     if (*(s8 *)(injury + 26) != -1) {
         ((NewsObject *)&news)->set_value(10, *(s32 *)(injury + 18));
         ((NewsObject *)&news)->set_value(11, *(s32 *)(injury + 22));
@@ -76,7 +76,7 @@ s8 Injury::send_injury_news(Person *player, s32 injury, s32 extra)
     ((NewsObject *)&news)->set_value(13, extra);
     club_6 = player->club;
     if (club_6 != 0) {
-        ((NewsObject *)&news)->set_value(14, *(s32 *)club_6);
+        ((NewsObject *)&news)->set_value(14, club_6->id);
     } else {
         ((NewsObject *)&news)->set_value(14, -1);
     }

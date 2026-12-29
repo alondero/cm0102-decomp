@@ -25,7 +25,7 @@ void draw_profile_tab(s32 top, s32 bottom)
 {
     s32 whole_frame[130];
     s32 value;
-    s32 viewer;
+    Person *viewer;
     Marks p;
     s32 value_2;
     s32 table;
@@ -160,13 +160,13 @@ void draw_profile_tab(s32 top, s32 bottom)
     *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[17] + 12) = 4;
     *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[17] + 13) = 4;
     Text text(0);
-    viewer = *(s32 *)((u32)page_managers + current_page * 768);
+    viewer = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
     person = (Person *)screens.get_page_value(0);
     *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[4] + 4) = (s32)person;
     tab = screens.get_page_value(4);
     if (person->club_job != 2) {
         total_people = person_count;
-        person_index = *(s32 *)person;
+        person_index = person->id;
         if (person_index < total_people - 16 || person != 0 && person_index >= total_people) {
             if (tab == 2) {
                 report = ((ScoutManager *)*(s32 *)&scout_manager)->find_search_report(person);
@@ -366,7 +366,7 @@ void draw_profile_tab(s32 top, s32 bottom)
             do {
                 get_attribute_name(attribute_2, (char *)(pointer_3 - 100), 100, 0);
                 if (g_009cc270 != 0) {
-                    attribute_seen_by = get_attribute_seen_by((Person *)viewer, (Person *)*(s32 *)(*(u8 (*)[16])(s32)&whole_frame[4] + 4), attribute_2);
+                    attribute_seen_by = get_attribute_seen_by(viewer, (Person *)*(s32 *)(*(u8 (*)[16])(s32)&whole_frame[4] + 4), attribute_2);
                 } else {
                     attribute_seen_by = get_attribute_value((Person *)*(s32 *)(*(u8 (*)[16])(s32)&whole_frame[4] + 4), (Player *)*(s32 *)(*(s32 *)(*(u8 (*)[16])(s32)&whole_frame[4] + 4) + 97), attribute_2);
                 }
@@ -463,7 +463,7 @@ void draw_profile_tab(s32 top, s32 bottom)
                             goto L56_l;
                         }
                         if (arguments_4 == -2) {
-                            if (player != 0 && *(s32 *)player >= person_count) {
+                            if (player != 0 && player->id >= person_count) {
                                 print_to_text((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[27], g_0098ba0c);
                                 goto L56_l;
                             }
@@ -661,12 +661,12 @@ void draw_profile_tab(s32 top, s32 bottom)
                         *(s32 *)*(u8 (*)[8])(s32)&whole_frame[1] = 0;
                     } while (column < 4);
                 } else {
-                    value_6 = viewer;
+                    value_6 = (s32)viewer;
                 }
             L127_l:;
                 ;
                 manager = (Person *)*(s32 *)(*(u8 (*)[16])(s32)&whole_frame[4] + 4);
-                if (manager->non_player != 0 && (s8)(*(s8 *)(*(s32 *)manager * 79 + (s32)person_contract_index + 11) & 64) != 0 && manager->club_job == 1) {
+                if (manager->non_player != 0 && (s8)(*(s8 *)(manager->id * 79 + (s32)person_contract_index + 11) & 64) != 0 && manager->club_job == 1) {
                     *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[1] + 4) = (bottom - top) / here::fn_005e5cd0(2);
                     columns_2 = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[1] + 4);
                     value_7 = (u8)columns_2;
@@ -780,7 +780,7 @@ void draw_profile_tab(s32 top, s32 bottom)
                         } while (row_2 < value_7);
                     }
                 }
-                if ((s8)(*(s8 *)(*(s32 *)manager * 79 + (s32)person_contract_index + 11) & 64) == 0) {
+                if ((s8)(*(s8 *)(manager->id * 79 + (s32)person_contract_index + 11) & 64) == 0) {
                     if (manager->club_job != 1) {
                         manager = (Person *)*(s32 *)(*(u8 (*)[16])(s32)&whole_frame[4] + 4);
                     } else {

@@ -33,7 +33,7 @@ u32 is_saved_game_version_valid(char *path)
         return 0;
     }
     if (abs(*(s32 *)(u8 (*)[4456])(s32)joined_0) < 0x3e027) {
-        if (read_buffered((char *)(u32)((u8 *)(u8 (*)[4456])(s32)joined_0 + 516), 3952, 1, (char *)frame.result) != 1) {
+        if (read_buffered((char *)((u8 *)(u8 (*)[4456])(s32)joined_0 + 516), 3952, 1, (char *)frame.result) != 1) {
             split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
             print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x3a48, g_00a82408);
             format_text(message_title, load_error_title);
@@ -43,7 +43,7 @@ u32 is_saved_game_version_valid(char *path)
             return 0;
         }
         *(s32 *)((u8 *)(u8 (*)[8])(s32)&joined_0[4464] + 4) = 0;
-    } else if (read_buffered((char *)(u32)((u8 *)(u8 (*)[4456])(s32)joined_0 + 516), 3956, 1, (char *)frame.result) != 1) {
+    } else if (read_buffered((char *)((u8 *)(u8 (*)[4456])(s32)joined_0 + 516), 3956, 1, (char *)frame.result) != 1) {
         split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
         print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x3a55, g_00a82408);
         format_text(message_title, load_error_title);
@@ -52,5 +52,5 @@ u32 is_saved_game_version_valid(char *path)
         flush_buffered((u32)&frame.result);
         return 0;
     }
-    return strcmp(version_text(), (char *)(s8 *)((u8 *)(u8 (*)[4456])(s32)joined_0 + 2516)) == 0;
+    return strcmp(version_text(), (char *)((u8 *)(u8 (*)[4456])(s32)joined_0 + 2516)) == 0;
 }

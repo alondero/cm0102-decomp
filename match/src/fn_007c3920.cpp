@@ -16,11 +16,11 @@ u32 PlayerStats2::get_area_stats(Player *player, s8 area)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
     } else {
-        record = (Preferences *)(*(s32 *)player * 39 + this->season_records);
+        record = (Preferences *)(player->id * 39 + this->season_records);
         u32 value = area - 1;
         switch ((s32)value) {
         case 0:
-            stats_index = *(s32 *)record;
+            stats_index = record->id;
             break;
         case 1:
             stats_index = (s32)record->favourite_clubs[0];

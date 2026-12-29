@@ -26,7 +26,7 @@ void Discipline::save_discipline(char *save_name)
         return;
     }
     for (i = 0, count = 43; count != 0; i++, count--) {
-        rule_book = (RuleBook *)((*(s32 **)(s32)this)[i]);
+        rule_book = (RuleBook *)(*(s32 **)this)[i];
         if (rule_book != 0) {
             rule_book->save_rule_book((u32 *)&file);
         }

@@ -167,7 +167,7 @@ void repair_official_records()
             }
             *(s8 *)(official + 22 + 20) = value;
         }
-        *(Words2 *)(s32)frame.text = *(Words2 *)(s32)((Date *)frame.text_2)->set_date(1, 1, 1910, -1);
+        *(Words2 *)(s32)frame.text = *(Words2 *)((Date *)frame.text_2)->set_date(1, 1, 1910, -1);
         if (date_later((u32)frame.text, official + 22 - 10) != 0) {
             *(s16 *)(official + 22 - 8) = random_below(10) + 1960;
             *(s16 *)(official + 22 - 10) = random_below(300) + 1;

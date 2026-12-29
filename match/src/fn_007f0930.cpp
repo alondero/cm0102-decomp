@@ -46,11 +46,11 @@ void ScoLgeCup::start_new_season_2()
         REPORT_ERROR(sco_lge_cup_source, 641);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(sco_lge_cup_source, 648);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(sco_lge_cup_source, 655);
         return;
     }

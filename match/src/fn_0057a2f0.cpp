@@ -36,6 +36,6 @@ fn_0057a2f0::~fn_0057a2f0()
     child = (char *)*(u32 *)(self + 8u);
     if (child != 0) {
         ((T *)child)->fn_0049f450();
-        delete_object((s32)(void *)child);
+        delete_object((s32)child);
     }
 }

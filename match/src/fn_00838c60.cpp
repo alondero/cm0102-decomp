@@ -16,7 +16,7 @@ Person *find_free_manager_record()
         return 0;
     }
     s32 i = 0;
-    person = (Person *)((s32)&people[person_count] - 110);
+    person = &people[person_count - 1];
     while (i < 16) {
         if (person->classification == 0) {
             return person;

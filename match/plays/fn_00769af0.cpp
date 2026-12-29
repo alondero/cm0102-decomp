@@ -23,7 +23,7 @@ s16 NationAwards::award_competition_team(u32 competition_id, Club *award)
     char *competitions_2;
     s32 *competition;
     s8 competition_type;
-    index = *(s32 *)&competition_id;
+    index = competition_id;
     competition = (s32 *)*(s32 *)(g_00adadfc + index * 4);
     required_share = 0.6600000262260437;
     is_international = 0;
@@ -33,9 +33,9 @@ s16 NationAwards::award_competition_team(u32 competition_id, Club *award)
             is_international = 1;
         }
         entries = ((CompStats *)competition[2])->get_sorted_player_records(17, (u32)&competition_id, -1, -1);
-        entry_count = *(s32 *)&competition_id;
+        entry_count = competition_id;
         if (entry_count != 0) {
-            competitions_2 = (char *)(g_00adadfc);
+            competitions_2 = (char *)g_00adadfc;
             formation = 3;
             formation = 3;
             if (competitions_2 != 0) {
@@ -52,7 +52,7 @@ s16 NationAwards::award_competition_team(u32 competition_id, Club *award)
             team_award->clear_entries();
             do {
                 entry = entries;
-                for (i = 0; i < *(s32 *)&competition_id; i = i + 1, entry = entry + 45) {
+                for (i = 0; i < (s32)competition_id; i = i + 1, entry = entry + 45) {
                     person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(entry + 13 - 9) * 110);
                     games = *(u8 *)(entry + 13 - 1);
                     if (games - *(u8 *)(entry + 13) > (s16)(s32)(required_share * 3.0)) {

@@ -2,8 +2,8 @@
 
 void Finance2::add_expense_2(s32 amount)
 {
-    s32 self = (s32)this;
-    *(s32 *)(self + 144) += amount;
-    *(s32 *)(self + 304) += amount;
-    *(s64 *)self -= amount;
+    Finance2 *self = this;
+    self->field_90 += amount;
+    self->field_130 += amount;
+    self->field_0 -= amount;
 }

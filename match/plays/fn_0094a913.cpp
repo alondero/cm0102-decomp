@@ -18,7 +18,7 @@ extern "C" char *fn_0094a913(s32 value, char *result, s32 value_2)
     s32 value_6;
     if (is_general_format != 0) {
         value_6 = g_00de302c;
-        pointer = (s32 *)(g_00de3024);
+        pointer = (s32 *)g_00de3024;
         if (value_6 == value_2) {
             pointer_2 = (s8 *)((*pointer == 45) + value_6 + (s32)result);
             *pointer_2 = 48;

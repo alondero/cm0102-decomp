@@ -7,15 +7,15 @@ char *StaffRecords::release_memory()
 {
     u32 *self = (u32 *)this;
     char *eax;
-    u32 p = *self;
+    FileLlist *p = (FileLlist *)*self;
     if (p) {
-        ((FileLlist *)p)->destroy_file_list();
-        eax = delete_object((s32)(void *)p);
+        p->destroy_file_list();
+        eax = delete_object((s32)p);
     }
-    p = self[1];
+    p = (FileLlist *)self[1];
     if (p) {
-        ((FileLlist *)p)->destroy_file_list();
-        eax = delete_object((s32)(void *)p);
+        p->destroy_file_list();
+        eax = delete_object((s32)p);
     }
     eax = (char *)self[2];
     if (eax) {
@@ -25,9 +25,9 @@ char *StaffRecords::release_memory()
     if (eax) {
         eax = (char *)here::fn_009452ca((u32)eax);
     }
-    p = self[4];
+    p = (FileLlist *)self[4];
     if (p) {
-        eax = (char *)here::fn_009452ca(p);
+        eax = (char *)here::fn_009452ca((u32)p);
     }
     return eax;
 }

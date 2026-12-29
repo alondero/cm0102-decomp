@@ -51,7 +51,7 @@ u32 CompStats::close_stats_season(s32 save_history)
         s32 value_10 = *(s32 *)(book + 33);
         *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 28) = value_9;
         *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 24) = value_10;
-        ((ClubRecords2 *)(u32)(*(u8 (*)[67])(s32)&frame[11] + 32))->copy_match_record((ClubRecords2 *)(book + 41));
+        ((ClubRecords2 *)(*(u8 (*)[67])(s32)&frame[11] + 32))->copy_match_record((ClubRecords2 *)(book + 41));
         *(s32 *)(*(u8 (*)[67])(s32)&frame[11] + 63) = *(s32 *)(book + 72);
         ((ClubRecords2 *)(u32)*(u8 (*)[41])(s32)&frame[78])->copy_match_record((ClubRecords2 *)(book + 76));
         s32 value_11 = book + 107;

@@ -12,7 +12,7 @@ u32 HumanManager::set_pending_fixture(s32 fixture, Person *person)
             return 0;
         }
     }
-    s32 value = *(s32 *)person - person_count + 16;
+    s32 value = person->id - person_count + 16;
     if (value < 0 || value > this->manager_count - 1) {
         REPORT_ERROR(human_manager_source, 1753);
     } else {
@@ -21,12 +21,12 @@ u32 HumanManager::set_pending_fixture(s32 fixture, Person *person)
                 if (*(u16 *)(fixture + 42) == *(s16 *)&game_date && *(s16 *)(fixture + 40) == game_year && *(s8 *)(fixture + 63) == time_of_day && match_day != 0 && is_showing_scores == 0) {
                     return 0;
                 }
-                memcpy((s32 *)(value * 0xa6ef + *(s32 *)this + 0x9ad4), (s32 *)fixture, 79);
+                memcpy((s32 *)(value * 0xa6ef + this->field_0 + 0x9ad4), (s32 *)fixture, 79);
             } else {
                 return 0;
             }
         } else {
-            s32 value_2 = value * 0xa6ef + *(s32 *)this;
+            s32 value_2 = value * 0xa6ef + this->field_0;
             if (*(u16 *)(value_2 + 0x9afe) == *(s16 *)&game_date && *(s16 *)(value_2 + 0x9afc) == game_year && *(s8 *)(value_2 + 0x9b13) == time_of_day && match_day != 0 && is_showing_scores == 0) {
                 return 0;
             }

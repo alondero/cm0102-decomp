@@ -125,9 +125,9 @@ void draw_match_overview(s32 top, s32 bottom)
     footer_top = old_bottom - 35;
     *(s32 *)bottom = old_bottom - 40;
     if (match_day_2 != 0) {
-        if ((u32)text_buffer != 0) {
+        if (text_buffer != 0) {
             text_buffer[0] = 0;
-            value_34 = *(s32 *)(match_day_2 + 95) + 79;
+            value_34 = (s32)&((TacticsScreens2 *)*(s32 *)(match_day_2 + 95))->field_4f;
             if (page_value_2 == 4) {
                 if (*(s16 *)value_34 == 495) {
                     format_text(text_buffer, g_00a167ec);
@@ -199,7 +199,7 @@ void draw_match_overview(s32 top, s32 bottom)
         *(s32 *)top += 40;
         if (stats->field_53 == 0) {
             ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, *(s32 *)bottom - 54, 780, *(s32 *)bottom, 1, 0, 1, 0, 2, 0, -1);
-            here::fn_0053b640((s32)&clubs[*(s32 *)stats], stats->field_152, (u32)&whole_frame[16], (u32)&whole_frame[12]);
+            here::fn_0053b640((s32)&clubs[stats->field_0], stats->field_152, (u32)&whole_frame[16], (u32)&whole_frame[12]);
             here::fn_0053b640((s32)&clubs[stats->club_id], stats->field_777, (u32)&whole_frame[13], (u32)&whole_frame[15]);
             result_3 = screens.draw_label(150, *(s32 *)bottom - 45, 740, *(s32 *)bottom - 10, 48, grey_colour, 12, 1, light_grey_colour, 0, 1);
             screens.set_page_value(33, result_3, 0);
@@ -262,11 +262,11 @@ void draw_match_overview(s32 top, s32 bottom)
     arguments_2 = *(s8 *)(page_value + 69);
     if (arguments_2 > -1) {
         format_text((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[67], g_00a16714, arguments_2, *(s8 *)(page_value + 70));
-        strcat(text_buffer, (char *)(s8 *)(u32)*(u8 (*)[200])(s32)&whole_frame[67]);
+        strcat(text_buffer, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[67]);
         value_31 = *(s8 *)(page_value + 71);
         if (value_31 > -1) {
             format_text((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[67], g_00a166d4, *(s8 *)(page_value + 67), *(s8 *)(page_value + 68), value_31, *(s8 *)(page_value + 72));
-            strcat(text_buffer, (char *)(s8 *)(u32)*(u8 (*)[200])(s32)&whole_frame[67]);
+            strcat(text_buffer, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[67]);
         }
         if (stats->field_53 != 0) {
             if ((s8)(*(s8 *)(page_value + 56) & 32) != 0) {
@@ -286,7 +286,7 @@ void draw_match_overview(s32 top, s32 bottom)
                 format_text((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[67], g_00a1668c, arguments, value_30);
             }
         }
-        strcat(text_buffer, (char *)(s8 *)(u32)*(u8 (*)[200])(s32)&whole_frame[67]);
+        strcat(text_buffer, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[67]);
     }
 L62_l:;
     ;
@@ -295,7 +295,7 @@ L62_l:;
         value_29 = 125;
     }
     if (((Friendly *)(T *)g_00ae2c74)->is_friendly_competition((Competition *)*(s32 *)(page_value + 20)) == 0 && ((T *)reserve_fixture_manager)->fn_007e6f20(*(s32 *)(page_value + 20)) == 0) {
-        screens.draw_button(-value_29 + 780, *(s32 *)top, 780, *(s32 *)top + 20, 2, 0, 12, 1, pale_cyan_colour, text_buffer, 2021, ((u16)(*(s16 *)(page_value + 50) & 2047) | *(s32 *)*(s32 *)(page_value + 20) * 2048) * 2048 | (u16)(*(s16 *)(page_value + 48) & 2047));
+        screens.draw_button(-value_29 + 780, *(s32 *)top, 780, *(s32 *)top + 20, 2, 0, 12, 1, pale_cyan_colour, text_buffer, 2021, ((u16)(*(s16 *)(page_value + 50) & 2047) | ((Competition *)*(s32 *)(page_value + 20))->id * 2048) * 2048 | (u16)(*(s16 *)(page_value + 48) & 2047));
     } else {
         screens.draw_label(-value_29 + 780, *(s32 *)top, 780, *(s32 *)top + 20, 2, 0, 12, 1, pale_cyan_colour, text_buffer, 1);
     }
@@ -387,7 +387,7 @@ L62_l:;
                     value_21 = value_22 * 110;
                     if (matches_person_identity((Person *)(value_21 + *(s32 *)g_00ae23bc), club_4, club_3, common_index_2, comp_stats_2) != 0) {
                         if (*(s8 *)value_15 == 0) {
-                            club_id_2 = *(s32 *)stats;
+                            club_id_2 = stats->field_0;
                         } else {
                             club_id_2 = stats->club_id;
                         }
@@ -437,7 +437,7 @@ L62_l:;
                                         print_to_text(text_buffer, number_format, *(u8 *)(value_16 + 1) + 1);
                                     }
                                 } else {
-                                    strcpy(text_buffer, (char *)(s8 *)(u32)*(u8 (*)[200])(s32)&whole_frame[245]);
+                                    strcpy(text_buffer, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[245]);
                                 }
                                 *count_4 = 1;
                             }
@@ -539,7 +539,7 @@ L62_l:;
                 value_5 = value_6 * 110;
                 if (matches_person_identity((Person *)(value_5 + *(s32 *)g_00ae23bc), club_2, club, common_index, comp_stats) != 0) {
                     if (*pointer == 0) {
-                        club_id = *(s32 *)stats;
+                        club_id = stats->field_0;
                     } else {
                         club_id = stats->club_id;
                     }

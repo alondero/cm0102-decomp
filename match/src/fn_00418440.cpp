@@ -38,14 +38,14 @@ AwardShortlist *AwardShortlist::construct_awol_manager(char *save_file)
             *self = 0;
         }
         self[3] = allocate_zeroed(person_count, 1);
-        *self = (s32)(u32)(new fn_0068d020());
-        self[1] = (s32)(u32)(new fn_0068d020());
-        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+        *self = (s32)new fn_0068d020();
+        self[1] = (s32)new fn_0068d020();
+        linked_list = (LinkedList *)new fn_0068d020();
     } else {
         self[3] = allocate_zeroed(person_count, 1);
-        *self = (s32)(u32)(new fn_0068d020());
-        self[1] = (s32)(u32)(new fn_0068d020());
-        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+        *self = (s32)new fn_0068d020();
+        self[1] = (s32)new fn_0068d020();
+        linked_list = (LinkedList *)new fn_0068d020();
     }
 L23_l:;
     ;

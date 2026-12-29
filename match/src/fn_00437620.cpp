@@ -2,10 +2,10 @@
 
 BraRegParana *BraRegParana::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((BraRegParana *)self)->destroy_2();
+    BraRegParana *self = this;
+    self->destroy_2();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (BraRegParana *)self;
+    return self;
 }

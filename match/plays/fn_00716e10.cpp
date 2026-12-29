@@ -34,14 +34,14 @@ s8 MatchPl::discipline_for_offence(s32 severity)
     *(s8 *)decision = 0;
     if (roll_composure_check(5, 0) != 0) {
         if (random_below((s32)(20.0 - this->match_aggression)) == 0 && this->match_aggression >= 5.0) {
-            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20db, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x20db, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
             ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 5, severity);
             announce = 0;
             goto L25_l;
         }
     } else if (roll_composure_check(4, 0) != 0) {
         if (random_below((s32)(20.0 - this->match_aggression)) == 0 && this->match_aggression >= 5.0) {
-            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20da, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x20da, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
             ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 4, severity);
             announce = 0;
             goto L25_l;
@@ -49,26 +49,26 @@ s8 MatchPl::discipline_for_offence(s32 severity)
     } else {
         if (roll_composure_check(2, 0) != 0) {
             announce = 1;
-            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20e6, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x20e6, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
             ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 3, severity);
             goto L25_l;
         }
         if (roll_composure_check(2, 0) != 0) {
-            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20d8, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x20d8, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
             ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 2, severity);
             announce = 0;
             goto L25_l;
         }
         announce = 0;
         if (roll_composure_check(1, 0) != 0) {
-            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20d8, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x20d8, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
             ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 1, severity);
             announce = 0;
         }
         goto L25_l;
     }
     announce = 1;
-    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20e6, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+    ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x20e6, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
     ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 3, severity);
 L25_l:;
     ;
@@ -114,9 +114,9 @@ L25_l:;
                 }
             }
         }
-        ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x2109, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+        ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x2109, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
     }
-    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(event_id, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+    ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(event_id, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
     value_2 = *(s8 *)decision;
     if (value_2 == 3 || value_2 == 4) {
         ((MatchEng *)this->match_engine)->remove_player_from_pitch(this, 0);
@@ -166,7 +166,7 @@ L51_l:;
                                     match_engine_2->ball_row = 0;
                                 L70_l:;
                                     ;
-                                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x21b9, this->match_engine, -1, (s8)(this->team_side == 0), -1, -1, 0);
+                                    ((T *)((MatchEng *)this->match_engine)->commentary)->add_match_event(0x21b9, this->match_engine, -1, (s8)(this->team_side == 0), -1, -1, 0);
                                     match_engine_3 = (MatchEng *)this->match_engine;
                                     ball_row = match_engine_3->ball_row;
                                     *(s8 *)&decision[1] = match_engine_3->ball_column;
@@ -177,7 +177,7 @@ L51_l:;
                                         if (match_engine->restart_type == 6) {
                                             result = ((T *)match_engine->commentary)->add_match_event(0x21ba, (s32)match_engine, -1, (s8)(this->team_side == 0), -1, -1, 0);
                                         }
-                                        *(s8 *)(this->match_engine + 0x8eb2) = 7;
+                                        ((MatchEng *)this->match_engine)->restart_type = 7;
                                         return result;
                                     }
                                     return result_2;

@@ -30,8 +30,8 @@ void TransferManager::post_club_approach_news(TransferOffer *offer, s16 response
             value = -1;
         }
         ((NewsObject *)&news)->set_value(0, value);
-        ((NewsObject *)&news)->set_value(1, *(s32 *)buying_club);
-        ((NewsObject *)&news)->set_value(2, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(1, buying_club->id);
+        ((NewsObject *)&news)->set_value(2, person->id);
         ((NewsObject *)&news)->set_value(3, person->first_name->id);
         ((NewsObject *)&news)->set_value(4, person->second_name->id);
         ((NewsObject *)&news)->set_value(5, person->common_name->id);

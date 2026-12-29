@@ -15,7 +15,7 @@ u32 FixMan::save_fixture_file(s32 include_child)
     char *result;
     char *item;
     char *out;
-    u16 year = *(u16 *)&this->year;
+    u16 year = this->year;
     out = (char *)((s32)this + 0x1133);
     s32 fixture_count = 0;
     print_to_text(out, g_009cc238, year);
@@ -32,22 +32,22 @@ u32 FixMan::save_fixture_file(s32 include_child)
     for (s32 i = 0; i < 366; i++) {
         for (s32 j = 0; j < active_nation_count; j++) {
             {
-                ((Day *)(s32)this)[i].list[0][j]->cur = ((Day *)(s32)this)[i].list[0][j]->first;
-                while ((item = (char *)((LinkedList *)(T *)((Day *)(s32)this)[i].list[0][j])->next_item()) != 0) {
+                ((Day *)this)[i].list[0][j]->cur = ((Day *)this)[i].list[0][j]->first;
+                while ((item = (char *)((LinkedList *)(T *)((Day *)this)[i].list[0][j])->next_item()) != 0) {
                     write_file((s32)item, 79, 1, result);
                     fixture_count++;
                 }
             }
             {
-                ((Day *)(s32)this)[i].list[1][j]->cur = ((Day *)(s32)this)[i].list[1][j]->first;
-                while ((item = (char *)((LinkedList *)(T *)((Day *)(s32)this)[i].list[1][j])->next_item()) != 0) {
+                ((Day *)this)[i].list[1][j]->cur = ((Day *)this)[i].list[1][j]->first;
+                while ((item = (char *)((LinkedList *)(T *)((Day *)this)[i].list[1][j])->next_item()) != 0) {
                     write_file((s32)item, 79, 1, result);
                     fixture_count++;
                 }
             }
             {
-                ((Day *)(s32)this)[i].list[2][j]->cur = ((Day *)(s32)this)[i].list[2][j]->first;
-                while ((item = (char *)((LinkedList *)(T *)((Day *)(s32)this)[i].list[2][j])->next_item()) != 0) {
+                ((Day *)this)[i].list[2][j]->cur = ((Day *)this)[i].list[2][j]->first;
+                while ((item = (char *)((LinkedList *)(T *)((Day *)this)[i].list[2][j])->next_item()) != 0) {
                     write_file((s32)item, 79, 1, result);
                     fixture_count++;
                 }

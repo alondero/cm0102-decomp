@@ -7,7 +7,7 @@ s8 Comp::has_finished_all_stages()
     if (this->field_1c > -1) {
         return 0;
     }
-    if (((V10_0 *)(s32)this)->call(1, 1) == 0) {
+    if (((V10_0 *)this)->call(1, 1) == 0) {
         ;
         return 0;
     }

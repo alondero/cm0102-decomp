@@ -51,14 +51,14 @@ s32 NationAwards::award_top_three_rated(Date *date, Club *award, YearRatings3 *r
     for (s8 i = 0; i < 3; i++) {
         s32 club_id = -1;
         person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)((s32 *)found)[i] * 110);
-        s32 value = (s32)person;
+        Person *value = person;
         if (seen_list != 0) {
             seen_list->append_item((u32)&value, 4);
-            person = (Person *)value;
+            person = value;
         }
         club = person->club;
         if (club != 0) {
-            club_id = *(s32 *)club;
+            club_id = club->id;
         }
         forename = person->first_name;
         if (forename != 0) {
@@ -83,20 +83,20 @@ s32 NationAwards::award_top_three_rated(Date *date, Club *award, YearRatings3 *r
             *(s32 *)&winners_record[6] = surname_id;
             *(s32 *)&winners_record[10] = nickname_id;
             *(s32 *)&winners_record[22] = club_id;
-            *(s32 *)&winners_record[14] = *(s32 *)person;
+            *(s32 *)&winners_record[14] = person->id;
         } else {
             if (i == 1) {
                 *(s32 *)&winners_record[26] = forename_id;
                 *(s32 *)&winners_record[30] = surname_id;
                 *(s32 *)&winners_record[34] = nickname_id;
                 *(s32 *)&winners_record[46] = club_id;
-                *(s32 *)&winners_record[38] = *(s32 *)person;
+                *(s32 *)&winners_record[38] = person->id;
             } else {
                 *(s32 *)&winners_record[50] = forename_id;
                 *(s32 *)&winners_record[54] = surname_id;
                 *(s32 *)&winners_record[58] = nickname_id;
                 *(s32 *)&winners_record[70] = club_id;
-                *(s32 *)&winners_record[62] = *(s32 *)person;
+                *(s32 *)&winners_record[62] = person->id;
             }
         }
     }

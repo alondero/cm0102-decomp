@@ -45,15 +45,15 @@ void League::promote_second_division_clubs()
         candidate_count = 0;
         do {
             nation = club_2->nation;
-            if (nation != 0 && *(s32 *)nation == GERMANY) {
+            if (nation != 0 && nation->id == GERMANY) {
                 division_2 = club_2->division;
-                if (division_2 == 0 || *(s32 *)division_2 == value_5) {
+                if (division_2 == 0 || division_2->id == value_5) {
                     linked_club = get_linked_club(club_2, (Person *)&frame.out_info, 1);
                     value_5 = A_LOWER_DIVISION;
                     if (linked_club != 0 && frame.out_info == 0) {
                         division = linked_club->division;
                         if (division != 0) {
-                            value_7 = *(s32 *)division;
+                            value_7 = division->id;
                             if (value_7 == GERMAN_REGIONAL || value_7 == value_5) {
                                 goto L11_l;
                             }
@@ -79,7 +79,7 @@ void League::promote_second_division_clubs()
     value = 255;
     saved_count = candidate_count;
     do {
-        text = (char *)(g_00adadfc);
+        text = (char *)g_00adadfc;
         value_3 = GERMAN_REGIONAL;
         if (count_2 != -1) {
             value_4 = count_2;

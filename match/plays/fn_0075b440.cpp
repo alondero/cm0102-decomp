@@ -71,8 +71,8 @@ void Media::apply_plea_response(Person *person, Club *club, s8 response)
                     } else {
                         if (contract->field_3e > 1) {
                             if (this->entry_count > 0) {
-                                value_4 = *(s32 *)this;
-                                if (*(s32 *)(value_4 + 19) == 3048 && *(s16 *)(value_4 + 17) == *(s32 *)club && *(s32 *)(value_4 + 8) == 0) {
+                                value_4 = (s32)this->field_0;
+                                if (*(s32 *)(value_4 + 19) == 3048 && *(s16 *)(value_4 + 17) == club->id && *(s32 *)(value_4 + 8) == 0) {
                                     goto L36_l;
                                 }
                             }

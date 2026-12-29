@@ -5,7 +5,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 char *NationalTeams::format_club_call_up_news(s32 news, s32 full, CompText *comp_text)
 {
     u8 whole_frame[1112];
-    s32 self = (s32)this;
+    NationalTeams *self = this;
     s32 result;
     s8 value;
     char *result_2;

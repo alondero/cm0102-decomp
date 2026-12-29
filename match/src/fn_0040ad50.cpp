@@ -2,10 +2,10 @@
 
 AsiaClubChamp *AsiaClubChamp::scalar_delete(u32 flags)
 {
-    u32 self = (u32)this;
-    ((AsiaClubChamp *)self)->destroy_asia_club_champ();
+    AsiaClubChamp *self = this;
+    self->destroy_asia_club_champ();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (AsiaClubChamp *)self;
+    return self;
 }

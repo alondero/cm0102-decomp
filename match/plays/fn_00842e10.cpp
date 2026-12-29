@@ -53,8 +53,8 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
     Injury *injury;
     double number_2;
     s32 value_7;
-    s32 transfer_offer;
-    s32 player_value;
+    Club *transfer_offer;
+    Club *player_value;
     Club *asking_price;
     Club *club_2;
     Club *contract_club;
@@ -65,7 +65,7 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
     s32 current_injury_2;
     s32 value_9;
     double number_3;
-    s32 transfer_offer_2;
+    Club *transfer_offer_2;
     Club *asking_price_2;
     Club *club_3;
     s32 unused_5;
@@ -104,7 +104,7 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                 goto L127_l;
             }
         }
-        record = *(s32 *)club * 9 + (s32)this->club_budgets;
+        record = club->id * 9 + (s32)this->club_budgets;
         contract = contract_manager_2->find_contract(person);
         if (contract != 0) {
             contract_club = &clubs[(s32)contract->first_name];
@@ -112,11 +112,11 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
             contract_club = 0;
         }
         if (*(s8 *)(record + 4) == 1 && *(u8 *)(record + 8) < 100) {
-            text_2 = (char *)*(s32 *)this;
+            text_2 = this->field_0;
             if (text_2 != 0) {
-                *(s32 *)frame.text = *(s32 *)person;
+                *(s32 *)frame.text = person->id;
                 if (club != 0) {
-                    *(s32 *)&frame.text[4] = *(s32 *)club;
+                    *(s32 *)&frame.text[4] = club->id;
                 } else {
                     *(s32 *)&frame.text[4] = -1;
                 }
@@ -202,7 +202,7 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                                                 person_2 = (Person *)(*(s32 *)g_00ae23bc + value_4 * 110);
                                                 if (person_2->player != 0) {
                                                     budget = *(s32 *)(slot + 3);
-                                                    transfer_offer_2 = calculate_transfer_offer(club, person_2, (Person *)slot, (u32)&frame.value, budget, 1);
+                                                    transfer_offer_2 = (Club *)calculate_transfer_offer(club, person_2, (Person *)slot, (u32)&frame.value, budget, 1);
                                                     club_3 = club_of(person_2);
                                                     if (club_3 != 0) {
                                                         if (is_managed_by_human(club_3, 0, 1, 0, 0) != 0) {
@@ -213,7 +213,7 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                                                     } else {
                                                         asking_price_2 = 0;
                                                     }
-                                                    number_3 = 1.0 - (double)((s32)asking_price_2 - transfer_offer_2) / ((double)value_7 * *(double *)frame.text);
+                                                    number_3 = 1.0 - (double)((s32)asking_price_2 - (s32)transfer_offer_2) / ((double)value_7 * *(double *)frame.text);
                                                     if (number_3 < 0.01) {
                                                         number_3 = 0.01;
                                                     } else {
@@ -250,18 +250,18 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                                             person_2 = 0;
                                         L89_l:;
                                             ;
-                                            transfer_offer = calculate_transfer_offer(club, person, (Person *)slot, (u32)&frame.value_2, budget, 1);
+                                            transfer_offer = (Club *)calculate_transfer_offer(club, person, (Person *)slot, (u32)&frame.value_2, budget, 1);
                                             if (contract_club != 0) {
                                                 if (((Finance *)(T *)g_00ae2a38)->get_club_finances(contract_club) != 0 && *(s8 *)(((Finance *)(T *)g_00ae2a38)->get_club_finances(contract_club) + 357) == 1) {
                                                     if (is_managed_by_human(contract_club, 0, 1, 0, 0) != 0) {
-                                                        if (transfer_offer >= ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)contract_club, 0, -1, 0)) {
-                                                            player_value = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)contract_club, 0, -1, 0);
+                                                        if ((s32)transfer_offer >= ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)contract_club, 0, -1, 0)) {
+                                                            player_value = (Club *)((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)contract_club, 0, -1, 0);
                                                         } else {
                                                             goto L97_l;
                                                         }
                                                     } else {
-                                                        player_value = person->value;
-                                                        if (transfer_offer < player_value) {
+                                                        player_value = (Club *)person->value;
+                                                        if ((s32)transfer_offer < (s32)player_value) {
                                                             goto L97_l;
                                                         }
                                                     }
@@ -285,13 +285,13 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                                             if (club_2 != 0 && can_afford_to_approach_2 != 0 && (s32)club_2 < (s32)asking_price) {
                                                 asking_price = club_2;
                                             }
-                                            if (contract_club != 0 && can_afford_to_approach_2 == 0 && ((T *)this)->judge_transfer_bid((s32)contract_club, (s32)person, transfer_offer, (s32)club, (s32)asking_price, 0) == 2) {
+                                            if (contract_club != 0 && can_afford_to_approach_2 == 0 && ((T *)this)->judge_transfer_bid((s32)contract_club, (s32)person, (s32)transfer_offer, (s32)club, (s32)asking_price, 0) == 2) {
                                                 if (fee != -1) {
                                                 } else {
                                                     goto L126_l;
                                                 }
                                             } else {
-                                                number_2 = 1.0 - (double)((s32)asking_price - transfer_offer) / ((double)value_7 * *(double *)frame.text);
+                                                number_2 = 1.0 - (double)((s32)asking_price - (s32)transfer_offer) / ((double)value_7 * *(double *)frame.text);
                                                 if (number_2 < 0.01) {
                                                     number_2 = 0.01;
                                                 } else {
@@ -304,7 +304,7 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                                                 }
                                             L117_l:;
                                                 ;
-                                                injury = (Injury *)(g_00b63d28);
+                                                injury = (Injury *)g_00b63d28;
                                                 frame.value_2 = (s32)((double)frame.value_2 * number_2);
                                                 current_injury = injury->get_current_injury(person);
                                                 if (current_injury != 0) {
@@ -335,14 +335,14 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                                                         if (number < 0.9) {
                                                             number = 0.8999999761581421;
                                                         }
-                                                        finance = (Finance *)(g_00ae2a38);
+                                                        finance = (Finance *)g_00ae2a38;
                                                         squad_status = ((Bits1_4 *)(slot + 36))->field;
                                                         *(double *)&frame.text[16] = number * demanded_wage;
                                                         if ((double)((T *)finance->get_club_finances(club))->get_wage_limit_for_person((s32)person, squad_status) * 1.2 < *(double *)&frame.text[16]) {
                                                             break;
                                                         }
                                                     }
-                                                    *(s32 *)(slot + 15) = *(s32 *)person;
+                                                    *(s32 *)(slot + 15) = person->id;
                                                     if (person_2 != 0) {
                                                         update_shortlist_entry(person_2, club, 3, 0);
                                                     }

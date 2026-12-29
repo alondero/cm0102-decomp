@@ -13,7 +13,7 @@ ClubRecords2 *Friendly::create_friendly_pair(s32 club_a, s32 club_b, s8 count, s
     s32 unused_2;
     s32 count_left;
     s32 record_part;
-    record = (u32)(new New1);
+    record = (u32)new New1;
     if (record == 0) {
         REPORT_ERROR(friendly_source, 3792);
         result = 0;
@@ -39,7 +39,7 @@ ClubRecords2 *Friendly::create_friendly_pair(s32 club_a, s32 club_b, s8 count, s
             } while (count_left != 0);
         }
         if (this->day_list == 0) {
-            list = (LinkedList *)(u32)(new fn_0068d020());
+            list = (LinkedList *)new fn_0068d020();
             this->day_list = list;
             if (list == 0) {
                 REPORT_ERROR(friendly_source, 3819);

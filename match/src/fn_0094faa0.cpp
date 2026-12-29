@@ -4,6 +4,6 @@
 extern "C" u32 fn_0094faa0(s32 value, u32 value_2)
 {
     char text[12];
-    fn_00952128((u32)text, (u32)&value_2, *(s32 *)&value_2, 0, 0, 0, 0);
+    fn_00952128((u32)text, (u32)&value_2, (s32)value_2, 0, 0, 0, 0);
     return fn_0094fa5d((u32)text, value);
 }

@@ -13,18 +13,18 @@ void open_search_screen(u32 slot)
     if (iv == 0u) {
         return;
     }
-    esi = (char *)(u32)(new fn_008041c0(slot));
-    ((ScoutManager *)(s32)*(u32 *)&scout_manager)->set_search_session(esi, 0);
-    screens.set_page_value(0, (s32)(s8 *)esi, 0);
+    esi = (char *)new fn_008041c0(slot);
+    ((ScoutManager *)*(u32 *)&scout_manager)->set_search_session(esi, 0);
+    screens.set_page_value(0, (s32)esi, 0);
     screens.set_page_value(1, 0, 0);
     screens.set_page_value(2, 0, 0);
     screens.set_page_value(3, 0, 0);
     screens.set_page_value(4, 0, 0);
     screens.set_page_value(5, 0, 0);
     screens.set_page_value(6, 0, 0);
-    screens.set_page_value(7, (s32)(s8 *)1, 0);
-    screens.set_page_value(8, (s32)(s8 *)0xffffffffu, 0);
-    screens.set_page_value(9, (s32)(s8 *)0xffffffffu, 0);
-    screens.set_page_value(0xa, (s32)(s8 *)0xffffffffu, 0);
+    screens.set_page_value(7, (s32)1, 0);
+    screens.set_page_value(8, (s32)0xffffffffu, 0);
+    screens.set_page_value(9, (s32)0xffffffffu, 0);
+    screens.set_page_value(0xa, (s32)0xffffffffu, 0);
     screens.set_page_value(0xb, 0, 0);
 }

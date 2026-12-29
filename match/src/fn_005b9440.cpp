@@ -2,10 +2,10 @@
 
 FraCfa *FraCfa::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((FraCfa *)self)->free_league_tables();
+    FraCfa *self = this;
+    self->free_league_tables();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (FraCfa *)self;
+    return self;
 }

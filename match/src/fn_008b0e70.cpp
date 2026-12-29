@@ -6,10 +6,10 @@ struct T {
 
 u32 TrainingManager::save_current_schedule(char *arg)
 {
-    u32 self = (u32)this;
+    TrainingManager *self = this;
     HumanManager *receiver;
-    u32 index = (u32)(s32)*(s8 *)(self + 0x7d9u);
-    u32 result = ((TrainingSchedule *)(self + index * 155u + 0xfau))->save_schedule_file(arg);
+    u32 index = (u32)(s32)self->field_7d9;
+    u32 result = ((TrainingSchedule *)((u32)self + index * 155u + 0xfau))->save_schedule_file(arg);
     if (result == 0) {
         return 0;
     }

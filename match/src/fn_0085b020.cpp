@@ -44,7 +44,7 @@ L13_l:;
         competition_id = UEFA_CUP;
     }
     Message message(25, 0);
-    ((NewsObject *)&message)->set_value(0, *(s32 *)club);
+    ((NewsObject *)&message)->set_value(0, club->id);
     ((NewsObject *)&message)->set_value(1, competition_id);
     ((NewsObject *)&message)->set_value(2, phase);
     ((NewsObject *)&message)->set_value(3, 0);

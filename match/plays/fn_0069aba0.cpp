@@ -61,7 +61,7 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
     s32 manager_5;
     s16 value_15;
     s32 value_16;
-    if (((T *)&game_date)->fn_00456770(*(s32 *)&g_00dd6ec8, (s32)g_00dd6ecc) == 0 && (s8)(*(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 2) == 0 && (extra_check == 0 || remove_pending_job_offer(club) == 0) && *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) <= 0x10b3 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&club->manager->joined_club, (Person *)club->manager->joined_club.leap) >= 150) {
+    if (((T *)&game_date)->fn_00456770(*(s32 *)&g_00dd6ec8, (s32)g_00dd6ecc) == 0 && (s8)(*(s8 *)(club->id * 73 + (s32)this->club_records + 2) & 2) == 0 && (extra_check == 0 || remove_pending_job_offer(club) == 0) && *(s16 *)(club->id * 73 + (s32)this->club_records + 6) <= 0x10b3 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&club->manager->joined_club, (Person *)club->manager->joined_club.leap) >= 150) {
         manager_5 = (s32)club->manager;
         if (manager_5 != 0) {
             value_16 = *(s32 *)(manager_5 + 105);
@@ -80,13 +80,13 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
                 L17_l:;
                     ;
                     if (result_4 != 0) {
-                        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) = 0x10b3;
+                        *(s16 *)(club->id * 73 + (s32)this->club_records + 6) = 0x10b3;
                         return;
                     }
                 }
             }
         }
-        value_6 = *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6);
+        value_6 = *(s16 *)(club->id * 73 + (s32)this->club_records + 6);
         if (value_6 > 3500) {
             value_5 = 10;
         } else {
@@ -94,7 +94,7 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
         }
         division = club->division;
         if (division != 0) {
-            value_14 = *(s32 *)(g_00adadfc + *(s32 *)division * 4);
+            value_14 = *(s32 *)(g_00adadfc + division->id * 4);
             if (value_14 != 0) {
                 comp_stats = (CompStats *)*(s32 *)(value_14 + 8);
                 if (comp_stats != 0) {
@@ -111,9 +111,9 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
                         value_11 = 5;
                     L30_l:;
                         ;
-                        value_12 = *(s32 *)(g_00adadfc + *(s32 *)club->division * 4);
+                        value_12 = *(s32 *)(g_00adadfc + club->division->id * 4);
                         value_13 = *(s8 *)(value_12 + 191);
-                        if ((value_13 == 0 || *(u8 *)(club_record + 116) > value_13 || *(u8 *)(club_record + 4) <= -value_11 + 30) && (((V98_0 *)value_12)->call() == 0 || *(u8 *)(club_record + 116) > *(s8 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 190) || *(u8 *)(club_record + 4) <= -value_11 + 30)) {
+                        if ((value_13 == 0 || *(u8 *)(club_record + 116) > value_13 || *(u8 *)(club_record + 4) <= -value_11 + 30) && (((V98_0 *)value_12)->call() == 0 || *(u8 *)(club_record + 116) > *(s8 *)(*(s32 *)(g_00adadfc + club->division->id * 4) + 190) || *(u8 *)(club_record + 4) <= -value_11 + 30)) {
                             count_2 = 0;
                             count = 0;
                             value_9 = -club_record - 20;
@@ -211,14 +211,14 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
     L80_l:;
         ;
         if (club->manager != 0 && is_managed_by_human(club, 0, 1, 0, 0) == 0 && player_regen->get_retirement_flags(club->manager) == 0 && random_below(club->manager->pressure) == 0 && random_below(4) == 0) {
-            club_id_2 = *(s32 *)club;
+            club_id_2 = club->id;
             *(s32 *)&text[2] = club_id_2;
             *(s8 *)text = 2;
             sacking_reason_2 = pick_sacking_reason(club_id_2);
             pending_sackings_2 = this->pending_sackings;
             *(s8 *)&text[1] = sacking_reason_2;
             pending_sackings_2->append_item((u32)text, 6);
-            *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) | 2;
+            *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) | 2;
             return;
         }
         chairman = club->chairman;
@@ -231,14 +231,14 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
                     result_2 = 0;
                 }
                 if (result_2 > find_best_candidate_score(club, club->manager) + 450) {
-                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) = (s32)((double)*(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) * 0.9);
-                    text_3 = (char *)*(s32 *)this;
-                    value_4 = *(s32 *)club * 73;
+                    *(s16 *)(club->id * 73 + (s32)this->club_records + 6) = (s32)((double)*(s16 *)(club->id * 73 + (s32)this->club_records + 6) * 0.9);
+                    text_3 = this->club_records;
+                    value_4 = club->id * 73;
                     value_3 = value_4 + (s32)text_3 + 6;
                     if (*(s16 *)(value_4 + (s32)text_3 + 6) < 1) {
                         *(s16 *)value_3 = 1;
                     }
-                    if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 24), (Person *)*(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 28)) > 30) {
+                    if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(club->id * 73 + (s32)this->club_records + 24), (Person *)*(s32 *)(club->id * 73 + (s32)this->club_records + 28)) > 30) {
                         announce_board_statement(club, 1);
                     }
                     return;
@@ -261,7 +261,7 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
                     goto L123_l;
                 }
             } else {
-                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 24), (Person *)*(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 28)) > 14) {
+                if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(club->id * 73 + (s32)this->club_records + 24), (Person *)*(s32 *)(club->id * 73 + (s32)this->club_records + 28)) > 14) {
                     announce_board_statement(club, 2);
                 }
                 return;
@@ -275,14 +275,14 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
                     result = 0;
                 }
                 if (result > find_best_candidate_score(club, club->manager) + 450) {
-                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) = (s32)((double)*(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) * 0.9);
-                    text_2 = (char *)*(s32 *)this;
-                    value_2 = *(s32 *)club * 73;
+                    *(s16 *)(club->id * 73 + (s32)this->club_records + 6) = (s32)((double)*(s16 *)(club->id * 73 + (s32)this->club_records + 6) * 0.9);
+                    text_2 = this->club_records;
+                    value_2 = club->id * 73;
                     value = value_2 + (s32)text_2 + 6;
                     if (*(s16 *)(value_2 + (s32)text_2 + 6) < 1) {
                         *(s16 *)value = 1;
                     }
-                    if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 24), (Person *)*(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 28)) > 30) {
+                    if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(club->id * 73 + (s32)this->club_records + 24), (Person *)*(s32 *)(club->id * 73 + (s32)this->club_records + 28)) > 30) {
                         announce_board_statement(club, 1);
                     }
                     return;
@@ -308,13 +308,13 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
         non_player->current_reputation = current_reputation;
     L123_l:;
         ;
-        club_id = *(s32 *)club;
+        club_id = club->id;
         *(s32 *)&text[2] = club_id;
         *(s8 *)text = 1;
         sacking_reason = pick_sacking_reason(club_id);
         pending_sackings = this->pending_sackings;
         *(s8 *)&text[1] = sacking_reason;
         pending_sackings->append_item((u32)text, 6);
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) | 2;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) | 2;
     }
 }

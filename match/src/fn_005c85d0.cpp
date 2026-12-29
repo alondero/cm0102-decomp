@@ -18,10 +18,10 @@ u32 Friendly::free_friendly_day_list(s32 list)
         if (*(s8 *)(list + 8) > 0) {
             do {
                 s32 value = index * 5;
-                Date date = *(Date *)(s32 *)(value + (list + value * 4) + 9);
+                Date date = *(Date *)(value + (list + value * 4) + 9);
                 {
                 List list_2;
-                fixture_manager->collect_club_fixtures(*(s32 *)&date, *(s32 *)&date.year, *(s32 *)&date, *(s32 *)&date.year, *(s32 *)*(s32 *)list, (LinkedList *)&list_2, -1, -2, -1);
+                fixture_manager->collect_club_fixtures(*(s32 *)&date, *(s32 *)&date.year, *(s32 *)&date, *(s32 *)&date.year, ((Club *)*(s32 *)list)->id, (LinkedList *)&list_2, -1, -2, -1);
                 *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
                 s32 entry = ((LinkedList *)&list_2)->next_item();
                 if (entry != 0) {

@@ -20,7 +20,7 @@ s32 League::start_new_season_fifa_confed()
     s32 index = 0;
     if ((s32)this->current_stage >= 0) {
         do {
-            s32 group = ((s32 *)this->child_stages)[index];
+            League *group = (League *)((s32 *)this->child_stages)[index];
             if (group != 0) {
                 ((V0_0 *)group)->call(1);
             }
@@ -30,5 +30,5 @@ s32 League::start_new_season_fifa_confed()
     this->year += 2;
     this->current_stage = (Club *)-1;
     this->is_stage_created = 0;
-    return ((V8c_1 *)(s32)this)->call();
+    return ((V8c_1 *)this)->call();
 }

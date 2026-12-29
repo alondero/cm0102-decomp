@@ -30,7 +30,7 @@ s32 create_australian_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_00410e90(year, (s32)&competitions[AUSTRALIAN_NATIONAL_SOCCER_LEAGUE]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_00410e90(year, (s32)&competitions[AUSTRALIAN_NATIONAL_SOCCER_LEAGUE]);
     Date date(20, 6, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

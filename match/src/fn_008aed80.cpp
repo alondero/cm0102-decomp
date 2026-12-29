@@ -6,12 +6,12 @@ struct T {
 
 s32 Tcpip::receive_datagram(s8 *buffer, s32 length, void *from, s32 *from_length, u16 *index_out)
 {
-    u32 self = (u32)this;
+    Tcpip *self = this;
     if (!buffer || length <= 0 || !from) {
         return 0;
     }
     for (s16 index = 0; index < 20; ++index) {
-        u32 socket = ((u32 *)self)[index + 162];
+        u32 socket = self->broadcast_sockets[index];
         if (socket != 0xffffffffu) {
             s32 result = fn_00944c6a(socket, buffer, length, 0, from, from_length);
             *index_out = (u16)index;

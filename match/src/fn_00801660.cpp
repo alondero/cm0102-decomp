@@ -14,7 +14,7 @@ void Scrman::send_control_byte(s16 control, s8 value)
     if ((u32)(buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(*(s32 *)packet + buffer_position) = 8;
+        *(s8 *)(packet->field_0 + buffer_position) = 8;
         packet->buffer_position++;
     }
     s32 buffer_position_2 = packet->buffer_position;
@@ -28,13 +28,13 @@ void Scrman::send_control_byte(s16 control, s8 value)
     if ((u32)(buffer_position_3 + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(*(s32 *)packet + buffer_position_3) = 6;
+        *(s8 *)(packet->field_0 + buffer_position_3) = 6;
         packet->buffer_position++;
     }
     if ((u32)(packet->buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(*(s32 *)packet + packet->buffer_position) = value;
+        *(s8 *)(packet->field_0 + packet->buffer_position) = value;
         packet->buffer_position++;
     }
     s16 sender = *(s16 *)(this->current_seat * 768 + (s32)this + 2004);
@@ -48,7 +48,7 @@ void Scrman::send_control_byte(s16 control, s8 value)
         ((Display *)((s32)this + 0x132ea5))->receive_screen_message(connection, 0, packet);
         return;
     }
-    s32 value_2 = *(s32 *)packet;
+    s32 value_2 = packet->field_0;
     early_1 = this->field_3802;
     if (this->connection->send_packet(value_2, early_1, sender) == 0) REPORT_ERROR(scrman_source_2, 2817);
 }

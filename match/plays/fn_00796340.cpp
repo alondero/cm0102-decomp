@@ -116,7 +116,7 @@ void draw_staff_note_page()
         *(s32 *)frame.row += 1;
         frame.row[8] = count;
     } while (count < 3);
-    if (page_value != 0 && frame.row[6] != 0 && *(u16 *)&page_value->year > 1980) {
+    if (page_value != 0 && frame.row[6] != 0 && (u16)page_value->year > 1980) {
         page_value->format_long_weekday_date(text_buffer, 1000, 255);
         if (frame.row[7] == -1 && page_value_2 != 0) {
             ((SearchEditSession *)&screens)->add_button(reason_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 7, -1);

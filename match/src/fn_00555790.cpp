@@ -25,20 +25,20 @@ fn_00555790::~fn_00555790()
     }
     s32 count = 0;
     for (s32 left = 43; left != 0; left--) {
-        rule_book = (RuleBook *)((s32 *)*(s32 *)self)[count];
+        rule_book = (RuleBook *)((s32 *)self->id)[count];
         if (rule_book != 0) {
             rule_book->destroy_rule_book();
             delete_object((s32)rule_book);
         }
         count++;
     }
-    s32 value = *(s32 *)self;
+    s32 value = self->id;
     if (value != 0) {
         free_memory(value);
     }
-    s32 disliked_club_2 = (s32)self->disliked_clubs[2];
+    FileLlist *disliked_club_2 = (FileLlist *)self->disliked_clubs[2];
     if (disliked_club_2 != 0) {
-        ((FileLlist *)disliked_club_2)->destroy_file_list();
-        delete_object(disliked_club_2);
+        disliked_club_2->destroy_file_list();
+        delete_object((s32)disliked_club_2);
     }
 }

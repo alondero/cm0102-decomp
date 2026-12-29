@@ -20,7 +20,7 @@ s32 Cup::send_cup_progress_news(Club *club, s32 outcome, s32 outcome_data, s32 m
     if (((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)this->competition) != 0) {
         result = 0;
     } else {
-        prize = ((V44_0 *)((s32 *)*(s32 *)g_00adadfc)[*(s32 *)this->competition])->call((s32)club, outcome, outcome_data, (u32)&scope, match, extra);
+        prize = ((V44_0 *)((s32 *)*(s32 *)g_00adadfc)[this->competition->id])->call((s32)club, outcome, outcome_data, (u32)&scope, match, extra);
         if (prize == -1) {
             result = 0;
         } else {
@@ -28,8 +28,8 @@ s32 Cup::send_cup_progress_news(Club *club, s32 outcome, s32 outcome_data, s32 m
                 result = 0;
             } else {
                 Message news(16, 0);
-                ((NewsObject *)&news)->set_value(0, *(s32 *)club);
-                ((NewsObject *)&news)->set_value(1, *(s32 *)this->competition);
+                ((NewsObject *)&news)->set_value(0, club->id);
+                ((NewsObject *)&news)->set_value(1, this->competition->id);
                 ((NewsObject *)&news)->set_value(2, (s8)outcome);
                 ((NewsObject *)&news)->set_value(3, rate_match_result_for_club(club, match));
                 ((NewsObject *)&news)->set_value(4, prize);

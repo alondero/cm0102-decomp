@@ -29,7 +29,7 @@ s32 draw_line(s32 value, s32 y1, s32 value_2, s32 y2, s8 style, s16 colour)
                 if (frame.rect[1] == frame.rect[3]) {
                     s32 screen_surface_3 = screen_surface;
                     frame.values_2[0] = 108;
-                    result_3 = (char *)(((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_3 + 100))(screen_surface_3, (u32)frame.rect, (u32)frame.values_2, 33, 0));
+                    result_3 = (char *)((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_3 + 100))(screen_surface_3, (u32)frame.rect, (u32)frame.values_2, 33, 0);
                     if (result_3 == 0) {
                         s32 count_2 = frame.rect[0];
                         count = (s16 *)frame.values_2[9];
@@ -49,7 +49,7 @@ s32 draw_line(s32 value, s32 y1, s32 value_2, s32 y2, s8 style, s16 colour)
                     if (frame.rect[0] == frame.rect[2]) {
                         s32 screen_surface_4 = screen_surface;
                         frame.values_2[0] = 108;
-                        result_2 = (char *)(((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_4 + 100))(screen_surface_4, (u32)frame.rect, (u32)frame.values_2, 33, 0));
+                        result_2 = (char *)((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_4 + 100))(screen_surface_4, (u32)frame.rect, (u32)frame.values_2, 33, 0);
                         if (result_2 == 0) {
                             s32 count_3 = frame.rect[1];
                             pointer = (s16 *)frame.values_2[9];
@@ -74,7 +74,7 @@ s32 draw_line(s32 value, s32 y1, s32 value_2, s32 y2, s8 style, s16 colour)
                     s32 screen_surface_5 = screen_surface;
                     frame.values[2] = value_5;
                     frame.values_2[0] = 108;
-                    result = (char *)(((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_5 + 100))(screen_surface_5, (u32)frame.values, (u32)frame.values_2, 33, 0));
+                    result = (char *)((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_5 + 100))(screen_surface_5, (u32)frame.values, (u32)frame.values_2, 33, 0);
                     if (result == 0) {
                         if (abs(value_2 - value) < abs(y2 - y1)) {
                             if (y1 > y2) {

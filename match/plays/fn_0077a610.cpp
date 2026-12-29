@@ -21,7 +21,7 @@ s32 run_squad_update_click(s32 widget)
         slot = team->squad;
         for (s32 slots_left = 50; slots_left != 0; slots_left--) {
             member = *slot;
-            if (member != 0 && *(s32 *)member < person_count && (s8)(member->playing_squad & (is_youth != 0 ? 8 : 4)) != 0 && ((T *)&member->joined_nation)->fn_004a7f20(*(s32 *)&game_date, (s32)g_00ae2c94) != 0) {
+            if (member != 0 && member->id < person_count && (s8)(member->playing_squad & (is_youth != 0 ? 8 : 4)) != 0 && ((T *)&member->joined_nation)->fn_004a7f20(*(s32 *)&game_date, (s32)g_00ae2c94) != 0) {
                 competition_manager->add_call_up_news(member, team->nation, ((T *)competition_manager)->get_squad_type((s32)team, is_youth));
             }
             slot++;

@@ -26,7 +26,7 @@ void League::promote_swedish_regional_clubs()
             }
             division = club->division;
             if (division != 0 && club->nation != 0) {
-                s32 division_id = *(s32 *)division;
+                s32 division_id = division->id;
                 if (division_id == SWEDISH_SECOND_DIVISION_NORTH || division_id == SWEDISH_SECOND_DIVISION_EAST_GOTALAND || division_id == SWEDISH_SECOND_DIVISION_WEST_GOTALAND || division_id == SWEDISH_SECOND_DIVISION_EAST_SVEALAND || division_id == SWEDISH_SECOND_DIVISION_WEST_SVEALAND || division_id == SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND) {
                     ((s32 *)candidates)[(s16)count++] = (s32)club;
                 }

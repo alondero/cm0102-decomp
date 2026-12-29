@@ -9,7 +9,7 @@ s16 PlayerStats::count_career_appearances(Person *person)
         REPORT_ERROR(player_stats_source, 2891);
         return 0;
     }
-    if (*(s32 *)person >= person_count) {
+    if (person->id >= person_count) {
         return 0;
     }
     if (person->player == 0) {

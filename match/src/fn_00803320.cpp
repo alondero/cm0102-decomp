@@ -5,7 +5,7 @@ struct T {
 
 u32 T::get_selected_row(s16 list)
 {
-    s16 seat = *(s16 *)((s32)this + 0x382a);
+    s16 seat = ((Scrman *)this)->current_seat;
     if (*(s16 *)(seat * 768 + (s32)this + 2004) == 0) {
         s32 display = *(s32 *)(seat * 768 + (s32)this + 2044);
         if (list != -1) {

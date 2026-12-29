@@ -22,7 +22,7 @@ void TransferManager::complete_transfer(TransferOffer *offer)
     char *flags;
     s32 flag_ptr;
     s32 link;
-    s32 other_offer;
+    TransferOffer *other_offer;
     s8 other_stage;
     LinkedList *linked_offers;
     s8 stage;
@@ -133,19 +133,19 @@ void TransferManager::complete_transfer(TransferOffer *offer)
     }
 L42_l:;
     ;
-    if (*(u8 *)&offer->refusal_count < 3) {
+    if ((u8)offer->refusal_count < 3) {
         goto L56_l;
     }
 L43_l:;
     ;
-    linked_offers = (LinkedList *)*(s32 *)offer;
+    linked_offers = offer->field_0;
     if (linked_offers != 0) {
         linked_offers->field_a = linked_offers->field_2;
-        link = ((LinkedList *)*(s32 *)offer)->next_item();
+        link = offer->field_0->next_item();
         if (link != 0) {
             do {
-                other_offer = ((s32 *)*(s32 *)this)[*(s32 *)link];
-                other_stage = *(s8 *)(other_offer + 44);
+                other_offer = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)link];
+                other_stage = other_offer->status;
                 if (other_stage != 2 && other_stage != 3 && other_stage != 20) {
                     if (other_stage != 15) {
                         if (other_stage != 16 && other_stage != 4) {
@@ -160,12 +160,12 @@ L43_l:;
                 }
             L52_l:;
                 ;
-                if (*(u8 *)(other_offer + 46) < 3) {
+                if ((u8)other_offer->refusal_count < 3) {
                     goto L56_l;
                 }
             L53_l:;
                 ;
-                link = ((LinkedList *)*(s32 *)offer)->next_item();
+                link = offer->field_0->next_item();
             } while (link != 0);
         }
     }

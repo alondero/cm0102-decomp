@@ -2,10 +2,10 @@
 
 FraCup *FraCup::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((FraCup *)self)->free_fra_cup_tables();
+    FraCup *self = this;
+    self->free_fra_cup_tables();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (FraCup *)self;
+    return self;
 }

@@ -18,7 +18,7 @@ fn_0076a710::~fn_0076a710()
         rankings->destroy_fifa_rankings();
         delete_object((s32)rankings);
     }
-    s32 match_list = *(s32 *)self;
+    s32 match_list = (s32)self->field_0;
     if (match_list != 0) {
         ((CompScreens *)match_list)->delete_all_items();
         delete_object(match_list);

@@ -49,10 +49,10 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
         REPORT_ERROR(wc_south_american_league_source, 974);
         return;
     }
-    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)(s32)&this->field_49)->field;
-    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)(s32)&this->field_4a)->field;
+    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_49)->field;
+    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_4a)->field;
     comp = this->competition;
-    comp_id = *(s32 *)comp;
+    comp_id = comp->id;
     *(s32 *)&frame.fixture[20] = (s32)comp;
     comp_year = this->year;
     *(s32 *)frame.fixture = comp_id;
@@ -106,14 +106,14 @@ L9_l:;
     fixtures = g_00dd7ef4;
     *(s32 *)&frame.fixture[16] = *(s32 *)*(s32 *)&frame.fixture[32];
     fixtures->assign_match_stadium(0, (u32)frame.fixture, -1);
-    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&g_00dd6ec8;
+    *(Words2 *)(s32)frame.text = *(Words2 *)&g_00dd6ec8;
     if (date_earlier((u32)frame.text, (u32)&date) != 0) {
         frame.fixture[67] = -1;
         frame.fixture[68] = -1;
     }
     fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
     if (frame.fixture[67] != -1) {
-        ((V4_0 *)(s32)this)->call((u32)frame.fixture, 0);
+        ((V4_0 *)this)->call((u32)frame.fixture, 0);
         group_index = frame.fixture[66];
         if (group_index == -1) {
             clear_table(0);

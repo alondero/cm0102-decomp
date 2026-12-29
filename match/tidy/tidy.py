@@ -145,8 +145,9 @@ def search():
     return off
 
 
-def run(sources: dict[int, tuple[str, bool]], out: Path, rounds: int = 60, only_polish: bool = False) -> dict[int, dict]:
-    """Tidy each (source, exact?) and write what came out."""
+def run(sources: dict[int, tuple[str, bool]], out: Path, rounds: int = 60, only_polish: bool = False, emitting_with: tuple | None = None, compiling_with: tuple = (match.in_background, ())) -> dict[int, dict]:
+    """Tidy each (source, exact?) and write what came out. `emitting_with`: another (emitter, its start, arguments of that)."""
+    emitter, start, arguments = emitting_with or (emit, begin, (only_polish,))
     report, active, best = {}, {}, {}
     found: dict[int, dict[frozenset, str]] = collections.defaultdict(dict)          # the good texts, by the sites left off
     for old in (*out.glob("src/fn_*.cpp"), *out.glob("plays/fn_*.cpp")):           # from an earlier run
@@ -155,18 +156,20 @@ def run(sources: dict[int, tuple[str, bool]], out: Path, rounds: int = 60, only_
     for va in sources:
         g = search()
         active[va] = g, next(g)
-    with ProcessPoolExecutor(WORKERS, initializer=begin, initargs=(only_polish,)) as emitting, ProcessPoolExecutor(WORKERS, initializer=match.in_background) as compiling:
+    with ProcessPoolExecutor(WORKERS, initializer=start, initargs=arguments) as emitting, ProcessPoolExecutor(WORKERS, initializer=compiling_with[0], initargs=compiling_with[1]) as compiling:
         for turn in range(rounds):
             if not active:
                 break
             begun = time.time()
             jobs = [(va, sources[va][0], off) for va, (_, offs) in active.items() for off in offs]
-            emitted = list(emitting.map(emit, jobs, chunksize=1 if len(jobs) < 6000 else 4))
+            emitted = list(emitting.map(emitter, jobs, chunksize=1 if len(jobs) < 6000 else 4))
             said: dict[tuple, tuple[bool, str]] = {}
             texts: dict[int, dict[str, None]] = collections.defaultdict(dict)
             for (va, _, _), (text, _, why) in zip(jobs, emitted):
                 if text is None:
                     said[va, None] = False, why
+                elif text == sources[va][0] and compiling_with[0] is match.in_background:                    # nothing to ask the compiler
+                    said[va, text] = True, ""
                 else:
                     texts[va][text] = None
             # each batch holds a function once, since a file is named after it

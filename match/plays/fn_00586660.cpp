@@ -19,7 +19,7 @@ s16 Comp::list_entrants(s32 out_list, s8 filter)
             do {
                 s32 value = this->entry_records + count * 6;
                 s32 value_2 = *(s32 *)value;
-                if (*(s32 *)(value_2 + 475) == *(s32 *)this->competition && *(s8 *)(value + 4) != 7) {
+                if (*(s32 *)(value_2 + 475) == this->competition->id && *(s8 *)(value + 4) != 7) {
                     ((s32 *)list)[result_3++] = value_2;
                 }
                 count++;
@@ -39,7 +39,7 @@ s16 Comp::list_entrants(s32 out_list, s8 filter)
             if (this->entry_count > 0) {
                 do {
                     s32 value_3 = *(s32 *)(this->entry_records + count_2 * 6);
-                    if (*(s32 *)(value_3 + 475) == *(s32 *)this->competition) {
+                    if (*(s32 *)(value_3 + 475) == this->competition->id) {
                         ((s32 *)list)[result_2++] = value_3;
                     }
                     count_2++;
@@ -59,7 +59,7 @@ s16 Comp::list_entrants(s32 out_list, s8 filter)
                 if (this->entry_count > 0) {
                     do {
                         s32 value_4 = *(s32 *)(this->entry_records + count_3 * 6);
-                        if (*(s32 *)(value_4 + 475) == *(s32 *)this->competition) {
+                        if (*(s32 *)(value_4 + 475) == this->competition->id) {
                             ((s32 *)list)[result++] = value_4;
                         }
                         count_3++;

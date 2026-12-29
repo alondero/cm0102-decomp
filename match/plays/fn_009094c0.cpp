@@ -60,10 +60,10 @@ void UsaMls::create_playoff_round()
         teams->disliked_clubs[2] = (Club *)*(s32 *)(*(u8 (*)[68])(s32)&whole_frame[4] + 2);
         teams->disliked_clubs[0] = (Club *)*(s32 *)(*(u8 (*)[68])(s32)&whole_frame[4] + 8);
         teams->favourite_clubs[1] = (Club *)*(s32 *)(*(u8 (*)[68])(s32)&whole_frame[4] + 14);
-        *(s32 *)teams = *(s32 *)(*(u8 (*)[68])(s32)&whole_frame[4] + 20);
-        s32 rounds = ((V3c_0 *)(s32)this)->call(2, (u32)whole_frame, (u32)&whole_frame[2], 0);
-        s32 cup = (u32)(new fn_00522e00((s32)this, 8, (s32)teams, *whole_frame, (s32)this->competition, rounds, this->year, 2, 1, whole_frame[2], 18, 1, 0, 0, 0));
-        *(s32 *)(this->stages + 8) = cup;
+        teams->id = *(s32 *)(*(u8 (*)[68])(s32)&whole_frame[4] + 20);
+        s32 rounds = ((V3c_0 *)this)->call(2, (u32)whole_frame, (u32)&whole_frame[2], 0);
+        Cup *cup = (Cup *)new fn_00522e00((s32)this, 8, (s32)teams, *whole_frame, (s32)this->competition, rounds, this->year, 2, 1, whole_frame[2], 18, 1, 0, 0, 0);
+        *(s32 *)(this->stages + 8) = (s32)cup;
         free_memory(rounds);
         playoff = (Cup *)*(s32 *)(this->stages + 8);
         if (playoff == 0) {

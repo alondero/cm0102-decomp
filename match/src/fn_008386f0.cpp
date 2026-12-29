@@ -35,7 +35,7 @@ u32 build_competition_index()
             }
         }
         group += 18;
-    } while ((s32)group < (s32)(u32)g_00b64744);
+    } while ((s32)group < (s32)g_00b64744);
     ((Friendly *)*(s32 *)g_00ae2c74)->fill_friendly_competitions();
     return 1;
 }

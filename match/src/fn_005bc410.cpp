@@ -29,6 +29,6 @@ s32 League::set_up_rules_fra_first()
     s32 value = FRENCH_SECOND_DIVISION;
     this->field_20 = value;
     this->field_52 = 2;
-    this->fixture_list = (char *)(((V3c_0 *)(s32)this)->call(-1, (s32)&this->round_count, (s32)&this->competition_name_id, 0));
+    this->fixture_list = (char *)((V3c_0 *)this)->call(-1, (s32)&this->round_count, (s32)&this->competition_name_id, 0);
     return 1;
 }

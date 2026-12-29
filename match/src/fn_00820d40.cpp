@@ -20,7 +20,7 @@ void open_new_manager_name_screen()
             REPORT_ERROR(setup_source, 0x39b3);
         } else {
             i = 0;
-            manager = (Person *)((s32)&people[person_count] - 110);
+            manager = &people[person_count - 1];
             while (i < 16) {
                 if (manager->classification == 0) {
                     goto L7_l;
@@ -33,9 +33,9 @@ void open_new_manager_name_screen()
     L7_l:;
         ;
         *(s32 *)((u32)page_managers + current_page * 768) = (s32)manager;
-        *(s8 *)manager->first_name = 0;
-        *(s8 *)manager->second_name = 0;
-        *(s8 *)manager->common_name = 0;
+        manager->first_name->name[0] = 0;
+        manager->second_name->name[0] = 0;
+        manager->common_name->name[0] = 0;
         manager->date_of_birth.set_day_month_year(1, 0, 1966, -1);
         manager->year_of_birth = 35;
         language = get_current_language();

@@ -30,15 +30,15 @@ void ManagerManager::announce_manager_exit(Person *person, s8 reason, s8 detail,
     Nation *nation;
     Person *chairman;
     if (person != 0 && club != 0) {
-        Day when = *(Day *)(s32)&g_00dd6ec8;
-        if (!(when > *(Day *)(s32)&game_date) && reason != 5) {
+        Day when = *(Day *)&g_00dd6ec8;
+        if (!(when > *(Day *)&game_date) && reason != 5) {
             Message news(0x1770, 0);
-            ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&news)->set_value(0, person->id);
             ((NewsObject *)&news)->set_value(1, person->first_name->id);
             ((NewsObject *)&news)->set_value(2, person->second_name->id);
             ((NewsObject *)&news)->set_value(3, person->common_name->id);
             ((NewsObject *)&news)->set_value(4, reason);
-            ((NewsObject *)&news)->set_value(5, *(s32 *)club);
+            ((NewsObject *)&news)->set_value(5, club->id);
             ((NewsObject *)&news)->set_value(7, kind);
             chairman = club->chairman;
             if (chairman != 0) {
@@ -51,7 +51,7 @@ void ManagerManager::announce_manager_exit(Person *person, s8 reason, s8 detail,
                 ((NewsObject *)&news)->set_value(10, -1);
             }
             ((NewsObject *)&news)->set_value(11, detail);
-            if (*(s32 *)person >= person_count - 16) {
+            if (person->id >= person_count - 16) {
                 *(s8 *)next_slot = 13;
                 ((NewsObject *)&news)->set_text_value(13, (s32)person->first_name, (u32)next_slot);
                 ((NewsObject *)&news)->set_value(12, *(s8 *)next_slot);

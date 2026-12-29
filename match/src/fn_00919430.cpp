@@ -24,16 +24,16 @@ void League::start_new_season_wc_europe_league()
     if (compstats != 0) {
         compstats->close_stats_season(1);
     }
-    if (this->year < *(u16 *)&game_year) {
+    if (this->year < (u16)game_year) {
         do {
             this->year += 4;
-        } while (this->year < *(u16 *)&game_year);
+        } while (this->year < (u16)game_year);
     }
     this->is_stage_created = 0;
     this->has_marked_runners_up = 0;
     collect_entrants_wc_europe_league();
     for (s32 i = 0; i <= (s32)this->current_stage; i++) {
-        s32 stage = ((s32 *)this->child_stages)[i];
+        League *stage = (League *)((s32 *)this->child_stages)[i];
         if (stage != 0) {
             ((V0_0 *)stage)->call(1);
         }
@@ -57,9 +57,9 @@ void League::start_new_season_wc_europe_league()
     }
     this->child_stages = (char *)allocate((s32)this->stage * 4);
     this->current_stage = (Club *)-1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(wc_europe_league_source, 874);
         return;
     }
-    this->match_list = (LinkedList *)(s32)(u32)(new fn_0068d020());
+    this->match_list = (LinkedList *)new fn_0068d020();
 }

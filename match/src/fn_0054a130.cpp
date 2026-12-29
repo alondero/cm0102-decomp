@@ -2,7 +2,7 @@
 
 s32 Date::set_day_month_year(s16 day_of_month_2, s8 month_index_2, u16 year_number, s32 weekday_wanted)
 {
-    s32 self = (s32)this;
+    Date *self = this;
     if (day_of_month_2 < 1 || day_of_month_2 > 31) {
         {
             char file_type[256];
@@ -29,16 +29,16 @@ s32 Date::set_day_month_year(s16 day_of_month_2, s8 month_index_2, u16 year_numb
         left_button_down = 0;
         month_index_2 = 0;
     }
-    *(s16 *)(self + 2) = year_number;
+    self->year = year_number;
     if (year_number % 2 != 1 && year_number % 4 == 0 && (year_number % 100 != 0 || year_number % 400 == 0)) {
-        *(s32 *)(self + 4) = 1;
-        *(s16 *)self = ((s16 *)leap_month_starts)[month_index_2] + day_of_month_2;
+        self->leap = 1;
+        self->day = ((s16 *)leap_month_starts)[month_index_2] + day_of_month_2;
     } else {
-        *(s32 *)(self + 4) = 0;
-        *(s16 *)self = ((s16 *)month_start_days)[month_index_2] + day_of_month_2;
+        self->leap = 0;
+        self->day = ((s16 *)month_start_days)[month_index_2] + day_of_month_2;
     }
     if ((s16)weekday_wanted != -1) {
-        s32 result = ((Date *)self)->move_to_weekday(weekday_wanted, (Date *)self);
+        s32 result = self->move_to_weekday(weekday_wanted, self);
         return result;
     }
     return weekday_wanted;

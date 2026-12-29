@@ -25,7 +25,7 @@ void League::start_new_season_euro_champ()
         stats->close_stats_season(1);
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 group = ((s32 *)this->child_stages)[index];
+        League *group = (League *)((s32 *)this->child_stages)[index];
         if (group != 0) {
             ((V0_1 *)group)->call(1);
         }
@@ -36,7 +36,7 @@ void League::start_new_season_euro_champ()
     free_memory((s32)this->qualified);
     this->qualified = 0;
     init_qualified_clubs();
-    if (((V8c_2 *)(s32)this)->call() == 0) {
+    if (((V8c_2 *)this)->call() == 0) {
         REPORT_ERROR(euro_champ_source, 643);
         return;
     }

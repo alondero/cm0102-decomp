@@ -17,8 +17,8 @@ s32 Friendly2::is_club_free_on_date(s32 club, s32 date)
     s32 offset = (s8)(*(s8 *)club - this->field_af) * 105 + (s32)this;
     if (*(s32 *)(offset + 177) != 0) {
         date_b = (Date *)(offset + 181);
-        *(Words2 *)(s32)text = *(Words2 *)date;
-        if (date_later((u32)text, (u32)&((T *)date_b)->fn_0054c8e0(7)) != 0 && (((((((*(Words2 *)(s32)text = *(Words2 *)date)))))), date_earlier((u32)text, (u32)&((T *)date_b)->add_days_to_date(7)) != 0)) {
+        *(Words2 *)text = *(Words2 *)date;
+        if (date_later((u32)text, (u32)&((T *)date_b)->fn_0054c8e0(7)) != 0 && (*(Words2 *)text = *(Words2 *)date, date_earlier((u32)text, (u32)&((T *)date_b)->add_days_to_date(7)) != 0)) {
             return 1;
         }
     }

@@ -40,7 +40,7 @@ s32 League::award_club_outcome_rus_prm(Club *club, s32 outcome, s8 stage, s32 pl
         }
         this->field_e6 = 0;
         this->is_finished = 0;
-        ((V94_0 *)(s32)this)->call();
+        ((V94_0 *)this)->call();
         this->is_finished = 1;
     }
 L21_l:;

@@ -21,9 +21,9 @@ void ScoutManager::mark_interest_dismissed(Person *person, Club *club)
         }
     }
     s32 count = this->interest_count;
-    *(s32 *)((u8 *)&held8t14 + 4) = *(s32 *)person;
+    *(s32 *)((u8 *)&held8t14 + 4) = person->id;
     interests = this->interests;
-    *(s32 *)&held8t14 = *(s32 *)club;
+    *(s32 *)&held8t14 = club->id;
     s32 found = here::fn_00946464((u32)&held8t14, (s32)interests, count, 17, (u32)compare_interests);
     if (found != 0) {
         ((ClubRecords2 *)(found + 8))->copy_date((Date *)(u32)&Date(27, 4, 1969, -1));

@@ -4,7 +4,7 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 u32 League::create_qualifying_group_gre_cup(s32 group)
 {
-    s32 self = (s32)this;
+    League *self = this;
     u8 frame[4];
     s32 value;
     s32 value_2;
@@ -30,14 +30,14 @@ u32 League::create_qualifying_group_gre_cup(s32 group)
         do {
             value_4 += 44;
             count_2--;
-            *count = *(s32 *)(value_4 + *(s32 *)(self + 238) - 44);
+            *count = *(s32 *)(value_4 + (s32)self->entry_list - 44);
             count++;
         } while (count_2 != 0);
         left_button_down_2 = 0;
-        ((s32 *)*(s32 *)(self + 12))[group] = (s32)(u32)(new fn_0068b100(self, 4, members, 1, *(s32 *)(self + 4), teams, value_3, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, (u32)&value, *(s16 *)(self + 64), group, value_2, *(s8 *)(self + 81), 1, 0, *(s16 *)(self + 217), -1, 0, 2));
+        ((s32 *)self->child_stages)[group] = (s32)new fn_0068b100((s32)self, 4, members, 1, (s32)self->competition, teams, value_3, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (u32)&value, self->year, group, value_2, self->field_51, 1, 0, self->field_d9, -1, 0, 2);
         free_memory(members);
         free_memory(teams);
-        league = (League *)((s32 *)*(s32 *)(self + 12))[group];
+        league = (League *)((s32 *)self->child_stages)[group];
         if (league == 0) {
             {
                 char file_name_2[256];
@@ -51,7 +51,7 @@ u32 League::create_qualifying_group_gre_cup(s32 group)
             return result;
         } else {
             league->send_group_draw_news();
-            *(s32 *)(self + 48) = group;
+            self->current_stage = (Club *)group;
             result = 1;
             return result;
         }

@@ -57,7 +57,7 @@ s32 MatchEng::add_full_time_commentary(s32 team)
             return this->commentary->add_match_event(0x2171, this, -1, team_index, -1, -1, 0);
         }
     }
-    has_club_league_table_2 = has_club_league_table(*(s32 *)this->fixture);
+    has_club_league_table_2 = has_club_league_table(this->fixture->id);
     if (has_club_league_table_2 != 0) {
         fixture_4 = this->fixture;
         if ((s8)team_index != 0) {
@@ -65,7 +65,7 @@ s32 MatchEng::add_full_time_commentary(s32 team)
         } else {
             favourite_staff = fixture_4->favourite_staff[0];
         }
-        has_club_league_table_2 = ((League *)*(s32 *)(g_00adadfc + *(s32 *)fixture_4 * 4))->has_won_title(favourite_staff, fixture_4);
+        has_club_league_table_2 = ((League *)*(s32 *)(g_00adadfc + fixture_4->id * 4))->has_won_title(favourite_staff, fixture_4);
         if (has_club_league_table_2 == 0) {
             goto L15_l;
         }
@@ -147,8 +147,8 @@ L15_l:;
                     }
                 }
             }
-            if (has_club_league_table(*(s32 *)this->fixture) != 0) {
-                has_won_title_2 = ((League *)*(s32 *)(g_00adadfc + *(s32 *)this->fixture * 4))->has_won_title(this->fixture->favourite_staff[0], this->fixture);
+            if (has_club_league_table(this->fixture->id) != 0) {
+                has_won_title_2 = ((League *)*(s32 *)(g_00adadfc + this->fixture->id * 4))->has_won_title(this->fixture->favourite_staff[0], this->fixture);
                 if (has_won_title_2 != 0) {
                     return has_won_title_2;
                 }

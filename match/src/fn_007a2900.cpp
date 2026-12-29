@@ -26,7 +26,7 @@ u32 Physio::get_days_needed_to_judge(Person *physio, Person *player)
                     } else {
                         base_days = physio_ability > 80 ? 40 : 55;
                     }
-                    return (*(s32 *)physio + *(s32 *)player) % 35 + base_days + 30;
+                    return (physio->id + player->id) % 35 + base_days + 30;
                 }
             }
             REPORT_ERROR(physio_source, 858);

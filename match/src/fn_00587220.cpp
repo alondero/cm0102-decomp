@@ -11,12 +11,12 @@ void post_scout_watching_news(Person *person, Club *club)
     if (person != 0 && person->player != 0 && person->club != 0 && club != 0) {
         s32 result = random_below(3);
         Message message(4029, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&message)->set_value(0, person->id);
         ((NewsObject *)&message)->set_value(1, person->first_name->id);
         ((NewsObject *)&message)->set_value(2, person->second_name->id);
         ((NewsObject *)&message)->set_value(3, person->common_name->id);
-        ((NewsObject *)&message)->set_value(4, *(s32 *)club);
-        ((NewsObject *)&message)->set_value(5, *(s32 *)person->club);
+        ((NewsObject *)&message)->set_value(4, club->id);
+        ((NewsObject *)&message)->set_value(5, person->club->id);
         ((NewsObject *)&message)->set_value(6, result);
         if (here::fn_00547770((s32)club, (u32)&game_date) != 0) {
             injury = (Injury *)*(s32 *)g_00b63d28;

@@ -19,9 +19,9 @@ TrainingManager *TrainingManager::get_player_schedule(Person *person)
                 club = 0;
             }
             manager = club->manager;
-            if (manager != 0 && *(s32 *)manager >= person_count - 16) {
+            if (manager != 0 && manager->id >= person_count - 16) {
                 if (((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) == 2) {
-                    s32 manager_index = person_count - *(s32 *)manager - 1;
+                    s32 manager_index = person_count - manager->id - 1;
                     if (manager_index >= 0 && manager_index < 16) {
                         return (TrainingManager *)((s32)this + manager_index * 1550 + 1240);
                     }
@@ -37,8 +37,8 @@ TrainingManager *TrainingManager::get_player_schedule(Person *person)
                     left_button_down = 0;
                     return 0;
                 }
-                s8 schedule = *(s8 *)((s32)this->player_schedules + *(s32 *)person->player * 6);
-                s32 idx = person_count - *(s32 *)manager - 1;
+                s8 schedule = *(s8 *)((s32)this->player_schedules + person->player->id * 6);
+                s32 idx = person_count - manager->id - 1;
                 if (idx >= 0 && idx < 16) {
                     if (schedule < 0 || schedule >= 10) {
                         schedule = 1;
@@ -61,7 +61,7 @@ TrainingManager *TrainingManager::get_player_schedule(Person *person)
         if (((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) == 2) {
             return this;
         }
-        return (TrainingManager *)(*(s8 *)((s32)this->player_schedules + *(s32 *)person->player * 6) * 155 + (s32)this);
+        return (TrainingManager *)(*(s8 *)((s32)this->player_schedules + person->player->id * 6) * 155 + (s32)this);
     }
     {
         char file_name_3[256];

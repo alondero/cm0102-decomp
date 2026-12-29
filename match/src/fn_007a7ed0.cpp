@@ -8,7 +8,7 @@ u32 PlayerRegen::find_retirement(Person *person, s32 international_only)
     i = 0;
     if (this->retirement_count > 0) {
         while (i < this->retirement_count) {
-            if (*(s32 *)person == *(s32 *)record) {
+            if (person->id == *(s32 *)record) {
                 if (international_only != 0) {
                     if (*(s8 *)(record + 24) == 8) {
                         return record;

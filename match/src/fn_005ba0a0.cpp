@@ -19,8 +19,8 @@ u32 FraCup::set_up_rules_2()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 0;
-    vtable = (u8 *)(*(u8 **)base);
-    *(u32 *)(base + 28) = *(u32 *)&SPANISH_FIRST_DIVISION;
+    vtable = *(u8 **)base;
+    *(u32 *)(base + 28) = SPANISH_FIRST_DIVISION;
     *(u32 *)(base + 32) = 0xffffffffu;
     *(u16 *)(base + 217) = 0x43;
     u32 call_result = ((V3c_0 *)self)->call(-1, (void *)(base + 169), (void *)(base + 58), 0);

@@ -9,13 +9,13 @@ void ManagerManager::post_manager_tenure_news(Club *club)
     char text[8];
     s32 days_as_manager;
     Person *manager;
-    *(Words2 *)(s32)text = *(Words2 *)(s32)&g_00dd6ec8;
+    *(Words2 *)text = *(Words2 *)&g_00dd6ec8;
     if (date_later((u32)text, (u32)&game_date) == 0) {
         Message message(0x1772, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)club);
+        ((NewsObject *)&message)->set_value(0, club->id);
         manager = club->manager;
         if (manager != 0) {
-            days_as_manager = *(u16 *)&game_year * 365 + game_date.day - *(u16 *)&manager->joined_club.year * 365 - manager->joined_club.day;
+            days_as_manager = (u16)game_year * 365 + game_date.day - (u16)manager->joined_club.year * 365 - manager->joined_club.day;
         } else {
             days_as_manager = 100;
         }

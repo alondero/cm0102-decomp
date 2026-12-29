@@ -12,7 +12,7 @@ u8 TransferManager::build_refusal_reasons(s32 current_club, s32 bidding_club, u3
     s8 reason_count;
     s8 is_domestic;
     s32 same_nation;
-    s32 continent;
+    Continent *continent;
     Nation *nation;
     Nation *nation_2;
     Competition *division;
@@ -117,9 +117,9 @@ L39_l:;
             if ((reason_flags & 0x2000000) != 0 && bidding_club > -1) {
                 nation = clubs[bidding_club].nation;
                 if (nation != 0) {
-                    continent = (s32)nation->continent;
+                    continent = nation->continent;
                     if (continent != 0) {
-                        format_text((char *)((u32)frame.out + reason_count * 250), g_00a9de08, *(s8 *)(continent + 30), *(s8 *)(continent + 30), continent + 4);
+                        format_text((char *)((u32)frame.out + reason_count * 250), g_00a9de08, continent->field_1e, continent->field_1e, (s32)continent->name);
                         goto L71_l;
                     }
                 }

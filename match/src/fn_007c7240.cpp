@@ -15,7 +15,7 @@ s32 Plot::add_plot_point(s32 series_index, s32 value, s32 value_2)
         left_button_down = 0;
         return result;
     }
-    if (*(s32 *)(*(s32 *)this + series_index * 18 + 8) >= *(s32 *)(*(s32 *)this + series_index * 18 + 4)) {
+    if (*(s32 *)(this->field_0 + series_index * 18 + 8) >= *(s32 *)(this->field_0 + series_index * 18 + 4)) {
         {
             char file_name_2[256];
             {
@@ -28,9 +28,9 @@ s32 Plot::add_plot_point(s32 series_index, s32 value, s32 value_2)
         left_button_down = 0;
         return result_2;
     }
-    *(s32 *)(*(s32 *)(*(s32 *)this + series_index * 18) + *(s32 *)(*(s32 *)this + series_index * 18 + 8) * 8) = value;
-    *(s32 *)(*(s32 *)(*(s32 *)this + series_index * 18) + *(s32 *)(*(s32 *)this + series_index * 18 + 8) * 8 + 4) = value_2;
-    s32 value_3 = *(s32 *)this;
+    *(s32 *)(*(s32 *)(this->field_0 + series_index * 18) + *(s32 *)(this->field_0 + series_index * 18 + 8) * 8) = value;
+    *(s32 *)(*(s32 *)(this->field_0 + series_index * 18) + *(s32 *)(this->field_0 + series_index * 18 + 8) * 8 + 4) = value_2;
+    s32 value_3 = this->field_0;
     *(s32 *)(series_index * 18 + value_3 + 8) += 1;
     return series_index * 18 + value_3 + 8;
 }

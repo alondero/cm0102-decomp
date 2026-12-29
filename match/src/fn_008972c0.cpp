@@ -33,7 +33,7 @@ s8 Tactics::find_shirt_of_player(Club *club, Person *person, s32 reserve)
     }
     s32 i = 0;
     while (i < 20) {
-        if (*(s32 *)((s32)this->club_tactics + slot * 145 + i * 4 + 2) == *(s32 *)person) {
+        if (*(s32 *)((s32)this->club_tactics + slot * 145 + i * 4 + 2) == person->id) {
             return i;
         }
         i++;

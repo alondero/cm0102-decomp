@@ -31,7 +31,7 @@ fn_00662b30_00662d70::fn_00662b30_00662d70(s16 year, s32 competition)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(jap_j1_source, 98);
                     } else {
-                        comp_stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = comp_stats;
                         if (comp_stats == 0) {
                             REPORT_ERROR(jap_j1_source, 105);

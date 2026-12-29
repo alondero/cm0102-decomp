@@ -15,7 +15,7 @@ void TransferManager::post_work_permit_news(TransferOffer *offer, Nation *nation
     s8 club_count_2 = collect_interested_clubs(offer, 15, (u32)clubs_2, 30);
     if (club_count_2 != 0) {
         Message news(4020, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
@@ -29,7 +29,7 @@ void TransferManager::post_work_permit_news(TransferOffer *offer, Nation *nation
         ((NewsObject *)&news)->set_value(6, (s32)offer->fee);
         ((NewsObject *)&news)->set_value(7, offer->field_2f);
         ((NewsObject *)&news)->set_value(8, ((TransferOffer2 *)offer)->get_total_value(0, 0, 0, 1));
-        ((NewsObject *)&news)->set_value(9, *(s32 *)nation);
+        ((NewsObject *)&news)->set_value(9, nation->id);
         ((NewsObject *)&news)->set_value(10, offer->status);
         ((NewsObject *)&news)->set_value(11, (s32)offer->offer_id);
         ((NewsObject *)&news)->set_value(12, (s32)offer->field_24);

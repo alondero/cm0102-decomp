@@ -7,7 +7,7 @@ s32 ItalyRules::check_italy_transfer(Club *club, Person *person, Club *from_club
     s32 deadline_flag = 0;
     if (is_window_open(date, (u32)&deadline_flag) != 0) {
         if (*(s8 *)(deadline_flag + 1) == 1) {
-            counts = (s8 *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332));
+            counts = (s8 *)(club->id * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332));
             if (from_club == 0) {
                 if (counts[1] >= 1) {
                     if (reason != 0) {

@@ -227,7 +227,7 @@ void draw_cup_draw_view(s32 stage, s32 top, s32 bottom)
                         if (value_18 == 1) {
                             division_3 = club_3->division;
                             if (division_3 != 0) {
-                                if (*(s32 *)(g_00adadfc + *(s32 *)division_3 * 4) != 0) {
+                                if (*(s32 *)(g_00adadfc + division_3->id * 4) != 0) {
                                     ((SearchEditSession *)&screens)->add_button(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, division_3->code, 2000, (s32)division_3);
                                 } else {
                                     ((SearchEditSession *)&screens)->add_label(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, empty_text);
@@ -407,7 +407,7 @@ void draw_cup_draw_view(s32 stage, s32 top, s32 bottom)
                     if (value_13 == 1) {
                         division_2 = club_2->division;
                         if (division_2 != 0) {
-                            if (*(s32 *)(g_00adadfc + *(s32 *)division_2 * 4) != 0) {
+                            if (*(s32 *)(g_00adadfc + division_2->id * 4) != 0) {
                                 ((SearchEditSession *)&screens)->add_button(table, 8, row, 48, navy_colour, 12, 1, light_grey_colour, division_2->code, 2000, (s32)division_2);
                             } else {
                                 ((SearchEditSession *)&screens)->add_label(table, 8, row, 48, navy_colour, 12, 1, light_grey_colour, empty_text);
@@ -511,7 +511,7 @@ void draw_cup_draw_view(s32 stage, s32 top, s32 bottom)
                             if (value_9 == 1) {
                                 division = club->division;
                                 if (division != 0) {
-                                    if (*(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+                                    if (*(s32 *)(g_00adadfc + division->id * 4) != 0) {
                                         ((SearchEditSession *)&screens)->add_button(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, division->code, 2000, (s32)division);
                                     } else {
                                         ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, empty_text);

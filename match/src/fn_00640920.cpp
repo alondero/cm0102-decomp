@@ -26,6 +26,6 @@ fn_00640920::~fn_00640920()
     owned = (CompStats *)self[2];
     if (owned != 0) {
         ((T *)owned)->fn_0049f450();
-        delete_object((s32)(void *)owned);
+        delete_object((s32)owned);
     }
 }

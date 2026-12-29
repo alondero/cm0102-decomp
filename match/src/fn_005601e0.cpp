@@ -11,6 +11,6 @@ void Display::write_word(u16 value)
         left_button_down = 0;
         return;
     }
-    *(s16 *)(this->buffer_position + *(s32 *)this) = value;
+    *(s16 *)(this->buffer_position + this->field_0) = value;
     this->buffer_position += 2;
 }

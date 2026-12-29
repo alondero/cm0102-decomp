@@ -9,7 +9,7 @@ s8 Cup::update_for_date_intertoto_cup(s32 date, s32 news)
     s16 count = 0;
     if (*(s32 *)((s32)this + 178) == 0) {
         s32 value = 1;
-        if (((V10_0 *)(s32)this)->call(0, 1) != 0) {
+        if (((V10_0 *)this)->call(0, 1) != 0) {
             s32 value_2 = *(s32 *)(g_00adadfc + UEFA_CUP * 4);
             if (value_2 == 0) {
                 REPORT_ERROR(intertoto_cup_source, 670);

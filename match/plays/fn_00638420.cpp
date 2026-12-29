@@ -38,7 +38,7 @@ void IreLgeCup::rank_entrants()
         } while (value_2 < this->entrant_count);
     }
     here::fn_00945333(teams, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)(s32)this)->call(7, (u32)&frame.value, (u32)&frame.part_e, 0);
+    s32 rounds = ((V3c_0 *)this)->call(7, (u32)&frame.value, (u32)&frame.part_e, 0);
     s16 value_3 = frame.value - 1;
     if (value_3 >= 0) {
         s32 value_4 = value_3;

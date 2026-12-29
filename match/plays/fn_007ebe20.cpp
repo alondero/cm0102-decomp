@@ -10,7 +10,7 @@ void League::move_russian_clubs()
     s32 clubs_2;
     Competition *competition;
     Competition *competitions_2;
-    s32 lower_league;
+    WcAsiaLeague *lower_league;
     Competition *competition_2;
     Competition *competition_3;
     s32 total;
@@ -36,7 +36,7 @@ void League::move_russian_clubs()
     competition_5 = &competitions_2[RUSSIAN_SECOND_DIVISION_VOLGA];
     competition = &competitions_2[RUSSIAN_SECOND_DIVISION_URAL];
     competition_4 = &competitions_2[RUSSIAN_SECOND_DIVISION_EAST];
-    lower_league = *(s32 *)(g_00adadfc + RUSSIAN_FIRST_DIVISION * 4);
+    lower_league = (WcAsiaLeague *)*(s32 *)(g_00adadfc + RUSSIAN_FIRST_DIVISION * 4);
     clubs_2 = allocate(club_count * 4);
     if (clubs_2 == 0) {
         REPORT_ERROR(rus_prm_source, 701);
@@ -94,9 +94,9 @@ void League::move_russian_clubs()
                 entry++;
             } while (j < total);
         }
-        relegate_club((Club *)*(s32 *)((WcAsiaLeague *)lower_league)->get_team_entry(*(s16 *)(lower_league + 62) - 1), competition_3, 1);
-        relegate_club((Club *)*(s32 *)((WcAsiaLeague *)lower_league)->get_team_entry(*(s16 *)(lower_league + 62) - 2), competition_2, 1);
-        relegate_club((Club *)*(s32 *)((WcAsiaLeague *)lower_league)->get_team_entry(*(s16 *)(lower_league + 62) - 3), competition, 1);
+        relegate_club((Club *)*(s32 *)lower_league->get_team_entry(lower_league->team_count - 1), competition_3, 1);
+        relegate_club((Club *)*(s32 *)lower_league->get_team_entry(lower_league->team_count - 2), competition_2, 1);
+        relegate_club((Club *)*(s32 *)lower_league->get_team_entry(lower_league->team_count - 3), competition, 1);
         free_memory(clubs_2);
         return;
     }

@@ -150,7 +150,7 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
             } else {
                 potential_score = 0;
             }
-            value_19 = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field - 1;
+            value_19 = (s8)((Bits4_4 *)&contract->short_name[23])->field - 1;
             switch ((s32)value_19) {
             case 0:
                 number_11 = (double)ability_score;
@@ -210,7 +210,7 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
                     current_ability = player_data->current_ability;
                     if (current_ability > 145) {
                         non_player_2 = coach->non_player;
-                        if (non_player_2 != 0 && non_player_2->current_ability > (s16)(*(s32 *)player % 40 + 80)) {
+                        if (non_player_2 != 0 && non_player_2->current_ability > (s16)(player->id % 40 + 80)) {
                             number_14 = (double)ability_score;
                             if (number_14 < (double)target_rating * 0.9) {
                                 ability_score = (s32)(number_14 * 1.15);
@@ -220,7 +220,7 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
                     }
                     if (current_ability > 125) {
                         non_player = coach->non_player;
-                        if (non_player != 0 && non_player->current_ability > (s16)(*(s32 *)player % 40 + 80)) {
+                        if (non_player != 0 && non_player->current_ability > (s16)(player->id % 40 + 80)) {
                             number_13 = (double)ability_score;
                             if (number_13 < (double)target_rating * 0.8) {
                                 ability_score = (s32)(number_13 * 1.1);
@@ -274,7 +274,7 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
             }
         L93_l:;
             ;
-            value_15 = *(u8 *)&contract->short_name[23] >> 4;
+            value_15 = (u8)contract->short_name[23] >> 4;
             if (value_15 > 0) {
                 if (value_15 > 2) {
                     if (value_15 == 3 && (coach->pressure < 10 || coach->determination < 10)) {

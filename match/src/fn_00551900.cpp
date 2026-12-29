@@ -2,10 +2,10 @@
 
 DenFirst *DenFirst::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((DenFirst *)self)->destroy_den_league();
+    DenFirst *self = this;
+    self->destroy_den_league();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (DenFirst *)self;
+    return self;
 }

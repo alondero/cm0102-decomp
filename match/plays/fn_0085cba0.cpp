@@ -135,13 +135,13 @@ u32 StadiumObject::estimate_attendance(Preferences *fixture, s32 breakdown)
             *(double *)value_18 = *(double *)value_18 + 2.0;
         }
         if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)competition) == 0) {
-            text = (char *)(g_00adadfc);
+            text = (char *)g_00adadfc;
             if (text != 0) {
                 disliked_club_7 = (Competition *)fixture->disliked_clubs[1];
-                if (((s32 *)text)[*(s32 *)disliked_club_7] != 0) {
+                if (((s32 *)text)[disliked_club_7->id] != 0) {
                     reserve_fixture_manager_2 = reserve_fixture_manager;
                     if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->fn_007e6f20((s32)disliked_club_7) == 0) {
-                        pointer = (s8 *)*(s32 *)(g_00adadfc + *(s32 *)fixture->disliked_clubs[1] * 4);
+                        pointer = (s8 *)*(s32 *)(g_00adadfc + fixture->disliked_clubs[1]->id * 4);
                         if (pointer[67] != 2) {
                             number_10 = (double)(s8)(*(s8 *)(fixture + 1) - pointer[60]);
                             if (number_10 < -6.0) {
@@ -438,7 +438,7 @@ u32 StadiumObject::estimate_attendance(Preferences *fixture, s32 breakdown)
             if (favourite_staff_5 != 0) {
                 division_2 = favourite_staff_5->division;
                 if (disliked_club_6 == division_2) {
-                    value_17 = *(s32 *)(g_00adadfc + *(s32 *)division_2 * 4);
+                    value_17 = *(s32 *)(g_00adadfc + division_2->id * 4);
                     if (value_17 != 0) {
                         comp_stats = (CompStats *)*(s32 *)(value_17 + 8);
                         if (comp_stats != 0) {

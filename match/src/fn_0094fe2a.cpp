@@ -14,9 +14,9 @@ extern "C" s32 fn_0094fe2a(u32 index)
         if (!result) {
             goto done_l;
         }
-        *(u32 *)&g_00de2f90 = result;
+        g_00de2f90 = result;
     }
-    *(u32 *)&error_number = 9;
+    error_number = 9;
     result = -1;
 done_l:
     return result;

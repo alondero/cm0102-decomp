@@ -25,7 +25,7 @@ void draw_ban_appeal_confirm()
     s32 person_index = screens.get_page_value(4);
     s8 match_count = screens.get_page_value(5);
     s16 week_count = screens.get_page_value(6);
-    person = (Person *)(s32)&(*(R **)g_00ae23bc)[person_index];
+    person = (Person *)&(*(R **)g_00ae23bc)[person_index];
     club = person->club != 0 ? person->club : clubs;
     set_person_background(person, 0, 0);
     draw_menubar(4, 0);

@@ -2,12 +2,12 @@
 
 u32 Injury::get_jadedness(s32 index)
 {
-    u32 self = (u32)this;
+    Injury *self = this;
     char *base;
-    u32 count = *(u32 *)&person_count;
+    u32 count = person_count;
     if (index >= (s32)count) {
         return 0;
     }
-    base = (char *)*(u32 *)self;
+    base = self->field_0;
     return (u32)(s32)*(s16 *)((u32)base + index * 31u + 12u);
 }

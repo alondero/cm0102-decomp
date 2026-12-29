@@ -67,10 +67,10 @@ s8 Discipline::describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s3
         }
     L21_l:;
         ;
-        ((V10_0 *)((s32 *)*(s32 *)this)[value_2])->call((s32)out_text, size, style);
+        ((V10_0 *)((s32 *)this->field_0)[value_2])->call((s32)out_text, size, style);
     L32_l:;
         ;
-        pointer = (s8 *)((s32 *)*(s32 *)this)[value_2];
+        pointer = (s8 *)((s32 *)this->field_0)[value_2];
         value_6 = pointer[4];
         if (value_6 == 1) {
             return 9;

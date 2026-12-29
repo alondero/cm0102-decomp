@@ -18,7 +18,7 @@ u32 League::make_fixture_list()
         char fixture[80];
         u8 unused_3[548];
     } frame;
-    s32 self = (s32)this;
+    League *self = this;
     s32 value_2;
     s32 value_3;
     s32 result;
@@ -105,13 +105,13 @@ u32 League::make_fixture_list()
     char **count_9;
     s32 value_65;
     value_11 = -1;
-    team_slots = *(s16 *)(self + 62) % 2 + *(s16 *)(self + 62);
+    team_slots = self->team_count % 2 + self->team_count;
     count_5 = 0;
     frame.value = 0;
     Date date;
     NEVER_SET(*(s32 *)&frame.fixture[40], 0x40);
     value_65 = team_slots * 4 + 4;
-    *(s32 *)(self + 221) = 0;
+    self->is_finished = 0;
     schedule = allocate_object(value_65);
     if (schedule == 0) {
         REPORT_ERROR(league_source, 1020);
@@ -134,32 +134,32 @@ u32 League::make_fixture_list()
             } while (count_8 <= team_slots);
             count_5 = 0;
         }
-        ((League *)self)->build_round_robin_grid(schedule, team_slots);
-        competition_2 = (Competition *)*(s32 *)(self + 4);
+        self->build_round_robin_grid(schedule, team_slots);
+        competition_2 = self->competition;
         if ((s32)competition_2 != count_5) {
-            value_64 = *(s32 *)competition_2;
+            value_64 = competition_2->id;
             if (value_64 == FIFA_WORLD_CUP || value_64 == EUROPEAN_FOOTBALL_CHAMPIONSHIP) {
                 goto L11_l;
             }
         }
-        ((League *)self)->shuffle_fixture_order(team_slots);
+        self->shuffle_fixture_order(team_slots);
     L11_l:;
         ;
-        competition = (Competition *)*(s32 *)(self + 4);
-        value_63 = *(s16 *)(self + 58);
-        value_62 = *(s32 *)competition;
+        competition = self->competition;
+        value_63 = self->competition_name_id;
+        value_62 = competition->id;
         *(s32 *)&frame.fixture[20] = (s32)competition;
-        value_61 = *(s16 *)(self + 64);
+        value_61 = self->year;
         *(s16 *)&frame.fixture[50] = value_63;
-        value_60 = *(s16 *)(self + 171);
+        value_60 = self->field_ab;
         *(s16 *)&frame.fixture[77] = *(s16 *)&frame.fixture[77] & 0xfbff;
         *(s32 *)frame.fixture = value_62;
-        value_59 = *(s8 *)(self + 196);
+        value_59 = self->field_c4;
         *(s16 *)&frame.fixture[44] = value_61;
-        value_58 = *(s16 *)(self + 219);
+        value_58 = self->field_db;
         *(s16 *)&frame.fixture[56] = value_60;
         frame.fixture[58] = value_59;
-        value_57 = *(s8 *)(self + 68);
+        value_57 = self->group_index;
         *(s16 *)&frame.fixture[54] = value_58;
         *(s16 *)&frame.fixture[48] = count_5;
         frame.fixture[67] = -1;
@@ -178,21 +178,21 @@ u32 League::make_fixture_list()
         frame.fixture[62] = 0;
         frame.fixture[59] = -1;
         ((V7c_0 *)self)->call((u32)frame.fixture);
-        ((ClubRecords2 *)&date)->copy_date((Date *)(u32)&Date(*(s16 *)(*(s32 *)(self + 186) + *(s16 *)(self + 169) * 65 - 65), (s16)(*(s16 *)(*(s32 *)(self + 186) + *(s16 *)(self + 169) * 65 - 63) + *(s16 *)(self + 64))));
-        value_56 = *(s32 *)(self + 234);
+        ((ClubRecords2 *)&date)->copy_date((Date *)(u32)&Date(*(s16 *)((s32)self->fixture_list + self->round_count * 65 - 65), (s16)(*(s16 *)((s32)self->fixture_list + self->round_count * 65 - 63) + self->year)));
+        value_56 = self->fixed_fixtures;
         *(s16 *)&frame.fixture[38] = date.day;
         *(s16 *)&frame.fixture[36] = date.year;
-        if (value_56 != count_5 && *(s16 *)(self + 64) == *(u16 *)(value_56 + 2)) {
-            if (*(s16 *)(self + 169) > (s16)count_5) {
+        if (value_56 != count_5 && self->year == *(u16 *)(value_56 + 2)) {
+            if (self->round_count > (s16)count_5) {
                 value_42 = count_5;
                 value_55 = count_5;
                 while (1) {
-                    value_40 = *(s16 *)(self + 62);
+                    value_40 = self->team_count;
                     count_6 = 0;
                     value_39 = value_40 / 2;
                     if (value_39 > value_55) {
                         do {
-                            value_54 = *(s32 *)(self + 234);
+                            value_54 = self->fixed_fixtures;
                             *(s16 *)&frame.fixture[52] = count_5;
                             pointer_2 = (s32 *)(value_39 * count_5 * 16 + count_6 * 16 + value_54);
                             count_7 = 0;
@@ -203,7 +203,7 @@ u32 League::make_fixture_list()
                             if (value_40 > 0) {
                                 value_53 = pointer_2[2];
                                 value_3 = pointer_2[3];
-                                value_52 = *(s32 *)(self + 177);
+                                value_52 = (s32)self->table_entries;
                                 value_2 = value_53;
                                 do {
                                     value_51 = *(s32 *)*(s32 *)value_52;
@@ -217,7 +217,7 @@ u32 League::make_fixture_list()
                                     value_52 += 59;
                                 } while (count_7 < value_40);
                             }
-                            text_3 = (char *)*(s32 *)(self + 177);
+                            text_3 = self->table_entries;
                             value_49 = value_50 * 59 + (s32)text_3;
                             value_46 = (s32)text_3 + value_47 * 59;
                             value_48 = *(s32 *)value_49;
@@ -236,12 +236,12 @@ u32 League::make_fixture_list()
                             } else {
                                 *(s32 *)&frame.fixture[16] = -1;
                             }
-                            g_00dd7ef4->assign_match_stadium(*(s32 *)(value_42 + *(s32 *)(self + 186) + 61), (u32)frame.fixture, *(s32 *)(self + 36));
-                            value_41 = *(s32 *)(self + 186) + value_42;
-                            *(s16 *)&frame.fixture[40] = *(s16 *)(value_41 + 2) + *(s16 *)(self + 64);
+                            g_00dd7ef4->assign_match_stadium(*(s32 *)(value_42 + (s32)self->fixture_list + 61), (u32)frame.fixture, self->field_24);
+                            value_41 = (s32)self->fixture_list + value_42;
+                            *(s16 *)&frame.fixture[40] = *(s16 *)(value_41 + 2) + self->year;
                             *(s16 *)&frame.fixture[42] = *(s16 *)value_41;
                             value_44 = *(s8 *)(value_41 + 4);
-                            value_43 = *(s16 *)(self + 169);
+                            value_43 = self->round_count;
                             *(s16 *)&frame.fixture[77] = *(s16 *)&frame.fixture[77] & 0xfcff;
                             frame.fixture[63] = value_44;
                             if (*(s16 *)&frame.fixture[52] != value_43 - 1 && *(s8 *)(value_41 + 11) != 4) {
@@ -250,38 +250,38 @@ u32 League::make_fixture_list()
                                 frame.fixture[78] = frame.fixture[78] | 8;
                             }
                             fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
-                            value_40 = *(s16 *)(self + 62);
+                            value_40 = self->team_count;
                             count_6++;
                             value_39 = value_40 / 2;
                         } while (count_6 < value_39);
                     }
                     count_5++;
                     value_42 += 65;
-                    if (count_5 >= *(s16 *)(self + 169)) {
+                    if (count_5 >= self->round_count) {
                         break;
                     }
                     value_55 = 0;
                 }
                 count_5 = 0;
             }
-            value_38 = *(s32 *)(self + 234);
+            value_38 = self->fixed_fixtures;
             if (value_38 != count_5) {
                 text_2 = (char *)(value_38 - 4);
                 fn_009462bb(value_38, 16, *(s32 *)(value_38 - 4), (u32)do_nothing);
                 delete_object((s32)text_2);
             }
-            *(s32 *)(self + 234) = count_5;
+            self->fixed_fixtures = count_5;
         } else {
             value_5 = team_slots - 1;
             count_2 = 1;
-            if (*(s16 *)(self + 60) * value_5 >= 1) {
+            if (self->times_played * value_5 >= 1) {
                 do {
-                    value_11 = here::fn_0068a030(value_11, (u32)&frame.value, *(s32 *)*(s32 *)(self + 4), *(s16 *)(self + 62), *(s16 *)(self + 60), *(s16 *)(self + 169), *(s16 *)(self + 217));
+                    value_11 = here::fn_0068a030(value_11, (u32)&frame.value, self->competition->id, self->team_count, self->times_played, self->round_count, self->field_d9);
                     value_16 = count_2 % value_5;
                     if (value_16 == 0) {
                         value_16 = value_5;
                     }
-                    value_37 = *(s16 *)(self + 62);
+                    value_37 = self->team_count;
                     *(s16 *)&frame.fixture[52] = value_11;
                     if (value_37 >= 1) {
                         count_3 = 0;
@@ -291,11 +291,11 @@ u32 League::make_fixture_list()
                             if (value_15 != 0) {
                                 if ((count_2 - 1) / (team_slots - 1) % 2 == 0) {
                                     if (value_15 > 0) {
-                                        if ((*(s16 *)(self + 64) + *(s8 *)(self + 68)) % 2 != 0) {
+                                        if ((self->year + self->group_index) % 2 != 0) {
                                             goto L56_l;
                                         }
                                     } else {
-                                        if ((*(s16 *)(self + 64) + *(s8 *)(self + 68)) % 2 != 0) {
+                                        if ((self->year + self->group_index) % 2 != 0) {
                                             value_23 = -value_15 - 1;
                                             value_34 = ((s32 *)schedule)[value_23 + 1];
                                             value_14 = count_3;
@@ -304,8 +304,8 @@ u32 League::make_fixture_list()
                                         goto L59_l;
                                     }
                                 } else {
-                                    value_36 = *(s16 *)(self + 64);
-                                    value_35 = *(s8 *)(self + 68);
+                                    value_36 = self->year;
+                                    value_35 = self->group_index;
                                     if (value_15 > 0) {
                                         if ((value_36 + value_35) % 2 == 0) {
                                             goto L56_l;
@@ -339,17 +339,17 @@ u32 League::make_fixture_list()
                                 ;
                                 ((s32 *)value_34)[value_16] = 0;
                                 if (value_23 >= 0) {
-                                    value_33 = *(s16 *)(self + 62) - 1;
+                                    value_33 = self->team_count - 1;
                                     if (value_23 <= value_33 && value_14 >= 0 && value_14 <= value_33) {
-                                        value_18 = self + 177;
-                                        if (*(s32 *)(self + 36) != -1) {
+                                        value_18 = (s32)&self->table_entries;
+                                        if (self->field_24 != -1) {
                                             value_21 = *(s32 *)value_18 + value_14;
                                             value_20 = value_14 * 58 + value_21;
                                             value_19 = value_20;
                                             value_32 = *(s32 *)(*(s32 *)value_20 + 105);
-                                            if (value_32 != 0 && *(s32 *)value_32 == *(s32 *)(self + 36)) {
+                                            if (value_32 != 0 && *(s32 *)value_32 == self->field_24) {
                                                 *(s32 *)&frame.fixture[28] = *(s32 *)value_19;
-                                                value_24 = *(s32 *)(self + 177) + value_23;
+                                                value_24 = (s32)self->table_entries + value_23;
                                                 value_22 = value_23 * 58 + value_24;
                                                 value_31 = value_22;
                                                 value_12 = *(s32 *)value_22;
@@ -357,7 +357,7 @@ u32 League::make_fixture_list()
                                                 frame.fixture[64] = *(s8 *)(value_19 + 56) == 0;
                                                 frame.fixture[65] = *(s8 *)(value_31 + 56) == 0;
                                             } else {
-                                                value_30 = *(s32 *)(self + 177) + value_23;
+                                                value_30 = (s32)self->table_entries + value_23;
                                                 value_29 = value_23 * 58 + value_30;
                                                 value_28 = value_29;
                                                 *(s32 *)&frame.fixture[28] = *(s32 *)value_29;
@@ -389,10 +389,10 @@ u32 League::make_fixture_list()
                                             *(s32 *)&frame.fixture[16] = -1;
                                         }
                                         value_10 = value_11 * 65;
-                                        g_00dd7ef4->assign_match_stadium(*(s32 *)(value_10 + *(s32 *)(self + 186) + 61), (u32)frame.fixture, *(s32 *)(self + 36));
-                                        value_9 = value_10 + *(s32 *)(self + 186);
-                                        *(s16 *)&frame.fixture[40] = *(s16 *)(value_9 + 2) + *(s16 *)(self + 64);
-                                        value_7 = *(s16 *)(self + 169);
+                                        g_00dd7ef4->assign_match_stadium(*(s32 *)(value_10 + (s32)self->fixture_list + 61), (u32)frame.fixture, self->field_24);
+                                        value_9 = value_10 + (s32)self->fixture_list;
+                                        *(s16 *)&frame.fixture[40] = *(s16 *)(value_9 + 2) + self->year;
+                                        value_7 = self->round_count;
                                         *(s16 *)&frame.fixture[42] = *(s16 *)value_9;
                                         value_8 = *(s8 *)(value_9 + 4);
                                         *(s16 *)&frame.fixture[77] = *(s16 *)&frame.fixture[77] & 0xfcff;
@@ -409,11 +409,11 @@ u32 League::make_fixture_list()
                             }
                             count_4++;
                             count_3++;
-                        } while (count_3 + 1 <= *(s16 *)(self + 62));
+                        } while (count_3 + 1 <= self->team_count);
                     }
                     value_5 = team_slots - 1;
                     count_2++;
-                } while (count_2 <= *(s16 *)(self + 60) * value_5);
+                } while (count_2 <= self->times_played * value_5);
             }
         }
         if (team_slots >= 1) {
@@ -426,12 +426,12 @@ u32 League::make_fixture_list()
         }
         delete_object((s32)schedule);
         value_4 = 0;
-        for (i = 0; i < *(s16 *)(self + 169); i = i + 1, value_4 = value_4 + 65) {
-            text = (char *)*(s32 *)(self + 186);
+        for (i = 0; i < self->round_count; i = i + 1, value_4 = value_4 + 65) {
+            text = self->fixture_list;
             pointer = (s16 *)(value_4 + (s32)text);
             if (*(s8 *)(value_4 + (s32)text + 11) == 3) {
                 ;
-                ((League *)self)->reschedule_round((u32)(u8 *)(u32)&Date(*pointer, (s16)(pointer[1] + *(s16 *)(self + 64))));
+                self->reschedule_round((u32)(u32)&Date(*pointer, (s16)(pointer[1] + self->year)));
             }
         }
         result = 1;

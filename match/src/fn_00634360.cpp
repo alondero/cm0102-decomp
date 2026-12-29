@@ -2,7 +2,7 @@
 
 u32 IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
 {
-    u32 self = (u32)this;
+    IreChalCup *self = this;
     u32 scratch[128];
     if (mode == 0xff) {
         u32 optional_pointer = optional_out;
@@ -19,11 +19,11 @@ u32 IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 opt
                 split_path(ire_chal_cup_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x9c);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
         } else {
-            set_round_day(p, 0, 1, 10, 0, 0, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            set_round_dates_with_time(p, 0, 0x1c, 10, 0, 6, 1, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 0, 1, 10, 0, 0, (u32)(s32)(s16)self->year);
+            set_round_dates_with_time(p, 0, 0x1c, 10, 0, 6, 1, (u32)(s32)(s16)self->year, 0);
             *(u16 *)(p + 7) = 10;
             *(u16 *)(p + 9) = 0;
             *(u16 *)(p + 0xb) = 0;
@@ -40,8 +40,8 @@ u32 IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 opt
             *(u32 *)(p + 0x5c) = 0;
             *(u32 *)(p + 0x60) = 0xffffffffu;
             *(u32 *)(p + 100) = 0;
-            set_round_day(p, 1, 6, 0xb, 0, 0, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            set_round_dates_with_time(p, 1, 9, 0, 1, 6, 1, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 1, 6, 0xb, 0, 0, (u32)(s32)(s16)self->year);
+            set_round_dates_with_time(p, 1, 9, 0, 1, 6, 1, (u32)(s32)(s16)self->year, 0);
             *(u16 *)(p + 0x6f) = 0x14;
             *(u16 *)(p + 0x71) = 1;
             *(u16 *)(p + 0x73) = 0;
@@ -58,8 +58,8 @@ u32 IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 opt
             *(u32 *)(p + 0xc4) = 0;
             *(u32 *)(p + 200) = 0xffffffffu;
             *(u32 *)(p + 0xcc) = 0;
-            set_round_day(p, 2, 0x11, 0, 1, 0, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            set_round_dates_with_time(p, 2, 6, 1, 1, 6, 1, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 2, 0x11, 0, 1, 0, (u32)(s32)(s16)self->year);
+            set_round_dates_with_time(p, 2, 6, 1, 1, 6, 1, (u32)(s32)(s16)self->year, 0);
             *(u16 *)(p + 0xd7) = 0x1e;
             *(u16 *)(p + 0xd9) = 2;
             *(u16 *)(p + 0xdb) = 0;
@@ -76,8 +76,8 @@ u32 IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 opt
             *(u32 *)(p + 300) = 0;
             *(u32 *)(p + 0x130) = 0xffffffffu;
             *(u32 *)(p + 0x134) = 0;
-            set_round_day(p, 3, 0xe, 1, 1, 0, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            set_round_dates_with_time(p, 3, 4, 2, 1, 5, 1, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 3, 0xe, 1, 1, 0, (u32)(s32)(s16)self->year);
+            set_round_dates_with_time(p, 3, 4, 2, 1, 5, 1, (u32)(s32)(s16)self->year, 0);
             *(u16 *)(p + 0x13f) = 0x78;
             *(u16 *)(p + 0x141) = 3;
             *(u16 *)(p + 0x143) = 0;
@@ -94,8 +94,8 @@ u32 IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 opt
             *(u32 *)(p + 0x194) = 0;
             *(u32 *)(p + 0x198) = 0xffffffffu;
             *(u32 *)(p + 0x19c) = 0;
-            set_round_day(p, 4, 0xd, 2, 1, 0, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            set_round_dates_with_time(p, 4, 2, 3, 1, 6, 1, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0);
+            set_round_day(p, 4, 0xd, 2, 1, 0, (u32)(s32)(s16)self->year);
+            set_round_dates_with_time(p, 4, 2, 3, 1, 6, 1, (u32)(s32)(s16)self->year, 0);
             *(u16 *)(p + 0x1a7) = 0x82;
             *(u16 *)(p + 0x1a9) = 4;
             *(u16 *)(p + 0x1ab) = 0;
@@ -112,8 +112,8 @@ u32 IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 opt
             *(u32 *)(p + 0x1fc) = 0;
             *(u32 *)(p + 0x200) = 0xffffffffu;
             *(u32 *)(p + 0x204) = 0;
-            set_round_day(p, 5, 3, 3, 1, 0, (u32)(s32)(s16)*(u16 *)(self + 0x40));
-            set_round_dates_with_time(p, 5, 0x1e, 3, 1, 6, 1, (u32)(s32)(s16)*(u16 *)(self + 0x40), 0x400);
+            set_round_day(p, 5, 3, 3, 1, 0, (u32)(s32)(s16)self->year);
+            set_round_dates_with_time(p, 5, 0x1e, 3, 1, 6, 1, (u32)(s32)(s16)self->year, 0x400);
             *(u16 *)(p + 0x217) = 3;
             *(u16 *)(p + 0x20f) = 0x96;
             *(u16 *)(p + 0x211) = 5;

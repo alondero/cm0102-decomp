@@ -109,7 +109,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
             stadium = club->stadium;
             if (stadium != 0 && stadium->city != 0 && club->manager != 0) {
                 Message news(3024, 0);
-                ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+                ((NewsObject *)&news)->set_value(0, person->id);
                 ((NewsObject *)&news)->set_value(1, person->first_name->id);
                 ((NewsObject *)&news)->set_value(2, person->second_name->id);
                 common_name = person->common_name;
@@ -118,7 +118,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                 } else {
                     ((NewsObject *)&news)->set_value(3, -1);
                 }
-                ((NewsObject *)&news)->set_value(4, *(s32 *)club);
+                ((NewsObject *)&news)->set_value(4, club->id);
                 club_3 = person->club;
                 if (club_3 != 0) {
                     *(s32 *)&frame.text[6] = contract_manager_2->find_contract_with_club(person, club_3);
@@ -172,9 +172,9 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                                     if (random_below(4) == 0) {
                                         topic = 32;
                                     } else {
-                                        value_23 = *(s32 *)person;
+                                        value_23 = person->id;
                                         *(s32 *)&frame.comment[15] = -1;
-                                        *(s32 *)&frame.comment[4] = *(s32 *)club;
+                                        *(s32 *)&frame.comment[4] = club->id;
                                         frame.comment[12] = 0;
                                         frame.comment[14] = 0;
                                         *(s32 *)frame.comment = value_23;
@@ -190,7 +190,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                 value_21 = *(s32 *)(*(s32 *)&frame.text[2] + 8);
                 value_22 = *(s32 *)*(s32 *)&frame.text[2];
                 for (j = 0; j < value_21; j++) {
-                    if (*(s32 *)(value_22 + 16 - 8) == *(s32 *)person && *(s8 *)(value_22 + 16) == 2) {
+                    if (*(s32 *)(value_22 + 16 - 8) == person->id && *(s8 *)(value_22 + 16) == 2) {
                         frame.text[1] += 5;
                         break;
                     }
@@ -205,7 +205,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                                 value_18 = *(s32 *)(*(s32 *)&frame.text[2] + 8);
                                 value_19 = *(s32 *)*(s32 *)&frame.text[2];
                                 for (i = 0; i < value_18; i++) {
-                                    if (*(s32 *)(value_19 + 16 - 8) == *(s32 *)person && *(s8 *)(value_19 + 16) == 2) {
+                                    if (*(s32 *)(value_19 + 16 - 8) == person->id && *(s8 *)(value_19 + 16) == 2) {
                                         manager_2 = (s32)club->manager;
                                         if (manager_2 != 0 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(manager_2 + 62), (Person *)*(s32 *)(manager_2 + 66)) > 45) {
                                             topic = 34;
@@ -393,8 +393,8 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                     ((NewsObject *)&news)->set_value(5, result_6);
                     player_media_source = pick_player_media_source(person);
                     ((NewsObject *)&news)->set_value(6, player_media_source);
-                    ((NewsObject *)&news)->set_value(7, *(s32 *)person->nation);
-                    ((NewsObject *)&news)->set_value(8, *(s32 *)club->stadium->city);
+                    ((NewsObject *)&news)->set_value(7, person->nation->id);
+                    ((NewsObject *)&news)->set_value(8, club->stadium->city->id);
                     ((NewsObject *)&news)->set_value(9, value_14);
                     if (is_managed_by_human(club, 0, 1, 0, 0) == 0) {
                         manager_response = ((Media *)*(s32 *)&frame.text[2])->choose_manager_response((Person *)*(s32 *)&frame.text[18], person, topic);
@@ -432,7 +432,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                         value_10 = club->reputation / 1250 + random_below(4) + 8;
                         if (here::fn_005431e0((s32)person, 12) > value_10) {
                             division = club->division;
-                            if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+                            if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
                                 loyalty = person->loyalty;
                                 if (loyalty < 15) {
                                     professionalism = person->professionalism;
@@ -440,9 +440,9 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                                         *(s32 *)&frame.text[22] = *(s8 *)(*(s32 *)&frame.text[6] + 68);
                                         result_5 = random_below(loyalty + professionalism - (s32)((double)*(s32 *)&frame.text[22] * -0.1));
                                         if (result_5 < random_below(50)) {
-                                            value_9 = *(s32 *)person;
+                                            value_9 = person->id;
                                             *(s32 *)&frame.comment[15] = -1;
-                                            *(s32 *)&frame.comment[4] = *(s32 *)club;
+                                            *(s32 *)&frame.comment[4] = club->id;
                                             frame.comment[12] = 0;
                                             frame.comment[14] = 0;
                                             *(s32 *)frame.comment = value_9;
@@ -452,7 +452,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                                         }
                                     }
                                 }
-                                comp_stats = (CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 8);
+                                comp_stats = (CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + club->division->id * 4) + 8);
                                 if (comp_stats != 0 && comp_stats->get_club_stat(club, 3) <= 0.0) {
                                     *(double *)&frame.text[22] = comp_stats->get_club_stat(club, 10);
                                     if (comp_stats->get_club_stat(club, 1) * 1.4 > *(double *)&frame.text[22]) {
@@ -481,7 +481,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                     if (value_8 > -1) {
                         club_2 = (Club *)*(s32 *)(*(s32 *)g_00ae23bc + value_8 * 110 + 57);
                         if (club_2 != 0) {
-                            ((NewsObject *)&news)->set_value(27, *(s32 *)club_2);
+                            ((NewsObject *)&news)->set_value(27, club_2->id);
                             goto L188_l;
                         }
                     }
@@ -490,7 +490,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                     ;
                     nation = club->nation;
                     if (nation != 0) {
-                        pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, player_media_source, *(s32 *)nation);
+                        pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, player_media_source, nation->id);
                     } else {
                         pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, player_media_source, -1);
                     }
@@ -563,7 +563,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                         }
                         ((NewsObject *)&news)->set_value(34, value_3);
                         if (other != 0) {
-                            ((NewsObject *)&news)->set_value(35, *(s32 *)other);
+                            ((NewsObject *)&news)->set_value(35, other->id);
                             ((NewsObject *)&news)->set_value(36, other->first_name->id);
                             ((NewsObject *)&news)->set_value(37, other->second_name->id);
                             ((NewsObject *)&news)->set_value(38, other->common_name->id);
@@ -574,7 +574,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, s32 d
                             ((NewsObject *)&news)->set_value(38, -1);
                         }
                     }
-                    transfer_manager = (TransferManager *)(g_00de1f54);
+                    transfer_manager = (TransferManager *)g_00de1f54;
                     if (transfer_manager != 0) {
                         result_3 = transfer_manager->collect_clubs_for_person(person, 730, (u32)frame.out_clubs, 30);
                     } else {

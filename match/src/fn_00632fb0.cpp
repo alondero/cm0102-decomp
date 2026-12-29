@@ -44,7 +44,7 @@ fn_00632fb0_006331c0::fn_00632fb0_006331c0(u16 year, u32 competition)
             split_path(intertoto_cup_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x60);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -55,11 +55,11 @@ fn_00632fb0_006331c0::fn_00632fb0_006331c0(u16 year, u32 competition)
             split_path(intertoto_cup_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x67);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
-    value = (UefaSeeding *)(u32)(new fn_0049ee70(self));
+    value = (UefaSeeding *)new fn_0049ee70(self);
     *(u32 *)(self + 8) = (u32)value;
     if (value == 0) {
         {
@@ -68,7 +68,7 @@ fn_00632fb0_006331c0::fn_00632fb0_006331c0(u16 year, u32 competition)
             split_path(intertoto_cup_source, 0, 0, file_name_3, file_type_4);
             print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x6e);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else {
         ((Cup2 *)self)->rank_teams();

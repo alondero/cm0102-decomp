@@ -16,7 +16,7 @@ s32 on_comparison_click(s32 click)
     s32 result;
     s32 name_buffer;
     u32 value;
-    s32 common_name;
+    PersonName *common_name;
     Person *person;
     char *player_note;
     s32 value_2;
@@ -154,8 +154,8 @@ s32 on_comparison_click(s32 click)
     s32 unused_37;
     u16 year;
     s32 value_53;
-    s32 second_name;
-    s32 first_name;
+    PersonName *second_name;
+    PersonName *first_name;
     DbFiles *date_of_birth;
     s32 value_54;
     s32 unused_38;
@@ -219,7 +219,7 @@ s32 on_comparison_click(s32 click)
         } else {
             value_56 = row_first_or_usual((u32)&screens, (s16)click);
             if (value_56 == 1) {
-                clicked_person = (Person *)(row_second((u32)&screens, (s16)click));
+                clicked_person = (Person *)row_second((u32)&screens, (s16)click);
                 open_person_screen(clicked_person, 1, 1, 1, 0);
             } else {
                 value_55 = row_first_or_usual((u32)&screens, (s16)click);
@@ -228,18 +228,18 @@ s32 on_comparison_click(s32 click)
                 } else {
                     value_54 = row_first_or_usual((u32)&screens, (s16)click);
                     if (value_54 == 30) {
-                        second_name = (s32)person->second_name;
+                        second_name = person->second_name;
                         if (second_name == 0) {
-                            second_name = (u32)g_00989ad8;
+                            second_name = (PersonName *)g_00989ad8;
                         }
-                        first_name = (s32)person->first_name;
+                        first_name = person->first_name;
                         if (first_name == 0) {
-                            first_name = (u32)g_00989ad8;
+                            first_name = (PersonName *)g_00989ad8;
                         }
-                        year = *(u16 *)&person->date_of_birth.year;
+                        year = person->date_of_birth.year;
                         date_of_birth = (DbFiles *)&person->date_of_birth;
                         value_53 = date_of_birth->month_index() + 1;
-                        print_to_text(text_buffer, person_key_format, first_name, second_name, date_of_birth->day_of_month(), value_53, year);
+                        print_to_text(text_buffer, person_key_format, (s32)first_name, (s32)second_name, date_of_birth->day_of_month(), value_53, year);
                         open_history_page(text_buffer);
                     } else {
                         value_52 = row_first_or_usual((u32)&screens, (s16)click);
@@ -285,7 +285,7 @@ s32 on_comparison_click(s32 click)
                             } else {
                                 value_50 = row_first_or_usual((u32)&screens, (s16)click);
                                 if (value_50 == 29) {
-                                    transfer_manager = (TransferManager *)(g_00de1f54);
+                                    transfer_manager = (TransferManager *)g_00de1f54;
                                     if (transfer_manager != 0) {
                                         player_search = transfer_manager->player_search;
                                         if (player_search != 0) {
@@ -448,7 +448,7 @@ s32 on_comparison_click(s32 click)
                                 }
                                 value_32 = row_first_or_usual((u32)&screens, (s16)click);
                                 if (value_32 == 12) {
-                                    open_contract_offer(person, (Person *)(row_second((u32)&screens, (s16)click)), 1, 0);
+                                    open_contract_offer(person, (Person *)row_second((u32)&screens, (s16)click), 1, 0);
                                     goto L399_l;
                                 }
                                 value_31 = row_first_or_usual((u32)&screens, (s16)click);
@@ -464,7 +464,7 @@ s32 on_comparison_click(s32 click)
                                 }
                                 value_29 = row_first_or_usual((u32)&screens, (s16)click);
                                 if (value_29 == 14) {
-                                    open_transfer_offer_screen(person, (Person *)(row_second((u32)&screens, (s16)click)));
+                                    open_transfer_offer_screen(person, (Person *)row_second((u32)&screens, (s16)click));
                                     goto L399_l;
                                 }
                                 value_28 = row_first_or_usual((u32)&screens, (s16)click);
@@ -522,7 +522,7 @@ s32 on_comparison_click(s32 click)
                                     value_22 = (u32)&date;
                                     whole_frame_10 = whole_frame[6];
                                     whole_frame_11 = whole_frame[4];
-                                    value_21 = ((((((((((((((((*(Words2 *)*(u8 (*)[8])(s32)&whole_frame[7] = *(Words2 *)value_22))))))))))))))), date_earlier((u32)*(u8 (*)[8])(s32)&whole_frame[7], (u32)&Date(1, whole_frame_11, whole_frame_10, -1)));
+                                    value_21 = (*(Words2 *)*(u8 (*)[8])(s32)&whole_frame[7] = *(Words2 *)value_22, date_earlier((u32)*(u8 (*)[8])(s32)&whole_frame[7], (u32)&Date(1, whole_frame_11, whole_frame_10, -1)));
                                     }
                                     if (value_21 != 0) {
                                         open_bid_refused_screen(person, *(s32 *)(whole_frame_8 + 57), whole_frame[3], 1);
@@ -559,7 +559,7 @@ s32 on_comparison_click(s32 click)
                                         value_14 = g_00dd6bde;
                                     }
                                     if (value_14 == 19) {
-                                        open_offer_review_screen((Person *)(row_second((u32)&screens, (s16)click)), 1);
+                                        open_offer_review_screen((Person *)row_second((u32)&screens, (s16)click), 1);
                                         goto L399_l;
                                     }
                                     value_13 = row_first((u32)&screens, (s16)click);
@@ -605,7 +605,7 @@ s32 on_comparison_click(s32 click)
                                                 switch (scouting_status) {
                                                 case 0:
                                                     if (screens.open_page((u32)draw_scout_confirm_dialog, (char *)(u32)on_scout_confirm_click, 1, 0, 0) != 0) {
-                                                        screens.set_page_value(0, *(s32 *)person, 0);
+                                                        screens.set_page_value(0, person->id, 0);
                                                         screens.set_page_value(1, 1, 0);
                                                         ((ScoutManager *)*(s32 *)&scout_manager)->add_to_search(person, 0);
                                                         goto L399_l;
@@ -613,7 +613,7 @@ s32 on_comparison_click(s32 click)
                                                     break;
                                                 case 1:
                                                     if (screens.open_page((u32)draw_scout_confirm_dialog, (char *)(u32)on_scout_confirm_click, 1, 0, 0) != 0) {
-                                                        screens.set_page_value(0, *(s32 *)person, 0);
+                                                        screens.set_page_value(0, person->id, 0);
                                                         screens.set_page_value(1, 0, 0);
                                                         ((ScoutManager *)*(s32 *)&scout_manager)->add_to_search(person, 0);
                                                         goto L399_l;
@@ -668,10 +668,10 @@ s32 on_comparison_click(s32 click)
                                             value_2 = (s32)player_note + (value >> 2) * 4;
                                             value_3 = name_buffer + (value >> 2) * 4;
                                         } else {
-                                            common_name = (s32)person->common_name;
-                                            value = strlen((char *)(s8 *)common_name) + 1;
+                                            common_name = person->common_name;
+                                            value = strlen((char *)common_name) + 1;
                                             memcpy((s32 *)name_buffer, (s32 *)common_name, (value >> 2) * 4);
-                                            value_2 = common_name + (value >> 2) * 4;
+                                            value_2 = (s32)common_name + (value >> 2) * 4;
                                             value_3 = name_buffer + (value >> 2) * 4;
                                         }
                                         memcpy((s32 *)value_3, (s32 *)value_2, value & 3);

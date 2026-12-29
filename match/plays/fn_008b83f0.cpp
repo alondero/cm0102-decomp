@@ -20,7 +20,7 @@ s32 on_training_click(s32 click)
         u8 unused_2[512];
     } frame;
     s32 result;
-    s32 session;
+    TrainingEditSession *session;
     s16 value;
     s16 unused_3;
     s32 value_2;
@@ -112,15 +112,15 @@ s32 on_training_click(s32 click)
     s32 value_50;
     char *text;
     command_argument_2 = 0;
-    session = screens.get_page_value(0);
+    session = (TrainingEditSession *)screens.get_page_value(0);
     fore_colour = screens.get_page_value(1);
     back_colour = screens.get_page_value(2);
-    training_schedule = *(s8 *)(session + 2009) * 155 + session + 274;
+    training_schedule = session->current_schedule * 155 + (s32)session + 274;
     if ((s16)click != -1) {
         *(s32 *)(training_schedule + 9) = screens.get_selected_row(screens.get_page_value(5));
     }
     if (g_00b77c84 != 0 || (s16)click != -1) {
-        value_50 = session + *(s8 *)(session + 2009) * 155;
+        value_50 = (s32)session + session->current_schedule * 155;
         text = (char *)(value_50 + 296);
         switch (strlen(text) + 1) {
         default:
@@ -154,7 +154,7 @@ s32 on_training_click(s32 click)
             message = 0;
             pending_command = 0;
             if (answer != (s32)command_argument_2) {
-                if (((TrainingEditSession *)session)->load_current_schedule((char *)answer) == 0) {
+                if (session->load_current_schedule((char *)answer) == 0) {
                     result_16 = format_text(text_buffer, g_00a8d318, answer);
                     result_17 = format_text(frame.out, g_00a7fbe8);
                     open_message_box(format_text(frame.text_cc, g_00a8d354), result_17, result_16, (s32)command_argument_2, fore_colour, back_colour, (s32)command_argument_2);
@@ -178,7 +178,7 @@ s32 on_training_click(s32 click)
                     open_message_box(format_text(frame.text_cc, g_00a8d2c8), result_15, result_14, (s32)command_argument_2, fore_colour, back_colour, (s32)command_argument_2);
                     delete_object(answer);
                 } else {
-                    split_path((char *)answer, command_argument_2, command_argument_2, (char *)(*(s8 *)(session + 2009) * 155 + session + 296), command_argument_2);
+                    split_path((char *)answer, command_argument_2, command_argument_2, (char *)(session->current_schedule * 155 + (s32)session + 296), command_argument_2);
                     delete_object(answer);
                     message = pending_command;
                     answer = 0;
@@ -220,7 +220,7 @@ s32 on_training_click(s32 click)
             if (answer == 2) {
                 command_argument = (s32)command_argument_2;
                 empty_text_2 = frame.arguments;
-                if (*(s32 *)(*(s8 *)(session + 2009) * 155 + session + 401) == (s32)command_argument_2) {
+                if (*(s32 *)(session->current_schedule * 155 + (s32)session + 401) == (s32)command_argument_2) {
                     empty_text_2 = empty_text;
                 }
                 manager_folder_4 = ((HumanManager *)(T *)g_00b63c98)->get_manager_folder(command_argument_2, 3);
@@ -243,7 +243,7 @@ s32 on_training_click(s32 click)
             if (answer == 2) {
                 command_argument = (s32)command_argument_2;
                 ((HumanManager *)(T *)g_00b63c98)->get_recent_file((s8)screens.get_page_value(4), frame.out_2, 260, (s32)command_argument_2, command_argument_2, 3);
-                if (((TrainingEditSession *)session)->load_current_schedule(frame.out_2) == 0) {
+                if (session->load_current_schedule(frame.out_2) == 0) {
                     goto L57_l;
                 }
                 message = pending_command;
@@ -255,9 +255,9 @@ s32 on_training_click(s32 click)
             pending_command = (s32)command_argument_2;
             command_argument = (s32)command_argument_2;
             if (answer == 2) {
-                if (session != (s32)command_argument_2) {
+                if ((s32)session != (s32)command_argument_2) {
                     ((T *)session)->fn_008b9740();
-                    delete_object(session);
+                    delete_object((s32)session);
                     goto L71_l;
                 }
                 goto L71_l;
@@ -290,7 +290,7 @@ L72_l:;
         } else {
             value_47 = 0;
         }
-        if ((s8)value_47 != *(s8 *)(session + 2009)) {
+        if ((s8)value_47 != session->current_schedule) {
             if ((s16)click != -1) {
                 ((T *)session)->fn_008b0bf0(*(s32 *)(*(s32 *)((u32)page_displays + current_page * 768) + (s16)click * 396 + 0xba9a6));
                 return -11;
@@ -316,7 +316,7 @@ L86_l:;
         value_45 = value_34;
     }
     if (value_45 == 2) {
-        if (*(s32 *)(*(s8 *)(session + 2009) * 155 + session + 397) == (s32)command_argument_2) {
+        if (*(s32 *)(session->current_schedule * 155 + (s32)session + 397) == (s32)command_argument_2) {
             result_8 = format_text(text_buffer, g_00a8d220, frame.arguments);
             result_9 = format_text(frame.out, g_00a8d20c);
             open_message_box(format_text(frame.text_cc, g_00a8d354), result_9, result_8, 1, fore_colour, back_colour, 200);
@@ -396,14 +396,14 @@ L86_l:;
             value_36 = 0;
         }
         screens.set_page_value(4, value_36, (s32)command_argument_2);
-        if (*(s32 *)(*(s8 *)(session + 2009) * 155 + session + 397) == (s32)command_argument_2) {
+        if (*(s32 *)(session->current_schedule * 155 + (s32)session + 397) == (s32)command_argument_2) {
             result_4 = format_text(text_buffer, g_00a8d220, frame.arguments);
             result_5 = format_text(frame.out, g_00a8d20c);
             open_message_box(format_text(frame.text_cc, g_00a8d354), result_5, result_4, 1, fore_colour, back_colour, 206);
             return -4;
         }
         ((HumanManager *)(T *)g_00b63c98)->get_recent_file((s8)screens.get_page_value(4), frame.out_2, 260, (s32)command_argument_2, command_argument_2, 3);
-        if (((TrainingEditSession *)session)->load_current_schedule(frame.out_2) == 0) {
+        if (session->load_current_schedule(frame.out_2) == 0) {
             goto L57_l;
         }
         return -11;
@@ -461,9 +461,9 @@ L86_l:;
             if (schedule != 0) {
                 value_28 = schedule;
                 if (schedule == -1) {
-                    value_28 = *(s8 *)(session + 2009);
+                    value_28 = session->current_schedule;
                 }
-                if (*(s8 *)(value_28 * 155 + session + 271) != 7) {
+                if (*(s8 *)(value_28 * 155 + (s32)session + 271) != 7) {
                     ((T *)session)->set_player_schedule((s32)person, schedule);
                 }
                 return -11;
@@ -696,11 +696,11 @@ L162_l:;
                     }
                 }
             }
-            memcpy((s32 *)allocate_2, (s32 *)(session + 1955), 54);
+            memcpy((s32 *)allocate_2, (s32 *)((s32)session + 1955), 54);
             if (screens.open_page((u32)draw_coaches_dialog, (char *)(u32)on_coaches_click, 1, 0, 0) != 0) {
-                screens.set_page_value(0, session, 0);
+                screens.set_page_value(0, (s32)session, 0);
                 screens.set_page_value(1, allocate_2, 0);
-                screens.set_page_value(2, *(s32 *)(session + 2054), 0);
+                screens.set_page_value(2, (s32)session->field_806, 0);
             }
             return -4;
         }
@@ -727,7 +727,7 @@ L162_l:;
             value_3 = g_00dd6bde;
         }
         if (value_3 == 9) {
-            if (*(s32 *)(session + 2050) != 0) {
+            if (session->field_802 != 0) {
                 result_2 = format_text(text_buffer, g_00a8d198);
                 result_3 = format_text(frame.out, g_00a7ea98);
                 open_message_box(format_text(frame.text_cc, g_0098e834), result_3, result_2, 1, fore_colour, back_colour, 207);
@@ -744,7 +744,7 @@ L162_l:;
                 value = g_00dd6bde;
             }
             if (value == 10) {
-                ((TrainingEditSession *)session)->commit_training();
+                session->commit_training();
             } else {
                 result = run_menubar_action(click);
                 if (result == 0) {
@@ -755,7 +755,7 @@ L162_l:;
         }
         if (session != 0) {
             ((T *)session)->fn_008b9740();
-            delete_object(session);
+            delete_object((s32)session);
             return -9;
         }
         goto L71_l;

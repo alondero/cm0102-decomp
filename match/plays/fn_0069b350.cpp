@@ -54,12 +54,12 @@ u8 ManagerManager::pick_sacking_reason(s32 club_id)
             if (division != 0) {
                 nation = club->nation;
                 if (nation != 0 && nation->league_selected != 0) {
-                    s32 value_8 = *(s32 *)(g_00adadfc + *(s32 *)division * 4);
+                    s32 value_8 = *(s32 *)(g_00adadfc + division->id * 4);
                     if (value_8 != 0) {
                         s32 club_record = (s32)((CompStats *)*(s32 *)(value_8 + 8))->find_club_record(club);
-                        ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 8))->get_club_status_values(club, (u32)&frame.value_5, (u32)&frame.value_4, (u32)&frame.value_3);
-                        if (*(u8 *)(club_record + 4) > 25 && *(s32 *)(club_record + 85) > 1 && ((V9c_0 *)*(s32 *)(g_00adadfc + *(s32 *)club->division * 4))->call() != 0) {
-                            s32 value_9 = *(s16 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 62) - *(s8 *)(*(s32 *)(g_00adadfc + *(s32 *)club->division * 4) + 193);
+                        ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + club->division->id * 4) + 8))->get_club_status_values(club, (u32)&frame.value_5, (u32)&frame.value_4, (u32)&frame.value_3);
+                        if (*(u8 *)(club_record + 4) > 25 && *(s32 *)(club_record + 85) > 1 && ((V9c_0 *)*(s32 *)(g_00adadfc + club->division->id * 4))->call() != 0) {
+                            s32 value_9 = *(s16 *)(*(s32 *)(g_00adadfc + club->division->id * 4) + 62) - *(s8 *)(*(s32 *)(g_00adadfc + club->division->id * 4) + 193);
                             if (*(u8 *)(club_record + 115) >= value_9 && (u8)frame.value_5 < value_9) {
                                 return 11;
                             }
@@ -67,19 +67,19 @@ u8 ManagerManager::pick_sacking_reason(s32 club_id)
                     }
                 }
             }
-            s32 value_10 = *(s32 *)this + club_id * 73;
+            s32 value_10 = (s32)this->club_records + club_id * 73;
             if (*(double *)(value_10 + 48) < *(double *)(value_10 + 56) && *(s16 *)(value_10 + 18) < -300) {
                 return 10;
             }
         }
         s32 value_11 = club_id * 73;
-        if (*(s16 *)(value_11 + *(s32 *)this + 18) < -750 && frame.value != 1 && random_below(3) == 0) {
+        if (*(s16 *)(value_11 + (s32)this->club_records + 18) < -750 && frame.value != 1 && random_below(3) == 0) {
             return 2;
         }
-        if (value_7 != 0 && (s8)(*(s8 *)(value_11 + *(s32 *)this + 2) & 8) != 0) {
+        if (value_7 != 0 && (s8)(*(s8 *)(value_11 + (s32)this->club_records + 2) & 8) != 0) {
             return 7;
         }
-        text = (char *)*(s32 *)this;
+        text = this->club_records;
         pointer = (s16 *)(value_11 + (s32)text);
         if (*(s16 *)(value_11 + (s32)text + 16) < -350) {
             return 3;
@@ -89,12 +89,12 @@ u8 ManagerManager::pick_sacking_reason(s32 club_id)
         }
         s16 limit = pointer[5];
         if (limit < pointer[3]) {
-            s32 result = random_below(*(s16 *)(value_11 + *(s32 *)this + 6));
+            s32 result = random_below(*(s16 *)(value_11 + (s32)this->club_records + 6));
             if (random_below(limit) < result) {
                 return 8;
             }
         }
-        if (*(s16 *)(value_11 + *(s32 *)this + 22) < -750 && random_below(3) != 0) {
+        if (*(s16 *)(value_11 + (s32)this->club_records + 22) < -750 && random_below(3) != 0) {
             return 4;
         }
         s32 value_12 = *(s32 *)(value_6 + (s32)clubs + 207);

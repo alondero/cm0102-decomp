@@ -13,8 +13,8 @@ void NationAwards::update_awards(Date *date)
     char unused[8];
     s16 unused_2 = values[1];
     s16 unused_3 = date->year;
-    *(Words2 *)(s32)local_dt = *(Words2 *)&Date(30, 4, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)local_dt == *(Date *)(s32)date) {
+    *(Words2 *)local_dt = *(Words2 *)&Date(30, 4, year_of(date), -1);
+    if (*(Date *)local_dt == *date) {
         award_best_competition_players(POLISH_FIRST_DIVISION, date, (Club *)*(s32 *)(this->awards + 4), -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(POLISH_FIRST_DIVISION, date, (Club *)*(s32 *)(this->awards + 8), 21, 0, 17, -1, -1, -1, -1);
         award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 12), POLISH_FIRST_DIVISION);

@@ -14,7 +14,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
     s32 result_3;
     s32 result_4;
     s32 result_5;
-    s32 score;
+    Person *score;
     s32 result_6;
     s32 result_7;
     s32 result_8;
@@ -86,9 +86,9 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
         }
         contract = (s8 *)contract_manager_2->find_contract_with_club(person, club);
         if (contract != 0) {
-            score = (s32)manager;
+            score = manager;
             if (person != 0) {
-                score = (s32)(rate_player_for_comment(person, club, (Club *)contract, topic, 3, 0) * 5.0);
+                score = (Person *)(s32)(rate_player_for_comment(person, club, (Club *)contract, topic, 3, 0) * 5.0);
             }
             if ((s16)topic == 131) {
                 value_8 = contract[79] & 240;
@@ -142,7 +142,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                         goto L33_l;
                     }
                 } else if ((s16)topic != 31) {
-                    if (is_disliked_person_of(person, manager) != 0 && score < 5) {
+                    if (is_disliked_person_of(person, manager) != 0 && (s32)score < 5) {
                         if (random_below(manager->professionalism) == 0) {
                             result_48 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
                             if (result_48 < random_below(20)) {
@@ -152,7 +152,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                         }
                         goto L208_l;
                     }
-                    if (is_favourite_person_of(person, manager) != 0 && score > -5) {
+                    if (is_favourite_person_of(person, manager) != 0 && (s32)score > -5) {
                         result_47 = random_below(manager->professionalism);
                         if (result_47 < random_below(10)) {
                             result_46 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
@@ -172,8 +172,8 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                             value_7 = (s32)&non_player->man_handling;
                             if (result_45 > result_44) {
                                 result_43 = random_below(here::fn_00544410((s32)non_player, *(s8 *)value_7));
-                                if (result_43 <= random_below(-score + 20)) {
-                                    if (random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0 && score < 10) {
+                                if (result_43 <= random_below(-(s32)score + 20)) {
+                                    if (random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0 && (s32)score < 10) {
                                         return 2;
                                     }
                                     goto L208_l;
@@ -183,8 +183,8 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                             result_42 = random_below(here::fn_00544410((s32)non_player, *(s8 *)value_7));
                             if (result_42 > random_below(10)) {
                                 if (person->player->work_rate != 0) {
-                                    result_41 = random_below(-((*(u8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) >> 7) * 20) + 40);
-                                    if (random_below(*(u8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 10)) > result_41) {
+                                    result_41 = random_below(-((*(u8 *)(person->id * 79 + (s32)person_contract_index + 11) >> 7) * 20) + 40);
+                                    if (random_below(*(u8 *)(person->id * 79 + (s32)person_contract_index + 10)) > result_41) {
                                         limit = 1;
                                         goto L70_l;
                                     }
@@ -192,7 +192,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                 limit = 0;
                             L70_l:;
                                 ;
-                                if (random_below(limit) == 0 && score < 10) {
+                                if (random_below(limit) == 0 && (s32)score < 10) {
                                     goto L152_l;
                                 }
                             }
@@ -200,7 +200,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                 goto L33_l;
                             }
                             result_52 = random_below(manager->loyalty);
-                            result_51 = random_below(-score + 20);
+                            result_51 = random_below(-(s32)score + 20);
                         } else {
                             if ((s16)topic != 0 && (s16)topic != 13 && (s16)topic != 17 && (s16)topic != 82 && (s16)topic != 35 && (s16)topic != 14 && (s16)topic != 2 && (s16)topic != 33 && (s16)topic != 34 && (s16)topic != 9 && (s16)topic != 12) {
                                 if ((s16)topic != 8 && (s16)topic != 37) {
@@ -221,7 +221,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                             if ((s16)topic != 3 && (s16)topic != 4) {
                                                 if ((s16)topic == 5) {
                                                     if (random_below(manager->loyalty) != 0 && random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) != 0 && random_below(person->professionalism) != 0) {
-                                                        result_38 = random_below(score);
+                                                        result_38 = random_below((s32)score);
                                                         if (result_38 > random_below(-5)) {
                                                             goto L33_l;
                                                         }
@@ -229,7 +229,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                                     if (random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0) {
                                                         result_37 = random_below(person->pressure);
                                                         if (result_37 < random_below(10)) {
-                                                            result_24 = random_below(score);
+                                                            result_24 = random_below((s32)score);
                                                             result_23 = random_below(-5);
                                                         } else {
                                                             goto L208_l;
@@ -245,7 +245,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                                             if (result_35 > random_below(5)) {
                                                                 result_34 = random_below(person->player->dirtiness);
                                                                 if (result_34 < random_below(30)) {
-                                                                    result_33 = random_below(score);
+                                                                    result_33 = random_below((s32)score);
                                                                     if (result_33 > random_below(-5)) {
                                                                         goto L33_l;
                                                                     }
@@ -256,7 +256,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                                     if (random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0 && random_below(manager->non_player->pressing) == 0) {
                                                         result_32 = random_below(person->player->dirtiness);
                                                         if (result_32 > random_below(50)) {
-                                                            result_24 = random_below(score);
+                                                            result_24 = random_below((s32)score);
                                                             result_23 = random_below(-5);
                                                         } else {
                                                             goto L208_l;
@@ -270,7 +270,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                             } else {
                                                 result_31 = random_below(manager->non_player->discipline);
                                                 if (result_31 > random_below(50) && random_below(manager->non_player->patience) == 0) {
-                                                    result_30 = random_below(score);
+                                                    result_30 = random_below((s32)score);
                                                     if (result_30 < random_below(-5)) {
                                                         add_disliked_person(manager, person, 1);
                                                         return 2;
@@ -282,7 +282,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                                     if (result_29 > random_below(6)) {
                                                         result_28 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
                                                         if (result_28 > random_below(6)) {
-                                                            result_27 = random_below(score);
+                                                            result_27 = random_below((s32)score);
                                                             if (result_27 > random_below(-5)) {
                                                                 goto L33_l;
                                                             }
@@ -297,7 +297,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                                 if (result_26 < random_below(5)) {
                                                     result_25 = random_below(manager->professionalism);
                                                     if (result_25 < random_below(5)) {
-                                                        result_24 = random_below(score);
+                                                        result_24 = random_below((s32)score);
                                                         result_23 = random_below(-5);
                                                     } else {
                                                         goto L208_l;
@@ -377,8 +377,8 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                             value = contract[79] & 240;
                             if (value == 48 || value == 16 || value == 32) {
                                 shortlist_slot = (s32)((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->find_shortlist_slot(club, person, 0, 0);
-                                if (shortlist_slot != 0 && *(s32 *)(shortlist_slot + 15) == *(s32 *)person) {
-                                    if (score > -10) {
+                                if (shortlist_slot != 0 && *(s32 *)(shortlist_slot + 15) == person->id) {
+                                    if ((s32)score > -10) {
                                         random_below(manager->loyalty);
                                     }
                                 }
@@ -391,7 +391,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                                     if (result_9 < random_below(10)) {
                                         result_8 = random_below(manager->loyalty);
                                         if (result_8 < random_below(10)) {
-                                            result_7 = random_below(score);
+                                            result_7 = random_below((s32)score);
                                             if (result_7 < random_below(-5)) {
                                                 return 2;
                                             }
@@ -401,7 +401,7 @@ u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
                             }
                             result_6 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling) + manager->non_player->patience + manager->loyalty);
                             if (result_6 > random_below(36)) {
-                                result_5 = random_below(score);
+                                result_5 = random_below((s32)score);
                                 if (result_5 <= random_below(-5)) {
                                     return 3;
                                 }

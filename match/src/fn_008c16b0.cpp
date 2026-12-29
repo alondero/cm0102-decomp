@@ -13,7 +13,7 @@ ClubRecords2 *TransferManager::add_listed_player(Person *person, s32 status, s32
         left_button_down = 0;
         return result;
     }
-    *(s32 *)record = *(s32 *)person;
+    *(s32 *)record = person->id;
     *(s8 *)&record[4] = status;
     *(s32 *)&record[5] = value;
     return ((LinkedList *)&this->listed_players)->append_item((u32)record, 9);

@@ -39,8 +39,8 @@ u32 League::apply_result(s32 match, s32 news)
         return 0;
     }
     add_result_to_table(match, (s32)this->table_entries, this->team_count, 1, (u32)&value_2, (u32)&value);
-    if (this->group_index != -2 && *(s32 *)g_00adadfc != 0 && ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)this->competition] != 0 && *(s32 *)(((s32 *)*(s32 *)g_00adadfc)[*(s32 *)this->competition] + 8) != 0 && news != 0) {
-        ((CompStats *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[*(s32 *)this->competition] + 8))->add_match_to_stats((Preferences *)match, news, value_2, value);
+    if (this->group_index != -2 && *(s32 *)g_00adadfc != 0 && ((s32 *)*(s32 *)g_00adadfc)[this->competition->id] != 0 && *(s32 *)(((s32 *)*(s32 *)g_00adadfc)[this->competition->id] + 8) != 0 && news != 0) {
+        ((CompStats *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[this->competition->id] + 8))->add_match_to_stats((Preferences *)match, news, value_2, value);
     }
     return 1;
 }

@@ -39,11 +39,11 @@ fn_0063acd0_0063aea0::fn_0063acd0_0063aea0(s16 year, s32 competition)
         self->field_c1 = 0;
         self->field_1c = -1;
         self->field_20 = -1;
-        self->fixture_list = (char *)(((V3c_0 *)(s32)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0));
+        self->fixture_list = (char *)((V3c_0 *)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
         self->team_count = 0;
         self->table_entries = 0;
         self->is_stage_created = 0;
-        comp_stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
         self->stats = comp_stats;
         if (comp_stats == 0) REPORT_ERROR(ire_super_cup_source, 81);
     }

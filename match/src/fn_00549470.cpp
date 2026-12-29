@@ -13,7 +13,7 @@ u8 has_fit_goalkeeper(Club *club)
             person = *squad;
             if (person != 0) {
                 player = person->player;
-                if (player != 0 && player->goalkeeper == 20 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && *(s32 *)person < person_count) {
+                if (player != 0 && player->goalkeeper == 20 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && person->id < person_count) {
                     return 1;
                 }
             }

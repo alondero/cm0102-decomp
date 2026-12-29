@@ -7,8 +7,8 @@ void NationAwards::give_awards_on_date(s32 date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(10, 6, year_of((Date *)date), -1);
-    if (*(Date *)(s32)text == *(Date *)date) {
+    *(Words2 *)text = *(Words2 *)&Date(10, 6, year_of((Date *)date), -1);
+    if (*(Date *)text == *(Date *)date) {
         award_best_competition_players(BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP, (Date *)date, (Club *)*(s32 *)(this->awards + 44), -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP, (Date *)date, (Club *)*(s32 *)(this->awards + 48), -1, 0, 2, -1, -1, -1, -1);
         award_best_competition_players(BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP, (Date *)date, (Club *)*(s32 *)(this->awards + 52), -1, 1, 17, -1, -1, -1, -1);
@@ -46,8 +46,8 @@ void NationAwards::give_awards_on_date(s32 date)
         award_best_competition_players(BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP, (Date *)date, (Club *)*(s32 *)(this->awards + 224), -1, 0, 2, -1, -1, -1, -1);
         award_best_competition_players(BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP, (Date *)date, (Club *)*(s32 *)(this->awards + 228), -1, 1, 17, -1, -1, -1, -1);
     }
-    *(Words2 *)(s32)text = *(Words2 *)&Date(16, 11, year_of((Date *)date), -1);
-    if (*(Date *)(s32)text == *(Date *)date) {
+    *(Words2 *)text = *(Words2 *)&Date(16, 11, year_of((Date *)date), -1);
+    if (*(Date *)text == *(Date *)date) {
         award_best_competition_players(BRAZILIAN_NATIONAL_FIRST_DIVISION, (Date *)date, (Club *)*(s32 *)(this->awards + 4), -1, 0, 17, -1, -1, -1, -1);
         award_league_team(BRAZILIAN_NATIONAL_FIRST_DIVISION, (Club *)*(s32 *)(this->awards + 16));
         award_best_competition_players(BRAZILIAN_NATIONAL_FIRST_DIVISION, (Date *)date, (Club *)*(s32 *)(this->awards + 8), -1, 0, 2, -1, -1, -1, -1);

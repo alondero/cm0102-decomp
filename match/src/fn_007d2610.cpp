@@ -19,10 +19,10 @@ u32 PorSecondB::set_up_rules_2()
     *(obj + 191) = 0;
     *(obj + 192) = 0;
     *(obj + 193) = 4;
-    u32 global = *(u32 *)&PORTUGUESE_SECOND_DIVISION;
+    u32 global = PORTUGUESE_SECOND_DIVISION;
     *(u32 *)(obj + 28) = global;
     *(obj + 82) = 2;
-    vtable = (u8 *)(*(u8 **)obj);
+    vtable = *(u8 **)obj;
     *(u32 *)(obj + 32) = 0xffffffffu;
     *(obj + 73) = 7;
     *(obj + 74) = 3;

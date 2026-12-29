@@ -5,10 +5,10 @@ namespace here {
 
 u32 free_scratch_buffer()
 {
-    u32 value = *(u32 *)&shared_buffer;
+    u32 value = shared_buffer;
     if (value != 0) {
         value = here::fn_009452ca(value);
-        *(u32 *)&shared_buffer = 0;
+        shared_buffer = 0;
     }
     return value;
 }

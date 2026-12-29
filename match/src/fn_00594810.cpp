@@ -48,7 +48,7 @@ s32 League::award_club_outcome_fin_first(Club *club, s8 stage, s8 event, s32 par
             return 0;
         }
     } else if (event == 3) {
-        if (*(s32 *)club->division == FINNISH_PREMIER_DIVISION) {
+        if (club->division->id == FINNISH_PREMIER_DIVISION) {
             value_3 = *(s16 *)(value + 62);
             count = 0;
             if (value_3 > 0) {

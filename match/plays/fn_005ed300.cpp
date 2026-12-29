@@ -10,7 +10,7 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
 {
     u8 frame[4];
     s32 result;
-    s32 copy;
+    ClubScreens *copy;
     s32 unused;
     s32 value;
     s32 count_2;
@@ -33,38 +33,38 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
     s32 value_8;
     s32 second;
     s32 value_9;
-    s32 value_10;
+    ClubScreens *value_10;
     s32 count_5;
-    s32 value_11;
-    s32 value_12;
+    ClubScreens *value_11;
+    ClubScreens *value_12;
     row_data = 0;
     if (count <= 0 || items == 0) {
         REPORT_ERROR(gui_utils_source, 193);
         result = 0;
     } else {
-        copy = (u32)(new fn_004568f0_005a53c0[count]);
+        copy = (ClubScreens *)new fn_004568f0_005a53c0[count];
         value_10 = copy;
         if (count > 0) {
             count_5 = count;
             value_11 = copy;
             do {
-                value_12 = value_11 + 212;
+                value_12 = (ClubScreens *)((s32)value_11 + 212);
                 count_5--;
-                memcpy((s32 *)value_11, (s32 *)(items + value_11 - copy), 212);
+                memcpy((s32 *)value_11, (s32 *)(items + (s32)value_11 - (s32)copy), 212);
                 value_11 = value_12;
             } while (count_5 != 0);
             row_data = 0;
             value_10 = copy;
         }
         if (sorted != row_data && count - 1 > row_data) {
-            value_9 = value_10 + 212;
+            value_9 = (s32)value_10 + 212;
             do {
                 value_5 = row_data + 1;
                 count_4 = value_5;
                 second = value_9;
                 if (value_5 < count) {
                     do {
-                        if (strcmp((char *)(s8 *)(value_9 - 208), (char *)(s8 *)(second + 4)) > 0) {
+                        if (strcmp((char *)(value_9 - 208), (char *)(second + 4)) > 0) {
                             copy_page_row(value_9 - 212, second, 212);
                             value_6 = 1 << row_data;
                             value_8 = value_6 & selected_mask;
@@ -97,7 +97,7 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
         value = 0;
         top_2 = 0;
         if (count > 0) {
-            value_3 = copy + 2;
+            value_3 = (s32)&copy->field_2;
             count_2 = 0;
             colour_a = 0;
             colour_b = 0;

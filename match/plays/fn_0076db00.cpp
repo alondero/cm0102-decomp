@@ -66,7 +66,7 @@ u32 NationalTeams::can_change_squad(Nation *nation, s8 squad_type, Person *perso
         if (other_team != 0 && *(s32 *)(other_team + 83) != (s32)nation) {
             if (reason_text != 0) {
                 format_person_name(person, frame.out, 300, 1);
-                format_text(reason_text, g_00a5b460, *(s8 *)(*(s32 *)person->national_job_nation->code + 82), *(s8 *)(*(s32 *)person->national_job_nation->code + 82), frame.out, *(s32 *)person->national_job_nation->code + 56);
+                format_text(reason_text, g_00a5b460, ((Nation *)*(s32 *)person->national_job_nation->code)->short_name_gender, ((Nation *)*(s32 *)person->national_job_nation->code)->short_name_gender, frame.out, (s32)((Nation *)*(s32 *)person->national_job_nation->code)->short_name);
             }
             goto L66_l;
         }
@@ -90,7 +90,7 @@ L23_l:;
     if (is_managed_by_human(get_national_team(nation), 0, 1, 0, 0) == 0) {
         manager = 0;
     }
-    nation_record = *(s32 *)(*(s32 *)frame.day + 4) + *(s32 *)nation * 110;
+    nation_record = *(s32 *)(*(s32 *)frame.day + 4) + nation->id * 110;
     if (is_adding != 0) {
         limit_slot = nation_record + squad_type * 20 + 66;
         if (count_club_squad(team, frame.part_c, 0) >= *(s8 *)limit_slot) {
@@ -125,7 +125,7 @@ L23_l:;
             entry = ((LinkedList *)*(s32 *)value_2)->next_item();
             if (entry != 0) {
                 do {
-                    if (*(s32 *)entry == *(s32 *)team) {
+                    if (*(s32 *)entry == team->id) {
                         year = game_year;
                         *(Words2 *)(s32)frame.day = *(Words2 *)(entry + 8);
                         entry_day = *(s32 *)frame.day;
@@ -167,7 +167,7 @@ L50_l:;
         *(s16 *)&frame.part_c = year;
         frame.value = 0;
         List list;
-        if (((T *)fixture_manager)->collect_fixtures_in_window((u32)&frame.part_c, (u32)frame.day, (u32)&frame.value, 1, -1, -1, -1, *(s32 *)team, -1, 0, 0, 0, 1, (u32)&list, 1, -2, (s8)(team_number == 0), 0) != 0) {
+        if (((T *)fixture_manager)->collect_fixtures_in_window((u32)&frame.part_c, (u32)frame.day, (u32)&frame.value, 1, -1, -1, -1, team->id, -1, 0, 0, 0, 1, (u32)&list, 1, -2, (s8)(team_number == 0), 0) != 0) {
             result = 1;
             return result;
         }

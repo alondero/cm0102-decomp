@@ -83,7 +83,7 @@ void update_manager_reputation(s32 record, Club *club, Person *opponent, Prefere
     if (person != 0) {
         non_player_2 = person->non_player;
         if (non_player_2 != 0) {
-            if (*(s32 *)fixture == -2) {
+            if (fixture->id == -2) {
                 stadium_2 = 5;
             } else {
                 if (*(s8 *)((s32)fixture + 64) != 0) {
@@ -103,7 +103,7 @@ void update_manager_reputation(s32 record, Club *club, Person *opponent, Prefere
             value_10 = stadium_2;
             value_8 = stadium_2;
             if (is_human_club(club) == 0) {
-                if (*(s32 *)fixture == -2) {
+                if (fixture->id == -2) {
                     nation = club->nation;
                     if (nation != 0 && nation == person->nation) {
                         goto L22_l;

@@ -8,15 +8,15 @@ s32 TransferManager::find_offers_swapping_player(Person *person, Person *out_lis
     s32 *record;
     s32 *slot;
     s32 entry;
-    s32 players_2;
-    s32 offer;
+    LinkedList *players_2;
+    TransferOffer *offer;
     s8 stage;
     s32 club_id;
     s32 club;
     s32 unused;
     count = 0;
     value = 0;
-    if (person != 0 && *(s32 *)person >= person_count) {
+    if (person != 0 && person->id >= person_count) {
         return 0;
     }
     club = (s32)club_of(person);
@@ -27,9 +27,9 @@ s32 TransferManager::find_offers_swapping_player(Person *person, Person *out_lis
     for (i = 0, slot = (s32 *)this->offers; i < this->field_10; i++, slot += 1) {
             record = (s32 *)*slot;
             if (record != 0 && record[2] == club_id) {
-                offer = ((s32 *)*(s32 *)this)[record[8]];
+                offer = (TransferOffer *)((s32 *)this->field_0)[record[8]];
                 if (offer != 0) {
-                    stage = *(s8 *)(offer + 44);
+                    stage = offer->status;
                     if (stage != 2 && stage != 3 && stage != 20) {
                         if (stage != 15) {
                             if (stage != 16 && stage != 4) {
@@ -44,18 +44,18 @@ s32 TransferManager::find_offers_swapping_player(Person *person, Person *out_lis
                     }
                 L18_l:;
                     ;
-                    if (*(u8 *)(offer + 46) >= 3) {
+                    if ((u8)offer->refusal_count >= 3) {
                         continue;
                     }
                 L19_l:;
                     ;
-                    players_2 = record[1];
+                    players_2 = (LinkedList *)record[1];
                     if (players_2 != 0) {
-                        *(s32 *)(players_2 + 10) = *(s32 *)(players_2 + 2);
+                        players_2->field_a = players_2->field_2;
                         entry = ((LinkedList *)record[1])->next_item();
                         if (entry != 0) {
                             while (1) {
-                                if (*(s32 *)entry != *(s32 *)person) {
+                                if (*(s32 *)entry != person->id) {
                                     entry = ((LinkedList *)record[1])->next_item();
                                     if (entry == 0) {
                                         break;

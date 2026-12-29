@@ -2,7 +2,7 @@
 namespace here {
     s32 fn_00932e10(s32, s32, s32, s32);
 }
-inline s32 put16(s16 v, s32 file) { return here::fn_00932e10((u32)(&v), 2, 1, file); }
+inline s32 put16(s16 v, s32 file) { return here::fn_00932e10((u32)((&v)), 2, 1, file); }
 
 void Injury::save_injuries(char *save_path)
 {
@@ -20,7 +20,7 @@ void Injury::save_injuries(char *save_path)
         REPORT_ERROR(injury_source, 559);
         return;
     }
-    s32 person_count_2 = here::fn_00932e10(*(s32 *)this, 31, person_count, result);
+    s32 person_count_2 = here::fn_00932e10((s32)this->field_0, 31, person_count, result);
     if (person_count_2 != person_count) {
         REPORT_ERROR(injury_source, 566);
         flush_buffered((u32)&result);
@@ -69,7 +69,7 @@ void Injury::save_injuries(char *save_path)
         }
     }
     match_knocks = this->match_knocks;
-    if (put16(match_knocks != 0 ? *(s16 *)match_knocks : 0, result) != 1) {
+    if (put16(match_knocks != 0 ? match_knocks->field_0 : 0, result) != 1) {
         REPORT_ERROR(injury_source, 637);
         flush_buffered((u32)&result);
         return;

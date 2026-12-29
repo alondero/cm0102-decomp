@@ -25,7 +25,7 @@ void ConMercCup::rank_entrants()
         return;
     }
     here::fn_00945333(this->field_ee, this->field_f2, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)(s32)this)->call(3, (u32)&frame.value, (u32)&frame.part_e, 0);
+    s32 rounds = ((V3c_0 *)this)->call(3, (u32)&frame.value, (u32)&frame.part_e, 0);
     s16 value_2 = frame.value - 1;
     if (value_2 >= 0) {
         s32 value_3 = value_2;

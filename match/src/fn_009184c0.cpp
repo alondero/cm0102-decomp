@@ -18,17 +18,17 @@ fn_009184c0::~fn_009184c0()
     u32 *self = (u32 *)this;
     u32 *children;
     u32 *vtable;
-    ((League *)self)->free_table((NewsObject2 *)(u8 *)0);
-    u32 pointer = *(u32 *)((u8 *)self + 0xbau);
+    ((League *)self)->free_table((NewsObject2 *)0);
+    CompScreens *pointer = (CompScreens *)*(u32 *)((u8 *)self + 0xbau);
     if (pointer != 0u) {
-        free_memory(pointer);
+        free_memory((u32)pointer);
         *(u32 *)((u8 *)self + 0xbau) = 0u;
     }
     s32 limit = *(s32 *)(self + 12);
     u32 index = 0u;
     if (limit >= 0) {
         do {
-            pointer = *&(*(u32 **)(s32)(self + 3))[index];
+            pointer = (CompScreens *)*&(*(u32 **)(self + 3))[index];
             if (pointer != 0u) {
                 ((V0_0 *)pointer)->call(1u);
             }
@@ -36,27 +36,27 @@ fn_009184c0::~fn_009184c0()
             index++;
         } while ((s32)index <= limit);
     }
-    pointer = self[3];
+    pointer = (CompScreens *)self[3];
     if (pointer != 0u) {
-        free_memory(pointer);
+        free_memory((u32)pointer);
         self[3] = 0u;
     }
-    pointer = self[4];
+    pointer = (CompScreens *)self[4];
     if (pointer != 0u) {
-        ((CompScreens *)(u32 *)pointer)->delete_all_items();
-        delete_object(pointer);
+        pointer->delete_all_items();
+        delete_object((u32)pointer);
     }
-    pointer = self[2];
+    pointer = (CompScreens *)self[2];
     if (pointer != 0u) {
-        ((T *)(u32 *)pointer)->fn_0049f450();
-        delete_object(pointer);
+        ((T *)pointer)->fn_0049f450();
+        delete_object((u32)pointer);
     }
-    pointer = *(u32 *)((u8 *)self + 0xf7u);
+    pointer = (CompScreens *)*(u32 *)((u8 *)self + 0xf7u);
     if (pointer != 0u) {
-        free_memory(pointer);
+        free_memory((u32)pointer);
     }
-    pointer = *(u32 *)((u8 *)self + 0xeeu);
+    pointer = (CompScreens *)*(u32 *)((u8 *)self + 0xeeu);
     if (pointer != 0u) {
-        free_memory(pointer);
+        free_memory((u32)pointer);
     }
 }

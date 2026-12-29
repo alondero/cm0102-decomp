@@ -2,11 +2,11 @@
 
 u32 Cash::set_from_preset(s8 index)
 {
-    s32 self = (s32)this;
+    Cash *self = this;
     if (index >= 0 && index < 7) {
-        if ((u32)g_0098b1e0 != 0) {
+        if (g_0098b1e0 != 0) {
             s32 base_amount = (s32)((double)(s64)((double)((s32 *)g_0098b1e0)[index] * g_00ad9da0) / exchange_rate);
-            *(s32 *)self = base_amount;
+            self->field_0 = base_amount;
             return base_amount;
         }
         {
@@ -14,7 +14,7 @@ u32 Cash::set_from_preset(s8 index)
             {
                 char unused_2[256];
                 REPORT_ERROR(cash_source, 192);
-                return *(s32 *)self;
+                return self->field_0;
             }
         }
     }
@@ -23,7 +23,7 @@ u32 Cash::set_from_preset(s8 index)
         {
             char unused_4[256];
             REPORT_ERROR(cash_source, 170);
-            return *(s32 *)self;
+            return self->field_0;
         }
     }
 }

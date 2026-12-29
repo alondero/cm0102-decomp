@@ -13,7 +13,7 @@ void League::start_new_season_bra_nat_first()
     CompStats *stats;
     char *schedule;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     pick_national_qualifiers();
     promote_lower_clubs();
     swap_state_divisions();
@@ -30,14 +30,14 @@ void League::start_new_season_bra_nat_first()
         stats->close_stats_season(1);
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 stage = ((s32 *)this->child_stages)[index];
+        League *stage = (League *)((s32 *)this->child_stages)[index];
         if (stage != 0) {
             ((V0_1 *)stage)->call(1);
         }
     }
     this->year++;
     this->current_stage = (Club *)-1;
-    if (((V8c_2 *)(s32)this)->call() == 0) {
+    if (((V8c_2 *)this)->call() == 0) {
         REPORT_ERROR(bra_nat_first_source, 547);
         return;
     }
@@ -53,7 +53,7 @@ void League::start_new_season_bra_nat_first()
         REPORT_ERROR(bra_nat_first_source, 567);
         return;
     }
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_NATIONAL_SECOND_DIVISION])->call();
     ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_NATIONAL_THIRD_DIVISION])->call();
     ((V8_4 *)((s32 *)*(s32 *)g_00adadfc)[BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP])->call();

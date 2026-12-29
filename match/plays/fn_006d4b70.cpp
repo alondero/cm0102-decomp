@@ -39,8 +39,8 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
     s32 value_17;
     s32 value_18;
     s32 left;
-    s32 favourite_staff;
-    s32 favourite_staff_2;
+    Person *favourite_staff;
+    Person *favourite_staff_2;
     Preferences *fixture;
     s32 favourite_staff_3;
     Preferences *fixture_2;
@@ -52,29 +52,29 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
     s32 value_22;
     s32 value_23;
     s32 left_2;
-    s32 favourite_staff_5;
-    s32 favourite_staff_6;
+    Person *favourite_staff_5;
+    Person *favourite_staff_6;
     Preferences *fixture_3;
     s32 favourite_staff_7;
     Preferences *fixture_4;
     s32 favourite_staff_8;
     s32 left_3;
-    s32 favourite_staff_9;
+    Person *favourite_staff_9;
     Preferences *fixture_5;
     s32 favourite_staff_10;
     Preferences *fixture_6;
     s32 favourite_staff_11;
     s32 left_4;
-    s32 favourite_staff_12;
-    s32 favourite_staff_13;
-    s32 favourite_staff_14;
-    s32 favourite_staff_15;
+    Person *favourite_staff_12;
+    Person *favourite_staff_13;
+    Person *favourite_staff_14;
+    Person *favourite_staff_15;
     Preferences *fixture_7;
     s32 favourite_staff_16;
     Preferences *fixture_8;
     s32 favourite_staff_17;
     s32 left_5;
-    s32 favourite_staff_18;
+    Person *favourite_staff_18;
     Preferences *fixture_9;
     s32 favourite_staff_19;
     Preferences *fixture_10;
@@ -85,30 +85,30 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
     s32 value_26;
     s32 value_27;
     s32 left_6;
-    s32 favourite_staff_21;
+    Person *favourite_staff_21;
     Preferences *fixture_11;
     s32 favourite_staff_22;
     Preferences *fixture_12;
     s32 favourite_staff_23;
     s32 left_7;
-    s32 favourite_staff_24;
+    Person *favourite_staff_24;
     Preferences *fixture_13;
     s32 favourite_staff_25;
     Preferences *fixture_14;
     s32 favourite_staff_26;
     s32 left_8;
-    s32 favourite_staff_27;
+    Person *favourite_staff_27;
     s8 value_28;
     s32 count_4;
     s32 value_29;
     s32 value_30;
     s32 left_9;
-    s32 favourite_staff_28;
+    Person *favourite_staff_28;
     s32 count_5;
     s32 value_31;
     s32 value_32;
     s32 left_10;
-    s32 favourite_staff_29;
+    Person *favourite_staff_29;
     Preferences *fixture_15;
     s32 favourite_staff_30;
     Preferences *fixture_16;
@@ -124,7 +124,7 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
     if (commentary_id >= 0x1f40 && commentary_id <= 0x21e4 && *(s32 *)((s32)this + commentary_id * 4 + team * 4000 - 0x7ae2) == 0 && this->fixture->disliked_clubs[1] != 0) {
         goal_difference = ((T *)this)->get_match_score(team, (u32)&frame.part_b, (u32)&frame.part_a, (u32)&frame.value_3, (u32)&frame.value_2, (u32)&frame.value, 0);
         fixture_17 = this->fixture;
-        value_34 = *(s32 *)(g_00adadfc + *(s32 *)fixture_17 * 4);
+        value_34 = *(s32 *)(g_00adadfc + fixture_17->id * 4);
         if (value_34 != 0) {
             comp_stats = (CompStats *)*(s32 *)(value_34 + 8);
             if (comp_stats != 0) {
@@ -152,11 +152,11 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
                 } else {
                     favourite_staff_30 = (s32)fixture_15->favourite_staff[0];
                 }
-                if (((Comp2 *)*(s32 *)(g_00adadfc + *(s32 *)fixture_15 * 4))->is_club_still_competing((Club *)favourite_staff_30) != 0) {
+                if (((Comp2 *)*(s32 *)(g_00adadfc + fixture_15->id * 4))->is_club_still_competing((Club *)favourite_staff_30) != 0) {
                     if (team != 0) {
-                        favourite_staff_29 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_29 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_29 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_29 = this->fixture->favourite_staff[0];
                     }
                     value_28 = team;
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_29, -1, 97, (u32)&date) != 0) {
@@ -176,9 +176,9 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
                         value_28 = team;
                     }
                     if (value_28 != 0) {
-                        favourite_staff_28 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_28 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_28 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_28 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_28, -1, 98, (u32)&date) != 0) {
                         value_30 = (s32)this + team * 0x22d8 + 0x47cb;
@@ -197,9 +197,9 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
                         value_28 = team;
                     }
                     if (value_28 != 0) {
-                        favourite_staff_27 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_27 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_27 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_27 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_27, -1, 99, (u32)&date) != 0) {
                         value_27 = (s32)this + team * 0x22d8 + 0x47cb;
@@ -229,18 +229,18 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
             } else {
                 favourite_staff_26 = (s32)fixture_14->favourite_staff[0];
             }
-            if (*(s32 *)(favourite_staff_26 + 475) == *(s32 *)fixture_14 && goal_difference > random_below(frame.value + 3 != 0 ? 3 : 0)) {
+            if (*(s32 *)(favourite_staff_26 + 475) == fixture_14->id && goal_difference > random_below(frame.value + 3 != 0 ? 3 : 0)) {
                 fixture_13 = this->fixture;
                 if (team != 0) {
                     favourite_staff_25 = (s32)fixture_13->favourite_staff[1];
                 } else {
                     favourite_staff_25 = (s32)fixture_13->favourite_staff[0];
                 }
-                if (((Comp2 *)*(s32 *)(g_00adadfc + *(s32 *)fixture_13 * 4))->is_club_still_competing((Club *)favourite_staff_25) != 0) {
+                if (((Comp2 *)*(s32 *)(g_00adadfc + fixture_13->id * 4))->is_club_still_competing((Club *)favourite_staff_25) != 0) {
                     if (team != 0) {
-                        favourite_staff_24 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_24 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_24 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_24 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_24, -1, 92, (u32)&date_2) != 0) {
                         value_26 = (s32)this + team * 0x22d8 + 0x47cb;
@@ -277,11 +277,11 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
                 } else {
                     favourite_staff_22 = (s32)fixture_11->favourite_staff[0];
                 }
-                if (((Comp2 *)*(s32 *)(g_00adadfc + *(s32 *)fixture_11 * 4))->is_club_still_competing((Club *)favourite_staff_22) != 0) {
+                if (((Comp2 *)*(s32 *)(g_00adadfc + fixture_11->id * 4))->is_club_still_competing((Club *)favourite_staff_22) != 0) {
                     if (team != 0) {
-                        favourite_staff_21 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_21 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_21 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_21 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_21, -1, 95, (u32)&date) != 0) {
                         value_25 = (s32)this + team * 0x22d8 + 0x47cb;
@@ -318,11 +318,11 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
                 } else {
                     favourite_staff_19 = (s32)fixture_9->favourite_staff[0];
                 }
-                if (((Comp2 *)*(s32 *)(g_00adadfc + *(s32 *)fixture_9 * 4))->is_club_still_competing((Club *)favourite_staff_19) != 0) {
+                if (((Comp2 *)*(s32 *)(g_00adadfc + fixture_9->id * 4))->is_club_still_competing((Club *)favourite_staff_19) != 0) {
                     if (team != 0) {
-                        favourite_staff_18 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_18 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_18 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_18 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_18, -1, 63, (u32)&date) != 0) {
                         value_23 = (s32)this + team * 0x22d8 + 0x47cb;
@@ -354,29 +354,29 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
                 } else {
                     favourite_staff_16 = (s32)fixture_7->favourite_staff[0];
                 }
-                if (((Comp2 *)*(s32 *)(g_00adadfc + *(s32 *)fixture_7 * 4))->is_club_still_competing((Club *)favourite_staff_16) != 0) {
+                if (((Comp2 *)*(s32 *)(g_00adadfc + fixture_7->id * 4))->is_club_still_competing((Club *)favourite_staff_16) != 0) {
                     if (team != 0) {
-                        favourite_staff_15 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_15 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_15 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_15 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_15, -1, 97, (u32)&date) == 0) {
                         if (team != 0) {
-                            favourite_staff_14 = (s32)this->fixture->favourite_staff[1];
+                            favourite_staff_14 = this->fixture->favourite_staff[1];
                         } else {
-                            favourite_staff_14 = (s32)this->fixture->favourite_staff[0];
+                            favourite_staff_14 = this->fixture->favourite_staff[0];
                         }
                         if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_14, -1, 98, (u32)&date) == 0) {
                             if (team != 0) {
-                                favourite_staff_13 = (s32)this->fixture->favourite_staff[1];
+                                favourite_staff_13 = this->fixture->favourite_staff[1];
                             } else {
-                                favourite_staff_13 = (s32)this->fixture->favourite_staff[0];
+                                favourite_staff_13 = this->fixture->favourite_staff[0];
                             }
                             if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_13, -1, 65, (u32)&date) == 0) {
                                 if (team != 0) {
-                                    favourite_staff_12 = (s32)this->fixture->favourite_staff[1];
+                                    favourite_staff_12 = this->fixture->favourite_staff[1];
                                 } else {
-                                    favourite_staff_12 = (s32)this->fixture->favourite_staff[0];
+                                    favourite_staff_12 = this->fixture->favourite_staff[0];
                                 }
                                 if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_12, -1, 99, (u32)&date) == 0) {
                                     goto L245_l;
@@ -405,18 +405,18 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
             } else {
                 favourite_staff_11 = (s32)fixture_6->favourite_staff[0];
             }
-            if (*(s32 *)(favourite_staff_11 + 475) == *(s32 *)fixture_6 && goal_difference < random_below(-frame.value - 3 != 0 ? -3 : 0)) {
+            if (*(s32 *)(favourite_staff_11 + 475) == fixture_6->id && goal_difference < random_below(-frame.value - 3 != 0 ? -3 : 0)) {
                 fixture_5 = this->fixture;
                 if (team != 0) {
                     favourite_staff_10 = (s32)fixture_5->favourite_staff[1];
                 } else {
                     favourite_staff_10 = (s32)fixture_5->favourite_staff[0];
                 }
-                if (((Comp2 *)*(s32 *)(g_00adadfc + *(s32 *)fixture_5 * 4))->is_club_still_competing((Club *)favourite_staff_10) != 0) {
+                if (((Comp2 *)*(s32 *)(g_00adadfc + fixture_5->id * 4))->is_club_still_competing((Club *)favourite_staff_10) != 0) {
                     if (team != 0) {
-                        favourite_staff_9 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_9 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_9 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_9 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_9, -1, 92, (u32)&date_2) != 0) {
                         value_21 = (s32)this + team * 0x22d8 + 0x47cb;
@@ -448,17 +448,17 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
                 } else {
                     favourite_staff_7 = (s32)fixture_3->favourite_staff[0];
                 }
-                if (((Comp2 *)*(s32 *)(g_00adadfc + *(s32 *)fixture_3 * 4))->is_club_still_competing((Club *)favourite_staff_7) != 0) {
+                if (((Comp2 *)*(s32 *)(g_00adadfc + fixture_3->id * 4))->is_club_still_competing((Club *)favourite_staff_7) != 0) {
                     if (team != 0) {
-                        favourite_staff_6 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_6 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_6 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_6 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_6, -1, 95, (u32)&date) == 0) {
                         if (team != 0) {
-                            favourite_staff_5 = (s32)this->fixture->favourite_staff[1];
+                            favourite_staff_5 = this->fixture->favourite_staff[1];
                         } else {
-                            favourite_staff_5 = (s32)this->fixture->favourite_staff[0];
+                            favourite_staff_5 = this->fixture->favourite_staff[0];
                         }
                         if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_5, -1, 64, (u32)&date) == 0) {
                             goto L245_l;
@@ -492,17 +492,17 @@ s32 MatchEng::should_show_crowd_comment(s8 team, s16 commentary_id, s32 out_coun
                 } else {
                     favourite_staff_3 = (s32)fixture->favourite_staff[0];
                 }
-                if (((Comp2 *)*(s32 *)(g_00adadfc + *(s32 *)fixture * 4))->is_club_still_competing((Club *)favourite_staff_3) != 0) {
+                if (((Comp2 *)*(s32 *)(g_00adadfc + fixture->id * 4))->is_club_still_competing((Club *)favourite_staff_3) != 0) {
                     if (team != 0) {
-                        favourite_staff_2 = (s32)this->fixture->favourite_staff[1];
+                        favourite_staff_2 = this->fixture->favourite_staff[1];
                     } else {
-                        favourite_staff_2 = (s32)this->fixture->favourite_staff[0];
+                        favourite_staff_2 = this->fixture->favourite_staff[0];
                     }
                     if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff_2, -1, 63, (u32)&date) == 0) {
                         if (team != 0) {
-                            favourite_staff = (s32)this->fixture->favourite_staff[1];
+                            favourite_staff = this->fixture->favourite_staff[1];
                         } else {
-                            favourite_staff = (s32)this->fixture->favourite_staff[0];
+                            favourite_staff = this->fixture->favourite_staff[0];
                         }
                         if (((Media *)(T *)g_00b6b7c8)->find_media_entry(0, (Club *)favourite_staff, -1, 96, (u32)&date) == 0) {
                             goto L245_l;

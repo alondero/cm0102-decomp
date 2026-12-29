@@ -72,7 +72,7 @@ s8 League::update_for_date_ita_ser_a(Date *date, s32 news)
                     ((T *)this)->sort_teams_level_on_points(*(s16 *)((s32)table_entries + count_3 * 59 + 25));
                     this->stage = (char *)1;
                     this->child_stages = (char *)allocate(4);
-                    ((V28_0 *)(s32)this)->call();
+                    ((V28_0 *)this)->call();
                     return result;
                 }
                 count_3++;
@@ -81,7 +81,7 @@ s8 League::update_for_date_ita_ser_a(Date *date, s32 news)
         }
         this->is_finished = 0;
         this->field_e6 = 0;
-        ((V94_1 *)(s32)this)->call();
+        ((V94_1 *)this)->call();
     }
     return result;
 }

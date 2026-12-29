@@ -45,7 +45,7 @@ void TransferManager::react_to_broken_move(TransferOffer *offer)
                     ((StaffContracts *)contract)->add_complaint(128, 0);
                     if (person->player->current_reputation > 0x1482) {
                         s8 age = *(s8 *)&person->year_of_birth;
-                        if (age > 18 && age < 32 && patience < -0x1f40 && ((StaffContracts *)contract)->wants_to_leave() != 0 && *(s8 *)((s32)this->person_flags + *(s32 *)person * 8 + 1) == 0 && ((Awol *)(T *)g_00ad9c6c)->is_person_awol(person, 0) == 0) {
+                        if (age > 18 && age < 32 && patience < -0x1f40 && ((StaffContracts *)contract)->wants_to_leave() != 0 && *(s8 *)((s32)this->person_flags + person->id * 8 + 1) == 0 && ((Awol *)(T *)g_00ad9c6c)->is_person_awol(person, 0) == 0) {
                             ((Awol *)(T *)g_00ad9c6c)->send_person_awol(person, buying_club, 1);
                             s8 personality = contract[68];
                             s32 roll = personality - random_below(200);

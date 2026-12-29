@@ -87,8 +87,8 @@ void Media::apply_departure_reaction(Person *person, Club *club, Club *new_club,
             value_9 = 0;
             value_9 = 0;
             if (this->entry_count > 0) {
-                value_15 = *(s32 *)this;
-                if (*(s32 *)(value_15 + 19) == 3024 && *(s16 *)(value_15 + 17) == 37 && *(s32 *)club == 37) {
+                value_15 = (s32)this->field_0;
+                if (*(s32 *)(value_15 + 19) == 3024 && *(s16 *)(value_15 + 17) == 37 && club->id == 37) {
                     value_16 = *(s8 *)(value_15 + 16);
                     value_14 = *(s32 *)(value_15 + 8);
                     value_9 = 0;
@@ -215,8 +215,8 @@ void Media::apply_departure_reaction(Person *person, Club *club, Club *new_club,
                 current_reputation_5 = player_5->current_reputation;
                 if (current_reputation_5 + 750 > club->reputation || current_reputation_5 > 0x222e) {
                     manager_manager_2 = manager_manager;
-                    *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_2 + 8) += 500;
-                    value_12 = *(s32 *)club * 73 + *(s32 *)manager_manager_2 + 8;
+                    *(s16 *)(club->id * 73 + (s32)manager_manager_2->club_records + 8) += 500;
+                    value_12 = club->id * 73 + (s32)manager_manager_2->club_records + 8;
                     value_11 = *(s16 *)value_12;
                     if (value_11 < 1) {
                         value_10 = 1;
@@ -270,11 +270,11 @@ void Media::apply_departure_reaction(Person *person, Club *club, Club *new_club,
             value_2 = 0;
             if (new_club != 0) {
                 division = new_club->division;
-                if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+                if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
                     club_squad_count = count_club_squad(new_club, 0, 0);
                     nation = new_club->nation;
                     if (nation != 0) {
-                        value_7 = *(s32 *)nation;
+                        value_7 = nation->id;
                         if (value_7 == GREECE || value_7 == SWEDEN || value_7 == WALES || value_7 == FINLAND || value_7 == REPUBLIC_OF_IRELAND || value_7 == NORTHERN_IRELAND || value_7 == AUSTRALIA) {
                             value_4 = 25;
                             value_3 = 45;

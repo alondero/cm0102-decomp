@@ -47,7 +47,7 @@ s8 League::make_split_fixtures_hol_first()
                                         s32 value_6 = count * 59;
                                         *(s8 *)(value_6 + (s32)table_entries + 55) = 1;
                                         ((T *)this)->send_period_winner_news(*(s32 *)(value_6 + (s32)this->table_entries), value);
-                                        ((V68_0 *)(s32)this)->call(*(s32 *)(value_6 + (s32)this->table_entries), this->group_index, 2, 2, 7);
+                                        ((V68_0 *)this)->call(*(s32 *)(value_6 + (s32)this->table_entries), this->group_index, 2, 2, 7);
                                         break;
                                     }
                                 }
@@ -58,7 +58,7 @@ s8 League::make_split_fixtures_hol_first()
                         if (current_stage <= (s32)this->current_stage) {
                             do {
                                 for (s32 i = 0; i < this->team_count; i++) {
-                                    if (*(s32 *)*(s32 *)((WcAsiaLeague *)((s32 *)this->child_stages)[current_stage])->get_team_entry(i) == *(s32 *)value_3) {
+                                    if (((Club *)*(s32 *)((WcAsiaLeague *)((s32 *)this->child_stages)[current_stage])->get_team_entry(i))->id == *(s32 *)value_3) {
                                         *(s8 *)(((WcAsiaLeague *)((s32 *)this->child_stages)[current_stage])->get_team_entry(i) + 55) = -2;
                                         break;
                                     }

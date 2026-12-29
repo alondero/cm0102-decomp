@@ -11,7 +11,7 @@ u32 Club::format_squad_status(char *out, s32 size)
         left_button_down = 0;
         return 0;
     }
-    u32 status = *(u8 *)&this->short_name[23] >> 4;
+    u32 status = (u8)this->short_name[23] >> 4;
     switch ((s32)status) {
     case 0:
         format_text(out, g_00a83a04);

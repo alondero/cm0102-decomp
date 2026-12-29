@@ -8,8 +8,8 @@ u16 Media::find_person_media_topic(Person *person)
         s32 count = this->entry_count;
         s32 i = 0;
         if (count > 0) {
-            entries = (char *)*(s32 *)this;
-            s32 value_2 = *(s32 *)person;
+            entries = this->field_0;
+            s32 value_2 = person->id;
             s32 value_3 = (s32)(entries + 17);
             do {
                 if (*(s32 *)(value_3 - 9) == value_2 && *(s8 *)g_00a17be0 != -1) {

@@ -17,18 +17,18 @@ void Discipline::drop_irrelevant_bans(Person *person, Club *old_club, Club *new_
     Nation *nation;
     s32 value_6;
     Nation *nation_2;
-    value_3 = *(s32 *)person * 29 + (s32)this->person_records;
+    value_3 = person->id * 29 + (s32)this->person_records;
     value_2 = 0;
     for (left = 4; left != 0; left--) {
         value_4 = *(s8 *)(value_3 + value_2);
         if (value_4 != -1) {
-            rule_book = (RuleBook *)((s32 *)*(s32 *)this)[value_4];
+            rule_book = (RuleBook *)((s32 *)this->field_0)[value_4];
             value_6 = rule_book->field_17;
             if (value_6 != -1) {
                 if (new_club != 0) {
                     nation_2 = new_club->nation;
                     if (nation_2 != 0) {
-                        if (*(s32 *)nation_2 == value_6) {
+                        if (nation_2->id == value_6) {
                             goto L19_l;
                         }
                     }
@@ -42,17 +42,17 @@ void Discipline::drop_irrelevant_bans(Person *person, Club *old_club, Club *new_
                     nation = new_club->nation;
                     if (nation != 0) {
                         continent = nation->continent;
-                        if (continent != 0 && *(s32 *)continent == value_5) {
+                        if (continent != 0 && continent->id == value_5) {
                             goto L19_l;
                         }
                     }
                 }
             }
-            player_record = rule_book->get_player_record((char *)*(s32 *)person, 0);
+            player_record = rule_book->get_player_record((char *)person->id, 0);
             if (player_record != 0) {
                 ban_index = *(s16 *)(player_record + 6);
                 if (ban_index > -1) {
-                    remove_ban((char *)*(s32 *)person, ban_index);
+                    remove_ban((char *)person->id, ban_index);
                 }
                 if (*(s8 *)(value_3 + 28) != 0) {
                     split_path(discipline_source, 0, 0, file_name, file_type);
@@ -60,7 +60,7 @@ void Discipline::drop_irrelevant_bans(Person *person, Club *old_club, Club *new_
                     show_message(error_title, message_text, 0);
                     left_button_down = 0;
                 }
-                value = *(s32 *)person * 29 + value_2;
+                value = person->id * 29 + value_2;
                 *(s8 *)((s32)this->person_records + value) = -1;
                 *(s32 *)((s32)this->person_records + value + 1) = -1;
                 *(s32 *)player_record = -1;

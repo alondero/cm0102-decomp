@@ -12,7 +12,7 @@ namespace here {
 
 u32 AusNsl::create_grand_final()
 {
-    u32 self = (u32)this;
+    AusNsl *self = this;
     u8 scratch__4[4];
     u8 scratch__0[4];
     u32 *clubs;
@@ -26,16 +26,16 @@ u32 AusNsl::create_grand_final()
             split_path(aus_nsl_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x348);
             result = show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return result;
     }
-    *clubs = *(u32 *)*(u32 *)(*(u32 *)*(u32 *)(self + 0xc) + 0xb1);
-    clubs[1] = *(u32 *)(*(u32 *)(*(u32 *)*(u32 *)(self + 0xc) + 0xb1) + 0x3b);
-    u32 schedule = ((V3c_0 *)self)->call(1, (u32)(u8 *)&scratch__0, (u32)(u8 *)&scratch__4, 0);
-    *(u32 *)(*(u32 *)(self + 0xc) + 4) = (u32)(new fn_00522e00(self, 2, (u32)clubs, (s16)*(u32 *)&scratch__0, *(u32 *)(self + 4), schedule, *(u16 *)(self + 0x40), 1, 1, (u16)*(u32 *)&scratch__4, 0x14, 0, 0, 0, 0));
+    *clubs = *(u32 *)((League *)*(u32 *)self->field_c)->table_entries;
+    clubs[1] = *(u32 *)((u32)((League *)*(u32 *)self->field_c)->table_entries + 0x3b);
+    u32 schedule = ((V3c_0 *)self)->call(1, (u32)&scratch__0, (u32)&scratch__4, 0);
+    *(u32 *)((u32)self->field_c + 4) = (u32)new fn_00522e00((u32)self, 2, (u32)clubs, (s16)*(u32 *)&scratch__0, (u32)self->competition, schedule, (u16)self->year, 1, 1, (u16)*(u32 *)&scratch__4, 0x14, 0, 0, 0, 0);
     result = here::fn_009452ca(schedule);
-    child = (Cup *)*(u32 *)(*(u32 *)(self + 0xc) + 4);
+    child = (Cup *)*(u32 *)((u32)self->field_c + 4);
     if (child == 0) {
         {
             char file_name_1[256];
@@ -43,7 +43,7 @@ u32 AusNsl::create_grand_final()
             split_path(aus_nsl_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x35c);
             result = show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return result;
     }

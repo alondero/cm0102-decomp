@@ -98,7 +98,7 @@ L4_l:;
                         if (*(u8 *)(entry + 13 - 1) - *(u8 *)(entry + 13) >= *(s16 *)&frame.out_count[8]) {
                             if (nation_id != -1) {
                                 nation = candidate->nation;
-                                if (nation == 0 || *(s32 *)nation != nation_id) {
+                                if (nation == 0 || nation->id != nation_id) {
                                     continue;
                                 }
                             }
@@ -106,7 +106,7 @@ L4_l:;
                                 club = candidate->club;
                                 if (club != 0) {
                                     team_nation = club->nation;
-                                    if (team_nation == 0 || *(s32 *)team_nation != club_nation_id) {
+                                    if (team_nation == 0 || team_nation->id != club_nation_id) {
                                         continue;
                                     }
                                 } else {
@@ -115,7 +115,7 @@ L4_l:;
                             }
                             if (excluded_nation_id != -1) {
                                 own_nation = candidate->nation;
-                                if (own_nation == 0 || *(s32 *)own_nation == excluded_nation_id) {
+                                if (own_nation == 0 || own_nation->id == excluded_nation_id) {
                                     continue;
                                 }
                             }
@@ -123,9 +123,9 @@ L4_l:;
                                 home_club = candidate->club;
                                 if (home_club != 0) {
                                     home_club_nation = home_club->nation;
-                                    if (home_club_nation != 0 && *(s32 *)home_club_nation == home_nation_id) {
+                                    if (home_club_nation != 0 && home_club_nation->id == home_nation_id) {
                                         home_nation = candidate->nation;
-                                        if (home_nation == 0 || *(s32 *)home_nation != home_nation_id) {
+                                        if (home_nation == 0 || home_nation->id != home_nation_id) {
                                             continue;
                                         }
                                     } else {
@@ -165,7 +165,7 @@ L4_l:;
             free_memory(*(s32 *)&frame.out_count[4]);
             if (found == 3) {
                 place = 0;
-                *(s16 *)frame.text = *(s16 *)(date + 2);
+                *(s16 *)frame.text = ((Date *)date)->year;
                 while (1) {
                     winner = frame.values_2[place];
                     club_id = -1;

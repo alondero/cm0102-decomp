@@ -27,7 +27,7 @@ Nation *Friendly::pick_friendly_partner_nation(Club *club)
     } else {
         return 0;
     }
-    nation_b = (Nation *)(g_00ae23a8);
+    nation_b = (Nation *)g_00ae23a8;
     if (nation_count > 0) {
         best = 0;
         do {

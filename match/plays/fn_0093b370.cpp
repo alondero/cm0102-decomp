@@ -248,7 +248,7 @@ void measure_font_metrics(s32 font, s32 hinter, s32 metrics, s32 value)
         if (value_6 > 0) {
             *(s16 *)frame.outline = value_6;
             *(s16 *)&frame.outline[2] = font_glyph[27];
-            *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(s32)(font_glyph + 28);
+            *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(font_glyph + 28);
             *(s32 *)&frame.outline[24] = 0;
             *(s32 *)&frame.outline[28] = 0;
             hint_glyph_checked(hinter, (u32)frame.outline, 0, 2, (u32)&frame.values_2, (u32)&frame.count_2, (u32)&frame.values, (u32)&frame.count);
@@ -258,8 +258,8 @@ void measure_font_metrics(s32 font, s32 hinter, s32 metrics, s32 value)
             value_5 = frame.count;
             *(s16 *)(metrics + 60) = ((s16 *)club)[frame.count_2 >> 1];
             *(s16 *)(metrics + 84) = ((s16 *)frame.values)[value_5 >> 1];
-            check_guarded_memory((Finance *)*(s32 *)(font + 92), club);
-            finance = (Finance *)*(s32 *)(font + 92);
+            check_guarded_memory((Finance *)((Finance *)font)->field_5c, club);
+            finance = (Finance *)((Finance *)font)->field_5c;
             value_4 = 0;
             frame.values_2 = 0;
             check_guarded_memory(finance, (Club *)frame.values);
@@ -288,7 +288,7 @@ void measure_font_metrics(s32 font, s32 hinter, s32 metrics, s32 value)
                 if (contours > 0) {
                     *(s16 *)frame.outline = contours;
                     *(s16 *)&frame.outline[2] = glyph[27];
-                    *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(s32)(glyph + 28);
+                    *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(glyph + 28);
                     *(s32 *)&frame.outline[24] = 0;
                     *(s32 *)&frame.outline[28] = 0;
                     hint_glyph_checked(hinter, (u32)frame.outline, 0, 2, (u32)&frame.values_2, (u32)&frame.count_2, (u32)&frame.values, (u32)&frame.count);
@@ -298,10 +298,10 @@ void measure_font_metrics(s32 font, s32 hinter, s32 metrics, s32 value)
                     y_total = frame.count;
                     first[sample_count] = ((s16 *)x_list)[frame.count_2 >> 1];
                     sample_count++;
-                    memory = (Finance *)*(s32 *)(font + 92);
+                    memory = (Finance *)((Finance *)font)->field_5c;
                     second[sample_count - 1] = ((s16 *)frame.values)[y_total >> 1];
                     check_guarded_memory(memory, x_list);
-                    other_memory = (Finance *)*(s32 *)(font + 92);
+                    other_memory = (Finance *)((Finance *)font)->field_5c;
                     frame.values_2 = 0;
                     check_guarded_memory(other_memory, (Club *)frame.values);
                     frame.values = 0;

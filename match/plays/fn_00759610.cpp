@@ -30,25 +30,25 @@ u32 Media::add_player_clash_news(Person *offender, Person *victim, Preferences *
                         club = (s32)victim->player;
                         if (club != 0) {
                             Message news(3046, 0);
-                            ((NewsObject *)&news)->set_value(count++, *(s32 *)offender);
+                            ((NewsObject *)&news)->set_value(count++, offender->id);
                             first_name = offender->first_name;
                             ((NewsObject *)&news)->set_value(count++, first_name->id);
                             second_name = offender->second_name;
                             ((NewsObject *)&news)->set_value(count++, second_name->id);
                             common_name = offender->common_name;
                             ((NewsObject *)&news)->set_value(count++, common_name->id);
-                            s32 value = *(s32 *)victim;
+                            s32 value = victim->id;
                             ((NewsObject *)&news)->set_value(count++, value);
                             ((NewsObject *)&news)->set_value(count++, victim->first_name->id);
                             ((NewsObject *)&news)->set_value(count++, victim->second_name->id);
                             ((NewsObject *)&news)->set_value(count++, victim->common_name->id);
                             s32 result = random_below(2);
                             ((NewsObject *)&news)->set_value(count++, result);
-                            s32 club_3 = *(s32 *)offender->club;
+                            s32 club_3 = offender->club->id;
                             ((NewsObject *)&news)->set_value(count++, club_3);
                             club_2 = victim->club;
                             if (club_2 != 0) {
-                                weighted_stat = *(s32 *)club_2;
+                                weighted_stat = club_2->id;
                             } else {
                                 weighted_stat = -1;
                             }
@@ -56,12 +56,12 @@ u32 Media::add_player_clash_news(Person *offender, Person *victim, Preferences *
                             weighted_stat = (s32)((T *)player_stats)->get_weighted_stat((s32)offender->player, 11, 2, 0x40d00000);
                             ((NewsObject *)&news)->set_value(count++, weighted_stat);
                             manager_2 = offender->club->manager;
-                            ((NewsObject *)&news)->set_value(count++, *(s32 *)manager_2);
+                            ((NewsObject *)&news)->set_value(count++, manager_2->id);
                             ((NewsObject *)&news)->set_value(count++, manager_2->first_name->id);
                             ((NewsObject *)&news)->set_value(count++, manager_2->second_name->id);
                             ((NewsObject *)&news)->set_value(count++, manager_2->common_name->id);
                             manager = victim->club->manager;
-                            ((NewsObject *)&news)->set_value(count++, *(s32 *)manager);
+                            ((NewsObject *)&news)->set_value(count++, manager->id);
                             ((NewsObject *)&news)->set_value(count++, manager->first_name->id);
                             ((NewsObject *)&news)->set_value(count++, manager->second_name->id);
                             ((NewsObject *)&news)->set_value(count++, manager->common_name->id);

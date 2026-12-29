@@ -44,21 +44,21 @@ s32 create_italian_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    ((s32 *)*(s32 *)(nation + 16))[0] = (s32)(new fn_006406d0(year, (s32)&competitions[ITALIAN_SERIE_A]));
-    ((s32 *)*(s32 *)(nation + 16))[1] = (s32)(new fn_00645810(year, (s32)&competitions[ITALIAN_SERIE_B]));
-    ((s32 *)*(s32 *)(nation + 16))[2] = (s32)(new fn_0064aa70(year, (s32)&competitions[ITALIAN_SERIE_C1_A]));
-    ((s32 *)*(s32 *)(nation + 16))[3] = (s32)(new fn_0064ec20(year, (s32)&competitions[ITALIAN_SERIE_C1_B]));
+    ((s32 *)*(s32 *)(nation + 16))[0] = (s32)new fn_006406d0(year, (s32)&competitions[ITALIAN_SERIE_A]);
+    ((s32 *)*(s32 *)(nation + 16))[1] = (s32)new fn_00645810(year, (s32)&competitions[ITALIAN_SERIE_B]);
+    ((s32 *)*(s32 *)(nation + 16))[2] = (s32)new fn_0064aa70(year, (s32)&competitions[ITALIAN_SERIE_C1_A]);
+    ((s32 *)*(s32 *)(nation + 16))[3] = (s32)new fn_0064ec20(year, (s32)&competitions[ITALIAN_SERIE_C1_B]);
     s8 count = 4;
     if ((s8)(*(s8 *)(*(s32 *)nation + 284) & 4) != 0) {
-        ((s32 *)*(s32 *)(nation + 16))[4] = (s32)(new fn_00652e90(year, (s32)&competitions[ITALIAN_SERIE_C2_A]));
-        ((s32 *)*(s32 *)(nation + 16))[5] = (s32)(new fn_00657350(year, (s32)&competitions[ITALIAN_SERIE_C2_B]));
-        ((s32 *)*(s32 *)(nation + 16))[6] = (s32)(new fn_0065b4e0(year, (s32)&competitions[ITALIAN_SERIE_C2_C]));
+        ((s32 *)*(s32 *)(nation + 16))[4] = (s32)new fn_00652e90(year, (s32)&competitions[ITALIAN_SERIE_C2_A]);
+        ((s32 *)*(s32 *)(nation + 16))[5] = (s32)new fn_00657350(year, (s32)&competitions[ITALIAN_SERIE_C2_B]);
+        ((s32 *)*(s32 *)(nation + 16))[6] = (s32)new fn_0065b4e0(year, (s32)&competitions[ITALIAN_SERIE_C2_C]);
         count = 7;
     }
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(new fn_0063e900(year, (s32)&competitions[ITALIAN_CUP]));
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(new fn_0063cc40(year, (s32)&competitions[ITALIAN_SERIE_C_CUP]));
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(new fn_0065f670(year, (s32)&competitions[ITALIAN_SUPER_CUP]));
-    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)(new fn_0063c5e0(year, (s32)&competitions[ITALIAN_SERIE_C1_SUPER_CUP]));
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)new fn_0063e900(year, (s32)&competitions[ITALIAN_CUP]);
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)new fn_0063cc40(year, (s32)&competitions[ITALIAN_SERIE_C_CUP]);
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)new fn_0065f670(year, (s32)&competitions[ITALIAN_SUPER_CUP]);
+    ((s32 *)*(s32 *)(nation + 16))[count++] = (s32)new fn_0063c5e0(year, (s32)&competitions[ITALIAN_SERIE_C1_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = year;

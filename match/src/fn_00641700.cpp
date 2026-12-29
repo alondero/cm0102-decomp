@@ -17,7 +17,7 @@ void League::start_new_season_ita_ser_a()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     if (((s32 *)*(s32 *)g_00adadfc)[ITALIAN_SERIE_C2_A] != 0) {
         relegate_to_regional_groups();
         split_into_three_divisions();
@@ -44,7 +44,7 @@ void League::start_new_season_ita_ser_a()
     this->stage = 0;
     this->current_stage = (Club *)-1;
     this->field_4c = 1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(ita_ser_a_source, 730);
         return;
     }
@@ -83,7 +83,7 @@ void League::start_new_season_ita_ser_a()
         ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[ITALIAN_SERIE_C2_B])->call();
         ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[ITALIAN_SERIE_C2_C])->call();
     }
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

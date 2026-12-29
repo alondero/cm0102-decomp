@@ -11,7 +11,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
 {
     u8 whole_frame[648];
     u8 frame[4];
-    s32 lines;
+    LinkedList *lines;
     char *line;
     u32 value;
     s32 value_2;
@@ -53,7 +53,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
     if (is_display_disabled == 0 && (s16)font != -1 && text != 0) {
         width = right - left + 1;
         height = bottom - top + 1;
-        lines = (u32)(new fn_0068d020());
+        lines = (LinkedList *)new fn_0068d020();
         value_20 = strlen(empty_text) + 1;
         empty_text_2 = empty_text;
         value_21 = (value_20 >> 2) * 4;
@@ -61,7 +61,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
         memcpy((s32 *)((u32)&whole_frame[24] + value_21), (s32 *)((s32)empty_text_2 + value_21), value_20 & 3);
         value_18 = strlen(text);
         value_19 = 0;
-        text_2 = (char *)(u32)(*(u8 (*)[16])(s32)&whole_frame[8] + 11);
+        text_2 = (char *)(*(u8 (*)[16])(s32)&whole_frame[8] + 11);
         for (j = 1; j <= value_18; j = j + 1, text_2 = text_2 + 1) {
             arguments = *(u8 *)((s32)text + j - 1);
             if (arguments >= 32 && value_19 == 0) {
@@ -87,7 +87,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                                 count--;
                             } while (count > 0);
                         }
-                        strcpy((char *)&whole_frame[384], (char *)(s8 *)((u32)*(u8 (*)[251])(s32)&whole_frame[25] + count));
+                        strcpy((char *)&whole_frame[384], (char *)((u32)*(u8 (*)[251])(s32)&whole_frame[25] + count));
                         *(s8 *)((u32)&whole_frame[24] + count) = 0;
                     }
                     value_19 = 1;
@@ -109,7 +109,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                 }
             }
         }
-        if (marked_index > -1 && *(s16 *)lines == 0) {
+        if (marked_index > -1 && lines->field_0 == 0) {
             ((T *)lines)->append_item((u32)empty_text, 1);
         }
         if ((s8)(style & 2) != 0) {
@@ -147,10 +147,10 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
             } else {
                 value_4 = *(s32 *)((u32)font_table + value_5 * 0x1404);
             }
-            value_2 = (height - *(s16 *)lines * value_4) / 2 + top;
+            value_2 = (height - lines->field_0 * value_4) / 2 + top;
         }
-        *(s32 *)(lines + 10) = *(s32 *)(lines + 2);
-        line = (char *)((LinkedList *)lines)->next_item();
+        lines->field_a = lines->field_2;
+        line = (char *)lines->next_item();
         if (line != 0) {
             do {
                 if ((style & 128) != 0) {
@@ -282,12 +282,12 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     value_3 = *(s32 *)((u32)font_table + value * 0x1404);
                 }
                 value_2 += value_3;
-                line = (char *)((LinkedList *)lines)->next_item();
+                line = (char *)lines->next_item();
             } while (line != 0);
         }
         if (lines != 0) {
             ((CompScreens *)lines)->delete_all_items();
-            delete_object(lines);
+            delete_object((s32)lines);
         }
     }
 }

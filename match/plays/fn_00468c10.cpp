@@ -100,12 +100,12 @@ u32 on_match_list_input(s16 row)
             year_7 = (&((T *)&date)->fn_0054c8e0(1))->year;
             day_4 = ((T *)&date)->fn_0054c8e0(1).day;
             year_8 = (&((T *)&date)->fn_0054cab0(24))->year;
-            ((T *)fixture_manager)->collect_club_fixtures(((T *)&date)->fn_0054cab0(24).day, year_8, day_4, year_7, *(s32 *)club, (u32)&list, -1, -2, (s8)(reserves == 0));
+            ((T *)fixture_manager)->collect_club_fixtures(((T *)&date)->fn_0054cab0(24).day, year_8, day_4, year_7, club->id, (u32)&list, -1, -2, (s8)(reserves == 0));
         } else {
             year_5 = (&((T *)&date)->fn_0054c8e0(1))->year;
             day_3 = ((T *)&date)->fn_0054c8e0(1).day;
             year_6 = (&((T *)&date)->fn_0054cab0(8))->year;
-            ((T *)fixture_manager)->collect_club_fixtures(((T *)&date)->fn_0054cab0(8).day, year_6, day_3, year_5, *(s32 *)club, (u32)&list, -1, -2, (s8)(reserves == 0));
+            ((T *)fixture_manager)->collect_club_fixtures(((T *)&date)->fn_0054cab0(8).day, year_6, day_3, year_5, club->id, (u32)&list, -1, -2, (s8)(reserves == 0));
         }
         *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
         result = ((LinkedList *)&list)->previous_item();
@@ -130,12 +130,12 @@ u32 on_match_list_input(s16 row)
             year_3 = (&((T *)&date_2)->fn_0054c770(24))->year;
             day_2 = ((T *)&date_2)->fn_0054c770(24).day;
             year_4 = (&((T *)&date_2)->add_days_to_date(1))->year;
-            ((T *)fixture_manager)->collect_club_fixtures(((T *)&date_2)->add_days_to_date(1).day, year_4, day_2, year_3, *(s32 *)club, (u32)&list_2, -1, -2, (s8)(reserves == 0));
+            ((T *)fixture_manager)->collect_club_fixtures(((T *)&date_2)->add_days_to_date(1).day, year_4, day_2, year_3, club->id, (u32)&list_2, -1, -2, (s8)(reserves == 0));
         } else {
             year = (&((T *)&date_2)->fn_0054c770(8))->year;
             day = ((T *)&date_2)->fn_0054c770(8).day;
             year_2 = (&((T *)&date_2)->add_days_to_date(1))->year;
-            ((T *)fixture_manager)->collect_club_fixtures(((T *)&date_2)->add_days_to_date(1).day, year_2, day, year, *(s32 *)club, (u32)&list_2, -1, -2, (s8)(reserves == 0));
+            ((T *)fixture_manager)->collect_club_fixtures(((T *)&date_2)->add_days_to_date(1).day, year_2, day, year, club->id, (u32)&list_2, -1, -2, (s8)(reserves == 0));
         }
         *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
         item = ((LinkedList *)&list_2)->next_item();

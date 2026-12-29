@@ -14,7 +14,7 @@ void open_award_nominations(void *input)
         split_path(award_screens_source, 0, 0, (char *)buffer100, (char *)buffer0);
         print_to_text(message_text, error_format, version_text(), buffer100, buffer0, 0x3c4);
         show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
         return;
     }
     s32 index = (s32)current_page;

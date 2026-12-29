@@ -42,5 +42,5 @@ extern "C" TM *fn_0094cf0d(s32 *timp)
     g_00de3120.min = t / 60;
     g_00de3120.sec = t - g_00de3120.min * 60;
     g_00de3120.isdst = 0;
-    return (TM *)(&g_00de3120);
+    return (TM *)&g_00de3120;
 }

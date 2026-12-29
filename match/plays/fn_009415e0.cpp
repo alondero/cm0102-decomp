@@ -5,7 +5,7 @@ void copy_stream_bytes(Club *stream, s32 out, s32 count)
 {
     if (count > 0) {
         s32 position = *(s32 *)stream->name;
-        memcpy((s32 *)out, (s32 *)(*(s32 *)stream + position), count);
+        memcpy((s32 *)out, (s32 *)(stream->id + position), count);
         *(s32 *)stream->name = position + count;
     }
 }

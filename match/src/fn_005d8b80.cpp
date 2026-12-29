@@ -10,7 +10,7 @@ u32 is_font_allowed(s32 charset, char *font_name)
     value = 0;
     u32_2 = (s32 *)g_00ae2d28;
     while (value == 0) {
-        if ((s32)u32_2 >= (s32)(u32)&game_settings) {
+        if ((s32)u32_2 >= (s32)&game_settings) {
             if (value != 0) {
                 result = 0;
                 font_table_end_2 = (s32 *)g_00ae2d2c;
@@ -28,7 +28,7 @@ u32 is_font_allowed(s32 charset, char *font_name)
 L9_l:;
     ;
     while (result == 0) {
-        if ((s32)font_table_end_2 >= (s32)(u32)font_table_end) {
+        if ((s32)font_table_end_2 >= (s32)font_table_end) {
             break;
         }
         if (font_table_end_2[-1] == charset) {

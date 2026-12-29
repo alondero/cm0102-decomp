@@ -75,7 +75,7 @@ u32 Injury::apply_injury_outbreaks()
                         }
                         squad = club->squad[here::fn_0090cfc0(50)];
                         if (squad != 0) {
-                            value_5 = *(s32 *)squad;
+                            value_5 = squad->id;
                             if (value_5 < person_count) {
                                 value_4 = self[7] + index * 17;
                                 type = *(s8 *)(value_4 + 8);

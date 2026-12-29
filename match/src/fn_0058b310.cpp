@@ -29,8 +29,8 @@ fn_0058b310_0058b4a0::fn_0058b310_0058b4a0(s16 year, s32 competition)
         *(s32 *)(self + 48) = -1;
         *(s32 *)(self + 44) = 2;
         *(s32 *)(self + 12) = allocate(8);
-        s32 value_2 = (u32)(new fn_0049ee70(self));
-        *(s32 *)(self + 8) = value_2;
+        CompStats *value_2 = (CompStats *)new fn_0049ee70(self);
+        *(s32 *)(self + 8) = (s32)value_2;
         if (value_2 == 0) {
             REPORT_ERROR(fifa_confed_source, 83);
         } else {

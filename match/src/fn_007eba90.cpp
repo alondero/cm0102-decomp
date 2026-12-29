@@ -27,10 +27,10 @@ u32 RusPrm::create_russian_playoff()
         this->field_2c = 0;
         this->current_stage = -1;
         this->field_e6 = 0;
-        result = ((V94_0 *)(s32)this)->call();
+        result = ((V94_0 *)this)->call();
     } else {
-        s32 rounds = ((V3c_1 *)(s32)this)->call(0, (u32)&frame__0, (u32)&frame__4, 0);
-        *(s32 *)this->stages = (s32)(u32)(new fn_00522e00((s32)this, club_count_2, (u32)(u8 *)&frame__8, frame__0, this->competition, rounds, this->year, 0, 1, frame__4, 20, 0, 0, 0, 0));
+        s32 rounds = ((V3c_1 *)this)->call(0, (u32)&frame__0, (u32)&frame__4, 0);
+        *(s32 *)this->stages = (s32)new fn_00522e00((s32)this, club_count_2, (u32)&frame__8, frame__0, this->competition, rounds, this->year, 0, 1, frame__4, 20, 0, 0, 0, 0);
         if (*(s32 *)this->stages == 0) {
             {
                 char file_name[256];

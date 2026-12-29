@@ -40,26 +40,26 @@ char *TransferManager::compose_swap_change_news(s32 a1, s32 a2, CompText *a3)
             if (v15 > v14) {
                 v10 = v11 * 581;
                 v12 = v13 * 581;
-                format_text(text_buffer, g_00a997fc, *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 82), (s32)&(*(Rec581 **)(s32)&clubs)[v13] + 56, local_2c8__0, (s32)&(*(Rec581 **)(s32)&clubs)[v11] + 56, local_138__0, local_19c);
+                format_text(text_buffer, g_00a997fc, *(s8 *)((s32)&(*(Rec581 **)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v11] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v11] + 82), (s32)&(*(Rec581 **)&clubs)[v13] + 56, local_2c8__0, (s32)&(*(Rec581 **)&clubs)[v11] + 56, local_138__0, local_19c);
             } else {
                 v10 = v11 * 581;
                 v12 = v13 * 581;
-                format_text(text_buffer, g_00a9971c, *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 82), (s32)&(*(Rec581 **)(s32)&clubs)[v13] + 56, local_2c8__0, (s32)&(*(Rec581 **)(s32)&clubs)[v11] + 56, local_138__0);
+                format_text(text_buffer, g_00a9971c, *(s8 *)((s32)&(*(Rec581 **)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v11] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v11] + 82), (s32)&(*(Rec581 **)&clubs)[v13] + 56, local_2c8__0, (s32)&(*(Rec581 **)&clubs)[v11] + 56, local_138__0);
             }
         } else {
             if (v15 > v14) {
                 v10 = v11 * 581;
                 v12 = v13 * 581;
-                format_text(text_buffer, g_00a99608, *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 82), (s32)&(*(Rec581 **)(s32)&clubs)[v13] + 56, local_2c8__0, (s32)&(*(Rec581 **)(s32)&clubs)[v11] + 56, local_138__0, local_19c);
+                format_text(text_buffer, g_00a99608, *(s8 *)((s32)&(*(Rec581 **)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v11] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v11] + 82), (s32)&(*(Rec581 **)&clubs)[v13] + 56, local_2c8__0, (s32)&(*(Rec581 **)&clubs)[v11] + 56, local_138__0, local_19c);
             } else {
                 v10 = v11 * 581;
                 v12 = v13 * 581;
-                format_text(text_buffer, g_00a99540, *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 82), *(s8 *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 82), (s32)&(*(Rec581 **)(s32)&clubs)[v13] + 56, local_2c8__0, (s32)&(*(Rec581 **)(s32)&clubs)[v11] + 56, local_138__0);
+                format_text(text_buffer, g_00a99540, *(s8 *)((s32)&(*(Rec581 **)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v13] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v11] + 82), *(s8 *)((s32)&(*(Rec581 **)&clubs)[v11] + 82), (s32)&(*(Rec581 **)&clubs)[v13] + 56, local_2c8__0, (s32)&(*(Rec581 **)&clubs)[v11] + 56, local_138__0);
             }
         }
         a3->set_text(text_buffer);
-        a3->add_replacement((char *)((s32)&(*(Rec581 **)(s32)&clubs)[v13] + 56), 2005, (s32)&(*(Rec581 **)(s32)&clubs)[v13]);
-        a3->add_replacement((char *)((s32)&(*(Rec581 **)(s32)&clubs)[v11] + 56), 2005, (s32)&(*(Rec581 **)(s32)&clubs)[v11]);
+        a3->add_replacement((char *)((s32)&(*(Rec581 **)&clubs)[v13] + 56), 2005, (s32)&(*(Rec581 **)&clubs)[v13]);
+        a3->add_replacement((char *)((s32)&(*(Rec581 **)&clubs)[v11] + 56), 2005, (s32)&(*(Rec581 **)&clubs)[v11]);
         if (matches_person_identity((Person *)(v6 * 110 + *(s32 *)g_00ae23bc), v9, v8, v7, 0) != 0) {
             a3->add_replacement(local_138__0, 2007, v6 * 110 + *(s32 *)g_00ae23bc);
         }

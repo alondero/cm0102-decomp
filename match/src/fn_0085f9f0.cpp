@@ -5,6 +5,6 @@ struct Bits0_6 {
 
 s8 StaffContracts::is_expired()
 {
-    s8 result = ((Bits0_6 *)(s32)&this->contract_type)->field == 3;
+    s8 result = ((Bits0_6 *)&this->contract_type)->field == 3;
     return result;
 }

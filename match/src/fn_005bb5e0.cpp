@@ -19,8 +19,8 @@ fn_005bb5e0::~fn_005bb5e0()
     char *released;
     CompStats *extra;
     char *element;
-    void (__fastcall *slot)(u32, u32);
-    void (__fastcall *slot_2)(u32, u32);
+    void(__fastcall *slot)(u32, u32);
+    void(__fastcall *slot_2)(u32, u32);
     self->free_table((NewsObject2 *)0u);
     released = self->fixture_list;
     if (released != 0) {
@@ -34,10 +34,10 @@ fn_005bb5e0::~fn_005bb5e0()
     }
     element = self->entry_list;
     if (element != 0) {
-        ((V0_0 *)(u32)element)->call(1u);
+        ((V0_0 *)element)->call(1u);
     }
     element = self->entrant_count;
     if (element != 0) {
-        ((V0_0 *)(u32)element)->call(1u);
+        ((V0_0 *)element)->call(1u);
     }
 }

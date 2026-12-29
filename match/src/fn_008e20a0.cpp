@@ -22,14 +22,14 @@ void TransferManager::compose_loan_date_news(s32 news, s32 full_text, CompText *
         s32 seller_id = ((NewsObject *)news)->get_value(5);
         s16 end_day = ((NewsObject *)news)->get_value(8);
         s32 end_year = ((NewsObject *)news)->get_value(9);
-        person = (Person *)*(s32 *)(s32)((u32)page_managers + current_page * 768);
+        person = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
         if (clubs[seller_id].manager != 0 && clubs[seller_id].manager == person) {
             is_other_manager = 0;
         } else {
             is_other_manager = 1;
         }
         format_name_by_indexes(value_6, value_5, value_4, person_name, 300, 1, person_id);
-        ((Date *)(s32)(u32)&Date(end_day, end_year))->format_long_weekday_date(date_text_2, 200, 255);
+        ((Date *)(u32)&Date(end_day, end_year))->format_long_weekday_date(date_text_2, 200, 255);
         if (is_other_manager != 0) {
             format_text(text_buffer, g_00a9c6d8, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name, date_text_2);
         } else {

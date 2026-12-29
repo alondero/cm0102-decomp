@@ -9,7 +9,7 @@ Club *TransferManager::post_sell_on_fee_news(s32 clause, s32 amount, TransferOff
     Person *person;
     person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(clause + 9) * 110);
     Message news(4007, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(0, person->id);
     ((NewsObject *)&news)->set_value(1, person->first_name->id);
     ((NewsObject *)&news)->set_value(2, person->second_name->id);
     ((NewsObject *)&news)->set_value(3, person->common_name->id);
@@ -37,7 +37,7 @@ Club *TransferManager::post_sell_on_fee_news(s32 clause, s32 amount, TransferOff
         } else {
             own_club = 0;
         }
-        ((NewsObject *)&news)->set_value(9, *(s32 *)own_club);
+        ((NewsObject *)&news)->set_value(9, own_club->id);
     }
     ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, &clubs[*(s32 *)(clause + 5)]);
     return ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, &clubs[*(s32 *)(clause + 1)]);

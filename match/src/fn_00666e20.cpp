@@ -17,14 +17,14 @@ s32 ItalyRules::can_complete_transfer_japan_rules(s32 deal, Club *club, Date *da
     Person *squad;
     Club *club_2;
     s32 item;
-    s32 value_3;
+    LinkedList *value_3;
     person_2 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(deal + 12) * 110);
     value_2 = (s32)club_of(person_2);
     count_3 = 0;
     club_2 = &clubs[*(s32 *)(deal + 8)];
-    value_3 = *(s32 *)(deal + 4);
+    value_3 = (LinkedList *)*(s32 *)(deal + 4);
     if (value_3 != 0) {
-        *(s32 *)(value_3 + 10) = *(s32 *)(value_3 + 2);
+        value_3->field_a = value_3->field_2;
         item = ((LinkedList *)*(s32 *)(deal + 4))->next_item();
         if (item != 0) {
             do {
@@ -43,7 +43,7 @@ s32 ItalyRules::can_complete_transfer_japan_rules(s32 deal, Club *club, Date *da
                     count_4 = 0;
                     while (count_4 < 50) {
                         squad = club_2->squad[count_4];
-                        if (squad != 0 && *(s32 *)squad < person_count) {
+                        if (squad != 0 && squad->id < person_count) {
                             if (is_foreign_player(squad, this->nation, 1) != 0) {
                                 count_5++;
                                 if (count_5 > 5) {
@@ -65,7 +65,7 @@ s32 ItalyRules::can_complete_transfer_japan_rules(s32 deal, Club *club, Date *da
                 count = 0;
                 while (count < 50) {
                     person = (Person *)*(s32 *)(value_2 + count * 4 + 215);
-                    if (person != 0 && *(s32 *)person < person_count) {
+                    if (person != 0 && person->id < person_count) {
                         if (is_foreign_player(person, this->nation, 1) != 0) {
                             count_2++;
                             if (count_2 > 5) {

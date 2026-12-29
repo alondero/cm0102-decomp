@@ -55,7 +55,7 @@ void build_contract_offer_page()
     marks.amount = 0;
     Text o_frame_8(0);
     Date o_frame_1c;
-    v3 = *(s32 *)((HumanManager *)(T *)g_00b63c98)->get_manager_contract(0);
+    v3 = (s32)((HumanManager *)(T *)g_00b63c98)->get_manager_contract(0)->field_0;
     v13 = (Club *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57);
     if (v3 == -1) {
         REPORT_ERROR(contract_screens_source, 0x11a0);
@@ -64,7 +64,7 @@ void build_contract_offer_page()
     v2 = (Person *)(*(s32 *)g_00ae23bc + v3 * 110);
     v7 = contract_manager_2->find_contract(v2);
     found_contract = v7;
-    if (v7 != 0 && ((Bits0_6 *)(s32)&v7->nation_contract_expires.leap)->field != 5) {
+    if (v7 != 0 && ((Bits0_6 *)&v7->nation_contract_expires.leap)->field != 5) {
         v6 = &clubs[(s32)v7->first_name];
     }
     v11 = screens.get_page_value(5);
@@ -128,7 +128,7 @@ void build_contract_offer_page()
     if (*(s32 *)local_670 != 0) {
         if (v9 == 0) {
             ((TransferManager *)(T *)g_00de1f54)->get_transfer_window_dates((ClubRecords2 *)&o_frame_1c, 0);
-            *(Words2 *)(s32)local_670 = *(Words2 *)(s32)&game_date;
+            *(Words2 *)local_670 = *(Words2 *)&game_date;
             v10 = *(s32 *)local_670;
             if (*(s16 *)&local_670[2] != o_frame_1c.year || (s16)v10 != o_frame_1c.day) {
                 o_frame_1c.format_long_weekday_date(local_52c, 100, 255);

@@ -20,7 +20,7 @@ s32 ItalyRules::check_italy_loan(s32 record, Club *club, Date *date, s32 reason)
             if (*(s8 *)(deadline_flag + 1) != 1) {
                 goto L2_l;
             }
-            counts = (s8 *)(*(s32 *)club * 16 + *(s32 *)(g_00de1f54 + 2332));
+            counts = (s8 *)(club->id * 16 + *(s32 *)(g_00de1f54 + 2332));
             if (club == own_club) {
                 if (*(s8 *)(record + 47) != 0) {
                     if (counts[1] + 1 > 1) {

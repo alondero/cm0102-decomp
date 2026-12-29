@@ -16,7 +16,7 @@ u32 Friendly::recalc_friendly_dates()
     }
     for (s32 index = 0; index < this->schedule_count; index++) {
         u16 day = *(s8 *)((s32)this->friendly_schedule + index * 20 + 11) + year;
-        if (day - *(u16 *)&game_year > 3) {
+        if (day - (u16)game_year > 3) {
             day -= 4;
         }
         ((T *)((s32)this->friendly_schedule + index * 20 + 3))->set_day_month_year(*(s8 *)((s32)this->friendly_schedule + index * 20 + 1), *(s8 *)((s32)this->friendly_schedule + index * 20 + 2), day, *(s8 *)((s32)this->friendly_schedule + index * 20));

@@ -15,7 +15,7 @@ s16 PlayerStats::count_club_appearances(Person *person, Club *club)
         REPORT_ERROR(player_stats_source, 2757);
         return 0;
     }
-    if (*(s32 *)person >= person_count) {
+    if (person->id >= person_count) {
         return 0;
     }
     if (person->player == 0) {
@@ -29,7 +29,7 @@ s16 PlayerStats::count_club_appearances(Person *person, Club *club)
         while (1) {
             if (i < history_count) {
                 s32 club_id = *(s32 *)cursor;
-                if (club_id >= 0 && club_id == *(s32 *)club) {
+                if (club_id >= 0 && club_id == club->id) {
                     total += *(u8 *)(cursor + 4);
                 }
                 i += 6;

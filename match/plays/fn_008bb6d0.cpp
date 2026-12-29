@@ -23,7 +23,7 @@ s32 compare_by_player_stat(s32 first, s32 second)
         return -1;
     }
     s8 first_stat = ((PlayerStats *)player_stats)->get_recent_form_rating(person->player);
-    s32 difference = ((PlayerStats *)player_stats)->get_recent_form_rating((Player *)*(s32 *)(*(s32 *)second + 97)) - first_stat;
+    s32 difference = ((PlayerStats *)player_stats)->get_recent_form_rating(((Person *)*(s32 *)second)->player) - first_stat;
     if (difference == 0) {
         name_person = (Person *)*(s32 *)first;
         if (name_person == 0) {

@@ -16,15 +16,15 @@ u32 FifaRankings::get_ranked_nations(s32 count_out)
         REPORT_ERROR(fifa_rankings_source, 483);
         return 0;
     }
-    nation = (Nation *)(g_00ae23a8);
+    nation = (Nation *)g_00ae23a8;
     s32 count_3 = 0;
     if (nation_count > 0) {
         continent = (Nation *)&nation->continent;
         count = (s32 *)list;
         do {
-            if (*(s32 *)continent != 0) {
+            if (continent->id != 0) {
                 count_2++;
-                *count = count_3 * 44 + *(s32 *)this;
+                *count = count_3 * 44 + (s32)this->field_0;
                 count++;
             }
             count_3++;

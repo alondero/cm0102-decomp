@@ -21,7 +21,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
         char text[76];
         u8 unused_2[512];
     } frame;
-    s32 self = (s32)this;
+    NationAwards *self = (NationAwards *)this;
     s32 place;
     s32 value;
     s32 winner;
@@ -73,7 +73,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
         REPORT_ERROR(nation_awards_source, 1276);
         return;
     }
-    nation_table = (Nation *)(g_00ae23a8);
+    nation_table = (Nation *)g_00ae23a8;
     club_nation = 0;
     if (club_nation_id > -1) {
         club_nation = &nation_table[club_nation_id];
@@ -100,10 +100,10 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
             if (person->player != 0) {
                 club = person->club;
                 if (club != 0) {
-                    competitions_2 = (char *)(g_00adadfc);
+                    competitions_2 = (char *)g_00adadfc;
                     if (competitions_2 != 0) {
                         division = club->division;
-                        if (division == 0 || ((s32 *)competitions_2)[*(s32 *)division] == 0) {
+                        if (division == 0 || ((s32 *)competitions_2)[division->id] == 0) {
                             goto L46_l;
                         }
                     }
@@ -208,7 +208,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
             } while (found != 3);
             free_memory(score_table);
             if (found == 3) {
-                *(s16 *)frame.text = *(s16 *)(date + 2);
+                *(s16 *)frame.text = ((Date *)date)->year;
                 for (place = 0; place < 3; place++) {
                     winner = frame.values[place];
                     club_id = -1;

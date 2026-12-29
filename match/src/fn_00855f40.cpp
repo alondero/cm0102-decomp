@@ -29,8 +29,8 @@ fn_00855f40_008561a0::fn_00855f40_008561a0(s16 year, s32 competition)
                 if (((League *)self)->clear_table(0) == 0) {
                     REPORT_ERROR(spa_second_b_source, 86);
                 } else {
-                    s32 stats = (u32)(new fn_0049ee70(self));
-                    *(s32 *)(self + 8) = stats;
+                    CompStats *stats = (CompStats *)new fn_0049ee70(self);
+                    *(s32 *)(self + 8) = (s32)stats;
                     if (stats == 0) {
                         REPORT_ERROR(spa_second_b_source, 94);
                     } else {

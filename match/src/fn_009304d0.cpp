@@ -2,12 +2,12 @@
 
 void YearAward::register_last_winners()
 {
-    u32 self = (u32)this;
+    YearAward *self = this;
     Club *high;
     Club *low;
     AwardManager *target;
-    high = (Club *)*(u32 *)(self + 0x27);
-    low = (Club *)*(u32 *)(self + 0x23);
+    high = self->field_27;
+    low = self->field_23;
     target = award_manager;
     target->find_year_award(low, high);
 }

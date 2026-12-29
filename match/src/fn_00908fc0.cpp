@@ -25,9 +25,9 @@ void League::create_eastern_conference()
             ((s32 *)list)[team_count++] = (s32)club;
         }
     }
-    s32 rounds = ((V3c_0 *)(s32)this)->call(-3, (u32)&value_2, (u32)&value, 0);
+    s32 rounds = ((V3c_0 *)this)->call(-3, (u32)&value_2, (u32)&value, 0);
     zero = 0;
-    *(s32 *)this->child_stages = (s32)(u32)(new fn_0068b100((s32)this, this->team_count, list, this->times_played, (s32)this->competition, rounds, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value, this->field_51, 1, this->field_ab, this->field_d9, this->matches_per_team, 0, 2));
+    *(s32 *)this->child_stages = (s32)new fn_0068b100((s32)this, this->team_count, list, this->times_played, (s32)this->competition, rounds, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value, this->field_51, 1, this->field_ab, this->field_d9, this->matches_per_team, 0, 2);
     free_memory(list);
     free_memory(rounds);
     s32 groups = (s32)this->child_stages;

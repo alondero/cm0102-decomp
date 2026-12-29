@@ -7,7 +7,7 @@ void FogOfWar::free_font_tables()
     char *text;
     Club *club;
     char *text_2;
-    s32 font_table_2 = *(s32 *)this;
+    s32 font_table_2 = (s32)this->field_0;
     s16 count = 0;
     if (*(s32 *)(font_table_2 + 31) > 0) {
         s32 value = 0;
@@ -38,9 +38,9 @@ void FogOfWar::free_font_tables()
     if (club != 0) {
         close_stream(club, &out_error);
     }
-    s32 value_4 = *(s32 *)(font_table_2 + 8);
+    Finance *value_4 = (Finance *)*(s32 *)(font_table_2 + 8);
     if (value_4 != 0) {
-        destroy_memory_pool(value_4);
+        destroy_memory_pool((u32)value_4);
     }
     text = (char *)*(s32 *)(font_table_2 + 4);
     if (text != 0) {

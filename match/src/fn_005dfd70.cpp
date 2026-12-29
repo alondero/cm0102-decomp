@@ -13,8 +13,8 @@ void NationAwards::give_awards_on_date_germany_rules(Date *date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(6, 5, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+    *(Words2 *)text = *(Words2 *)&Date(6, 5, year_of(date), -1);
+    if (*(Date *)text == *date) {
         ((T *)this)->award_season_best((s32)date, *(s32 *)this->awards, GERMANY, GERMANY, -1, -1, -1, 1, 17);
         ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 4), GERMANY, GERMANY, -1, -1, -1, 2, 17);
         ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 8), GERMANY, GERMANY, -1, -1, -1, 4, 17);

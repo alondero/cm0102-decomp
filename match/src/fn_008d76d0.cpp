@@ -17,19 +17,19 @@ Club *TransferManager::post_offer_accepted_news(TransferOffer *offer)
     person = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
     contract = contract_manager_2->find_contract(person);
     found_contract = contract;
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
         own_club = &clubs[(s32)contract->first_name];
     } else {
         own_club = 0;
     }
     s8 club_count_2 = collect_interested_clubs(offer, 45, (u32)clubs_2, 30);
     Message news(4003, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(0, person->id);
     ((NewsObject *)&news)->set_value(1, person->first_name->id);
     ((NewsObject *)&news)->set_value(2, person->second_name->id);
     ((NewsObject *)&news)->set_value(3, person->common_name->id);
     if (own_club != 0) {
-        value = *(s32 *)own_club;
+        value = own_club->id;
     } else {
         value = -1;
     }

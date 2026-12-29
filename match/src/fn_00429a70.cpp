@@ -2,10 +2,10 @@
 
 BraNatFirst *BraNatFirst::delete_self(u32 flags)
 {
-    u32 self = (u32)this;
-    ((BraNatFirst *)self)->destroy_african_nations();
+    BraNatFirst *self = this;
+    self->destroy_african_nations();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (BraNatFirst *)self;
+    return self;
 }

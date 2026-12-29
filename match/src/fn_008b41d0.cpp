@@ -16,7 +16,7 @@ s16 TrainingManager::get_coaching_quality(s32 club, s8 duty)
         return 0;
     }
     manager = (Person *)*(s32 *)(club + 207);
-    if (manager != 0 && *(s32 *)manager >= person_count - 16) {
+    if (manager != 0 && manager->id >= person_count - 16) {
         s32 coaches = get_manager_coach_block(manager);
         s32 offset = 0;
         for (s32 left = 6; left != 0; left--) {

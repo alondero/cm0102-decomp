@@ -20,7 +20,7 @@ Club *create_hinting_context(Finance *memory, Club *stream, Finance *font)
     *(s32 *)(context + 8) = 0x7fffa55a;
     graphics->field_8c = (TeamAward *)allocate_guarded_memory(memory, 1224);
     init_opcode_table(graphics);
-    *(s32 *)graphics = allocate_guarded_memory(memory, max_profile[14] * 4);
+    graphics->field_0 = allocate_guarded_memory(memory, max_profile[14] * 4);
     graphics->competition = (Club *)allocate_guarded_memory(memory, max_profile[11] * 4);
     s32 function_count = max_profile[11];
     s32 i = 0;
@@ -97,7 +97,7 @@ Club *create_hinting_context(Finance *memory, Club *stream, Finance *font)
     s32 long_bytes = twilight_count * 4;
     *(s16 *)(context + 240) = 0;
     *(s16 *)(context + 242) = 0;
-    *(s32 *)zone = zone_block;
+    zone->id = zone_block;
     s32 second_array = zone_block + long_bytes;
     *(s32 *)(context + 248) = second_array;
     s32 third_array = second_array + long_bytes;

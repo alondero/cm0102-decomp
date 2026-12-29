@@ -10,7 +10,7 @@ void ShortlistManager::save(char *file)
         REPORT_ERROR(shortlist_manager_source, 950);
         return;
     }
-    if (write_buffered((char *)*(s32 *)this, 8, *(s32 *)count_field, file) != *(s32 *)count_field) {
+    if (write_buffered(this->field_0, 8, *(s32 *)count_field, file) != *(s32 *)count_field) {
         REPORT_ERROR(shortlist_manager_source, 958);
         return;
     }

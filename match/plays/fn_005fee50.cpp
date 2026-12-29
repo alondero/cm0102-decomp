@@ -43,7 +43,7 @@ s32 HumanManager::load_managers_from_save(char *save_file)
         flush_buffered((u32)text);
     } else {
         s32 value_10 = *(s32 *)out_4;
-        s32 value_11 = (u32)(new fn_005fb690_005fb700[value_10]);
+        s32 value_11 = (u32)new fn_005fb690_005fb700[value_10];
         left_button_down_2 = 0;
         *self = value_11;
         if (value_11 == left_button_down_2) {
@@ -88,7 +88,7 @@ s32 HumanManager::load_managers_from_save(char *save_file)
                             *(s32 *)&text[20] = value_8;
                             *(s32 *)&text[16] = value_20;
                             *(s32 *)&text[4] = value_21;
-                        } while (value_8 < (s32)(u32)g_00b61e22);
+                        } while (value_8 < (s32)g_00b61e22);
                     } else {
                         read_buffered((char *)(left_button_down_2 + *self), 0x1ecd, 2, (char *)*(s32 *)text);
                     }
@@ -266,7 +266,7 @@ s32 HumanManager::load_managers_from_save(char *save_file)
                                 *(s32 *)&text[24] += 1;
                                 *(s32 *)&text[16] = value_3;
                                 *(s32 *)&text[4] = value_43;
-                            } while (value_3 < (s32)(u32)g_00b63c97);
+                            } while (value_3 < (s32)g_00b63c97);
                             value_36 = *(s32 *)&text[8];
                             left_button_down_2 = 0;
                         } else {

@@ -11,7 +11,7 @@ void TransferRules2::announce_window_deadline(s32 deadline, s8 days_left, s32 ye
         ((NewsObject *)&message)->set_value(2, *(s8 *)(deadline + 1));
         ((NewsObject *)&message)->set_value(3, date.day);
         ((NewsObject *)&message)->set_value(4, (u16)*(s32 *)&date.year);
-        ((NewsObject *)&message)->set_value(5, *(s32 *)this->field_a);
+        ((NewsObject *)&message)->set_value(5, this->field_a->id);
         ((NewsObject *)*(s32 *)g_00b7431c)->send_to_nation_clubs((char *)&message, this->field_a);
     }
 }

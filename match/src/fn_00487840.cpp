@@ -71,7 +71,7 @@ void get_squad_statistics(Club *club, Person *reserve_flag, s32 stats)
     left = 50;
     while (left != 0) {
         person_2 = *person;
-        if (person_2 != person_3 && *(s32 *)person_2 < person_count) {
+        if (person_2 != person_3 && person_2->id < person_count) {
             if (is_human_club(club) != 0) {
                 if (reserve_flag != person_3) {
                     if ((s8)(person_2->playing_squad & 4) != 0) {
@@ -115,18 +115,18 @@ void get_squad_statistics(Club *club, Person *reserve_flag, s32 stats)
                 *(s32 *)(stats + 30) = (s32)person_2;
                 ((ClubRecords2 *)&date_2)->copy_date(&person_2->date_of_birth);
             }
-            *(s16 *)(stats + 50) += *(u8 *)&person_2->international_caps;
+            *(s16 *)(stats + 50) += (u8)person_2->international_caps;
             ;
-            if (*(u8 *)&person_2->international_caps > international_caps_2 || *(s32 *)(stats + 52) == 0) {
+            if ((u8)person_2->international_caps > international_caps_2 || *(s32 *)(stats + 52) == 0) {
                 *(s32 *)(stats + 52) = (s32)person_2;
                 ;
                 international_caps_2 = person_2->international_caps;
             }
-            if (*(u8 *)&person_2->international_caps < international_caps || *(s32 *)(stats + 56) == 0) {
+            if ((u8)person_2->international_caps < international_caps || *(s32 *)(stats + 56) == 0) {
                 *(s32 *)(stats + 56) = (s32)person_2;
                 international_caps = person_2->international_caps;
             }
-            if (*(s32 *)(stats + 60) == 0 || person_2->value > *(s32 *)(*(s32 *)(stats + 60) + 82)) {
+            if (*(s32 *)(stats + 60) == 0 || person_2->value > ((Person *)*(s32 *)(stats + 60))->value) {
                 *(s32 *)(stats + 60) = (s32)person_2;
             }
             if (person_2->national_job_nation != 0 && is_youth_national_team((Club *)person_2->national_job_nation) == 0 && (s8)(person_2->playing_squad & 4) != 0) {

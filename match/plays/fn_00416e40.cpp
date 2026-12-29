@@ -80,7 +80,7 @@ L4_l:;
         *(s32 *)&frame.row_data_2[8] = 0;
         manager_vote_index = 0;
         do {
-            pointer = (s32 *)(value_3 + *(s32 *)shortlist);
+            pointer = (s32 *)(value_3 + shortlist->field_0);
             value_4 = *pointer;
             if (value_4 > -1) {
                 person = (Person *)(*(s32 *)g_00ae23bc + value_4 * 110);

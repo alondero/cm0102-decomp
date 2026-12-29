@@ -2,11 +2,11 @@
 
 u32 SearchScreens2::get_search_club(u32 selector)
 {
-    u32 self = (u32)this;
+    SearchScreens2 *self = this;
     u8 chosen = (u8)selector;
     if (chosen == 0xffu) {
-        chosen = *(u8 *)self;
+        chosen = self->field_0;
     }
     u32 index = (u32)(s32)(s8)chosen;
-    return *(u32 *)(self + index * 688u + 0x191u);
+    return *(u32 *)&self[index * 688 + 401];
 }

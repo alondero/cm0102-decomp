@@ -30,7 +30,7 @@ u32 League::select_qualifying_nations()
                 s32 value = (&host_a)[count_2];
                 if (value != -1) {
                     continent_2 = (Continent *)*(s32 *)(*(s32 *)g_00ae23a8 + value * 290 + 113);
-                    if (continent_2 != 0 && *(s32 *)continent_2 == EUROPE) {
+                    if (continent_2 != 0 && continent_2->id == EUROPE) {
                         this->host_count++;
                     }
                     count_2++;
@@ -61,9 +61,9 @@ u32 League::select_qualifying_nations()
     nation = (Nation *)*(s32 *)g_00ae23a8;
     for (s16 i = 0; i < nation_count; i = i + 1, nation = nation + 1) {
         continent = nation->continent;
-        if (continent != 0 && *(s32 *)continent == EUROPE && count < (s32)this->entrant_count) {
+        if (continent != 0 && continent->id == EUROPE && count < (s32)this->entrant_count) {
             national_team = get_national_team(nation);
-            s32 value_2 = *(s32 *)nation;
+            s32 value_2 = nation->id;
             if (value_2 != host_a && value_2 != host_b) {
                 count++;
                 ((s32 *)this->entry_list)[count - 1] = (s32)national_team;

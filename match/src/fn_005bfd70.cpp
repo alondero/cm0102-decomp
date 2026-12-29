@@ -19,7 +19,7 @@ fn_005bfd70::~fn_005bfd70()
     char *released;
     char *array;
     CompStats *extra;
-    void (__fastcall *slot)(u32, u32);
+    void(__fastcall *slot)(u32, u32);
     self->free_table((NewsObject2 *)0u);
     released = self->fixture_list;
     if (released != 0) {
@@ -27,9 +27,9 @@ fn_005bfd70::~fn_005bfd70()
         self->fixture_list = 0;
     }
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
-        u32 element = ((u32 *)self->child_stages)[(u32)index];
+        League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            u32 vtable = *(u32 *)element;
+            u32 vtable = element->field_0;
             slot = (void (__fastcall *)(u32, u32))*(u32 *)vtable;
             ((V0_0 *)element)->call(1u);
         }

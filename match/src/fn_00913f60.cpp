@@ -34,7 +34,7 @@ u32 League::collect_entrants()
                 s32 host_id = (&value)[i];
                 if (host_id != -1) {
                     continent = (Continent *)*(s32 *)(*(s32 *)g_00ae23a8 + host_id * 290 + 113);
-                    if (continent != 0 && *(s32 *)continent == ASIA) {
+                    if (continent != 0 && continent->id == ASIA) {
                         *(s8 *)&this->entry_list += 1;
                     }
                     i++;
@@ -52,8 +52,8 @@ u32 League::collect_entrants()
         holder_nation = holder->nation;
         if (holder_nation != 0) {
             holder_continent = holder_nation->continent;
-            if (holder_continent != 0 && *(s32 *)holder_continent == ASIA) {
-                s32 holder_nation_id = *(s32 *)holder_nation;
+            if (holder_continent != 0 && holder_continent->id == ASIA) {
+                s32 holder_nation_id = holder_nation->id;
                 if (holder_nation_id != value && holder_nation_id != value_2) {
                     *(s8 *)&this->entry_list += 1;
                 }
@@ -71,9 +71,9 @@ u32 League::collect_entrants()
     nation = (Nation *)*(s32 *)g_00ae23a8;
     for (s16 j = 0; j < nation_count; j = j + 1, nation = nation + 1) {
         nation_continent = nation->continent;
-        if (nation_continent != 0 && *(s32 *)nation_continent == ASIA && count < *(s32 *)((s32)this + 243)) {
+        if (nation_continent != 0 && nation_continent->id == ASIA && count < *(s32 *)((s32)this + 243)) {
             nation_team = get_national_team(nation);
-            s32 nation_id = *(s32 *)nation;
+            s32 nation_id = nation->id;
             if (nation_id != value && nation_id != value_2 && nation_team != holder) {
                 count++;
                 ((s32 *)*(s32 *)((s32)this + 239))[count - 1] = (s32)nation_team;

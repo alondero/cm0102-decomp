@@ -25,7 +25,7 @@ u32 SpaFirst::set_up_rules_2()
     base[0xc1] = 3;
     *(u32 *)(base + 28) = 0xffffffffu;
     u32 global_value = (u32)SPANISH_SECOND_DIVISION;
-    vtable = (u8 *)(*(u8 **)base);
+    vtable = *(u8 **)base;
     *(u32 *)(base + 32) = global_value;
     base[0x4a] = 3;
     base[0x52] = 2;

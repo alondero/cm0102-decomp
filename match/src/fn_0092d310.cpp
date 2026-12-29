@@ -5,10 +5,10 @@ void WorldCup::finish_season()
 {
     u32 *self = (u32 *)this;
     u32 object = self[3];
-    u32 receiver = *(u32 *)(object + 0x1c);
-    u32 table = *(u32 *)receiver;
+    NationalTeams *receiver = (NationalTeams *)*(u32 *)(object + 0x1c);
+    LinkedList *table = receiver->field_0;
     ((V30_0 *)receiver)->call();
     object = self[1];
-    receiver = (u32)competition_manager;
-    ((NationalTeams *)receiver)->clear_human_competitions((Competition *)object);
+    receiver = competition_manager;
+    receiver->clear_human_competitions((Competition *)object);
 }

@@ -36,7 +36,7 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
     team_size = this->substitute_count + 11;
     if (person != 0 && person->player != 0 && club != 0) {
         for (i = 0; i < team_size; i++) {
-            if (*(s32 *)(i * 25 + (s32)this + 78) == *(s32 *)person) {
+            if (*(s32 *)(i * 25 + (s32)this + 78) == person->id) {
                 value_6 = i * 5;
                 value_5 = (s32)this + value_6 * 4;
                 if (rating > *(float *)(value_6 + value_5 + 99)) {
@@ -71,9 +71,9 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
         for (j = 0; j < team_size; j++) {
             if (*(s32 *)(j * 25 + (s32)this + 78) == -1 && (s16)(this->position_masks[j] & positions) == this->position_masks[j]) {
                 record = j * 25 + (s32)this;
-                *(s32 *)(record + 78) = *(s32 *)person;
+                *(s32 *)(record + 78) = person->id;
                 *(float *)(record + 99) = rating;
-                *(s32 *)(record + 94) = *(s32 *)club;
+                *(s32 *)(record + 94) = club->id;
                 *(s8 *)(record + 98) = shirt;
                 first_name_2 = person->first_name;
                 if (first_name_2 != 0) {
@@ -124,9 +124,9 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
                         record = k * 25 + (s32)this;
                         old_entry = record + 78;
                         memcpy((s32 *)(m * 25 + (s32)this + 78), (s32 *)old_entry, 25);
-                        *(s32 *)old_entry = *(s32 *)person;
+                        *(s32 *)old_entry = person->id;
                         *(float *)(record + 99) = rating;
-                        *(s32 *)(record + 94) = *(s32 *)club;
+                        *(s32 *)(record + 94) = club->id;
                         *(s8 *)(record + 98) = shirt;
                         first_name = person->first_name;
                         if (first_name != 0) {

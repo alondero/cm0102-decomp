@@ -5,7 +5,7 @@ PlayerSearch2 *PlayerSearch::get_player_form(Person *person, s32 create)
     char file_type[256];
     char file_name[256];
     PlayerSearch2 *form;
-    s32 person_id = *(s32 *)person;
+    s32 person_id = person->id;
     s8 free_index_2 = -1;
     s8 i = 0;
     while (i < 50) {
@@ -22,9 +22,9 @@ PlayerSearch2 *PlayerSearch::get_player_form(Person *person, s32 create)
         if (free_index_2 != -1) {
             form = (PlayerSearch2 *)((s32)this + free_index_2 * 418 + 4);
             if (person != 0) {
-                *(s32 *)form = person_id;
+                form->field_0 = person_id;
             } else {
-                *(s32 *)form = -1;
+                form->field_0 = -1;
             }
             form->field_4 = 0;
             form->form_index = 0;

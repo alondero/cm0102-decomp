@@ -103,7 +103,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
     *(s8 *)((u8 *)&frame.value + 1) = 7;
     *(s8 *)((u8 *)&frame.value + 2) = 60;
     *(s8 *)((u8 *)&frame.value + 3) = 45;
-    ((Formation *)(u8 *)&frame__0)->reset_formation();
+    ((Formation *)&frame__0)->reset_formation();
     page_value = (s8 *)screens.get_page_value(0);
     page_value_2 = screens.get_page_value(1);
     result = (s32)((TeamAward *)page_value)->list_team_award_members();
@@ -238,7 +238,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                 row = count;
             } while (row < page_value[595] + 11);
         }
-        ((TrainingEditSession *)page_value)->get_formation_positions((u32)(u8 *)&frame__0);
+        ((TrainingEditSession *)page_value)->get_formation_positions((u32)&frame__0);
         slot = 0;
         arguments_2 = 1;
         value_9 = current_item + 20;
@@ -252,12 +252,12 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                 } else {
                     club = 0;
                 }
-                has_player_in_formation_2 = ((Formation *)(u8 *)&frame__0)->has_player_in_formation(((T *)(u8 *)&frame__0)->get_slot_player(slot, 0), 0);
+                has_player_in_formation_2 = ((Formation *)&frame__0)->has_player_in_formation(((T *)&frame__0)->get_slot_player(slot, 0), 0);
                 value_11 = frame.value_6;
                 value_12 = frame.value_4;
                 value_13 = frame.value_3;
                 value_14 = frame.value_5;
-                here::fn_008ad780((s16)((T *)(u8 *)&frame__0)->get_slot_player(slot, 0), value_14, value_13, value_12, value_11, (u32)&frame.part_c, (u32)&frame.value_2, has_player_in_formation_2);
+                here::fn_008ad780((s16)((T *)&frame__0)->get_slot_player(slot, 0), value_14, value_13, value_12, value_11, (u32)&frame.part_c, (u32)&frame.value_2, has_player_in_formation_2);
                 if (club != 0) {
                     get_club_colours(club, 1, (u32)&frame.colour_e, (u32)&frame.colour_d);
                 } else {

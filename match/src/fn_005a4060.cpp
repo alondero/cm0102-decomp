@@ -65,9 +65,9 @@ void draw_player_search_results(s32 top, s32 bottom)
     s32 list_top = text_top + 40;
     u8 lines;
     lines = (bottom - list_top - 16) / here::fn_005e5cd0(3);
-    s32 list = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, list_top, 780, bottom, 3, (u32)(u8 *)&row_data, lines, 0, 2, 0, -1);
+    s32 list = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, list_top, 780, bottom, 3, (u32)&row_data, lines, 0, 2, 0, -1);
     s32 row = 0;
-    person = (Person **)(s32)((s32 *)search_engine->results + start_index);
+    person = (Person **)((s32 *)search_engine->results + start_index);
     person_2 = *person;
     if (start_index < search_engine->result_count) {
         do {
@@ -94,7 +94,7 @@ void draw_player_search_results(s32 top, s32 bottom)
                 ((T *)&screens)->add_button(list, 1, row, 1, 0, 1, 2, yellow_colour, (s32)club->short_name, 2005, (s32)club);
                 division = club->division;
                 if (division != 0) {
-                    if (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)division] != 0) {
+                    if (((s32 *)*(s32 *)g_00adadfc)[division->id] != 0) {
                         ((T *)&screens)->add_button(list, 2, row, 1, 0, 1, 2, orange_colour, (s32)division->short_name, 2000, (s32)division);
                     } else {
                         s16 orange_colour_2 = orange_colour;

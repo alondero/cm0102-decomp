@@ -30,9 +30,9 @@ void League::relegate_into_sub_groups()
         candidate_count = 0;
         do {
             division_2 = club_2->division;
-            if (division_2 != 0 && *(s32 *)division_2 == value) {
+            if (division_2 != 0 && division_2->id == value) {
                 nation = club_2->nation;
-                if (nation != 0 && *(s32 *)nation == SPAIN) {
+                if (nation != 0 && nation->id == SPAIN) {
                     frame.values[(s16)candidate_count++] = (s32)club_2;
                     if ((s16)candidate_count == 200) {
                         break;
@@ -49,7 +49,7 @@ void League::relegate_into_sub_groups()
     s32 value_2 = 255;
     s32 value_3 = 0;
     do {
-        text = (char *)(g_00adadfc);
+        text = (char *)g_00adadfc;
         s32 value_4 = SPANISH_SECOND_DIVISION_B;
         if (group != -1) {
             s32 value_5 = group;
@@ -95,7 +95,7 @@ void League::relegate_into_sub_groups()
         linked_club = get_linked_club(*club, (Person *)&frame.out_info, 1);
         if (linked_club != 0 && frame.out_info == 0) {
             division = linked_club->division;
-            if (division != 0 && *(s32 *)division == SPANISH_SECOND_DIVISION_B) {
+            if (division != 0 && division->id == SPANISH_SECOND_DIVISION_B) {
                 continue;
             }
         }

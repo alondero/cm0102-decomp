@@ -48,7 +48,7 @@ fn_0040aae0_0040ad70::fn_0040aae0_0040ad70(u16 year_arg, u32 competition_arg)
             split_path(asia_club_champ_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x4d);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -59,13 +59,13 @@ fn_0040aae0_0040ad70::fn_0040aae0_0040ad70(u16 year_arg, u32 competition_arg)
             split_path(asia_club_champ_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x54);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
     *(u32 *)(self + 0x28) = 0x3d0900;
     *(u32 *)(self + 0xa3) = ((V3c_0 *)self)->call(0xffffffffu, self + 0x3c, self + 0x3a, 0);
-    value = (u32)(new fn_0049ee70(self));
+    value = (u32)new fn_0049ee70(self);
     *(u32 *)(self + 8) = value;
     if (value == 0) {
         {
@@ -74,7 +74,7 @@ fn_0040aae0_0040ad70::fn_0040aae0_0040ad70(u16 year_arg, u32 competition_arg)
             split_path(asia_club_champ_source, 0, 0, file_name_3, file_type_4);
             print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x63);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -91,7 +91,7 @@ fn_0040aae0_0040ad70::fn_0040aae0_0040ad70(u16 year_arg, u32 competition_arg)
             split_path(asia_club_champ_source, 0, 0, file_name_5, file_type_6);
             print_to_text(message_text, error_format, version_text(), file_name_5, file_type_6, 0x73);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }

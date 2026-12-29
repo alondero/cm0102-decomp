@@ -53,8 +53,8 @@ char *TransferManager::compose_loan_offer_news(NewsObject2 *a1, s32 a2, CompText
     if (v18 == 0) {
         v22 = ((NewsObject *)a1)->get_value(6);
         v32 = (Person *)((NewsObject *)a1)->get_value(7);
-        v23 = (TransferManager *)(g_00de1f54);
-        v21 = (TransferOffer **)*(s32 *)v23;
+        v23 = (TransferManager *)g_00de1f54;
+        v21 = (TransferOffer **)v23->field_0;
         if (v22 < v23->offer_total) {
             v21 = &v21[v22];
         }

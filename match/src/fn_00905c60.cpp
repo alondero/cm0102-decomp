@@ -2,14 +2,14 @@
 
 void UefaSeeding::get_nation_places(Nation *key, s32 first, s32 second)
 {
-    u32 self = (u32)this;
+    UefaSeeding *self = this;
     s32 index = 0;
     *(u8 *)second = 1;
     *(u8 *)first = 1;
-    if (*(s8 *)(self + 0x438u) <= 0) {
+    if (self->nation_count <= 0) {
         return;
     }
-    u32 cursor = self + 0xcu;
+    u32 cursor = (u32)self + 0xcu;
     do {
         if (*(u32 *)(cursor - 8u) == (u32)key) {
             *(u8 *)first = *(u8 *)cursor;
@@ -17,5 +17,5 @@ void UefaSeeding::get_nation_places(Nation *key, s32 first, s32 second)
         }
         ++index;
         cursor += 0x12u;
-    } while (index < *(s8 *)(self + 0x438u));
+    } while (index < self->nation_count);
 }

@@ -19,13 +19,13 @@ u32 EngFirst::set_up_rules_3()
     base[0xbf] = 4;
     base[0xc0] = 0;
     base[0xc1] = 3;
-    u32 global_a = *(u32 *)&ENGLISH_PREMIER_DIVISION;
+    u32 global_a = ENGLISH_PREMIER_DIVISION;
     *(u32 *)(base + 28) = global_a;
-    u32 global_b = *(u32 *)&ENGLISH_SECOND_DIVISION;
+    u32 global_b = ENGLISH_SECOND_DIVISION;
     *(u32 *)(base + 32) = global_b;
     base[0x4a] = 3;
     base[0x52] = 2;
-    vtable = (u8 *)(*(u8 **)base);
+    vtable = *(u8 **)base;
     base[0x49] = 5;
     *(u32 *)(base + 186) = ((V3c_0 *)self)->call(-1, (void *)(base + 169), (void *)(base + 58), 0);
     return 1;

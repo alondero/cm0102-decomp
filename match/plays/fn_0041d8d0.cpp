@@ -32,7 +32,7 @@ u32 BelFaCup::pick_cup_entrants()
     for (s16 i = 0; i < club_count; i++) {
         division_4 = clubs_5->division;
         if (division_4 != 0) {
-            s32 value = *(s32 *)division_4;
+            s32 value = division_4->id;
             if ((value == BELGIAN_FOURTH_DIVISION_A || value == BELGIAN_FOURTH_DIVISION_B || value == BELGIAN_FOURTH_DIVISION_C || value == BELGIAN_FOURTH_DIVISION_D) && (s32)clubs_5->nation == g_00ae23a8 + BELGIUM * 290 && (s16)count < 150) {
                 frame.values[(s16)count++] = (s32)clubs_5;
             }
@@ -62,7 +62,7 @@ u32 BelFaCup::pick_cup_entrants()
         do {
             division_3 = clubs_4->division;
             if (division_3 != 0) {
-                s32 value_6 = *(s32 *)division_3;
+                s32 value_6 = division_3->id;
                 if (value_6 == BELGIAN_THIRD_DIVISION || value_6 == BELGIAN_THIRD_DIVISION_A || value_6 == BELGIAN_THIRD_DIVISION_B) {
                     entrant_count++;
                     *(s32 *)(value_5 + this->entry_records) = (s32)clubs_4;
@@ -84,7 +84,7 @@ u32 BelFaCup::pick_cup_entrants()
         s32 value_7 = entrant_count * 6;
         do {
             division_2 = clubs_3->division;
-            if (division_2 != 0 && *(s32 *)division_2 == BELGIAN_SECOND_DIVISION) {
+            if (division_2 != 0 && division_2->id == BELGIAN_SECOND_DIVISION) {
                 entrant_count++;
                 *(s32 *)(value_7 + this->entry_records) = (s32)clubs_3;
                 *(s8 *)(value_7 + this->entry_records + 4) = 1;
@@ -104,7 +104,7 @@ u32 BelFaCup::pick_cup_entrants()
         s32 value_8 = entrant_count * 6;
         while (1) {
             division = clubs_2->division;
-            if (division != competition && *(s32 *)division == BELGIAN_FIRST_DIVISION) {
+            if (division != competition && division->id == BELGIAN_FIRST_DIVISION) {
                 entrant_count++;
                 *(s32 *)(value_8 + this->entry_records) = (s32)clubs_2;
                 *(s8 *)(value_8 + this->entry_records + 4) = (s32)competition;

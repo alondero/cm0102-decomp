@@ -2,30 +2,30 @@
 
 ListNode *TransferManager::find_shortlist_entry(Person *first, Club *second)
 {
-    u32 self = (u32)this;
+    TransferManager *self = this;
     LinkedList *list;
     ListNode *p;
     char *a;
     char *b;
-    list = (LinkedList *)*(u32 *)(self + 0x946);
+    list = self->rival_list;
     if (!list) {
         return 0;
     }
     p = list->field_2;
     list->field_a = p;
-    list = (LinkedList *)*(u32 *)(self + 0x946);
+    list = self->rival_list;
     p = (ListNode *)list->next_item();
     while (p) {
-        a = (char *)*(u32 *)first;
-        b = (char *)*(u32 *)p;
+        a = (char *)first->id;
+        b = (char *)p->field_0;
         if (a == b) {
-            a = (char *)*(u32 *)second;
+            a = (char *)second->id;
             b = (char *)*(u32 *)&p->field_4;
             if (a == b) {
                 return p;
             }
         }
-        list = (LinkedList *)*(u32 *)(self + 0x946);
+        list = self->rival_list;
         p = (ListNode *)list->next_item();
     }
     return 0;

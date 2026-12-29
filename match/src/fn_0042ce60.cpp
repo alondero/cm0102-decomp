@@ -28,8 +28,8 @@ u32 BraNatSecond::start_playoff_cup()
         entrants[1] = *(s32 *)(this->field_b1 + 177);
         entrants[2] = *(s32 *)(this->field_b1 + 59);
         entrants[3] = *(s32 *)(this->field_b1 + 118);
-        s32 schedule = ((V3c_0 *)(s32)this)->call(0, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
-        *(s32 *)this->field_c = (s32)(u32)(new fn_00522e00((s32)this, 4, (s32)entrants, *(s32 *)&frame__0, this->field_4, schedule, this->year, 0, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
+        s32 schedule = ((V3c_0 *)this)->call(0, (u32)&frame__0, (u32)&frame__4, 0);
+        *(s32 *)this->field_c = (s32)new fn_00522e00((s32)this, 4, (s32)entrants, *(s32 *)&frame__0, this->field_4, schedule, this->year, 0, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
         here::fn_009452ca(schedule);
         cup = (Cup *)*(s32 *)this->field_c;
         if (cup == 0) {

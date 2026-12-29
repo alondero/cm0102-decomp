@@ -14,7 +14,7 @@ void StaffContracts::set_loan_contract(Person *person, Club *club, Date *end_dat
         char text[8];
         u8 unused[512];
     } frame;
-    s32 self = (s32)this;
+    StaffContracts *self = this;
     Nation *nation;
     Person *current;
     Club *club_2;
@@ -23,30 +23,30 @@ void StaffContracts::set_loan_contract(Person *person, Club *club, Date *end_dat
         REPORT_ERROR(staff_contracts_source, 245);
         return;
     }
-    *(s32 *)self = *(s32 *)person;
-    club_2 = (Club *)*(s32 *)club;
-    *(s32 *)(self + 8) = 0;
-    *(s32 *)(self + 4) = (s32)club_2;
-    *(s32 *)(self + 12) = (s32)current->common_name * wage_percent / 100;
-    ((T *)(self + 37))->copy_date((u32)frame.text, (u32)&game_date);
-    ((T *)(self + 45))->copy_date((u32)frame.text, (s32)end_date);
-    s32 value = *(s32 *)self;
-    s8 value_2 = *(s8 *)(self + 53) & 198 | 6;
-    *(s32 *)(self + 54) = *(s32 *)(self + 12);
-    *(s8 *)(self + 53) = value_2;
+    self->field_0 = (Person *)person->id;
+    club_2 = (Club *)club->id;
+    self->field_8 = 0;
+    self->club_index = club_2;
+    self->wage = (s32)current->common_name * wage_percent / 100;
+    ((T *)&self->start_date)->copy_date((u32)frame.text, (u32)&game_date);
+    ((T *)&self->expiry_date)->copy_date((u32)frame.text, (s32)end_date);
+    s32 value = (s32)self->field_0;
+    s8 value_2 = self->contract_type & 198 | 6;
+    self->field_36 = self->wage;
+    self->contract_type = value_2;
     s32 value_3 = value * 5;
-    *(s8 *)(self + 58) = 0;
-    *(s8 *)(self + 73) = 0;
+    self->field_3a = 0;
+    self->field_49 = 0;
     s32 value_4 = value + value_3 * 2;
-    *(s32 *)(self + 74) = -1;
-    *(s8 *)(self + 68) = 0;
-    *(s8 *)(self + 78) = 0;
-    *(s32 *)(self + 69) = 0;
+    self->field_4a = (Person *)-1;
+    self->mood = 0;
+    self->flags = 0;
+    self->field_45 = 0;
     clear_person_links((Person *)(*(s32 *)g_00ae23bc + value_4 * 10));
-    *(s32 *)(self + 64) = 0;
-    *(s8 *)(self + 78) = 4;
-    *(s8 *)(self + 63) = 0;
-    *(s8 *)(self + 62) = 0;
+    self->concerns = 0;
+    self->flags = 4;
+    self->field_3f = 0;
+    self->field_3e = 0;
     if (club != 0) {
         nation = club->nation;
         if (nation != 0) {
@@ -55,19 +55,19 @@ void StaffContracts::set_loan_contract(Person *person, Club *club, Date *end_dat
             if (ability <= 10) {
                 value_5 = ability;
             }
-            ((Bits0_4 *)(self + 79))->field = value_5;
+            ((Bits0_4 *)&self->squad_status)->field = value_5;
         }
     }
-    *(s16 *)(self + 59) = 0;
-    *(s8 *)(self + 28) = 0;
-    *(s8 *)(self + 29) = 0;
-    *(s8 *)(self + 30) = 0;
-    *(s8 *)(self + 31) = 0;
-    *(s8 *)(self + 32) = 0;
-    *(s32 *)(self + 16) = -1;
-    *(s32 *)(self + 20) = -1;
-    *(s32 *)(self + 24) = -1;
-    *(s32 *)(self + 33) = 0;
-    *(s8 *)(self + 28) = non_promotion;
-    *(s8 *)(self + 29) = minimum_fee;
+    self->field_3b = 0;
+    self->field_1c = 0;
+    self->field_1d = 0;
+    self->field_1e = 0;
+    self->field_1f = 0;
+    self->field_20 = 0;
+    self->field_10 = -1;
+    self->field_14 = (Competition *)-1;
+    self->field_18 = -1;
+    self->field_21 = 0;
+    self->field_1c = non_promotion;
+    self->field_1d = minimum_fee;
 }

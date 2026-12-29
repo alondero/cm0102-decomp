@@ -26,7 +26,7 @@ u8 Cup::is_competition_finished(s32 check_groups, s32 run_finish)
                 return 0;
             }
         }
-        if (has_club_league_table(*(s32 *)this->competition) != 0 && *(s16 *)((s32)this + 169) > 8) {
+        if (has_club_league_table(this->competition->id) != 0 && *(s16 *)((s32)this + 169) > 8) {
             if (this->field_e6 != 0) {
                 goto L20_l;
             }
@@ -49,7 +49,7 @@ u8 Cup::is_competition_finished(s32 check_groups, s32 run_finish)
         }
         if (this->field_dd == 0) {
             if (run_finish != 0) {
-                ((V94_1 *)(s32)this)->call();
+                ((V94_1 *)this)->call();
             }
             this->field_dd = 1;
         }

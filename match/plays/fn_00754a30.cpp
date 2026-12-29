@@ -113,7 +113,7 @@ void Media::update_transfer_interests()
             L8_l:;
                 ;
                 date = (Date *)(value_4 + (s32)this->interests + 8);
-                *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&game_date;
+                *(Words2 *)(s32)frame.text = *(Words2 *)&game_date;
                 if (date_later((u32)frame.text, (u32)&((T *)date)->add_days_to_date(31)) == 0 && manager != 0 && person->player != 0) {
                     if (((TransferManager *)(T *)g_00de1f54)->can_person_be_approached(person, bidder, 0, 0) != 0) {
                         if (*(s8 *)(value_4 + (s32)this->interests + 16) == 0 && random_below(25) == 0) {
@@ -150,12 +150,12 @@ void Media::update_transfer_interests()
                                 }
                             }
                             Message message(4028, 0);
-                            ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+                            ((NewsObject *)&message)->set_value(0, person->id);
                             ((NewsObject *)&message)->set_value(1, person->first_name->id);
                             ((NewsObject *)&message)->set_value(2, person->second_name->id);
                             ((NewsObject *)&message)->set_value(3, person->common_name->id);
                             if (club != 0) {
-                                ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+                                ((NewsObject *)&message)->set_value(4, club->id);
                             } else {
                                 ((NewsObject *)&message)->set_value(4, -1);
                             }
@@ -177,7 +177,7 @@ void Media::update_transfer_interests()
                             ((NewsObject *)&message)->set_value(8, get_player_strength_flags(person, club));
                             ((NewsObject *)&message)->set_value(9, get_player_position_mask(person->player));
                             if (manager != 0) {
-                                ((NewsObject *)&message)->set_value(10, *(s32 *)manager);
+                                ((NewsObject *)&message)->set_value(10, manager->id);
                                 ((NewsObject *)&message)->set_value(11, manager->first_name->id);
                                 ((NewsObject *)&message)->set_value(12, manager->second_name->id);
                                 ((NewsObject *)&message)->set_value(13, manager->common_name->id);
@@ -232,7 +232,7 @@ void Media::update_transfer_interests()
                                     count_5--;
                                 } while (count_5 != 0);
                             }
-                            transfer_manager = (TransferManager *)(g_00de1f54);
+                            transfer_manager = (TransferManager *)g_00de1f54;
                             if (transfer_manager != 0) {
                                 result_2 = transfer_manager->collect_clubs_for_person(person, 218, (u32)frame.out_clubs, 30);
                             } else {

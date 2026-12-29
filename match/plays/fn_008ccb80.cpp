@@ -49,8 +49,8 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
     Person *contract;
     s32 total;
     s32 i;
-    s32 club_id;
-    s32 offer;
+    Club *club_id;
+    TransferOffer *offer;
     s8 stage;
     s32 offer_count;
     {
@@ -59,13 +59,13 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
     Date date_2;
     offer_count = this->offer_total;
     i = 0;
-    club_id = *(s32 *)club;
+    club_id = (Club *)club->id;
     *(s32 *)&frame__48 = 0;
     if (offer_count > 0) {
         do {
-            offer = ((s32 *)*(s32 *)this)[i];
+            offer = (TransferOffer *)((s32 *)this->field_0)[i];
             if (offer != 0) {
-                stage = *(s8 *)(offer + 44);
+                stage = offer->status;
                 if (stage != 2 && stage != 3 && stage != 20) {
                     if (stage != 15) {
                         if (stage != 16 && stage != 4) {
@@ -80,13 +80,13 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
                 }
             L9_l:;
                 ;
-                if (*(u8 *)(offer + 46) >= 3) {
+                if ((u8)offer->refusal_count >= 3) {
                     goto L13_l;
                 }
             L10_l:;
                 ;
-                if (*(s32 *)(offer + 8) == club_id && (u32)&list != 0) {
-                    ((LinkedList *)&list)->append_item((u32)(u8 *)&frame__48, 4);
+                if (offer->buying_club_id == club_id && &list != 0) {
+                    ((LinkedList *)&list)->append_item((u32)&frame__48, 4);
                     i = *(s32 *)&frame__48;
                 }
             }
@@ -107,11 +107,11 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
         value = 0;
         capacity = 0;
         do {
-            record = (TransferOffer *)((s32 *)*(s32 *)this)[*(s32 *)entry];
+            record = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)entry];
             if (record->loan_flag != 1) {
                 contract = contract_manager_2->find_contract((Person *)(*(s32 *)g_00ae23bc + (s32)record->person_id * 110));
                 found_contract = contract;
-                if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+                if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
                     *(s32 *)&frame__0 = (s32)&clubs[(s32)contract->first_name];
                 } else {
                     *(s32 *)&frame__0 = 0;
@@ -201,7 +201,7 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
                 item->field_8 = record->person_id;
                 *(s8 *)&item->field_1a = record->field_2d;
                 buying_club_id = record->buying_club_id;
-                if (*(s32 *)club == (s32)buying_club_id) {
+                if (club->id == (s32)buying_club_id) {
                     if (seller != 0) {
                         item->field_c = (Club *)*(s32 *)seller;
                         item->field_10 = 0;
@@ -215,7 +215,7 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
                 }
                 item->field_14 = record->fee;
                 if (record->field_2f != 0 && record->fee == 0) {
-                    value_2 = ((Bits0_4 *)(s32)&record->completion_timing)->field;
+                    value_2 = ((Bits0_4 *)&record->completion_timing)->field;
                     if (value_2 == 3 || value_2 == 4) {
                         item->matches = 4;
                         goto L55_l;
@@ -257,7 +257,7 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
                             player_item->copy_date(&date_2);
                             player_item->field_8 = (Club *)*(s32 *)player_entry;
                             buyer_id = record->buying_club_id;
-                            if (*(s32 *)club == (s32)buyer_id) {
+                            if (club->id == (s32)buyer_id) {
                                 seller_club = *(s32 *)&frame__0;
                                 if (seller_club != 0) {
                                     player_item->field_c = (Club *)*(s32 *)seller_club;

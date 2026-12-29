@@ -34,18 +34,18 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         REPORT_ERROR(database_source, 0x35a7);
         return 0;
     }
-    if (*(s32 *)person >= person_count - 16 && (s8)job != 5) {
+    if (((Person *)person)->id >= person_count - 16 && (s8)job != 5) {
         goto L5_l;
     }
     if (date != 0) {
-        if (*(s32 *)club >= club_count - nation_count * 2) {
+        if (((Club *)club)->id >= club_count - nation_count * 2) {
             {
-                ((T *)(person + 41))->copy_date((u32)frame.text, date);
+                ((T *)&((Person *)person)->joined_nation)->copy_date((u32)frame.text, date);
             }
         } else {
             {
                 char text_2[8];
-                ((T *)(person + 62))->copy_date((u32)text_2, date);
+                ((T *)&((Person *)person)->joined_club)->copy_date((u32)text_2, date);
             }
         }
     }
@@ -56,7 +56,7 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
             job = 11;
         }
     }
-    if (*(s32 *)(person + 97) != 0 && is_managed_by_human((Club *)club, 0, 1, 0, 0) == 0 && *(s16 *)(*(s32 *)(person + 97) + 5) > 85) {
+    if (((Person *)person)->player != 0 && is_managed_by_human((Club *)club, 0, 1, 0, 0) == 0 && ((Person *)person)->player->current_ability > 85) {
         if ((s8)job == 6) {
             job = 13;
         } else if ((s8)job == 8) {
@@ -68,8 +68,8 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
     default:
         goto L5_l;
     case 1:
-        if (*(s32 *)(club + 191) == 0) {
-            *(s32 *)(club + 191) = person;
+        if (((Club *)club)->chairman == 0) {
+            ((Club *)club)->chairman = (Person *)person;
             goto L68_l;
         }
         goto L5_l;
@@ -77,11 +77,11 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
     case 3:
     case 4:
         count_13 = 0;
-        count_14 = (s32 *)(club + 195);
+        count_14 = (s32 *)((Club *)club)->directors;
         while (count_13 < 3) {
             if (*count_14 == 0) {
                 if (count_13 < 3) {
-                    *(s32 *)(club + count_13 * 4 + 195) = person;
+                    ((Club *)club)->directors[count_13] = (Person *)person;
                     goto L68_l;
                 }
                 goto L5_l;
@@ -91,25 +91,25 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         }
         return 0;
     case 5:
-        if (*(s32 *)(club + 207) == 0) {
-            *(s32 *)(club + 207) = person;
+        if (((Club *)club)->manager == 0) {
+            ((Club *)club)->manager = (Person *)person;
             goto L68_l;
         }
         goto L5_l;
     case 6:
     case 7:
-        if (*(s32 *)(club + 211) == 0) {
-            *(s32 *)(club + 211) = person;
+        if (((Club *)club)->assistant_manager == 0) {
+            ((Club *)club)->assistant_manager = (Person *)person;
             goto L68_l;
         }
         goto L5_l;
     case 8:
         count_11 = 0;
-        count_12 = (s32 *)(club + 415);
+        count_12 = (s32 *)((Club *)club)->coaches;
         while (count_11 < 5) {
             if (*count_12 == 0) {
                 if (count_11 < 5) {
-                    *(s32 *)(club + count_11 * 4 + 415) = person;
+                    ((Club *)club)->coaches[count_11] = (Person *)person;
                     goto L68_l;
                 }
                 goto L5_l;
@@ -120,11 +120,11 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         return 0;
     case 9:
         count_9 = 0;
-        count_10 = (s32 *)(club + 435);
+        count_10 = (s32 *)((Club *)club)->scouts;
         while (count_9 < 7) {
             if (*count_10 == 0) {
                 if (count_9 < 7) {
-                    *(s32 *)(club + count_9 * 4 + 435) = person;
+                    ((Club *)club)->scouts[count_9] = (Person *)person;
                     goto L68_l;
                 }
                 goto L5_l;
@@ -135,11 +135,11 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         return 0;
     case 10:
         count_7 = 0;
-        count_8 = (s32 *)(club + 463);
+        count_8 = (s32 *)((Club *)club)->physios;
         while (count_7 < 3) {
             if (*count_8 == 0) {
                 if (count_7 < 3) {
-                    *(s32 *)(club + count_7 * 4 + 463) = person;
+                    ((Club *)club)->physios[count_7] = (Person *)person;
                     goto L68_l;
                 }
                 goto L5_l;
@@ -150,7 +150,7 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         return 0;
     case 11:
         squad_slot = 0;
-        count_6 = (s32 *)(club + 215);
+        count_6 = (s32 *)((Club *)club)->squad;
         while (1) {
             if (*count_6 != 0) {
                 squad_slot++;
@@ -166,12 +166,12 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
     case 0:
         goto L68_l;
     case 12:
-        if (*(s32 *)(club + 207) != 0) {
+        if (((Club *)club)->manager != 0) {
             goto L5_l;
         }
-        *(s32 *)(club + 207) = person;
+        ((Club *)club)->manager = (Person *)person;
         squad_slot = 0;
-        count_5 = (s32 *)(club + 215);
+        count_5 = (s32 *)((Club *)club)->squad;
         while (*count_5 != 0) {
             squad_slot++;
             count_5++;
@@ -181,10 +181,10 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         }
         break;
     case 13:
-        if (*(s32 *)(club + 211) == 0) {
-            *(s32 *)(club + 211) = person;
+        if (((Club *)club)->assistant_manager == 0) {
+            ((Club *)club)->assistant_manager = (Person *)person;
             squad_slot = 0;
-            count_4 = (s32 *)(club + 215);
+            count_4 = (s32 *)((Club *)club)->squad;
             while (squad_slot < 50) {
                 if (*count_4 == 0) {
                     if (squad_slot >= 50) {
@@ -202,13 +202,13 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         goto L5_l;
     case 15:
         count_2 = 0;
-        count_3 = (s32 *)(club + 415);
+        count_3 = (s32 *)((Club *)club)->coaches;
         while (count_2 < 5) {
             if (*count_3 == 0) {
                 if (count_2 < 5) {
-                    *(s32 *)(club + count_2 * 4 + 415) = person;
+                    ((Club *)club)->coaches[count_2] = (Person *)person;
                     squad_slot = 0;
-                    count = (s32 *)(club + 215);
+                    count = (s32 *)((Club *)club)->squad;
                     while (squad_slot < 50) {
                         if (*count == 0) {
                             if (squad_slot >= 50) {
@@ -235,17 +235,17 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
     }
 L67_l:;
     ;
-    *(s32 *)(club + squad_slot * 4 + 215) = person;
+    ((Club *)club)->squad[squad_slot] = (Person *)person;
 L68_l:;
     ;
     if (set_person_fields != 0) {
-        if (*(s32 *)club >= club_count - nation_count * 2) {
-            *(s32 *)(person + 36) = club;
-            *(s8 *)(person + 40) = job;
+        if (((Club *)club)->id >= club_count - nation_count * 2) {
+            ((Person *)person)->national_job_nation = (Nation *)club;
+            ((Person *)person)->national_job = job;
             return 1;
         }
-        *(s32 *)(person + 57) = club;
-        *(s8 *)(person + 61) = job;
+        ((Person *)person)->club = (Club *)club;
+        ((Person *)person)->club_job = job;
     }
     return 1;
 L5_l:;

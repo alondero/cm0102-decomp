@@ -10,8 +10,8 @@ void NationAwards::give_old_france_awards_on_date(Date *date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(15, 10, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+    *(Words2 *)text = *(Words2 *)&Date(15, 10, year_of(date), -1);
+    if (*(Date *)text == *date) {
         award_season_best(date, (Club *)*(s32 *)this->awards, -1, -1, -1, FINLAND, -1, 0, 17);
         award_season_best(date, (Club *)*(s32 *)(this->awards + 4), FINLAND, FINLAND, -1, -1, 21, 0, 17);
         award_season_best(date, (Club *)*(s32 *)(this->awards + 8), -1, FINLAND, -1, -1, -1, 1, 17);

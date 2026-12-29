@@ -63,11 +63,11 @@ void AsiaClubChamp::reset_for_next_edition()
         REPORT_ERROR(asia_club_champ_source, 550);
         return;
     }
-    if (((V8c_1 *)(s32)this)->call() < 0) {
+    if (((V8c_1 *)this)->call() < 0) {
         REPORT_ERROR(asia_club_champ_source, 557);
         return;
     }
-    if (((V94_2 *)(s32)this)->call() < 0) {
+    if (((V94_2 *)this)->call() < 0) {
         REPORT_ERROR(asia_club_champ_source, 564);
         return;
     }
@@ -77,5 +77,5 @@ void AsiaClubChamp::reset_for_next_edition()
         free_memory((s32)qualifiers);
         this->qualifiers = 0;
     }
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
 }

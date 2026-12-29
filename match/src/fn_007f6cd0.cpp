@@ -19,9 +19,9 @@ PlayerSearch *ScoutManager::get_scout_search(s8 slot, Person *manager)
                 return 0;
             }
         }
-        s32 index = slot + *(s32 *)manager * 10 - person_count * 10 + 160;
+        s32 index = slot + manager->id * 10 - person_count * 10 + 160;
         if (index >= 0 && index <= this->field_8 - 1) {
-            return (PlayerSearch *)(index * 688 + *(s32 *)this);
+            return (PlayerSearch *)(index * 688 + this->field_0);
         }
         {
             char file_name_2[256];

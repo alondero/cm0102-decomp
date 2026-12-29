@@ -55,7 +55,7 @@ u32 T::is_stadium_booked(s32 stadium, s16 day, s16 year, u8 slot_start)
             s8 competition = *(s8 *)((u32)local_c + value_7);
             if (competition != -1 && slot <= (s8)value) {
                 do {
-                    fixture_list = (LinkedList *)((T *)this)->get_fixture_list(year, day, slot, competition);
+                    fixture_list = (LinkedList *)this->get_fixture_list(year, day, slot, competition);
                     if (fixture_list != 0) {
                         fixture_list->field_a = fixture_list->field_2;
                         s32 item = fixture_list->next_item();

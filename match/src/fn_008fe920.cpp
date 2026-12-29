@@ -23,7 +23,7 @@ fn_008fe920::~fn_008fe920()
     }
     pointer = *(u32 *)(self + 8);
     if (pointer != 0) {
-        ((T *)(u32 *)pointer)->fn_0049f450();
-        delete_object((s32)(void *)pointer);
+        ((T *)pointer)->fn_0049f450();
+        delete_object((s32)pointer);
     }
 }

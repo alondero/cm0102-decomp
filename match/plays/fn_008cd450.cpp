@@ -109,7 +109,7 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
         return 0;
     }
     linked_club = get_linked_club(club, 0, 1);
-    if (*(s32 *)club == (s32)offer->buying_club_id) {
+    if (club->id == (s32)offer->buying_club_id) {
         person_5 = (Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110);
         if (club_is_5(person_5) != 0) {
             own_club = club_of(person_5);
@@ -119,7 +119,7 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
         }
         if (contract_manager_2->find_second_contract(person_5) != 0) {
             managers = 0;
-            if (*(s32 *)(contract_manager_2->find_second_contract(person_5) + 4) != *(s32 *)club) {
+            if (*(s32 *)(contract_manager_2->find_second_contract(person_5) + 4) != club->id) {
                 goto L12_l;
             }
         } else {
@@ -355,11 +355,11 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
             if (managers <= 50) {
                 total_people = person_count;
             } else {
-                if (*(s32 *)club == (s32)offer->buying_club_id && is_managed_by_human(club, 1, 1, 0, 0) == 0 && offer->exchange_list == 0) {
+                if (club->id == (s32)offer->buying_club_id && is_managed_by_human(club, 1, 1, 0, 0) == 0 && offer->exchange_list == 0) {
                     released = 0;
                     for (left_2 = 50; left_2 != 0; left_2--) {
                         person = *squad;
-                        if (person != 0 && *(s32 *)person < person_count && contract_manager_2->find_second_contract(person) == 0) {
+                        if (person != 0 && person->id < person_count && contract_manager_2->find_second_contract(person) == 0) {
                             contract = contract_manager_2->find_contract(person);
                             if (contract != 0) {
                                 club_job_2 = contract->club_job;
@@ -372,13 +372,13 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
                                             if (offers == 0) {
                                                 club_exchange_offers = ((TransferManager *)(T *)g_00de1f54)->find_club_exchange_offers(person, offers);
                                                 if (club_exchange_offers == 0 && ((TransferManager *)(T *)g_00de1f54)->get_agreed_future_move(person, club_exchange_offers) == 0) {
-                                                    transfer_manager = (TransferManager *)(g_00de1f54);
+                                                    transfer_manager = (TransferManager *)g_00de1f54;
                                                     listed_players = (LinkedList *)&transfer_manager->listed_players;
                                                     listed_players->field_a = transfer_manager->field_92e;
                                                     item = listed_players->next_item();
                                                     if (item != 0) {
                                                         do {
-                                                            if (*(s32 *)person == *(s32 *)item) {
+                                                            if (person->id == *(s32 *)item) {
                                                                 goto L111_l;
                                                             }
                                                             item = listed_players->next_item();
@@ -408,7 +408,7 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
                     }
                 }
                 if (out_reason != 0) {
-                    *(s16 *)out_reason = *(s32 *)club != (s32)offer->buying_club_id ? 5 : 4;
+                    *(s16 *)out_reason = club->id != (s32)offer->buying_club_id ? 5 : 4;
                     return 0;
                 }
                 return 0;
@@ -491,7 +491,7 @@ L118_l:;
 L160_l:;
     ;
     if (out_reason != 0) {
-        *(s16 *)out_reason = *(s32 *)club != (s32)offer->buying_club_id ? 35 : 34;
+        *(s16 *)out_reason = club->id != (s32)offer->buying_club_id ? 35 : 34;
     }
     return 0;
 L163_l:;

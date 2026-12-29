@@ -49,7 +49,7 @@ u32 Display::edit_text_field(s16 item)
         REPORT_ERROR(display_source, 1518);
         return 0;
     }
-    strcpy((char *)&frame.arguments, (char *)(s8 *)(widget + 0xba9de));
+    strcpy((char *)&frame.arguments, (char *)(widget + 0xba9de));
     mouse_x_2 = mouse_x;
     if (mouse_x_2 >= *(s32 *)(widget + 0xba96e) && mouse_x_2 <= *(s32 *)(widget + 0xba976)) {
         mouse_y_2 = mouse_y;

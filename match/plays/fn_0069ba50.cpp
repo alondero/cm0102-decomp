@@ -103,36 +103,36 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
                 return result;
             }
         }
-        value_13 = *(s32 *)club;
+        value_13 = club->id;
         value_10 = -1;
         *(s32 *)((u8 *)&held16x1e + 14) = value_13;
         *(s32 *)((u8 *)&held16x1e + 6) = -1;
-        *(s16 *)(value_13 * 73 + *(s32 *)this + 6) = 0x1388;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 8) = 0x1388;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 10) = 0x1388;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 12) = 0x1388;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this) = 0;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 14) = 16;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 16) = 0;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 18) = 0;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) = 0;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) = 0;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 254;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 253;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 251;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 247;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 239;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 4) = 0;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 3) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 3) & 225;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 223;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) & 191;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 2) = ((Bits0_7 *)(*(s32 *)club * 73 + *(s32 *)this + 2))->field;
-        *(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 40) = 0;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 5) = 0;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 3) = *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 3) & 254;
-        *(s8 *)(*(s32 *)club * 73 + *(s32 *)this + 64) = ((Bits0_3 *)(*(s32 *)club * 73 + *(s32 *)this + 64))->field;
+        *(s16 *)(value_13 * 73 + (s32)this->club_records + 6) = 0x1388;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 8) = 0x1388;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 10) = 0x1388;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 12) = 0x1388;
+        *(s8 *)(club->id * 73 + (s32)this->club_records) = 0;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 14) = 16;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 16) = 0;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 18) = 0;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 20) = 0;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 22) = 0;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) & 254;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) & 253;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) & 251;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) & 247;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) & 239;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 4) = 0;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 3) = *(s8 *)(club->id * 73 + (s32)this->club_records + 3) & 225;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) & 223;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = *(s8 *)(club->id * 73 + (s32)this->club_records + 2) & 191;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 2) = ((Bits0_7 *)(club->id * 73 + (s32)this->club_records + 2))->field;
+        *(s32 *)(club->id * 73 + (s32)this->club_records + 40) = 0;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 5) = 0;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 3) = *(s8 *)(club->id * 73 + (s32)this->club_records + 3) & 254;
+        *(s8 *)(club->id * 73 + (s32)this->club_records + 64) = ((Bits0_3 *)(club->id * 73 + (s32)this->club_records + 64))->field;
         if (previous_manager != 0) {
-            *(s32 *)((u8 *)&held16x1e + 10) = *(s32 *)previous_manager;
+            *(s32 *)((u8 *)&held16x1e + 10) = previous_manager->id;
         } else {
             *(s32 *)((u8 *)&held16x1e + 10) = -1;
         }
@@ -183,11 +183,11 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
             assistant_manager = club->assistant_manager;
             value_3 = 1;
             if (assistant_manager != 0) {
-                *(s32 *)((u8 *)&held16x1e + 6) = *(s32 *)assistant_manager;
+                *(s32 *)((u8 *)&held16x1e + 6) = assistant_manager->id;
             } else {
                 coache = club->coaches[0];
                 if (coache != 0) {
-                    *(s32 *)((u8 *)&held16x1e + 6) = *(s32 *)coache;
+                    *(s32 *)((u8 *)&held16x1e + 6) = coache->id;
                 } else {
                     count_2 = (s32)previous_manager;
                     while (1) {
@@ -248,7 +248,7 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
                                 nation_2 = club_4->nation;
                                 if (nation_2 != 0 && nation_2->league_selected != 0) {
                                     division = club_4->division;
-                                    if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+                                    if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
                                         goto L120_l;
                                     }
                                 }
@@ -288,11 +288,11 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
                     person_12 = (Person *)*(s32 *)g_00ae23bc;
                     person_11 = &person_12[result_4];
                     person_10 = person_11;
-                    if (person_11->non_player != 0 && previous_manager != person_10 && (s8)(*(s8 *)(value_9 + (s32)person_contract_index + 11) & 48) == 0 && ((T *)this)->would_accept_job((s32)person_10, (s32)club, 0x33333333, 0x40093333) != 0 && (*(s32 *)person_10 < person_count - 16 || person_10->classification != 0) && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person_10->joined_club, (Person *)person_10->joined_club.leap) >= 150 && ((T *)this)->fn_0069fc60((s32)person_10) == 0) {
+                    if (person_11->non_player != 0 && previous_manager != person_10 && (s8)(*(s8 *)(value_9 + (s32)person_contract_index + 11) & 48) == 0 && ((T *)this)->would_accept_job((s32)person_10, (s32)club, 0x33333333, 0x40093333) != 0 && (person_10->id < person_count - 16 || person_10->classification != 0) && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person_10->joined_club, (Person *)person_10->joined_club.leap) >= 150 && ((T *)this)->fn_0069fc60((s32)person_10) == 0) {
                         result_5 = rate_manager_candidate(person_10, club, 0, 5);
                         if (result_5 > value_8) {
                             *(s8 *)&held16x1e = 1;
-                            *(s32 *)((u8 *)&held16x1e + 2) = *(s32 *)person_10;
+                            *(s32 *)((u8 *)&held16x1e + 2) = person_10->id;
                             value_8 = result_5;
                         }
                     }
@@ -305,13 +305,13 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
             ignore_absence = 0;
         }
         value_6 = person_count - 16;
-        if (*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held16x1e + 6) * 110) >= value_6 && (s32)previous_manager != ignore_absence && *(s32 *)previous_manager < value_6) {
+        if (*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)((u8 *)&held16x1e + 6) * 110) >= value_6 && (s32)previous_manager != ignore_absence && previous_manager->id < value_6) {
             add_disliked_club(previous_manager, club, 1);
         }
-        *(Words2 *)(s32)text = *(Words2 *)(s32)&g_00dd6ec8;
+        *(Words2 *)text = *(Words2 *)&g_00dd6ec8;
         day = *(s32 *)text;
         value_5 = *(u16 *)&text[2];
-        game_year_2 = *(u16 *)&game_year;
+        game_year_2 = game_year;
         if (value_5 > game_year_2 || value_5 >= game_year_2 && (s16)day > game_date.day != ignore_absence) {
             if (is_youth_national_team(club) == 0) {
                 *(s16 *)((u8 *)&held16x1e + 32) = g_00dd6eca;
@@ -352,7 +352,7 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
                 *(s16 *)((u8 *)&held16x1e + 22) = random_below(5) + *(s32 *)((u8 *)&held16x1e + 30) + 10;
             }
         }
-        if ((s32)previous_manager != ignore_absence && *(s32 *)previous_manager >= person_count - 16) {
+        if ((s32)previous_manager != ignore_absence && previous_manager->id >= person_count - 16) {
             *(s16 *)((u8 *)&held16x1e + 22) = random_below(5) + *(s32 *)((u8 *)&held16x1e + 30) + 7;
         } else {
             *(s16 *)((u8 *)&held16x1e + 22) = random_below(5) + *(s32 *)((u8 *)&held16x1e + 30) + 4;

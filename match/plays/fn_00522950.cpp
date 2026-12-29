@@ -114,22 +114,22 @@ void Cup::send_next_round_opponent_news(s16 round, s16 tie)
         L24_l:;
             ;
             Message news(38, 0);
-            ((NewsObject *)&news)->set_value(0, *(s32 *)this->competition);
+            ((NewsObject *)&news)->set_value(0, this->competition->id);
             ((NewsObject *)&news)->set_value(1, this->field_3a);
             ((NewsObject *)&news)->set_value(2, *(s16 *)(this->round_table + value_9 + 7));
             if (known_club != 0) {
-                ((NewsObject *)&news)->set_value(3, *(s32 *)known_club);
+                ((NewsObject *)&news)->set_value(3, known_club->id);
                 ((NewsObject *)&news)->set_value(4, -1);
             } else {
-                ((NewsObject *)&news)->set_value(3, *(s32 *)home_one);
-                ((NewsObject *)&news)->set_value(4, *(s32 *)away_one);
+                ((NewsObject *)&news)->set_value(3, home_one->id);
+                ((NewsObject *)&news)->set_value(4, away_one->id);
             }
             if (known_other != 0) {
-                ((NewsObject *)&news)->set_value(5, *(s32 *)known_other);
+                ((NewsObject *)&news)->set_value(5, known_other->id);
                 ((NewsObject *)&news)->set_value(6, -1);
             } else {
-                ((NewsObject *)&news)->set_value(5, *(s32 *)home_two);
-                ((NewsObject *)&news)->set_value(6, *(s32 *)away_two);
+                ((NewsObject *)&news)->set_value(5, home_two->id);
+                ((NewsObject *)&news)->set_value(6, away_two->id);
             }
             if (known_club != 0) {
                 ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, known_club);

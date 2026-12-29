@@ -30,7 +30,7 @@ void AwardManager::describe_shortlist_news(NewsObject2 *news, CompText *comp_tex
     value = ((NewsObject *)news)->get_value(2);
     value_2 = ((NewsObject *)news)->get_value(3);
     value_9 = ((NewsObject *)news)->get_value(4);
-    value_6 = ((s32 *)*(s32 *)(((s32 *)this->nation_awards)[value_8] + 4))[value_7];
+    value_6 = ((s32 *)((TransferRules *)((s32 *)this->nation_awards)[value_8])->field_4)[value_7];
     value_10 = value_6 + 5;
     if (is_voting == 0) {
         format_text(text_buffer, g_00987f64, *(s8 *)(*(s32 *)value_10 + 82), *(s8 *)(*(s32 *)value_10 + 82), *(s32 *)value_10 + 56);

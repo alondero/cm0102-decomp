@@ -20,7 +20,7 @@ u32 is_player_available(Person *person, Preferences *match, Club *club, Date *da
     if (((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) == 2) {
         return 0;
     }
-    if (contract_manager_2->find_second_contract(person) != 0 && contract_manager_2->find_contract(person) != 0 && (s32)contract_manager_2->find_contract(person)->first_name == *(s32 *)club) {
+    if (contract_manager_2->find_second_contract(person) != 0 && contract_manager_2->find_contract(person) != 0 && (s32)contract_manager_2->find_contract(person)->first_name == club->id) {
         return 0;
     }
     if (((TransferManager *)*(s32 *)g_00de1f54)->check_signing_rules(person, match) != 0) {

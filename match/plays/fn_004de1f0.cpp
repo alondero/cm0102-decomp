@@ -33,7 +33,7 @@ void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
     ContractManager *contract_manager_2_2;
     club = (Club *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57);
     if (screens.open_page((u32)build_offer_page, (char *)(u32)handle_offer_button, 1, (char *)(u32)release_offer_page, 0) != 0) {
-        screens.set_page_value(0, *(s32 *)person, 0);
+        screens.set_page_value(0, ((Person *)person)->id, 0);
         screens.set_page_value(1, *(s16 *)((u8 *)&offer + 8), 0);
         screens.set_page_value(2, 0, 0);
         screens.set_page_value(3, 0, 0);
@@ -61,7 +61,7 @@ void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
         }
         screens.set_page_value(21, budget, 0);
         screens.set_page_value(22, 0, 0);
-        if (*(s32 *)(person + 97) != 0) {
+        if (((Person *)person)->player != 0) {
             *(s32 *)&offer = contract_manager_2->calculate_player_value((Person *)person, club, 1, -1, 0);
             *(s32 *)&offer = (s32)((double)*(s32 *)&offer * 0.7);
             screens.set_page_value(23, ((Cash *)&offer)->step_amount_down(4), 0);

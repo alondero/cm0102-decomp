@@ -20,11 +20,11 @@ u32 T::load_fog_of_war(s32 file_name)
     s32 value_4;
     s32 result;
     s32 count;
-    s32 value_5;
+    FogOfWar *value_5;
     FogOfWar *person_record;
     s32 unused;
     s32 index;
-    s32 value_6;
+    FogOfWar *value_6;
     s32 value_7;
     Person *person;
     Person *person_2;
@@ -36,9 +36,9 @@ u32 T::load_fog_of_war(s32 file_name)
             person_2 = &person_3[person_count - index - 1];
             person = person_2;
             if (person_2->classification == 1 && person != 0) {
-                value_7 = person_count - *(s32 *)person - 1;
-                value_6 = (u32)(new fn_005aff00((s32)person));
-                self[value_7] = value_6;
+                value_7 = person_count - person->id - 1;
+                value_6 = (FogOfWar *)new fn_005aff00((s32)person);
+                self[value_7] = (s32)value_6;
             }
         }
     } else {
@@ -70,10 +70,10 @@ u32 T::load_fog_of_war(s32 file_name)
                     return result;
                 }
                 if (frame[0] == 0) {
-                    *(s32 *)person_record = 0;
+                    person_record->field_0 = 0;
                 } else {
-                    value_5 = (u32)(new fn_005aff00(0));
-                    *(s32 *)person_record = value_5;
+                    value_5 = (FogOfWar *)new fn_005aff00(0);
+                    person_record->field_0 = (char *)value_5;
                     if (value_5 == 0) {
                         REPORT_ERROR(fog_of_war_source, 196);
                         for (left_2 = 16; left_2 != 0; left_2--) {
@@ -91,7 +91,7 @@ u32 T::load_fog_of_war(s32 file_name)
                         result = 0;
                         return result;
                     }
-                    if (((FogOfWar *)value_5)->read_fog_table((char *)file) == 0) {
+                    if (value_5->read_fog_table((char *)file) == 0) {
                         REPORT_ERROR(fog_of_war_source, 209);
                         for (left = 16; left != 0; left--) {
                             value = *self;

@@ -88,7 +88,7 @@ u32 AsiaCupWinner::pick_qualifiers()
     frame.values[3] = value_34;
     value_33 = JAPAN;
     value_32 = KAMPUCHEA;
-    *(Words2 *)(s32)&frame.values[4] = *(Words2 *)(s32)&INDIA;
+    *(Words2 *)(s32)&frame.values[4] = *(Words2 *)&INDIA;
     value_31 = LAOS;
     frame.values[6] = value_33;
     value_30 = PAKISTAN;
@@ -99,7 +99,7 @@ u32 AsiaCupWinner::pick_qualifiers()
     frame.values[10] = value_29;
     value_28 = MYANMAR;
     value_27 = NEPAL;
-    *(Words2 *)(s32)frame.text_3 = *(Words2 *)(s32)&MALAYSIA;
+    *(Words2 *)(s32)frame.text_3 = *(Words2 *)&MALAYSIA;
     value_26 = NORTH_KOREA;
     frame.values_2[0] = value_28;
     value_25 = SINGAPORE;
@@ -124,12 +124,12 @@ u32 AsiaCupWinner::pick_qualifiers()
     frame.values_2[11] = value_17;
     value_16 = JORDAN;
     value_15 = KAZAKHSTAN;
-    *(Words2 *)(s32)&frame.values_2[12] = *(Words2 *)(s32)&IRAN;
+    *(Words2 *)(s32)&frame.values_2[12] = *(Words2 *)&IRAN;
     frame.values_2[14] = value_16;
     frame.values_2[15] = value_15;
     value_14 = LEBANON;
     value_13 = OMAN;
-    *(Words2 *)(s32)&frame.values_2[16] = *(Words2 *)(s32)&KUWAIT;
+    *(Words2 *)(s32)&frame.values_2[16] = *(Words2 *)&KUWAIT;
     value_12 = PALESTINE;
     frame.values_2[18] = value_14;
     value_11 = QATAR;
@@ -152,7 +152,7 @@ u32 AsiaCupWinner::pick_qualifiers()
     *(s32 *)&frame.text[8] = 0;
     *(s32 *)&frame.text_2[16] = 0;
     *(s32 *)&frame.text[12] = 0;
-    *(Words2 *)(s32)frame.text_4 = *(Words2 *)(s32)&TURKMENISTAN;
+    *(Words2 *)(s32)frame.text_4 = *(Words2 *)&TURKMENISTAN;
     value_7 = YEMEN;
     *(s16 *)&frame.text_2[20] = 0;
     *(s16 *)&frame.text[16] = 0;
@@ -227,7 +227,7 @@ L24_l:;
             nation = clubs_2->nation;
             if (nation != 0) {
                 continent = nation->continent;
-                if (continent != 0 && *(s32 *)continent == value_6 && (s16)count_2 < 1200) {
+                if (continent != 0 && continent->id == value_6 && (s16)count_2 < 1200) {
                     qualifiers_2 = (Club **)this->qualifiers;
                     if (clubs_2 != *qualifiers_2 && clubs_2 != qualifiers_2[16]) {
                         (&frame.value)[(s16)count_2++] = (s32)clubs_2;

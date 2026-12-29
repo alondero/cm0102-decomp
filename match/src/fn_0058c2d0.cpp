@@ -26,8 +26,8 @@ u32 FifaConfed::create_semi_finals()
     clubs_list[1] = *(s32 *)*(s32 *)(*(s32 *)this->stages + 177);
     clubs_list[2] = *(s32 *)this->table;
     clubs_list[3] = *(s32 *)(*(s32 *)(*(s32 *)this->stages + 177) + 59);
-    s32 value = ((V3c_0 *)(s32)this)->call(1, (u32)(u8 *)&frame__0, (u32)(u8 *)&frame__4, 0);
-    *(s32 *)(this->stages + 4) = (s32)(u32)(new fn_00522e00((s32)this, 4, (s32)clubs_list, *(s32 *)&frame__0, (s32)this->competition, value, this->year, 1, 2, *(s32 *)&frame__4, 20, 0, 0, 0, 0));
+    s32 value = ((V3c_0 *)this)->call(1, (u32)&frame__0, (u32)&frame__4, 0);
+    *(s32 *)(this->stages + 4) = (s32)new fn_00522e00((s32)this, 4, (s32)clubs_list, *(s32 *)&frame__0, (s32)this->competition, value, this->year, 1, 2, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     free_memory(value);
     free_memory((s32)clubs_list);
     cup = (Cup *)*(s32 *)(this->stages + 4);

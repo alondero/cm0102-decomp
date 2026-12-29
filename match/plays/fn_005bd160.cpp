@@ -30,9 +30,9 @@ u32 FraLgeCup::select_fra_lge_cup_clubs()
         s32 value = 0;
         do {
             division_4 = clubs_5->division;
-            if (division_4 != 0 && *(s32 *)division_4 == FRENCH_NATIONAL) {
+            if (division_4 != 0 && division_4->id == FRENCH_NATIONAL) {
                 last_division_2 = clubs_5->last_division;
-                if (last_division_2 != 0 && *(s32 *)last_division_2 != FRENCH_CFA && selected_count < ((s16)(this->year - 2001) != 0 ? 14 : 16)) {
+                if (last_division_2 != 0 && last_division_2->id != FRENCH_CFA && selected_count < ((s16)(this->year - 2001) != 0 ? 14 : 16)) {
                     selected_count++;
                     *(s32 *)(value + this->entry_records) = (s32)clubs_5;
                     *(s8 *)(value + this->entry_records + 4) = 0;
@@ -55,9 +55,9 @@ u32 FraLgeCup::select_fra_lge_cup_clubs()
                 break;
             }
             division_3 = clubs_4->division;
-            if (division_3 != 0 && *(s32 *)division_3 == FRENCH_NATIONAL) {
+            if (division_3 != 0 && division_3->id == FRENCH_NATIONAL) {
                 last_division = clubs_4->last_division;
-                if (last_division != 0 && *(s32 *)last_division == FRENCH_CFA) {
+                if (last_division != 0 && last_division->id == FRENCH_CFA) {
                     selected_count++;
                     *(s32 *)(value_2 + this->entry_records) = (s32)clubs_4;
                     *(s8 *)(value_2 + this->entry_records + 4) = 0;
@@ -78,7 +78,7 @@ u32 FraLgeCup::select_fra_lge_cup_clubs()
         s32 value_3 = selected_count * 6;
         while (1) {
             division_2 = clubs_3->division;
-            if (division_2 != competition && *(s32 *)division_2 == FRENCH_SECOND_DIVISION && selected_count < this->team_count) {
+            if (division_2 != competition && division_2->id == FRENCH_SECOND_DIVISION && selected_count < this->team_count) {
                 selected_count++;
                 *(s32 *)(value_3 + this->entry_records) = (s32)clubs_3;
                 *(s8 *)(value_3 + this->entry_records + 4) = (s32)competition;
@@ -103,7 +103,7 @@ u32 FraLgeCup::select_fra_lge_cup_clubs()
         s32 value_4 = selected_count * 6;
         while (1) {
             division = clubs_2->division;
-            if (division != competition && *(s32 *)division == FRENCH_FIRST_DIVISION && selected_count < this->team_count) {
+            if (division != competition && division->id == FRENCH_FIRST_DIVISION && selected_count < this->team_count) {
                 selected_count++;
                 *(s32 *)(value_4 + this->entry_records) = (s32)clubs_2;
                 *(s8 *)(value_4 + this->entry_records + 4) = (s32)competition;

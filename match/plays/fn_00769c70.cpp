@@ -56,7 +56,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
     Date start_date = ((T *)&game_date)->fn_0054c8e0(100);
     today_part = g_00ae2c94;
     matches_seen = 0;
-    Date end_date = *(Date *)&game_date;
+    Date end_date = *&game_date;
     Date earlier_date;
     Date first_date;
     Date last_date;
@@ -113,7 +113,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                                 capacity = next_capacity;
                                 next_capacity = value_2;
                             } else {
-                                person_id = *(s32 *)match_player;
+                                person_id = match_player->field_0;
                                 if (person_id != -1) {
                                     if (match_player->club_id != -1) {
                                         if (person_id <= person_count) {
@@ -130,17 +130,17 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                                                     goto L62_l;
                                                 }
                                             }
-                                            *(s32 *)(record_offset + players_2) = *(s32 *)match_player;
+                                            *(s32 *)(record_offset + players_2) = match_player->field_0;
                                             if (side == 0) {
                                                 *(s32 *)(record_offset + players_2 + 4) = *(s32 *)(fixture + 28);
                                             } else {
                                                 *(s32 *)(record_offset + players_2 + 4) = *(s32 *)(fixture + 32);
                                             }
-                                            *(s8 *)(record_offset + players_2 + 8) = *(s8 *)&match_player->match_rating;
+                                            *(s8 *)(record_offset + players_2 + 8) = match_player->match_rating;
                                             if (i < 11) {
                                                 *(s16 *)(record_offset + players_2 + 9) = *(s16 *)((u32)&played + 340 + value + i * 2);
                                             } else {
-                                                person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)match_player * 110);
+                                                person = (Person *)(*(s32 *)g_00ae23bc + match_player->field_0 * 110);
                                                 if (person->player != 0) {
                                                     *(s16 *)(record_offset + players_2 + 9) = get_position_flags(person);
                                                 } else {
@@ -196,13 +196,13 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
     }
     here::fn_00945333(players_2, player_total, 11, (u32)compare_rating_bytes);
     award->clear_entries();
-    competitions_2 = (char *)(g_00adadfc);
+    competitions_2 = (char *)g_00adadfc;
     formation = 3;
     formation = 3;
     if (competitions_2 != 0) {
         division = award->division;
         if (division != 0) {
-            division_id = *(s32 *)division;
+            division_id = division->id;
             if (((s32 *)competitions_2)[division_id] != 0) {
                 formation = *(s8 *)(((s32 *)competitions_2)[division_id] + 73);
             }

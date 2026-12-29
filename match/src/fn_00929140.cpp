@@ -30,8 +30,8 @@ fn_00929140_009292d0::fn_00929140_009292d0(s16 year, s32 id)
         *(s32 *)(self + 48) = -1;
         *(s32 *)(self + 44) = 3;
         *(s32 *)(self + 12) = allocate(12);
-        s32 compstats = (u32)(new fn_0049ee70(self));
-        *(s32 *)(self + 8) = compstats;
+        CompStats *compstats = (CompStats *)new fn_0049ee70(self);
+        *(s32 *)(self + 8) = (s32)compstats;
         if (compstats == 0) {
             REPORT_ERROR(world_club_champ_source, 84);
         } else {

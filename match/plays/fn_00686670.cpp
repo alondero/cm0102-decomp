@@ -24,16 +24,16 @@ s32 League::send_outcome_news(Club *club, s32 outcome, s32 group, s32 arg_d, s32
     if (((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid((s32)this->competition) != 0) {
         result = 0;
     } else {
-        value_3 = ((V44_0 *)*(s32 *)(g_00adadfc + *(s32 *)this->competition * 4))->call((s32)club, outcome, group, (u32)&scope, 0, 0);
+        value_3 = ((V44_0 *)*(s32 *)(g_00adadfc + this->competition->id * 4))->call((s32)club, outcome, group, (u32)&scope, 0, 0);
         if (value_3 == -1) {
             result = 0;
         } else {
             if (this->group_index == -1 && (s8)group != -1) {
-                competition_name_id = *(s16 *)(((s32 *)this->child_stages)[(s8)group] + 58);
+                competition_name_id = ((League *)((s32 *)this->child_stages)[(s8)group])->competition_name_id;
             }
             Message news(12, 0);
-            ((NewsObject *)&news)->set_value(0, *(s32 *)club);
-            ((NewsObject *)&news)->set_value(1, *(s32 *)this->competition);
+            ((NewsObject *)&news)->set_value(0, club->id);
+            ((NewsObject *)&news)->set_value(1, this->competition->id);
             ((NewsObject *)&news)->set_value(2, (s8)group);
             ((NewsObject *)&news)->set_value(3, (s8)outcome);
             ((NewsObject *)&news)->set_value(4, competition_name_id);
@@ -56,7 +56,7 @@ s32 League::send_outcome_news(Club *club, s32 outcome, s32 group, s32 arg_d, s32
                 } else {
                     if ((s8)outcome == 0) {
                         ((NewsObject *)(T *)g_00b7431c)->send_to_division((char *)&news, this->competition);
-                        value_2 = *(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)this->competition * 4) + 28);
+                        value_2 = *(s32 *)(*(s32 *)(g_00adadfc + this->competition->id * 4) + 28);
                         if (value_2 != -1) {
                             ((NewsObject *)(T *)g_00b7431c)->send_to_division((char *)&news, &competitions[value_2]);
                         }
@@ -71,7 +71,7 @@ s32 League::send_outcome_news(Club *club, s32 outcome, s32 group, s32 arg_d, s32
                         } else {
                             if ((s8)outcome == 3) {
                                 ((NewsObject *)(T *)g_00b7431c)->send_to_division((char *)&news, this->competition);
-                                value = *(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)this->competition * 4) + 32);
+                                value = *(s32 *)(*(s32 *)(g_00adadfc + this->competition->id * 4) + 32);
                                 if (value != -1) {
                                     ((NewsObject *)(T *)g_00b7431c)->send_to_division((char *)&news, &competitions[value]);
                                 }

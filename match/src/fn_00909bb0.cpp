@@ -44,7 +44,7 @@ u32 UsaMls2::rank_entrants()
     here::fn_00945333((s32)list, this->team_count, 4, (u32)compare_club_reputation_nulls_last);
     here::fn_00945333((s32)list + this->team_count * 4, this->team_count, 4, (u32)compare_club_reputation_nulls_last);
     here::fn_00945333((s32)list + this->team_count * 8, this->team_count, 4, (u32)compare_club_reputation_nulls_last);
-    this->statistics->add_club_result((Club *)*(s32 *)list, 1);
+    this->statistics->add_club_result((Club *)list->id, 1);
     this->statistics->add_club_result(list->favourite_clubs[0], 4);
     this->statistics->add_club_result(list->favourite_clubs[1], 7);
     this->statistics->add_club_result(list->favourite_clubs[2], 10);

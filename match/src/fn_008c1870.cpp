@@ -2,15 +2,15 @@
 
 u32 TransferManager::is_player_listed(Person *target)
 {
-    u32 self = (u32)this;
+    TransferManager *self = this;
     LinkedList *list;
     ListNode *first;
-    list = (LinkedList *)(self + 0x92cu);
-    first = (ListNode *)*(u32 *)(self + 0x92eu);
+    list = (LinkedList *)&self->listed_players;
+    first = self->field_92e;
     list->field_a = first;
     u32 entry = list->next_item();
     while (entry) {
-        u32 desired = *(u32 *)target;
+        u32 desired = target->id;
         u32 current = *(u32 *)entry;
         if (desired == current) {
             return 1;

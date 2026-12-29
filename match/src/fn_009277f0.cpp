@@ -33,7 +33,7 @@ fn_009277f0_00927a50::fn_009277f0_00927a50(u16 a, u32 b)
     self[11] = 2;
     self[3] = allocate(8);
     ((League *)self)->collect_entrants_wel_prm_cup();
-    p = (CompStats *)(u32)(new fn_0049ee70((u32)self));
+    p = (CompStats *)new fn_0049ee70((u32)self);
     self[2] = (u32)p;
     if (!p) {
         {
@@ -42,7 +42,7 @@ fn_009277f0_00927a50::fn_009277f0_00927a50(u16 a, u32 b)
             split_path(wel_prm_cup_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x53);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     } else {
@@ -54,7 +54,7 @@ fn_009277f0_00927a50::fn_009277f0_00927a50(u16 a, u32 b)
                 split_path(wel_prm_cup_source, 0, 0, file_name_1, file_type_2);
                 print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x5d);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return;
         } else {
@@ -65,7 +65,7 @@ fn_009277f0_00927a50::fn_009277f0_00927a50(u16 a, u32 b)
                     split_path(wel_prm_cup_source, 0, 0, file_name_3, file_type_4);
                     print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x64);
                     show_message(error_title, message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 return;
             } else {
@@ -76,7 +76,7 @@ fn_009277f0_00927a50::fn_009277f0_00927a50(u16 a, u32 b)
                         split_path(wel_prm_cup_source, 0, 0, file_name_5, file_type_6);
                         print_to_text(message_text, error_format, version_text(), file_name_5, file_type_6, 0x6a);
                         show_message(error_title, message_text, 0);
-                        *(u32 *)&left_button_down = 0;
+                        left_button_down = 0;
                     }
                     return;
                 } else {
@@ -87,7 +87,7 @@ fn_009277f0_00927a50::fn_009277f0_00927a50(u16 a, u32 b)
                             split_path(wel_prm_cup_source, 0, 0, file_name_7, file_type_8);
                             print_to_text(message_text, error_format, version_text(), file_name_7, file_type_8, 0x71);
                             show_message(error_title, message_text, 0);
-                            *(u32 *)&left_button_down = 0;
+                            left_button_down = 0;
                         }
                         return;
                     } else {

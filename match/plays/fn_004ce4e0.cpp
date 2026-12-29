@@ -134,7 +134,7 @@ void ContractManager::decide_contract_offers(Person *person)
     Record_fc o_frame_fc;
     List o_frame_ec;
     *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = 0;
-    transfer_manager = (TransferManager *)(g_00de1f54);
+    transfer_manager = (TransferManager *)g_00de1f54;
     *(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] = person->professionalism + person->loyalty - person->ambition - 9;
     values[0] = (double)*(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] * 0.0033333333333333335;
     if (transfer_manager->has_open_offer(person) != 0) {
@@ -152,7 +152,7 @@ void ContractManager::decide_contract_offers(Person *person)
                 frame__0_3 = 0;
                 do {
                     frame__0_4 = *(s32 *)&frame__0;
-                    person_count_4 = *(s32 *)person;
+                    person_count_4 = person->id;
                     if (*(s32 *)frame__0_4 == person_count_4 && *(s8 *)(frame__0_4 + 98) != 0) {
                         clubs_3 = clubs;
                         if (*(s32 *)(frame__0_4 + 89) == -1) {
@@ -165,7 +165,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                 if (value_20 < (s32)is_signing) {
                                     person_5 = 0;
                                 } else {
-                                    person_5 = (Person *)(value_20 * 80 + *(s32 *)contract_manager_2);
+                                    person_5 = (Person *)(value_20 * 80 + (s32)contract_manager_2->field_0);
                                 }
                             }
                             found_contract = person_5;
@@ -176,7 +176,7 @@ void ContractManager::decide_contract_offers(Person *person)
                             }
                             if (club_3 != &clubs_3[*(s32 *)(frame__0_4 + 4)] && ((Bits0_6 *)(frame__0_4 + 53))->field != 5) {
                                 ((LinkedList *)self[13])->remove_matching_item((char *)frame__0_4);
-                                *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 8) -= 1;
+                                *(s8 *)(person->id * 79 + (s32)person_contract_index + 8) -= 1;
                                 goto L93_l;
                             }
                             is_signing = 0;
@@ -207,7 +207,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                 *(s8 *)&whole_frame[9] = whole_frame_2;
                                 if (value_18 != -1) {
                                     offer_slot = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)value_18);
-                                    match_knock = ((TransferOffer *)*(s32 *)offer_slot)->find_match_knock(person);
+                                    match_knock = ((TransferOffer *)offer_slot->id)->find_match_knock(person);
                                     if (match_knock != (s32)is_signing) {
                                         *(s8 *)(match_knock + 5) = whole_frame_2;
                                     }
@@ -245,7 +245,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                     if (person == 0) {
                                         person_4 = 0;
                                     } else {
-                                        value_17 = *(s32 *)person;
+                                        value_17 = person->id;
                                         if (value_17 >= person_count_3) {
                                             person_4 = 0;
                                         } else {
@@ -253,7 +253,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                             if (value_16 < 0) {
                                                 person_4 = 0;
                                             } else {
-                                                person_4 = (Person *)(value_16 * 80 + *(s32 *)contract_manager_2);
+                                                person_4 = (Person *)(value_16 * 80 + (s32)contract_manager_2->field_0);
                                             }
                                         }
                                     }
@@ -265,7 +265,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                             if (person == 0) {
                                                 person_3 = 0;
                                             } else {
-                                                value_15 = *(s32 *)person;
+                                                value_15 = person->id;
                                                 if (value_15 >= person_count_3) {
                                                     person_3 = 0;
                                                 } else {
@@ -273,7 +273,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                                     if (value_14 < 0) {
                                                         person_3 = 0;
                                                     } else {
-                                                        person_3 = (Person *)(value_14 * 80 + *(s32 *)contract_manager_2);
+                                                        person_3 = (Person *)(value_14 * 80 + (s32)contract_manager_2->field_0);
                                                     }
                                                 }
                                             }
@@ -283,7 +283,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                             } else {
                                                 club_2 = 0;
                                             }
-                                            if (*(s32 *)club_2 == *(s32 *)(*(s32 *)&frame__0 + 4)) {
+                                            if (club_2->id == *(s32 *)(*(s32 *)&frame__0 + 4)) {
                                                 *(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] = 1;
                                                 if (number_4 >= 0.99 && *(double *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4) <= 3.15) {
                                                     *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4) = 0x33333333;
@@ -316,7 +316,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                 *(s32 *)((u8 *)&frame__0 + 8) = 0;
                                 *(s32 *)((u8 *)&frame__0 + 12) = 0;
                             }
-                            ((LinkedList *)&o_frame_4c)->append_item((u32)(u8 *)&frame__0, 4);
+                            ((LinkedList *)&o_frame_4c)->append_item((u32)&frame__0, 4);
                             ((LinkedList *)&o_frame_6c)->append_item((u32)((u8 *)&frame__0 + 8), 8);
                             if (*(double *)&o_frame_40_plain != 0.0) {
                                 if (*(double *)((u8 *)&frame__0 + 8) < 0.9) {
@@ -413,22 +413,22 @@ void ContractManager::decide_contract_offers(Person *person)
             *(s32 *)((u8 *)&o_frame_7c + 12) = *(s32 *)(frame__0_2 + 12);
             value_9 = frame__0_2 - (u32)&o_frame_7c;
             value_10 = 3;
-            pointer_2 = (s32 *)(u32)((u8 *)&o_frame_7c + 16);
+            pointer_2 = (s32 *)((u8 *)&o_frame_7c + 16);
             do {
                 *pointer_2 = *(s32 *)(value_9 + (s32)pointer_2);
                 pointer_2 = pointer_2 + 1;
                 value_10 = value_10 - 1;
             } while (value_10 != 0);
             value_8 = 5;
-            pointer = (s8 *)(u32)((u8 *)&o_frame_7c + 28);
+            pointer = (s8 *)((u8 *)&o_frame_7c + 28);
             do {
                 *pointer = *(s8 *)((s32)pointer + value_9);
                 pointer = pointer + 1;
                 value_8 = value_8 - 1;
             } while (value_8 != 0);
             *(s32 *)((u8 *)&o_frame_7c + 33) = *(s32 *)(frame__0_2 + 33);
-            ((ClubRecords2 *)(u32)((u8 *)&o_frame_7c + 37))->copy_date((Date *)(frame__0_2 + 37));
-            ((ClubRecords2 *)(u32)((u8 *)&o_frame_7c + 45))->copy_date((Date *)(frame__0_2 + 45));
+            ((ClubRecords2 *)((u8 *)&o_frame_7c + 37))->copy_date((Date *)(frame__0_2 + 37));
+            ((ClubRecords2 *)((u8 *)&o_frame_7c + 45))->copy_date((Date *)(frame__0_2 + 45));
             ((SBits0_6 *)((u8 *)&o_frame_7c + 53))->field = ((SBits0_6 *)(frame__0_2 + 53))->field;
             ((SBits6_1 *)((u8 *)&o_frame_7c + 53))->field = ((SBits6_1 *)(frame__0_2 + 53))->field;
             ((Bits7_1 *)((u8 *)&o_frame_7c + 53))->field = ((Bits7_1 *)(frame__0_2 + 53))->field;
@@ -476,7 +476,7 @@ void ContractManager::decide_contract_offers(Person *person)
                 }
             }
         } else if (frame__0_3 != 0) {
-            *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) | 128;
+            *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) | 128;
         }
         *(s32 *)((u8 *)&o_frame_4c + 10) = *(s32 *)((u8 *)&o_frame_4c + 2);
         item = ((LinkedList *)&o_frame_4c)->next_item();
@@ -487,7 +487,7 @@ void ContractManager::decide_contract_offers(Person *person)
                     if (*(s32 *)(*(s32 *)item + 4) != *(s32 *)((u8 *)&o_frame_7c + 4)) {
                         if (*(s32 *)&o_frame_7c.at_59 != -1) {
                             if (self[14] == 0) {
-                                linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                                linked_list = (LinkedList *)new fn_0068d020();
                                 self[14] = (s32)linked_list;
                             }
                             ((LinkedList *)self[14])->append_item(*(s32 *)item, 111);
@@ -511,7 +511,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                 if (person == 0) {
                                     person_2 = 0;
                                 } else {
-                                    person_count_2 = *(s32 *)person;
+                                    person_count_2 = person->id;
                                     if (person_count_2 >= person_count) {
                                         person_2 = 0;
                                     } else {
@@ -519,7 +519,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                         if (value_2 < 0) {
                                             person_2 = 0;
                                         } else {
-                                            person_2 = (Person *)(value_2 * 80 + *(s32 *)contract_manager_2);
+                                            person_2 = (Person *)(value_2 * 80 + (s32)contract_manager_2->field_0);
                                         }
                                     }
                                 }
@@ -551,7 +551,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                 ;
                             }
                             ((LinkedList *)self[13])->remove_matching_item((char *)*(s32 *)item);
-                            *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 8) -= 1;
+                            *(s8 *)(person->id * 79 + (s32)person_contract_index + 8) -= 1;
                             ((TransferManager *)(T *)g_00de1f54)->clear_person_bit_six(person);
                         }
                         goto L179_l;
@@ -564,7 +564,7 @@ void ContractManager::decide_contract_offers(Person *person)
                         goto L179_l;
                     }
                 }
-                *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 8) -= 1;
+                *(s8 *)(person->id * 79 + (s32)person_contract_index + 8) -= 1;
             L179_l:;
                 ;
                 item = ((LinkedList *)&o_frame_4c)->next_item();
@@ -582,7 +582,7 @@ void ContractManager::decide_contract_offers(Person *person)
             } else {
                 ((ContractManager *)self)->send_contract_news((u32)&o_frame_7c, 0);
             }
-            *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) = ((Bits0_7 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11))->field;
+            *(s8 *)(person->id * 79 + (s32)person_contract_index + 11) = ((Bits0_7 *)(person->id * 79 + (s32)person_contract_index + 11))->field;
         }
     }
     }

@@ -25,8 +25,8 @@ u32 League::create_finals_group_world_cup(s32 group_index, s32 entries)
         }
         count++;
     }
-    s32 value_3 = ((V3c_0 *)(s32)this)->call(group_index, (u32)&value_2, (u32)&value, 0);
-    ((s32 *)this->child_stages)[group_index] = (s32)(u32)(new fn_0068b100((s32)this, this->team_count, clubs_list, 1, (s32)this->competition, value_3, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group_index, value, this->field_51, 4, 0, this->field_d9, -1, 0, 2));
+    s32 value_3 = ((V3c_0 *)this)->call(group_index, (u32)&value_2, (u32)&value, 0);
+    ((s32 *)this->child_stages)[group_index] = (s32)new fn_0068b100((s32)this, this->team_count, clubs_list, 1, (s32)this->competition, value_3, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group_index, value, this->field_51, 4, 0, this->field_d9, -1, 0, 2);
     free_memory(clubs_list);
     free_memory(value_3);
     if (((s32 *)this->child_stages)[group_index] == 0) {

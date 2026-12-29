@@ -17,7 +17,7 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
     Club *latest_placed_club_3;
     s32 euro_flag_3;
     Club *champion;
-    champion = get_latest_placed_club((Competition *)(SOUTH_AMERICAN_COPA_LIBERTADORES * 107 + *(s32 *)&competitions), 0);
+    champion = get_latest_placed_club(&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES], 0);
     if (champion == 0 || champion->euro_flag != -1) {
         REPORT_ERROR(conmebol_seeding_source, 276);
     } else {
@@ -29,11 +29,11 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
     contract_manager2 = this;
     while (result != 0) {
         places_taken = 0;
-        if (*(s32 *)contract_manager2 == BRAZIL) {
-            if (*(u16 *)&game_year > 2002) {
-                latest_placed_club_3 = get_latest_placed_club((Competition *)(BRAZILIAN_CUP * 107 + *(s32 *)&competitions), 0);
+        if ((s32)contract_manager2->field_0 == BRAZIL) {
+            if ((u16)game_year > 2002) {
+                latest_placed_club_3 = get_latest_placed_club(&competitions[BRAZILIAN_CUP], 0);
                 if (latest_placed_club_3 == 0 || latest_placed_club_3->euro_flag != -1) {
-                    latest_placed_club_3 = get_latest_placed_club((Competition *)(BRAZILIAN_CUP * 107 + *(s32 *)&competitions), 1);
+                    latest_placed_club_3 = get_latest_placed_club(&competitions[BRAZILIAN_CUP], 1);
                     places_taken = 0;
                     if (latest_placed_club_3 != 0) {
                         places_taken = 0;
@@ -51,7 +51,7 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
                 ;
                 value = this->field_71;
                 if (value != -1) {
-                    club = (Club *)(*(s32 *)(u8 *)&clubs + value * 581);
+                    club = &clubs[value];
                     if (club == 0 || club->euro_flag != -1) {
                         goto L22_l;
                     }
@@ -59,7 +59,7 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
                     goto L22_l;
                 }
             } else {
-                club_2 = (Club *)(*(s32 *)(u8 *)&clubs + SOCIEDADE_ESPORTIVA_PALMEIRAS * 581);
+                club_2 = &clubs[SOCIEDADE_ESPORTIVA_PALMEIRAS];
                 places_taken = 0;
                 if (club_2 != 0) {
                     places_taken = 0;
@@ -70,7 +70,7 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
                         places_taken = 1;
                     }
                 }
-                club = (Club *)(*(s32 *)(u8 *)&clubs + CRUZEIRO_ESPORTE_CLUBE * 581);
+                club = &clubs[CRUZEIRO_ESPORTE_CLUBE];
                 if (club == 0 || club->euro_flag != -1) {
                     goto L22_l;
                 }
@@ -80,13 +80,13 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
             places_taken++;
         L22_l:;
             ;
-            latest_placed_club_2 = get_latest_placed_club((Competition *)(BRAZILIAN_NATIONAL_FIRST_DIVISION * 107 + *(s32 *)&competitions), 0);
+            latest_placed_club_2 = get_latest_placed_club(&competitions[BRAZILIAN_NATIONAL_FIRST_DIVISION], 0);
             if (latest_placed_club_2 != 0 && latest_placed_club_2->euro_flag == -1) {
                 latest_placed_club_2->euro_flag = SOUTH_AMERICAN_COPA_LIBERTADORES;
                 latest_placed_club_2->euro_seeding = 2;
                 places_taken++;
             }
-            latest_placed_club = get_latest_placed_club((Competition *)(BRAZILIAN_NATIONAL_FIRST_DIVISION * 107 + *(s32 *)&competitions), 1);
+            latest_placed_club = get_latest_placed_club(&competitions[BRAZILIAN_NATIONAL_FIRST_DIVISION], 1);
             if (latest_placed_club != 0 && latest_placed_club->euro_flag == -1) {
                 latest_placed_club->euro_flag = SOUTH_AMERICAN_COPA_LIBERTADORES;
                 latest_placed_club->euro_seeding = 2;
@@ -95,7 +95,7 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
         }
         if (places_taken < *(s8 *)&contract_manager2->field_8) {
             do {
-                nth_club = find_nth_club_of_nation(clubs_2, count, (char *)*(s32 *)contract_manager2, 1, 1, 0);
+                nth_club = find_nth_club_of_nation(clubs_2, count, contract_manager2->field_0, 1, 1, 0);
                 if (nth_club != 0 && nth_club->euro_flag == -1) {
                     euro_flag = SOUTH_AMERICAN_COPA_LIBERTADORES;
                     nth_club->euro_seeding = 2;

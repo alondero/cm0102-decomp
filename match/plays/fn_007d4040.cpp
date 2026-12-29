@@ -20,14 +20,14 @@ s32 ItalyRules::check_offer_foreigner_limit(s32 offer, Club *club, Date *date, s
     Person *player;
     Competition *division;
     s32 item;
-    s32 list;
+    LinkedList *list;
     person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110);
     old_club = (s32)club_of(person);
     buyer = &clubs[*(s32 *)(offer + 8)];
     count = 0;
-    list = *(s32 *)(offer + 4);
+    list = (LinkedList *)*(s32 *)(offer + 4);
     if (list != 0) {
-        *(s32 *)(list + 10) = *(s32 *)(list + 2);
+        list->field_a = list->field_2;
         item = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
         if (item != 0) {
             do {
@@ -46,12 +46,12 @@ s32 ItalyRules::check_offer_foreigner_limit(s32 offer, Club *club, Date *date, s
         if (is_window_open(date, (u32)&value) != 0) {
             if (is_foreign_player(person, club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
                 division = buyer->division;
-                if (division != 0 && *(s32 *)division == PORTUGUESE_PREMIER_DIVISION) {
+                if (division != 0 && division->id == PORTUGUESE_PREMIER_DIVISION) {
                     buyer_limit = 6;
                 } else {
                     if (division != 0) {
                         buyer_limit = 5;
-                        if (*(s32 *)division == PORTUGUESE_SECOND_DIVISION) {
+                        if (division->id == PORTUGUESE_SECOND_DIVISION) {
                             goto L21_l;
                         }
                     }
@@ -64,7 +64,7 @@ s32 ItalyRules::check_offer_foreigner_limit(s32 offer, Club *club, Date *date, s
                     i = 0;
                     while (i < 50) {
                         player = buyer->squad[i];
-                        if (player != 0 && *(s32 *)player < person_count) {
+                        if (player != 0 && player->id < person_count) {
                             if (is_foreign_player(player, club->nation, 1) != 0 && is_eu_person(player, 0) == 0) {
                                 total++;
                                 if (total > (s8)buyer_limit) {
@@ -87,12 +87,12 @@ s32 ItalyRules::check_offer_foreigner_limit(s32 offer, Club *club, Date *date, s
             }
             if (count > 0) {
                 other_division = buyer->division;
-                if (other_division != 0 && *(s32 *)other_division == PORTUGUESE_PREMIER_DIVISION) {
+                if (other_division != 0 && other_division->id == PORTUGUESE_PREMIER_DIVISION) {
                     limit = 6;
                 } else {
                     if (other_division != 0) {
                         limit = 5;
-                        if (*(s32 *)other_division == PORTUGUESE_SECOND_DIVISION) {
+                        if (other_division->id == PORTUGUESE_SECOND_DIVISION) {
                             goto L43_l;
                         }
                     }

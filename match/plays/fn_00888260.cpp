@@ -32,7 +32,7 @@ s32 on_person_screen_click(s32 click)
     s32 result;
     s32 name_buffer;
     u32 value_4;
-    s32 common_name;
+    PersonName *common_name;
     Person *person;
     char *player_note;
     s32 value_5;
@@ -181,8 +181,8 @@ s32 on_person_screen_click(s32 click)
     s32 unused_42;
     u16 year;
     s32 value_66;
-    s32 second_name;
-    s32 first_name;
+    PersonName *second_name;
+    PersonName *first_name;
     DbFiles *date_of_birth;
     s32 value_67;
     s32 unused_43;
@@ -249,7 +249,7 @@ s32 on_person_screen_click(s32 click)
         } else {
             value_69 = row_first_or_usual((u32)&screens, (s16)click);
             if (value_69 == 1) {
-                clicked_person = (Person *)(row_second((u32)&screens, (s16)click));
+                clicked_person = (Person *)row_second((u32)&screens, (s16)click);
                 open_person_screen(clicked_person, frame.part_c, 1, 1, 0);
             } else {
                 value_68 = row_first_or_usual((u32)&screens, (s16)click);
@@ -258,18 +258,18 @@ s32 on_person_screen_click(s32 click)
                 } else {
                     value_67 = row_first_or_usual((u32)&screens, (s16)click);
                     if (value_67 == 30) {
-                        second_name = (s32)person->second_name;
+                        second_name = person->second_name;
                         if (second_name == 0) {
-                            second_name = (u32)g_00989ad8;
+                            second_name = (PersonName *)g_00989ad8;
                         }
-                        first_name = (s32)person->first_name;
+                        first_name = person->first_name;
                         if (first_name == 0) {
-                            first_name = (u32)g_00989ad8;
+                            first_name = (PersonName *)g_00989ad8;
                         }
-                        year = *(u16 *)&person->date_of_birth.year;
+                        year = person->date_of_birth.year;
                         date_of_birth = (DbFiles *)&person->date_of_birth;
                         value_66 = date_of_birth->month_index() + 1;
-                        print_to_text(text_buffer, person_key_format, first_name, second_name, date_of_birth->day_of_month(), value_66, year);
+                        print_to_text(text_buffer, person_key_format, (s32)first_name, (s32)second_name, date_of_birth->day_of_month(), value_66, year);
                         open_history_page(text_buffer);
                     } else {
                         value_65 = row_first_or_usual((u32)&screens, (s16)click);
@@ -315,7 +315,7 @@ s32 on_person_screen_click(s32 click)
                             } else {
                                 value_63 = row_first_or_usual((u32)&screens, (s16)click);
                                 if (value_63 == 29) {
-                                    transfer_manager = (TransferManager *)(g_00de1f54);
+                                    transfer_manager = (TransferManager *)g_00de1f54;
                                     if (transfer_manager != 0) {
                                         player_search = transfer_manager->player_search;
                                         if (player_search != 0) {
@@ -507,7 +507,7 @@ s32 on_person_screen_click(s32 click)
                                 }
                                 value_42 = row_first_or_usual((u32)&screens, (s16)click);
                                 if (value_42 == 12) {
-                                    open_contract_offer(person, (Person *)(row_second((u32)&screens, (s16)click)), 1, 0);
+                                    open_contract_offer(person, (Person *)row_second((u32)&screens, (s16)click), 1, 0);
                                     goto L440_l;
                                 }
                                 value_41 = row_first_or_usual((u32)&screens, (s16)click);
@@ -523,7 +523,7 @@ s32 on_person_screen_click(s32 click)
                                 }
                                 value_39 = row_first_or_usual((u32)&screens, (s16)click);
                                 if (value_39 == 14) {
-                                    open_transfer_offer_screen(person, (Person *)(row_second((u32)&screens, (s16)click)));
+                                    open_transfer_offer_screen(person, (Person *)row_second((u32)&screens, (s16)click));
                                     goto L440_l;
                                 }
                                 value_38 = row_first_or_usual((u32)&screens, (s16)click);
@@ -602,7 +602,7 @@ s32 on_person_screen_click(s32 click)
                                     value_28 = (u32)&date;
                                     value_26 = frame.value_3;
                                     value_27 = frame.value_2;
-                                    value_25 = ((((((((((((((((*(Words2 *)(s32)frame.text = *(Words2 *)value_28))))))))))))))), date_earlier((u32)frame.text, (u32)&Date(1, value_27, value_26, -1)));
+                                    value_25 = (*(Words2 *)(s32)frame.text = *(Words2 *)value_28, date_earlier((u32)frame.text, (u32)&Date(1, value_27, value_26, -1)));
                                     }
                                     if (value_25 != 0) {
                                         open_bid_refused_screen(person, *(s32 *)(value_29 + 57), frame.reason, 1);
@@ -652,7 +652,7 @@ s32 on_person_screen_click(s32 click)
                                     value_18 = g_00dd6bde;
                                 }
                                 if (value_18 == 19) {
-                                    open_offer_review_screen((Person *)(row_second((u32)&screens, (s16)click)), 1);
+                                    open_offer_review_screen((Person *)row_second((u32)&screens, (s16)click), 1);
                                     goto L440_l;
                                 }
                                 value_17 = row_first((u32)&screens, (s16)click);
@@ -698,7 +698,7 @@ s32 on_person_screen_click(s32 click)
                                             switch (scouting_status) {
                                             case 0:
                                                 if (screens.open_page((u32)draw_scout_confirm_dialog, (char *)(u32)on_scout_confirm_click, 1, 0, 0) != 0) {
-                                                    screens.set_page_value(0, *(s32 *)person, 0);
+                                                    screens.set_page_value(0, person->id, 0);
                                                     screens.set_page_value(1, 1, 0);
                                                     ((ScoutManager *)*(s32 *)&scout_manager)->add_to_search(person, 0);
                                                     goto L440_l;
@@ -706,7 +706,7 @@ s32 on_person_screen_click(s32 click)
                                                 break;
                                             case 1:
                                                 if (screens.open_page((u32)draw_scout_confirm_dialog, (char *)(u32)on_scout_confirm_click, 1, 0, 0) != 0) {
-                                                    screens.set_page_value(0, *(s32 *)person, 0);
+                                                    screens.set_page_value(0, person->id, 0);
                                                     screens.set_page_value(1, 0, 0);
                                                     ((ScoutManager *)*(s32 *)&scout_manager)->add_to_search(person, 0);
                                                     goto L440_l;
@@ -790,10 +790,10 @@ s32 on_person_screen_click(s32 click)
                                         value_5 = (s32)player_note + (value_4 >> 2) * 4;
                                         value_6 = name_buffer + (value_4 >> 2) * 4;
                                     } else {
-                                        common_name = (s32)person->common_name;
-                                        value_4 = strlen((char *)(s8 *)common_name) + 1;
+                                        common_name = person->common_name;
+                                        value_4 = strlen((char *)common_name) + 1;
                                         memcpy((s32 *)name_buffer, (s32 *)common_name, (value_4 >> 2) * 4);
-                                        value_5 = common_name + (value_4 >> 2) * 4;
+                                        value_5 = (s32)common_name + (value_4 >> 2) * 4;
                                         value_6 = name_buffer + (value_4 >> 2) * 4;
                                     }
                                     memcpy((s32 *)value_6, (s32 *)value_5, value_4 & 3);

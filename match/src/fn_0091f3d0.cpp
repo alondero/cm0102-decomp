@@ -7,19 +7,19 @@ s8 League::update_for_date_wc_oceania_league(Date *date, NewsObject2 *news)
 {
     s32 value;
     s32 unused = date->leap;
-    Date today = *(Date *)date;
+    Date today = *date;
     Date draw_date(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 draw_year = draw_date.year;
-    *(Words2 *)&value = *(Words2 *)(s32)date;
+    *(Words2 *)&value = *(Words2 *)date;
     s32 draw_day = *(s32 *)&draw_date;
     if (date_earlier((u32)&value, (u32)&draw_date) != 0) {
         return (s8)0;
     }
-    *(Words2 *)&value = *(Words2 *)(s32)date;
+    *(Words2 *)&value = *(Words2 *)date;
     if ((*(s16 *)((u8 *)&value + 2) == draw_year && (s16)value == (s16)draw_day || date->year == 2001) && this->is_stage_created == 0 && news != 0) {
         competition_manager->clear_continent_competitions(&continents[OCEANIA], 0);
         for (s16 i = 0; i < this->team_count; i++) {
-            competition_manager->set_nation_competition((Nation *)*(s32 *)(*(s32 *)(i * 59 + (s32)this->table_entries) + 83), this->competition);
+            competition_manager->set_nation_competition(((Club *)*(s32 *)(i * 59 + (s32)this->table_entries))->nation, this->competition);
         }
         s16 j = 0;
         if (*(s32 *)((s32)this + 243) > 0) {

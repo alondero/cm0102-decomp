@@ -10,7 +10,7 @@ void NewsObject::clear_person_news(Person *person)
         REPORT_ERROR(news_source, 0x24c1);
         return;
     }
-    s32 human_index = *(s32 *)person - person_count + 16;
+    s32 human_index = person->id - person_count + 16;
     if (human_index < 0) {
         REPORT_ERROR(news_source, 0x24cc);
         return;
@@ -29,8 +29,8 @@ void NewsObject::clear_person_news(Person *person)
     entry[1] = first_slot;
     if (first_slot != -1) {
         for (s32 i = 0; i < 100; i++) {
-            *(s32 *)(i * 223 + *entry * 223 + *(s32 *)this + 214) = 0;
-            *(s32 *)(i * 223 + *entry * 223 + *(s32 *)this + 218) = 1;
+            *(s32 *)(i * 223 + *entry * 223 + (s32)this->field_0 + 214) = 0;
+            *(s32 *)(i * 223 + *entry * 223 + (s32)this->field_0 + 218) = 1;
         }
     }
 }

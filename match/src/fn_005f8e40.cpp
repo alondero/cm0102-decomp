@@ -43,11 +43,11 @@ void HolSuper::start_new_season_2()
         REPORT_ERROR(hol_super_source, 289);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(hol_super_source, 296);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(hol_super_source, 303);
         return;
     }

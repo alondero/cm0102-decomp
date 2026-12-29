@@ -132,7 +132,7 @@ Player *update_player_reputation(s32 record, Person *person, Club *club, Person 
     s32 disliked_club;
     Nation *nation;
     NationalTeams *competition_manager_3;
-    if (*(s32 *)fixture == -2) {
+    if (fixture->id == -2) {
         importance = 5;
     } else {
         if (*(s8 *)((s32)fixture + 64) != 0) {
@@ -182,7 +182,7 @@ L12_l:;
     value_12 = (u16)importance;
     value_42 = (u16)value_43 - importance;
     if (is_human_club(club) == 0) {
-        if (*(s32 *)fixture == -2) {
+        if (fixture->id == -2) {
             nation = club->nation;
             if (nation != 0 && nation == person->nation) {
                 goto L35_l;
@@ -646,7 +646,7 @@ L180_l:;
                 year_of_birth = 19.0;
             }
             number_27 = pow(year_of_birth * 0.05263157894736842, 3.0) * 0.5;
-            value_48 = (s8)((Bits4_4 *)(s32)&contract->short_name[23])->field - 1;
+            value_48 = (s8)((Bits4_4 *)&contract->short_name[23])->field - 1;
             switch ((s32)value_48) {
             case 0:
                 value_47 = (s32)((double)club->reputation * number_27 * 1.2);

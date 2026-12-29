@@ -20,14 +20,14 @@ u32 League::pick_league_teams_spa_first()
     club = clubs;
     for (s16 i = 0; i < club_count; i = i + 1, club = club + 1) {
         division_2 = club->division;
-        if (division_2 != 0 && *(s32 *)division_2 == SPANISH_LOWER_DIVISION) {
+        if (division_2 != 0 && division_2->id == SPANISH_LOWER_DIVISION) {
             club->division = &competitions[A_LOWER_DIVISION];
         }
     }
     club_2 = clubs;
     for (s16 j = 0; j < club_count; j = j + 1, club_2 = club_2 + 1) {
         division = club_2->division;
-        if (division != 0 && *(s32 *)division == SPANISH_FIRST_DIVISION) {
+        if (division != 0 && division->id == SPANISH_FIRST_DIVISION) {
             set_table_entry(count++, club_2, 0, 0);
             if (count == this->team_count) {
                 break;

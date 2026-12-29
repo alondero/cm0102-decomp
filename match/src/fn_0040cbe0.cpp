@@ -44,8 +44,8 @@ fn_0040cbe0_0040ce70::fn_0040cbe0_0040ce70(s16 year, s32 id)
             } else {
                 *(s32 *)(self + 40) = 0x3d0900;
                 *(s32 *)(self + 163) = ((V3c_0 *)self)->call(-1, self + 60, self + 58, 0);
-                s32 value_2 = (u32)(new fn_0049ee70(self));
-                *(s32 *)(self + 8) = value_2;
+                CompStats *value_2 = (CompStats *)new fn_0049ee70(self);
+                *(s32 *)(self + 8) = (s32)value_2;
                 if (value_2 == 0) {
                     REPORT_ERROR(asia_cup_winner_source, 100);
                     return;

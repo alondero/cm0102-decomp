@@ -12,7 +12,7 @@ void NationalTeams::release_overage_youths(Nation *nation)
     Person **slot;
     Club *team;
     Person *member;
-    if (((T *)&game_date)->fn_00456740(*(P2 *)(this->nation_records + *(s32 *)nation * 110 + 98)) != 0) {
+    if (((T *)&game_date)->fn_00456740(*(P2 *)(this->nation_records + nation->id * 110 + 98)) != 0) {
         team = get_national_team_database(nation);
         slot = team->squad;
         for (s32 slots_left = 50; slots_left != 0; slots_left--) {
@@ -27,6 +27,6 @@ void NationalTeams::release_overage_youths(Nation *nation)
             }
             slot++;
         }
-        *(s8 *)(this->nation_records + *(s32 *)nation * 110 + 107) = 0;
+        *(s8 *)(this->nation_records + nation->id * 110 + 107) = 0;
     }
 }

@@ -15,7 +15,7 @@ u32 VirtualStaff::move_virtual_players(Club *club, s32 person_id, s32 player_id)
     while (i < 50) {
         person = *entry;
         if (person != 0) {
-            s32 old_id = *(s32 *)person;
+            s32 old_id = person->id;
             if (old_id >= person_count) {
                 if (old_id - person_id >= 25) {
                     tactics_manager->remove_player_from_tactics(club, person, 1, 1);

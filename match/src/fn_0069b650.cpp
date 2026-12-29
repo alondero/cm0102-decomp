@@ -16,7 +16,7 @@ void ManagerManager::carry_out_sackings()
         s32 count = 0;
         pending_sackings->field_a = pending_sackings->field_2;
         pending_sackings_2 = this->pending_sackings;
-        if (*(s16 *)pending_sackings_2 > 0) {
+        if (pending_sackings_2->field_0 > 0) {
             do {
                 s32 item = pending_sackings_2->next_item();
                 if (item != 0) {
@@ -39,7 +39,7 @@ void ManagerManager::carry_out_sackings()
                 }
                 pending_sackings_2 = this->pending_sackings;
                 count++;
-            } while (count < *(s16 *)pending_sackings_2);
+            } while (count < pending_sackings_2->field_0);
             return;
         }
     }

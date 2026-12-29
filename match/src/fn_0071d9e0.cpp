@@ -65,7 +65,7 @@ void update_match_overview()
             }
         }
         if (shown_stats == 0) {
-            shown_stats = (u32)(new New0);
+            shown_stats = (u32)new New0;
             screens.set_page_value(29, shown_stats, 0);
         }
         *(New0 *)shown_stats = *(New0 *)stats;

@@ -12,7 +12,7 @@ void before() {}
 u32 T::fn_00687b10(s8 is_temporary)
 {
     u8 whole_frame[1136];
-    s32 self = (s32)this;
+    League *self = (League *)this;
     u8 frame[4];
     s32 result;
     char *result_2;
@@ -28,11 +28,11 @@ u32 T::fn_00687b10(s8 is_temporary)
     char *allocate_2;
     char *text_2;
     s32 count;
-    s32 value_8;
+    League *value_8;
     s32 unused;
     s8 whole_frame_3;
     char *allocate_3;
-    s32 value_9;
+    League *value_9;
     s32 unused_2;
     s32 i;
     char *text_3;
@@ -84,7 +84,7 @@ u32 T::fn_00687b10(s8 is_temporary)
     s8 *pointer;
     s32 value_36;
     s8 value_37;
-    print_to_text((char *)(u32)*(u8 (*)[52])(s32)&whole_frame[560], string_format, *(s32 *)(self + 4) + 4);
+    print_to_text((char *)(u32)*(u8 (*)[52])(s32)&whole_frame[560], string_format, (s32)self->competition->name);
     whole_frame_5 = 0;
     if (*(s8 *)*(u8 (*)[52])(s32)&whole_frame[560] != 0) {
         pointer = (s8 *)(u32)*(u8 (*)[52])(s32)&whole_frame[560];
@@ -100,11 +100,11 @@ u32 T::fn_00687b10(s8 is_temporary)
             pointer = (s8 *)value_36;
         }
     }
-    file_name = (char *)(self + 83);
+    file_name = (char *)((s32)self + 83);
     if (is_temporary != 0) {
-        print_to_text(file_name, file_name_format, (u32)*(u8 (*)[52])(s32)&whole_frame[560], *(s32 *)*(s32 *)(self + 4));
+        print_to_text(file_name, file_name_format, (u32)*(u8 (*)[52])(s32)&whole_frame[560], self->competition->id);
     } else {
-        print_to_text(file_name, g_009f1624, (u32)*(u8 (*)[52])(s32)&whole_frame[560], *(s16 *)(self + 64));
+        print_to_text(file_name, g_009f1624, (u32)*(u8 (*)[52])(s32)&whole_frame[560], self->year);
     }
     if (*file_name != 0) {
         text_6 = file_name;
@@ -128,59 +128,59 @@ u32 T::fn_00687b10(s8 is_temporary)
         }
         read_file((u32)&whole_frame[44], 4, 1, result_2);
         if (*(s32 *)&whole_frame[44] != 0) {
-            comp_stats = (CompStats *)(u32)(new fn_0049ee70(self));
-            *(s32 *)(self + 8) = (s32)comp_stats;
+            comp_stats = (CompStats *)new fn_0049ee70((s32)self);
+            self->stats = comp_stats;
             comp_stats->load_competition_stats(result_2);
         } else {
-            *(s32 *)(self + 8) = 0;
+            self->stats = 0;
         }
         ((V20_0 *)self)->call((s32)result_2);
-        if (read_file(self + 226, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_e2, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1148);
             result = 0;
             return result;
         }
-        if (read_file(self + 228, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_e4, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x114d);
             result = 0;
             return result;
         }
-        if (read_file(self + 225, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_e1, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1152);
             result = 0;
             return result;
         }
-        if (read_file(self + 40, 4, 1, result_2) != 1) {
+        if (read_file((s32)&self->prize_pool, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1157);
             result = 0;
             return result;
         }
-        if (read_file(self + 221, 4, 1, result_2) != 1) {
+        if (read_file((s32)&self->is_finished, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x115c);
             result = 0;
             return result;
         }
-        if (read_file(self + 209, 8, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_d1, 8, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1161);
             result = 0;
             return result;
         }
-        if (read_file(self + 167, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->matches_per_team, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1167);
             result = 0;
             return result;
         }
-        if (read_file(self + 82, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_52, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x116d);
             result = 0;
             return result;
         }
-        if (read_file(self + 81, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_51, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1173);
             result = 0;
             return result;
         }
-        if (read_file(self + 75, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_4b, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1179);
             result = 0;
             return result;
@@ -198,36 +198,36 @@ u32 T::fn_00687b10(s8 is_temporary)
                 result = 0;
                 return result;
             }
-            *(s32 *)(self + 76) = *(s8 *)&whole_frame[7];
+            self->field_4c = *(s8 *)&whole_frame[7];
             read_file((u32)&whole_frame[7], 1, 1, result_2);
             read_file((u32)&whole_frame[7], 1, 1, result_2);
             read_file((u32)&whole_frame[7], 1, 1, result_2);
-        } else if (read_file(self + 76, 4, 1, result_2) != 1) {
+        } else if (read_file((s32)&self->field_4c, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x119a);
             result = 0;
             return result;
         }
-        if (read_file(self + 36, 4, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_24, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11a2);
             result = 0;
             return result;
         }
-        if (read_file(self + 73, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_49, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11a8);
             result = 0;
             return result;
         }
-        if (read_file(self + 74, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_4a, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11ae);
             result = 0;
             return result;
         }
-        if (read_file(self + 182, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->draw_day, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11b4);
             result = 0;
             return result;
         }
-        if (read_file(self + 184, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->draw_year_offset, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11ba);
             result = 0;
             return result;
@@ -238,47 +238,47 @@ u32 T::fn_00687b10(s8 is_temporary)
                 result = 0;
                 return result;
             }
-            *(s32 *)(self + 69) = *(s8 *)&whole_frame[7];
+            self->is_stage_created = (NewsObject2 *)*(s8 *)&whole_frame[7];
             read_file((u32)&whole_frame[7], 1, 1, result_2);
             read_file((u32)&whole_frame[7], 1, 1, result_2);
             read_file((u32)&whole_frame[7], 1, 1, result_2);
-        } else if (read_file(self + 69, 4, 1, result_2) != 1) {
+        } else if (read_file((s32)&self->is_stage_created, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11dc);
             result = 0;
             return result;
         }
-        if (read_file(self + 181, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_b5, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11e5);
             result = 0;
             return result;
         }
-        if (read_file(self + 60, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->times_played, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11eb);
             result = 0;
             return result;
         }
-        value_14 = self + 62;
+        value_14 = (s32)&self->team_count;
         if (read_file(value_14, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11f1);
             result = 0;
             return result;
         }
-        if (read_file(self + 64, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->year, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11f7);
             result = 0;
             return result;
         }
-        if (read_file(self + 67, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->stage_type, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x11fe);
             result = 0;
             return result;
         }
-        if (read_file(self + 66, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_42, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1205);
             result = 0;
             return result;
         }
-        if (read_file(self + 58, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->competition_name_id, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x120c);
             result = 0;
             return result;
@@ -290,73 +290,73 @@ u32 T::fn_00687b10(s8 is_temporary)
         }
         whole_frame_6 = *(s32 *)&whole_frame[28];
         if (whole_frame_6 != -1) {
-            *(s32 *)(self + 4) = (s32)&competitions[whole_frame_6];
+            self->competition = &competitions[whole_frame_6];
         } else {
-            *(s32 *)(self + 4) = 0;
+            self->competition = 0;
         }
-        value_35 = self + 169;
+        value_35 = (s32)&self->round_count;
         if (read_file(value_35, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1222);
             result = 0;
             return result;
         }
-        if (read_file(self + 194, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->points_for_win, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1229);
             result = 0;
             return result;
         }
-        if (read_file(self + 195, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->points_for_draw, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1230);
             result = 0;
             return result;
         }
-        if (read_file(self + 196, 1, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_c4, 1, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1237);
             result = 0;
             return result;
         }
-        if (read_file(self + 197, 4, 1, result_2) != 1) {
+        if (read_file((s32)&self->sort_rules, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x123e);
             result = 0;
             return result;
         }
-        if (read_file(self + 190, 4, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_be, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1245);
             result = 0;
             return result;
         }
-        if (read_file(self + 217, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_d9, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x124c);
             result = 0;
             return result;
         }
-        if (read_file(self + 219, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_db, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1253);
             result = 0;
             return result;
         }
-        if (read_file(self + 171, 2, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_ab, 2, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x125a);
             result = 0;
             return result;
         }
-        if (read_file(self + 28, 4, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_1c, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1261);
             result = 0;
             return result;
         }
-        if (read_file(self + 32, 4, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_20, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x1268);
             result = 0;
             return result;
         }
-        if (read_file(self + 230, 4, 1, result_2) != 1) {
+        if (read_file((s32)&self->field_e6, 4, 1, result_2) != 1) {
             REPORT_ERROR(league_source, 0x126f);
             result = 0;
             return result;
         }
         allocate_7 = (char *)allocate(*(s16 *)value_35 * 65);
-        *(s32 *)(self + 186) = (s32)allocate_7;
+        self->fixture_list = allocate_7;
         if (allocate_7 == 0) {
             REPORT_ERROR(league_source, 0x1276);
             result = 0;
@@ -368,22 +368,22 @@ u32 T::fn_00687b10(s8 is_temporary)
             result = 0;
             return result;
         }
-        value_33 = self + 24;
+        value_33 = (s32)&self->average_table;
         read_file(value_33, 4, 1, result_2);
-        read_file(self + 52, 2, 1, result_2);
+        read_file((s32)&self->average_count, 2, 1, result_2);
         if (*(s32 *)value_33 != 0) {
-            value_34 = *(s16 *)(self + 52);
+            value_34 = self->average_count;
             if (value_34 != 0) {
                 allocate_6 = (char *)allocate(value_34 * 19);
                 *(s32 *)value_33 = (s32)allocate_6;
-                read_file((s32)allocate_6, 19, *(s16 *)(self + 52), result_2);
+                read_file((s32)allocate_6, 19, self->average_count, result_2);
             }
         }
         value_32 = *(s16 *)value_14;
         if (value_32 != 0) {
             allocate_5 = (char *)allocate(value_32 * 59);
             whole_frame_5 = 0;
-            *(s32 *)(self + 177) = (s32)allocate_5;
+            self->table_entries = allocate_5;
             if (allocate_5 == 0) {
                 REPORT_ERROR(league_source, 0x1294);
                 result = 0;
@@ -406,8 +406,8 @@ u32 T::fn_00687b10(s8 is_temporary)
                 value_31 = 0;
                 do {
                     if (*(s32 *)&whole_frame[36] != 0) {
-                        *(s32 *)(value_31 + *(s32 *)(self + 177) + 5) = allocate(value_29 * 14 - 14);
-                        text_5 = (char *)*(s32 *)(value_31 + *(s32 *)(self + 177) + 5);
+                        *(s32 *)(value_31 + (s32)self->table_entries + 5) = allocate(value_29 * 14 - 14);
+                        text_5 = (char *)*(s32 *)(value_31 + (s32)self->table_entries + 5);
                         if (text_5 == 0) {
                             REPORT_ERROR(league_source, 0x12b1);
                             result = 0;
@@ -420,7 +420,7 @@ u32 T::fn_00687b10(s8 is_temporary)
                             return result;
                         }
                     } else {
-                        *(s32 *)(value_31 + *(s32 *)(self + 177) + 5) = 0;
+                        *(s32 *)(value_31 + (s32)self->table_entries + 5) = 0;
                     }
                     value_31 += 59;
                     value_29 = *(s16 *)value_14;
@@ -434,10 +434,10 @@ u32 T::fn_00687b10(s8 is_temporary)
                 return result;
             }
             if (*(s32 *)&whole_frame[24] != (s32)whole_frame_5) {
-                if (*(s16 *)(self + 167) == -1) {
+                if (self->matches_per_team == -1) {
                     value_28 = *(s16 *)value_14;
                     if (value_28 > (s16)(s32)whole_frame_5) {
-                        *(s16 *)(self + 167) = (value_28 - 1) * *(s16 *)(self + 60);
+                        self->matches_per_team = (value_28 - 1) * self->times_played;
                     }
                 }
                 value_27 = *(s16 *)value_14;
@@ -445,14 +445,14 @@ u32 T::fn_00687b10(s8 is_temporary)
                 if (value_27 > (s16)(s32)whole_frame_5) {
                     value_26 = 0;
                     while (1) {
-                        *(s32 *)(value_26 + *(s32 *)(self + 177) + 9) = allocate(*(s16 *)(self + 167));
-                        text_4 = (char *)*(s32 *)(value_26 + *(s32 *)(self + 177) + 9);
+                        *(s32 *)(value_26 + (s32)self->table_entries + 9) = allocate(self->matches_per_team);
+                        text_4 = (char *)*(s32 *)(value_26 + (s32)self->table_entries + 9);
                         if (text_4 == 0) {
                             REPORT_ERROR(league_source, 0x12db);
                             result = 0;
                             return result;
                         }
-                        if (read_file((s32)text_4, *(s16 *)(self + 167), 1, result_2) != 1) {
+                        if (read_file((s32)text_4, self->matches_per_team, 1, result_2) != 1) {
                             REPORT_ERROR(league_source, 0x12e4);
                             result = 0;
                             return result;
@@ -472,7 +472,7 @@ u32 T::fn_00687b10(s8 is_temporary)
                     value_23 = 0;
                     do {
                         count_2++;
-                        *(s32 *)(value_23 + *(s32 *)(self + 177) + 9) = (s32)whole_frame_5;
+                        *(s32 *)(value_23 + (s32)self->table_entries + 9) = (s32)whole_frame_5;
                         value_23 += 59;
                     } while (count_2 < *(s16 *)value_14);
                 }
@@ -482,7 +482,7 @@ u32 T::fn_00687b10(s8 is_temporary)
             if (value_22 > (s16)(s32)whole_frame_5) {
                 value_18 = 0;
                 do {
-                    value_20 = value_18 + *(s32 *)(self + 177);
+                    value_20 = value_18 + (s32)self->table_entries;
                     value_21 = *(s32 *)value_20;
                     if (value_21 != -1) {
                         whole_frame_5 = 0;
@@ -490,11 +490,11 @@ u32 T::fn_00687b10(s8 is_temporary)
                     } else {
                         *(s32 *)value_20 = (s32)whole_frame_5;
                     }
-                    if (*(s32 *)(*(s32 *)(self + 177) + 5) != (s32)whole_frame_5 && *(s16 *)value_14 - 1 > 0) {
+                    if (*(s32 *)((s32)self->table_entries + 5) != (s32)whole_frame_5 && *(s16 *)value_14 - 1 > 0) {
                         value_16 = 0;
                         club = whole_frame_5;
                         do {
-                            value_17 = *(s32 *)(value_18 + *(s32 *)(self + 177) + 5);
+                            value_17 = *(s32 *)(value_18 + (s32)self->table_entries + 5);
                             value_15 = value_17 + value_16;
                             value_19 = *(s32 *)(value_17 + value_16);
                             if (value_19 != -1) {
@@ -503,10 +503,10 @@ u32 T::fn_00687b10(s8 is_temporary)
                             } else {
                                 *(s32 *)value_15 = (s32)club;
                             }
-                            value_14 = self + 62;
+                            value_14 = (s32)&self->team_count;
                             whole_frame_5 = (Club *)((s32)whole_frame_5 + 1);
                             value_16 += 14;
-                        } while ((s32)whole_frame_5 < *(s16 *)(self + 62) - 1);
+                        } while ((s32)whole_frame_5 < self->team_count - 1);
                         whole_frame_5 = club;
                     }
                     value_13 = *(s16 *)value_14;
@@ -516,25 +516,25 @@ u32 T::fn_00687b10(s8 is_temporary)
                 } while (whole_frame_4 < value_13);
             }
         } else {
-            *(s32 *)(self + 177) = 0;
+            self->table_entries = 0;
         }
-        value_12 = self + 44;
+        value_12 = (s32)&self->stage;
         read_file(value_12, 4, 1, result_2);
-        value_10 = self + 48;
+        value_10 = (s32)&self->current_stage;
         read_file(value_10, 4, 1, result_2);
-        read_file(self + 68, 1, 1, result_2);
-        if (*(s32 *)(self + 12) == 0) {
+        read_file((s32)&self->group_index, 1, 1, result_2);
+        if (self->child_stages == 0) {
             value_11 = *(s32 *)value_12;
             if (value_11 > 0) {
                 allocate_4 = (char *)allocate(value_11 * 4);
-                *(s32 *)(self + 12) = (s32)allocate_4;
+                self->child_stages = allocate_4;
                 if (allocate_4 == 0) {
                     REPORT_ERROR(league_source, 0x1320);
                     result = 0;
                     return result;
                 }
             }
-            if (*(s32 *)(self + 12) == 0) {
+            if (self->child_stages == 0) {
                 goto L236_l;
             }
         }
@@ -556,34 +556,34 @@ u32 T::fn_00687b10(s8 is_temporary)
                     for (i = 0; i < *(s16 *)&whole_frame[8]; i = i + 1, text_3 = text_3 + 2) {
                         read_file((s32)text_3, 2, 1, result_2);
                     }
-                    value_9 = (u32)(new fn_005230e0(*(s32 *)&whole_frame[40], *(s32 *)&whole_frame[8], (s32)allocate_3));
-                    ((s32 *)*(s32 *)(self + 12))[count] = value_9;
+                    value_9 = (League *)new fn_005230e0(*(s32 *)&whole_frame[40], *(s32 *)&whole_frame[8], (s32)allocate_3);
+                    ((s32 *)self->child_stages)[count] = (s32)value_9;
                     free_memory((s32)allocate_3);
-                    ((CupStage *)((s32 *)*(s32 *)(self + 12))[count])->load_stage(result_2);
+                    ((CupStage *)((s32 *)self->child_stages)[count])->load_stage(result_2);
                 } else if (whole_frame_3 == 2) {
                     read_file((u32)&whole_frame[20], 2, 1, result_2);
                     read_file((u32)&whole_frame[32], 2, 1, result_2);
-                    value_8 = (u32)(new fn_0068b4f0(*(s32 *)&whole_frame[20], *(s32 *)&whole_frame[32]));
-                    ((s32 *)*(s32 *)(self + 12))[count] = value_8;
-                    ((LeagueStage *)((s32 *)*(s32 *)(self + 12))[count])->load_stored_league(result_2);
+                    value_8 = (League *)new fn_0068b4f0(*(s32 *)&whole_frame[20], *(s32 *)&whole_frame[32]);
+                    ((s32 *)self->child_stages)[count] = (s32)value_8;
+                    ((LeagueStage *)((s32 *)self->child_stages)[count])->load_stored_league(result_2);
                 }
                 count++;
-            } while (count <= *(s32 *)(self + 48));
+            } while (count <= (s32)self->current_stage);
         }
     L236_l:;
         ;
-        text_2 = (char *)*(s32 *)(self + 20);
+        text_2 = self->qualified;
         if (text_2 != 0) {
             free_memory((s32)text_2);
-            *(s32 *)(self + 20) = 0;
+            self->qualified = 0;
         }
-        value_7 = self + 56;
+        value_7 = (s32)&self->qualifier_limit;
         read_file(value_7, 2, 1, result_2);
-        value_2 = self + 54;
+        value_2 = (s32)&self->qualified_count;
         read_file(value_2, 2, 1, result_2);
         if (*(s16 *)value_2 != 0) {
             allocate_2 = (char *)allocate(*(s16 *)value_7 * 6);
-            *(s32 *)(self + 20) = (s32)allocate_2;
+            self->qualified = allocate_2;
             if (allocate_2 == 0) {
                 REPORT_ERROR(league_source, 0x136f);
                 result = 0;
@@ -595,7 +595,7 @@ u32 T::fn_00687b10(s8 is_temporary)
             if (value_6 > 0) {
                 value_4 = 0;
                 do {
-                    text = (char *)*(s32 *)(self + 20);
+                    text = self->qualified;
                     value_3 = (s32)text + value_4;
                     value_5 = *(s32 *)((s32)text + value_4);
                     if (value_5 != -1) {

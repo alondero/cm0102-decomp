@@ -19,13 +19,13 @@ s32 ItalyRules::can_loan_player_2(Club *club, s32 person, char *reason_text, s32
     }
     division = club->division;
     if (division != 0) {
-        s32 value = *(s32 *)division;
+        s32 value = division->id;
         if (value == ITALIAN_SERIE_C1_A || value == ITALIAN_SERIE_C1_B || value == ITALIAN_SERIE_C2_A || value == ITALIAN_SERIE_C2_B || value == ITALIAN_SERIE_C2_C) {
             s8 loan_count = 0;
             squad_slot = club->squad;
             for (s32 left = 50; left != 0; left--) {
                 person_2 = *squad_slot;
-                if (person_2 != 0 && *(s32 *)person_2 < person_count && contract_manager_2->find_second_contract(person_2) != 0) {
+                if (person_2 != 0 && person_2->id < person_count && contract_manager_2->find_second_contract(person_2) != 0) {
                     club_2 = club_of(person_2);
                     if (club_2 != club) {
                         loan_count++;

@@ -44,10 +44,10 @@ void WcConcacafCup::start_new_season_2()
         compstats->close_stats_season(1);
     }
     this->field_45 = 1;
-    if (this->year < *(u16 *)&game_year) {
+    if (this->year < (u16)game_year) {
         do {
             this->year += 4;
-        } while (this->year < *(u16 *)&game_year);
+        } while (this->year < (u16)game_year);
     }
     this->field_ab = 0;
     this->field_b1 = 0;
@@ -55,16 +55,16 @@ void WcConcacafCup::start_new_season_2()
         REPORT_ERROR(wc_concacaf_cup_source, 1055);
         return;
     }
-    ((V5c_1 *)(s32)this)->call();
+    ((V5c_1 *)this)->call();
     if (setup_entrant_records() == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1065);
         return;
     }
-    if (((V8c_2 *)(s32)this)->call() == 0) {
+    if (((V8c_2 *)this)->call() == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1072);
         return;
     }
-    if (((V94_3 *)(s32)this)->call() == 0) {
+    if (((V94_3 *)this)->call() == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1079);
         return;
     }

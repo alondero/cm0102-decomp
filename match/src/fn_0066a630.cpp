@@ -2,10 +2,10 @@
 
 KorFaCup *KorFaCup::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((KorFaCup *)self)->destroy_cup();
+    KorFaCup *self = this;
+    self->destroy_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (KorFaCup *)self;
+    return self;
 }

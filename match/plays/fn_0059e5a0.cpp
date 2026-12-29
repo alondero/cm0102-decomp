@@ -13,7 +13,7 @@ u32 Finance::invest_in_club(Club *club, Finance *account)
         if (club != 0) {
             nation = club->nation;
             if (nation != 0) {
-                s32 value_3 = *(s32 *)nation;
+                s32 value_3 = nation->id;
                 if (value_3 == WALES || value_3 == REPUBLIC_OF_IRELAND || value_3 == NORTHERN_IRELAND) {
                     return 0;
                 }
@@ -64,10 +64,10 @@ u32 Finance::invest_in_club(Club *club, Finance *account)
                     }
                     account->field_154 += investment;
                     account->cash_balance += investment;
-                    u32 value_5 = investment + *(s32 *)account;
-                    s32 competition = (investment >> 31) + (s32)account->competition + (value_5 < (u32)investment);
-                    *(s32 *)account = value_5;
-                    account->competition = (Club *)competition;
+                    u32 value_5 = investment + account->field_0;
+                    Club *competition = (Club *)((investment >> 31) + (s32)account->competition + (value_5 < (u32)investment));
+                    account->field_0 = value_5;
+                    account->competition = competition;
                     post_club_money_news(club, investment, ((Finance3 *)account)->get_transfer_funds(0, 0, 0, 1, 0), 3);
                 } else {
                     return 0;
@@ -105,11 +105,11 @@ u32 Finance::invest_in_club(Club *club, Finance *account)
             }
             account->field_154 += amount;
             s32 cash_balance = account->cash_balance + amount;
-            u32 value_6 = amount + *(s32 *)account;
-            s32 competition_2 = (amount >> 31) + (s32)account->competition + (value_6 < (u32)amount);
-            *(s32 *)account = value_6;
+            u32 value_6 = amount + account->field_0;
+            Club *competition_2 = (Club *)((amount >> 31) + (s32)account->competition + (value_6 < (u32)amount));
+            account->field_0 = value_6;
             account->cash_balance = cash_balance;
-            account->competition = (Club *)competition_2;
+            account->competition = competition_2;
             post_club_money_news(club, amount, ((Finance3 *)account)->get_transfer_funds(0, 0, 0, 1, 0), 3);
         } else {
             return 0;

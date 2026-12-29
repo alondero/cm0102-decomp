@@ -28,7 +28,7 @@ s32 run_squad_change_click(s32 widget)
             REPORT_ERROR(national_teams_screens_source, 318);
             return 0;
         }
-        s32 nation_record = competition_manager->nation_records + *(s32 *)*(s32 *)(team + 83) * 110;
+        s32 nation_record = competition_manager->nation_records + ((Nation *)*(s32 *)(team + 83))->id * 110;
         s8 value = nation_record;
         s8 value_2 = nation_record;
         s8 value_3 = nation_record;

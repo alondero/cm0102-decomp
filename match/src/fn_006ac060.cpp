@@ -8,10 +8,10 @@ extern "C" u8 g_00b7431c[];
 
 void ManagerManager::post_ban_news(u32 *object, s8 first, s8 second, s16 third, s8 fourth)
 {
-    u32 unused_this = (u32)this;
+    ManagerManager *unused_this = this;
     Club *nested;
     Nation *target;
-    if ((u32)object != 0) {
+    if (object != 0) {
         nested = (Club *)*(u32 *)((u8 *)object + 0x39);
         if (nested != 0) {
             target = nested->nation;
@@ -27,12 +27,12 @@ void ManagerManager::post_ban_news(u32 *object, s8 first, s8 second, s16 third, 
                 ((NewsObject *)&o_local)->set_value(4, (u32)(s32)first);
                 nested = (Club *)*(u32 *)((u8 *)object + 0x39);
                 target = nested->nation;
-                ((NewsObject *)&o_local)->set_value(5, *(u32 *)target);
+                ((NewsObject *)&o_local)->set_value(5, (u32)target->id);
                 ((NewsObject *)&o_local)->set_value(6, (u32)(s32)second);
                 ((NewsObject *)&o_local)->set_value(7, (u32)(s32)third);
                 ((NewsObject *)&o_local)->set_value(8, (u32)(s32)fourth);
                 nested = (Club *)*(u32 *)((u8 *)object + 0x39);
-                ((NewsObject *)(void *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_local, nested);
+                ((NewsObject *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_local, nested);
             }
         }
     }

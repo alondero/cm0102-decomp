@@ -25,20 +25,20 @@ void post_staff_complaint_news(void *person, void *club)
         return;
     }
     if (a->club != 0) {
-        if (((T *)(void *)*(u32 *)g_00b7431c)->fn_007875e0((u32)a->club) == 0) {
+        if (((T *)*(u32 *)g_00b7431c)->fn_007875e0((u32)a->club) == 0) {
             return;
         }
     }
     Message o_buf(0xbc8u, 0);
-    ((NewsObject *)&o_buf)->set_value(0, *(u32 *)a);
-    ((NewsObject *)&o_buf)->set_value(1, *(u32 *)&a->first_name->id);
-    ((NewsObject *)&o_buf)->set_value(2, *(u32 *)&a->second_name->id);
-    ((NewsObject *)&o_buf)->set_value(3, *(u32 *)&a->common_name->id);
-    ((NewsObject *)&o_buf)->set_value(4, *(u32 *)b);
+    ((NewsObject *)&o_buf)->set_value(0, (u32)a->id);
+    ((NewsObject *)&o_buf)->set_value(1, (u32)a->first_name->id);
+    ((NewsObject *)&o_buf)->set_value(2, (u32)a->second_name->id);
+    ((NewsObject *)&o_buf)->set_value(3, (u32)a->common_name->id);
+    ((NewsObject *)&o_buf)->set_value(4, (u32)b->id);
     if (has_first_contract_flag(a, 0) != 0) {
         ((NewsObject *)&o_buf)->set_value(5, 1u);
     } else {
         ((NewsObject *)&o_buf)->set_value(5, 0u);
     }
-    ((NewsObject *)(void *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_buf, a->club);
+    ((NewsObject *)*(u32 *)g_00b7431c)->send_to_club((char *)&o_buf, a->club);
 }

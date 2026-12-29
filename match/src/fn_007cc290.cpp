@@ -33,19 +33,19 @@ s32 PolSecond::create_playoff()
             }
         }
     }
-    s32 other_league = *(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[POLISH_FIRST_DIVISION] + 12) + 4);
-    for (s32 j = 0; j < *(s16 *)(other_league + 62); j++) {
-        if (*(s8 *)(((WcAsiaLeague *)other_league)->get_team_entry(j) + 55) == 2) {
+    WcAsiaLeague *other_league = (WcAsiaLeague *)*(s32 *)(*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[POLISH_FIRST_DIVISION] + 12) + 4);
+    for (s32 j = 0; j < other_league->team_count; j++) {
+        if (*(s8 *)(other_league->get_team_entry(j) + 55) == 2) {
             if (teams[1] == 0) {
-                teams[1] = *(s32 *)((WcAsiaLeague *)other_league)->get_team_entry(j);
+                teams[1] = *(s32 *)other_league->get_team_entry(j);
             } else {
-                teams[3] = *(s32 *)((WcAsiaLeague *)other_league)->get_team_entry(j);
+                teams[3] = *(s32 *)other_league->get_team_entry(j);
             }
         }
     }
-    s32 rounds = ((V3c_0 *)(s32)this)->call(0, (u32)&value, (u32)&value_2, 0);
+    s32 rounds = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
     zero = 0;
-    *(s32 *)this->stages = (s32)(u32)(new fn_00522e00((s32)this, 4, (s32)teams, value, (s32)this->competition, rounds, this->year, 0, 1, value_2, 20, 0, 0, 0, 0));
+    *(s32 *)this->stages = (s32)new fn_00522e00((s32)this, 4, (s32)teams, value, (s32)this->competition, rounds, this->year, 0, 1, value_2, 20, 0, 0, 0, 0);
     free_memory((s32)teams);
     free_memory(rounds);
     if (*(s32 *)this->stages == 0) {

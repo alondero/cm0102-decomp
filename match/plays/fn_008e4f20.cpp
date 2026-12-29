@@ -28,7 +28,7 @@ u32 TransferManager::pay_training_compensation(TransferOffer *offer)
     s32 left = (u8)age;
     if (age >= 23) {
         Message news(4035, 0);
-        s32 value_2 = *(s32 *)person_3;
+        s32 value_2 = person_3->id;
         s32 value_3 = value_2 * 79 + (s32)person_contract_index + 18;
         for (s32 left_2 = 5; left_2 != 0; left_2--) {
             if (*(s32 *)(value_3 - 4) != -1) {
@@ -55,7 +55,7 @@ u32 TransferManager::pay_training_compensation(TransferOffer *offer)
         s32 offset = 0;
         for (left = 5; left != 0; left--) {
             person_contract_index_2 = person_contract_index;
-            s32 value_4 = *(s32 *)person_3 * 79 + offset;
+            s32 value_4 = person_3->id * 79 + offset;
             s32 value_5 = value_4 + (s32)person_contract_index_2;
             s32 club_id = *(s32 *)(value_4 + (s32)person_contract_index_2 + 14);
             if (club_id != -1) {
@@ -71,7 +71,7 @@ u32 TransferManager::pay_training_compensation(TransferOffer *offer)
                 ((Finance2 *)((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs_2[(s32)offer->buying_club_id]))->add_large_income(amount);
                 if (amount > club->reputation * 11 - 0x2710) {
                     ((NewsObject *)&news)->set_value(5, amount);
-                    ((NewsObject *)&news)->set_value(6, *(s32 *)club);
+                    ((NewsObject *)&news)->set_value(6, club->id);
                     ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, club);
                 }
             }

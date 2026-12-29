@@ -47,7 +47,7 @@ void react_to_match_result(Club *club, s32 opponent_club, s32 fixture, s8 margin
                 squad_entry++;
             } while (i < 50);
         }
-        s32 team_stats = (s32)match_stats_2 + (*(s32 *)club != *(s32 *)match_stats_2) * 1573 + 462;
+        s32 team_stats = (s32)match_stats_2 + (club->id != *(s32 *)match_stats_2) * 1573 + 462;
         s32 j = 0;
         while (j < 20) {
             s32 value = *(s32 *)(team_stats - 62);
@@ -55,7 +55,7 @@ void react_to_match_result(Club *club, s32 opponent_club, s32 fixture, s8 margin
                 person_2 = (Person *)*(s32 *)g_00ae23bc;
                 person = &person_2[value];
                 youngster = person;
-                if (person->player != 0 && (youngster == 0 || *(s32 *)youngster < person_count) && *(s8 *)&youngster->year_of_birth <= 20) {
+                if (person->player != 0 && (youngster == 0 || youngster->id < person_count) && *(s8 *)&youngster->year_of_birth <= 20) {
                     s32 contract_2 = (s32)contract_manager_2->find_contract(youngster);
                     if (contract_2 != 0 && *(s32 *)(contract_2 + 69) == 0 && *(s8 *)(fixture + 64) != 0 && *(s8 *)(fixture + 65) != 0) {
                         competition = (Competition *)*(s32 *)(fixture + 20);

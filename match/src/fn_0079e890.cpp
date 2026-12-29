@@ -12,18 +12,18 @@ void NationAwards::give_old_ireland_awards_on_date(Date *date)
     YearRatings3 *ratings;
     s16 year_2 = date->year;
     if (year_2 != 2001) {
-        *(Words2 *)(s32)local_dt = *(Words2 *)&Date(6, 4, year_of((Date *)(s32)date), -1);
-        if (*(Date *)(s32)local_dt == *(Date *)(s32)date) {
+        *(Words2 *)local_dt = *(Words2 *)&Date(6, 4, year_of(date), -1);
+        if (*(Date *)local_dt == *date) {
             award_top_three_scorers(date, (Club *)*(s32 *)this->awards, award_manager->recent_ratings, -1, -1, -1, -1, -1, 2, -1);
         }
-        *(Words2 *)(s32)local_dt = *(Words2 *)&Date(6, 5, year_of((Date *)(s32)date), -1);
-        if (*(Date *)(s32)local_dt == *(Date *)(s32)date) {
-            s32 rating_list = award_manager->recent_ratings;
+        *(Words2 *)local_dt = *(Words2 *)&Date(6, 5, year_of(date), -1);
+        if (*(Date *)local_dt == *date) {
+            YearRatings2 *rating_list = (YearRatings2 *)award_manager->recent_ratings;
             award_from_shortlist(date, (YearAward *)*(s32 *)this->awards);
-            award_top_three_scorers(date, (Club *)*(s32 *)(this->awards + 4), rating_list, -1, -1, -1, -1, -1, 3, -1);
+            award_top_three_scorers(date, (Club *)*(s32 *)(this->awards + 4), (s32)rating_list, -1, -1, -1, -1, -1, 3, -1);
         }
-        *(Words2 *)(s32)local_dt = *(Words2 *)&Date(16, 5, year_of((Date *)(s32)date), -1);
-        if (*(Date *)(s32)local_dt == *(Date *)(s32)date) {
+        *(Words2 *)local_dt = *(Words2 *)&Date(16, 5, year_of(date), -1);
+        if (*(Date *)local_dt == *date) {
             ratings = (YearRatings3 *)award_manager->recent_ratings;
             award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 8), ratings, AFRICA, 0, 1, 0);
             award_top_three_rated(date, (Club *)*(s32 *)(this->awards + 12), ratings, EUROPE, 0, 1, 0);

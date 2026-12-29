@@ -22,11 +22,11 @@ void HumanManager::clear_squad_order_slot(s8 slot, s32 manager)
     if (value >= 0 && value <= this->manager_count - 1) {
         if (slot >= 0 && slot < 50) {
             s32 value_2 = value * 0xa6ef;
-            s8 value_3 = *(s8 *)(*(s32 *)this + value_2 + 0x9a69);
+            s8 value_3 = *(s8 *)(this->field_0 + value_2 + 0x9a69);
             if (value_3 == 1) {
                 value_3 = 0;
             }
-            *(s32 *)(*(s32 *)this + value_3 * 0x1ecd + slot * 4 + value_2 + 0x1e05) = -1;
+            *(s32 *)(this->field_0 + value_3 * 0x1ecd + slot * 4 + value_2 + 0x1e05) = -1;
             return;
         }
         {

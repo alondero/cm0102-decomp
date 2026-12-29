@@ -12,7 +12,7 @@ void League::start_new_season_fin_prm()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(0);
+    ((Vb0_0 *)this)->call(0);
     apply_promotion_relegation();
     split_reserve_divisions();
     free_table(0);
@@ -26,7 +26,7 @@ void League::start_new_season_fin_prm()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(fin_prm_source, 455);
         return;
     }
@@ -43,7 +43,7 @@ void League::start_new_season_fin_prm()
         return;
     }
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[FINNISH_FIRST_DIVISION])->call();
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

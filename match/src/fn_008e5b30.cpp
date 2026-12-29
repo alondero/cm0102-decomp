@@ -17,10 +17,10 @@ void TransferOffer::save(char *file)
         REPORT_ERROR(transfer_offer_source, 238);
         return;
     }
-    list = (LinkedList *)*(s32 *)this;
+    list = this->field_0;
     value = 0;
     if (list != 0) {
-        count = (u16)*(s16 *)list;
+        count = (u16)list->field_0;
     } else {
         count = 0;
     }
@@ -28,10 +28,10 @@ void TransferOffer::save(char *file)
         REPORT_ERROR(transfer_offer_source, 258);
         return;
     }
-    linked_list = (LinkedList *)*(s32 *)this;
+    linked_list = this->field_0;
     if (linked_list != 0) {
         linked_list->field_a = linked_list->field_2;
-        while ((item = (char *)((LinkedList *)*(s32 *)this)->next_item()) != 0) {
+        while ((item = (char *)this->field_0->next_item()) != 0) {
             if (write_buffered(item, 4, 1, file) != 1) {
                 REPORT_ERROR(transfer_offer_source, 272);
                 return;
@@ -40,7 +40,7 @@ void TransferOffer::save(char *file)
     }
     exchange_list_2 = this->exchange_list;
     if (exchange_list_2 != 0) {
-        count = *(s16 *)exchange_list_2;
+        count = exchange_list_2->field_0;
     } else {
         count = 0;
     }

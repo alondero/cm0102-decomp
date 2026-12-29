@@ -2,7 +2,7 @@
 
 ShortlistManager *ShortlistManager::construct_record()
 {
-    u32 self = (u32)this;
-    ((Date *)(self + 0x1au))->init_default_date_2();
-    return (ShortlistManager *)self;
+    ShortlistManager *self = this;
+    ((Date *)((u32)self + 0x1au))->init_default_date_2();
+    return self;
 }

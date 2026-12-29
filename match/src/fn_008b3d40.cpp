@@ -15,9 +15,9 @@ __forceinline T *at(T *self, s32 record, s32 column)
     if (row < 0 || row >= 16) {
         u8 file_name[256];
         u8 file_type[256];
-        here::fn_00944cff((u32)((u8 *)&training_manager_source), 0, 0, (s32)file_name, (s32)file_type);
-        here::fn_00944c9f((u32)((u8 *)&message_text), (u32)((u8 *)&error_format), here::fn_0090d130(), file_name, file_type, 1679);
-        here::fn_005e8290((u32)((u8 *)&error_title), (u32)((u8 *)&message_text), 0);
+        here::fn_00944cff((u32)(((u8 *)&training_manager_source)), 0, 0, (s32)file_name, (s32)file_type);
+        here::fn_00944c9f((u32)(((u8 *)&message_text)), (u32)(((u8 *)&error_format)), here::fn_0090d130(), file_name, file_type, 1679);
+        here::fn_005e8290((u32)(((u8 *)&error_title)), (u32)(((u8 *)&message_text)), 0);
         *(s32 *)((u8 *)&left_button_down) = 0;
         return 0;
     }

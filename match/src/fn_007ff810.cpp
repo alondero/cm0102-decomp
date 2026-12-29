@@ -9,7 +9,7 @@ u32 Scrman::swap_seat_people(s32 first_id, Person *second)
     s16 x = -1;
     s16 y = -1;
     for (s16 i = 0; i < this->page_depths[this->current_seat]; i++) {
-        E *p = ((Row *)((s32)this + 2006))[this->current_seat].e + i;
+        E *p = (E *)(((Row *)((s32)this + 2006))[this->current_seat].e + i);
         if (p->id == first_id) {
             x = i;
         }

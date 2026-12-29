@@ -2,10 +2,10 @@
 
 SweFirst *SweFirst::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((SweFirst *)self)->destroy_2();
+    SweFirst *self = this;
+    self->destroy_2();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (SweFirst *)self;
+    return self;
 }

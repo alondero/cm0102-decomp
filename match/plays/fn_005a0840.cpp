@@ -32,7 +32,7 @@ void draw_club_search_page()
     s32 list_top;
     Club *club_3;
     Club **club_4;
-    s32 continent;
+    Continent *continent;
     Nation *nation;
     s32 result;
     char *title;
@@ -54,10 +54,10 @@ void draw_club_search_page()
     s32 tab_count = 0;
     if (mode != 2) {
         if (mode != 1) {
-            format_text((char *)(u32)((u8 *)&values + 4), g_009c9f64);
+            format_text((char *)((u8 *)&values + 4), g_009c9f64);
             *(s32 *)((u8 *)&values + 204) = 1;
             *(s32 *)((u8 *)&values + 208) = 1;
-            format_text((char *)(u32)((u8 *)&values + 216), g_009c9f58);
+            format_text((char *)((u8 *)&values + 216), g_009c9f58);
             tab_count = 2;
             *(s32 *)((u8 *)&values + 416) = 1;
             *(s32 *)((u8 *)&values + 420) = 2;
@@ -81,7 +81,7 @@ void draw_club_search_page()
         format_text((char *)((u32)((u8 *)&values + 4) + offset_d), g_009c9f1c, empty_text);
         *(s32 *)((u32)((u8 *)&values + 204) + offset_d) = 1;
         *(s32 *)((u32)((u8 *)&values + 208) + offset_d) = 6;
-        here::fn_005ed780((u32)(u8 *)&values, tab_count + 1, tab, (u32)&frame.top, (u32)&frame.bottom, 1);
+        here::fn_005ed780((u32)&values, tab_count + 1, tab, (u32)&frame.top, (u32)&frame.bottom, 1);
     } else {
         tab_index = 1;
         screens.set_page_value(0, 1, 0);
@@ -97,16 +97,16 @@ void draw_club_search_page()
         frame.text[1] = 1;
         frame.text[2] = 5;
         frame.text[3] = 1;
-        continent = screens.get_page_value(1);
+        continent = (Continent *)screens.get_page_value(1);
         if (continent == 0) {
             REPORT_ERROR(find_screens_source, 355);
         }
         format_text(text_buffer, g_009c9f10);
         result = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, list_top, 235, list_top + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
-        draw_continent_menu(result, 2, (Continent *)continent);
+        draw_continent_menu(result, 2, continent);
         list_top += 25;
-        get_continent_adjective((Continent *)continent, frame.out, 100, 18);
-        format_text(text_buffer, g_009c9ee4, *(s8 *)(continent + 30), *(s8 *)(continent + 30), frame.out);
+        get_continent_adjective(continent, frame.out, 100, 18);
+        format_text(text_buffer, g_009c9ee4, continent->field_1e, continent->field_1e, frame.out);
         screens.draw_label(110, list_top, 780, list_top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
         value = list_top + 40;
         club_list = allocate(club_count * 4);
@@ -122,7 +122,7 @@ void draw_club_search_page()
                     club_3 = &clubs[count];
                     if (is_human_club(club_3) != 0) {
                         nation = club_3->nation;
-                        if (nation != 0 && (s32)nation->continent == continent) {
+                        if (nation != 0 && nation->continent == continent) {
                             s32 value_3 = *(s32 *)&frame.text[4] + 1;
                             *club_4 = club_3;
                             club_4++;

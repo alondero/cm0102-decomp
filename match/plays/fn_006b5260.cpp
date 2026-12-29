@@ -31,7 +31,7 @@ u32 MatchDay::watch_or_skip_match(s32 match)
         *(s8 *)(progress + 262) += 1;
     }
     if (*(s8 *)(progress + 262) == *(s8 *)(progress + 261)) {
-        engine = (MatchEng *)(u32)(new fn_006b7e50());
+        engine = (MatchEng *)new fn_006b7e50();
         *(s32 *)(match + 87) = (s32)engine;
         if (engine == 0) {
             REPORT_ERROR(match_day_source, 1232);
@@ -52,7 +52,7 @@ u32 MatchDay::watch_or_skip_match(s32 match)
                     }
                 } while (*(s8 *)(match + 103) != 2);
             }
-            record_2 = (char *)(u32)(new New0);
+            record_2 = (char *)new New0;
             *(s32 *)(match + 95) = (s32)record_2;
             if (record_2 == 0) {
                 REPORT_ERROR(match_day_source, 1258);
@@ -69,11 +69,11 @@ u32 MatchDay::watch_or_skip_match(s32 match)
             ((VirtualStaff *)virtual_staff)->remove_fixture_squads(fixture);
             *(s32 *)(progress + 281) = 1;
         } else {
-            s32 value = *(s32 *)(*(s32 *)(match + 87) + 0x8f7a);
+            MatchEng2 *value = ((MatchEng *)*(s32 *)(match + 87))->commentary;
             if (value != 0) {
-                *(s8 *)value = 3;
+                value->field_0 = 3;
             }
-            record = (char *)(u32)(new New1);
+            record = (char *)new New1;
             *(s32 *)(match + 95) = (s32)record;
             if (record == 0) {
                 REPORT_ERROR(match_day_source, 1297);

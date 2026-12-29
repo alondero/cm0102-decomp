@@ -2,6 +2,6 @@
 
 Preferences *ClubScreens::get_settings_three()
 {
-    u32 self = (u32)this;
-    return (Preferences *)(self + 0xc0u);
+    ClubScreens *self = this;
+    return (Preferences *)((u32)self + 0xc0u);
 }

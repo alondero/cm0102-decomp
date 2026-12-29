@@ -8,11 +8,11 @@ void __stdcall fn_005a0380(u32 value_2, u32 value_3, u32 value_4)
     if (value_3 == 0) {
         format_text(buffer, g_009c9da0);
     } else {
-        u32 index = ((NewsObject *)(void *)value_2)->get_value(0);
+        u32 index = ((NewsObject *)value_2)->get_value(0);
         base = clubs;
         entry = &base[index];
         s32 value = entry->name_gender;
         format_text(buffer, g_009c9d10, value, value, entry->name);
     }
-    ((CompText *)(void *)value_4)->set_text(buffer);
+    ((CompText *)value_4)->set_text(buffer);
 }

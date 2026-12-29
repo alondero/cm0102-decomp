@@ -17,7 +17,7 @@ u32 open_news_new_offer(Person *news_owner, s32 news_id)
     person_id = (Person *)((NewsObject *)&message)->get_value(11);
     offer_serial = (Person *)((NewsObject *)&message)->get_value(12);
     offer_slot = ((TransferManager *)*(s32 *)g_00de1f54)->get_offer_slot(person_id);
-    offer = (TransferOffer *)*(s32 *)offer_slot;
+    offer = (TransferOffer *)offer_slot->id;
     if (offer->field_24 == offer_serial) {
         s8 status = offer->status;
         if (status != 3 && status != 2) {

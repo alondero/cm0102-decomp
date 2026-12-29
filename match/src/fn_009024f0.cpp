@@ -17,26 +17,26 @@ fn_009024f0::~fn_009024f0()
     void *self = (void *)this;
     char *pointer;
     pointer = (char *)*(u32 *)((u32)self + 0xa7u);
-    if ((u32)pointer != 0u) {
+    if (pointer != 0u) {
         free_memory((s32)pointer);
     }
     pointer = (char *)*(u32 *)((u32)self + 0xa3u);
-    if ((u32)pointer != 0u) {
+    if (pointer != 0u) {
         free_memory((s32)pointer);
     }
     pointer = (char *)*(u32 *)((u32)self + 0xadu);
-    if ((u32)pointer != 0u) {
+    if (pointer != 0u) {
         for (s32 index = 0u; index < *(s16 *)((u32)self + 0x3cu); ++index) {
             pointer = (char *)*(u32 *)((u32)self + 0xadu);
             pointer = (char *)((u32 *)pointer)[index];
-            if ((u32)pointer != 0u) {
+            if (pointer != 0u) {
                 free_memory((s32)pointer);
             }
         }
         free_memory(*(u32 *)((u32)self + 0xadu));
     }
     pointer = (char *)*(u32 *)((u32)self + 8u);
-    if ((u32)pointer != 0u) {
+    if (pointer != 0u) {
         ((T *)pointer)->fn_0049f450();
         delete_object((s32)pointer);
     }

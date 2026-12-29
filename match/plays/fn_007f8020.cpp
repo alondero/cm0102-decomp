@@ -30,7 +30,7 @@ u32 ScoutManager::save_scout_manager(char *path)
     } else {
         if (*(s32 *)search_count > 0) {
             do {
-                if (((PlayerSearch *)(i * 688 + *(s32 *)this))->save_search((char *)frame.result) == 0) {
+                if (((PlayerSearch *)(i * 688 + this->field_0))->save_search((char *)frame.result) == 0) {
                     REPORT_ERROR(scout_manager_source, 1003);
                     goto L17_l;
                 }

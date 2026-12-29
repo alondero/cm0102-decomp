@@ -382,7 +382,7 @@ s8 draw_team_instructions()
                             format_person_name(person_4, frame.out, 200, 2);
                             print_to_text(text_buffer, text_format, frame.out);
                         }
-                        if (is_human_club((Club *)*(s32 *)state) != 0) {
+                        if (is_human_club(state->field_0) != 0) {
                             ((SearchEditSession *)&screens)->add_button(table, column, row, 1, 0, value_12 != 0 ? 1 : 33, 2, yellow_colour, text_buffer, 2012, (s32)person_4);
                         } else {
                             ((SearchEditSession *)&screens)->add_button(table, column, row, 1, 0, value_12 != 0 ? 1 : 33, 2, yellow_colour, text_buffer, 2007, (s32)person_4);
@@ -460,7 +460,7 @@ s8 draw_team_instructions()
                     } else {
                         print_to_text(text_buffer, text_format, frame.out);
                     }
-                    if (is_human_club((Club *)*(s32 *)state) != 0) {
+                    if (is_human_club(state->field_0) != 0) {
                         ((SearchEditSession *)&screens)->add_button(table, column, row, 1, 0, value_6 != 0 ? 1 : 33, 2, yellow_colour, text_buffer, 2012, (s32)person);
                     } else {
                         ((SearchEditSession *)&screens)->add_button(table, column, row, 1, 0, value_6 != 0 ? 1 : 33, 2, yellow_colour, text_buffer, 2007, (s32)person);

@@ -38,7 +38,7 @@ fn_00427430_00427630::fn_00427430_00427630(u16 arg, u32 id)
                 split_path(bra_cup_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x4b);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return;
         } else {
@@ -54,11 +54,11 @@ fn_00427430_00427630::fn_00427430_00427630(u16 arg, u32 id)
                     split_path(bra_cup_source, 0, 0, file_name_1, file_type_2);
                     print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x59);
                     show_message(error_title, message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 return;
             } else {
-                value = (u32)(new fn_0049ee70((u32)self));
+                value = (u32)new fn_0049ee70((u32)self);
                 *(u32 *)(self + 8) = value;
                 if (!value) {
                     {
@@ -67,7 +67,7 @@ fn_00427430_00427630::fn_00427430_00427630(u16 arg, u32 id)
                         split_path(bra_cup_source, 0, 0, file_name_3, file_type_4);
                         print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x60);
                         show_message(error_title, message_text, 0);
-                        *(u32 *)&left_button_down = 0;
+                        left_button_down = 0;
                     }
                     return;
                 } else {

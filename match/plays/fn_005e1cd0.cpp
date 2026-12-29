@@ -66,16 +66,16 @@ u32 League::choose_national_entrants()
             chosen = count;
         } while (count < host_nations);
     }
-    nation = (Nation *)(g_00ae23a8);
+    nation = (Nation *)g_00ae23a8;
     for (i = 0; i < nation_count; i = i + 1, nation = nation + 1) {
         if (chosen >= (s32)this->entrant_count) {
             break;
         }
         continent = nation->continent;
-        if (continent == 0 || *(s32 *)continent != SOUTH_AMERICA) {
+        if (continent == 0 || continent->id != SOUTH_AMERICA) {
             year = this->year;
             if (year == 1999) {
-                if (*(s32 *)nation != JAPAN) {
+                if (nation->id != JAPAN) {
                     if (year == year) {
                         goto L15_l;
                     }
@@ -83,12 +83,12 @@ u32 League::choose_national_entrants()
                     goto L16_l;
                 }
             }
-            if (*(s32 *)nation == CANADA) {
+            if (nation->id == CANADA) {
                 goto L16_l;
             }
         L15_l:;
             ;
-            if (*(s32 *)nation != MEXICO) {
+            if (nation->id != MEXICO) {
                 continue;
             }
         }

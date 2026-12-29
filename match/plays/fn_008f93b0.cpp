@@ -21,7 +21,7 @@ void open_news_loan_reply(Person *news_owner, s32 news_id)
     person_id = (Person *)((NewsObject *)&message)->get_value(6);
     offer_serial = (Person *)((NewsObject *)&message)->get_value(7);
     offer_slot = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot(person_id);
-    offer = (TransferOffer *)*(s32 *)offer_slot;
+    offer = (TransferOffer *)offer_slot->id;
     if (offer->field_24 == offer_serial) {
         s8 status = offer->status;
         if (status != 3 && status != 2) {
@@ -31,12 +31,12 @@ void open_news_loan_reply(Person *news_owner, s32 news_id)
                 ((TransferManager *)(T *)g_00de1f54)->cancel_offer(offer_slot, opened, (s32)opened);
                 return;
             }
-            s32 contract = (s32)((TransferManager *)(T *)g_00de1f54)->find_shortlist_entry(person, &clubs[*(s32 *)(*(s32 *)offer_slot + 8)]);
+            s32 contract = (s32)((TransferManager *)(T *)g_00de1f54)->find_shortlist_entry(person, &clubs[*(s32 *)(offer_slot->id + 8)]);
             if (contract == 0) {
                 REPORT_ERROR(transfer_screens_source, 0x22d5);
                 return;
             }
-            screens.set_page_value(7, *(s32 *)offer_slot, 0);
+            screens.set_page_value(7, offer_slot->id, 0);
             screens.set_page_value(10, contract, 0);
             s32 percentage = (s8)((s8)(*(s32 *)(contract + 12) * 100 / (s32)contract_manager_2->find_contract(person)->common_name) / 10 * 10);
             screens.set_page_value(11, percentage, 0);

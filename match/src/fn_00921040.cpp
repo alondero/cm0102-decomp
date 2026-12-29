@@ -32,6 +32,6 @@ u32 WcSouthAmericanLeague::set_league_rules()
     Date start_date(25, 0, this->year, 5);
     this->field_b6 = start_date.day;
     this->field_b8 = 0;
-    this->field_ba = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)&this->field_3a, 0);
+    this->field_ba = ((V3c_0 *)this)->call(-1, (s32)this + 169, (s32)&this->field_3a, 0);
     return 1;
 }

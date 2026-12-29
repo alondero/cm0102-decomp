@@ -73,7 +73,7 @@ void TransferManager::save_transfers(char *path)
     count_ptr = (s32)&this->offer_total;
     last = this->offer_total - 1;
     if (last >= 0) {
-        count_5 = (s32 *)(*(s32 *)this + last * 4);
+        count_5 = (s32 *)((s32)this->field_0 + last * 4);
         do {
             if (*count_5 != 0) {
                 *(s32 *)count_ptr = last + 1;
@@ -97,7 +97,7 @@ void TransferManager::save_transfers(char *path)
         total_ptr = (s32)&this->offer_count;
         *(s32 *)total_ptr = 0;
         if (left > 0) {
-            count_4 = (s32 *)*(s32 *)this;
+            count_4 = (s32 *)this->field_0;
             do {
                 if (*count_4 != 0) {
                     *(s32 *)total_ptr += 1;
@@ -117,7 +117,7 @@ void TransferManager::save_transfers(char *path)
             }
         } else {
             for (i_2 = 0; i_2 < *(s32 *)count_ptr; i_2++) {
-                offer_2 = (TransferOffer *)((s32 *)*(s32 *)this)[i_2];
+                offer_2 = (TransferOffer *)((s32 *)this->field_0)[i_2];
                 if (offer_2 != 0) {
                     ((T *)offer_2)->fn_008e5b30(frame.file_name);
                 }
@@ -483,7 +483,7 @@ void TransferManager::save_transfers(char *path)
                                             }
                                             rival_list_2 = this->rival_list;
                                             if (rival_list_2 != 0) {
-                                                frame.listed_players = (u16)*(s16 *)rival_list_2;
+                                                frame.listed_players = (u16)rival_list_2->field_0;
                                             } else {
                                                 frame.listed_players = 0;
                                             }

@@ -178,7 +178,7 @@ u32 League::add_preset_fixtures()
         count_2++;
     }
     build_runners_up_table();
-    ((V5c_0 *)(s32)this)->call();
+    ((V5c_0 *)this)->call();
     here::fn_009452ca((s32)this->entry_list);
     this->entry_list = 0;
     this->entrant_count = 0;

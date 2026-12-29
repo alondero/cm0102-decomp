@@ -36,7 +36,7 @@ fn_005837c0_00583a00::fn_005837c0_00583a00(u16 arg, u32 value)
     *(u32 *)(self + 0xc) = (u32)p;
     *(u16 *)(self + 0x3a) = 0;
     *(u8 *)(self + 0xb1) = 0;
-    if (!((Cup2 *)(s32 *)self)->load_from_disk(1)) {
+    if (!((Cup2 *)self)->load_from_disk(1)) {
         p = g_00de1f58;
         if (p) {
             p->update_uefa_seeding(0);
@@ -49,7 +49,7 @@ fn_005837c0_00583a00::fn_005837c0_00583a00(u16 arg, u32 value)
                 split_path(european_cup_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x74);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return;
         } else {
@@ -62,11 +62,11 @@ fn_005837c0_00583a00::fn_005837c0_00583a00(u16 arg, u32 value)
                     split_path(european_cup_source, 0, 0, file_name_1, file_type_2);
                     print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x82);
                     show_message(error_title, message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 return;
             } else {
-                r = (u32)(new fn_0049ee70(self));
+                r = (u32)new fn_0049ee70(self);
                 *(u32 *)(self + 8) = r;
                 if (!r) {
                     {
@@ -75,7 +75,7 @@ fn_005837c0_00583a00::fn_005837c0_00583a00(u16 arg, u32 value)
                         split_path(european_cup_source, 0, 0, file_name_3, file_type_4);
                         print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x89);
                         show_message(error_title, message_text, 0);
-                        *(u32 *)&left_button_down = 0;
+                        left_button_down = 0;
                     }
                     return;
                 } else {

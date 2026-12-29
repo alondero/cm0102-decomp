@@ -29,8 +29,8 @@ u32 open_news_contract_talks(Person *person, u32 type)
     club = (Person *)(*(u32 *)g_00ae23bc + index * 110u);
     receiver = *(u32 *)g_00de1f54;
     pointer = ((TransferManager *)receiver)->get_offer_slot(first);
-    record = (TransferOffer *)*(u32 *)pointer;
-    if (record->field_24 == second && *(u8 *)&record->status != 3) {
+    record = (TransferOffer *)pointer->id;
+    if (record->field_24 == second && (u8)record->status != 3) {
         result = here::fn_004dd0f0((u32)club, (u32)pointer, 1, 0);
     } else {
         result = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0);

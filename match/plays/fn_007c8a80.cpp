@@ -22,7 +22,7 @@ fn_007c8a80_007c8d50::fn_007c8a80_007c8d50(s16 year, s32 competition)
     self->field_50 = 31;
     if (self->load_stored_league(1) != 0) {
         if ((s32)self->current_stage >= 1) {
-            *(s32 *)(*(s32 *)(self->child_stages + 4) + 163) = (u32)compare_top_division_first;
+            ((League *)*(s32 *)(self->child_stages + 4))->field_a3 = (u32)compare_top_division_first;
         }
     } else {
         self->group_index = -1;
@@ -45,7 +45,7 @@ fn_007c8a80_007c8d50::fn_007c8a80_007c8d50(s16 year, s32 competition)
             REPORT_ERROR(pol_first_source, 105);
             return;
         }
-        results = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+        results = (CompStats *)new fn_0049ee70((s32)self);
         self->stats = results;
         if (results == 0) {
             REPORT_ERROR(pol_first_source, 112);

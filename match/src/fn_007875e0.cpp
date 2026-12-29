@@ -12,7 +12,7 @@ u32 __stdcall fn_007875e0(u32 club)
     if (!value) {
         return 0;
     }
-    value = get_acting_manager((Club *)(u8 *)club);
+    value = get_acting_manager((Club *)club);
     service = (HumanManager *)*(u32 *)g_00b63c98;
     service->get_holiday_value(value);
     return 1;

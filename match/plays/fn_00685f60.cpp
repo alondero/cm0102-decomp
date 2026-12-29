@@ -92,9 +92,9 @@ void League::add_result_to_table(s32 match, s32 table, s16 team_count, s32 mark_
     value_4 = -1;
     competition = this->competition;
     if (competition != 0) {
-        text = (char *)(g_00adadfc);
+        text = (char *)g_00adadfc;
         if (text != 0) {
-            league = (League *)((s32 *)text)[*(s32 *)competition];
+            league = (League *)((s32 *)text)[competition->id];
             if (league->stage_type != 2) {
                 league = this;
             }
@@ -183,7 +183,7 @@ L5_l:;
             if (league == 0) {
                 league = this;
             }
-            *(s16 *)&staff_contracts_2->start_year += ((V90_0 *)(s32)league)->call(*(s32 *)(match + 28), match);
+            staff_contracts_2->start_year += ((V90_0 *)league)->call(*(s32 *)(match + 28), match);
             value_59 = value_60;
         }
         if (value_59 > -1) {
@@ -204,7 +204,7 @@ L5_l:;
             if (league == 0) {
                 league = this;
             }
-            *(s16 *)(value_53 + 53) += ((V90_0 *)(s32)league)->call(*(s32 *)(match + 32), match);
+            *(s16 *)(value_53 + 53) += ((V90_0 *)league)->call(*(s32 *)(match + 32), match);
             row_2 = value_22;
         }
     } else {
@@ -221,7 +221,7 @@ L5_l:;
                     if (league == 0) {
                         league = this;
                     }
-                    *(s16 *)&staff_contracts->start_year += ((V90_0 *)(s32)league)->call(*(s32 *)(match + 28), match);
+                    staff_contracts->start_year += ((V90_0 *)league)->call(*(s32 *)(match + 28), match);
                 }
                 if ((s16)row > -1) {
                     *(s8 *)(table + (s16)row * 59 + 48) += 1;
@@ -249,7 +249,7 @@ L5_l:;
                         if (league == 0) {
                             league = this;
                         }
-                        *(s16 *)(value_45 + 53) += ((V90_0 *)(s32)league)->call(*(s32 *)(match + 32), match);
+                        *(s16 *)(value_45 + 53) += ((V90_0 *)league)->call(*(s32 *)(match + 32), match);
                     }
                     row_2 = value_19;
                     if (mark_decided != 0) {
@@ -273,7 +273,7 @@ L5_l:;
                     if (league == 0) {
                         league = this;
                     }
-                    *(s16 *)(value_41 + 39) += ((V90_0 *)(s32)league)->call(*(s32 *)(match + 28), match);
+                    *(s16 *)(value_41 + 39) += ((V90_0 *)league)->call(*(s32 *)(match + 28), match);
                 }
                 if ((s16)row > -1) {
                     *(s8 *)(table + (s16)row * 59 + 48) += 1;
@@ -306,7 +306,7 @@ L5_l:;
                     if (league == 0) {
                         league = this;
                     }
-                    match_official_2->field_35 += ((V90_0 *)(s32)league)->call(*(s32 *)(match + 32), match);
+                    match_official_2->field_35 += ((V90_0 *)league)->call(*(s32 *)(match + 32), match);
                 }
                 row_2 = value_14;
                 if (mark_decided != 0) {

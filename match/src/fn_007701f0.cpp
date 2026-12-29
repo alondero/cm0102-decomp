@@ -33,11 +33,11 @@ Club *NationalTeams::add_withdrawal_news(Person *person, Nation *nation, s8 squa
 L7_l:;
     ;
     Message news(34, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(0, person->id);
     ((NewsObject *)&news)->set_value(1, person->first_name->id);
     ((NewsObject *)&news)->set_value(2, person->second_name->id);
     ((NewsObject *)&news)->set_value(3, person->common_name->id);
-    ((NewsObject *)&news)->set_value(4, *(s32 *)team);
+    ((NewsObject *)&news)->set_value(4, team->id);
     ((NewsObject *)&news)->set_value(5, is_youth);
     if (((Injury *)*(s32 *)g_00b63d28)->get_current_injury(person) != 0) {
         ((NewsObject *)&news)->set_value(6, ((T *)*(s32 *)g_00b63d28)->get_injury_category(*(s8 *)((Injury *)*(s32 *)g_00b63d28)->get_current_injury(person)));
@@ -48,7 +48,7 @@ L7_l:;
     ((NewsObject *)&news)->set_value(8, here::fn_0053c590((s32)team, squad_mask, 0));
     ((NewsObject *)&news)->set_value(9, extra_value);
     ((NewsObject *)&news)->set_value(10, squad_type);
-    ((NewsObject *)&news)->set_value(11, *(s32 *)nation);
+    ((NewsObject *)&news)->set_value(11, nation->id);
     if (is_managed_by_human(team, 0, 1, 0, 0) != 0) {
         result = ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, team);
     } else {

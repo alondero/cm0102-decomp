@@ -2,10 +2,10 @@
 
 TeamAward *TeamAward::delete_team_award(u32 flags)
 {
-    u32 self = (u32)this;
-    ((TeamAward *)self)->destroy_team_award();
+    TeamAward *self = this;
+    self->destroy_team_award();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (TeamAward *)self;
+    return self;
 }

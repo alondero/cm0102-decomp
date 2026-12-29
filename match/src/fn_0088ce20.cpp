@@ -39,7 +39,7 @@ fn_0088ce20::~fn_0088ce20()
     edi_v = (char *)*(u32 *)((u8 *)self + 0x08);
     if (edi_v != 0) {
         ((T *)edi_v)->fn_0049f450();
-        delete_object((s32)(void *)edi_v);
+        delete_object((s32)edi_v);
     }
     value = *(u32 *)((u8 *)self + 0xb2);
     if (value != 0) {
@@ -49,7 +49,7 @@ fn_0088ce20::~fn_0088ce20()
         elem = ((u32 *)*(u32 *)((u8 *)self + 0x0c))[i];
         if (elem != 0) {
             u32 vt = *(u32 *)elem;
-            ((V0_0 *)(void *)elem)->call(1);
+            ((V0_0 *)elem)->call(1);
         }
     }
     u32 arr = *(u32 *)((u8 *)self + 0x0c);

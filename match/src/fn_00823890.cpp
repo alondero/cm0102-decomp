@@ -10,9 +10,9 @@ void open_game_settings_screen(s32 mode)
 {
     u32 eax_result = 0;
     if (screens.open_page((u32)draw_game_settings, (char *)(u32)run_game_settings_input, 1, 0, 0) != 0) {
-        u32 result = (u32)(new fn_005d7ad0((u8 *)game_settings));
-        screens.set_page_value(0, (s32)(s8 *)result, 0);
-        eax_result = screens.set_page_value(1, (s32)(s8 *)mode, 0);
+        GameConfig *result = (GameConfig *)new fn_005d7ad0((u8 *)game_settings);
+        screens.set_page_value(0, (s32)result, 0);
+        eax_result = screens.set_page_value(1, (s32)mode, 0);
     }
     eax_result;
 }

@@ -23,7 +23,7 @@ u32 NewsObject::mark_news_read(Person *person, s32 news_id, s32 include_others)
         REPORT_ERROR(news_source, 0x2360);
         return 0;
     }
-    s32 human_index = *(s32 *)person - person_count + 16;
+    s32 human_index = person->id - person_count + 16;
     if (human_index < 0) {
         REPORT_ERROR(news_source, 0x236b);
         return 0;
@@ -33,7 +33,7 @@ u32 NewsObject::mark_news_read(Person *person, s32 news_id, s32 include_others)
     entry = (s32 *)entry_offset;
     if (*(s32 *)entry_offset != -1) {
         do {
-            item = (NewsObject2 *)(*entry * 223 + i * 223 + *(s32 *)this);
+            item = (NewsObject2 *)(*entry * 223 + i * 223 + (s32)this->field_0);
             if (item->news_id == news_id && item->is_read == 0) {
                 if (item->get_news_action(person, text_buffer, 2000, (u32)&frame.value) != 2) {
                     item->is_read = 1;

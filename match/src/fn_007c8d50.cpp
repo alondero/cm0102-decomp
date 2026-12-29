@@ -17,7 +17,7 @@ fn_007c8d50::~fn_007c8d50()
     void *self = (void *)this;
     char *field;
     CompStats *edi;
-    ((League *)self)->free_table((NewsObject2 *)(u8 *)0);
+    ((League *)self)->free_table((NewsObject2 *)0);
     field = (char *)*(u32 *)((u8 *)self + 0xee);
     if (field != 0) {
         free_memory((s32)field);
@@ -30,6 +30,6 @@ fn_007c8d50::~fn_007c8d50()
     edi = (CompStats *)*(u32 *)((u8 *)self + 0x08);
     if (edi != 0) {
         ((T *)edi)->fn_0049f450();
-        delete_object((s32)(void *)edi);
+        delete_object((s32)edi);
     }
 }

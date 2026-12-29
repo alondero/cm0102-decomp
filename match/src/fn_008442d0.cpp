@@ -2,10 +2,10 @@
 
 u8 ContractManager::clear_contract_flag_two(Person *argument)
 {
-    u32 unused_this = (u32)this;
+    ContractManager *unused_this = this;
     Person *result;
-    u32 self = (u32)contract_manager_2;
-    result = ((ContractManager *)self)->find_contract(argument);
+    ContractManager *self = contract_manager_2;
+    result = self->find_contract(argument);
     if (!result) {
         return 0;
     }

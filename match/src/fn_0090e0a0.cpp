@@ -41,8 +41,8 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
     }
     person = (Person *)(*(s32 *)g_00ae23bc + person_id * 110);
     player = &players[player_id];
-    base_year = *(u16 *)&game_year / 3 * 3;
-    *(s32 *)person = person_id;
+    base_year = (u16)game_year / 3 * 3;
+    person->id = person_id;
     if (club->nation != 0) {
         person->first_name = pick_first_name(club->nation);
         person->second_name = pick_second_name(club->nation);
@@ -64,7 +64,7 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
     }
     person->year_of_birth = get_age_on_date(person, (u32)&game_date);
     person->nation = club->nation;
-    club_id = *(s32 *)club;
+    club_id = club->id;
     if (club_id != ATHLETIC_CLUB_DE_BILBAO && club_id != ATHLETIC_CLUB_DE_BILBAO_B && club_id != REAL_SOCIEDAD_C_F && club_id != REAL_SOCIEDAD_C_F_B && club_id != C_D_ALAVES) {
         person->second_nation = 0;
     } else {
@@ -211,7 +211,7 @@ L60_l:;
     }
     player->current_ability = ability;
     player->potential_ability = ability;
-    *(s32 *)player = player_id;
+    player->id = player_id;
     player->home_reputation = 0;
     player->current_reputation = 0;
     player->world_reputation = 0;

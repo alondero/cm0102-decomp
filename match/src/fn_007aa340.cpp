@@ -18,7 +18,7 @@ void PlayerRegen::send_retirement_announcement(Person *person, s8 reason)
             }
         }
         Message message(3003, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&message)->set_value(0, person->id);
         ((NewsObject *)&message)->set_value(1, person->first_name->id);
         ((NewsObject *)&message)->set_value(2, person->second_name->id);
         ((NewsObject *)&message)->set_value(3, person->common_name->id);

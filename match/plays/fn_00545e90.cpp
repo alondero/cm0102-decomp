@@ -29,7 +29,7 @@ u16 get_club_standing_for_person(Club *club, Person *person)
     if (division == 0) {
         return club->reputation;
     }
-    competition = *(s32 *)(g_00adadfc + *(s32 *)division * 4);
+    competition = *(s32 *)(g_00adadfc + division->id * 4);
     if (competition != 0 && division->reputation * 500 > club->reputation) {
         club_record = ((CompStats *)*(s32 *)(competition + 8))->find_club_record(club);
         if (club_record == 0) {

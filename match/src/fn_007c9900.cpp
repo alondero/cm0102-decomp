@@ -9,7 +9,7 @@ void League::create_championship_group()
     s32 value_2;
     Club *club;
     club = 0;
-    s32 fixtures = ((V3c_0 *)(s32)this)->call(0, (u32)&value, (u32)&value_2, 0);
+    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
     s32 teams = allocate(this->team_count * 4);
     if (teams == 0) {
         REPORT_ERROR(pol_first_source, 550);
@@ -23,7 +23,7 @@ void League::create_championship_group()
         } while (i < this->team_count);
         club = 0;
     }
-    *(s32 *)this->child_stages = (s32)(u32)(new fn_0068b100((s32)this, this->team_count, teams, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, (s32)club, value_2, this->field_51, 1, (s32)club, this->field_d9, -1, (s32)club, 2));
+    *(s32 *)this->child_stages = (s32)new fn_0068b100((s32)this, this->team_count, teams, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, (s32)club, value_2, this->field_51, 1, (s32)club, this->field_d9, -1, (s32)club, 2);
     if (*(s32 *)this->child_stages == (s32)club) {
         REPORT_ERROR(pol_first_source, 568);
         return;

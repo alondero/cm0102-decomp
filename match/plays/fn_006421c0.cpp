@@ -17,8 +17,8 @@ void League::relegate_to_regional_groups()
     Club *club_2;
     Nation *nation;
     Competition *division;
-    text = (char *)(g_00adadfc);
-    s32 value = ((s32 *)text)[ITALIAN_SERIE_C2_A];
+    text = (char *)g_00adadfc;
+    WcAsiaLeague *value = (WcAsiaLeague *)((s32 *)text)[ITALIAN_SERIE_C2_A];
     wc_asia_league_2 = (WcAsiaLeague *)((s32 *)text)[ITALIAN_SERIE_C2_B];
     s32 count = 0;
     wc_asia_league = (WcAsiaLeague *)((s32 *)text)[ITALIAN_SERIE_C2_C];
@@ -32,7 +32,7 @@ void League::relegate_to_regional_groups()
         division = club_2->division;
         if (division != 0) {
             nation = club_2->nation;
-            if (nation != 0 && *(s32 *)division == ITALIAN_SERIE_D && *(s32 *)nation == ITALY) {
+            if (nation != 0 && division->id == ITALIAN_SERIE_D && nation->id == ITALY) {
                 ((s32 *)candidates)[(s16)count++] = (s32)club_2;
             }
         }
@@ -44,11 +44,11 @@ void League::relegate_to_regional_groups()
             move_club_to_division(*club, &competitions[ITALIAN_SERIE_C2_A], 1);
             club++;
         }
-        s32 value_2 = *(s16 *)(value + 62);
+        s32 value_2 = value->team_count;
         for (s32 j = 0; j < value_2; j++) {
-            if (*(s8 *)(((WcAsiaLeague *)value)->get_team_entry(j) + 55) == 3) {
+            if (*(s8 *)(value->get_team_entry(j) + 55) == 3) {
                 competition_3 = &competitions[ITALIAN_SERIE_D];
-                relegate_club((Club *)*(s32 *)((WcAsiaLeague *)value)->get_team_entry(j), competition_3, 1);
+                relegate_club((Club *)*(s32 *)value->get_team_entry(j), competition_3, 1);
             }
             if (*(s8 *)(wc_asia_league_2->get_team_entry(j) + 55) == 3) {
                 competition_2 = &competitions[ITALIAN_SERIE_D];

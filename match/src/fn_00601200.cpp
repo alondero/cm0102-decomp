@@ -35,12 +35,12 @@ s32 HumanManager::set_squad_order_entry(s8 slot, Person *player, s32 manager)
                 return result_2;
             }
             s32 value_2 = value * 0xa6ef;
-            s8 value_3 = *(s8 *)(*(s32 *)this + value_2 + 0x9a69);
+            s8 value_3 = *(s8 *)(this->field_0 + value_2 + 0x9a69);
             if (value_3 == 1) {
                 value_3 = 0;
             }
-            s32 result_3 = *(s32 *)this + value_3 * 0x1ecd + slot * 4;
-            *(s32 *)(result_3 + value_2 + 0x1e05) = *(s32 *)player;
+            s32 result_3 = this->field_0 + value_3 * 0x1ecd + slot * 4;
+            *(s32 *)(result_3 + value_2 + 0x1e05) = player->id;
             return result_3;
         }
         {

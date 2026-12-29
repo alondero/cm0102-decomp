@@ -12,7 +12,7 @@ extern "C" u32 fn_0094968f()
     if (g_00ad6d68 == -1) {
         small_heap_list_2 = (char **)small_heap_list;
     } else {
-        small_heap_list_2 = (char **)((*(s32 (__stdcall **)(s32, s32, s32))g_00967154)(*(s32 *)g_00de4400, 0, 0x2020));
+        small_heap_list_2 = (char **)(*(s32 (__stdcall **)(s32, s32, s32))g_00967154)(*(s32 *)g_00de4400, 0, 0x2020);
         if (small_heap_list_2 == 0) {
             return 0;
         }
@@ -41,7 +41,7 @@ extern "C" u32 fn_0094968f()
             small_heap_list_2[2] = (char *)name;
             s32 count = 0;
             do {
-                *(s32 *)name = count < 16 ? 240 : -1;
+                name->id = count < 16 ? 240 : -1;
                 s32 name_2 = (s32)name->name;
                 *(s32 *)name_2 = 241;
                 count++;

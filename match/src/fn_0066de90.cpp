@@ -43,11 +43,11 @@ void KorSuperCup::start_new_season_2()
         REPORT_ERROR(kor_super_cup_source, 308);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(kor_super_cup_source, 315);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(kor_super_cup_source, 322);
         return;
     }

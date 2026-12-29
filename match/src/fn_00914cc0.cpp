@@ -10,42 +10,42 @@ struct T {
 
 fn_00914cc0::~fn_00914cc0()
 {
-    s32 self = (s32)this;
+    WcConcacafCup *self = (WcConcacafCup *)this;
     char frame[12];
     char *compstats;
-    s32 draw_block = *(s32 *)(self + 167);
+    s32 draw_block = self->entrant_records;
     if (draw_block != 0) {
         free_memory(draw_block);
     }
-    s32 round_table = *(s32 *)(self + 163);
+    s32 round_table = self->field_a3;
     if (round_table != 0) {
         free_memory(round_table);
     }
-    if (*(s32 *)(self + 173) != 0) {
-        for (s32 i = 0; i < *(s16 *)(self + 60); i++) {
-            s32 ties = ((s32 *)*(s32 *)(self + 173))[i];
+    if (self->rounds != 0) {
+        for (s32 i = 0; i < self->field_3c; i++) {
+            s32 ties = ((s32 *)self->rounds)[i];
             if (ties != 0) {
                 free_memory(ties);
             }
         }
-        free_memory(*(s32 *)(self + 173));
+        free_memory(self->rounds);
     }
-    for (s32 j = 0; j <= *(s32 *)(self + 48); j++) {
-        s32 stage = ((s32 *)*(s32 *)(self + 12))[j];
+    for (s32 j = 0; j <= self->current_stage; j++) {
+        s32 stage = ((s32 *)self->stages)[j];
         if (stage != 0) {
             ((V0_0 *)stage)->call(1);
         }
     }
-    s32 stages = *(s32 *)(self + 12);
+    s32 stages = self->stages;
     if (stages != 0) {
         free_memory(stages);
-        *(s32 *)(self + 12) = 0;
+        self->stages = 0;
     }
-    s32 entrant_block = *(s32 *)(self + 178);
+    s32 entrant_block = (s32)self->entrant_list;
     if (entrant_block != 0) {
         free_memory(entrant_block);
     }
-    compstats = (char *)*(s32 *)(self + 8);
+    compstats = (char *)self->statistics;
     if (compstats != 0) {
         ((T *)compstats)->fn_0049f450();
         delete_object((s32)compstats);

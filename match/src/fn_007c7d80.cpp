@@ -30,7 +30,7 @@ fn_007c7d80_007c7f70::fn_007c7d80_007c7f70(u16 year, u32 competition)
     *(u8 *)(self + 0x4a) = 3;
     *(u8 *)(self + 0x50) = 0x1f;
     *(u8 *)(self + 0xb1) = 0;
-    if (!((Cup2 *)(s32 *)self)->load_from_disk(1)) {
+    if (!((Cup2 *)self)->load_from_disk(1)) {
         if (!((PolCup *)self)->pick_cup_entrants()) {
             {
                 char file_name[256];
@@ -38,7 +38,7 @@ fn_007c7d80_007c7f70::fn_007c7d80_007c7f70(u16 year, u32 competition)
                 split_path(pol_cup_source, 0, 0, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x44);
                 show_message(error_title, message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return;
         } else {
@@ -52,11 +52,11 @@ fn_007c7d80_007c7f70::fn_007c7d80_007c7f70(u16 year, u32 competition)
                     split_path(pol_cup_source, 0, 0, file_name_1, file_type_2);
                     print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x52);
                     show_message(error_title, message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 return;
             } else {
-                v = (u32)(new fn_0049ee70(self));
+                v = (u32)new fn_0049ee70(self);
                 *(u32 *)(self + 8) = v;
                 if (!v) {
                     {
@@ -65,7 +65,7 @@ fn_007c7d80_007c7f70::fn_007c7d80_007c7f70(u16 year, u32 competition)
                         split_path(pol_cup_source, 0, 0, file_name_3, file_type_4);
                         print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x59);
                         show_message(error_title, message_text, 0);
-                        *(u32 *)&left_button_down = 0;
+                        left_button_down = 0;
                     }
                     return;
                 } else {

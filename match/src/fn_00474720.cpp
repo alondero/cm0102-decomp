@@ -23,10 +23,10 @@ u32 open_tournament_invite(Person *first_arg, u32 second_arg)
     u32 receiver = *(u32 *)g_00b7431c;
     u32 result = ((NewsObject *)receiver)->find_news(first, second, (NewsObject2 *)&o_work_4);
     if (result == 0) {
-        split_path(club_screens_source, 0, 0, (char *)(u8 *)&work__1e4, (char *)(u8 *)&work__e4);
+        split_path(club_screens_source, 0, 0, (char *)&work__1e4, (char *)&work__e4);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__1e4, (u8 *)&work__e4, 0x37cfu);
         result = show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
         return result;
     }
     u32 selected = ((NewsObject *)&o_work_4)->get_value(1);

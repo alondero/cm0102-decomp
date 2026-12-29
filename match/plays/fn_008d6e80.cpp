@@ -33,7 +33,7 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
     char *v3;
     Club *v4;
     Club *v5;
-    s32 v6;
+    Club *v6;
     s32 v7;
     s32 v8;
     s8 v9;
@@ -69,14 +69,14 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
     Person *v39;
     v36 = 14;
     v2 = ((NewsObject *)a1)->get_value(0);
-    v6 = ((NewsObject *)a1)->get_value(4);
+    v6 = (Club *)((NewsObject *)a1)->get_value(4);
     v14 = ((NewsObject *)a1)->get_value(11);
     v8 = v14;
     if (v14 == 1) {
         v12 = ((NewsObject *)a1)->get_value(6);
         v39 = (Person *)((NewsObject *)a1)->get_value(7);
-        v13 = (TransferManager *)(g_00de1f54);
-        v11 = (TransferOffer **)*(s32 *)v13;
+        v13 = (TransferManager *)g_00de1f54;
+        v11 = (TransferOffer **)v13->field_0;
         if (v12 < v13->offer_total) {
             v11 = &v11[v12];
         }
@@ -87,7 +87,7 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
                 v8 = (u8)v9;
                 ((NewsObject *)(T *)g_00b7431c)->set_news_value((Person *)*(s32 *)((u32)page_managers + current_page * 768), a1->news_id, 11, v9, 0);
             }
-        } else if (v10 != 0 && v2 == (s32)v10->person_id && v6 == (s32)v10->buying_club_id) {
+        } else if (v10 != 0 && v2 == (s32)v10->person_id && v6 == v10->buying_club_id) {
             v8 = 0;
             ((NewsObject *)(T *)g_00b7431c)->set_news_value((Person *)*(s32 *)((u32)page_managers + current_page * 768), a1->news_id, 11, 0, 0);
         } else {
@@ -174,9 +174,9 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
         v24 = v25 * 581;
         a3->set_text(text_buffer);
         if ((s8)v8 == 3) {
-            format_text(text_buffer, g_00a9439c, clubs[v6].short_name_gender, clubs[v6].short_name_gender, clubs[v6].short_name);
+            format_text(text_buffer, g_00a9439c, clubs[(s32)v6].short_name_gender, clubs[(s32)v6].short_name_gender, clubs[(s32)v6].short_name);
         } else if ((s8)v8 == 0) {
-            format_text(text_buffer, g_00a94360, clubs[v6].short_name_gender, clubs[v6].short_name_gender, clubs[v6].short_name);
+            format_text(text_buffer, g_00a94360, clubs[(s32)v6].short_name_gender, clubs[(s32)v6].short_name_gender, clubs[(s32)v6].short_name);
         } else {
             text_buffer[0] = 0;
             goto L50_l;
@@ -186,7 +186,7 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
         }
     L50_l:;
         ;
-        a3->add_replacement(clubs[v6].short_name, 2005, (s32)&clubs[v6]);
+        a3->add_replacement(clubs[(s32)v6].short_name, 2005, (s32)&clubs[(s32)v6]);
         a3->add_replacement(&clubs->short_name[v24], 2005, (s32)clubs + v24);
         v20 = v2 * 110;
         if (matches_person_identity((Person *)(v20 + *(s32 *)g_00ae23bc), v23, v22, v21, 0) != 0) {
@@ -214,7 +214,7 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
         format_name_by_indexes(v5, v4, v3, frame.text_9c, 300, 5, v2);
         format_text(text_buffer, g_00a94304, clubs[v7].short_name_gender, clubs[v7].short_name_gender, clubs[v7].short_name, frame.text_9c);
         a3->set_text(text_buffer);
-        a3->add_replacement(clubs[v6].short_name, 2005, (s32)&clubs[v6]);
+        a3->add_replacement(clubs[(s32)v6].short_name, 2005, (s32)&clubs[(s32)v6]);
         v1 = v2 * 110;
         if (matches_person_identity((Person *)(v1 + *(s32 *)g_00ae23bc), v5, v4, v3, 0) != 0) {
             a3->add_replacement(frame.text_9c, 2007, v1 + *(s32 *)g_00ae23bc);

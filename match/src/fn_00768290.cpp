@@ -2,10 +2,10 @@
 
 NationAwards *NationAwards::init_nation_awards()
 {
-    u32 self = (u32)this;
-    *(u32 *)self = (u32)g_0096da10;
-    *(u32 *)(self + 4u) = 0;
-    *(u16 *)(self + 8u) = 0;
-    *(u32 *)(self + 10u) = 0;
-    return (NationAwards *)self;
+    NationAwards *self = this;
+    self->field_0 = g_0096da10;
+    self->awards = 0;
+    self->field_8 = 0;
+    self->field_a = 0;
+    return self;
 }

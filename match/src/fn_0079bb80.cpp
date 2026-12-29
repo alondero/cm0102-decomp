@@ -60,7 +60,7 @@ u8 OfficialsManager::save_officials(char *save_file)
         flush_buffered((u32)&file_handle);
         return 0;
     }
-    if (write_buffered((char *)*(s32 *)this, 17, official_count_2, (char *)file_handle) != official_count) {
+    if (write_buffered(this->field_0, 17, official_count_2, (char *)file_handle) != official_count) {
         {
             char file_name_5[256];
             {

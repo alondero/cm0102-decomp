@@ -36,13 +36,13 @@ s32 create_scottish_comps(s32 nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    *(s32 *)*(s32 *)(nation + 16) = (s32)(u32)(new fn_007f0b80(year, (s32)&competitions[SCOTTISH_PREMIER_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)(u32)(new fn_007edfc0(year, (s32)&competitions[SCOTTISH_FIRST_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)(u32)(new fn_007f3250(year, (s32)&competitions[SCOTTISH_SECOND_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)(u32)(new fn_007f41f0(year, (s32)&competitions[SCOTTISH_THIRD_DIVISION]));
-    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)(u32)(new fn_007ed310(year, (s32)&competitions[SCOTTISH_CUP]));
-    *(s32 *)(*(s32 *)(nation + 16) + 20) = (s32)(u32)(new fn_007ef9e0(year, (s32)&competitions[SCOTTISH_LEAGUE_CUP]));
-    *(s32 *)(*(s32 *)(nation + 16) + 24) = (s32)(u32)(new fn_007ec980(year, (s32)&competitions[SCOTTISH_LEAGUE_CHALLENGE_CUP]));
+    *(s32 *)*(s32 *)(nation + 16) = (s32)new fn_007f0b80(year, (s32)&competitions[SCOTTISH_PREMIER_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 4) = (s32)new fn_007edfc0(year, (s32)&competitions[SCOTTISH_FIRST_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 8) = (s32)new fn_007f3250(year, (s32)&competitions[SCOTTISH_SECOND_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 12) = (s32)new fn_007f41f0(year, (s32)&competitions[SCOTTISH_THIRD_DIVISION]);
+    *(s32 *)(*(s32 *)(nation + 16) + 16) = (s32)new fn_007ed310(year, (s32)&competitions[SCOTTISH_CUP]);
+    *(s32 *)(*(s32 *)(nation + 16) + 20) = (s32)new fn_007ef9e0(year, (s32)&competitions[SCOTTISH_LEAGUE_CUP]);
+    *(s32 *)(*(s32 *)(nation + 16) + 24) = (s32)new fn_007ec980(year, (s32)&competitions[SCOTTISH_LEAGUE_CHALLENGE_CUP]);
     Date date(20, 5, 2001, -1);
     *(s16 *)(nation + 21) = date.day;
     *(s16 *)(nation + 27) = 2001;

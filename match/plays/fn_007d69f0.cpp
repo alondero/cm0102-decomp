@@ -58,7 +58,7 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
     char *text_6;
     char *text_7;
     u32 count_7;
-    s32 value_14;
+    Club *value_14;
     char *text_8;
     u32 count_8;
     s8 arguments_2;
@@ -78,7 +78,7 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
     u32 date_length;
     Date *o_frame_d8_2;
     List list;
-    ((T *)fixture_manager)->collect_club_fixtures(*(s16 *)&print_start_date, print_year, *(s16 *)&print_end_date, g_00b7435a, *(s32 *)club, (u32)&list, -1, -2, (s8)(competitive_only == 0));
+    ((T *)fixture_manager)->collect_club_fixtures(*(s16 *)&print_start_date, print_year, *(s16 *)&print_end_date, g_00b7435a, club->id, (u32)&list, -1, -2, (s8)(competitive_only == 0));
     here::fn_00669630(print_year, (s32)club, (u32)frame.out, 200);
     format_text(print_line, g_00a78ed8, frame.out);
     print_to_file((s32)file, g_00a78950);
@@ -93,7 +93,7 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
     print_to_file((s32)file, line_break);
     print_to_file((s32)file, g_00a78e04);
     print_to_file((s32)file, line_break);
-    screen = (TacticsScreens2 *)(u32)(new New0);
+    screen = (TacticsScreens2 *)new New0;
     if (screen == 0) {
         REPORT_ERROR(printouts_source, 706);
         result = 0;
@@ -276,8 +276,8 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
                 strcat(print_line, text_8);
                 strcat(print_line, g_00a78880);
                 if (*(s8 *)(fixture + 67) > -1) {
-                    value_14 = *(s32 *)(fixture + 8);
-                    if (value_14 > -1 && ((MatchStats *)match_stats)->matches_index_entry(value_14, *(s32 *)(fixture + 12), *(s32 *)(fixture + 16), *(s16 *)(fixture + 42), *(s16 *)(fixture + 40)) != 0 && ((MatchStats *)match_stats)->read_match_record_2((Club *)*(s32 *)(fixture + 8), (s32)screen) != 0) {
+                    value_14 = (Club *)*(s32 *)(fixture + 8);
+                    if ((s32)value_14 > -1 && ((MatchStats *)match_stats)->matches_index_entry((s32)value_14, *(s32 *)(fixture + 12), *(s32 *)(fixture + 16), *(s16 *)(fixture + 42), *(s16 *)(fixture + 40)) != 0 && ((MatchStats *)match_stats)->read_match_record_2((Club *)*(s32 *)(fixture + 8), (s32)screen) != 0) {
                         print_to_text(frame.out, g_0098c11c, screen->attendance);
                         if ((u32)frame.out != 0) {
                             count_7 = strlen(frame.out);
@@ -303,8 +303,8 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
                         strcat(print_line, text_7);
                         strcat(print_line, g_00a78880);
                         value_2 = strlen(print_line);
-                        value_10 = *(s32 *)club;
-                        value_9 = *(s32 *)screen;
+                        value_10 = club->id;
+                        value_9 = screen->field_0;
                         value_7 = value_10 != value_9;
                         count = 0;
                         value_8 = value_10 != value_9;

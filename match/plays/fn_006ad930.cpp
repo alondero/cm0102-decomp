@@ -20,11 +20,11 @@ void ManagerManager::post_job_application_news(Person *person, Club *club, s8 ki
         REPORT_ERROR(manager_manager_source, 0x5cd2);
     } else {
         Message message(0x178f, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&message)->set_value(0, person->id);
         ((NewsObject *)&message)->set_value(1, person->first_name->id);
         ((NewsObject *)&message)->set_value(2, person->second_name->id);
         ((NewsObject *)&message)->set_value(3, person->common_name->id);
-        ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&message)->set_value(4, club->id);
         ((NewsObject *)&message)->set_value(5, kind);
         ((NewsObject *)&message)->set_value(6, stage);
         ((NewsObject *)&message)->set_value(7, outcome);

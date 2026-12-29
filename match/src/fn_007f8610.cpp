@@ -14,9 +14,9 @@ PlayerSearch2 *ScoutManager::find_search_report(Person *person)
             s8 i = 0;
             while (i < 10) {
                 s32 club_id = get_scout_search(i, manager)->club_index;
-                if (club_id == *(s32 *)person->club && get_scout_search(i, manager)->club_report != 0) {
-                    s32 report = (s32)get_scout_search(i, manager)->club_report;
-                    return ((PlayerSearch *)report)->get_player_form(person, 0);
+                if (club_id == person->club->id && get_scout_search(i, manager)->club_report != 0) {
+                    PlayerSearch *report = (PlayerSearch *)get_scout_search(i, manager)->club_report;
+                    return report->get_player_form(person, 0);
                 }
                 i++;
             }

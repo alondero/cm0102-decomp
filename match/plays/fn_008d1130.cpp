@@ -116,8 +116,8 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
     s32 value_37;
     Club *clubs_2;
     s32 item_2;
-    s32 value_38;
-    s32 offer_id;
+    TransferOffer *value_38;
+    Person *offer_id;
     s8 value_39;
     LinkedList *linked_list;
     Club *linked_club;
@@ -152,7 +152,7 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
         }
     }
     if ((s8)(mask & 4) != 0) {
-        if (contract_manager_2->find_second_contract(person_2) != 0 && (buying_club == 0 || *(s32 *)(contract_manager_2->find_second_contract(person_2) + 4) != *(s32 *)buying_club)) {
+        if (contract_manager_2->find_second_contract(person_2) != 0 && (buying_club == 0 || *(s32 *)(contract_manager_2->find_second_contract(person_2) + 4) != buying_club->id)) {
             linked_club = get_linked_club(person_2->club, (Person *)&out_info, 1);
             if (linked_club != 0 && out_info == 0) {
                 ((s32 *)out_clubs)[count_2] = (s32)linked_club;
@@ -162,15 +162,15 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
             count_2++;
             count_3 = count_2;
         }
-        linked_list = (LinkedList *)*(s32 *)offer_2;
+        linked_list = offer_2->field_0;
         if (linked_list != 0) {
             linked_list->field_a = linked_list->field_2;
-            item_2 = ((LinkedList *)*(s32 *)offer_2)->next_item();
+            item_2 = offer_2->field_0->next_item();
             if (item_2 != 0) {
                 do {
-                    offer_id = *(s32 *)item_2;
-                    value_38 = ((s32 *)*(s32 *)this)[offer_id];
-                    value_39 = *(s8 *)(value_38 + 44);
+                    offer_id = (Person *)*(s32 *)item_2;
+                    value_38 = (TransferOffer *)((s32 *)this->field_0)[(s32)offer_id];
+                    value_39 = value_38->status;
                     if (value_39 != 2 && value_39 != 3 && value_39 != 20) {
                         if (value_39 != 15) {
                             if (value_39 != 16 && value_39 != 4) {
@@ -185,28 +185,28 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
                     }
                 L29_l:;
                     ;
-                    if (*(u8 *)(value_38 + 46) >= 3) {
+                    if ((u8)value_38->refusal_count >= 3) {
                         goto L35_l;
                     }
                 L30_l:;
                     ;
-                    if (offer_id != (s32)offer_2->offer_id && ((T *)g_00b7431c)->fn_007875e0((s32)&clubs[*(s32 *)(value_38 + 8)]) != 0) {
+                    if (offer_id != offer_2->offer_id && ((T *)g_00b7431c)->fn_007875e0((s32)&clubs[(s32)value_38->buying_club_id]) != 0) {
                         if (count_2 >= max_clubs) {
                             REPORT_ERROR(transfer_manager_source, 0x3936);
                         } else {
-                            ((s32 *)out_clubs)[count_2++] = (s32)&clubs[*(s32 *)(((s32 *)*(s32 *)this)[*(s32 *)item_2] + 8)];
+                            ((s32 *)out_clubs)[count_2++] = (s32)&clubs[(s32)((TransferOffer *)((s32 *)this->field_0)[*(s32 *)item_2])->buying_club_id];
                         }
                     }
                 L35_l:;
                     ;
-                    item_2 = ((LinkedList *)*(s32 *)offer_2)->next_item();
+                    item_2 = offer_2->field_0->next_item();
                 } while (item_2 != 0);
                 count_3 = count_2;
             }
         }
     }
     if ((s8)(mask & 8) != 0) {
-        if (person_2->club != 0 && contract_manager_2->find_second_contract(person_2) != 0 && (buying_club == 0 || *(s32 *)(contract_manager_2->find_second_contract(person_2) + 4) != *(s32 *)buying_club)) {
+        if (person_2->club != 0 && contract_manager_2->find_second_contract(person_2) != 0 && (buying_club == 0 || *(s32 *)(contract_manager_2->find_second_contract(person_2) + 4) != buying_club->id)) {
             ((s32 *)out_clubs)[count_2++] = (s32)person_2->club;
             count_3 = count_2;
         }
@@ -218,7 +218,7 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
                 clubs_2 = clubs;
                 if (value_27 != 0 || &clubs_2[*(s32 *)(item + 4)] != buying_club) {
                     value_37 = *(s32 *)(item + 4);
-                    if (value_37 != *(s32 *)buying_club && ((T *)g_00b7431c)->fn_007875e0((s32)&clubs_2[value_37]) != 0) {
+                    if (value_37 != buying_club->id && ((T *)g_00b7431c)->fn_007875e0((s32)&clubs_2[value_37]) != 0) {
                         if (count_2 >= max_clubs) {
                             REPORT_ERROR(transfer_manager_source, 0x3959);
                         } else {
@@ -513,7 +513,7 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
                                 value_24 = 0;
                                 value_25 = 0;
                                 value_4 = value_8;
-                                if (*(u8 *)&person_2->international_caps <= 20) {
+                                if ((u8)person_2->international_caps <= 20) {
                                     nation = 0;
                                     goto L133_l;
                                 }
@@ -592,12 +592,12 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
                             }
                             if (nation_5 == 0 || nation_5 != nation_3 && nation_5 != nation_2 && nation_5 != nation) {
                                 if (nation_4 != 0) {
-                                    value_22 = *(s32 *)nation_4;
+                                    value_22 = nation_4->id;
                                     value_20 = ENGLAND;
                                     if (value_22 == value_20) {
                                         value_21 = SCOTLAND;
-                                        if ((nation_3 == 0 || *(s32 *)nation_3 != value_21) && (nation_2 == 0 || *(s32 *)nation_2 != value_21)) {
-                                            if (nation != 0 && *(s32 *)nation == value_21) {
+                                        if ((nation_3 == 0 || nation_3->id != value_21) && (nation_2 == 0 || nation_2->id != value_21)) {
+                                            if (nation != 0 && nation->id == value_21) {
                                                 goto L191_l;
                                             }
                                         } else {
@@ -607,8 +607,8 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
                                         value_21 = SCOTLAND;
                                     }
                                     if (value_22 == value_21) {
-                                        if ((nation_3 == 0 || *(s32 *)nation_3 != value_20) && (nation_2 == 0 || *(s32 *)nation_2 != value_20)) {
-                                            if (nation == 0 || *(s32 *)nation != value_20) {
+                                        if ((nation_3 == 0 || nation_3->id != value_20) && (nation_2 == 0 || nation_2->id != value_20)) {
+                                            if (nation == 0 || nation->id != value_20) {
                                                 goto L192_l;
                                             }
                                         }

@@ -14,16 +14,16 @@ Person *TransferManager::find_club_exchange_offers(Person *person, LinkedList *o
     s32 unused;
     s32 unused_2;
     i = 0;
-    if (person != 0 && *(s32 *)person >= person_count) {
+    if (person != 0 && person->id >= person_count) {
         return 0;
     }
-    if (*(s8 *)((s32)this->person_flags + *(s32 *)person * 8 + 2) == 0) {
+    if (*(s8 *)((s32)this->person_flags + person->id * 8 + 2) == 0) {
         return 0;
     }
     if (club_of(person) != 0) {
         club = (s32)club_of(person);
         club_id = *(s32 *)club;
-        offer_slot = (s32 *)*(s32 *)this;
+        offer_slot = (s32 *)this->field_0;
         if (this->offer_total > 0) {
             count = 0;
             do {
@@ -55,7 +55,7 @@ Person *TransferManager::find_club_exchange_offers(Person *person, LinkedList *o
                         entry = ((LinkedList *)*(s32 *)(*offer_slot + 4))->next_item();
                         if (entry != 0) {
                             do {
-                                if (*(s32 *)entry == *(s32 *)person) {
+                                if (*(s32 *)entry == person->id) {
                                     if (out_list != 0) {
                                         out_list->append_item(*offer_slot + 32, 4);
                                     }
@@ -66,7 +66,7 @@ Person *TransferManager::find_club_exchange_offers(Person *person, LinkedList *o
                             } while (entry != 0);
                         }
                     }
-                    if (count == *(u8 *)((s32)this->person_flags + *(s32 *)person * 8 + 2)) {
+                    if (count == *(u8 *)((s32)this->person_flags + person->id * 8 + 2)) {
                         break;
                     }
                 }

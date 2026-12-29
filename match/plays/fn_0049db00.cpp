@@ -25,13 +25,13 @@ u32 draw_fixture_row_comp_screens(s32 match, s16 list, s32 row, s32 click_action
     Nation *nation;
     s8 value;
     Comp *comp;
-    s32 value_2;
+    Competition *value_2;
     Competition *division;
     s32 value_3;
     s32 value_4;
     char *result;
     s32 team_entry;
-    s32 stage;
+    WcAsiaLeague *stage;
     s32 count;
     Competition *competition;
     s32 last_stage_index;
@@ -54,11 +54,11 @@ u32 draw_fixture_row_comp_screens(s32 match, s16 list, s32 row, s32 click_action
     Nation *nation_2;
     s8 value_15;
     Comp *comp_2;
-    s32 competition_2;
+    Competition *competition_2;
     s32 value_16;
     char *result_2;
     s32 team_entry_2;
-    s32 stage_2;
+    WcAsiaLeague *stage_2;
     s32 count_2;
     s32 value_17;
     Competition *competition_3;
@@ -67,31 +67,31 @@ u32 draw_fixture_row_comp_screens(s32 match, s16 list, s32 row, s32 click_action
         REPORT_ERROR(comp_screens_source, 0x203e);
         return 0;
     }
-    competition_2 = *(s32 *)(match + 20);
+    competition_2 = (Competition *)*(s32 *)(match + 20);
     value_14 = *(s8 *)(match + 64);
     home_club = (Club *)*(s32 *)(match + 28);
     if (competition_2 != 0) {
-        comp_2 = (Comp *)*(s32 *)(g_00adadfc + *(s32 *)competition_2 * 4);
+        comp_2 = (Comp *)*(s32 *)(g_00adadfc + competition_2->id * 4);
         last_stage_index_2 = *(s8 *)(match + 66);
         if (last_stage_index_2 <= comp_2->last_stage_index) {
-            stage_2 = comp_2->get_stage(last_stage_index_2);
-            if (stage_2 != 0 && *(s8 *)(stage_2 + 67) == 2) {
+            stage_2 = (WcAsiaLeague *)comp_2->get_stage(last_stage_index_2);
+            if (stage_2 != 0 && *(s8 *)((s32)stage_2 + 67) == 2) {
                 competition_3 = (Competition *)*(s32 *)(match + 20);
-                if (*(s32 *)competition_3 != AMERICAN_MAJOR_LEAGUE) {
+                if (competition_3->id != AMERICAN_MAJOR_LEAGUE) {
                     value_17 = ((T *)reserve_fixture_manager)->fn_007e6f20((s32)competition_3);
                     if (value_17 == 0) {
                         count_2 = 0;
                         frame.out_7[0] = value_17;
-                        if (*(s16 *)(stage_2 + 62) > 0) {
+                        if (stage_2->team_count > 0) {
                             do {
-                                team_entry_2 = ((WcAsiaLeague *)stage_2)->get_team_entry(count_2);
+                                team_entry_2 = stage_2->get_team_entry(count_2);
                                 if (*(s32 *)team_entry_2 == (s32)home_club) {
                                     result_2 = format_ordinal(*(s8 *)(team_entry_2 + 4) + 1, 3);
                                     strcpy(frame.out_7, result_2);
                                     break;
                                 }
                                 count_2++;
-                            } while (count_2 < *(s16 *)(stage_2 + 62));
+                            } while (count_2 < stage_2->team_count);
                             if (frame.out_7[0] != 0) {
                                 ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, click_action, match);
                                 goto L56_l;
@@ -103,7 +103,7 @@ u32 draw_fixture_row_comp_screens(s32 match, s16 list, s32 row, s32 click_action
                 }
             }
         }
-        value_16 = *(s32 *)*(s32 *)(match + 20);
+        value_16 = ((Competition *)*(s32 *)(match + 20))->id;
         if (value_16 == AMERICAN_MAJOR_LEAGUE) {
             if (get_conference_code((Club *)*(s32 *)(match + 28)) == 1043) {
                 format_text(frame.out_7, g_0099ca64, empty_text);
@@ -116,10 +116,10 @@ u32 draw_fixture_row_comp_screens(s32 match, s16 list, s32 row, s32 click_action
                 ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, AMERICAN_MAJOR_LEAGUE * 0x400000 | 0x20a000);
             }
         } else if (value_16 == FRIENDLY) {
-            if (*(s32 *)(*(s32 *)(match + 28) + 83) == *(s32 *)(*(s32 *)(match + 32) + 83)) {
+            if (((Club *)*(s32 *)(match + 28))->nation == ((Club *)*(s32 *)(match + 32))->nation) {
                 division_3 = home_club->division;
                 if (division_3 != 0) {
-                    if (*(s32 *)(g_00adadfc + *(s32 *)division_3 * 4) != 0) {
+                    if (*(s32 *)(g_00adadfc + division_3->id * 4) != 0) {
                         ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, division_3->code, 2000, (s32)division_3);
                         goto L56_l;
                     }
@@ -137,7 +137,7 @@ u32 draw_fixture_row_comp_screens(s32 match, s16 list, s32 row, s32 click_action
             if (value_15 == 1) {
                 division_2 = home_club->division;
                 if (division_2 != 0 && *(s8 *)(match + 64) != 0) {
-                    if (*(s32 *)(g_00adadfc + *(s32 *)division_2 * 4) != 0) {
+                    if (*(s32 *)(g_00adadfc + division_2->id * 4) != 0) {
                         ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, division_2->code, 2000, (s32)division_2);
                         goto L56_l;
                     }
@@ -306,28 +306,28 @@ L65_l:;
     } else {
         ((SearchEditSession *)&screens)->add_button(list, 6, *(s32 *)row, 1, 0, 1, 3, light_grey_colour, club->short_name, 2006, (s32)club);
     }
-    value_2 = *(s32 *)(match + 20);
+    value_2 = (Competition *)*(s32 *)(match + 20);
     if (value_2 != 0) {
         last_stage_index = *(s8 *)(match + 66);
-        comp = (Comp *)*(s32 *)(g_00adadfc + *(s32 *)value_2 * 4);
+        comp = (Comp *)*(s32 *)(g_00adadfc + value_2->id * 4);
         if (last_stage_index <= comp->last_stage_index) {
-            stage = comp->get_stage(last_stage_index);
-            if (stage != 0 && *(s8 *)(stage + 67) == 2) {
+            stage = (WcAsiaLeague *)comp->get_stage(last_stage_index);
+            if (stage != 0 && *(s8 *)((s32)stage + 67) == 2) {
                 competition = (Competition *)*(s32 *)(match + 20);
-                if (*(s32 *)competition != AMERICAN_MAJOR_LEAGUE) {
+                if (competition->id != AMERICAN_MAJOR_LEAGUE) {
                     count = ((T *)reserve_fixture_manager)->fn_007e6f20((s32)competition);
                     if (count == 0) {
                         frame.out_7[0] = count;
-                        if (*(s16 *)(stage + 62) > (s16)count) {
+                        if (stage->team_count > (s16)count) {
                             do {
-                                team_entry = ((WcAsiaLeague *)stage)->get_team_entry(count);
+                                team_entry = stage->get_team_entry(count);
                                 if (*(s32 *)team_entry == (s32)club) {
                                     result = format_ordinal(*(s8 *)(team_entry + 4) + 1, 3);
                                     strcpy(frame.out_7, result);
                                     break;
                                 }
                                 count++;
-                            } while (count < *(s16 *)(stage + 62));
+                            } while (count < stage->team_count);
                             if (frame.out_7[0] != 0) {
                                 ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, click_action, match);
                                 goto L232_l;
@@ -339,7 +339,7 @@ L65_l:;
                 }
             }
         }
-        value_3 = *(s32 *)*(s32 *)(match + 20);
+        value_3 = ((Competition *)*(s32 *)(match + 20))->id;
         if (value_3 == AMERICAN_MAJOR_LEAGUE) {
             if (get_conference_code((Club *)*(s32 *)(match + 32)) == 1043) {
                 format_text(frame.out_7, g_0099ca64, empty_text);
@@ -356,7 +356,7 @@ L65_l:;
             }
         } else {
             if (value_3 == FRIENDLY) {
-                if (*(s32 *)(*(s32 *)(match + 28) + 83) == *(s32 *)(*(s32 *)(match + 32) + 83)) {
+                if (((Club *)*(s32 *)(match + 28))->nation == ((Club *)*(s32 *)(match + 32))->nation) {
                     division = club->division;
                     if (division != 0) {
                         goto L220_l;
@@ -386,7 +386,7 @@ L65_l:;
             goto L228_l;
         L220_l:;
             ;
-            if (*(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+            if (*(s32 *)(g_00adadfc + division->id * 4) != 0) {
                 ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, division->code, 2000, (s32)division);
             } else {
                 ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, empty_text);

@@ -8,7 +8,7 @@ void before() {}
 
 void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
 {
-    s32 self = (s32)this;
+    ContractManager *self = this;
     s32 item;
     s32 club;
     Club *contract_club;
@@ -39,7 +39,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
     if (person == 0) {
         person_4 = 0;
     } else {
-        person_count_4 = *(s32 *)person;
+        person_count_4 = person->id;
         if (person_count_4 >= person_count) {
             person_4 = 0;
         } else {
@@ -47,7 +47,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
             if (value_7 < 0) {
                 person_4 = 0;
             } else {
-                person_4 = (Person *)(value_7 * 80 + *(s32 *)contract_manager_2);
+                person_4 = (Person *)(value_7 * 80 + (s32)contract_manager_2->field_0);
             }
         }
     }
@@ -58,7 +58,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
         if (person == 0) {
             person_3 = 0;
         } else {
-            person_count_3 = *(s32 *)person;
+            person_count_3 = person->id;
             if (person_count_3 >= person_count) {
                 person_3 = 0;
             } else {
@@ -66,7 +66,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
                 if (value_6 < 0) {
                     person_3 = 0;
                 } else {
-                    person_3 = (Person *)(value_6 * 80 + *(s32 *)contract_manager_2);
+                    person_3 = (Person *)(value_6 * 80 + (s32)contract_manager_2->field_0);
                 }
             }
         }
@@ -76,8 +76,8 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
         } else {
             club_6 = 0;
         }
-        ((NewsObject *)&news)->set_value(0, *(s32 *)club_6);
-        ((NewsObject *)&news)->set_value(2, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, club_6->id);
+        ((NewsObject *)&news)->set_value(2, person->id);
         ((NewsObject *)&news)->set_value(3, person->first_name->id);
         ((NewsObject *)&news)->set_value(4, person->second_name->id);
         ((NewsObject *)&news)->set_value(5, person->common_name->id);
@@ -87,7 +87,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
         if (person == 0) {
             person_2 = 0;
         } else {
-            value_2 = *(s32 *)person;
+            value_2 = person->id;
             if (value_2 >= person_count_2) {
                 person_2 = 0;
             } else {
@@ -95,7 +95,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
                 if (value < 0) {
                     person_2 = 0;
                 } else {
-                    person_2 = (Person *)(value * 80 + *(s32 *)contract_manager_2);
+                    person_2 = (Person *)(value * 80 + (s32)contract_manager_2->field_0);
                 }
             }
         }
@@ -109,7 +109,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
             if (person == 0) {
                 ((NewsObject *)&news)->set_value(7, *(s32 *)4);
             } else {
-                value_5 = *(s32 *)person;
+                value_5 = person->id;
                 if (value_5 >= person_count_2) {
                     ((NewsObject *)&news)->set_value(7, *(s32 *)4);
                 } else {
@@ -117,7 +117,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
                     if (value_4 < 0) {
                         ((NewsObject *)&news)->set_value(7, *(s32 *)4);
                     } else {
-                        ((NewsObject *)&news)->set_value(7, *(s32 *)(value_4 * 80 + *(s32 *)self + 4));
+                        ((NewsObject *)&news)->set_value(7, *(s32 *)(value_4 * 80 + (s32)self->field_0 + 4));
                     }
                 }
             }
@@ -150,7 +150,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
                 if (item_2 != 0) {
                     do {
                         club_4 = *(s32 *)(item_2 + 4);
-                        if (club_4 != *(s32 *)contract_club && (kind != 6 || club_4 != *(s32 *)person->club)) {
+                        if (club_4 != contract_club->id && (kind != 6 || club_4 != person->club->id)) {
                             value_3 = (s32)clubs + club_4;
                             club_3 = (Club *)(club_4 * 580 + value_3);
                             nation = club_3->nation;
@@ -175,7 +175,7 @@ void ContractManager::post_contract_wish_news(Person *person, s8 kind, s32 flag)
         if (item != 0) {
             do {
                 club = *(s32 *)(item + 4);
-                if (club != *(s32 *)contract_club && (kind != 6 || club != *(s32 *)person->club)) {
+                if (club != contract_club->id && (kind != 6 || club != person->club->id)) {
                     ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, &clubs[club]);
                 }
                 item = ((LinkedList *)&out)->next_item();

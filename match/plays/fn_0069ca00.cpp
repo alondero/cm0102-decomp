@@ -70,43 +70,43 @@ void ManagerManager::apply_for_vacancy(Club *club, Person *person)
                 send_job_approach_news((u32 *)person, (u32 *)person->club, (u32 *)club);
             }
             club_2 = person->club;
-            text_5 = (char *)*(s32 *)this;
-            value_20 = *(s32 *)club_2 * 73;
+            text_5 = this->club_records;
+            value_20 = club_2->id * 73;
             value_21 = *(s16 *)(value_20 + (s32)text_5 + 6);
             value_19 = value_20 + (s32)text_5 + 6;
             if (club_2->reputation > club->reputation) {
                 value = value_21;
                 *(s16 *)value_19 = (s32)((double)value * 0.9);
-                value_25 = *(s32 *)person->club * 73;
-                text_7 = (char *)*(s32 *)this;
+                value_25 = person->club->id * 73;
+                text_7 = this->club_records;
                 value_24 = value_25 + (s32)text_7 + 8;
                 value_2 = *(s16 *)(value_25 + (s32)text_7 + 8);
                 *(s16 *)value_24 = (s32)((double)value_2 * 0.75);
-                value_23 = *(s32 *)person->club * 73;
-                text_6 = (char *)*(s32 *)this;
+                value_23 = person->club->id * 73;
+                text_6 = this->club_records;
                 value_22 = value_23 + (s32)text_6 + 10;
                 value_3 = *(s16 *)(value_23 + (s32)text_6 + 10);
                 *(s16 *)value_22 = (s32)((double)value_3 * 0.9);
-                value_14 = *(s32 *)person->club * 73;
-                text_2 = (char *)*(s32 *)this;
+                value_14 = person->club->id * 73;
+                text_2 = this->club_records;
                 value_12 = value_14 + (s32)text_2 + 12;
                 value_7 = *(s16 *)(value_14 + (s32)text_2 + 12);
                 number = (double)value_7 * 0.9;
             } else {
                 value_4 = value_21;
                 *(s16 *)value_19 = (s32)((double)value_4 * 0.975);
-                value_18 = *(s32 *)person->club * 73;
-                text_4 = (char *)*(s32 *)this;
+                value_18 = person->club->id * 73;
+                text_4 = this->club_records;
                 value_17 = value_18 + (s32)text_4 + 8;
                 value_5 = *(s16 *)(value_18 + (s32)text_4 + 8);
                 *(s16 *)value_17 = (s32)((double)value_5 * 0.95);
-                value_16 = *(s32 *)person->club * 73;
-                text_3 = (char *)*(s32 *)this;
+                value_16 = person->club->id * 73;
+                text_3 = this->club_records;
                 value_15 = value_16 + (s32)text_3 + 10;
                 value_6 = *(s16 *)(value_16 + (s32)text_3 + 10);
                 *(s16 *)value_15 = (s32)((double)value_6 * 0.975);
-                value_13 = *(s32 *)person->club * 73;
-                text = (char *)*(s32 *)this;
+                value_13 = person->club->id * 73;
+                text = this->club_records;
                 value_12 = value_13 + (s32)text + 12;
                 value_8 = *(s16 *)(value_13 + (s32)text + 12);
                 number = (double)value_8 * 0.975;
@@ -116,10 +116,10 @@ void ManagerManager::apply_for_vacancy(Club *club, Person *person)
             if (*(s8 *)&o_frame_c == 0) {
                 *(s8 *)&o_frame_c = 1;
             }
-            ((ClubRecords2 *)(*(s32 *)person->club * 73 + *(s32 *)this + 32))->copy_date(&game_date);
+            ((ClubRecords2 *)(person->club->id * 73 + (s32)this->club_records + 32))->copy_date(&game_date);
         }
     }
-    if (*(s32 *)person >= person_count - 16) {
+    if (person->id >= person_count - 16) {
         non_player_3 = person->non_player;
         if (non_player_3->home_reputation < 1500) {
             non_player_3->home_reputation = 1500;
@@ -140,16 +140,16 @@ void ManagerManager::apply_for_vacancy(Club *club, Person *person)
     }
     vacancies_3 = 0;
     this->vacancies->field_a = this->vacancies->field_2;
-    if (*(s16 *)this->vacancies > 0) {
+    if (this->vacancies->field_0 > 0) {
         while (1) {
             item = this->vacancies->next_item();
             if (item == 0) {
                 REPORT_ERROR(manager_manager_source, 0x307e);
                 return;
             }
-            if (*(s32 *)(item + 14) != *(s32 *)club) {
+            if (*(s32 *)(item + 14) != club->id) {
                 vacancies_3++;
-                if (vacancies_3 >= *(s16 *)this->vacancies) {
+                if (vacancies_3 >= this->vacancies->field_0) {
                     break;
                 }
             } else {
@@ -161,16 +161,16 @@ void ManagerManager::apply_for_vacancy(Club *club, Person *person)
     open_manager_vacancy(club, 0);
     vacancies_2 = 0;
     this->vacancies->field_a = this->vacancies->field_2;
-    if (*(s16 *)this->vacancies > 0) {
+    if (this->vacancies->field_0 > 0) {
         while (1) {
             item = this->vacancies->next_item();
             if (item == 0) {
                 REPORT_ERROR(manager_manager_source, 0x3099);
                 return;
             }
-            if (*(s32 *)(item + 14) != *(s32 *)club) {
+            if (*(s32 *)(item + 14) != club->id) {
                 vacancies_2++;
-                if (vacancies_2 >= *(s16 *)this->vacancies) {
+                if (vacancies_2 >= this->vacancies->field_0) {
                     break;
                 }
             } else {
@@ -183,7 +183,7 @@ void ManagerManager::apply_for_vacancy(Club *club, Person *person)
     return;
 L47_l:;
     ;
-    if (*(s32 *)(item + 10) == *(s32 *)person) {
+    if (*(s32 *)(item + 10) == person->id) {
         club_history_2 = staff_records->get_club_history(club, 0);
         if (club_history_2 != 0) {
             *(s32 *)(club_history_2 + 10) = *(s32 *)(club_history_2 + 6);
@@ -191,7 +191,7 @@ L47_l:;
             value_11 = 0;
             if (result_2 != 0) {
                 do {
-                    if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)result_2, (Person *)*(s32 *)(result_2 + 4)) < 180 && *(s8 *)(result_2 + 8) == -106 && *(s32 *)(result_2 + 9) == *(s32 *)person) {
+                    if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)result_2, (Person *)*(s32 *)(result_2 + 4)) < 180 && *(s8 *)(result_2 + 8) == -106 && *(s32 *)(result_2 + 9) == person->id) {
                         value_11 = 1;
                         goto L58_l;
                     }
@@ -205,25 +205,25 @@ L47_l:;
             delete_object(club_history_2);
             if ((s8)value_11 != 0) {
                 Message message(0x1773, 0);
-                ((NewsObject *)&message)->set_value(0, *(s32 *)club);
+                ((NewsObject *)&message)->set_value(0, club->id);
                 ((NewsObject *)&message)->set_value(1, 1);
                 ((NewsObject *)(T *)g_00b7431c)->deliver_news((char *)&message, person, 0);
                 return;
             }
         }
         Message o_frame_1f4(0x1773, 0);
-        ((NewsObject *)&o_frame_1f4)->set_value(0, *(s32 *)club);
+        ((NewsObject *)&o_frame_1f4)->set_value(0, club->id);
         ((NewsObject *)&o_frame_1f4)->set_value(1, 0);
         ((NewsObject *)(T *)g_00b7431c)->deliver_news((char *)&o_frame_1f4, person, 0);
     } else {
         Message message_2(0x1773, 0);
-        ((NewsObject *)&message_2)->set_value(0, *(s32 *)club);
+        ((NewsObject *)&message_2)->set_value(0, club->id);
         ((NewsObject *)&message_2)->set_value(1, 0);
         ((NewsObject *)(T *)g_00b7431c)->deliver_news((char *)&message_2, person, 0);
     }
     value_9 = result;
     if (value_9 > *(s32 *)((u8 *)&o_frame_c + 18)) {
-        value_10 = *(s32 *)person;
+        value_10 = person->id;
         if (value_10 == 0 != *(s32 *)(item + 6)) {
             vacancies = this->vacancies;
             *(s32 *)((u8 *)&o_frame_c + 6) = value_10;

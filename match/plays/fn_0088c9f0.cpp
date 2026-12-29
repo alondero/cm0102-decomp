@@ -65,7 +65,7 @@ u32 SweCup2::play_fixtures_between_entrants(s32 first_stage, s32 second_stage, s
                         entry += 59;
                     } while (i < entry_count);
                     if (found_home != 0 && found_away != 0) {
-                        ((V4_0 *)(s32)this)->call(fixture, 0);
+                        ((V4_0 *)this)->call(fixture, 0);
                     }
                 }
             }

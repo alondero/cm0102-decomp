@@ -31,7 +31,7 @@ u32 StadiumObject::score_stadium(Stadium *stadium, s8 choice, Club *home_club, s
     double number_11;
     double number_12;
     double number_13;
-    if ((s32)stadium == *(s32 *)(g_00ae23a8 + ENGLAND * 290 + 128) && *(u16 *)&game_year < 2004) {
+    if ((s32)stadium == *(s32 *)(g_00ae23a8 + ENGLAND * 290 + 128) && (u16)game_year < 2004) {
         return 0;
     }
     score = 0x186a0;

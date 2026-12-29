@@ -14,9 +14,9 @@ void AwardShortlist2::cast_manager_vote(s32 manager, Person *nominee)
         return;
     }
     for (s16 index = 0; index < this->nominee_count; index++) {
-        if (*(s32 *)(*(s32 *)this + index * 14) == *(s32 *)nominee) {
+        if (*(s32 *)(this->field_0 + index * 14) == nominee->id) {
             this->manager_votes[manager_slot] = index;
-            *(s16 *)(*(s32 *)this + index * 14 + 12) += 1;
+            *(s16 *)(this->field_0 + index * 14 + 12) += 1;
             return;
         }
     }

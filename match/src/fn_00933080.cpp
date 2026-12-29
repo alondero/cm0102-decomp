@@ -12,7 +12,7 @@ u32 seek_zip_entry(u32 zip, u32 offset, u32 origin)
     NewsObject2 *entry;
     Person *start;
     s32 whence;
-    handle = *(s32 *)&zip;
+    handle = zip;
     i = 0;
     if (handle != 0 && *(s32 *)(handle + 4) == 0) {
         whence = *(s32 *)(&zip + 2);

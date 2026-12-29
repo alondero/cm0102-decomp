@@ -21,7 +21,7 @@ void open_loan_recall_screen(Person *person)
         }
         get_club_colours((Club *)*(s32 *)(manager + 57), 1, (u32)&param_b, (u32)&param_a);
         {
-            open_message_box((char *)(*(s32 *)(manager + 57) + 4), out_2, text_buffer, 0, param_a, param_b, 0);
+            open_message_box(((Club *)*(s32 *)(manager + 57))->name, out_2, text_buffer, 0, param_a, param_b, 0);
         }
         return;
     }

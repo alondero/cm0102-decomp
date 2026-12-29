@@ -6,7 +6,7 @@ void Comp::set_club_stat_bytes(Club *club, s32 value, s32 first_byte, s32 second
 {
     char *record;
     if (this->group_index != -1) {
-        ((V68_0 *)((s32 *)*(s32 *)g_00adadfc)[*(s32 *)this->competition])->call((s32)club, value, first_byte, second_byte, third_byte);
+        ((V68_0 *)((s32 *)*(s32 *)g_00adadfc)[this->competition->id])->call((s32)club, value, first_byte, second_byte, third_byte);
         return;
     }
     record = this->statistics->find_club_record(club);

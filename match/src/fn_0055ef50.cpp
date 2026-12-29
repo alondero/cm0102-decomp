@@ -2,25 +2,25 @@
 
 Display *Display::construct_display(s32 mode)
 {
-    s32 self = (s32)this;
-    *(s32 *)(self + 0x12f525) = 0;
-    *(s32 *)(self + 0x12f541) = mode;
-    *(s32 *)(self + 0x12f521) = 0;
-    *(s32 *)(self + 0x12f505) = 0;
-    *(s32 *)(self + 0x12f555) = 0;
-    *(s32 *)(self + 0x12f53d) = 0;
-    *(s32 *)(self + 0x12f535) = 0;
-    *(s32 *)(self + 0x12f545) = 0;
-    *(s32 *)self = 0;
-    *(s8 *)(self + 0x12f55d) = 1;
-    *(s32 *)(self + 0x12f529) = 0;
-    *(s16 *)(self + 0x12e99e) = 0;
-    *(s16 *)(self + 0x12e9a0) = 0;
-    *(s16 *)(self + 0x12f539) = 0;
-    *(s16 *)(self + 0x12f53b) = 0;
-    *(s16 *)(self + 0x12f4ff) = -1;
-    *(s8 *)(self + 0x12f4fe) = 0;
-    *(s16 *)(self + 0x12f501) = -1;
-    *(s16 *)(self + 0x12f503) = -1;
-    return (Display *)self;
+    Display *self = this;
+    self->background_picture = 0;
+    self->field_12f541 = mode;
+    self->drag_background = 0;
+    self->is_local_only = 0;
+    self->field_12f555 = 0;
+    self->field_12f53d = 0;
+    self->field_12f535 = 0;
+    self->is_drawn = 0;
+    self->field_0 = 0;
+    self->picture_name = 1;
+    self->field_12f529 = 0;
+    self->area_count = 0;
+    self->widget_count = 0;
+    self->new_widget_count = 0;
+    self->new_area_count = 0;
+    self->hotkey_result = -1;
+    self->hotkey = 0;
+    self->field_12f501 = -1;
+    self->field_12f503 = -1;
+    return self;
 }

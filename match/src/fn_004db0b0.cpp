@@ -12,7 +12,7 @@ s32 ContractManager::post_transfer_news(Person *person, Club *club)
     if (person == 0) {
         result = 0;
     } else {
-        s32 person_index = *(s32 *)person;
+        s32 person_index = person->id;
         if (person_index >= person_count) {
             result = 0;
         } else {
@@ -20,7 +20,7 @@ s32 ContractManager::post_transfer_news(Person *person, Club *club)
             if (value < 0) {
                 result = 0;
             } else {
-                result = value * 80 + *(s32 *)contract_manager_2;
+                result = value * 80 + (s32)contract_manager_2->field_0;
             }
         }
     }
@@ -29,15 +29,15 @@ s32 ContractManager::post_transfer_news(Person *person, Club *club)
         result = (s32)&clubs[*(s32 *)(result + 4)];
         if (result != 0) {
             Message news(4024, 0);
-            ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&news)->set_value(0, person->id);
             ((NewsObject *)&news)->set_value(1, person->first_name->id);
             ((NewsObject *)&news)->set_value(2, person->second_name->id);
             ((NewsObject *)&news)->set_value(3, person->common_name->id);
-            ((NewsObject *)&news)->set_value(4, *(s32 *)person->club);
+            ((NewsObject *)&news)->set_value(4, person->club->id);
             if (person == 0) {
                 contract = 0;
             } else {
-                s32 person_count_2 = *(s32 *)person;
+                s32 person_count_2 = person->id;
                 if (person_count_2 >= person_count) {
                     contract = 0;
                 } else {
@@ -45,7 +45,7 @@ s32 ContractManager::post_transfer_news(Person *person, Club *club)
                     if (value_2 < 0) {
                         contract = 0;
                     } else {
-                        contract = (Person *)(value_2 * 80 + *(s32 *)contract_manager_2);
+                        contract = (Person *)(value_2 * 80 + (s32)contract_manager_2->field_0);
                     }
                 }
             }
@@ -55,14 +55,14 @@ s32 ContractManager::post_transfer_news(Person *person, Club *club)
             } else {
                 contract_club = 0;
             }
-            ((NewsObject *)&news)->set_value(5, *(s32 *)contract_club);
-            ((NewsObject *)&news)->set_value(6, *(s32 *)club);
+            ((NewsObject *)&news)->set_value(5, contract_club->id);
+            ((NewsObject *)&news)->set_value(6, club->id);
             club_2 = person->club;
             if (club == club_2) {
                 if (person == 0) {
                     person_2 = 0;
                 } else {
-                    s32 person_count_3 = *(s32 *)person;
+                    s32 person_count_3 = person->id;
                     if (person_count_3 >= person_count) {
                         person_2 = 0;
                     } else {
@@ -70,7 +70,7 @@ s32 ContractManager::post_transfer_news(Person *person, Club *club)
                         if (value_3 < 0) {
                             person_2 = 0;
                         } else {
-                            person_2 = (Person *)(value_3 * 80 + *(s32 *)contract_manager_2);
+                            person_2 = (Person *)(value_3 * 80 + (s32)contract_manager_2->field_0);
                         }
                     }
                 }

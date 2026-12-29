@@ -21,10 +21,10 @@ void draw_league_selection()
     char row_data[8];
     char row_data_2[12];
     char local_c[12];
-    s32 zero;
+    Club *zero;
     s32 cell;
     s32 scroll;
-    s32 extra_leagues;
+    Club *extra_leagues;
     s32 unused;
     s32 column;
     s32 nation;
@@ -190,27 +190,27 @@ L41_l:;
     column = 0;
     while (column < 35) {
         nation = *(s32 *)((u32)nation_season_table + *(s8 *)(column + result) * 72);
-        if (nation != zero) {
-            if (g_00dd7118 != zero) {
+        if (nation != (s32)zero) {
+            if (g_00dd7118 != (s32)zero) {
                 print_to_text(text_buffer, text_format, nation + 4);
                 if (*(s8 *)(nation + 284) == (s8)zero) {
-                    ((T *)&screens)->add_label(cell, zero, row, 1, zero, 1, 3, grey_colour, (u32)text_buffer);
+                    ((T *)&screens)->add_label(cell, (s32)zero, row, 1, (s32)zero, 1, 3, grey_colour, (u32)text_buffer);
                 } else {
-                    ((T *)&screens)->add_label(cell, zero, row, 1, zero, 1, 3, yellow_colour, (u32)text_buffer);
+                    ((T *)&screens)->add_label(cell, (s32)zero, row, 1, (s32)zero, 1, 3, yellow_colour, (u32)text_buffer);
                 }
                 format_text(text_buffer, g_00a803d0);
                 if ((s8)(*(s8 *)(nation + 284) & 2) != 0) {
-                    ((T *)&screens)->add_label(cell, 2, row, 2049, zero, 12, 2, orange_colour, (u32)text_buffer);
+                    ((T *)&screens)->add_label(cell, 2, row, 2049, (s32)zero, 12, 2, orange_colour, (u32)text_buffer);
                 } else {
                     if (((Bits0_1 *)(nation + 284))->field != 0) {
-                        ((T *)&screens)->add_button(cell, 2, row, 1, zero, 12, 2, light_grey_colour, (u32)text_buffer, 13, nation);
+                        ((T *)&screens)->add_button(cell, 2, row, 1, (s32)zero, 12, 2, light_grey_colour, (u32)text_buffer, 13, nation);
                     } else {
-                        ((T *)&screens)->add_label(cell, 2, row, 1, zero, 12, 2, grey_colour, (u32)text_buffer);
+                        ((T *)&screens)->add_label(cell, 2, row, 1, (s32)zero, 12, 2, grey_colour, (u32)text_buffer);
                     }
                 }
                 format_text(text_buffer, g_00a803c4);
                 if (((Bits0_1 *)(nation + 284))->field != 0) {
-                    ((T *)&screens)->add_label(cell, 4, row, 2049, zero, 12, 2, orange_colour, (u32)text_buffer);
+                    ((T *)&screens)->add_label(cell, 4, row, 2049, (s32)zero, 12, 2, orange_colour, (u32)text_buffer);
                 } else {
                     if (background_league_count != 1) {
                         count = 0;
@@ -229,7 +229,7 @@ L41_l:;
                             }
                         }
                     }
-                    ((T *)&screens)->add_label(cell, 4, row, 1, zero, 12, 2, grey_colour, (u32)text_buffer);
+                    ((T *)&screens)->add_label(cell, 4, row, 1, (s32)zero, 12, 2, grey_colour, (u32)text_buffer);
                 }
             L120_l:;
                 ;
@@ -237,54 +237,54 @@ L41_l:;
                     result_3 = format_lower_division_name(nation, text_buffer, 2000);
                     if (result_3 != 0) {
                         if ((s8)(*(s8 *)(nation + 284) & 4) != 0) {
-                            ((T *)&screens)->add_label(cell, 6, row, 2049, zero, 12, 2, orange_colour, (u32)text_buffer);
+                            ((T *)&screens)->add_label(cell, 6, row, 2049, (s32)zero, 12, 2, orange_colour, (u32)text_buffer);
                         } else {
-                            ((T *)&screens)->add_label(cell, 6, row, 1, zero, 12, 2, grey_colour, (u32)text_buffer);
+                            ((T *)&screens)->add_label(cell, 6, row, 1, (s32)zero, 12, 2, grey_colour, (u32)text_buffer);
                         }
                     }
                 } else {
                     result_2 = format_lower_division_name(nation, text_buffer, 2000);
                     if (result_2 != 0) {
-                        ((T *)&screens)->add_label(cell, 6, row, 1, zero, 12, 2, grey_colour, (u32)text_buffer);
+                        ((T *)&screens)->add_label(cell, 6, row, 1, (s32)zero, 12, 2, grey_colour, (u32)text_buffer);
                     }
                 }
             } else {
                 print_to_text(text_buffer, text_format, nation + 4);
-                if (*(s32 *)((u32)nation_slot_handlers + *(s8 *)(column + result) * 72) == zero) {
-                    ((T *)&screens)->add_label(cell, zero, row, 1, zero, 1, 3, grey_colour, (u32)text_buffer);
+                if (*(s32 *)((u32)nation_slot_handlers + *(s8 *)(column + result) * 72) == (s32)zero) {
+                    ((T *)&screens)->add_label(cell, (s32)zero, row, 1, (s32)zero, 1, 3, grey_colour, (u32)text_buffer);
                 } else {
                     if (*(s8 *)(nation + 284) != (s8)zero) {
-                        ((T *)&screens)->add_button(cell, zero, row, 1, zero, 1, 3, yellow_colour, (u32)text_buffer, 12, nation);
+                        ((T *)&screens)->add_button(cell, (s32)zero, row, 1, (s32)zero, 1, 3, yellow_colour, (u32)text_buffer, 12, nation);
                     } else {
-                        ((T *)&screens)->add_button(cell, zero, row, 1, zero, 1, 3, light_grey_colour, (u32)text_buffer, 12, nation);
+                        ((T *)&screens)->add_button(cell, (s32)zero, row, 1, (s32)zero, 1, 3, light_grey_colour, (u32)text_buffer, 12, nation);
                     }
                 }
-                if (*(s32 *)((u32)nation_slot_handlers + *(s8 *)(column + result) * 72) != zero) {
+                if (*(s32 *)((u32)nation_slot_handlers + *(s8 *)(column + result) * 72) != (s32)zero) {
                     format_text(text_buffer, g_00a803d0);
                     if ((s8)(*(s8 *)(nation + 284) & 2) != 0) {
-                        ((T *)&screens)->add_button(cell, 2, row, 2049, zero, 12, 2, orange_colour, (u32)text_buffer, 13, nation);
+                        ((T *)&screens)->add_button(cell, 2, row, 2049, (s32)zero, 12, 2, orange_colour, (u32)text_buffer, 13, nation);
                     } else {
-                        ((T *)&screens)->add_button(cell, 2, row, 1, zero, 12, 2, grey_colour, (u32)text_buffer, 13, nation);
+                        ((T *)&screens)->add_button(cell, 2, row, 1, (s32)zero, 12, 2, grey_colour, (u32)text_buffer, 13, nation);
                     }
                     format_text(text_buffer, g_00a803c4);
                     if (((Bits0_1 *)(nation + 284))->field != 0) {
-                        ((T *)&screens)->add_button(cell, 4, row, 2049, zero, 12, 2, orange_colour, (u32)text_buffer, 14, nation);
+                        ((T *)&screens)->add_button(cell, 4, row, 2049, (s32)zero, 12, 2, orange_colour, (u32)text_buffer, 14, nation);
                     } else {
-                        ((T *)&screens)->add_button(cell, 4, row, 1, zero, 12, 2, grey_colour, (u32)text_buffer, 14, nation);
+                        ((T *)&screens)->add_button(cell, 4, row, 1, (s32)zero, 12, 2, grey_colour, (u32)text_buffer, 14, nation);
                     }
                     if (*(s8 *)(nation + 284) != (s8)zero) {
                         first_label = format_lower_division_name(nation, text_buffer, 2000);
                         if (first_label != 0) {
                             if ((s8)(*(s8 *)(nation + 284) & 4) != 0) {
-                                ((T *)&screens)->add_button(cell, 6, row, 2049, zero, 12, 2, orange_colour, (u32)text_buffer, 56, nation);
+                                ((T *)&screens)->add_button(cell, 6, row, 2049, (s32)zero, 12, 2, orange_colour, (u32)text_buffer, 56, nation);
                             } else {
-                                ((T *)&screens)->add_button(cell, 6, row, 1, zero, 12, 2, grey_colour, (u32)text_buffer, 56, nation);
+                                ((T *)&screens)->add_button(cell, 6, row, 1, (s32)zero, 12, 2, grey_colour, (u32)text_buffer, 56, nation);
                             }
                         }
                     } else {
                         second_label = format_lower_division_name(nation, text_buffer, 2000);
                         if (second_label != 0) {
-                            ((T *)&screens)->add_button(cell, 6, row, 1, zero, 12, 2, grey_colour, (u32)text_buffer, 56, nation);
+                            ((T *)&screens)->add_button(cell, 6, row, 1, (s32)zero, 12, 2, grey_colour, (u32)text_buffer, 56, nation);
                         }
                     }
                 }
@@ -293,15 +293,15 @@ L41_l:;
         }
         column++;
     }
-    if (g_00dd7118 != zero) {
-        add_back_next_buttons(screens.is_first_page(zero) == 0, screens.is_newest_page() ? 0 : 1);
+    if (g_00dd7118 != (s32)zero) {
+        add_back_next_buttons(screens.is_first_page((s32)zero) == 0, screens.is_newest_page() ? 0 : 1);
     } else {
-        extra_leagues = background_league_count;
-        add_back_next_buttons(screens.is_first_page(zero) == 0, extra_leagues != zero);
+        extra_leagues = (Club *)background_league_count;
+        add_back_next_buttons(screens.is_first_page((s32)zero) == 0, extra_leagues != zero);
     }
-    scroll = screens.get_page_value(zero);
+    scroll = screens.get_page_value((s32)zero);
     if ((s16)cell != -1) {
         ((Area *)(*(s32 *)((u32)page_displays + current_page * 768) + (s16)cell * 3057 + 4))->set_scroll_line(scroll);
     }
-    screens.set_page_value(1, (s16)cell, zero);
+    screens.set_page_value(1, (s16)cell, (s32)zero);
 }

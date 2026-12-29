@@ -20,7 +20,7 @@ char *CompText::add_replacement(char *text, s32 kind, s32 id)
         return (char *)result;
     }
     if (this->replacements == 0) {
-        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+        linked_list = (LinkedList *)new fn_0068d020();
         this->replacements = linked_list;
         if (linked_list == 0) {
             REPORT_ERROR(comp_text_source, 247);
@@ -42,10 +42,10 @@ char *CompText::add_replacement(char *text, s32 kind, s32 id)
             item = (s32 *)this->replacements->next_item();
         } while (item != 0);
     }
-    strcpy((char *)(u8 *)&frame__0, text);
+    strcpy((char *)&frame__0, text);
     *(s32 *)((u8 *)&frame__0 + 204) = id;
     *(s32 *)((u8 *)&frame__0 + 200) = kind;
-    this->replacements->append_item((u32)(u8 *)&frame__0, 208);
+    this->replacements->append_item((u32)&frame__0, 208);
 L20_l:;
     ;
     result = 1;

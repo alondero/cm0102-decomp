@@ -15,17 +15,17 @@ LinkedList *ClubHistory::get_league_history(Club *club)
         list = 0;
         list = 0;
         if (find_club_table_row(club, (u32)frame, (u32)out_position, 0, 0) != 0 && out_position[0] == 0) {
-            list = (LinkedList *)(u32)(new fn_0068d020());
+            list = (LinkedList *)new fn_0068d020();
             list->append_item((u32)frame, 21);
         }
-        s32 file_records = (s32)((FileLlist2 *)*(s32 *)this)->read_file_records((Club *)*(s32 *)(*(s32 *)club * 16 + (s32)this->field_8), (Club *)*(s32 *)(*(s32 *)club * 16 + (s32)this->field_8 + 4));
+        s32 file_records = (s32)((FileLlist2 *)this->field_0)->read_file_records((Club *)*(s32 *)(club->id * 16 + (s32)this->field_8), (Club *)*(s32 *)(club->id * 16 + (s32)this->field_8 + 4));
         if (file_records != 0) {
             *(s32 *)(file_records + 10) = *(s32 *)(file_records + 6);
             result = ((LinkedList *)file_records)->previous_item();
             if (result != 0) {
                 do {
                     if (list == 0) {
-                        list = (LinkedList *)(u32)(new fn_0068d020());
+                        list = (LinkedList *)new fn_0068d020();
                     }
                     list->append_item((s32)result, 21);
                     result = ((LinkedList *)file_records)->previous_item();

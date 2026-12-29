@@ -8,36 +8,36 @@ struct Row9 { Item37 *list; s32 other; s8 mark; };
 void ShortlistManager::withdraw_person_interest(Person *person, s8 clear_targets)
 {
     u8 frame[4];
-    s32 interest = (u32)(new fn_0068d020());
-    collect_person_interest(person, (LinkedList *)interest, 1, 3, 0);
-    s16 count = *(s16 *)interest;
+    LinkedList *interest = (LinkedList *)new fn_0068d020();
+    collect_person_interest(person, interest, 1, 3, 0);
+    s16 count = interest->field_0;
     if (count != 0) {
         s32 i = 0;
-        *(s32 *)(interest + 10) = *(s32 *)(interest + 2);
-        s32 value = (s32)this;
+        interest->field_a = interest->field_2;
+        ShortlistManager *value = this;
         if (count > 0) {
             do {
-                s32 item = ((LinkedList *)interest)->next_item();
+                s32 item = interest->next_item();
                 if (item != 0) {
-                    Row9 *row = &(*(Row9 **)(value + 220))[*(s32 *)(item + 4)];
+                    Row9 *row = &(*(Row9 **)&value->club_budgets)[*(s32 *)(item + 4)];
                     row->mark = 100;
                     if (clear_targets != 0) {
                         s32 j = 0;
                         for (s32 k = 40; k != 0; k--) {
-                            if (row->list[j].who == *(s32 *)person && row->list[j].when > -1) {
+                            if (row->list[j].who == person->id && row->list[j].when > -1) {
                                 row->list[j].when = -1;
                             }
                             j++;
                         }
-                        value = (s32)this;
+                        value = this;
                     }
                 }
                 i++;
-            } while (i < *(s16 *)interest);
+            } while (i < interest->field_0);
         }
     }
     if (interest != 0) {
         ((CompScreens *)interest)->delete_all_items();
-        delete_object(interest);
+        delete_object((s32)interest);
     }
 }

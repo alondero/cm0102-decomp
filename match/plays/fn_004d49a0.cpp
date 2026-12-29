@@ -48,7 +48,7 @@ void ContractManager::send_contract_news(s32 offer, s32 check_expiry)
     club_2 = &clubs[*(s32 *)(offer + 4)];
     contract = find_contract_with_club(person, club_2);
     Message news(3000, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(0, person->id);
     ((NewsObject *)&news)->set_value(1, person->first_name->id);
     ((NewsObject *)&news)->set_value(2, person->second_name->id);
     ((NewsObject *)&news)->set_value(3, person->common_name->id);
@@ -66,7 +66,7 @@ void ContractManager::send_contract_news(s32 offer, s32 check_expiry)
     }
     value_3 = *(s32 *)(offer + 89);
     if (value_3 != -1) {
-        offer_slot = *(s32 *)((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)value_3);
+        offer_slot = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)value_3)->id;
         if (offer_slot == 0) {
             REPORT_ERROR(contract_manager_source, 0x20c3);
             return;
@@ -77,7 +77,7 @@ void ContractManager::send_contract_news(s32 offer, s32 check_expiry)
     ((NewsObject *)&news)->set_value(12, frame.reasons);
     manager = club_2->manager;
     if (manager != 0) {
-        ((NewsObject *)&news)->set_value(13, *(s32 *)manager);
+        ((NewsObject *)&news)->set_value(13, manager->id);
         ((NewsObject *)&news)->set_value(14, club_2->manager->first_name->id);
         ((NewsObject *)&news)->set_value(15, club_2->manager->second_name->id);
         ((NewsObject *)&news)->set_value(16, club_2->manager->common_name->id);
@@ -138,7 +138,7 @@ L28_l:;
     ((NewsObject *)&news)->set_value(26, 0);
 L53_l:;
     ;
-    ((NewsObject *)&news)->set_value(27, *(u8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) >> 7);
+    ((NewsObject *)&news)->set_value(27, *(u8 *)(person->id * 79 + (s32)person_contract_index + 11) >> 7);
     if (check_expiry == 0 && (club_2 == 0 || contract == 0 || ((T *)contract)->get_days_until_expiry() >= 180 || *(s8 *)(offer + 80) != 2)) {
         ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, &clubs[*(s32 *)(offer + 4)]);
         ((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->collect_person_interest(person, (LinkedList *)&list, 1, 1, 0);
@@ -156,7 +156,7 @@ L53_l:;
             }
         }
     } else {
-        transfer_manager = (TransferManager *)(g_00de1f54);
+        transfer_manager = (TransferManager *)g_00de1f54;
         if (transfer_manager != 0 && person->player != 0) {
             result = transfer_manager->collect_clubs_for_person(person, 538, (u32)frame.text_fc, 30);
         } else {

@@ -17,8 +17,8 @@ void Dispute::add_dispute(Person *person, Club *club, s32 cause, s32 kind)
     Player *player_3;
     value = (s32)self;
     Held8t11 held8t11;
-    if (person != 0 && person->player != 0 && *(s32 *)person < person_count && *(s8 *)(*(s32 *)person + self[1]) == 0 && ((Awol *)*(s32 *)g_00ad9c6c)->is_person_awol(person, 0) == 0 && *(s8 *)(self[1] + *(s32 *)person) == 0 && g_00ae233c != 0) {
-        *(s8 *)(self[1] + *(s32 *)person) = 1;
+    if (person != 0 && person->player != 0 && person->id < person_count && *(s8 *)(person->id + self[1]) == 0 && ((Awol *)*(s32 *)g_00ad9c6c)->is_person_awol(person, 0) == 0 && *(s8 *)(self[1] + person->id) == 0 && g_00ae233c != 0) {
+        *(s8 *)(self[1] + person->id) = 1;
         player_3 = person->player;
         player_3->current_reputation = (s32)((1.0 - (float)random_below(21) * 0.01) * (double)player_3->current_reputation);
         player_2 = person->player;
@@ -43,10 +43,10 @@ void Dispute::add_dispute(Person *person, Club *club, s32 cause, s32 kind)
             }
             add_disliked_person(person->club->chairman, person, 1);
         }
-        *(s32 *)&held8t11 = *(s32 *)person;
-        *(s32 *)((u8 *)&held8t11 + 4) = *(s32 *)club;
-        ((ClubRecords2 *)(u32)((u8 *)&held8t11 + 8))->copy_date(&game_date);
-        ((ClubRecords2 *)(u32)((u8 *)&held8t11 + 8))->copy_date(&((T *)(u32)((u8 *)&held8t11 + 8))->add_days_to_date(random_below(20) + 2));
+        *(s32 *)&held8t11 = person->id;
+        *(s32 *)((u8 *)&held8t11 + 4) = club->id;
+        ((ClubRecords2 *)((u8 *)&held8t11 + 8))->copy_date(&game_date);
+        ((ClubRecords2 *)((u8 *)&held8t11 + 8))->copy_date(&((T *)((u8 *)&held8t11 + 8))->add_days_to_date(random_below(20) + 2));
         if ((s8)kind != 0) {
             result = random_below(10);
             *(s8 *)((u8 *)&held8t11 + 16) = 0;

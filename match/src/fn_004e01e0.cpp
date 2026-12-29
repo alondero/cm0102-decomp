@@ -93,7 +93,7 @@ s32 handle_offer_button(s32 button_row)
             }
         L43_l:;
             ;
-            open_remove_exchange_screen(offer_slot, (Person *)*(s32 *)((HumanManager *)*(s32 *)g_00b63c98)->get_manager_contract(0));
+            open_remove_exchange_screen(offer_slot, ((HumanManager *)*(s32 *)g_00b63c98)->get_manager_contract(0)->field_0);
             return -4;
         }
         if (offer_slot != 0) {
@@ -105,7 +105,7 @@ s32 handle_offer_button(s32 button_row)
     }
     value_2 = row_first_or_usual((u32)&screens, (s16)button_row);
     if (value_2 == 27) {
-        *(s32 *)((HumanManager *)*(s32 *)g_00b63c98)->get_manager_contract(0) = -1;
+        ((HumanManager *)*(s32 *)g_00b63c98)->get_manager_contract(0)->field_0 = (Person *)-1;
         return -10;
     }
     value = row_first_or_usual((u32)&screens, (s16)button_row);

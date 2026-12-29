@@ -49,8 +49,8 @@ void TransferManager::pay_monthly_instalments()
             if (*(s8 *)(entry + 12) == 0) {
                 list->remove_matching_item((char *)entry);
             } else {
-                *(s8 *)(*(s32 *)&clubs[*(s32 *)(entry + 8)] + (s32)paid_marks) = 1;
-                *(s8 *)(*(s32 *)&clubs[*(s32 *)(entry + 4)] + (s32)received_marks) = 1;
+                *(s8 *)(clubs[*(s32 *)(entry + 8)].id + (s32)paid_marks) = 1;
+                *(s8 *)(clubs[*(s32 *)(entry + 4)].id + (s32)received_marks) = 1;
             }
             entry = list->next_item();
         } while (entry != 0);

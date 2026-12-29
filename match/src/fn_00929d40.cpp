@@ -20,7 +20,7 @@ u32 League::start_new_season_world_club_champ()
     s32 i = 0;
     if ((s32)this->current_stage >= 0) {
         do {
-            s32 stage = ((s32 *)this->child_stages)[i];
+            League *stage = (League *)((s32 *)this->child_stages)[i];
             if (stage != 0) {
                 ((V0_0 *)stage)->call(1);
             }
@@ -31,5 +31,5 @@ u32 League::start_new_season_world_club_champ()
     this->current_stage = (Club *)-1;
     host_countries->pick_random_hosts();
     this->is_stage_created = 0;
-    return ((V8c_1 *)(s32)this)->call();
+    return ((V8c_1 *)this)->call();
 }

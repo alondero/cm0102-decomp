@@ -73,13 +73,13 @@ u32 ScoutManager::update_player_interest()
                 owner = club_of(person_2);
                 if (owner != club) {
                     date_3 = (Date *)((s32)this->interests + offset + 8);
-                    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)&game_date;
+                    *(Words2 *)(s32)frame.text = *(Words2 *)&game_date;
                     if (date_later((u32)frame.text, (u32)&((T *)date_3)->add_days_to_date(365)) == 0) {
                         interests = this->interests;
                         value = (s32)interests + offset;
                         if (*(s8 *)((s32)interests + offset + 16) < 3) {
                             date_2 = (Date *)(value + 8);
-                            *(Words2 *)(s32)frame.text_c = *(Words2 *)(s32)&game_date;
+                            *(Words2 *)(s32)frame.text_c = *(Words2 *)&game_date;
                             if (date_later((u32)frame.text_c, (u32)&((T *)date_2)->add_days_to_date(30)) != 0) {
                                 if (((Injury *)(T *)g_00b63d28)->get_injury_state(person_2) != 2) {
                                     current_club = person_2->club;
@@ -121,7 +121,7 @@ u32 ScoutManager::update_player_interest()
                                         }
                                     }
                                     club_2 = person_2->club;
-                                    if (club_2 != 0 && ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, *(s32 *)&result, *(s32 *)&result.year, *(s32 *)club_2, 0, -1, -2, 1) != 0) {
+                                    if (club_2 != 0 && ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, *(s32 *)&result, *(s32 *)&result.year, club_2->id, 0, -1, -2, 1) != 0) {
                                         continue;
                                     }
                                     matched = 0;

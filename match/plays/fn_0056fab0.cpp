@@ -196,7 +196,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
                 if (club == 0) {
                     division_8 = clubs_6->division;
                     if (division_8 != 0) {
-                        if (*(s32 *)division_8 == ENGLISH_CONFERENCE) {
+                        if (division_8->id == ENGLISH_CONFERENCE) {
                             club = clubs_6;
                             latest_placed_club_2 = clubs_6;
                         } else {
@@ -231,7 +231,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
         do {
             division_7 = clubs_6->division;
             if (division_7 != 0) {
-                value_48 = *(s32 *)division_7;
+                value_48 = division_7->id;
                 if (value_48 != A_LOWER_DIVISION && value_48 != ENGLISH_PREMIER_DIVISION && value_48 != ENGLISH_FIRST_DIVISION && value_48 != ENGLISH_SECOND_DIVISION && value_48 != ENGLISH_THIRD_DIVISION) {
                     if (value_48 != ENGLISH_CONFERENCE) {
                         count_11 = value_38;
@@ -266,7 +266,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
     if (club != 0) {
         division_6 = club->division;
         if (division_6 != 0) {
-            if (*(s32 *)division_6 == ENGLISH_CONFERENCE) {
+            if (division_6->id == ENGLISH_CONFERENCE) {
                 for (j = 0; j < count_12; j++) {
                     if (frame.values[j] == (s32)club) {
                         count_12--;
@@ -278,7 +278,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
             }
             value_27 = 38;
             if (division_6 != 0) {
-                value_47 = *(s32 *)division_6;
+                value_47 = division_6->id;
                 value_27 = 38;
                 if (value_47 != A_LOWER_DIVISION) {
                     value_27 = 38;
@@ -352,7 +352,7 @@ L75_l:;
         value_13 = value_23;
         value_26 = value_36;
         if (division_5 != 0) {
-            if (*(s32 *)division_5 == ENGLISH_CONFERENCE) {
+            if (division_5->id == ENGLISH_CONFERENCE) {
                 for (i = 0; i < count_12; i++) {
                     if (frame.values[i] == (s32)latest_placed_club) {
                         count_12--;
@@ -365,7 +365,7 @@ L75_l:;
                 value_13 = value_22;
                 value_26 = value_34;
                 if (division_5 != 0) {
-                    value_45 = *(s32 *)division_5;
+                    value_45 = division_5->id;
                     value_13 = value_21;
                     value_26 = value_33;
                     if (value_45 != A_LOWER_DIVISION) {
@@ -487,7 +487,7 @@ L75_l:;
         do {
             if (clubs_5 != latest_placed_club_2 && clubs_5 != latest_placed_club) {
                 division_4 = clubs_5->division;
-                if (division_4 != 0 && *(s32 *)division_4 == ENGLISH_THIRD_DIVISION && (s32)clubs_5 != frame.value && clubs_5 != 0) {
+                if (division_4 != 0 && division_4->id == ENGLISH_THIRD_DIVISION && (s32)clubs_5 != frame.value && clubs_5 != 0) {
                     count++;
                     *(s32 *)(value_10 + (s32)this->entrants) = (s32)clubs_5;
                     *(s8 *)(value_10 + (s32)this->entrants + 4) = 0;
@@ -508,7 +508,7 @@ L75_l:;
         value_9 = count * 6;
         do {
             division_3 = clubs_4->division;
-            if (division_3 != 0 && *(s32 *)division_3 == ENGLISH_SECOND_DIVISION && (s32)clubs_4 != frame.value && clubs_4 != 0) {
+            if (division_3 != 0 && division_3->id == ENGLISH_SECOND_DIVISION && (s32)clubs_4 != frame.value && clubs_4 != 0) {
                 count++;
                 *(s32 *)(value_9 + (s32)this->entrants) = (s32)clubs_4;
                 *(s8 *)(value_9 + (s32)this->entrants + 4) = 0;
@@ -528,7 +528,7 @@ L75_l:;
         value_8 = count * 6;
         do {
             division_2 = clubs_3->division;
-            if (division_2 != 0 && *(s32 *)division_2 == ENGLISH_FIRST_DIVISION && (s32)clubs_3 != frame.value && clubs_3 != 0) {
+            if (division_2 != 0 && division_2->id == ENGLISH_FIRST_DIVISION && (s32)clubs_3 != frame.value && clubs_3 != 0) {
                 count++;
                 *(s32 *)(value_8 + (s32)this->entrants) = (s32)clubs_3;
                 *(s8 *)(value_8 + (s32)this->entrants + 4) = 0;
@@ -558,7 +558,7 @@ L75_l:;
         value_5 = count * 6;
         do {
             division = clubs_2->division;
-            if (division != 0 && *(s32 *)division == ENGLISH_PREMIER_DIVISION && (s32)clubs_2 != frame.value && clubs_2 != 0) {
+            if (division != 0 && division->id == ENGLISH_PREMIER_DIVISION && (s32)clubs_2 != frame.value && clubs_2 != 0) {
                 count++;
                 *(s32 *)(value_5 + (s32)this->entrants) = (s32)clubs_2;
                 *(s8 *)(value_5 + (s32)this->entrants + 4) = 0;

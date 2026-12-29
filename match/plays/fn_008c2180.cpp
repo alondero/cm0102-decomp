@@ -33,7 +33,7 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
     char *person_flags;
     s32 value_4;
     s32 item;
-    s32 value_5;
+    TransferOffer *value_5;
     s8 value_6;
     LinkedList *linked_list;
     s8 status;
@@ -50,7 +50,7 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
     char *flags;
     s32 flag_ptr;
     s32 entry_id;
-    s32 other_offer;
+    TransferOffer *other_offer;
     s8 other_stage;
     LinkedList *linked_offers;
     s8 stage;
@@ -64,7 +64,7 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
     s32 *rules_slot;
     s8 count;
     Nation *nation_key;
-    s32 person_id_2;
+    Club *person_id_2;
     Person *person_3;
     s32 entry;
     LinkedList *exchange_list_2;
@@ -78,11 +78,11 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
         REPORT_ERROR(transfer_manager_source, 3601);
         return;
     }
-    offer = (TransferOffer *)((s32 *)*(s32 *)this)[idx];
+    offer = (TransferOffer *)((s32 *)this->field_0)[idx];
     if (offer != 0) {
         player_id = (s32)&offer->person_id;
         offer->refusal_count = 0;
-        if (*(s32 *)person == *(s32 *)player_id) {
+        if (person->id == *(s32 *)player_id) {
             club_index = (s32)offer->buying_club_id;
             offer->field_10 = 2;
             offer->job = squad_status;
@@ -92,7 +92,7 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
             selling_club = (Club *)(value_2 + value * 4);
             old_contract = contract_manager_2->find_contract(person);
             found_contract = old_contract;
-            if (old_contract != 0 && ((Bits0_6 *)(s32)&old_contract->nation_contract_expires.leap)->field != 5) {
+            if (old_contract != 0 && ((Bits0_6 *)&old_contract->nation_contract_expires.leap)->field != 5) {
                 club[0] = &clubs[(s32)old_contract->first_name];
             } else {
                 club[0] = 0;
@@ -106,13 +106,13 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
                 entry = offer->exchange_list->next_item();
                 if (entry != 0) {
                     do {
-                        if (*(s32 *)entry == *(s32 *)person) {
+                        if (*(s32 *)entry == person->id) {
                             *(s8 *)(entry + 4) = 2;
                             *(s8 *)(entry + 6) = squad_status;
-                            person_id_2 = (s32)offer->person_id;
+                            person_id_2 = offer->person_id;
                             person_3 = (Person *)*(s32 *)g_00ae23bc;
                             *(s8 *)&text[4] = 2;
-                            selling_club = club_of(&person_3[person_id_2]);
+                            selling_club = club_of(&person_3[(s32)person_id_2]);
                             club[0] = &clubs[(s32)offer->buying_club_id];
                             goto L24_l;
                         }
@@ -183,11 +183,11 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
                     }
                     ((Awol *)(T *)g_00ad9c6c)->return_from_awol(person);
                     Held1d held1d;
-                    *(s32 *)((u8 *)&held1d + 16) = *(s32 *)selling_club;
+                    *(s32 *)((u8 *)&held1d + 16) = selling_club->id;
                     *(s32 *)((u8 *)&held1d + 20) = *(s32 *)club[0];
-                    ((ClubRecords2 *)(u32)((u8 *)&held1d + 29))->copy_date(&game_date);
+                    ((ClubRecords2 *)((u8 *)&held1d + 29))->copy_date(&game_date);
                     first_name = person->first_name;
-                    *(s32 *)&held1d = *(s32 *)person;
+                    *(s32 *)&held1d = person->id;
                     second_name = person->second_name;
                     *(s32 *)((u8 *)&held1d + 4) = first_name->id;
                     common_name = person->common_name;
@@ -213,19 +213,19 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
                     }
                 L83_l:;
                     ;
-                    if (*(u8 *)&offer->refusal_count < 3) {
+                    if ((u8)offer->refusal_count < 3) {
                         goto L97_l;
                     }
                 L84_l:;
                     ;
-                    linked_list = (LinkedList *)*(s32 *)offer;
+                    linked_list = offer->field_0;
                     if (linked_list != 0) {
                         linked_list->field_a = linked_list->field_2;
-                        item = ((LinkedList *)*(s32 *)offer)->next_item();
+                        item = offer->field_0->next_item();
                         if (item != 0) {
                             do {
-                                value_5 = ((s32 *)*(s32 *)this)[*(s32 *)item];
-                                value_6 = *(s8 *)(value_5 + 44);
+                                value_5 = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)item];
+                                value_6 = value_5->status;
                                 if (value_6 != 2 && value_6 != 3 && value_6 != 20) {
                                     if (value_6 != 15) {
                                         if (value_6 != 16 && value_6 != 4) {
@@ -240,12 +240,12 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
                                 }
                             L93_l:;
                                 ;
-                                if (*(u8 *)(value_5 + 46) < 3) {
+                                if ((u8)value_5->refusal_count < 3) {
                                     goto L97_l;
                                 }
                             L94_l:;
                                 ;
-                                item = ((LinkedList *)*(s32 *)offer)->next_item();
+                                item = offer->field_0->next_item();
                             } while (item != 0);
                         }
                     }
@@ -296,19 +296,19 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
             }
         L47_l:;
             ;
-            if (*(u8 *)&offer->refusal_count < 3) {
+            if ((u8)offer->refusal_count < 3) {
                 return;
             }
         L48_l:;
             ;
-            linked_offers = (LinkedList *)*(s32 *)offer;
+            linked_offers = offer->field_0;
             if (linked_offers != 0) {
                 linked_offers->field_a = linked_offers->field_2;
-                entry_id = ((LinkedList *)*(s32 *)offer)->next_item();
+                entry_id = offer->field_0->next_item();
                 if (entry_id != 0) {
                     do {
-                        other_offer = ((s32 *)*(s32 *)this)[*(s32 *)entry_id];
-                        other_stage = *(s8 *)(other_offer + 44);
+                        other_offer = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)entry_id];
+                        other_stage = other_offer->status;
                         if (other_stage != 2 && other_stage != 3 && other_stage != 20) {
                             if (other_stage != 15) {
                                 if (other_stage != 16 && other_stage != 4) {
@@ -323,12 +323,12 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
                         }
                     L57_l:;
                         ;
-                        if (*(u8 *)(other_offer + 46) < 3) {
+                        if ((u8)other_offer->refusal_count < 3) {
                             return;
                         }
                     L58_l:;
                         ;
-                        entry_id = ((LinkedList *)*(s32 *)offer)->next_item();
+                        entry_id = offer->field_0->next_item();
                     } while (entry_id != 0);
                 }
             }

@@ -6,29 +6,29 @@ namespace here {
 
 char *NationAwards::free_nation_awards()
 {
-    s32 self = (s32)this;
+    NationAwards *self = this;
     char *result;
     char *award_list;
     s16 i = 0;
-    s16 award_count = *(s16 *)(self + 8);
-    *(s32 *)self = (u32)g_0096da10;
+    s16 award_count = self->field_8;
+    self->field_0 = g_0096da10;
     if (award_count > 0) {
         do {
-            s32 award = ((s32 *)*(s32 *)(self + 4))[i];
+            s32 award = ((s32 *)self->awards)[i];
             if (award != 0) {
                 ((V0_0 *)award)->call(1);
             }
             i++;
-        } while (i < *(s16 *)(self + 8));
+        } while (i < self->field_8);
     }
-    award_list = (char *)*(s32 *)(self + 4);
+    award_list = self->awards;
     if (award_list != 0) {
         award_list = (char *)here::fn_009452ca((s32)award_list);
     }
-    s32 name_list = *(s32 *)(self + 10);
+    FileLlist *name_list = (FileLlist *)self->field_a;
     if (name_list != 0) {
-        ((FileLlist *)name_list)->destroy_file_list();
-        result = delete_object(name_list);
+        name_list->destroy_file_list();
+        result = delete_object((s32)name_list);
         return result;
     }
     return award_list;

@@ -2,11 +2,11 @@
 
 u32 LinkedList::get_current_item()
 {
-    u32 self = (u32)this;
+    LinkedList *self = this;
     ListNode *pointer;
-    pointer = (ListNode *)*(u32 *)(self + 0xau);
+    pointer = self->field_a;
     if (pointer != 0) {
-        return *(u32 *)pointer;
+        return pointer->field_0;
     }
     return 0;
 }

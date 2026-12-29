@@ -20,7 +20,7 @@ u32 League::collect_division_clubs_jap_j1()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == JAPANESE_J_LEAGUE_1) {
+            if (division != 0 && division->id == JAPANESE_J_LEAGUE_1) {
                 if (added < this->team_count) {
                     set_table_entry(added++, club, 0, 0);
                 } else {

@@ -15,7 +15,7 @@ fn_007ec210::fn_007ec210(u32 argument)
 {
     u32 *self = (u32 *)this;
     Nation *field_e;
-    field_e = (Nation *)(*(u32 *)g_00ae23a8 + *(u32 *)&RUSSIA * 290u);
+    field_e = (Nation *)(*(u32 *)g_00ae23a8 + (u32)RUSSIA * 290u);
     *(u32 *)((u8 *)self + 0x13) = 0x1b;
     *((u8 *)self + 0x12) = 1;
     *(u32 *)((u8 *)self + 0x0e) = (u32)field_e;

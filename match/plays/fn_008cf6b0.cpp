@@ -7,7 +7,7 @@ SLOT(7, V1c_0, void, (s32, s32));
 
 u32 TransferManager::get_squad_rules(Preferences *match, u32 out_rules, u32 first_only)
 {
-    s32 value;
+    Nation *value;
     s32 only_first;
     s32 offer_rule_area;
     PersonName *rules;
@@ -20,7 +20,7 @@ u32 TransferManager::get_squad_rules(Preferences *match, u32 out_rules, u32 firs
     s32 i;
     s8 area_kind;
     TransferRules *rule;
-    rules = (PersonName *)*(s32 *)&out_rules;
+    rules = (PersonName *)out_rules;
     prefs = match;
     memset((s32 *)rules, -1, 42);
     if (prefs != 0) {
@@ -38,7 +38,7 @@ u32 TransferManager::get_squad_rules(Preferences *match, u32 out_rules, u32 firs
                                 goto L12_l;
                             }
                         }
-                    } else if ((s32)rule->field_a == value && rule->field_12 == area_kind) {
+                    } else if (rule->field_a == value && rule->field_12 == area_kind) {
                         goto L12_l;
                     }
                 }
@@ -59,7 +59,7 @@ u32 TransferManager::get_squad_rules(Preferences *match, u32 out_rules, u32 firs
                     if (under_limit == -1) {
                         foreign_limit = rules->name[2];
                         if (foreign_limit == -1) {
-                            foreign_limit = *(s8 *)rules;
+                            foreign_limit = rules->name[0];
                             if (foreign_limit == -1) {
                                 name_2 = rules->name[22];
                                 if (name_2 != -1) {

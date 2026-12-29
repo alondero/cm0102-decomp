@@ -45,67 +45,67 @@ void ManagerManager::apply_release_penalty(Person *person, Club *club)
     switch (result) {
     case 1024:
         if (year_of_birth > 31 && current_injury != 0 && *(s16 *)(current_injury + 40) > 90) {
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 125;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 250;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 200;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 125;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 250;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 200;
         }
         short_name_3 = contract->short_name[5];
         if (short_name_3 > 50) {
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 500;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 1000;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 1000;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 500;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 1000;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 1000;
             goto L40_l;
         }
-        value_9 = *(s32 *)club * 73 + *(s32 *)this + 6;
+        value_9 = club->id * 73 + (s32)this->club_records + 6;
         if (short_name_3 <= 0) {
             *(s16 *)value_9 -= 125;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 250;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 250;
             goto L40_l;
         }
         break;
     case 2:
         if (year_of_birth > 31 && current_injury != 0 && *(s16 *)(current_injury + 40) > 90) {
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 25;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 50;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 50;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 25;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 50;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 50;
             goto L40_l;
         }
         short_name_2 = contract->short_name[5];
         if (short_name_2 > 50) {
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 125;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 250;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 250;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 125;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 250;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 250;
             goto L40_l;
         }
-        value_8 = *(s32 *)club * 73 + *(s32 *)this + 6;
+        value_8 = club->id * 73 + (s32)this->club_records + 6;
         if (short_name_2 > 0) {
             *(s16 *)value_8 -= 25;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 50;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 50;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 50;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 50;
             goto L40_l;
         }
         *(s16 *)value_8 -= 10;
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 10;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 10;
         goto L40_l;
     case 1:
         if (year_of_birth > 31 && current_injury != 0 && *(s16 *)(current_injury + 40) > 90) {
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) -= 25;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 25;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 150;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 6) -= 25;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 25;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 150;
         }
         short_name = contract->short_name[5];
         if (short_name > 50) {
-            value_9 = *(s32 *)club * 73 + *(s32 *)this + 6;
+            value_9 = club->id * 73 + (s32)this->club_records + 6;
         } else {
-            value_7 = *(s32 *)club * 73 + *(s32 *)this + 6;
+            value_7 = club->id * 73 + (s32)this->club_records + 6;
             if (short_name > 0) {
                 *(s16 *)value_7 -= 125;
-                *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 250;
-                *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 250;
+                *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 250;
+                *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 250;
                 goto L40_l;
             }
             *(s16 *)value_7 -= 50;
-            *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 100;
+            *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 100;
             goto L40_l;
         }
         break;
@@ -113,30 +113,30 @@ void ManagerManager::apply_release_penalty(Person *person, Club *club)
         goto L40_l;
     }
     *(s16 *)value_9 -= 250;
-    *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 20) -= 500;
-    *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 500;
+    *(s16 *)(club->id * 73 + (s32)this->club_records + 20) -= 500;
+    *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 500;
 L40_l:;
     ;
     if (does_club_favour_person(person, club) != 0) {
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 500;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 500;
     }
     if (is_favourite_person_of(person, club->chairman) != 0) {
-        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 22) -= 500;
+        *(s16 *)(club->id * 73 + (s32)this->club_records + 22) -= 500;
     }
-    value_6 = *(s32 *)club * 73;
-    text_3 = (char *)*(s32 *)this;
+    value_6 = club->id * 73;
+    text_3 = this->club_records;
     value_5 = value_6 + (s32)text_3 + 6;
     if (*(s16 *)(value_6 + (s32)text_3 + 6) < 1) {
         *(s16 *)value_5 = 1;
     }
-    value_4 = *(s32 *)club * 73;
-    text_2 = (char *)*(s32 *)this;
+    value_4 = club->id * 73;
+    text_2 = this->club_records;
     value_3 = value_4 + (s32)text_2 + 20;
     if (*(s16 *)(value_4 + (s32)text_2 + 20) <= -0x2710) {
         *(s16 *)value_3 = -0x2710;
     }
-    text = (char *)*(s32 *)this;
-    value_2 = *(s32 *)club * 73;
+    text = this->club_records;
+    value_2 = club->id * 73;
     value = value_2 + (s32)text + 22;
     if (*(s16 *)(value_2 + (s32)text + 22) <= -0x2710) {
         *(s16 *)value = -0x2710;

@@ -153,7 +153,7 @@ L38_l:;
         *(s16 *)text = orange_colour;
     }
     competition = (Competition *)*(s32 *)(fixture + 20);
-    if (competition != 0 && *(s32 *)(g_00adadfc + *(s32 *)fixture * 4) != 0 && *(s32 *)competition != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition) == 0) {
+    if (competition != 0 && *(s32 *)(g_00adadfc + *(s32 *)fixture * 4) != 0 && competition->id != RESERVE && ((Friendly *)(T *)g_00ae2c74)->is_friendly_competition(competition) == 0) {
         if (((Friendly2 *)(T *)g_00ae2c74)->is_club_free_on_date(*(s32 *)(fixture + 20), (u32)&Date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40))) != 0) {
             ((SearchEditSession *)&screens)->add_button(table, 4, row, 1, 0, 1, 2, *(s32 *)text, text_buffer, 2021, ((u16)(*(s16 *)(fixture + 50) & 2047) | *(s32 *)fixture * 2048) * 2048 | (u16)(*(s16 *)(fixture + 48) & 2047));
             return result;

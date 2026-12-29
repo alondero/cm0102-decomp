@@ -57,7 +57,7 @@ void draw_schedule_editor()
     s32 session = screens.get_page_value(0);
     player = (TrainingManager *)screens.get_page_value(1);
     if (player->field_15 == 7) {
-        strcpy((char *)(s8 *)((s32)player + 9), empty_text);
+        strcpy((char *)((s32)player + 9), empty_text);
     }
     set_background(0);
     ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
@@ -70,9 +70,9 @@ void draw_schedule_editor()
     format_text(text_buffer, g_00990f7c);
     name = (char *)((s32)player + 9);
     if (strlen(name) == 0) {
-        ((T *)&screens)->add_label(button_bar, 1, 0, 48, grey_colour, 44, 3, *(u16 *)&light_grey_colour, (u32)text_buffer);
+        ((T *)&screens)->add_label(button_bar, 1, 0, 48, grey_colour, 44, 3, (u16)light_grey_colour, (u32)text_buffer);
     } else {
-        ((T *)&screens)->add_button(button_bar, 1, 0, 48, *(u16 *)&grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+        ((T *)&screens)->add_button(button_bar, 1, 0, 48, (u16)grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
     }
     draw_pitch(180, 200, 709, 414, (u32)&value_4, (u32)&value_3, (u32)&value_2, (u32)&value, 1, button_bar, 0x40400000);
     s32 name_table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(185, 205, 704, 409, 4, (u32)row_data_2, 8, 0, 1, 0, -1);

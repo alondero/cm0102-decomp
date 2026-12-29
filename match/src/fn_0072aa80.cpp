@@ -2,7 +2,7 @@
 
 u32 MatchStats::load_match_stats_index(char *save_name)
 {
-    s32 self = (s32)this;
+    MatchStats *self = this;
     char *entries;
     char *file;
     if (save_name == 0) {
@@ -33,7 +33,7 @@ u32 MatchStats::load_match_stats_index(char *save_name)
         left_button_down = 0;
         return 0;
     }
-    s32 count_field = self + 4;
+    s32 count_field = (s32)&self->field_4;
     if (read_buffered((char *)count_field, 4, 1, file) != 1) {
         {
             char file_name_3[256];
@@ -49,7 +49,7 @@ u32 MatchStats::load_match_stats_index(char *save_name)
         return 0;
     }
     entries = allocate_object(*(s32 *)count_field * 12);
-    *(s32 *)self = (s32)entries;
+    self->field_0 = entries;
     if (entries == 0) {
         {
             char file_name_4[256];
@@ -78,7 +78,7 @@ u32 MatchStats::load_match_stats_index(char *save_name)
         flush_buffered((u32)&value);
         return 0;
     }
-    if (read_buffered((char *)(self + 8), 4, 4, (char *)value) != 4) {
+    if (read_buffered((char *)self->next_slots, 4, 4, (char *)value) != 4) {
         {
             char file_name_6[256];
             {
@@ -92,7 +92,7 @@ u32 MatchStats::load_match_stats_index(char *save_name)
         flush_buffered((u32)&value);
         return 0;
     }
-    if (read_buffered((char *)(self + 28), 4, 1, (char *)value) != 1) {
+    if (read_buffered((char *)&self->capacity, 4, 1, (char *)value) != 1) {
         {
             char file_name_7[256];
             {
@@ -106,7 +106,7 @@ u32 MatchStats::load_match_stats_index(char *save_name)
         flush_buffered((u32)&value);
         return 0;
     }
-    if (read_buffered((char *)(self + 24), 4, 1, (char *)value) != 1) {
+    if (read_buffered((char *)&self->state, 4, 1, (char *)value) != 1) {
         {
             char file_name_8[256];
             {

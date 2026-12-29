@@ -18,7 +18,7 @@ void GreeceRules::set_transfer_windows()
             split_path(g_009cdbc8, (char *)0u, (char *)0u, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x51u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }

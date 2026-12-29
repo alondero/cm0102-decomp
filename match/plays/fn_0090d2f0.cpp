@@ -12,7 +12,7 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
         char text[8];
         u8 unused[512];
     } frame;
-    s32 self = (s32)this;
+    VirtualStaff *self = (VirtualStaff *)this;
     s32 found_person;
     s8 away_count;
     s8 home_count;
@@ -21,8 +21,8 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
     s32 *home_entry;
     LinkedList *list;
     s32 entry;
-    list = (LinkedList *)(self + 92);
-    list->field_a = (ListNode *)*(s32 *)(self + 94);
+    list = (LinkedList *)((s32)self + 92);
+    list->field_a = self->field_5e;
     entry = list->next_item();
     if (entry != 0) {
         do {
@@ -46,18 +46,18 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
     }
 L12_l:;
     ;
-    ((VirtualStaff *)self)->get_virtual_id_range(slot, 1, 1, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
-    ((VirtualStaff *)self)->create_missing_players((Club *)*(s32 *)(fixture + 28), frame.first_person_id, frame.first_player_id, fixture, *(s8 *)(fixture + 64) == 0);
-    ((VirtualStaff *)self)->get_virtual_id_range(slot, 1, 0, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
-    ((VirtualStaff *)self)->create_missing_players((Club *)*(s32 *)(fixture + 32), frame.first_person_id, frame.first_player_id, fixture, *(s8 *)(fixture + 65) == 0);
+    self->get_virtual_id_range(slot, 1, 1, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
+    self->create_missing_players((Club *)*(s32 *)(fixture + 28), frame.first_person_id, frame.first_player_id, fixture, *(s8 *)(fixture + 64) == 0);
+    self->get_virtual_id_range(slot, 1, 0, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
+    self->create_missing_players((Club *)*(s32 *)(fixture + 32), frame.first_person_id, frame.first_player_id, fixture, *(s8 *)(fixture + 65) == 0);
     *(s32 *)frame.text = fixture;
     *(s16 *)&frame.text[4] = slot;
     list->append_item((u32)frame.text, 6);
     home_count = 0;
     away_count = 0;
     if (is_retry == 0) {
-        away_entry = (s32 *)(*(s32 *)(fixture + 32) + 215);
-        home_entry = (s32 *)(*(s32 *)(fixture + 28) + 215);
+        away_entry = (s32 *)((Club *)*(s32 *)(fixture + 32))->squad;
+        home_entry = (s32 *)((Club *)*(s32 *)(fixture + 28))->squad;
         for (i = 50; i != 0; i--) {
             if (*home_entry != 0) {
                 home_count++;
@@ -70,7 +70,7 @@ L12_l:;
         }
         if (home_count < 15 || away_count < 15) {
             REPORT_ERROR(virtual_staff_source, 195);
-            ((VirtualStaff *)self)->remove_fixture_squads((Preferences *)fixture);
+            self->remove_fixture_squads((Preferences *)fixture);
             ((T *)self)->fill_fixture_squads(fixture, slot, 1);
         }
     }

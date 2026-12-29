@@ -55,7 +55,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
     squad_number = 51;
     saved_seed = random_below(0x7530) + 1;
     if (club->nation != 0) {
-        club_id = *(s32 *)club;
+        club_id = club->id;
         if (club_id != MLS_ALL_STARS_WEST && club_id != MLS_ALL_STARS_EAST) {
             if (count_available_players(club, competition, fixture, (u32)&frame.part_c, (u32)&frame.max_squad_size_2, (u32)&frame.value, (u32)&frame.count) == 0) {
                 counts = frame.part_c;
@@ -79,14 +79,14 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                     if (nation != 0) {
                         if (nation->league_selected != 0) {
                             division_2 = club->division;
-                            if (division_2 != 0 && *(s32 *)(g_00adadfc + *(s32 *)division_2 * 4) != 0) {
+                            if (division_2 != 0 && *(s32 *)(g_00adadfc + division_2->id * 4) != 0) {
                                 goto L22_l;
                             }
                         }
-                        if (nation != 0 && *(s32 *)nation == JAPAN) {
+                        if (nation != 0 && nation->id == JAPAN) {
                             spare_division = club->division;
                             if (spare_division != 0) {
-                                division_id = *(s32 *)spare_division;
+                                division_id = spare_division->id;
                                 if (division_id == JAPANESE_ADMINISTRATIVE_DIVISION || division_id == JAPANESE_UNIVERSITY_LEAGUE || division_id == JAPANESE_FOOTBALL_LEAGUE || division_id == JAPANESE_J_LEAGUE_2 || division_id == JAPANESE_J_LEAGUE_1) {
                                     goto L23_l;
                                 }
@@ -178,7 +178,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                 }
                                 seed_slot = (u32)frame.values + *(s8 *)&first_player_id;
                                 seed_value = *(s8 *)seed_slot;
-                                fn_009469fa((seed_value + 0x2710) * (*(s32 *)club + 1) * (*(s8 *)&first_player_id + 1000));
+                                fn_009469fa((seed_value + 0x2710) * (club->id + 1) * (*(s8 *)&first_player_id + 1000));
                                 if (is_human_club(club) != 0) {
                                     if ((s8)value_8 > frame.count) {
                                         value_5 = squad_number + 1;
@@ -194,7 +194,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                     }
                                 } else {
                                     division = club->division;
-                                    if (division == 0 || *(s32 *)(g_00adadfc + *(s32 *)division * 4) == 0) {
+                                    if (division == 0 || *(s32 *)(g_00adadfc + division->id * 4) == 0) {
                                         if (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s32)this + 16) || frame.count < 20) {
                                         goto L70_l;
                                     }

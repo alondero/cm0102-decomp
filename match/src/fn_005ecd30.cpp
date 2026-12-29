@@ -10,8 +10,8 @@ void NationAwards::give_awards_on_date_greece_rules(s32 date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(30, 4, year_of((Date *)date), -1);
-    if (same(*(D4 *)(s32)text, *(D4 *)date)) {
+    *(Words2 *)text = *(Words2 *)&Date(30, 4, year_of((Date *)date), -1);
+    if (same(*(D4 *)text, *(D4 *)date)) {
         award_top_three_scorers((Date *)date, (Club *)*(s32 *)this->awards, award_manager->recent_ratings, GREECE, -1, -1, -1, -1, 0, -1);
         award_season_best((Date *)date, (Club *)*(s32 *)(this->awards + 4), GREECE, -1, GREECE, -1, -1, 0, 17);
         award_best_competition_players(GREEK_PREMIER_DIVISION, (Date *)date, (Club *)*(s32 *)(this->awards + 12), -1, 0, 17, -1, -1, -1, -1);

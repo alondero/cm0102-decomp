@@ -31,7 +31,7 @@ fn_00429850_00429a90::fn_00429850_00429a90(s16 year, s32 competition)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(bra_nat_first_source, 109);
                     } else {
-                        new_stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        new_stats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = new_stats;
                         if (new_stats == 0) {
                             REPORT_ERROR(bra_nat_first_source, 116);

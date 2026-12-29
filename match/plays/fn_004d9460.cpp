@@ -15,9 +15,9 @@ void ContractManager::post_contract_status_news(StaffContracts *contract, s32 ki
     } else {
         Message message(3008, 0);
         club = &clubs[(s32)contract->club_index];
-        person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)club);
-        ((NewsObject *)&message)->set_value(2, *(s32 *)person);
+        person = (Person *)(*(s32 *)g_00ae23bc + (s32)contract->field_0 * 110);
+        ((NewsObject *)&message)->set_value(0, club->id);
+        ((NewsObject *)&message)->set_value(2, person->id);
         ((NewsObject *)&message)->set_value(3, person->first_name->id);
         ((NewsObject *)&message)->set_value(4, person->second_name->id);
         ((NewsObject *)&message)->set_value(5, person->common_name->id);

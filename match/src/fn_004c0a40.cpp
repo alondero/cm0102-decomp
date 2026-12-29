@@ -15,7 +15,7 @@ s32 compare_clubs_by_last_finish(s32 first, s32 second)
     if (last_division_2 == 0) return -1;
     s32 result = last_division_2->reputation - last_division->reputation;
     if (result == 0) {
-        s32 result_2 = *(s32 *)last_division_2 - *(s32 *)last_division;
+        s32 result_2 = last_division_2->id - last_division->id;
         if (result_2 == 0) {
             s8 last_position = club->last_position;
             s8 last_position_2 = club_2->last_position;

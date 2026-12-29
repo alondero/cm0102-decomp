@@ -14,12 +14,12 @@ u32 NewsObject::count_unread_news(Person *record, u8 kind)
             split_path(news_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x230e);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
-    s32 index = *(u32 *)record;
-    index = index - *(u32 *)&person_count + 16;
+    s32 index = record->id;
+    index = index - (u32)person_count + 16;
     if (index < 0) {
         {
             char file_name_1[256];
@@ -27,7 +27,7 @@ u32 NewsObject::count_unread_news(Person *record, u8 kind)
             split_path(news_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x2319);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -44,10 +44,10 @@ u32 NewsObject::count_unread_news(Person *record, u8 kind)
     }
     s32 work_0 = 0;
     for (s32 i = 0; i < 100; ++i) {
-        s32 address = *(u32 *)this + (*row + i) * 223;
-        value = *(u32 *)(address + 0xd6);
+        NewsObject2 *address = (NewsObject2 *)((u32)this->field_0 + (*row + i) * 223);
+        value = address->news_id;
         if (value != 0) {
-            if ((u8)((NewsObject2 *)address)->get_category() == kind && *(u32 *)(address + 0xda) == 0) {
+            if ((u8)address->get_category() == kind && address->is_read == 0) {
                 value = work_0;
                 work_0 = value + 1;
             }

@@ -13,7 +13,7 @@ void League::start_new_season_eng_prm()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(1);
+    ((Vb0_0 *)this)->call(1);
     if (((s32 *)*(s32 *)g_00adadfc)[ENGLISH_CONFERENCE] != 0) {
         replace_relegated_with_non_league();
     } else {
@@ -30,7 +30,7 @@ void League::start_new_season_eng_prm()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(eng_prm_source, 615);
         return;
     }
@@ -46,7 +46,7 @@ void League::start_new_season_eng_prm()
         REPORT_ERROR(eng_prm_source, 635);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
     ((League *)((s32 *)*(s32 *)g_00adadfc)[ENGLISH_THIRD_DIVISION])->adjust_club_values(1, 3, -3, 1);
     league = (League *)((s32 *)*(s32 *)g_00adadfc)[ENGLISH_CONFERENCE];
     if (league != 0) {

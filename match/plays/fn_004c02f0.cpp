@@ -45,9 +45,9 @@ s32 compare_history_entries(s32 first, s32 second)
                         goto L9_l;
                     }
                 } else if (nation != 0) {
-                    value_6 = *(s32 *)competition_2;
+                    value_6 = competition_2->id;
                     value_5 = SPANISH_LOWER_DIVISION;
-                    text = (char *)(g_00adadfc);
+                    text = (char *)g_00adadfc;
                     competitions_2 = competitions;
                     value_4 = FRENCH_CFA;
                     if (value_6 != value_5 && value_6 != value_4 && value_6 != FRENCH_LOWER_DIVISION) {
@@ -74,7 +74,7 @@ s32 compare_history_entries(s32 first, s32 second)
                     first_is_league = 1;
                 L24_l:;
                     ;
-                    value_3 = *(s32 *)competition;
+                    value_3 = competition->id;
                     if (value_3 != value_5 && value_3 != value_4 && value_3 != FRENCH_LOWER_DIVISION) {
                         if (competitions_2[value_3].nation == 0) {
                             second_is_league = 0;
@@ -109,7 +109,7 @@ s32 compare_history_entries(s32 first, s32 second)
                 }
                 result_2 = competition->reputation - competition_2->reputation;
                 if (result_2 == 0) {
-                    result = *(s32 *)competition_2 - *(s32 *)competition;
+                    result = competition_2->id - competition->id;
                     if (result == 0) {
                         club = g_00ae0ffc;
                         club_6 = (Club *)*(s32 *)(first + 10);

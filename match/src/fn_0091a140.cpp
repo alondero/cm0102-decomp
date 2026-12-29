@@ -11,7 +11,7 @@ void League::build_runners_up_table()
     *(s8 *)((u8 *)&places + 3) = 0;
     s16 early_1 = (s16)(this->last_group_index + 2);
     this->field_be = 0;
-    ((s32 *)this->child_stages)[this->runners_up_stage] = (s32)(u32)(new fn_0068b100((s32)this, early_1, 0, 0, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (u32)&places, (s32)&this->field_be, this->year, this->runners_up_stage, 1020, 0, 4, 0, 2, -1, 0, 2));
+    ((s32 *)this->child_stages)[this->runners_up_stage] = (s32)new fn_0068b100((s32)this, early_1, 0, 0, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (u32)&places, (s32)&this->field_be, this->year, this->runners_up_stage, 1020, 0, 4, 0, 2, -1, 0, 2);
     this->field_be = 1;
     this->current_stage = (Club *)this->runners_up_stage;
     update_runners_up_table();

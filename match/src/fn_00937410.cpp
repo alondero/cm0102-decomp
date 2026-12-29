@@ -3,13 +3,13 @@
 void run_traced_instructions(u32 *state, u32 begin, u32 end)
 {
     u32 *callback_table;
-    void (*callback)(u32);
+    void(*callback)(u32);
     u32 kind;
     u32 saved_cursor = *state;
     u32 frame = state[10];
     u32 callback_value = state[11];
     *state = begin;
-    callback_table = (u32 *)(*(u32 **)((u8 *)frame + 0x8c));
+    callback_table = *(u32 **)((u8 *)frame + 0x8c);
     if (callback_value != 0) {
         u32 current = begin;
         if (current < end) {

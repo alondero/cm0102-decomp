@@ -17,7 +17,7 @@ s8 Tactics::find_own_player_shirt(Club *club_2, s32 reserve, s32 flag_none)
         return 0;
     }
     for (s8 i = 0; i < 20; i++) {
-        if ((*(R145 **)(s32)&this->club_tactics)[slot].a[i] != -1 && *(s32 *)(*(s32 *)g_00ae23bc + (*(R145 **)(s32)&this->club_tactics)[slot].a[i] * 110) == (*(R145 **)(s32)&this->club_tactics)[slot].club) {
+        if ((*(R145 **)&this->club_tactics)[slot].a[i] != -1 && *(s32 *)(*(s32 *)g_00ae23bc + (*(R145 **)&this->club_tactics)[slot].a[i] * 110) == (*(R145 **)&this->club_tactics)[slot].club) {
             return i;
         }
     }

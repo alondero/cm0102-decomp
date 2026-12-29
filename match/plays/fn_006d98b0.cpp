@@ -20,7 +20,7 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
     s32 value_5;
     s32 value_6;
     s32 value_7;
-    s32 match_stats_2;
+    MatchStats *match_stats_2;
     char *other_file_name;
     char *file_name;
     s32 value_8;
@@ -90,12 +90,12 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
             REPORT_ERROR(match_events_source, 2980);
             return 0;
         }
-        match_stats_2 = match_stats;
+        match_stats_2 = (MatchStats *)match_stats;
         frame.value = 1;
         frame.count = 0;
-        value_7 = *(s32 *)(match_stats_2 + 24) + 1;
+        value_7 = match_stats_2->state + 1;
         frame.value_2 = value_7;
-        *(s32 *)(match_stats_2 + 24) = value_7;
+        match_stats_2->state = value_7;
         write_file((u32)&frame.value, 4, 1, file);
         write_file((u32)&frame.value_2, 4, 1, file);
         write_file((u32)&frame.count, 4, 1, file);

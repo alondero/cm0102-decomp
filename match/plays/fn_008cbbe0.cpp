@@ -54,7 +54,7 @@ void TransferManager::complete_future_transfers()
                     if (((TransferManager *)self)->check_offer_progress(offer, selling_club, (u32)&frame.reason, 0) != 0 && *(s16 *)&frame.reason != 9) {
                         contract = contract_manager_2->find_contract((Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110));
                         found_contract = contract;
-                        if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+                        if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
                             ((TransferManager *)self)->reject_broken_offer(offer, &clubs[(s32)contract->first_name], frame.reason, 0);
                             goto L24_l;
                         }

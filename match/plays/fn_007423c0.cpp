@@ -67,7 +67,7 @@ void draw_media_response_screen()
     value_6 = page_value * 581;
     club = (Club *)(value_6 + (s32)clubs);
     if (person_index > -1) {
-        format_name_by_indexes(page_value_3, (Club *)(marks.value), page_value_2, name, 400, 1, person_index);
+        format_name_by_indexes(page_value_3, (Club *)marks.value, page_value_2, name, 400, 1, person_index);
     }
     set_club_background(club, 0, 0);
     draw_menubar(4, 0);

@@ -18,21 +18,21 @@ struct T {
 
 fn_00665f50::~fn_00665f50()
 {
-    u32 self = (u32)this;
+    JapSuper *self = (JapSuper *)this;
     u32 *arrayp;
     s16 *countp;
     char *child;
-    u32 pointer = *(u32 *)(self + 0xa7u);
+    u32 pointer = self->entry_records;
     if (pointer != 0) {
         free_memory(pointer);
     }
-    pointer = *(u32 *)(self + 0xa3u);
+    pointer = self->field_a3;
     if (pointer != 0) {
         free_memory(pointer);
     }
-    if (*(u32 *)(self + 0xadu) != 0) {
-        arrayp = (u32 *)(self + 0xadu);
-        countp = (s16 *)(self + 0x3cu);
+    if (self->round_ties != 0) {
+        arrayp = (u32 *)&self->round_ties;
+        countp = &self->field_3c;
         u32 index = 0;
         if (*countp > 0) {
             for (; ; ) {
@@ -48,9 +48,9 @@ fn_00665f50::~fn_00665f50()
         }
         free_memory(*arrayp);
     }
-    child = (char *)*(u32 *)(self + 8u);
+    child = (char *)self->statistics;
     if (child != 0) {
         ((T *)child)->fn_0049f450();
-        delete_object((s32)(void *)child);
+        delete_object((s32)child);
     }
 }

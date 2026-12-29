@@ -7,10 +7,10 @@ void before() {}
 Finance *Finance::construct_finances(char *save_name)
 {
     u8 whole_frame[1664];
-    s32 self = (s32)this;
+    Finance *self = this;
     u8 frame[4];
     s32 count;
-    s32 value;
+    Finance *value;
     Club *clubs_2;
     char *text;
     s32 unused;
@@ -32,24 +32,24 @@ Finance *Finance::construct_finances(char *save_name)
                         L9_l:;
                             ;
                             club_count_2 = club_count;
-                            text = (char *)(u32)(new fn_005961c0_005a8f60[club_count_2]);
+                            text = (char *)new fn_005961c0_005a8f60[club_count_2];
                             count = 0;
-                            *(s32 *)self = (s32)text;
+                            self->field_0 = (s32)text;
                             if (text == 0) {
                                 REPORT_ERROR(finance_source, 3869);
-                            } else if (save_name == 0 || ((Finance *)self)->load_finances(save_name) == 0) {
+                            } else if (save_name == 0 || self->load_finances(save_name) == 0) {
                                 clubs_2 = clubs;
-                                value = *(s32 *)self;
+                                value = (Finance *)self->field_0;
                                 if (club_count > 0) {
                                     do {
-                                        ((Finance *)value)->init_club_finance(clubs_2);
+                                        value->init_club_finance(clubs_2);
                                         count++;
                                         clubs_2++;
-                                        value += 359;
+                                        value++;
                                     } while (count < club_count);
                                 }
                             }
-                            return (Finance *)self;
+                            return self;
                         }
                     }
                     value_3 += 4;

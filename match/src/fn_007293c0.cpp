@@ -6,7 +6,7 @@ char *MatchStats::free_index()
     char *value;
     value = (char *)*self;
     if (value != 0) {
-        value = delete_object((s32)(void *)value);
+        value = delete_object((s32)value);
         *self = 0;
         self[1] = 0;
     }

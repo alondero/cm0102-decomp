@@ -62,7 +62,7 @@ u32 draw_stage_menus(Comp *comp, s32 selected_stage, s32 top)
                 if (last_stage_index <= comp->last_stage_index) {
                     group_size = 1;
                     do {
-                        if (get_stage_group_name_id(*(s16 *)(((s32 *)comp->stages)[last_stage_index] + 58)) != group_id) {
+                        if (get_stage_group_name_id(((Comp *)((s32 *)comp->stages)[last_stage_index])->competition_name_id) != group_id) {
                             break;
                         }
                         group_size++;
@@ -75,7 +75,7 @@ u32 draw_stage_menus(Comp *comp, s32 selected_stage, s32 top)
                     stage_index_3 = stage_index;
                     if (stage_index < group_size + stage_index) {
                         do {
-                            add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title_3, *(s16 *)(comp->get_stage(stage_index_3) + 58), 0, stage_index_3, 0);
+                            add_stage_menu_item((u32)&frame.value, 655, top, 780, top + 20, frame.title_3, ((Comp *)comp->get_stage(stage_index_3))->competition_name_id, 0, stage_index_3, 0);
                             stage_index_3++;
                         } while (stage_index_3 < group_size + stage_index);
                         stage_index = group_size + stage_index - 1;
@@ -89,7 +89,7 @@ u32 draw_stage_menus(Comp *comp, s32 selected_stage, s32 top)
                             stage_index_2 = stage_index;
                             if (stage_index < value_6) {
                                 do {
-                                    add_stage_menu_item((u32)&frame.value_2, 528, top, 653, top + 20, frame.title_3, *(s16 *)(comp->get_stage(stage_index_2) + 58), 0, stage_index_2, 0);
+                                    add_stage_menu_item((u32)&frame.value_2, 528, top, 653, top + 20, frame.title_3, ((Comp *)comp->get_stage(stage_index_2))->competition_name_id, 0, stage_index_2, 0);
                                     stage_index_2++;
                                 } while (stage_index_2 < group_size + stage_index);
                             }

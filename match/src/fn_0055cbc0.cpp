@@ -10,8 +10,8 @@ char *Discipline::get_ban_history(u32 index)
     u32 base = *(u32 *)g_00ae23bc;
     record = (Preferences *)(base + index * 110u);
     if (record) {
-        u32 value = *(u32 *)record;
-        u32 limit = *(u32 *)&person_count;
+        u32 value = record->id;
+        u32 limit = person_count;
         if ((s32)value >= (s32)limit) {
             return 0;
         }

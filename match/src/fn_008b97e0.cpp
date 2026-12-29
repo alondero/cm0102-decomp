@@ -6,7 +6,7 @@ u32 open_schedule_editor(char *session)
 {
     u8 frame[4];
     s32 result;
-    s32 schedule = 0;
+    TrainingManager *schedule = 0;
     if (session == 0) {
         {
             char file_name[256];
@@ -18,13 +18,13 @@ u32 open_schedule_editor(char *session)
         }
         return result;
     }
-    schedule = (u32)(new fn_008b4e10());
+    schedule = (TrainingManager *)new fn_008b4e10();
     memcpy((s32 *)schedule, (s32 *)(session[2009] * 155 + (s32)session + 250), 155);
     s32 result_2 = screens.open_page((u32)draw_schedule_editor, (char *)(u32)on_schedule_editor_click, 1, 0, 0);
     if (result_2 != 0) {
         screens.set_page_value(0, (s32)session, 0);
-        screens.set_page_value(1, schedule, 0);
-        result_2 = screens.set_page_value(2, schedule + 9, 1);
+        screens.set_page_value(1, (s32)schedule, 0);
+        result_2 = screens.set_page_value(2, (s32)schedule + 9, 1);
     }
     return result_2;
 }

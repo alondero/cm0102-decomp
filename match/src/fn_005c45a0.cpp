@@ -13,9 +13,9 @@ s32 Friendly::has_friendly_on_date(s32 club, s32 date)
     s16 *entry;
     Date date_2 = ((T *)date)->fn_0054c8e0(1);
     Date result = ((T *)date)->add_days_to_date(1);
-    s32 list = *(s32 *)(club + 18);
+    LinkedList *list = (LinkedList *)*(s32 *)(club + 18);
     if (list != 0) {
-        *(s32 *)(list + 10) = *(s32 *)(list + 2);
+        list->field_a = list->field_2;
         entry = (s16 *)((LinkedList *)*(s32 *)(club + 18))->next_item();
         if (entry != 0) {
             do {

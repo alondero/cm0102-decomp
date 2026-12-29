@@ -8,7 +8,7 @@ void UefaSeeding::set_competition_record(s32 competition_id, s32 first_value, s3
     Continent *continent;
     continent = competitions[competition_id].continent;
     s8 slot = -1;
-    if (continent != 0 && *(s32 *)continent == EUROPE) {
+    if (continent != 0 && continent->id == EUROPE) {
         s8 i = 0;
         while (i < 50) {
             s32 entry_id = *(s32 *)((s32)this + i * 12 + 1088);

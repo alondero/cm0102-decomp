@@ -29,7 +29,7 @@ void draw_board_confidence_screen()
         format_text(text_buffer, g_00a15480);
         ((T *)&screens)->draw_button(240, 130, 365, 150, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 325, 0);
     }
-    manager_manager->format_board_verdict(club, *(u16 *)&game_year * 365 + game_date.day - *(u16 *)&person->joined_club.year * 365 - person->joined_club.day, arguments, 2000);
+    manager_manager->format_board_verdict(club, (u16)game_year * 365 + game_date.day - (u16)person->joined_club.year * 365 - person->joined_club.day, arguments, 2000);
     if (manager_manager->format_board_player_views(out, club, 0) != 0) {
         print_to_text(text_buffer, two_string_format, arguments, out);
     } else {

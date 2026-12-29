@@ -16,8 +16,8 @@ u32 Plot::add_plot_series(s32 point_count, s16 colour, char *name)
         left_button_down = 0;
         return result;
     }
-    *(s32 *)(*(s32 *)this + this->series_count * 18) = allocate(point_count * 8);
-    series = (s32 *)(*(s32 *)this + this->series_count * 18);
+    *(s32 *)(this->field_0 + this->series_count * 18) = allocate(point_count * 8);
+    series = (s32 *)(this->field_0 + this->series_count * 18);
     if (*series == 0 && point_count > 0) {
         {
             char file_name_2[256];
@@ -32,9 +32,9 @@ u32 Plot::add_plot_series(s32 point_count, s16 colour, char *name)
         return result_2;
     }
     series[1] = point_count;
-    *(s32 *)(*(s32 *)this + this->series_count * 18 + 8) = 0;
-    *(s16 *)(*(s32 *)this + this->series_count * 18 + 12) = colour;
-    *(s32 *)(*(s32 *)this + this->series_count * 18 + 14) = (s32)fn_00952f5b(name);
+    *(s32 *)(this->field_0 + this->series_count * 18 + 8) = 0;
+    *(s16 *)(this->field_0 + this->series_count * 18 + 12) = colour;
+    *(s32 *)(this->field_0 + this->series_count * 18 + 14) = (s32)fn_00952f5b(name);
     s32 result_3 = this->series_count += 1;
     return result_3;
 }

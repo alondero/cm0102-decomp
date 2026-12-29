@@ -51,7 +51,7 @@ s32 draw_manager_chat_screen()
     format_text(text_buffer, g_00a5aac0);
     screens.draw_label(110, 515, 145, 535, 2, black_colour, 1, 2, pale_cyan_colour, text_buffer, 1);
     text_buffer[0] = 0;
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x10018, 145, 515, 780, 535, 0, 0, 2, black_colour, black_colour, 1, 2, pale_cyan_colour, text_buffer, -strlen((char *)(s8 *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 4)) - strlen((char *)(s8 *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 8)) + 96, 1, 0, -1);
+    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x10018, 145, 515, 780, 535, 0, 0, 2, black_colour, black_colour, 1, 2, pale_cyan_colour, text_buffer, -strlen((char *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 4)) - strlen((char *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 8)) + 96, 1, 0, -1);
     s32 line_base = human_index * 19;
     for (s16 row = 0; row < 19; row++) {
         s32 line_offset = row * 104 + line_base * 104;

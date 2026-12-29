@@ -38,7 +38,7 @@ s32 rate_match_performances(MatchEng *engine)
     Preferences *fixture_2;
     LinkedList *linked_list;
     s32 value_9;
-    s32 value_10;
+    Person *value_10;
     Person *favourite_staff_5;
     s32 result;
     s32 value_11;
@@ -49,8 +49,8 @@ s32 rate_match_performances(MatchEng *engine)
     s32 favourite_staff_6;
     s32 favourite_staff_7;
     s32 favourite_staff_8;
-    s32 favourite_staff_9;
-    s32 favourite_staff_10;
+    Club *favourite_staff_9;
+    Club *favourite_staff_10;
     Preferences *fixture_3;
     Preferences *fixture_4;
     Club *club;
@@ -61,7 +61,7 @@ s32 rate_match_performances(MatchEng *engine)
     Club *club_6;
     LinkedList *linked_list_2;
     s32 value_15;
-    s32 value_16;
+    Person *value_16;
     Person *favourite_staff_11;
     Preferences *fixture_5;
     s32 result_2;
@@ -113,7 +113,7 @@ s32 rate_match_performances(MatchEng *engine)
         fixture_11 = (s32)engine->fixture;
         if (fixture_11 != 0 && *(s8 *)(fixture_11 + 64) != 0) {
             linked_list_3->field_a = linked_list_3->field_2;
-            for (j = 0; j < *(s16 *)engine->field_478e; j++) {
+            for (j = 0; j < engine->field_478e->field_0; j++) {
                 item = engine->field_478e->next_item();
                 if (item == 0) {
                     break;
@@ -133,7 +133,7 @@ s32 rate_match_performances(MatchEng *engine)
                                 non_player_2 = (NonPlayer *)*(s32 *)(value_27 + 105);
                                 if (non_player_2 != 0) {
                                     result_5 = random_below(here::fn_00544410((s32)non_player_2, non_player_2->judgement));
-                                    if (result_5 > random_below(20) && *(s8 *)(*(s32 *)(value_27 + 105) + 20) > 5) {
+                                    if (result_5 > random_below(20) && ((NonPlayer *)*(s32 *)(value_27 + 105))->discipline > 5) {
                                         *(s8 *)(item + 14) = 1;
                                         *(s32 *)(item + 15) = *(s32 *)value_27;
                                         value_17 = -1;
@@ -162,7 +162,7 @@ s32 rate_match_performances(MatchEng *engine)
                         if (value_22 != 0) {
                             non_player = (NonPlayer *)*(s32 *)(value_22 + 105);
                             if (non_player != 0) {
-                                if (random_below(here::fn_00544410((s32)non_player, non_player->judgement)) > 5 && *(s8 *)(*(s32 *)(value_22 + 105) + 20) > 5) {
+                                if (random_below(here::fn_00544410((s32)non_player, non_player->judgement)) > 5 && ((NonPlayer *)*(s32 *)(value_22 + 105))->discipline > 5) {
                                     *(s8 *)(item + 14) = 1;
                                     *(s32 *)(item + 15) = *(s32 *)value_22;
                                     g_00b67dc8->append_item(item, 25);
@@ -253,7 +253,7 @@ s32 rate_match_performances(MatchEng *engine)
                     value_5 = count;
                     if (*(s32 *)(value_4 + 109) != 0) {
                         value_5 = count;
-                        if (*(s32 *)person < person_count) {
+                        if (person->id < person_count) {
                             fixture_9 = engine->fixture;
                             if (i == 0) {
                                 favourite_staff_15 = fixture_9->favourite_staff[1];
@@ -262,7 +262,7 @@ s32 rate_match_performances(MatchEng *engine)
                                 favourite_staff_15 = fixture_9->favourite_staff[0];
                                 favourite_staff_16 = (s32)fixture_9->favourite_staff[1];
                             }
-                            here::fn_006d26b0(value_4, (s32)person, favourite_staff_16, (s32)favourite_staff_15, (s32)fixture_9, (double)*(s8 *)(value_4 + 27), *(s8 *)engine, 1);
+                            here::fn_006d26b0(value_4, (s32)person, favourite_staff_16, (s32)favourite_staff_15, (s32)fixture_9, (double)*(s8 *)(value_4 + 27), engine->field_0, 1);
                             if (g_00b67dc8 != 0) {
                                 if (i != 0) {
                                     favourite_staff_14 = (s32)engine->fixture->favourite_staff[1];
@@ -298,7 +298,7 @@ s32 rate_match_performances(MatchEng *engine)
                                                         if (fixture_6 != 0 && *(s8 *)(fixture_6 + 64) != 0) {
                                                             result_4 = random_below((s32)*(float *)(value_4 + 418));
                                                             if (result_4 > random_below(100)) {
-                                                                result_3 = random_below(*(s8 *)(*(s32 *)(value_4 + 105) + 93));
+                                                                result_3 = random_below(((Person *)*(s32 *)(value_4 + 105))->temperament);
                                                                 if (result_3 < random_below(10)) {
                                                                     number_5 = *(float *)(value_4 + 77);
                                                                     if ((double)(random_below(1500) + 0x1d4c) < number_5) {
@@ -315,10 +315,10 @@ s32 rate_match_performances(MatchEng *engine)
                                                                                 } else {
                                                                                     favourite_staff_11 = fixture_5->favourite_staff[0];
                                                                                 }
-                                                                                value_16 = *(s32 *)(value_4 + 105);
-                                                                                *(s32 *)&text[4] = *(s32 *)favourite_staff_11;
+                                                                                value_16 = (Person *)*(s32 *)(value_4 + 105);
+                                                                                *(s32 *)&text[4] = favourite_staff_11->id;
                                                                                 *(s8 *)&text[12] = 0;
-                                                                                value_15 = *(s32 *)value_16;
+                                                                                value_15 = value_16->id;
                                                                                 *(s8 *)&text[13] = i;
                                                                                 linked_list_2 = g_00b67dc8;
                                                                                 *(s32 *)text = value_15;
@@ -339,32 +339,32 @@ s32 rate_match_performances(MatchEng *engine)
                                         value_11 = -value_12;
                                         if (i != 0) {
                                             fixture_4 = engine->fixture;
-                                            favourite_staff_9 = (s32)fixture_4->favourite_staff[1];
-                                            favourite_staff_10 = (s32)fixture_4->favourite_staff[0];
-                                            club_6 = (Club *)favourite_staff_9;
-                                            club_5 = (Club *)favourite_staff_10;
+                                            favourite_staff_9 = (Club *)fixture_4->favourite_staff[1];
+                                            favourite_staff_10 = (Club *)fixture_4->favourite_staff[0];
+                                            club_6 = favourite_staff_9;
+                                            club_5 = favourite_staff_10;
                                         } else {
                                             fixture_3 = engine->fixture;
-                                            favourite_staff_10 = (s32)fixture_3->favourite_staff[0];
-                                            favourite_staff_9 = (s32)fixture_3->favourite_staff[1];
-                                            club_6 = (Club *)favourite_staff_10;
-                                            club_5 = (Club *)favourite_staff_9;
+                                            favourite_staff_10 = (Club *)fixture_3->favourite_staff[0];
+                                            favourite_staff_9 = (Club *)fixture_3->favourite_staff[1];
+                                            club_6 = favourite_staff_10;
+                                            club_5 = favourite_staff_9;
                                         }
                                         if (club_6->rivals[0] != club_5) {
                                             if (i != 0) {
-                                                club_3 = (Club *)favourite_staff_10;
-                                                club_4 = (Club *)favourite_staff_9;
+                                                club_3 = favourite_staff_10;
+                                                club_4 = favourite_staff_9;
                                             } else {
-                                                club_4 = (Club *)favourite_staff_10;
-                                                club_3 = (Club *)favourite_staff_9;
+                                                club_4 = favourite_staff_10;
+                                                club_3 = favourite_staff_9;
                                             }
                                             if (club_4->rivals[1] != club_3) {
                                                 if (i != 0) {
-                                                    club_2 = (Club *)favourite_staff_9;
-                                                    club = (Club *)favourite_staff_10;
+                                                    club_2 = favourite_staff_9;
+                                                    club = favourite_staff_10;
                                                 } else {
-                                                    club_2 = (Club *)favourite_staff_10;
-                                                    club = (Club *)favourite_staff_9;
+                                                    club_2 = favourite_staff_10;
+                                                    club = favourite_staff_9;
                                                 }
                                                 if (club_2->rivals[2] != club) {
                                                     goto L118_l;
@@ -377,7 +377,7 @@ s32 rate_match_performances(MatchEng *engine)
                                         if (i != 0) {
                                             favourite_staff_9 = favourite_staff_10;
                                         }
-                                        if (does_club_dislike_person((Person *)*(s32 *)(value_4 + 105), (Club *)favourite_staff_9) != 0) {
+                                        if (does_club_dislike_person((Person *)*(s32 *)(value_4 + 105), favourite_staff_9) != 0) {
                                             value_11 += 10;
                                         } else {
                                             if (i == 0) {
@@ -420,10 +420,10 @@ s32 rate_match_performances(MatchEng *engine)
                                                     } else {
                                                         favourite_staff_5 = engine->fixture->favourite_staff[0];
                                                     }
-                                                    value_10 = *(s32 *)(value_4 + 105);
-                                                    *(s32 *)&text[4] = *(s32 *)favourite_staff_5;
+                                                    value_10 = (Person *)*(s32 *)(value_4 + 105);
+                                                    *(s32 *)&text[4] = favourite_staff_5->id;
                                                     *(s8 *)&text[12] = 0;
-                                                    value_9 = *(s32 *)value_10;
+                                                    value_9 = value_10->id;
                                                     *(s8 *)&text[13] = i;
                                                     linked_list = g_00b67dc8;
                                                     *(s32 *)text = value_9;
@@ -440,7 +440,7 @@ s32 rate_match_performances(MatchEng *engine)
                         }
                     }
                 }
-                if (*(s8 *)engine != 0) {
+                if (engine->field_0 != 0) {
                     if (value_5 < 11) {
                         value_2 = 90;
                         goto L161_l;
@@ -515,7 +515,7 @@ s32 rate_match_performances(MatchEng *engine)
             favourite_staff_3 = (s32)fixture->favourite_staff[1];
         }
         number = number_2;
-        here::fn_006d3610(i * 208 + (s32)engine + 0x9032, favourite_staff_3, (s32)favourite_staff_2, (s32)fixture, number, *(s8 *)engine, 1);
+        here::fn_006d3610(i * 208 + (s32)engine + 0x9032, favourite_staff_3, (s32)favourite_staff_2, (s32)fixture, number, engine->field_0, 1);
         if (i != 0) {
             favourite_staff = (s32)engine->fixture->favourite_staff[1];
         } else {
@@ -523,7 +523,7 @@ s32 rate_match_performances(MatchEng *engine)
         }
         is_human_club_2 = is_human_club((Club *)favourite_staff);
         if (is_human_club_2 == 0) {
-            is_human_club_2 = here::fn_006d3de0((s32)engine, i, number, *(s8 *)engine, 1);
+            is_human_club_2 = here::fn_006d3de0((s32)engine, i, number, engine->field_0, 1);
         }
     }
     return (u8)i;

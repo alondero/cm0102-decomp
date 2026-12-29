@@ -11,5 +11,5 @@ u32 is_youth_national_team(Club *club)
         left_button_down = 0;
         return 0;
     }
-    return *(s32 *)club >= club_count - nation_count;
+    return club->id >= club_count - nation_count;
 }

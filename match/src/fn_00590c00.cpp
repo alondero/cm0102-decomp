@@ -31,8 +31,8 @@ void draw_save_game_info()
     Save save;
     Text o_frame_0(v9);
     v18 = (char *)screens.get_page_value(v9);
-    s32 local_11a8 = (s32)open_zip_entry(v18, save_entry_name, v9, 21, 4);
-    if (local_11a8 == v9) {
+    Person *local_11a8 = (Person *)open_zip_entry(v18, save_entry_name, v9, 21, 4);
+    if ((s32)local_11a8 == v9) {
         {
         char file[256]; char type[256];
         split_path(source_file_path, (char *)v9, (char *)v9, file, type);
@@ -94,7 +94,7 @@ void draw_save_game_info()
     format_text(text_buffer, g_00990f7c);
     ((T *)&screens)->add_button(v20, v9, v9, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, v9);
     draw_pitch(140, 175, 744, 439, (u32)&local_1184, (u32)&local_1190, (u32)&local_1188, (u32)&local_118c, 1, v20, 0x40800000);
-    s32 v2 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(145, 185, 739, 434, 2, (u32)(u8 *)&local_119c__0, 12, v9, 1, v9, -1);
+    s32 v2 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(145, 185, 739, 434, 2, (u32)&local_119c__0, 12, v9, 1, v9, -1);
     s32 v19 = (u8)*(s32 *)&local_119c__0;
     local_11b0__0 = (char *)v19;
     s32 local_11b0__4 = (u8)*(s32 *)((u8 *)&local_119c__0 + 1) + v19;

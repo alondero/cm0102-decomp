@@ -16,13 +16,13 @@ Club *Friendly::pick_friendly_nation_club(s32 entry, s8 slot)
     s8 club = 0;
     s8 best_score = 0;
     if (is_human_club((Club *)*(s32 *)entry) != 0) {
-        nation = (Nation *)(g_00ae23a8);
-        continent = (Continent *)*(s32 *)(*(s32 *)(*(s32 *)entry + 83) + 113);
-        s32 nation_count_2 = nation_count;
-        s8 tier = *(s16 *)(*(s32 *)entry + 128) / 500 + 1;
+        nation = (Nation *)g_00ae23a8;
+        continent = ((Club *)*(s32 *)entry)->nation->continent;
+        Club *nation_count_2 = (Club *)nation_count;
+        s8 tier = ((Club *)*(s32 *)entry)->reputation / 500 + 1;
         national_team = 0;
         s8 reputation = tier;
-        if (nation_count_2 > 0) {
+        if ((s32)nation_count_2 > 0) {
             do {
                 if (nation->continent == continent && nation->reputation <= reputation) {
                     s8 value = here::fn_0090cfc0(5) + (*(s8 *)&nation->reputation - 2);
@@ -40,15 +40,15 @@ Club *Friendly::pick_friendly_nation_club(s32 entry, s8 slot)
                 count++;
             } while (count < nation_count);
         } else {
-            return (Club *)nation_count_2;
+            return nation_count_2;
         }
     } else {
-        nation_b = (Nation *)*(s32 *)(*(s32 *)entry + 83);
-        s32 club_count_2 = club_count;
+        nation_b = ((Club *)*(s32 *)entry)->nation;
+        Club *club_count_2 = (Club *)club_count;
         club_b = clubs;
-        s8 value_2 = *(s16 *)(*(s32 *)entry + 128) / 500 + 1;
+        s8 value_2 = ((Club *)*(s32 *)entry)->reputation / 500 + 1;
         national_team = 0;
-        if (club_count_2 > 0) {
+        if ((s32)club_count_2 > 0) {
             do {
                 if (club_b->nation == nation_b) {
                     s8 value_3 = club_b->reputation / 500;
@@ -67,7 +67,7 @@ Club *Friendly::pick_friendly_nation_club(s32 entry, s8 slot)
                 index++;
             } while (index < club_count);
         } else {
-            return (Club *)club_count_2;
+            return club_count_2;
         }
     }
     if (national_team != 0) {

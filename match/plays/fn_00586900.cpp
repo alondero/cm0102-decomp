@@ -37,7 +37,7 @@ void EuropeanCup::rank_entrants()
         } while (value_2 < this->qualified_count);
     }
     sort_clubs_by_strength(clubs_list, this->qualified_count);
-    s32 value_4 = ((V3c_0 *)(s32)this)->call(12, (u32)&frame.value, (u32)&frame.part_e, 0);
+    s32 value_4 = ((V3c_0 *)this)->call(12, (u32)&frame.value, (u32)&frame.part_e, 0);
     s16 value_5 = frame.value - 1;
     if (value_5 >= 0) {
         s32 value_6 = value_5;

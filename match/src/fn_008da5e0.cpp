@@ -29,24 +29,24 @@ Club *TransferManager::post_transfer_news(TransferOffer *offer)
     contract = contract_manager_2->find_contract(person);
     clubs_2 = clubs;
     found_contract = contract;
-    if (contract != 0 && ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
         own_club = &clubs_2[(s32)contract->first_name];
     } else {
         own_club = 0;
     }
     buying_club = &clubs_2[(s32)offer->buying_club_id];
     Date permit_date;
-    if (own_club != 0 && ((Bits0_6 *)(s32)&contract_manager_2->find_contract(person)->nation_contract_expires.leap)->field == 5) {
+    if (own_club != 0 && ((Bits0_6 *)&contract_manager_2->find_contract(person)->nation_contract_expires.leap)->field == 5) {
         own_club = 0;
     }
     Message news(4005, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(0, person->id);
     ((NewsObject *)&news)->set_value(1, person->first_name->id);
     ((NewsObject *)&news)->set_value(2, person->second_name->id);
     ((NewsObject *)&news)->set_value(3, person->common_name->id);
     ((NewsObject *)&news)->set_value(4, (s32)offer->buying_club_id);
     if (own_club != 0) {
-        value = *(s32 *)own_club;
+        value = own_club->id;
     } else {
         value = -1;
     }
@@ -60,7 +60,7 @@ Club *TransferManager::post_transfer_news(TransferOffer *offer)
     ((NewsObject *)&news)->set_value(17, offer->job);
     get_offer_completion_date(offer, (u32)&permit_date);
     s32 value_2 = *(s32 *)&permit_date;
-    *(Words2 *)(s32)text = *(Words2 *)(s32)&game_date;
+    *(Words2 *)text = *(Words2 *)&game_date;
     if (date_earlier((u32)text, (u32)&permit_date) != 0) {
         ((NewsObject *)&news)->set_value(14, (s16)value_2);
         ((NewsObject *)&news)->set_value(15, (u16)*(s32 *)&permit_date.year);
@@ -75,13 +75,13 @@ Club *TransferManager::post_transfer_news(TransferOffer *offer)
         exchange_count = *(s8 *)exchange_list;
     }
     ((NewsObject *)&news)->set_value(11, exchange_count);
-    if (own_club != 0 && ((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)own_club) != 0 && offer->status != 12 && (offer->field_2f == 0 || ((Bits0_4 *)(s32)&offer->completion_timing)->field == 0)) {
-        ((NewsObject *)&news)->set_value(16, *(s32 *)own_club);
+    if (own_club != 0 && ((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)own_club) != 0 && offer->status != 12 && (offer->field_2f == 0 || ((Bits0_4 *)&offer->completion_timing)->field == 0)) {
+        ((NewsObject *)&news)->set_value(16, own_club->id);
         ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, own_club);
     }
     result = (Club *)((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)buying_club);
     if (result != 0) {
-        ((NewsObject *)&news)->set_value(16, *(s32 *)buying_club);
+        ((NewsObject *)&news)->set_value(16, buying_club->id);
         result = ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, buying_club);
     }
     return result;

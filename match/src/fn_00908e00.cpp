@@ -17,7 +17,7 @@ void League::start_new_season_usa_mls()
         this->fixture_list = 0;
     }
     for (s32 i = 0; i <= (s32)this->current_stage; i++) {
-        s32 group = ((s32 *)this->child_stages)[i];
+        League *group = (League *)((s32 *)this->child_stages)[i];
         if (group != 0) {
             ((V0_0 *)group)->call(1);
         }
@@ -28,7 +28,7 @@ void League::start_new_season_usa_mls()
         seeding->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(usa_mls_source, 1199);
         return;
     }
@@ -44,7 +44,7 @@ void League::start_new_season_usa_mls()
         REPORT_ERROR(usa_mls_source, 1219);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

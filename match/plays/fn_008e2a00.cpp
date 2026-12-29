@@ -36,7 +36,7 @@ void TransferManager::post_transfer_blocked_news(TransferOffer *offer)
     s8 club_count_2 = collect_interested_clubs(offer, 15, (u32)clubs_2, 30);
     if (club_count_2 != 0) {
         Message news(4025, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
@@ -44,7 +44,7 @@ void TransferManager::post_transfer_blocked_news(TransferOffer *offer)
         if (club_unless_5(person) != 0) {
             contract_2 = contract_manager_2->find_contract(person);
             found_contract = contract_2;
-            if (contract_2 != 0 && ((Bits0_6 *)(s32)&contract_2->nation_contract_expires.leap)->field != 5) {
+            if (contract_2 != 0 && ((Bits0_6 *)&contract_2->nation_contract_expires.leap)->field != 5) {
                 ((NewsObject *)&news)->set_value(5, *(s32 *)&clubs[(s32)contract_2->first_name]);
             } else {
                 ((NewsObject *)&news)->set_value(5, *(s32 *)0);
@@ -76,7 +76,7 @@ void TransferManager::post_transfer_blocked_news(TransferOffer *offer)
         }
         ((NewsObject *)&news)->set_value(7, blocked_count);
         if (blocked_person != 0) {
-            ((NewsObject *)&news)->set_value(8, *(s32 *)blocked_person);
+            ((NewsObject *)&news)->set_value(8, blocked_person->id);
             ((NewsObject *)&news)->set_value(9, blocked_person->first_name->id);
             ((NewsObject *)&news)->set_value(10, blocked_person->second_name->id);
             ((NewsObject *)&news)->set_value(11, blocked_person->common_name->id);

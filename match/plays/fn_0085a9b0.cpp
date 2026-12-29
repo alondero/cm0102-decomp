@@ -9,14 +9,14 @@ struct T {
 
 u32 SquadManager::select_continental_squads(s32 phase)
 {
-    s32 self = (s32)this;
+    SquadManager *self = this;
     Club *club;
     Person *person;
     Person *people;
     s32 count = 0;
     s32 value = 0;
     if ((s8)phase == 1) {
-        *(s16 *)self = game_year;
+        self->field_0 = game_year;
         people = (Person *)*(s32 *)g_00ae23bc;
         person = people;
         for (s32 i = 0; i < person_count; i = i + 1, person = person + 1) {
@@ -48,7 +48,7 @@ u32 SquadManager::select_continental_squads(s32 phase)
                     club = (Club *)((s32 *)value)[count];
                     if (club != 0 && club->euro_flag == competition_id) {
                         if (((T *)g_00b7431c)->fn_007875e0((s32)club) != 0) {
-                            ((SquadManager *)self)->post_registration_news(club, competition_id, phase);
+                            self->post_registration_news(club, competition_id, phase);
                         } else {
                             squad_numbers->pick_registration_squad(club, phase, 0);
                         }

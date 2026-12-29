@@ -28,7 +28,7 @@ void Cup::swap_home_and_away(s16 round, s16 tie)
                     if (value_5 != -1) {
                         entrants = this->entrants;
                         s32 value_6 = *(s32 *)((s32)entrants + value_5 * 6);
-                        s32 value_7 = ((V90_0 *)(s32)this)->call(*(s32 *)((s32)entrants + value_4 * 6), value_6);
+                        s32 value_7 = ((V90_0 *)this)->call(*(s32 *)((s32)entrants + value_4 * 6), value_6);
                         if (value_7 != 0 && value_7 == value_6) {
                             s32 round_ty = ((s32 *)this->round_ties)[round];
                             s16 value_8 = *(s16 *)(round_ty + value_3);
@@ -85,10 +85,10 @@ void Cup::swap_home_and_away(s16 round, s16 tie)
             if (value_17 != -1) {
                 s16 value_18 = pointer[1];
                 if (value_18 != -1) {
-                    s32 value_19 = *(s32 *)((s32)this->entrants + value_18 * 6);
+                    Club *value_19 = (Club *)*(s32 *)((s32)this->entrants + value_18 * 6);
                     if (value_19 != 0) {
-                        s32 value_20 = *(s32 *)(value_19 + 105);
-                        if (value_20 != 0 && *(s32 *)value_20 == this->field_24) {
+                        Stadium *value_20 = value_19->stadium;
+                        if (value_20 != 0 && value_20->id == this->field_24) {
                             s16 value_21 = pointer[7];
                             s16 value_22 = pointer[5];
                             *pointer = value_18;

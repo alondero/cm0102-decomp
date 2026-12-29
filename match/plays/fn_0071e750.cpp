@@ -163,7 +163,7 @@ void update_match_stats()
         screens.send_control_text((s16)(first_widget + 38), text_buffer);
     }
     if (shown_stats == 0) {
-        shown_stats = (u32)(new New0);
+        shown_stats = (u32)new New0;
         screens.set_page_value(29, shown_stats, 0);
     }
     *(s32 *)shown_stats = *(s32 *)stats;

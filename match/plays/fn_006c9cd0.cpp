@@ -956,9 +956,9 @@ MatchPl *MatchEng::attempt_pass_to_square(s32 value, s8 value_2)
                     ((T *)this->commentary)->add_match_event(0x1f5d, (s32)this, *(s32 *)&frame.text[28], receiver->get_team_index(), other_player, team_index, 0);
                 }
                 receiver->rating_points += 40;
-                value_12 = *(s8 *)&receiver->field_8 + 1;
+                value_12 = (s8)receiver->field_8 + 1;
                 receiver->field_7++;
-                *(s8 *)&receiver->field_8 = value_12;
+                receiver->field_8 = value_12;
                 challenger->field_7++;
                 challenger->rating_points += (s16)(((T *)challenger)->get_player_flags() - 1) != 0 ? -10 : -600;
                 if (receiver->is_in_scoring_position() != 0) {

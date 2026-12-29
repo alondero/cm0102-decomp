@@ -10,7 +10,7 @@ Finance *create_memory_pool(s32 out_error)
     *(s32 *)out_error = 0;
     pool = (Finance *)allocate(164);
     if (pool != 0) {
-        *(s32 *)pool = -0x54eaff01;
+        pool->field_0 = -0x54eaff01;
         pool->field_9c = -0x55ffaaff;
         pool->field_a0 = -0x5a5aa5a6;
         pool->competition = 0;

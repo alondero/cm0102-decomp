@@ -54,11 +54,11 @@ u32 MatchEng::get_match_score(s8 team, s32 own_goals, s32 other_goals, s32 is_be
             s16 value_8 = *(s16 *)(fixture + 56);
             if ((s8)(value_8 & 4) == 0 && ((s16)(value_8 & 0x4000) == 0 || this->period_end_clock > 990)) {
                 if (team == 0) {
-                    value_6 = *(u8 *)&this->away_goals + value_7;
+                    value_6 = (u8)this->away_goals + value_7;
                     if (value_6 < *(s8 *)(fixture + 75)) {
                         *(s8 *)is_behind_on_aggregate = 1;
                     }
-                } else if (*(u8 *)&this->away_goals + value_6 > *(s8 *)(fixture + 75)) {
+                } else if ((u8)this->away_goals + value_6 > *(s8 *)(fixture + 75)) {
                     *(s8 *)is_behind_on_aggregate = 1;
                     value_6 = is_behind_on_aggregate;
                 }

@@ -16,7 +16,7 @@ void MonthRatings::save_to_disk(char *file)
         left_button_down = 0;
     } else {
         s32 entry_count = *(s32 *)count_slot;
-        if (entry_count != 0 && write_buffered((char *)*(s32 *)this, 12, entry_count, file) != *(s32 *)count_slot) {
+        if (entry_count != 0 && write_buffered(this->field_0, 12, entry_count, file) != *(s32 *)count_slot) {
             {
                 char file_name_2[256];
                 {

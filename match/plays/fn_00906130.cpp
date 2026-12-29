@@ -7,7 +7,7 @@ void UefaSeeding::compose_europe_qualifiers_news(s32 news, u32 full_text, CompTe
     CompText *body;
     Club *club;
     s32 *competition_id;
-    if (*(s32 *)&full_text == 0) {
+    if (full_text == 0) {
         u16 year = ((NewsObject *)news)->get_value(30);
         format_text(text_buffer, g_00aa1b50, year, (year + 1) % 100);
         ((CompText *)*(s32 *)(&full_text + 1))->set_text(text_buffer);

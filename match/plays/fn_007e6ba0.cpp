@@ -52,9 +52,9 @@ u32 RecordUtils::can_both_sides_play(s32 a1, s32 a2)
     if (a2 != 0) {
         if (*(s16 *)(a1 + 48) == 0) {
             v32 = (Club *)*(s32 *)(a1 + 28);
-            if (*(s32 *)v32->nation == TURKEY) {
+            if (v32->nation->id == TURKEY) {
                 v31 = v32->division;
-                if (v31 == 0 || *(s32 *)v31 != g_009cf8d4) {
+                if (v31 == 0 || v31->id != g_009cf8d4) {
                     goto L64_l;
                 }
             }
@@ -93,9 +93,9 @@ u32 RecordUtils::can_both_sides_play(s32 a1, s32 a2)
         v22 = v21->division;
         v2 = 255;
         if (v22 != 0) {
-            if (*(s32 *)v22 != SCOTTISH_PREMIER_DIVISION) {
+            if (v22->id != SCOTTISH_PREMIER_DIVISION) {
                 v2 = 255;
-                if (*(s32 *)v21->nation != TURKEY) {
+                if (v21->nation->id != TURKEY) {
                     goto L18_l;
                 }
             }
@@ -114,14 +114,14 @@ L18_l:;
             if (v18 == 0) {
                 v15++;
             } else if (v18->club == v19 && ((Injury *)(T *)g_00b63d28)->get_injury_state(v18) == 0) {
-                if (*(s32 *)v18 < person_count) {
+                if (v18->id < person_count) {
                     v16++;
                 }
                 if ((s8)v2 != -1 && get_age_on_date(v18, (u32)(u8 *)&o_frame_0) <= 21) {
                     v12++;
                 }
-                if (((Bits0_1 *)(s32)&v18->playing_squad)->field == 0) {
-                    if (*(s32 *)v18 < person_count) {
+                if (((Bits0_1 *)&v18->playing_squad)->field == 0) {
+                    if (v18->id < person_count) {
                         v13++;
                     }
                     v14++;
@@ -142,14 +142,14 @@ L18_l:;
                 if (v9 == 0) {
                     v6++;
                 } else if (v9->club == v10 && ((Injury *)(T *)g_00b63d28)->get_injury_state(v9) == 0) {
-                    if (*(s32 *)v9 < person_count) {
+                    if (v9->id < person_count) {
                         v7++;
                     }
                     if ((s8)v2 != -1 && get_age_on_date(v9, (u32)(u8 *)&o_frame_0) <= 21) {
                         v3++;
                     }
-                    if (((Bits0_1 *)(s32)&v9->playing_squad)->field == 0) {
-                        if (*(s32 *)v9 < person_count) {
+                    if (((Bits0_1 *)&v9->playing_squad)->field == 0) {
+                        if (v9->id < person_count) {
                             v4++;
                         }
                         v5++;

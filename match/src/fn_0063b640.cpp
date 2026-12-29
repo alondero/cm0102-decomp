@@ -15,8 +15,8 @@ fn_0063b640::fn_0063b640(s32 file)
     *(s32 *)(self + 19) = 12;
     *(s8 *)(self + 18) = 1;
     if (file == 0 || abs(save_version) < 0x3e028 || ((NationAwards *)self)->load_from_file((char *)file) == 0) {
-        s32 value = (u32)(new fn_00767af0(0));
-        *(s32 *)(self + 10) = value;
+        MonthRatings *value = (MonthRatings *)new fn_00767af0(0);
+        *(s32 *)(self + 10) = (s32)value;
         if (value == 0) {
             REPORT_ERROR(ireland_awards_source, 87);
         } else {

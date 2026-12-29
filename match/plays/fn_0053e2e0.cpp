@@ -13,7 +13,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
     switch ((s32)value_2) {
     case 0:
         if (nickname != 0) {
-            switch (strlen((char *)(s8 *)nickname) + 1) {
+            switch (strlen((char *)nickname) + 1) {
             default:
                 goto L18_l;
             case 1:
@@ -21,10 +21,10 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 if (second != 0) {
-                    switch (strlen((char *)(s8 *)second) + 1) {
+                    switch (strlen((char *)second) + 1) {
                     default:
                         print_to_text(out_name, two_text_format_2, first, second);
                         return 1;
@@ -40,7 +40,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (second != 0) {
-            switch (strlen((char *)(s8 *)second) + 1) {
+            switch (strlen((char *)second) + 1) {
             default:
                 goto L60_l;
             case 1:
@@ -50,7 +50,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
     L15_l:;
         ;
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 nickname = first;
                 break;
@@ -62,11 +62,11 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
         }
     L18_l:;
         ;
-        strcpy(out_name, (char *)(s8 *)nickname);
+        strcpy(out_name, (char *)nickname);
         return 1;
     case 1:
         if (nickname != 0) {
-            switch (strlen((char *)(s8 *)nickname) + 1) {
+            switch (strlen((char *)nickname) + 1) {
             default:
                 second = nickname;
                 goto L60_l;
@@ -75,12 +75,12 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 if (second != 0) {
-                    switch (strlen((char *)(s8 *)second) + 1) {
+                    switch (strlen((char *)second) + 1) {
                     default:
-                        print_to_text(out_name, g_009b7410, *(s8 *)first, second);
+                        print_to_text(out_name, g_009b7410, (s8)((PersonName *)first)->name[0], second);
                         return 1;
                     case 1:
                         break;
@@ -94,7 +94,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (second != 0) {
-            switch (strlen((char *)(s8 *)second) + 1) {
+            switch (strlen((char *)second) + 1) {
             default:
                 break;
             case 1:
@@ -106,7 +106,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
         break;
     case 2:
         if (nickname != 0) {
-            switch (strlen((char *)(s8 *)nickname) + 1) {
+            switch (strlen((char *)nickname) + 1) {
             default:
                 goto L44_l;
             case 1:
@@ -114,10 +114,10 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 if (second != 0) {
-                    switch (strlen((char *)(s8 *)second) + 1) {
+                    switch (strlen((char *)second) + 1) {
                     default:
                         print_to_text(out_name, paired_text_format, second, first);
                         return 1;
@@ -133,9 +133,9 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (second != 0) {
-            switch (strlen((char *)(s8 *)second) + 1) {
+            switch (strlen((char *)second) + 1) {
             default:
-                strcpy(out_name, (char *)(s8 *)second);
+                strcpy(out_name, (char *)second);
                 return 1;
             case 1:
                 break;
@@ -144,7 +144,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
     L41_l:;
         ;
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 nickname = first;
                 break;
@@ -156,13 +156,13 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
         }
     L44_l:;
         ;
-        strcpy(out_name, (char *)(s8 *)nickname);
+        strcpy(out_name, (char *)nickname);
     L45_l:;
         ;
         return 1;
     case 3:
         if (nickname != 0) {
-            switch (strlen((char *)(s8 *)nickname) + 1) {
+            switch (strlen((char *)nickname) + 1) {
             default:
                 second = nickname;
                 goto L60_l;
@@ -171,12 +171,12 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 if (second != 0) {
-                    switch (strlen((char *)(s8 *)second) + 1) {
+                    switch (strlen((char *)second) + 1) {
                     default:
-                        print_to_text(out_name, g_009b7408, second, *(s8 *)first);
+                        print_to_text(out_name, g_009b7408, second, (s8)((PersonName *)first)->name[0]);
                         return 1;
                     case 1:
                         break;
@@ -190,7 +190,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (second != 0) {
-            switch (strlen((char *)(s8 *)second) + 1) {
+            switch (strlen((char *)second) + 1) {
             case 1:
                 goto L57_l;
             }
@@ -200,7 +200,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
         break;
     case 4:
         if (nickname != 0) {
-            switch (strlen((char *)(s8 *)nickname) + 1) {
+            switch (strlen((char *)nickname) + 1) {
             case 1:
                 break;
             default:
@@ -208,9 +208,9 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (second != 0) {
-            switch (strlen((char *)(s8 *)second) + 1) {
+            switch (strlen((char *)second) + 1) {
             default:
-                strcpy(out_name, (char *)(s8 *)second);
+                strcpy(out_name, (char *)second);
                 return 1;
             case 1:
                 break;
@@ -218,7 +218,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
         }
         if (first != 0) {
             nickname = first;
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             case 1:
                 goto L70_l;
             }
@@ -227,16 +227,16 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
         }
     L69_l:;
         ;
-        strcpy(out_name, (char *)(s8 *)nickname);
+        strcpy(out_name, (char *)nickname);
     L70_l:;
         ;
         return 1;
     case 6:
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 if (second != 0) {
-                    switch (strlen((char *)(s8 *)second) + 1) {
+                    switch (strlen((char *)second) + 1) {
                     default:
                         print_to_text(out_name, two_text_format_2, first, second);
                         return 1;
@@ -250,7 +250,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (nickname != 0) {
-            switch (strlen((char *)(s8 *)nickname) + 1) {
+            switch (strlen((char *)nickname) + 1) {
             case 1:
                 break;
             default:
@@ -258,7 +258,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (second != 0) {
-            switch (strlen((char *)(s8 *)second) + 1) {
+            switch (strlen((char *)second) + 1) {
             default:
                 goto L87_l;
             case 1:
@@ -266,7 +266,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (nickname != 0) {
-            switch (strlen((char *)(s8 *)nickname) + 1) {
+            switch (strlen((char *)nickname) + 1) {
             default:
                 goto L83_l;
             case 1:
@@ -274,7 +274,7 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 second = first;
                 break;
@@ -286,31 +286,31 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
         }
     L87_l:;
         ;
-        strcpy(out_name, (char *)(s8 *)second);
+        strcpy(out_name, (char *)second);
     L88_l:;
         ;
         return 1;
     L83_l:;
         ;
-        strcpy(out_name, (char *)(s8 *)nickname);
+        strcpy(out_name, (char *)nickname);
         return 1;
     case 5:
         if (nickname != 0) {
-            switch (strlen((char *)(s8 *)nickname) + 1) {
+            switch (strlen((char *)nickname) + 1) {
             default:
-                print_to_text(out_name, character_format, *(s8 *)nickname);
+                print_to_text(out_name, character_format, (s8)((PersonName *)nickname)->name[0]);
                 return 1;
             case 1:
                 break;
             }
         }
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
                 if (second != 0) {
-                    switch (strlen((char *)(s8 *)second) + 1) {
+                    switch (strlen((char *)second) + 1) {
                     default:
-                        print_to_text(out_name, g_009b7418, *(s8 *)first, *(s8 *)second);
+                        print_to_text(out_name, g_009b7418, (s8)((PersonName *)first)->name[0], (s8)((PersonName *)second)->name[0]);
                         return 1;
                     case 1:
                         break;
@@ -324,9 +324,9 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
             }
         }
         if (second != 0) {
-            switch (strlen((char *)(s8 *)second) + 1) {
+            switch (strlen((char *)second) + 1) {
             default:
-                print_to_text(out_name, character_format, *(s8 *)second);
+                print_to_text(out_name, character_format, (s8)((PersonName *)second)->name[0]);
                 return 1;
             case 1:
                 break;
@@ -335,9 +335,9 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
     L100_l:;
         ;
         if (first != 0) {
-            switch (strlen((char *)(s8 *)first) + 1) {
+            switch (strlen((char *)first) + 1) {
             default:
-                print_to_text(out_name, character_format, *(s8 *)first);
+                print_to_text(out_name, character_format, (s8)((PersonName *)first)->name[0]);
                 return 1;
             case 1:
                 break;
@@ -348,12 +348,12 @@ u32 compose_person_name(s32 first, s32 second, s32 nickname, char *out_name, s16
         REPORT_ERROR(database_source, 0x3d78);
         return 0;
     }
-    strcpy(out_name, (char *)(s8 *)second);
+    strcpy(out_name, (char *)second);
     return 1;
 L57_l:;
     ;
     if (first != 0) {
-        switch (strlen((char *)(s8 *)first) + 1) {
+        switch (strlen((char *)first) + 1) {
         default:
             second = first;
             break;
@@ -365,6 +365,6 @@ L57_l:;
     }
 L60_l:;
     ;
-    strcpy(out_name, (char *)(s8 *)second);
+    strcpy(out_name, (char *)second);
     return 1;
 }

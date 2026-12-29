@@ -10,7 +10,7 @@ u8 MatchStats::get_record_keep_group(Preferences *fixture, char *record)
     u32 value_3;
     s16 value_4;
     Club *home_club;
-    s32 value_5;
+    Person *value_5;
     s32 people_total;
     s32 value_6;
     Person *manager;
@@ -19,15 +19,15 @@ u8 MatchStats::get_record_keep_group(Preferences *fixture, char *record)
     home_club = (Club *)fixture->favourite_staff[0];
     manager = home_club->manager;
     if (manager != 0) {
-        value_7 = *(s32 *)manager;
+        value_7 = manager->id;
         if (value_7 >= people_total - 16 && value_7 < people_total && manager->classification != 0) {
             goto L31_l;
         }
     }
-    value_5 = *(s32 *)((s32)fixture->favourite_staff[1] + 207);
+    value_5 = (Person *)*(s32 *)((s32)fixture->favourite_staff[1] + 207);
     if (value_5 != 0) {
-        value_6 = *(s32 *)value_5;
-        if (value_6 >= people_total - 16 && value_6 < people_total && *(s8 *)(value_5 + 95) != 0) {
+        value_6 = value_5->id;
+        if (value_6 >= people_total - 16 && value_6 < people_total && value_5->classification != 0) {
             goto L31_l;
         }
     }

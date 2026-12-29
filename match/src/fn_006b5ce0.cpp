@@ -36,8 +36,8 @@ u32 MatchDay::advance_background_match(s32 run_to_end)
         result = 0;
     } else {
         s32 match = index * 105 + this->matches;
-        s32 value = *(s32 *)(match + 87);
-        if (value == (s32)text) {
+        MatchEng *value = (MatchEng *)*(s32 *)(match + 87);
+        if ((s32)value == (s32)text) {
             result = 0;
         } else {
             if (run_to_end != (s32)text) {
@@ -54,7 +54,7 @@ u32 MatchDay::advance_background_match(s32 run_to_end)
                     value_2 = *(s8 *)(match + 103);
                 }
             } else {
-                s8 result_3 = ((MatchEng *)value)->play_match_step(1);
+                s8 result_3 = value->play_match_step(1);
                 *(s8 *)(match + 103) = result_3;
                 if (result_3 == 2 || result_3 == 8) {
                     this->progress_count++;
@@ -64,7 +64,7 @@ u32 MatchDay::advance_background_match(s32 run_to_end)
             if (value_3 != 2 && value_3 != 8) {
                 result = 0;
             } else {
-                record = (char *)(u32)(new New0);
+                record = (char *)new New0;
                 *(s32 *)(match + 95) = (s32)record;
                 if (record == text) {
                     REPORT_ERROR(match_day_source, 1811);

@@ -20,10 +20,10 @@ fn_005f9690::fn_005f9690(u32 a, u32 b, u32 c, u32 d, u32 e)
     allocation = (u8 *)allocate(12);
     *(u32 *)(self + 4u) = (u32)allocation;
     if (allocation == 0) {
-        split_path(g_009cf04c, 0, 0, (char *)(u8 *)&work__104, (char *)(u8 *)&work__4);
+        split_path(g_009cf04c, 0, 0, (char *)&work__104, (char *)&work__4);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__104, (u8 *)&work__4, 0x52u);
         show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
     } else {
         *allocation = 0xc;
         allocation[1] = 0;

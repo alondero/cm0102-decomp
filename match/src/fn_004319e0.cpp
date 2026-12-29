@@ -2,10 +2,10 @@
 
 BraRegGaucho *BraRegGaucho::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((BraRegGaucho *)self)->destroy_2();
+    BraRegGaucho *self = this;
+    self->destroy_2();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (BraRegGaucho *)self;
+    return self;
 }

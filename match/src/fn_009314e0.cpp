@@ -16,7 +16,7 @@ void YearRatings::save_ratings(char *file)
         left_button_down = 0;
     } else {
         s32 count = *(s32 *)count_ptr;
-        if (count != 0 && write_buffered((char *)*(s32 *)this, 21, count, file) != *(s32 *)count_ptr) {
+        if (count != 0 && write_buffered(this->field_0, 21, count, file) != *(s32 *)count_ptr) {
             {
                 char file_name_2[256];
                 {

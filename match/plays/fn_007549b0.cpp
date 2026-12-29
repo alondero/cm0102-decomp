@@ -11,7 +11,7 @@ void Media::remove_transfer_interests(Person *person)
     for (s32 i = 0; i < this->interest_count; i = i + 1, value = value + 25) {
         interests = this->interests;
         s32 value_2 = value + (s32)interests;
-        if (*(s32 *)(value + (s32)interests) == *(s32 *)person) {
+        if (*(s32 *)(value + (s32)interests) == person->id) {
             memcpy((s32 *)value_2, (s32 *)(this->interest_count * 5 + this->interest_count * 20 + (s32)interests - 25), 25);
             i--;
             this->interest_count--;

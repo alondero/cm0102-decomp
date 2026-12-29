@@ -27,7 +27,7 @@ u32 League::collect_cup_entrants_kor_league_cup()
     if (club_count > 0) {
         do {
             division = club->division;
-            if (division != 0 && *(s32 *)division == SOUTH_KOREA_LEAGUE) {
+            if (division != 0 && division->id == SOUTH_KOREA_LEAGUE) {
                 added++;
                 ((s32 *)this->entry_list)[added - 1] = (s32)club;
             }

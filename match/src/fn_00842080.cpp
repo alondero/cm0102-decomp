@@ -7,13 +7,13 @@ s8 ShortlistManager::is_on_shortlist(Person *person, Club *club)
 {
     s32 values[2];
     char *entries;
-    entries = (char *)*(s32 *)this;
+    entries = this->field_0;
     if (entries == 0) {
         return 0;
     }
-    values[0] = *(s32 *)person;
+    values[0] = person->id;
     if (club != 0) {
-        values[1] = *(s32 *)club;
+        values[1] = club->id;
     } else {
         values[1] = -1;
     }

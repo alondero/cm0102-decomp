@@ -5,7 +5,7 @@ extern "C" u8 g_00ae23bc[];
 char *ContractManager::fill_move_request_text(s32 message, s32 with_reasons, CompText *comp_text)
 {
     u8 whole_frame[2880];
-    s32 self = (s32)this;
+    ContractManager *self = this;
     char *result;
     char *result_2;
     s32 value;

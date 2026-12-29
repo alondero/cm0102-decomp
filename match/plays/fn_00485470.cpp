@@ -28,9 +28,9 @@ s32 compare_by_selection(s32 first, s32 second)
     } else {
         s32 value_2 = g_00adab38;
         if (value_2 != 0) {
-            s32 value_3 = *(s32 *)person_4;
-            s32 value_4 = *(s32 *)person_3;
-            s32 value_5 = value_2 + (*(s32 *)sort_club == *(s32 *)value_2) * 1573 + 400;
+            s32 value_3 = person_4->id;
+            s32 value_4 = person_3->id;
+            s32 value_5 = value_2 + (sort_club->id == *(s32 *)value_2) * 1573 + 400;
             s8 count = 0;
             do {
                 s32 value_6 = *(s32 *)value_5;

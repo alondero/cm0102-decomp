@@ -31,7 +31,7 @@ void League::rank_runners_up()
             value = (s32)this;
         }
         ((League *)value)->clear_table(0);
-        s32 team_entry = *(s32 *)((WcAsiaLeague *)value)->get_team_entry(1);
+        Club *team_entry = (Club *)*(s32 *)((WcAsiaLeague *)value)->get_team_entry(1);
         s32 allocate_2 = allocate(16);
         if (allocate_2 == 0) {
             REPORT_ERROR(euro_champ_qual_source, 1371);
@@ -47,19 +47,19 @@ void League::rank_runners_up()
             *(s32 *)value_5 = *(s32 *)*(s32 *)team_entry_2;
             value_5 = value_6;
         } while (count < 4);
-        wc_asia_league = (WcAsiaLeague *)(u32)(new fn_0088c6d0(4, allocate_2, -1, -1, (u32)&date, (u32)&date_2, *(s32 *)this->competition, this->points_for_win, this->points_for_draw, (s32)&this->sort_rules, (*(s16 *)(value + 62) - 1) * *(s16 *)(value + 62) * 9, (s32)this->match_list));
+        wc_asia_league = (WcAsiaLeague *)new fn_0088c6d0(4, allocate_2, -1, -1, (u32)&date, (u32)&date_2, this->competition->id, this->points_for_win, this->points_for_draw, (s32)&this->sort_rules, (*(s16 *)(value + 62) - 1) * *(s16 *)(value + 62) * 9, (s32)this->match_list);
         s32 count_2 = 0;
         while (count_2 < 4) {
-            if (*(s32 *)wc_asia_league->get_team_entry(count_2) == team_entry) {
-                memcpy((s32 *)(*(s32 *)(((s32 *)this->child_stages)[this->runners_up_stage] + 177) + value_3 + 59), (s32 *)(wc_asia_league->table + count_2 * 59), 59);
-                *(s32 *)(*(s32 *)(((s32 *)this->child_stages)[this->runners_up_stage] + 177) + value_3 + 68) = 0;
-                *(s32 *)(*(s32 *)(((s32 *)this->child_stages)[this->runners_up_stage] + 177) + value_3 + 64) = 0;
+            if (*(s32 *)wc_asia_league->get_team_entry(count_2) == (s32)team_entry) {
+                memcpy((s32 *)((s32)((League *)((s32 *)this->child_stages)[this->runners_up_stage])->table_entries + value_3 + 59), (s32 *)(wc_asia_league->table + count_2 * 59), 59);
+                *(s32 *)((s32)((League *)((s32 *)this->child_stages)[this->runners_up_stage])->table_entries + value_3 + 68) = 0;
+                *(s32 *)((s32)((League *)((s32 *)this->child_stages)[this->runners_up_stage])->table_entries + value_3 + 64) = 0;
                 break;
             }
             count_2++;
         }
         if (wc_asia_league != 0) {
-            ((V0_0 *)(s32)wc_asia_league)->call(1);
+            ((V0_0 *)wc_asia_league)->call(1);
         }
         free_memory(allocate_2);
         value_2 += 4;

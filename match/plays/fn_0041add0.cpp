@@ -17,25 +17,25 @@ void Awol::record_discipline_offence(Person *person, Club *club)
     Person *coache;
     Held8t11 held8t11;
     if (person != 0 && club != 0) {
-        s32 value = *(s32 *)person;
-        *(s32 *)((u8 *)&held8t11 + 4) = *(s32 *)club;
+        s32 value = person->id;
+        *(s32 *)((u8 *)&held8t11 + 4) = club->id;
         *(s32 *)&held8t11 = value;
         NEVER_SET(held8t11.rest[0], 6);
-        ((ClubRecords2 *)(u32)((u8 *)&held8t11 + 8))->copy_date(&game_date);
+        ((ClubRecords2 *)((u8 *)&held8t11 + 8))->copy_date(&game_date);
         this->offence_list->append_item((u32)&held8t11, 17);
         if (((T *)g_00b7431c)->fn_007875e0((s32)club) != 0) {
             do {
                 coache = club->coaches[random_below(5)];
             } while (random_below(20) != 0 && coache == 0);
             Message o_frame_1c(0x138f, 0);
-            ((NewsObject *)&o_frame_1c)->set_value(0, *(s32 *)person);
-            ((NewsObject *)&o_frame_1c)->set_value(1, *(s32 *)club);
+            ((NewsObject *)&o_frame_1c)->set_value(0, person->id);
+            ((NewsObject *)&o_frame_1c)->set_value(1, club->id);
             ((NewsObject *)&o_frame_1c)->set_value(2, random_below(2));
             ((NewsObject *)&o_frame_1c)->set_value(3, person->first_name->id);
             ((NewsObject *)&o_frame_1c)->set_value(4, person->second_name->id);
             ((NewsObject *)&o_frame_1c)->set_value(5, person->common_name->id);
             if (coache != 0) {
-                ((NewsObject *)&o_frame_1c)->set_value(6, *(s32 *)coache);
+                ((NewsObject *)&o_frame_1c)->set_value(6, coache->id);
                 ((NewsObject *)&o_frame_1c)->set_value(7, coache->first_name->id);
                 ((NewsObject *)&o_frame_1c)->set_value(8, coache->second_name->id);
                 ((NewsObject *)&o_frame_1c)->set_value(9, coache->common_name->id);

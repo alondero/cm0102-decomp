@@ -52,7 +52,7 @@ u32 MatchStats::write_match_record_2(Preferences *fixture, char *record, s32 eve
         return 0;
     }
     close_file((s32)file);
-    s32 value_2 = *(s32 *)this + (s32)fixture->favourite_clubs[1] * 12;
+    s32 value_2 = (s32)this->field_0 + (s32)fixture->favourite_clubs[1] * 12;
     *(s32 *)value_2 = (s32)fixture->favourite_clubs[2];
     *(s32 *)(value_2 + 4) = (s32)fixture->disliked_clubs[0];
     *(s16 *)(value_2 + 8) = *(s16 *)((s32)fixture + 42);

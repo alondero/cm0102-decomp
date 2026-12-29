@@ -6,8 +6,8 @@ namespace here {
 
 void draw_latest_scores_screen()
 {
-    s32 competition_index = *(s32 *)screens.get_page_value(14);
-    set_competition_background(&competitions[competition_index], 0, 0);
+    TransferOffer *competition_index = (TransferOffer *)*(s32 *)screens.get_page_value(14);
+    set_competition_background(&competitions[(s32)competition_index], 0, 0);
     format_text(text_buffer, g_00a16328, empty_text);
     screens.draw_title_bar(here::fn_00839590(0), here::fn_00839590(1), text_buffer);
     draw_menubar(4, 0);

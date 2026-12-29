@@ -10,7 +10,7 @@ u8 filter_competitive_entries(s8 count, Preferences *entries, Club *club, s32 ou
     if (count == 0 || entries == 0 || club == 0) {
         return 0;
     }
-    E *src = (E *)(s32)entries;
+    E *src = (E *)entries;
     E *dst = (E *)out_entries;
     for (s32 i = 0; i < count; i++) {
         if (src[i].date >= 0 && src[i].date <= person_count && (src[i].flags & 0x40000) == 0 && (src[i].flags & 0x400) != 0) {

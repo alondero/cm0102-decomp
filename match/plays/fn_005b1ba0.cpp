@@ -9,7 +9,7 @@ Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
     char *object_2;
     char *object_3;
     char *text;
-    s32 table = *(s32 *)this;
+    s32 table = this->field_0;
     s32 count = *(s32 *)(table + 31);
     s16 count_2 = 0;
     if (count > 0) {

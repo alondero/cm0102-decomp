@@ -25,7 +25,7 @@ void League::swap_state_divisions()
     Competition **competition_2;
     Competition *competitions_2;
     char *text_3;
-    text_3 = (char *)(g_00adadfc);
+    text_3 = (char *)g_00adadfc;
     s32 value_2 = BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
     frame.values[0] = ((s32 *)text_3)[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP];
     s32 value_3 = BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;
@@ -134,20 +134,20 @@ void League::swap_state_divisions()
         } while (count_4 != 0);
     }
     for (s32 j = 0; j < 48; j += 4) {
-        s32 value_27 = *(s32 *)((u32)frame.values + j);
-        s32 value_28 = *(s16 *)(value_27 + 62);
-        s32 count_6 = value_28 - *(s8 *)(value_27 + 193);
+        WcAsiaLeague *value_27 = (WcAsiaLeague *)*(s32 *)((u32)frame.values + j);
+        s32 value_28 = value_27->team_count;
+        s32 count_6 = value_28 - *(s8 *)((s32)value_27 + 193);
         if (count_6 < value_28) {
-            s32 value_29 = *(s32 *)((u32)frame.text + j);
+            Competition *value_29 = (Competition *)*(s32 *)((u32)frame.text + j);
             do {
-                *(s32 *)(*(s32 *)((WcAsiaLeague *)value_27)->get_team_entry(count_6) + 96) = value_29;
-                if (is_in_running_competition((Club *)*(s32 *)((WcAsiaLeague *)value_27)->get_team_entry(count_6)) == 0 && is_managed_by_human((Club *)*(s32 *)((WcAsiaLeague *)value_27)->get_team_entry(count_6), 1, 1, 0, 0) != 0) {
-                    manager_manager->remove_manager((Club *)*(s32 *)((WcAsiaLeague *)value_27)->get_team_entry(count_6), 1, 7, 0);
+                ((Club *)*(s32 *)value_27->get_team_entry(count_6))->reserve_division = value_29;
+                if (is_in_running_competition((Club *)*(s32 *)value_27->get_team_entry(count_6)) == 0 && is_managed_by_human((Club *)*(s32 *)value_27->get_team_entry(count_6), 1, 1, 0, 0) != 0) {
+                    manager_manager->remove_manager((Club *)*(s32 *)value_27->get_team_entry(count_6), 1, 7, 0);
                 }
-                competition = (Competition *)*(s32 *)(value_27 + 4);
-                contract_manager_2->review_loan_listings((Club *)*(s32 *)((WcAsiaLeague *)value_27)->get_team_entry(count_6), competition);
+                competition = value_27->competition;
+                contract_manager_2->review_loan_listings((Club *)*(s32 *)value_27->get_team_entry(count_6), competition);
                 count_6++;
-            } while (count_6 < *(s16 *)(value_27 + 62));
+            } while (count_6 < value_27->team_count);
         }
     }
     free_memory(allocate_2);

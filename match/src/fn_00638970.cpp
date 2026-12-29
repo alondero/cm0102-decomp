@@ -2,10 +2,10 @@
 
 IreMunsterCup *IreMunsterCup::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((IreMunsterCup *)self)->destroy_cup();
+    IreMunsterCup *self = this;
+    self->destroy_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (IreMunsterCup *)self;
+    return self;
 }

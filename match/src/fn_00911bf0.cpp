@@ -42,7 +42,7 @@ fn_00911bf0_00911e10::fn_00911bf0_00911e10(s16 year, s32 id)
         if (((WcAsiaLeague *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(wc_asia_league_source, 111);
         } else {
-            compstats = (CompStats *)(u32)(new fn_0049ee70(self));
+            compstats = (CompStats *)new fn_0049ee70(self);
             *(s32 *)(self + 8) = (s32)compstats;
             if (compstats == 0) REPORT_ERROR(wc_asia_league_source, 119);
         }

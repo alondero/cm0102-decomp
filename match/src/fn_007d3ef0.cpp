@@ -9,12 +9,12 @@ s32 ItalyRules::check_foreigner_limit(Club *club, Person *person, Club *other_cl
     Person *player;
     value = 0;
     if (is_window_open(date, (u32)&value) != 0) {
-        if (club->division != 0 && *(s32 *)club->division == PORTUGUESE_PREMIER_DIVISION) {
+        if (club->division != 0 && club->division->id == PORTUGUESE_PREMIER_DIVISION) {
             limit = 6;
         } else {
             if (club->division != 0) {
                 limit = 5;
-                if (*(s32 *)club->division == PORTUGUESE_SECOND_DIVISION) {
+                if (club->division->id == PORTUGUESE_SECOND_DIVISION) {
                     goto L7_l;
                 }
             }
@@ -27,7 +27,7 @@ s32 ItalyRules::check_foreigner_limit(Club *club, Person *person, Club *other_cl
             i = 0;
             while (i < 50) {
                 player = club->squad[i];
-                if (player != 0 && *(s32 *)player < person_count && is_foreign_player(player, club->nation, 1) != 0 && is_eu_person(player, 0) == 0) {
+                if (player != 0 && player->id < person_count && is_foreign_player(player, club->nation, 1) != 0 && is_eu_person(player, 0) == 0) {
                     count++;
                     if (count > limit) {
                         if (reason != 0) {

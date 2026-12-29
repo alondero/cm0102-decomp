@@ -7,7 +7,7 @@ void ScoSecond::set_club_status(Club *club, s32 stage, s8 first_zone, s8 second_
 {
     char *row;
     row = this->statistics->find_club_record(club);
-    P *p = (P *)(s32)row;
+    P *p = (P *)row;
     if (this->year == 1999) {
         if (second_zone == 10) {
             second_zone = 9;

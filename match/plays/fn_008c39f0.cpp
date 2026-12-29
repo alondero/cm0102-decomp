@@ -114,7 +114,7 @@ u32 TransferManager::record_match_appearances(s32 match, char *teams)
                 person = &all_people[person_index];
                 player = person;
                 if (person->player != 0) {
-                    if (player == 0 || *(s32 *)player < person_count) {
+                    if (player == 0 || player->id < person_count) {
                         check_mask = role_mask;
                         if (check_mask == 2) {
                             if (contract_manager_2->find_second_contract(player) == 0) {
@@ -123,11 +123,11 @@ u32 TransferManager::record_match_appearances(s32 match, char *teams)
                                 goto L66_l;
                             }
                         }
-                        flags = (s32)this->person_flags + *(s32 *)player * 8;
+                        flags = (s32)this->person_flags + player->id * 8;
                         if ((s8)(*(s8 *)flags & check_mask) != 0) {
                             appearances = 0;
                             if (check_mask == 4) {
-                                appearances = *(u8 *)&player->international_caps - *(u8 *)(flags + 7);
+                                appearances = (u8)player->international_caps - *(u8 *)(flags + 7);
                                 bonus_kind = 5;
                             } else {
                                 if (contract_manager_2->find_contract(player) != 0) {
@@ -145,7 +145,7 @@ u32 TransferManager::record_match_appearances(s32 match, char *teams)
                             remaining = squad_count;
                         }
                         if (is_friendly != 0) {
-                            player_id = *(s32 *)player;
+                            player_id = player->id;
                             flag_base = this->person_flags;
                             flag_ptr = (s32)flag_base + player_id * 8;
                             if ((s8)(*(s8 *)((s32)flag_base + player_id * 8) & 32) != 0) {
@@ -190,10 +190,10 @@ u32 TransferManager::record_match_appearances(s32 match, char *teams)
                                 goto L89_l;
                             }
                         }
-                        if (absent != 0 && *(s32 *)absent >= person_count) {
+                        if (absent != 0 && absent->id >= person_count) {
                             record = 0;
                         } else {
-                            absent_id = *(s32 *)absent;
+                            absent_id = absent->id;
                             if ((s8)(*(s8 *)((s32)this->person_flags + absent_id * 8) & 32) == 0) {
                                 record = 0;
                             } else {

@@ -15,7 +15,7 @@ fn_0079dcf0::fn_0079dcf0(u32 argument)
 {
     u32 *self = (u32 *)this;
     Nation *field_e;
-    field_e = (Nation *)(*(u32 *)g_00ae23a8 + *(u32 *)&FRANCE * 290u);
+    field_e = (Nation *)(*(u32 *)g_00ae23a8 + (u32)FRANCE * 290u);
     *(u32 *)((u8 *)self + 0x13) = 9;
     *((u8 *)self + 0x12) = 1;
     *(u32 *)((u8 *)self + 0x0e) = (u32)field_e;

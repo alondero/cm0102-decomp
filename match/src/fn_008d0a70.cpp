@@ -7,7 +7,7 @@ struct A1 {
 
 u32 TransferManager::get_contract_nation_status(Person *person)
 {
-    u32 unused_this = (u32)this;
+    TransferManager *unused_this = this;
     char work__108[256];
     char work__8[256];
     Person *pointer;
@@ -16,10 +16,10 @@ u32 TransferManager::get_contract_nation_status(Person *person)
     u32 result;
     Date o_work;
     if (person == 0) {
-        split_path(transfer_manager_source, 0, 0, (char *)(u8 *)&work__108, (char *)(u8 *)&work__8);
+        split_path(transfer_manager_source, 0, 0, (char *)&work__108, (char *)&work__8);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__108, (u8 *)&work__8, 0x3798u);
         show_message(error_title, message_text, 0);
-        *(u32 *)&left_button_down = 0;
+        left_button_down = 0;
         result = 0;
         return result;
     }

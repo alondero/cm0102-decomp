@@ -33,8 +33,8 @@ u32 TransferManager::is_work_permit_refused(Person *person, Nation *nation, Club
     Nation *home_nation;
     u8 caps;
     Player *player;
-    s32 second_name;
-    s32 name;
+    PersonName *second_name;
+    PersonName *name;
     NonPlayer *staff;
     s32 own_contract;
     u16 matches;
@@ -49,10 +49,10 @@ u32 TransferManager::is_work_permit_refused(Person *person, Nation *nation, Club
         own_contract = 0;
     }
     if (permit == 0) {
-        if (person != 0 && *(s32 *)person >= person_count) {
+        if (person != 0 && person->id >= person_count) {
             goto L20_l;
         }
-        person_id = *(s32 *)person;
+        person_id = person->id;
         if ((s8)(*(s8 *)((s32)this->person_flags + person_id * 8) & 32) != 0) {
             values[0] = person_id;
             permit = (Club *)here::fn_00946464((u32)values, (s32)this->work_permits, this->work_permit_count, 14, (u32)compare_ids_empty_last);
@@ -89,9 +89,9 @@ L20_l:;
         return staff->world_reputation > 160;
     }
     if (game_year == 2001) {
-        name = (s32)person->first_name;
+        name = person->first_name;
         if (name != 0) {
-            if (here::fn_00945a60(name, (u32)g_009b5ac0) != 0 && contract != 0) {
+            if (here::fn_00945a60((s32)name, (u32)g_009b5ac0) != 0 && contract != 0) {
                 if (strcmp(clubs[*(s32 *)contract->name].name, g_00a8eb48) == 0) {
                     goto L11_l;
                 }
@@ -100,8 +100,8 @@ L20_l:;
                 goto L37_l;
             }
         }
-        second_name = (s32)person->first_name;
-        if (second_name != 0 && here::fn_00945a60(second_name, (u32)g_009b5ab0) != 0 && contract != 0) {
+        second_name = person->first_name;
+        if (second_name != 0 && here::fn_00945a60((s32)second_name, (u32)g_009b5ab0) != 0 && contract != 0) {
             if (strcmp(clubs[*(s32 *)contract->name].name, g_00a8eb48) == 0) {
                 goto L11_l;
             }
@@ -124,7 +124,7 @@ L37_l:;
     if (age < 24 && player != 0 && player->potential_ability > 190) {
         goto L11_l;
     }
-    caps = *(u8 *)&person->international_caps;
+    caps = person->international_caps;
     if (caps < 5) {
         return 0;
     }
@@ -134,18 +134,18 @@ L37_l:;
             goto L11_l;
         }
     }
-    team_games = *(s16 *)(competition_manager->nation_records + *(s32 *)person->nation * 110 + 2);
-    new_games = team_games - *(s16 *)((s32)this->person_flags + *(s32 *)person * 8 + 5);
+    team_games = *(s16 *)(competition_manager->nation_records + person->nation->id * 110 + 2);
+    new_games = team_games - *(s16 *)((s32)this->person_flags + person->id * 8 + 5);
     if (new_games > 0) {
         shifts = new_games;
         do {
-            *(s16 *)((s32)this->person_flags + *(s32 *)person * 8 + 3) = *(s16 *)((s32)this->person_flags + *(s32 *)person * 8 + 3) * 2;
-            *(s8 *)((s32)this->person_flags + *(s32 *)person * 8 + 3) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8 + 3) & 254;
+            *(s16 *)((s32)this->person_flags + person->id * 8 + 3) = *(s16 *)((s32)this->person_flags + person->id * 8 + 3) * 2;
+            *(s8 *)((s32)this->person_flags + person->id * 8 + 3) = *(s8 *)((s32)this->person_flags + person->id * 8 + 3) & 254;
             shifts--;
         } while (shifts != 0);
     }
-    *(s16 *)((s32)this->person_flags + *(s32 *)person * 8 + 5) = team_games;
-    year = *(u16 *)&game_year;
+    *(s16 *)((s32)this->person_flags + person->id * 8 + 5) = team_games;
+    year = game_year;
     if (year - 2 >= 2001) {
         calendar = competition_manager->field_1c;
         month = ((DbFiles *)&game_date)->month_index();
@@ -168,7 +168,7 @@ L60_l:;
             if (i >= 16) {
                 break;
             }
-            if ((s16)(*(s16 *)((s32)this->person_flags + *(s32 *)person * 8 + 3) & (s32)pow(2.0, (double)i)) != 0) {
+            if ((s16)(*(s16 *)((s32)this->person_flags + person->id * 8 + 3) & (s32)pow(2.0, (double)i)) != 0) {
                 played++;
             }
             i++;

@@ -18,9 +18,9 @@ char *HumanManager::get_manager_text_buffer(Person *person)
             return 0;
         }
     }
-    s32 value = *(s32 *)person - person_count + 16;
+    s32 value = person->id - person_count + 16;
     if (value >= 0 && value <= this->manager_count - 1) {
-        return (char *)(value * 0xa6ef + *(s32 *)this + 0x9a6a);
+        return (char *)(value * 0xa6ef + this->field_0 + 0x9a6a);
     }
     {
         char file_name_2[256];

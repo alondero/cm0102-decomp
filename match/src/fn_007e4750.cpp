@@ -19,11 +19,11 @@ s32 fill_match_record(Preferences *fixture, Club *club, s32 record)
         return result;
     }
     ((ClubRecords2 *)record)->copy_date((Date *)(u32)&Date(*(s16 *)((s32)fixture + 42), *(s16 *)fixture->disliked_staff));
-    *(s32 *)(record + 8) = *(s32 *)fixture;
+    *(s32 *)(record + 8) = fixture->id;
     *(s16 *)(record + 12) = *(s16 *)((s32)fixture + 50);
     *(s16 *)(record + 14) = *(s16 *)&fixture->disliked_staff[2];
     *(s8 *)(record + 16) = get_home_side_choice(club, fixture);
-    *(s32 *)(record + 17) = *(s32 *)club;
+    *(s32 *)(record + 17) = club->id;
     *(s32 *)(record + 27) = (s32)fixture->favourite_clubs[1];
     if ((s32)club == (s32)fixture->favourite_staff[0]) {
         *(s32 *)(record + 21) = (s32)fixture->disliked_clubs[0];

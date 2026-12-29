@@ -173,7 +173,7 @@ void Media::add_manager_comment_news(s32 comment, Preferences *fixture)
                     ((NewsObject *)&news)->set_value(frame.count++, player_media_source);
                     nation = club->nation;
                     if (nation != 0) {
-                        pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, player_media_source, *(s32 *)nation);
+                        pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, player_media_source, nation->id);
                     } else {
                         pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, player_media_source, -1);
                     }
@@ -181,7 +181,7 @@ void Media::add_manager_comment_news(s32 comment, Preferences *fixture)
                     if (*(s8 *)(comment + 14) != 0) {
                         ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, &clubs[*(s32 *)(comment + 4)]);
                     } else {
-                        transfer_manager = (TransferManager *)(g_00de1f54);
+                        transfer_manager = (TransferManager *)g_00de1f54;
                         if (transfer_manager != 0) {
                             result = transfer_manager->collect_clubs_for_person(person, 26, (u32)frame.out_clubs, 30);
                         } else {

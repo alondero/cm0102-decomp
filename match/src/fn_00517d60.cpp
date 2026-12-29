@@ -40,20 +40,20 @@ void CroCup::start_new_season_2()
     if (statistics != 0) {
         statistics->close_stats_season(1);
     }
-    *(s16 *)&this->year += 1;
+    this->year += 1;
     this->field_ab = 0;
     this->field_b1 = 0;
     if (((T *)this)->fn_00517bb0() < 0) {
         REPORT_ERROR(cro_cup_source, 421);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(cro_cup_source, 428);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(cro_cup_source, 435);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
 }

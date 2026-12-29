@@ -37,8 +37,8 @@ fn_00796fd0_00797170::fn_00796fd0_00797170(s16 year, s32 competition)
         *(s32 *)(self + 44) = 2;
         *(s32 *)(self + 12) = allocate(8);
         *(s32 *)(self + 69) = 0;
-        s32 stats = (u32)(new fn_0049ee70(self));
-        *(s32 *)(self + 8) = stats;
+        CompStats *stats = (CompStats *)new fn_0049ee70(self);
+        *(s32 *)(self + 8) = (s32)stats;
         if (stats == 0) {
             REPORT_ERROR(oceania_club_champ_source, 81);
         } else {

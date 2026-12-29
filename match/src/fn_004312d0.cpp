@@ -23,7 +23,7 @@ void BraRegCentral::start_playoff_cup()
         REPORT_ERROR(bra_reg_central_source, 540);
         return;
     } else {
-        *(s32 *)entrants = *(s32 *)this->table;
+        entrants->id = *(s32 *)this->table;
         entrants->favourite_clubs[0] = (Club *)*(s32 *)(this->table + 413);
         entrants->favourite_clubs[1] = (Club *)*(s32 *)(this->table + 118);
         entrants->favourite_clubs[2] = (Club *)*(s32 *)(this->table + 295);
@@ -31,8 +31,8 @@ void BraRegCentral::start_playoff_cup()
         entrants->disliked_clubs[1] = (Club *)*(s32 *)(this->table + 59);
         entrants->disliked_clubs[2] = (Club *)*(s32 *)(this->table + 236);
         entrants->favourite_staff[0] = (Person *)*(s32 *)(this->table + 177);
-        s32 schedule = ((V3c_0 *)(s32)this)->call(0, (u32)&value_2, (u32)&value, 0);
-        *(s32 *)this->stages = (s32)(u32)(new fn_00522e00((s32)this, 8, (s32)entrants, value_2, (s32)this->competition, schedule, this->year, 0, 1, value, 20, 0, 1, 0, (u32)text));
+        s32 schedule = ((V3c_0 *)this)->call(0, (u32)&value_2, (u32)&value, 0);
+        *(s32 *)this->stages = (s32)new fn_00522e00((s32)this, 8, (s32)entrants, value_2, (s32)this->competition, schedule, this->year, 0, 1, value, 20, 0, 1, 0, (u32)text);
         cup = (Cup *)*(s32 *)this->stages;
         if (cup == 0) {
             REPORT_ERROR(bra_reg_central_source, 564);

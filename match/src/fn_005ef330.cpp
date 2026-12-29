@@ -9,7 +9,7 @@ s32 HallOfFame::add_nation_entry(Person *person, s32 nation, s32 score)
     if (person == 0 || nation < 0 || nation > nation_count - 1) {
         REPORT_ERROR(hall_of_fame_source, 283);
     } else {
-        if (*(s32 *)person >= person_count - 16) {
+        if (person->id >= person_count - 16) {
             if (nation == ARGENTINA) {
                 category = 1;
             } else {

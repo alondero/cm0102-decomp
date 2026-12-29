@@ -14,12 +14,12 @@ void MatchEng::build_player_turn_order()
         s8 first_team = random_below(2);
         Item *it = (Item *)((s32)this + first_team * 0x22d8 + 0x4796) + slot;
         if (it->f >= 0) {
-            *(Item **)(s32)&this->field_8f7e[this->turn_order_count] = it;
+            this->field_8f7e[this->turn_order_count] = (s32)it;
             this->turn_order_count++;
         }
-        it = (Item *)((Item *)((s32)this + (first_team == 0) * 0x22d8 + 0x4796) + slot);
+        it = (Item *)((s32)this + (first_team == 0) * 0x22d8 + 0x4796) + slot;
         if (it->f >= 0) {
-            *(Item **)(s32)&this->field_8f7e[this->turn_order_count] = it;
+            this->field_8f7e[this->turn_order_count] = (s32)it;
             this->turn_order_count++;
         }
         slot++;

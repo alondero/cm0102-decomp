@@ -10,7 +10,7 @@ u32 IreMunsterCup::draw_cup_entrants()
         s32 values[40];
         u8 unused[512];
     } frame;
-    s32 self = (s32)this;
+    IreMunsterCup *self = this;
     s32 offset;
     s32 value;
     s32 value_2;
@@ -24,9 +24,9 @@ u32 IreMunsterCup::draw_cup_entrants()
     Competition *division;
     s32 allocate_2;
     pool_count = 0;
-    *(s16 *)(self + 62) = 20;
+    self->team_count = 20;
     allocate_2 = allocate(120);
-    *(s32 *)(self + 167) = allocate_2;
+    self->field_a7 = allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(ire_munster_cup_source, 282);
         return -1;
@@ -38,11 +38,11 @@ u32 IreMunsterCup::draw_cup_entrants()
         count = 0;
         do {
             division = club->division;
-            if (division != 0 && (s16)pool_count < 40 && *(s32 *)division == IRISH_MUNSTER_SENIOR_LEAGUE) {
+            if (division != 0 && (s16)pool_count < 40 && division->id == IRISH_MUNSTER_SENIOR_LEAGUE) {
                 frame.values[(s16)pool_count++] = (s32)club;
                 value_3 = pool_count;
             } else if (division != 0) {
-                value_4 = *(s32 *)division;
+                value_4 = division->id;
                 if (value_4 == IRISH_PREMIER_DIVISION || value_4 == IRISH_FIRST_DIVISION) {
                     club_name = get_club_name(club);
                     if (strcmp(club_name, g_009e9ff4) != 0) {
@@ -55,8 +55,8 @@ u32 IreMunsterCup::draw_cup_entrants()
                         }
                     }
                     if (seeded_offset < 24) {
-                        *(s32 *)(seeded_offset + *(s32 *)(self + 167) + 96) = (s32)club;
-                        *(s8 *)(seeded_offset + *(s32 *)(self + 167) + 101) = 0;
+                        *(s32 *)(seeded_offset + self->field_a7 + 96) = (s32)club;
+                        *(s8 *)(seeded_offset + self->field_a7 + 101) = 0;
                         seeded_offset += 6;
                     }
                 L25_l:;
@@ -73,8 +73,8 @@ u32 IreMunsterCup::draw_cup_entrants()
     value = (u32)frame.values;
     do {
         value_2 = value + 4;
-        *(s32 *)(offset + *(s32 *)(self + 167)) = *(s32 *)value;
-        *(s8 *)(offset + *(s32 *)(self + 167) + 5) = 0;
+        *(s32 *)(offset + self->field_a7) = *(s32 *)value;
+        *(s8 *)(offset + self->field_a7 + 5) = 0;
         offset += 6;
         value = value_2;
     } while (offset < 96);

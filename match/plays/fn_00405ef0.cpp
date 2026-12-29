@@ -144,7 +144,7 @@ void ArgPrm::build_average_table()
         s32 value_3 = (s32)text;
         do {
             division = clubs_2[*(s32 *)value_3].division;
-            if (division == 0 || *(s32 *)division != ARGENTINE_PREMIER_DIVISION) {
+            if (division == 0 || division->id != ARGENTINE_PREMIER_DIVISION) {
                 free_memory((s32)text);
                 result = (char *)allocate_zeroed(this->field_34, 19);
                 this->field_18 = result;

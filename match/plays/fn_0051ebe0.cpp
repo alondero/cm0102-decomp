@@ -29,18 +29,18 @@ void Cup::move_clashing_matches(char *date, s32 round)
     u16 result;
     Player *player;
     Message o_frame_6c(20, 0);
-    competition = *(s32 *)this->competition;
+    competition = this->competition->id;
     value = round * 104;
     player = (Player *)(this->round_table + value);
     if ((s16)(player->world_reputation & 256) != 0 && player->free_kicks != -1) {
         List list;
-        result = ((T *)fixture_manager)->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(value + this->round_table + 6), *(s32 *)this->competition, round, this->group_index, (u32)&list);
+        result = ((T *)fixture_manager)->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(value + this->round_table + 6), this->competition->id, round, this->group_index, (u32)&list);
         if (result != 0) {
             value_7 = 0;
             if (result < 0) {
                 REPORT_ERROR(cup_source, 0x1018);
             } else {
-                ((NewsObject *)&o_frame_6c)->set_value(0, *(s32 *)this->competition);
+                ((NewsObject *)&o_frame_6c)->set_value(0, this->competition->id);
                 ((NewsObject *)&o_frame_6c)->set_value(1, this->field_3a);
                 ((NewsObject *)&o_frame_6c)->set_value(2, *(s16 *)(value + this->round_table + 7));
                 ((NewsObject *)&o_frame_6c)->set_value(5, *(s8 *)(value + this->round_table + 33) == 2);
@@ -56,7 +56,7 @@ void Cup::move_clashing_matches(char *date, s32 round)
                                 if (*(s8 *)(value_7 + round_table_2 + value + 41) != -1) {
                                     memcpy((s32 *)fixture, (s32 *)item, 79);
                                     if (*(u16 *)(item + 42) == *(s16 *)(round_table_2 + value + 3) && *(u16 *)(item + 40) == *(s8 *)(round_table_2 + value + 5) + this->season_year && *(u8 *)(item + 63) == *(s8 *)(round_table_2 + value + 6) && *(s8 *)(item + 66) == group_index) {
-                                        date_2 = (Date *)(u32)(new fn_00549ef0(*(s16 *)(item + 42), *(s16 *)(item + 40)));
+                                        date_2 = (Date *)new fn_00549ef0(*(s16 *)(item + 42), *(s16 *)(item + 40));
                                         Date date_3;
                                         date_2->move_to_weekday(*(s8 *)(value_2 + value + this->round_table + 39), &date_3);
                                         if (*(s8 *)(value_2 + value + this->round_table + 41) != 3) {

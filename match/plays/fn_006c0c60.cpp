@@ -125,7 +125,7 @@ void MatchEng::calculate_team_strengths(s8 team)
                 REPORT_ERROR(match_eng_source, 0x1860);
                 return;
             }
-            ((MatchPl *)player)->drain_player_energy((double)(-*(s8 *)(*(s32 *)(player + 109) + 60) + 30), -1);
+            ((MatchPl *)player)->drain_player_energy((double)(-((Player *)*(s32 *)(player + 109))->stamina + 30), -1);
             position_bits = ((MatchScreens *)player)->get_player_flags();
             value_7 = position_bits;
             attributes = (Player *)*(s32 *)(player + 109);
@@ -644,7 +644,7 @@ L267_l:;
     ((s16 *)this)[team + 241] = (s32)((double)((s16 *)this)[team + 241] * 1.0199999809265137);
     disliked_club = this->fixture->disliked_clubs[1];
     if (disliked_club != 0) {
-        friendly = (Friendly *)(g_00ae2c74);
+        friendly = (Friendly *)g_00ae2c74;
         if (friendly == 0 || friendly->is_friendly_club_valid((s32)disliked_club) == 0) {
             goto L271_l;
         }

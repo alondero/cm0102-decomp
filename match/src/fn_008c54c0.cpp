@@ -17,7 +17,7 @@ u16 __stdcall fn_008c54c0(s32 offer)
     }
     club_contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
     if (club_contract != 0) {
-        u32 status = (s8)(*(u8 *)&club_contract->short_name[23] >> 4) - 1;
+        u32 status = (s8)((u8)club_contract->short_name[23] >> 4) - 1;
         switch ((s32)status) {
         case 0:
             return 512;

@@ -14,7 +14,7 @@ fn_0040a350::fn_0040a350(u32 value)
     : fn_00768290_007682b0()
 {
     u32 self = (u32)this;
-    *(u32 *)(self + 0x0eu) = *(u32 *)g_00ae23a8 + *(u32 *)&ARGENTINA * 0x122u;
+    *(u32 *)(self + 0x0eu) = *(u32 *)g_00ae23a8 + (u32)ARGENTINA * 0x122u;
     *(u32 *)(self + 0x13u) = 3;
     *(u8 *)(self + 0x12u) = 1;
     if (value != 0 && ((NationAwards *)self)->load_from_file((char *)value) != 0) {

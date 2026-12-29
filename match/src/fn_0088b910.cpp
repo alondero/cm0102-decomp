@@ -6,7 +6,7 @@ struct T {
 };
 inline s32 name_of(s32 name)
 {
-    return name != 0 ? name : (s32)((u8 *)&g_00989ad8);
+    return name != 0 ? name : (s32)(((u8 *)&g_00989ad8));
 }
 
 void draw_person_team_tabs(Person *person, s8 team_mode, s16 colour, s16 text_colour, s32 teammate_action, s32 history_action)
@@ -19,7 +19,7 @@ void draw_person_team_tabs(Person *person, s8 team_mode, s16 colour, s16 text_co
     s32 surname = name_of((s32)person->second_name);
     s32 forename = name_of((s32)person->first_name);
     birth_date = (DbFiles *)&person->date_of_birth;
-    u16 birth_year = *(u16 *)&person->date_of_birth.year;
+    u16 birth_year = person->date_of_birth.year;
     print_to_text(text_buffer, person_key_format, forename, surname, birth_date->day_of_month(), birth_date->month_index() + 1, birth_year);
     s32 has_history = has_history_file(text_buffer);
     if (person->player != 0) {

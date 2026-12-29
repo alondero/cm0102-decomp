@@ -4,7 +4,7 @@ void destroy_glyph(u32 *self)
 {
     u32 *object;
     Club *value;
-    if ((u32)self == 0) {
+    if (self == 0) {
         return;
     }
     object = (u32 *)*self;

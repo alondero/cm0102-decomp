@@ -24,7 +24,7 @@ u8 has_fast_attacker(Club *club)
     squad = club->squad;
     for (s32 left = 50; left != 0; left--) {
         person = *squad;
-        if (person != 0 && person->player != 0 && person->player->attacker == 20 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && *(s32 *)person < person_count && person->player->current_ability > min_ability && person->player->pace > min_pace) {
+        if (person != 0 && person->player != 0 && person->player->attacker == 20 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && person->id < person_count && person->player->current_ability > min_ability && person->player->pace > min_pace) {
             count++;
         }
         squad++;

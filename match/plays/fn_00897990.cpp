@@ -7,7 +7,7 @@ extern "C" u8 g_00ae23bc[];
 Person *Tactics::get_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 reserve)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    Tactics *self = this;
     Person *person;
     Person *person_2;
     if (club == 0) {
@@ -22,11 +22,11 @@ Person *Tactics::get_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 re
         REPORT_ERROR(tactics_source, 1461);
         return 0;
     }
-    s32 slot = ((Tactics *)self)->get_tactics_slot(club, reserve);
+    s32 slot = self->get_tactics_slot(club, reserve);
     if (slot != -1) {
         s32 value = slot * 145;
         s32 value_2 = choice * 4 + set_piece * 8;
-        s32 value_3 = *(s32 *)(self + 1537) + value;
+        s32 value_3 = (s32)self->club_tactics + value;
         s32 person_id = *(s32 *)(value_3 + value_2 + 94);
         s32 entry = value_3 + value_2 + 94;
         if (person_id > person_count + 1325) {
@@ -44,7 +44,7 @@ Person *Tactics::get_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 re
                 if (is_human_club(club) == 0) {
                     person = (Person *)((T *)competition_manager)->fn_00775790((s32)club);
                     if (person == 0) {
-                        *(s32 *)(*(s32 *)(self + 1537) + value + value_2 + 94) = -1;
+                        *(s32 *)((s32)self->club_tactics + value + value_2 + 94) = -1;
                         return person;
                     }
                 }

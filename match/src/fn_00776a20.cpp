@@ -138,9 +138,9 @@ s32 NationalTeams::save_to_file(char *file)
             youth_restore++;
         } while (m < *(s32 *)youth_count);
     }
-    list = (LinkedList *)*(s32 *)this;
+    list = this->field_0;
     if (list != 0) {
-        value = (u16)*(s16 *)list;
+        value = (u16)list->field_0;
         list->field_a = list->field_2;
     }
     if (write_buffered((char *)&value, 2, 1, (char *)stream) != 1) {
@@ -154,10 +154,10 @@ s32 NationalTeams::save_to_file(char *file)
         }
         return error_result;
     }
-    linked_list = (LinkedList *)*(s32 *)this;
+    linked_list = this->field_0;
     if (linked_list != 0) {
         linked_list->field_a = linked_list->field_2;
-        item = (char *)((LinkedList *)*(s32 *)this)->next_item();
+        item = (char *)this->field_0->next_item();
         while (item != 0) {
             if (write_buffered(item, 18, 1, (char *)stream) != 1) {
                 {
@@ -170,7 +170,7 @@ s32 NationalTeams::save_to_file(char *file)
                 }
                 return error_result;
             }
-            item = (char *)((LinkedList *)*(s32 *)this)->next_item();
+            item = (char *)this->field_0->next_item();
         }
     }
     if (write_buffered(this->release_records, 6, club_total, (char *)stream) != club_total) {
@@ -185,8 +185,8 @@ s32 NationalTeams::save_to_file(char *file)
         return error_result;
     }
     for (s32 club_index = 0; club_index < club_total; club_index++) {
-if (((Rec *)(s32)this->release_records)[club_index].n != 0) {
- if (write_buffered((char *)(((Rec *)(s32)this->release_records)[club_index].p), 9, ((Rec *)(s32)this->release_records)[club_index].n, (char *)stream) != ((Rec *)(s32)this->release_records)[club_index].n) {
+if (((Rec *)this->release_records)[club_index].n != 0) {
+ if (write_buffered((char *)((Rec *)this->release_records)[club_index].p, 9, ((Rec *)this->release_records)[club_index].n, (char *)stream) != ((Rec *)this->release_records)[club_index].n) {
                 {
                     char file_name_17[256];
                     char file_type_18[256];

@@ -27,11 +27,11 @@ Person *NationalTeams::add_squad_request_news(Club *team, s32 is_youth, s32 fixt
         }
     }
     opponents = find_nearby_opponents(team, fixture);
-    opponent_count = *(s16 *)opponents;
+    opponent_count = opponents->field_0;
     is_tournament = 0;
 L12_l:;
     ;
-    ((NewsObject *)&message)->set_value(0, *(s32 *)team);
+    ((NewsObject *)&message)->set_value(0, team->id);
     ((NewsObject *)&message)->set_value(1, is_youth);
     ((NewsObject *)&message)->set_value(2, 0);
     ((NewsObject *)&message)->set_value(3, is_tournament);

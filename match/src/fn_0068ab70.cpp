@@ -2,14 +2,14 @@
 
 char *League::find_table_row(Club *first, char *second)
 {
-    u32 self = (u32)this;
+    League *self = this;
     char *base;
     base = second;
     if (base == 0) {
-        base = (char *)*(u32 *)(self + 0xb1);
+        base = self->table_entries;
     }
     s16 i = 0;
-    while (i < (s16)*(u16 *)(self + 0x3e)) {
+    while (i < (s16)self->team_count) {
         if (*(u32 *)((u32)base + (u32)(s32)i * 59u) == (u32)first) {
             return (char *)((u32)base + (u32)(s32)i * 59u);
         }

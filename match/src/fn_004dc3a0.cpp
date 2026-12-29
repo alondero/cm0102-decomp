@@ -67,7 +67,7 @@ char *ContractManager::save_contracts(char *folder_path)
                 }
             } else {
                 if (this->field_8 != 0) {
-                    result_2 = write_buffered((char *)*(s32 *)this, 80, this->field_8, file);
+                    result_2 = write_buffered(this->field_0, 80, this->field_8, file);
                     if (result_2 != this->field_8) {
                         {
                             char file_name_5[256];
@@ -114,7 +114,7 @@ char *ContractManager::save_contracts(char *folder_path)
                             }
                         }
                     } else {
-                        if (this->offer_list != 0) offer_list = *(s16 *)this->offer_list; else offer_list = 0;
+                        if (this->offer_list != 0) offer_list = this->offer_list->field_0; else offer_list = 0;
                         if (write_buffered((char *)&offer_list, 2, 1, file) != 1) {
                             {
                                 char file_name_9[256];
@@ -141,7 +141,7 @@ char *ContractManager::save_contracts(char *folder_path)
                                     }
                                 }
                             }
-                            if (this->club_offers != 0) offer_list = *(s16 *)this->club_offers; else offer_list = 0;
+                            if (this->club_offers != 0) offer_list = this->club_offers->field_0; else offer_list = 0;
                             if (write_buffered((char *)&offer_list, 2, 1, file) != 1) {
                                 {
                                     char file_name_11[256];

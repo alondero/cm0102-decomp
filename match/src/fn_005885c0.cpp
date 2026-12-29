@@ -35,7 +35,7 @@ void post_staff_unhappiness_news(Person *input)
         return;
     }
     Message o_work(0xbcdu, 0);
-    u32 value = *(u32 *)input;
+    u32 value = input->id;
     ((NewsObject *)&o_work)->set_value(0, value);
     u32 pointer = (u32)input->first_name;
     value = *(u32 *)(pointer + 0x33u);

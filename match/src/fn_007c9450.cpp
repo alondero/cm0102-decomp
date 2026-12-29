@@ -52,7 +52,7 @@ u32 League::pick_league_teams()
     club = clubs;
     for (i_2 = 0; i_2 < club_count; i_2 = i_2 + 1, club = club + 1) {
         division = club->division;
-        if (division != 0 && *(s32 *)division == POLISH_FIRST_DIVISION) {
+        if (division != 0 && division->id == POLISH_FIRST_DIVISION) {
             position = club->last_position;
             if (club->last_division != this->competition) {
                 if (position != 1 && position != 2) {

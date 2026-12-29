@@ -23,7 +23,7 @@ void TransferManager::record_club_agreement(TransferOffer *offer, Club *club)
     s8 old_stage;
     s8 stage;
     Date date;
-    if (club != 0 && *(s32 *)club == (s32)offer->buying_club_id) {
+    if (club != 0 && club->id == (s32)offer->buying_club_id) {
         stage = offer->status;
         if (stage == 11) {
             offer->status = 13;
@@ -46,9 +46,9 @@ void TransferManager::record_club_agreement(TransferOffer *offer, Club *club)
 L10_l:;
     ;
     if (offer->status == 14) {
-        if (((Bits0_4 *)(s32)&offer->completion_timing)->field != 0) {
+        if (((Bits0_4 *)&offer->completion_timing)->field != 0) {
             get_offer_completion_date(offer, (u32)&date);
-            Stamp_ today = *(Stamp_ *)(s32)&game_date;
+            Stamp_ today = *(Stamp_ *)&game_date;
             if (earlier_(today, *(Stamp_ *)&date)) {
                 {
                 List unused_5;

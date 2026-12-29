@@ -31,7 +31,7 @@ fn_00410e90_004110e0::fn_00410e90_004110e0(s16 year, s32 id)
                     if (self->clear_table(0) == 0) {
                         REPORT_ERROR(aus_nsl_source, 90);
                     } else {
-                        compstats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        compstats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = compstats;
                         if (compstats == 0) {
                             REPORT_ERROR(aus_nsl_source, 97);

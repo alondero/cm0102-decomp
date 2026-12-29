@@ -26,8 +26,8 @@ s32 click_loan_confirm_screen(s32 click)
         s8 percentage = screens.get_page_value(4);
         s32 first_clause = screens.get_page_value(5);
         s32 second_clause = screens.get_page_value(6);
-        s32 offer = screens.get_page_value(7);
-        s32 offer_2 = offer;
+        TransferOffer *offer = (TransferOffer *)screens.get_page_value(7);
+        TransferOffer *offer_2 = offer;
         s32 manager = *(s32 *)((u32)page_managers + current_page * 768);
         if (weeks != -1) {
             Search search;
@@ -42,7 +42,7 @@ s32 click_loan_confirm_screen(s32 click)
                 result_2 = ((DbFiles *)&game_date)->day_of_month();
             }
             Date o_frame_0(result_2, end_month, end_year, -1);
-            ((T *)g_00de1f54)->record_loan_back_offer(offer_2, (u32)&o_frame_0, percentage, first_clause, second_clause);
+            ((T *)g_00de1f54)->record_loan_back_offer((s32)offer_2, (u32)&o_frame_0, percentage, first_clause, second_clause);
             return -10;
         }
         if (((DbFiles *)&game_date)->day_of_month() > 28) {

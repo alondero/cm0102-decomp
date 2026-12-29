@@ -14,7 +14,7 @@ Nation *get_main_nation()
                 return nation;
             }
             nation_season_table_2 += 18;
-        } while ((s32)nation_season_table_2 < (s32)(u32)&active_nation_count);
+        } while ((s32)nation_season_table_2 < (s32)&active_nation_count);
         return 0;
     }
     return main_nation_2;

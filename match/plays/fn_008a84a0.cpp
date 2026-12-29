@@ -24,7 +24,7 @@ u32 TacticsScreens::pick_match_captain()
             player = (MatchPl *)((s32)this + 0x2735);
             do {
                 if (player->position_slot >= 0) {
-                    score = rate_captain_suitability(0, player, (Club *)*(s32 *)this);
+                    score = rate_captain_suitability(0, player, this->field_0);
                     if ((s8)best_shirt == -1 || score > best_score) {
                         best_shirt = (u8)i;
                         best_score = score;
@@ -41,7 +41,7 @@ u32 TacticsScreens::pick_match_captain()
                     found = 0;
                     while (found < 20) {
                         shirt_person = (Person *)((T *)this)->get_shirt_person(found, 0);
-                        if (shirt_person != 0 && *(s32 *)shirt_person == this->captain_id) {
+                        if (shirt_person != 0 && shirt_person->id == this->captain_id) {
                             goto L19_l;
                         }
                         found++;

@@ -67,7 +67,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                                 home = (Club *)*(s32 *)&fixture[32];
                                 *(s32 *)&fixture[28] = (s32)home;
                                 *(s32 *)&fixture[32] = old_home;
-                                *(s32 *)&fixture[12] = *(s32 *)home;
+                                *(s32 *)&fixture[12] = home->id;
                                 *(s32 *)&fixture[16] = *(s32 *)old_home;
                             } else {
                                 home = (Club *)*(s32 *)&fixture[28];
@@ -115,7 +115,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                         L26_l:;
                             ;
                             *(s32 *)&fixture[24] = (s32)stadium;
-                            *(s32 *)&fixture[4] = *(s32 *)stadium;
+                            *(s32 *)&fixture[4] = stadium->id;
                             division = *(s32 *)(*(s32 *)(fixture_2 + 20) + 93);
                             if (division != 0 && *(s32 *)division == BELGIUM) {
                                 *(s16 *)&fixture[77] = *(s32 *)&fixture[77] & 0xff44 | 68;

@@ -9,30 +9,30 @@ void UsaMls::create_mls_final()
     u8 frame[4];
     Cup *final;
     s8 winner_count = 0;
-    s32 semi_cup = *(s32 *)(this->stages + 8);
+    Cup *semi_cup = (Cup *)*(s32 *)(this->stages + 8);
     s8 next_count = 0;
     s32 teams = allocate(8);
     s32 i = 0;
     if (teams == 0) {
         REPORT_ERROR(usa_mls_source, 1509);
     } else {
-        if (*(s16 *)(semi_cup + 62) > 0) {
+        if (semi_cup->team_count > 0) {
             do {
                 if (winner_count >= 2) {
                     break;
                 }
-                s32 entry = *(s32 *)(semi_cup + 167) + i * 6;
+                s32 entry = (s32)semi_cup->entrants + i * 6;
                 if (*(s8 *)(entry + 5) == 1) {
                     ((s32 *)teams)[winner_count] = *(s32 *)entry;
                     winner_count = next_count + 1;
                     next_count = winner_count;
                 }
                 i++;
-            } while (i < *(s16 *)(semi_cup + 62));
+            } while (i < semi_cup->team_count);
         }
-        s32 rounds = ((V3c_0 *)(s32)this)->call(3, (u32)&whole_frame[1], (u32)whole_frame, 0);
-        s32 cup = (u32)(new fn_00522e00((s32)this, 2, teams, whole_frame[1], (s32)this->competition, rounds, this->year, 3, 1, *whole_frame, 20, 0, 0, 0, 0));
-        *(s32 *)(this->stages + 12) = cup;
+        s32 rounds = ((V3c_0 *)this)->call(3, (u32)&whole_frame[1], (u32)whole_frame, 0);
+        Cup *cup = (Cup *)new fn_00522e00((s32)this, 2, teams, whole_frame[1], (s32)this->competition, rounds, this->year, 3, 1, *whole_frame, 20, 0, 0, 0, 0);
+        *(s32 *)(this->stages + 12) = (s32)cup;
         free_memory(rounds);
         final = (Cup *)*(s32 *)(this->stages + 12);
         if (final == 0) {

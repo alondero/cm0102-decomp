@@ -45,9 +45,9 @@ s32 WcAsiaLeague::build_second_round()
                 *(s8 *)flag = 1;
             }
         } while (picked < 5);
-        s32 fixtures = ((V3c_0 *)(s32)this)->call(9, (u32)&value_3, (u32)&value_2, 0);
-        s32 stage = (u32)(new fn_0068b100((s32)this, 5, teams, 2, (s32)this->competition, fixtures, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, 9, value_2, 15, 4, 0, 4, -1, 0, 2));
-        *(s32 *)(this->stages + 36) = stage;
+        s32 fixtures = ((V3c_0 *)this)->call(9, (u32)&value_3, (u32)&value_2, 0);
+        League *stage = (League *)new fn_0068b100((s32)this, 5, teams, 2, (s32)this->competition, fixtures, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, 9, value_2, 15, 4, 0, 4, -1, 0, 2);
+        *(s32 *)(this->stages + 36) = (s32)stage;
         free_memory(teams);
         free_memory(fixtures);
         league = (League *)*(s32 *)(this->stages + 36);
@@ -74,8 +74,8 @@ s32 WcAsiaLeague::build_second_round()
                 }
                 entry_index++;
             } while (entry_index * 4 < 36);
-            s32 other_fixtures = ((V3c_0 *)(s32)this)->call(10, (u32)&value_3, (u32)&value_2, 0);
-            s32 other_stage = (u32)(new fn_0068b100((s32)this, 5, other_teams, 2, (s32)this->competition, other_fixtures, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, 10, value_2, 15, 4, 0, 4, -1, 0, 2));
+            s32 other_fixtures = ((V3c_0 *)this)->call(10, (u32)&value_3, (u32)&value_2, 0);
+            s32 other_stage = (u32)new fn_0068b100((s32)this, 5, other_teams, 2, (s32)this->competition, other_fixtures, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, 10, value_2, 15, 4, 0, 4, -1, 0, 2);
             *(s32 *)(this->stages + 40) = other_stage;
             free_memory(other_teams);
             free_memory(other_fixtures);

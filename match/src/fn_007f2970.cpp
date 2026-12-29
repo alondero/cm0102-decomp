@@ -40,7 +40,7 @@ u32 ScoPrm::set_up_rules_2()
     this->field_4a = 3;
     this->field_52 = 2;
     this->field_49 = 5;
-    this->rounds = ((V3c_0 *)(s32)this)->call(-1, name_buffer, (s32)this + 58, zero);
+    this->rounds = ((V3c_0 *)this)->call(-1, name_buffer, (s32)this + 58, zero);
     if (this->year != 1999) {
         *(s16 *)name_buffer = 33;
     }

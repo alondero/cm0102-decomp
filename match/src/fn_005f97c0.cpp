@@ -6,7 +6,7 @@ namespace here {
 
 HostCountry *HostCountry::construct_host_countries()
 {
-    s32 self = (s32)this;
+    HostCountry *self = this;
     char text[200];
     char out[260];
     char search[276];
@@ -29,18 +29,18 @@ HostCountry *HostCountry::construct_host_countries()
                         } else {
                         L9_l:;
                             ;
-                            if (((HostCountry *)self)->load_host_countries() == 0) {
-                                *(s16 *)(self + 4) = 57;
+                            if (self->load_host_countries() == 0) {
+                                self->host_count = 57;
                                 allocate_2 = (char *)allocate(1938);
-                                *(s32 *)self = (s32)allocate_2;
+                                self->field_0 = allocate_2;
                                 if (allocate_2 == 0) {
                                     REPORT_ERROR(host_country_source, 80);
-                                    return (HostCountry *)self;
+                                    return self;
                                 }
-                                ((HostCountry *)self)->set_default_hosts();
-                                here::fn_00945333(*(s32 *)self, *(s16 *)(self + 4), 34, (u32)compare_by_year_and_day);
+                                self->set_default_hosts();
+                                here::fn_00945333((s32)self->field_0, self->host_count, 34, (u32)compare_by_year_and_day);
                             }
-                            return (HostCountry *)self;
+                            return self;
                         }
                     }
                     value_2 += 4;

@@ -45,7 +45,7 @@ void NationalTeams::set_up_nation_squads()
     for (i = 0; i < person_count; i = i + 1, person = person + 1) {
         nation = person->nation;
         if (nation != 0) {
-            *(s16 *)(this->nation_records + *(s32 *)nation * 110) += 1;
+            *(s16 *)(this->nation_records + nation->id * 110) += 1;
         }
         if (person->national_job_nation != 0 && is_player_job(person->national_job) != 0) {
             remove_person_from_club((Club *)person->national_job_nation, person, 0, 1, 0);
@@ -134,7 +134,7 @@ void NationalTeams::set_up_nation_squads()
     }
     rank_national_candidates();
     for (k = 1; k < nation_count; k++) {
-        nation_table = (Nation *)(g_00ae23a8);
+        nation_table = (Nation *)g_00ae23a8;
         nation_entry = &nation_table[k];
         if (nation_table[k].continent != 0) {
             select_national_squad(nation_entry, 0, &game_date, 0, 0);

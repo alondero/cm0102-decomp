@@ -13,7 +13,7 @@ u8 Person::get_fog_level(Person *person)
     if (person_2 != 0) {
         first_name = (s32)this->first_name;
         if (first_name != 0) {
-            if (*(s32 *)person_2 >= person_count) {
+            if (person_2->id >= person_count) {
                 return 3;
             }
             if (g_009cc270 == 0) {
@@ -40,7 +40,7 @@ u8 Person::get_fog_level(Person *person)
             if (club != 0 && club_2 != 0 && (s32)get_linked_club(club, (Person *)&person, 1) == *(s32 *)((s32)this->first_name + 57)) {
                 return 3;
             }
-            return *(s8 *)(*(s32 *)person_2 * 9 + *(s32 *)this);
+            return *(s8 *)(person_2->id * 9 + this->id);
         }
     }
     return 0;

@@ -15,7 +15,7 @@ void ContractManager::match_offer_total_value(StaffContracts *contract)
     s32 *pointer_2;
     Club *club_index;
     LinkedList *offer_list;
-    s32 value = *(s32 *)contract;
+    s32 value = (s32)contract->field_0;
     person = (Person *)(*(s32 *)g_00ae23bc + value * 110);
     float step = 100000.0;
     club_index = contract->club_index;

@@ -7,9 +7,9 @@ u32 T::matches_index_entry(s32 index, s32 first_club, s32 second_club, s16 day, 
 {
     char file_type[256];
     char file_name[256];
-    if (index >= -1 && index <= *(s32 *)((s32)this + 28) - 1) {
+    if (index >= -1 && index <= ((MatchStats *)this)->capacity - 1) {
         if (index != -1) {
-            s32 value = *(s32 *)(s32)this + index * 12;
+            s32 value = (s32)((MatchStats *)this)->field_0 + index * 12;
             s32 value_2 = *(s32 *)value;
             if ((value_2 == first_club && *(s32 *)(value + 4) == second_club || value_2 == second_club && *(s32 *)(value + 4) == first_club) && *(s16 *)(value + 8) == day && *(s16 *)(value + 10) == year) {
                 return 1;

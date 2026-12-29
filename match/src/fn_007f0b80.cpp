@@ -41,7 +41,7 @@ fn_007f0b80_007f0df0::fn_007f0b80_007f0df0(s16 year, s32 competition)
                         REPORT_ERROR(sco_prm_source, 104);
                         return;
                     } else {
-                        stats = (CompStats *)(u32)(new fn_0049ee70((s32)self));
+                        stats = (CompStats *)new fn_0049ee70((s32)self);
                         self->stats = stats;
                         if (stats == 0) {
                             REPORT_ERROR(sco_prm_source, 111);

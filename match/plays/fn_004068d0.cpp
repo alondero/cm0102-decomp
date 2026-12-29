@@ -27,7 +27,7 @@ void League::rank_promotion_candidates()
                 break;
             }
             division = clubs_2->division;
-            if (division != 0 && clubs_2->nation != 0 && clubs_2->reserve_division != 0 && *(s32 *)division == ARGENTINE_THIRD_DIVISION) {
+            if (division != 0 && clubs_2->nation != 0 && clubs_2->reserve_division != 0 && division->id == ARGENTINE_THIRD_DIVISION) {
                 club_list[(s16)count++] = clubs_2;
             }
             club_index++;

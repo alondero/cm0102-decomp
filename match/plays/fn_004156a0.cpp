@@ -29,7 +29,7 @@ void draw_award_history(s32 top, s32 bottom)
     Person *person;
     s32 national_job_nation;
     Club *club_2;
-    s32 first_index;
+    Club *first_index;
     s32 value_3;
     s32 bottom_2;
     s32 top_2;
@@ -42,7 +42,7 @@ void draw_award_history(s32 top, s32 bottom)
     Person *person_2;
     s32 national_job_nation_2;
     Club *club_3;
-    s32 first_index_2;
+    Club *first_index_2;
     s32 value_8;
     s32 value_9;
     s8 year_offset;
@@ -102,10 +102,10 @@ void draw_award_history(s32 top, s32 bottom)
                         *(s32 *)(result_2 + 18) = value_9;
                     L12_l:;
                         ;
-                        first_index_2 = *(s32 *)(result_2 + 2);
-                        if (first_index_2 > -1) {
+                        first_index_2 = (Club *)*(s32 *)(result_2 + 2);
+                        if ((s32)first_index_2 > -1) {
                             value_8 = *(s32 *)(result_2 + 14);
-                            if (value_8 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_8 * 110), (Club *)first_index_2, (Club *)*(s32 *)(result_2 + 6), (char *)*(s32 *)(result_2 + 10), 0) != 0) {
+                            if (value_8 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_8 * 110), first_index_2, (Club *)*(s32 *)(result_2 + 6), (char *)*(s32 *)(result_2 + 10), 0) != 0) {
                                 person_2 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(result_2 + 14) * 110);
                             } else {
                                 person_2 = 0;
@@ -116,7 +116,7 @@ void draw_award_history(s32 top, s32 bottom)
                                 club_3 = person_2->club;
                                 if (club_3 == 0 || is_managed_by_human(club_3, 0, 1, 0, 0) == 0) {
                                     national_job_nation_2 = (s32)person_2->national_job_nation;
-                                    if ((national_job_nation_2 == 0 || is_managed_by_human((Club *)national_job_nation_2, 0, 1, 0, 0) == 0) && *(s32 *)person_2 < person_count - 16) {
+                                    if ((national_job_nation_2 == 0 || is_managed_by_human((Club *)national_job_nation_2, 0, 1, 0, 0) == 0) && person_2->id < person_count - 16) {
                                         ((SearchEditSession *)&screens)->add_button(table_3, 1, row_2, 1, 0, 1, 3, light_grey_colour, text_buffer, 2007, (s32)person_2);
                                         goto L26_l;
                                     }
@@ -155,10 +155,10 @@ void draw_award_history(s32 top, s32 bottom)
                         print_to_text(text_buffer, number_format, *(u16 *)result_2);
                     }
                     ((SearchEditSession *)&screens)->add_label(table_2, 0, row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
-                    first_index = *(s32 *)(result_2 + 2);
-                    if (first_index > -1) {
+                    first_index = (Club *)*(s32 *)(result_2 + 2);
+                    if ((s32)first_index > -1) {
                         value_3 = *(s32 *)(result_2 + 14);
-                        if (value_3 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_3 * 110), (Club *)first_index, (Club *)*(s32 *)(result_2 + 6), (char *)*(s32 *)(result_2 + 10), 0) != 0) {
+                        if (value_3 > -1 && matches_person_identity((Person *)(*(s32 *)g_00ae23bc + value_3 * 110), first_index, (Club *)*(s32 *)(result_2 + 6), (char *)*(s32 *)(result_2 + 10), 0) != 0) {
                             person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(result_2 + 14) * 110);
                         } else {
                             person = 0;
@@ -169,7 +169,7 @@ void draw_award_history(s32 top, s32 bottom)
                             club_2 = person->club;
                             if (club_2 == 0 || is_managed_by_human(club_2, 0, 1, 0, 0) == 0) {
                                 national_job_nation = (s32)person->national_job_nation;
-                                if ((national_job_nation == 0 || is_managed_by_human((Club *)national_job_nation, 0, 1, 0, 0) == 0) && *(s32 *)person < person_count - 16) {
+                                if ((national_job_nation == 0 || is_managed_by_human((Club *)national_job_nation, 0, 1, 0, 0) == 0) && person->id < person_count - 16) {
                                     ((SearchEditSession *)&screens)->add_button(table_2, 1, row, 2, 0, 1, 2, light_grey_colour, text_buffer, 2007, (s32)person);
                                     goto L55_l;
                                 }

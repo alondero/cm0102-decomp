@@ -21,7 +21,7 @@ Person *MatchMan::find_best_captain_person(s32 persons, s8 count)
                 s16 score = rate_captain_suitability(person, 0, this->club);
                 non_player = this->field_1f;
                 if (non_player != 0) {
-                    if (here::fn_00544410((s32)non_player, non_player->judgement) < *(s32 *)person % 20) {
+                    if (here::fn_00544410((s32)non_player, non_player->judgement) < person->id % 20) {
                         score = (s32)((1.1 - (double)((s32)this->field_1f % 20) * 0.01) * (double)score);
                     }
                     best = person_2;

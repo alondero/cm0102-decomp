@@ -2,7 +2,7 @@
 
 s32 CompText::set_text(char *drive)
 {
-    s32 self = (s32)this;
+    CompText *self = this;
     char *object;
     char *text;
     if (drive == 0) {
@@ -18,12 +18,12 @@ s32 CompText::set_text(char *drive)
         left_button_down = 0;
         return 0;
     }
-    text = (char *)*(s32 *)self;
+    text = self->text;
     if (text != 0) {
         delete_object((s32)text);
     }
     object = allocate_object(strlen(drive) + 1);
-    *(s32 *)self = (s32)object;
+    self->text = object;
     if (object == 0) {
         {
             char file_name_2[256];

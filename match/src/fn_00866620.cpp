@@ -25,7 +25,7 @@ u8 StaffContracts::rate_contract_happiness(Person *person)
         return 1;
     }
     s8 expected_status = contract_manager_2->get_player_happiness_level(person, this);
-    s8 offered_status = *(u8 *)&this->squad_status >> 4;
+    s8 offered_status = (u8)this->squad_status >> 4;
     if (expected_status < offered_status && expected_status != 0 && expected_status != 7) {
         ((T *)&held25x2dt50)->set_offer_terms((s32)person, (s32)&clubs[(s32)this->club_index], -1, expected_status, 11, 0, 0);
     } else {
@@ -39,7 +39,7 @@ u8 StaffContracts::rate_contract_happiness(Person *person)
     } else {
         percent = 0.0f;
     }
-    s32 days_since = *(u16 *)&game_year * 365 + game_date.day - this->start_year * 365 - this->start_date;
+    s32 days_since = (u16)game_year * 365 + game_date.day - this->start_year * 365 - this->start_date;
     if (days_since < 0) {
         days_since = 0;
     } else if (days_since > 500) {

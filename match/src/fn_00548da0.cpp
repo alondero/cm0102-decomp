@@ -32,13 +32,13 @@ Person *find_closest_teammate(Person *person, Club *club)
     best_person = 0;
     best_score = -0x2710;
     if (person != 0 && club != 0 && player_stats != 0) {
-        value_2 = *(s32 *)person % 6;
-        if (person->loyalty >= value_2 + 6 && person->ambition <= -value_2 + 15 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) >= *(s32 *)person % 28 + 14) {
+        value_2 = person->id % 6;
+        if (person->loyalty >= value_2 + 6 && person->ambition <= -value_2 + 15 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) >= person->id % 28 + 14) {
             count = 0;
             while (count < 50) {
                 person_2 = club->squad[count];
                 if (person_2 != 0 && person_2->player != 0) {
-                    if (*(s32 *)person_2 < person_count && person_2 != person && (*(s32 *)person_2 + *(s32 *)person) % 3 != 0) {
+                    if (person_2->id < person_count && person_2 != person && (person_2->id + person->id) % 3 != 0) {
                         preferences_3 = person->preferences;
                         if (preferences_3 == 0 || preferences_3->disliked_staff[0] != person_2 && preferences_3->disliked_staff[1] != person_2 && preferences_3->disliked_staff[2] != person_2) {
                             if (person_2->pressure < 11) {
@@ -92,7 +92,7 @@ Person *find_closest_teammate(Person *person, Club *club)
                                         } else if (professionalism < 6) {
                                             score -= 100;
                                         }
-                                        score += (*(s32 *)person_2 + *(s32 *)person) % 500;
+                                        score += (person_2->id + person->id) % 500;
                                         value = (s8)((Bits4_4 *)(contract + 79))->field;
                                         switch (value) {
                                         case 3:

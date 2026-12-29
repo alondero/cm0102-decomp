@@ -23,12 +23,12 @@ void ContractManager::review_loan_listings(Club *club, Competition *competition)
                     s32 count = 0;
                     do {
                         player = (Person *)((s32 *)squad)[count];
-                        if (player != 0 && *(s32 *)player < person_count_2) {
-                            if (((s32 *)squad)[count] != 0 && (value = *(s32 *)((s32 *)squad)[count]) < person_count_2) {
+                        if (player != 0 && player->id < person_count_2) {
+                            if (((s32 *)squad)[count] != 0 && (value = ((Person *)((s32 *)squad)[count])->id) < person_count_2) {
                                 s32 value_2 = *(s32 *)(value * 79 + (s32)person_contract_index);
                                 if (value_2 >= 0) {
-                                    s32 clause = value_2 * 80 + *(s32 *)this;
-                                    if (clause != 0 && *(s32 *)(clause + 4) == *(s32 *)club && *(s8 *)(clause + 31) == 1) {
+                                    s32 clause = value_2 * 80 + (s32)this->field_0;
+                                    if (clause != 0 && *(s32 *)(clause + 4) == club->id && *(s8 *)(clause + 31) == 1) {
                                         *(s8 *)(clause + 31) = 2;
                                         ((TransferManager *)*(s32 *)g_00de1f54)->post_release_clause_news((Person *)((s32 *)squad)[count], competition, 3, clause);
                                         person_count_2 = person_count;

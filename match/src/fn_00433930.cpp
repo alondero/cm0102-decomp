@@ -9,7 +9,7 @@ SLOT(15, V3c_0, u32, (u32, u32, u32, u32));
 
 void BraRegGoias::start_playoff_cup()
 {
-    u32 self = (u32)this;
+    BraRegGoias *self = this;
     u8 frame__10[4];
     u32 frame__c;
     u32 frame__8;
@@ -32,21 +32,21 @@ void BraRegGoias::start_playoff_cup()
             split_path(bra_reg_goias_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x214);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
-    ((u32 *)block)[0] = *(u32 *)*(u32 *)(self + 0xb1u);
-    ((u32 *)block)[1] = *(u32 *)(*(u32 *)(self + 0xb1u) + 0x19du);
-    ((u32 *)block)[2] = *(u32 *)(*(u32 *)(self + 0xb1u) + 0x76u);
-    ((u32 *)block)[3] = *(u32 *)(*(u32 *)(self + 0xb1u) + 0x127u);
-    ((u32 *)block)[4] = *(u32 *)(*(u32 *)(self + 0xb1u) + 0x162u);
-    ((u32 *)block)[5] = *(u32 *)(*(u32 *)(self + 0xb1u) + 0x3bu);
-    ((u32 *)block)[6] = *(u32 *)(*(u32 *)(self + 0xb1u) + 0xecu);
-    ((u32 *)block)[7] = *(u32 *)(*(u32 *)(self + 0xb1u) + 0xb1u);
+    ((u32 *)block)[0] = *(u32 *)self->table;
+    ((u32 *)block)[1] = *(u32 *)(self->table + 0x19du);
+    ((u32 *)block)[2] = *(u32 *)(self->table + 0x76u);
+    ((u32 *)block)[3] = *(u32 *)(self->table + 0x127u);
+    ((u32 *)block)[4] = *(u32 *)(self->table + 0x162u);
+    ((u32 *)block)[5] = *(u32 *)(self->table + 0x3bu);
+    ((u32 *)block)[6] = *(u32 *)(self->table + 0xecu);
+    ((u32 *)block)[7] = *(u32 *)(self->table + 0xb1u);
     u32 sched = ((V3c_0 *)self)->call(0, (u32)&frame__c, (u32)&frame__8, 0);
-    *(u32 *)*(u32 *)(self + 0x0cu) = (u32)(new fn_00522e00(self, (s16)8, block, (s16)frame__c, *(u32 *)(self + 4u), sched, *(u16 *)(self + 0x40u), 0, 1, (u16)frame__8, 0x14, 0, 1, 0, (u32)(u8 *)&frame__0));
-    code = (Cup *)*(u32 *)*(u32 *)(self + 0x0cu);
+    *(u32 *)self->stages = (u32)new fn_00522e00((u32)self, (s16)8, block, (s16)frame__c, self->competition, sched, (u16)self->year, 0, 1, (u16)frame__8, 0x14, 0, 1, 0, (u32)&frame__0);
+    code = (Cup *)*(u32 *)self->stages;
     if (code == 0) {
         {
             char file_name_1[256];
@@ -54,14 +54,14 @@ void BraRegGoias::start_playoff_cup()
             split_path(bra_reg_goias_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x22c);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     } else {
         code->advance_to_round(0);
         free_memory(sched);
         free_memory(block);
-        *(u32 *)(self + 0x30u) = 0;
+        self->current_stage = 0;
         return;
     }
 }

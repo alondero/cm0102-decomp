@@ -2,15 +2,15 @@
 
 u32 LinkedList::next_item()
 {
-    u32 self = (u32)this;
+    LinkedList *self = this;
     ListNode *node;
     ListNode *next;
-    node = (ListNode *)*(u32 *)(self + 0xa);
+    node = self->field_a;
     if (node) {
-        u32 value = *(u32 *)node;
+        Date *value = (Date *)node->field_0;
         next = node->field_6;
-        *(u32 *)(self + 0xa) = (u32)next;
-        return value;
+        self->field_a = next;
+        return (u32)value;
     }
     return 0;
 }

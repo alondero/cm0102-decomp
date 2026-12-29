@@ -18,15 +18,15 @@ u32 ContractManager::confirm_club_offers(Club *club)
                     if (value != -1) {
                         offer_slot = ((TransferManager *)*(s32 *)g_00de1f54)->get_offer_slot((Person *)value);
                         if (offer_slot != 0) {
-                            transfer_offer = (TransferOffer *)*(s32 *)offer_slot;
+                            transfer_offer = (TransferOffer *)offer_slot->id;
                             if (transfer_offer != 0 && (s32)transfer_offer->field_24 == *(s32 *)(offer + 93)) {
                                 if (transfer_offer->status == 15) {
                                     transfer_offer->status = 8;
                                 }
                                 s8 job = *(s8 *)(offer + 97);
-                                s32 offer_value = *(s32 *)(offer + 93);
+                                Person *offer_value = (Person *)*(s32 *)(offer + 93);
                                 s32 transfer_id = *(s32 *)(offer + 89);
-                                add_contract_offer(offer, transfer_id, offer_value, job, 1, 1, 0);
+                                add_contract_offer(offer, transfer_id, (s32)offer_value, job, 1, 1, 0);
                             }
                         }
                     } else {

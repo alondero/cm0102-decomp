@@ -22,7 +22,7 @@ void League::start_new_season_bra_reg_minas_gerais()
         stats->close_stats_season(1);
     }
     for (s32 index = 0; index <= (s32)this->current_stage; index++) {
-        s32 stage = ((s32 *)this->child_stages)[index];
+        League *stage = (League *)((s32 *)this->child_stages)[index];
         if (stage != 0) {
             ((V0_0 *)stage)->call(1);
         }
@@ -33,7 +33,7 @@ void League::start_new_season_bra_reg_minas_gerais()
     this->year++;
     this->child_stages = new_stages;
     this->current_stage = (Club *)-1;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(bra_reg_minas_gerais_source, 468);
         return;
     }
@@ -49,6 +49,6 @@ void League::start_new_season_bra_reg_minas_gerais()
         REPORT_ERROR(bra_reg_minas_gerais_source, 488);
         return;
     }
-    ((V5c_2 *)(s32)this)->call();
+    ((V5c_2 *)this)->call();
     officials_2->refresh_competition_officials(this->competition);
 }

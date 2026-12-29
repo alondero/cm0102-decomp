@@ -17,7 +17,7 @@ u32 AwardShortlist::load_shortlist(char *file)
         return 0;
     }
     s16 count = *(s16 *)out;
-    if (count != 0 && read_buffered((char *)*(s32 *)this, 14, count, file) != *(s16 *)out) {
+    if (count != 0 && read_buffered((char *)this->field_0, 14, count, file) != *(s16 *)out) {
         {
             char file_name_2[256];
             {

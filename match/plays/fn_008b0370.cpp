@@ -21,8 +21,8 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
             s32 value_4 = 0;
             text_2 = (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[120];
             do {
-                s32 value_5 = news->get_value(value_index);
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[32] + value_4) = value_5;
+                Club *value_5 = (Club *)news->get_value(value_index);
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[32] + value_4) = (s32)value_5;
                 value_3 = (Club *)news->get_value((s8)(value_index + 1));
                 *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[56] + value_4) = (s32)value_3;
                 value_2 = (Club *)news->get_value((s8)(value_index + 2));
@@ -30,7 +30,7 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
                 s8 value_6 = value_index + 4;
                 value = (char *)news->get_value((s8)(value_index + 3));
                 *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[20] + value_4) = (s32)value;
-                format_name_by_indexes(value_3, value_2, value, text_2, 200, 1, value_5);
+                format_name_by_indexes(value_3, value_2, value, text_2, 200, 1, (s32)value_5);
                 value_4 += 4;
                 text_2 += 200;
                 count--;

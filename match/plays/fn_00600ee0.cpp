@@ -20,8 +20,8 @@ void HumanManager::prune_squad_order()
         REPORT_ERROR(human_manager_source, 2960);
         return;
     }
-    value_3 = *(s32 *)this;
-    value = *(s32 *)manager * 0xa6ef - person_count * 0xa6ef + 0xa6ef0;
+    value_3 = this->field_0;
+    value = manager->id * 0xa6ef - person_count * 0xa6ef + 0xa6ef0;
     value_2 = *(s8 *)(value_3 + value + 0x9a69);
     if (value_2 == 1) {
         value_2 = 0;
@@ -36,7 +36,7 @@ void HumanManager::prune_squad_order()
         value_4 = *entry;
         if (value_4 != -1) {
             player = (Person *)(*(s32 *)g_00ae23bc + value_4 * 110);
-            value_5 = *(s8 *)(value + *(s32 *)this + 0x9a69);
+            value_5 = *(s8 *)(value + this->field_0 + 0x9a69);
             if (value_5 != 0 && value_5 != 1) {
                 if (value_5 == 2) {
                     if (player->national_job_nation != manager->national_job_nation) {

@@ -17,12 +17,12 @@ void TransferManager::pay_next_sale_clause(Person *person, TransferOffer *offer)
     Club *old_club;
     LinkedList *exchange_players;
     if (club_of(person) != 0) {
-        *(s32 *)&text[9] = *(s32 *)person;
+        *(s32 *)&text[9] = person->id;
         s32 club = (s32)club_of(person);
         *(s32 *)&text[1] = *(s32 *)club;
         s32 clause = here::fn_00946464((u32)text, (s32)this->next_sale_clauses, this->next_sale_clause_count, 13, (u32)compare_value_then_nation_transfer_offer);
         if (clause != 0) {
-            if (*(s32 *)person == (s32)offer->person_id) {
+            if (person->id == (s32)offer->person_id) {
                 exchange_players = offer->exchange_list;
                 fee = (s32)offer->fee;
                 if (exchange_players != 0) {

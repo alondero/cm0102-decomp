@@ -21,7 +21,7 @@ u32 load_font_list()
     fn_00945b13((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, g_009cc360, 0);
     if (find_first_matching_file((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], (u32)*(u8 (*)[276])(s32)&whole_frame[147], 0) == 0) {
         do {
-            text = fn_00952f5b((char *)(u32)(*(u8 (*)[276])(s32)&whole_frame[147] + 16));
+            text = fn_00952f5b((char *)(*(u8 (*)[276])(s32)&whole_frame[147] + 16));
             if (text != 0) {
                 count_3 = 0;
                 fn_00945b13((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, text, 0);

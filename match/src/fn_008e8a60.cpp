@@ -11,11 +11,11 @@ s8 BrazilRules::get_signing_block_reason(Person *person, Preferences *offer)
 {
     s32 favourite_staff;
     Person *contract;
-    s32 favourite_staff_2;
+    Person *favourite_staff_2;
     Person *contract_2;
     s8 *loan;
     Club *disliked_club;
-    if (this->field_15 == 0 && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)offer->disliked_clubs[1]) == 0 && ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)offer->disliked_clubs[1]) == 0 && contract_manager_2->find_contract(person) != 0 && ((Bits0_6 *)(s32)&contract_manager_2->find_contract(person)->nation_contract_expires.leap)->field == 5) {
+    if (this->field_15 == 0 && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)offer->disliked_clubs[1]) == 0 && ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)offer->disliked_clubs[1]) == 0 && contract_manager_2->find_contract(person) != 0 && ((Bits0_6 *)&contract_manager_2->find_contract(person)->nation_contract_expires.leap)->field == 5) {
         return 3;
     }
     loan = (s8 *)contract_manager_2->find_second_contract(person);
@@ -32,11 +32,11 @@ s8 BrazilRules::get_signing_block_reason(Person *person, Preferences *offer)
                 contract_2 = contract_manager_2->find_contract(person);
                 found_contract = contract_2;
                 if (contract_2 != 0) {
-                    favourite_staff_2 = (s32)&clubs[(s32)contract_2->first_name];
+                    favourite_staff_2 = (Person *)&clubs[(s32)contract_2->first_name];
                 } else {
                     favourite_staff_2 = 0;
                 }
-                if ((s32)offer->favourite_staff[0] != favourite_staff_2) {
+                if (offer->favourite_staff[0] != favourite_staff_2) {
                     contract = contract_manager_2->find_contract(person);
                     found_contract = contract;
                     if (contract != 0) {

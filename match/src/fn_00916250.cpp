@@ -43,7 +43,7 @@ u32 WcConcacafCup::collect_entrants()
         }
     }
     holder = get_latest_placed_club(&competitions[FIFA_WORLD_CUP], 0);
-    if (holder != 0 && holder->nation != 0 && holder->nation->continent != 0 && *(s32 *)holder->nation->continent == NORTH_AMERICA && *(s32 *)holder->nation != ids[0] && *(s32 *)holder->nation != ids[1]) {
+    if (holder != 0 && holder->nation != 0 && holder->nation->continent != 0 && holder->nation->continent->id == NORTH_AMERICA && holder->nation->id != ids[0] && holder->nation->id != ids[1]) {
         this->host_count++;
         if (holder->nation->region == 6) {
             this->caribbean_host_count++;
@@ -97,9 +97,9 @@ u32 WcConcacafCup::collect_entrants()
         }
         nation = (Nation *)*(s32 *)g_00ae23a8;
         for (s16 j = 0; j < nation_count; j++, nation += 1) {
-                if (nation->continent == 0 || *(s32 *)nation->continent == NORTH_AMERICA) {
+                if (nation->continent == 0 || nation->continent->id == NORTH_AMERICA) {
                     nation_team = get_national_team(nation);
-                    if (*(s32 *)nation != ids[0] && *(s32 *)nation != ids[1] && nation_team != holder) {
+                    if (nation->id != ids[0] && nation->id != ids[1] && nation_team != holder) {
                         if (nation->region == 6 && north_count < 25) {
                             north_count++;
                             ((s32 *)this->entrant_list)[north_count - 1] = (s32)nation_team;

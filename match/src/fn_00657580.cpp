@@ -2,10 +2,10 @@
 
 ItaSerC2b *ItaSerC2b::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((ItaSerC2b *)self)->destroy_2();
+    ItaSerC2b *self = this;
+    self->destroy_2();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (ItaSerC2b *)self;
+    return self;
 }

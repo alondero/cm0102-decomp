@@ -2,10 +2,10 @@
 
 HolCup *HolCup::destroy_and_free(u32 flags)
 {
-    u32 self = (u32)this;
-    ((HolCup *)self)->destroy_greek_cup();
+    HolCup *self = this;
+    self->destroy_greek_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (HolCup *)self;
+    return self;
 }

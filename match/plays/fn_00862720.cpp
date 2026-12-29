@@ -157,7 +157,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
     u32 value_43;
     s8 role;
     current_club = club_unless_5(person);
-    value_7 = *(s32 *)person;
+    value_7 = person->id;
     age = *(s8 *)&person->year_of_birth;
     player = person->player;
     world_fraction = (double)value_7 / (double)person_count;
@@ -680,7 +680,7 @@ L30_l:;
             }
             nation_3 = club->nation;
             if (nation_3 != 0) {
-                value_41 = *(s32 *)nation_3;
+                value_41 = nation_3->id;
                 if (value_41 == ENGLAND || value_41 == SPAIN || value_41 == ITALY) {
                     if (club->is_plc != 0) {
                         value_10 = club_stars * 3250;
@@ -730,7 +730,7 @@ L30_l:;
             if (wage > number_8) {
                 wage = ((double)wage - number_8) * 0.2 + number_8;
             }
-            if (person->club == 0 && (age < 33 || person->international_caps == 0 || player->work_rate + person->determination > 30 || *(s32 *)person % 15 == 0 || club->reputation > 0x1194)) {
+            if (person->club == 0 && (age < 33 || person->international_caps == 0 || player->work_rate + person->determination > 30 || person->id % 15 == 0 || club->reputation > 0x1194)) {
                 days_since = (double)((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap);
                 if (here::fn_00547770((s32)club, (u32)&game_date) != 0) {
                     days_since += 60.0;
@@ -914,7 +914,7 @@ L131_l:;
         L357_l:;
             ;
             value_4 = club->reputation / 50;
-            value_39 = *(s32 *)nation;
+            value_39 = nation->id;
             if (value_39 == JAPAN) {
                 number_33 = (double)(club_stars * club_stars * 10);
                 if (wage < number_33) {
@@ -929,7 +929,7 @@ L131_l:;
                 if (value_39 == UNITED_STATES) {
                     division = club->division;
                     wage = wage * 0.75;
-                    if (division != 0 && *(s32 *)division == AMERICAN_A_LEAGUE) {
+                    if (division != 0 && division->id == AMERICAN_A_LEAGUE) {
                         if (wage > 250.0) {
                             number = (wage - 250.0) * 0.15 + 250.0;
                         } else {

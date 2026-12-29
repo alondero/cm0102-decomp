@@ -12,7 +12,7 @@ void League::create_first_league()
     Competition *division;
     Competition *reserve_division;
     s16 found = 0;
-    s32 value_3 = ((V3c_0 *)(s32)this)->call(0, (u32)&value, (u32)&value_2, 0);
+    s32 value_3 = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
     s32 entrants = allocate(this->team_count * 4);
     if (entrants == 0) {
         {
@@ -32,7 +32,7 @@ void League::create_first_league()
                 division = clubs_2->division;
                 if (division != 0) {
                     reserve_division = clubs_2->reserve_division;
-                    if (reserve_division != 0 && *(s32 *)reserve_division == FINNISH_FIRST_DIVISION_SOUTH && division == this->competition) {
+                    if (reserve_division != 0 && reserve_division->id == FINNISH_FIRST_DIVISION_SOUTH && division == this->competition) {
                         if (found >= this->team_count) {
                             {
                                 char file_type[256];
@@ -65,7 +65,7 @@ void League::create_first_league()
                 }
             }
         } else {
-            *(s32 *)this->child_stages = (s32)(u32)(new fn_0068b100((s32)this, this->team_count, entrants, 3, (s32)this->competition, value_3, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2));
+            *(s32 *)this->child_stages = (s32)new fn_0068b100((s32)this, this->team_count, entrants, 3, (s32)this->competition, value_3, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
             if (*(s32 *)this->child_stages == 0) {
                 REPORT_ERROR(fin_first_source, 1368);
                 return;

@@ -17,7 +17,7 @@ s8 PlayerStats::get_recent_form_rating(Player *player)
         return 0;
     }
     records = this->season_records;
-    s32 offset = *(s32 *)player * 39;
+    s32 offset = player->id * 39;
     u8 packed = *(u8 *)(offset + (s32)records + 36);
     s32 value_5 = offset + (s32)records;
     u8 value_6 = packed & 15;

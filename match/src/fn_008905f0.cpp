@@ -12,7 +12,7 @@ void League::start_new_season_swe_prm()
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(0);
+    ((Vb0_0 *)this)->call(0);
     if (((s32 *)*(s32 *)g_00adadfc)[SWEDISH_SECOND_DIVISION] != 0) {
         apply_promotion_relegation_swe_prm();
     } else {
@@ -31,7 +31,7 @@ void League::start_new_season_swe_prm()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(swe_prm_source, 442);
         return;
     }
@@ -52,7 +52,7 @@ void League::start_new_season_swe_prm()
     if (other_league != 0) {
         ((V8_2 *)other_league)->call();
     }
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
 }

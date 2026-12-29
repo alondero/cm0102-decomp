@@ -2,7 +2,7 @@
 
 u8 ManagerManager::get_fan_mood_band(Club *club)
 {
-    s16 value = *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 18);
+    s16 value = *(s16 *)(club->id * 73 + (s32)this->club_records + 18);
     s32 unused = (u16)value;
     if (value < -2000) {
         return 0;

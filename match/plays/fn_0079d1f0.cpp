@@ -60,7 +60,7 @@ u16 OfficialsManager::copy_competition_officials(s32 competition, s32 out_record
                     left = range_count;
                     do {
                         value_5 = value_4 + 17;
-                        value_3 = value_4 + *(s32 *)this;
+                        value_3 = value_4 + (s32)this->field_0;
                         value_6 = out_records + 17;
                         left--;
                         *(s32 *)out_records = *(s32 *)value_3;

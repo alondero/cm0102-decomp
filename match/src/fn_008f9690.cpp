@@ -23,7 +23,7 @@ u32 open_loan_bid_screen(Person *person)
         format_person_name(person, out, 400, 5);
         format_text(out_2, g_00a9edcc, out);
         get_club_colours((Club *)*(s32 *)(manager + 57), 1, (u32)&param_b, (u32)&param_a);
-        open_message_box((char *)(*(s32 *)(manager + 57) + 4), out_2, text_buffer, 0, param_a, param_b, 0);
+        open_message_box(((Club *)*(s32 *)(manager + 57))->name, out_2, text_buffer, 0, param_a, param_b, 0);
         return 0;
     }
     s32 result = screens.open_page((u32)draw_loan_bid_screen, (char *)(u32)click_loan_bid_screen, 1, 0, 0);
@@ -47,7 +47,7 @@ u32 open_loan_bid_screen(Person *person)
     screens.set_page_value(13, (u16)value_3, 0);
     screens.set_page_value(14, 1, 0);
     screens.set_page_value(15, 1, 0);
-    s32 club_contract = (s32)contract_manager_2->find_offer((Club *)*(s32 *)person, (Club *)*(s32 *)*(s32 *)(manager + 57));
+    s32 club_contract = (s32)contract_manager_2->find_offer((Club *)person->id, (Club *)((Club *)*(s32 *)(manager + 57))->id);
     if (club_contract != 0 && ((Bits0_6 *)(club_contract + 53))->field == 6) {
         s32 percentage = (s8)((s8)(*(s32 *)(club_contract + 12) * 100 / (s32)contract->common_name) / 10 * 10);
         screens.set_page_value(11, percentage, 0);

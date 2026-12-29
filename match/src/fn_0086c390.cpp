@@ -18,16 +18,16 @@ void StaffRecords::record_transfer(Person *person, Club *from_club, Club *to_clu
         ((ClubRecords2 *)&held0t38)->copy_date(&game_date);
         *(s8 *)((u8 *)&held0t38 + 12) = 52;
         if (from_club != 0) {
-            *(s32 *)((u8 *)&held0t38 + 8) = *(s32 *)from_club;
+            *(s32 *)((u8 *)&held0t38 + 8) = from_club->id;
         } else {
             *(s32 *)((u8 *)&held0t38 + 8) = -1;
         }
-        *(s32 *)((u8 *)&held0t38 + 13) = *(s32 *)to_club;
+        *(s32 *)((u8 *)&held0t38 + 13) = to_club->id;
         *(s32 *)((u8 *)&held0t38 + 17) = fee;
         *(s32 *)((u8 *)&held0t38 + 21) = fee_type;
         *(s32 *)((u8 *)&held0t38 + 25) = was_forced;
-        if ((u32)&held0t38 != 0) {
-            ((FileLlist *)*(s32 *)this)->append_file_record((s32)this->person_history + *(s32 *)person * 8, (s32)this->person_history + *(s32 *)person * 8 + 4, (char *)&held0t38);
+        if (&held0t38 != 0) {
+            this->field_0->append_file_record((s32)this->person_history + person->id * 8, (s32)this->person_history + person->id * 8 + 4, (char *)&held0t38);
         } else {
             REPORT_ERROR(staff_records_source, 0x1010);
         }
@@ -44,7 +44,7 @@ void StaffRecords::record_transfer(Person *person, Club *from_club, Club *to_clu
                                 club = club_unless_5(person);
                                 early_1 = (ShortlistManager *)*(s32 *)(*(s32 *)g_00de1f54 + 2134);
                                 s32 shortlist_slot = (s32)early_1->find_shortlist_slot(club, person, 0, 0);
-                                if (shortlist_slot != 0 && *(s32 *)(shortlist_slot + 15) == *(s32 *)person) {
+                                if (shortlist_slot != 0 && *(s32 *)(shortlist_slot + 15) == person->id) {
                                     contract_manager_2->offer_new_contract(person, 0, 0, -1, 1.0, 1);
                                 }
                             }

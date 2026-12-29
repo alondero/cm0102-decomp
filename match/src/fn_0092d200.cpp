@@ -25,6 +25,6 @@ u32 WorldCup::set_up_rules_2()
     Date start_date(27, 11, this->year, -1);
     this->field_b6 = start_date.day;
     this->field_b8 = -1;
-    this->rounds = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)&this->field_3a, 0);
+    this->rounds = ((V3c_0 *)this)->call(-1, (s32)this + 169, (s32)&this->field_3a, 0);
     return 1;
 }

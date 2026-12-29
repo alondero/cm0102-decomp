@@ -4,9 +4,9 @@ extern "C" u8 g_00de1f54[];
 void ContractManager::remove_offer(Person *person, Club *club)
 {
     LinkedList *offer_list;
-    s32 value = *(s32 *)club;
+    s32 value = club->id;
     offer_list = this->offer_list;
-    s32 value_2 = *(s32 *)person;
+    s32 value_2 = person->id;
     if (offer_list != 0) {
         offer_list->field_a = offer_list->field_2;
         s32 offer = this->offer_list->next_item();
@@ -22,7 +22,7 @@ void ContractManager::remove_offer(Person *person, Club *club)
                             ((TransferManager *)*(s32 *)g_00de1f54)->clear_person_bit_six(person);
                         }
                         this->offer_list->remove_matching_item((char *)offer);
-                        *(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 8) -= 1;
+                        *(s8 *)(person->id * 79 + (s32)person_contract_index + 8) -= 1;
                     }
                     return;
                 }

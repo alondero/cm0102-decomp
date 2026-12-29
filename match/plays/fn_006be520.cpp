@@ -10,7 +10,7 @@ u32 MatchEng::select_match_line_ups()
     s8 team;
     s32 value;
     s8 value_2;
-    s32 chosen;
+    MatchPl *chosen;
     s8 position_shirt;
     s8 shirt;
     s8 reserve;
@@ -36,7 +36,7 @@ u32 MatchEng::select_match_line_ups()
             person = team_data->field_904d;
             if (person != 0) {
                 person_count_2 = person_count;
-                value_3 = *(s32 *)person;
+                value_3 = person->id;
                 if (value_3 >= person_count_2 - 16 && value_3 < person_count_2 && person->classification != 0 && ((HumanManager *)(T *)g_00b63c98)->get_holiday_value(person) == 0) {
                     if (team_data->field_904b != 0) {
                         if (team == 0) {
@@ -65,7 +65,7 @@ u32 MatchEng::select_match_line_ups()
             }
         L17_l:;
             ;
-            chosen = (s32)pick_set_piece_taker(team, 5, (Person *)((s32)this + 0x8eda));
+            chosen = pick_set_piece_taker(team, 5, (Person *)((s32)this + 0x8eda));
             if (chosen == 0) {
                 shirt--;
                 value = (s32)this + team * 20 + 0x8eda;
@@ -75,7 +75,7 @@ u32 MatchEng::select_match_line_ups()
                 *(s32 *)(value + 12) = 0;
                 *(s32 *)(value + 16) = 0;
             } else {
-                value_2 = *(s8 *)chosen;
+                value_2 = chosen->field_0;
                 *(s8 *)(shirt + (s32)this + team * 11 + 431) = value_2;
                 value = (s32)this + value_2;
                 *(s8 *)(value + team * 20 + 0x8eda) = 1;

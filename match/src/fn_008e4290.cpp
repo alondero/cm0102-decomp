@@ -6,7 +6,7 @@ void TransferManager::post_contract_offer_news(Person *person, s32 offer)
     Club *own_club;
     Club *club;
     Message news(3020, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(0, person->id);
     ((NewsObject *)&news)->set_value(1, person->first_name->id);
     ((NewsObject *)&news)->set_value(2, person->second_name->id);
     ((NewsObject *)&news)->set_value(3, person->common_name->id);

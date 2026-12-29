@@ -9,70 +9,70 @@ struct fn_00918200_009184c0 : fn_00682200_00682300 { fn_00918200_009184c0(s16, s
 fn_00918200_009184c0::fn_00918200_009184c0(s16 year, s32 id)
     : fn_00682200_00682300()
 {
-    s32 self = (s32)this;
+    League *self = (League *)this;
     CompStats *compstats;
-    *(s16 *)(self + 64) = year;
-    *(s32 *)(self + 4) = id;
-    *(s8 *)(self + 66) = 4;
-    *(s32 *)(self + 28) = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
-    *(s32 *)(self + 32) = -1;
-    *(s32 *)(self + 247) = 0;
-    *(s32 *)(self + 238) = 0;
-    *(s32 *)(self + 242) = 0;
-    *(s32 *)(self + 251) = 0;
-    *(s8 *)(self + 246) = 1;
-    *(s8 *)(self + 80) = 0;
+    self->year = year;
+    self->competition = (Competition *)id;
+    self->field_42 = 4;
+    self->field_1c = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    self->field_20 = -1;
+    self->group_slots = 0;
+    self->entry_list = 0;
+    self->entrant_count = 0;
+    self->has_marked_runners_up = 0;
+    self->host_count = 1;
+    self->field_50 = 0;
     if ((year - 2000) % 4 == 1) {
-        *(s16 *)(self + 64) = year - 1;
+        self->year = year - 1;
     }
-    if ((*(s16 *)(self + 64) - 2000) % 4 != 0) {
+    if ((self->year - 2000) % 4 != 0) {
         do {
-            *(s16 *)(self + 64) += 1;
-        } while ((*(s16 *)(self + 64) - 2000) % 4 != 0);
+            self->year += 1;
+        } while ((self->year - 2000) % 4 != 0);
     }
-    if (*(s16 *)(self + 64) < 2004) {
-        *(s16 *)(self + 64) = 2004;
+    if (self->year < 2004) {
+        self->year = 2004;
     }
-    *(s32 *)(self + 16) = (s32)(u32)(new fn_0068d020());
-    *(s8 *)(self + 81) = 15;
-    if (((League *)self)->load_stored_league(1) == 0) {
-        *(s16 *)(self + 217) = 36;
-        ((League *)self)->collect_entrants_wc_europe_league();
-        s8 host_count = *(s8 *)(self + 246);
+    self->match_list = (LinkedList *)new fn_0068d020();
+    self->field_51 = 15;
+    if (self->load_stored_league(1) == 0) {
+        self->field_d9 = 36;
+        self->collect_entrants_wc_europe_league();
+        s8 host_count = self->host_count;
         if (host_count == 0) {
-            *(s32 *)(self + 44) = 11;
+            self->stage = (char *)11;
         } else {
             if (host_count == 1) {
-                *(s32 *)(self + 44) = 10;
+                self->stage = (char *)10;
             } else {
                 if (host_count == 2) {
-                    *(s32 *)(self + 44) = 10;
+                    self->stage = (char *)10;
                 } else {
                     if (host_count == 3) {
-                        *(s32 *)(self + 44) = 9;
+                        self->stage = (char *)9;
                     }
                 }
             }
         }
-        s32 stage_total = *(s32 *)(self + 44);
-        *(s8 *)(self + 68) = -1;
-        *(s32 *)(self + 48) = -1;
+        s32 stage_total = (s32)self->stage;
+        self->group_index = -1;
+        self->current_stage = (Club *)-1;
         if (stage_total > 0) {
-            *(s32 *)(self + 12) = allocate(stage_total * 4);
+            *(s32 *)&self->child_stages = allocate(stage_total * 4);
         } else {
-            *(s32 *)(self + 12) = 0;
+            self->child_stages = 0;
         }
-        *(s32 *)(self + 69) = 0;
+        self->is_stage_created = 0;
         if (((WcEuropeLeague *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(wc_europe_league_source, 127);
         } else {
-            compstats = (CompStats *)(u32)(new fn_0049ee70(self));
-            *(s32 *)(self + 8) = (s32)compstats;
+            compstats = (CompStats *)new fn_0049ee70((s32)self);
+            self->stats = compstats;
             if (compstats == 0) {
                 REPORT_ERROR(wc_europe_league_source, 135);
             } else {
-                if (year >= *(s16 *)(self + 64)) {
-                    ((League *)self)->add_preset_fixtures();
+                if (year >= self->year) {
+                    self->add_preset_fixtures();
                 }
             }
         }

@@ -2,7 +2,7 @@
 
 ClubRecords *ClubRecords::construct_dated_person()
 {
-    u32 self = (u32)this;
-    ((Date *)(self + 0x10u))->init_default_date_2();
-    return (ClubRecords *)self;
+    ClubRecords *self = this;
+    ((Date *)&self->field_10)->init_default_date_2();
+    return self;
 }

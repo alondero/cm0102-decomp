@@ -11,7 +11,7 @@ u32 StaffContracts::wants_to_leave()
     Person *assistant_manager;
     Club *club;
     Person *manager;
-    person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)this * 110);
+    person = (Person *)(*(s32 *)g_00ae23bc + (s32)this->field_0 * 110);
     s8 grievances = 0;
     s32 club_index = (s32)this->club_index;
     s32 value = (s32)clubs + club_index;
@@ -25,7 +25,7 @@ u32 StaffContracts::wants_to_leave()
                 s8 professionalism = person->professionalism;
                 s8 pressure = person->pressure;
                 s8 loyalty = person->loyalty;
-                s8 patience = *(s32 *)person % 7 + loyalty + pressure + professionalism;
+                s8 patience = person->id % 7 + loyalty + pressure + professionalism;
                 if (pressure == 1) {
                     patience -= 2;
                 }
@@ -101,7 +101,7 @@ u32 StaffContracts::wants_to_leave()
                     }
                 }
                 s8 loyalty_2 = person->loyalty;
-                if (loyalty_2 < 15 && ((Bits0_1 *)(s32)&this->flags)->field != 0) {
+                if (loyalty_2 < 15 && ((Bits0_1 *)&this->flags)->field != 0) {
                     return 1;
                 }
                 if (value_2 != 0 && loyalty_2 < 10 && patience < 25) {

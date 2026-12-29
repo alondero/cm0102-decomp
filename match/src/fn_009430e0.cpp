@@ -36,11 +36,11 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
     s32 value_5;
     s32 count;
     s32 count_2;
-    s32 pool;
+    Finance *pool;
     s32 value_6;
     Club *data_stream_2;
     s32 guarded_memory_2;
-    s32 pool_2;
+    Finance *pool_2;
     s32 *pointer_3;
     s32 k;
     s32 unused_3;
@@ -60,18 +60,18 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
     s32 value_11;
     Club *head_stream;
     s32 head_table;
-    s32 head_memory;
+    Finance *head_memory;
     s32 *head_entry;
     s32 n_2;
     s32 unused_7;
     s32 new_directory;
     s32 table_count;
     s32 m_2;
-    s32 directory_memory;
+    Finance *directory_memory;
     s32 new_collection;
     u32 k_2;
     s32 font_total;
-    s32 memory;
+    Finance *memory;
     s32 kerning;
     s32 j_2;
     s32 subtable;
@@ -90,7 +90,7 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
         check_guarded_memory(*collection, (Club *)collection[3]);
         check_guarded_memory(*collection, (Club *)collection);
     }
-    directory = *(s32 *)font;
+    directory = font->field_0;
     if (directory != 0) {
         for (i_2 = 0; i_2 < *(s16 *)(directory + 8); i_2++) {
             check_guarded_memory((Finance *)*(s32 *)((s32 *)*(s32 *)(directory + 16))[i_2], (Club *)((s32 *)*(s32 *)(directory + 16))[i_2]);
@@ -100,17 +100,17 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
     }
     header = font->stages;
     if (header != 0) {
-        check_guarded_memory((Finance *)*(s32 *)header, header);
+        check_guarded_memory((Finance *)header->id, header);
     }
     maxp = font->average_table;
     font->stages = 0;
     if (maxp != 0) {
-        check_guarded_memory((Finance *)*(s32 *)maxp, maxp);
+        check_guarded_memory((Finance *)maxp->id, maxp);
     }
     system_metrics = font->field_1c;
     font->average_table = 0;
     if (system_metrics != 0) {
-        check_guarded_memory((Finance *)*(s32 *)system_metrics, system_metrics);
+        check_guarded_memory((Finance *)system_metrics->id, system_metrics);
     }
     horizontal_metrics = (Finance **)font->field_20;
     font->field_1c = 0;
@@ -129,7 +129,7 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
     horizontal_header = (Club *)font->field_10;
     font->field_24 = 0;
     if (horizontal_header != 0) {
-        check_guarded_memory((Finance *)*(s32 *)horizontal_header, horizontal_header);
+        check_guarded_memory((Finance *)horizontal_header->id, horizontal_header);
     }
     locations = (Finance **)font->field_14;
     if (locations != 0) {
@@ -149,15 +149,15 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
         check_guarded_memory((Finance *)*(s32 *)kerning, (Club *)*(s32 *)(kerning + 10));
         check_guarded_memory((Finance *)*(s32 *)kerning, (Club *)kerning);
     }
-    memory = font->field_5c;
+    memory = (Finance *)font->field_5c;
     new_collection = 0;
     if (read_dword(stream) == 0x74746366) {
-        new_collection = allocate_guarded_memory((Finance *)memory, 16);
-        *(s32 *)new_collection = memory;
+        new_collection = allocate_guarded_memory(memory, 16);
+        *(s32 *)new_collection = (s32)memory;
         *(s32 *)(new_collection + 4) = read_dword(stream);
         font_total = read_dword(stream);
         *(s32 *)(new_collection + 8) = font_total;
-        *(s32 *)(new_collection + 12) = allocate_guarded_memory((Finance *)memory, font_total * 4);
+        *(s32 *)(new_collection + 12) = allocate_guarded_memory(memory, font_total * 4);
         for (k_2 = 0; k_2 < *(u32 *)(new_collection + 8); k_2++) {
             ((s32 *)*(s32 *)(new_collection + 12))[k_2] = read_dword(stream);
         }
@@ -167,28 +167,28 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
     if (new_collection != 0) {
         seek_stream(stream, ((s32 *)*(s32 *)(new_collection + 12))[font_number]);
     }
-    directory_memory = font->field_5c;
-    new_directory = allocate_guarded_memory((Finance *)directory_memory, 20);
-    *(s32 *)new_directory = directory_memory;
+    directory_memory = (Finance *)font->field_5c;
+    new_directory = allocate_guarded_memory(directory_memory, 20);
+    *(s32 *)new_directory = (s32)directory_memory;
     *(s32 *)(new_directory + 4) = read_dword(stream);
     *(s16 *)(new_directory + 8) = read_word(stream);
     *(s16 *)(new_directory + 10) = read_word(stream);
     *(s16 *)(new_directory + 12) = read_word(stream);
     *(s16 *)(new_directory + 14) = read_word(stream);
-    *(s32 *)(new_directory + 16) = allocate_guarded_memory((Finance *)directory_memory, *(s16 *)(new_directory + 8) * 4);
+    *(s32 *)(new_directory + 16) = allocate_guarded_memory(directory_memory, *(s16 *)(new_directory + 8) * 4);
     for (m_2 = 0; m_2 < *(s16 *)(new_directory + 8); m_2++) {
-        ((s32 *)*(s32 *)(new_directory + 16))[m_2] = load_table_record((Finance *)directory_memory, stream);
+        ((s32 *)*(s32 *)(new_directory + 16))[m_2] = load_table_record(directory_memory, stream);
     }
-    *(s32 *)font = new_directory;
+    font->field_0 = new_directory;
     table_count = *(s16 *)(new_directory + 8);
     for (n_2 = 0; n_2 < table_count; n_2++) {
         if (*(s32 *)(((s32 *)*(s32 *)(new_directory + 16))[n_2] + 4) == 0x68656164) {
             head_entry = (s32 *)((s32 *)*(s32 *)(new_directory + 16))[n_2];
             if (head_entry != 0) {
                 head_stream = create_data_stream((Finance *)font->field_5c, (s32 *)stream, head_entry[3], head_entry[4], 0, 0);
-                head_memory = font->field_5c;
-                head_table = allocate_guarded_memory((Finance *)head_memory, 58);
-                *(s32 *)head_table = head_memory;
+                head_memory = (Finance *)font->field_5c;
+                head_table = allocate_guarded_memory(head_memory, 58);
+                *(s32 *)head_table = (s32)head_memory;
                 *(s32 *)(head_table + 4) = read_dword(head_stream);
                 *(s32 *)(head_table + 8) = read_dword(head_stream);
                 *(s32 *)(head_table + 12) = read_dword(head_stream);
@@ -215,7 +215,7 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
             break;
         }
     }
-    value_10 = *(s32 *)font;
+    value_10 = font->field_0;
     value_11 = *(s16 *)(value_10 + 8);
     for (n = 0; n < value_11; n++) {
         if (*(s32 *)(((s32 *)*(s32 *)(value_10 + 16))[n] + 4) == 0x68686561) {
@@ -229,7 +229,7 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
             break;
         }
     }
-    value_8 = *(s32 *)font;
+    value_8 = font->field_0;
     value_9 = *(s16 *)(value_8 + 8);
     for (m = 0; m < value_9; m++) {
         if (*(s32 *)(((s32 *)*(s32 *)(value_8 + 16))[m] + 4) == 0x76686561) {
@@ -243,7 +243,7 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
             break;
         }
     }
-    value_7 = *(s32 *)font;
+    value_7 = font->field_0;
     for (k = 0; k < *(s16 *)(value_7 + 8); k++) {
         if (*(s32 *)(((s32 *)*(s32 *)(value_7 + 16))[k] + 4) == 0x6d617870) {
             pointer_3 = (s32 *)((s32 *)*(s32 *)(value_7 + 16))[k];
@@ -254,9 +254,9 @@ void load_font_tables(Finance *font, Club *stream, s32 font_number)
 L59_l:;
     ;
     data_stream_2 = create_data_stream((Finance *)font->field_5c, (s32 *)stream, pointer_3[3], pointer_3[4], 0, 0);
-    pool_2 = font->field_5c;
-    guarded_memory_2 = allocate_guarded_memory((Finance *)pool_2, 36);
-    *(s32 *)guarded_memory_2 = pool_2;
+    pool_2 = (Finance *)font->field_5c;
+    guarded_memory_2 = allocate_guarded_memory(pool_2, 36);
+    *(s32 *)guarded_memory_2 = (s32)pool_2;
     *(s32 *)(guarded_memory_2 + 4) = read_dword(data_stream_2);
     *(s16 *)(guarded_memory_2 + 8) = read_word(data_stream_2);
     *(s16 *)(guarded_memory_2 + 10) = read_word(data_stream_2);
@@ -274,7 +274,7 @@ L59_l:;
     *(s16 *)(guarded_memory_2 + 34) = read_word(data_stream_2);
     font->field_10 = guarded_memory_2;
     close_stream(data_stream_2, 0);
-    value_5 = *(s32 *)font;
+    value_5 = font->field_0;
     value_6 = *(s16 *)(value_5 + 8);
     for (j = 0; j < value_6; j++) {
         if (*(s32 *)(((s32 *)*(s32 *)(value_5 + 16))[j] + 4) == 0x6c6f6361) {
@@ -282,14 +282,14 @@ L59_l:;
             if (pointer_2 != 0) {
                 data_stream = create_data_stream((Finance *)font->field_5c, (s32 *)stream, pointer_2[3], pointer_2[4], 0, 0);
                 value_4 = pointer_2[4];
-                pool = font->field_5c;
+                pool = (Finance *)font->field_5c;
                 name = *(s16 *)&font->stages->name[50];
-                guarded_memory = allocate_guarded_memory((Finance *)pool, 14);
-                *(s32 *)guarded_memory = pool;
+                guarded_memory = allocate_guarded_memory(pool, 14);
+                *(s32 *)guarded_memory = (s32)pool;
                 value_3 = value_4 >> name + 1;
                 *(s16 *)(guarded_memory + 12) = name;
                 *(s32 *)(guarded_memory + 8) = value_3;
-                *(s32 *)(guarded_memory + 4) = allocate_guarded_memory((Finance *)pool, value_3 * 4);
+                *(s32 *)(guarded_memory + 4) = allocate_guarded_memory(pool, value_3 * 4);
                 if (name == 1) {
                     count_2 = 0;
                     if (value_3 > 0) {
@@ -314,7 +314,7 @@ L59_l:;
             break;
         }
     }
-    value = *(s32 *)font;
+    value = font->field_0;
     value_2 = *(s16 *)(value + 8);
     for (i = 0; i < value_2; i++) {
         if (*(s32 *)(((s32 *)*(s32 *)(value + 16))[i] + 4) == 0x686d7478) {

@@ -15,7 +15,7 @@ s32 TrainingManager::get_manager_coach_block(Person *manager)
         left_button_down = 0;
         return 0;
     }
-    s32 idx = person_count - *(s32 *)manager - 1;
+    s32 idx = person_count - manager->id - 1;
     if (idx >= 0 && idx < 16) {
         return (s32)this + idx * 54 + 0x652d;
     }

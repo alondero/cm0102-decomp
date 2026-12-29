@@ -13,8 +13,8 @@ void NationAwards::update_awards_for_date(Date *date)
 {
     char text[8];
     char unused[8];
-    *(Words2 *)(s32)text = *(Words2 *)&Date(5, 3, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+    *(Words2 *)text = *(Words2 *)&Date(5, 3, year_of(date), -1);
+    if (*(Date *)text == *date) {
         award_best_competition_players(ENGLISH_PREMIER_DIVISION, date, (Club *)*(s32 *)this->awards, -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(ENGLISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 4), 21, 0, 17, -1, -1, -1, -1);
         award_league_team(ENGLISH_PREMIER_DIVISION, (Club *)*(s32 *)(this->awards + 28));
@@ -25,8 +25,8 @@ void NationAwards::update_awards_for_date(Date *date)
             award_league_team(ENGLISH_CONFERENCE, (Club *)*(s32 *)(this->awards + 124));
         }
     }
-    *(Words2 *)(s32)text = *(Words2 *)&Date(30, 4, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+    *(Words2 *)text = *(Words2 *)&Date(30, 4, year_of(date), -1);
+    if (*(Date *)text == *date) {
         ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 24), ENGLISH_PREMIER_DIVISION);
         ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 48), ENGLISH_FIRST_DIVISION);
         ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 72), ENGLISH_SECOND_DIVISION);

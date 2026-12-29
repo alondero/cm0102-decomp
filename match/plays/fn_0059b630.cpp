@@ -21,7 +21,7 @@ void Finance::upgrade_training_facilities(Club *club)
         training_5 = training_4 + 1;
     }
     club->training = training_5;
-    value_3 = *(s32 *)club * 359 + *(s32 *)this;
+    value_3 = club->id * 359 + this->field_0;
     value_4 = *(s32 *)(value_3 + 140) + value_2;
     *(s32 *)(value_3 + 300) += value_2;
     *(s32 *)(value_3 + 140) = value_4;
@@ -71,7 +71,7 @@ void Finance::upgrade_training_facilities(Club *club)
         }
         cost = club->training * 0xc350 + 0x124f8;
     }
-    value = *(s32 *)club * 359 + *(s32 *)this;
+    value = club->id * 359 + this->field_0;
     *(s32 *)(value + 140) += cost;
     *(s32 *)(value + 300) += cost;
     *(s64 *)value -= cost;

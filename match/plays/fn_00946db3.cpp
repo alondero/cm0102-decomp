@@ -19,7 +19,7 @@ extern "C" char *fn_00946db3(u32 value, char *text, u32 value_2)
     s32 value_5;
     s32 value_6;
     char *result;
-    value_6 = *(s32 *)&value;
+    value_6 = value;
     if (value_6 != 0) {
         if (fn_00946e84(value_6) == 0) {
             g_00de2f90 = 15;

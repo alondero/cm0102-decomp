@@ -80,7 +80,7 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
     NonPlayer *style_data;
     s8 attacking;
     s8 formation;
-    s32 staff_data;
+    NonPlayer *staff_data;
     has_advice = 0;
     if (out_text == 0) {
         REPORT_ERROR(player_search_source, 0x24b6);
@@ -95,9 +95,9 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                 goto L66_l;
             }
         }
-        staff_data = (s32)manager->non_player;
+        staff_data = manager->non_player;
         if (staff_data != 0) {
-            formation = *(s8 *)(staff_data + 67);
+            formation = staff_data->job_type;
             if (formation == 1) {
                 format_text(frame.out, g_00a782c0);
             } else if (formation == 2) {

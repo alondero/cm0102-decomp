@@ -40,7 +40,7 @@ u32 apply_match_player_results(Person *fixture, char *match_stats_2)
     NonPlayer *non_player_7;
     Person *person_2;
     s32 count_2;
-    s32 contract;
+    StaffContracts *contract;
     Person *person_3;
     Person *person_4;
     s32 value_6;
@@ -77,7 +77,7 @@ u32 apply_match_player_results(Person *fixture, char *match_stats_2)
             fog_of_war_2->refresh_fog_for_clubs(fixture, (s32)match_stats_2);
         }
     }
-    competition_id = *(s32 *)fixture;
+    competition_id = fixture->id;
     if (competition_id > -1) {
         stats = (CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + competition_id * 4) + 8);
     }
@@ -97,7 +97,7 @@ u32 apply_match_player_results(Person *fixture, char *match_stats_2)
                 person_5 = (Person *)*(s32 *)g_00ae23bc;
                 person_4 = &person_5[value_6];
                 person_3 = person_4;
-                if (person_4->player != 0 && (person_3 == 0 || *(s32 *)person_3 < person_count)) {
+                if (person_4->player != 0 && (person_3 == 0 || person_3->id < person_count)) {
                     if (stats != 0 && fixture->date_of_birth.leap == (s32)club->division && match_stats_2[76] == 0) {
                         contract_2 = (Club *)contract_manager_2->find_contract_with_club(person_3, club);
                         rating = stats->get_player_stat(person_3->player, 1);
@@ -106,7 +106,7 @@ u32 apply_match_player_results(Person *fixture, char *match_stats_2)
                             value_9 = contract_2->short_name[23] & 240;
                             if (value_9 == 48 || value_9 == 16 || value_9 == 32) {
                                 shortlist_slot = (s32)((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->find_shortlist_slot(club, person_3, 0, 0);
-                                if (is_managed_by_human(club, 0, 1, 0, 0) != 0 || shortlist_slot != 0 && *(s32 *)(shortlist_slot + 15) == *(s32 *)person_3) {
+                                if (is_managed_by_human(club, 0, 1, 0, 0) != 0 || shortlist_slot != 0 && *(s32 *)(shortlist_slot + 15) == person_3->id) {
                                     value_8 = *(s16 *)(row + 3);
                                     if (value_8 > 0x1388) {
                                         number_4 = (double)*(s16 *)(value + 398);
@@ -166,10 +166,10 @@ u32 apply_match_player_results(Person *fixture, char *match_stats_2)
                             nation_2 = club->nation;
                             if (nation_2 != 0 && nation->actual_region != nation_2->actual_region) {
                                 player = person_3->player;
-                                if (player != 0 && player->current_reputation > 0x1676 && person_3->ambition > 10 && person_3->loyalty < 15 && (person_3->sportsmanship < 10 || person_3->temperament < 10) && (*(s32 *)nation == FRANCE && random_below(3) == 0 || random_below(10) == 0)) {
-                                    contract = contract_manager_2->find_contract_with_club(person_3, club);
-                                    if (contract != 0 && (s8)(((StaffContracts *)contract)->get_concerns() & 32) == 0) {
-                                        ((StaffContracts *)contract)->add_concern(32);
+                                if (player != 0 && player->current_reputation > 0x1676 && person_3->ambition > 10 && person_3->loyalty < 15 && (person_3->sportsmanship < 10 || person_3->temperament < 10) && (nation->id == FRANCE && random_below(3) == 0 || random_below(10) == 0)) {
+                                    contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person_3, club);
+                                    if (contract != 0 && (s8)(contract->get_concerns() & 32) == 0) {
+                                        contract->add_concern(32);
                                     }
                                 }
                             }

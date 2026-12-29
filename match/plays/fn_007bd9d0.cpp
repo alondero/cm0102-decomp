@@ -21,7 +21,7 @@ u8 get_personality_flags(Person *person, Person *club_person, s32 out_positive, 
     *(s16 *)out_negative = 0;
     if (get_current_language() != 4 && get_current_language() != 5) {
         s8 judgement = get_staff_attribute(club_person, 5);
-        s32 person_id = *(s32 *)person;
+        s32 person_id = person->id;
         s32 value = (s8)(30 - judgement);
         if (value < person_id % 30) {
             variation = 0;
@@ -91,7 +91,7 @@ u8 get_personality_flags(Person *person, Person *club_person, s32 out_positive, 
                 *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 2;
             }
         }
-        if ((s8)(*(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 64) == 0) {
+        if ((s8)(*(s8 *)(person->id * 79 + (s32)person_contract_index + 11) & 64) == 0) {
             *(s16 *)out_negative = 0;
             return 1;
         }

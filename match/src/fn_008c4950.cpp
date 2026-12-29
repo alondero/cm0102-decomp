@@ -34,8 +34,8 @@ void TransferManager::cancel_club_offers(Club *club)
     s32 count;
     s32 unused_5;
     s32 unused_6;
-    s32 club_id;
-    s32 offer;
+    Club *club_id;
+    TransferOffer *offer;
     s8 stage;
     s32 unused_7;
     List list;
@@ -43,11 +43,11 @@ void TransferManager::cancel_club_offers(Club *club)
     if (is_human_club(club) != 0) {
         return;
     } else {
-        club_id = *(s32 *)club;
+        club_id = (Club *)club->id;
         for (count = 0, frame__14 = 0; frame__14 < this->offer_total; frame__14++) {
-                offer = ((s32 *)*(s32 *)this)[frame__14];
+                offer = (TransferOffer *)((s32 *)this->field_0)[frame__14];
                 if (offer != 0) {
-                    stage = *(s8 *)(offer + 44);
+                    stage = offer->status;
                     if (stage != 2 && stage != 3 && stage != 20) {
                         if (stage == 15) {
                             goto L12_l;
@@ -61,13 +61,13 @@ void TransferManager::cancel_club_offers(Club *club)
                     }
                 L12_l:;
                     ;
-                    if (*(u8 *)(offer + 46) >= 3) {
+                    if ((u8)offer->refusal_count >= 3) {
                         continue;
                     }
                 L13_l:;
                     ;
-                    if (*(s32 *)(offer + 8) == club_id) {
-                        if ((u32)&list != 0) {
+                    if (offer->buying_club_id == club_id) {
+                        if (&list != 0) {
                             ((LinkedList *)&list)->append_item((u32)&frame__14, 4);
                                                     }
                         count++;
@@ -79,7 +79,7 @@ void TransferManager::cancel_club_offers(Club *club)
                 entry = ((LinkedList *)&list)->next_item();
                 if (entry != 0) {
                     do {
-                        record = (TransferOffer *)((s32 *)*(s32 *)this)[*(s32 *)entry];
+                        record = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)entry];
                         if (record->status != 19) {
                             record->status = 16;
                             ((T *)this)->fn_008c6db0((s32)record);
@@ -123,12 +123,12 @@ void TransferManager::cancel_club_offers(Club *club)
         squad_slot = (Person **)out_players;
         for (left = 50; left != 0; left--) {
             member = *squad_slot;
-            if (member != 0 && *(s32 *)member < person_count && find_offers_for_player(member, (LinkedList *)&list, 0) != 0) {
+            if (member != 0 && member->id < person_count && find_offers_for_player(member, (LinkedList *)&list, 0) != 0) {
                 *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
                 offer_entry = ((LinkedList *)&list)->next_item();
                 if (offer_entry != 0) {
                     do {
-                        other_offer = (TransferOffer *)((s32 *)*(s32 *)this)[*(s32 *)offer_entry];
+                        other_offer = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)offer_entry];
                         if (other_offer->status != 19 && other_offer->field_2f == 0) {
                             other_offer->status = 16;
                             ((T *)this)->fn_008c6db0((s32)other_offer);

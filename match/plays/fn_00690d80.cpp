@@ -1952,7 +1952,7 @@ u32 ManagerManager::format_board_verdict(Club *club, s32 percent_played, char *t
         if (nation != 0) {
             get_nation_adjective(nation, frame.out_2, 100, 9);
         }
-        value_9 = *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6);
+        value_9 = *(s16 *)(club->id * 73 + (s32)this->club_records + 6);
         if (value_9 > 0x251c) {
             format_text(frame.out, g_009f205c, 100, 100, frame.out_2);
         } else if (value_9 > 0x2134) {
@@ -1971,9 +1971,9 @@ L859_l:;
     ;
 L860_l:;
     ;
-    if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 65), (Person *)*(s32 *)(*(s32 *)club * 73 + *(s32 *)this + 69)) < 120) {
-        value_7 = *(s32 *)club * 73;
-        text = (char *)*(s32 *)this;
+    if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(club->id * 73 + (s32)this->club_records + 65), (Person *)*(s32 *)(club->id * 73 + (s32)this->club_records + 69)) < 120) {
+        value_7 = club->id * 73;
+        text = this->club_records;
         value_6 = value_7 + (s32)text;
         value_8 = *(s16 *)(value_7 + (s32)text + 6);
         if (value_8 < 0x1964) {
@@ -1997,7 +1997,7 @@ L860_l:;
         }
     }
     if (frame.out_3[0] == 0) {
-        pointer = (s16 *)(*(s32 *)club * 73 + *(s32 *)this);
+        pointer = (s16 *)(club->id * 73 + (s32)this->club_records);
         value_4 = pointer[11];
         if (value_4 < -750) {
             value_5 = pointer[3];

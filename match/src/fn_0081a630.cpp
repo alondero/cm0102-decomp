@@ -9,7 +9,7 @@ s32 compare_by_caps(s32 left, s32 right)
     Person *right_person;
     left_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(left + 12) * 110);
     right_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(right + 12) * 110);
-    s32 difference = *(u8 *)&right_person->international_caps - *(u8 *)&left_person->international_caps;
+    s32 difference = (u8)right_person->international_caps - (u8)left_person->international_caps;
     if (difference == 0) {
         format_person_name(left_person, out_2, 200, 3);
         format_person_name(right_person, out, 200, 3);

@@ -41,8 +41,8 @@ s32 League::award_club_outcome_ita_ser_b(Club *club, s32 outcome, s8 position, s
         }
         this->field_e6 = 0;
         this->is_finished = 0;
-        ((V94_0 *)(s32)this)->call();
-        ((V10_1 *)(s32)this)->call(0, 0);
+        ((V94_0 *)this)->call();
+        ((V10_1 *)this)->call(0, 0);
         this->is_finished = 1;
     }
 L21_l:;

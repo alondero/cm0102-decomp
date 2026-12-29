@@ -13,7 +13,7 @@ void League::move_den_promoted_clubs()
     Competition *division;
     Nation *nation;
     s32 count = 0;
-    s32 league = *(s32 *)(g_00adadfc + DANISH_SECOND_DIVISION * 4);
+    WcAsiaLeague *league = (WcAsiaLeague *)*(s32 *)(g_00adadfc + DANISH_SECOND_DIVISION * 4);
     s32 human_free_total = 0;
     s32 club_list = allocate(club_count * 4);
     if (club_list == 0) {
@@ -29,7 +29,7 @@ void League::move_den_promoted_clubs()
             division = club_2->division;
             if (division != 0) {
                 nation = club_2->nation;
-                if (nation != 0 && *(s32 *)nation == DENMARK && *(s32 *)division == A_LOWER_DIVISION) {
+                if (nation != 0 && nation->id == DENMARK && division->id == A_LOWER_DIVISION) {
                     ((s32 *)club_list)[(s16)human_free_total++] = (s32)club_2;
                 }
             }
@@ -43,10 +43,10 @@ void League::move_den_promoted_clubs()
                 move_club_to_division(*club, &competitions[DANISH_SECOND_DIVISION], 1);
                 club++;
             }
-            for (s32 i = 0; i < *(s16 *)(league + 62); i++) {
-                if (*(s8 *)(((WcAsiaLeague *)league)->get_team_entry(i) + 55) == 3) {
+            for (s32 i = 0; i < league->team_count; i++) {
+                if (*(s8 *)(league->get_team_entry(i) + 55) == 3) {
                     competition = &competitions[A_LOWER_DIVISION];
-                    relegate_club((Club *)*(s32 *)((WcAsiaLeague *)league)->get_team_entry(i), competition, 1);
+                    relegate_club((Club *)*(s32 *)league->get_team_entry(i), competition, 1);
                 }
             }
             free_memory(club_list);

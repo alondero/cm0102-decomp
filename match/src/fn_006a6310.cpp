@@ -7,13 +7,13 @@ extern "C" u8 g_00ae23bc[];
 
 u32 ManagerManager::describe_match_reaction(s32 news, s32 want_body, CompText *comp_text)
 {
-    s32 self = (s32)this;
+    ManagerManager *self = this;
     char out[200];
     ManagerManager *manager_manager_2;
     char text[12];
     char out_2[100];
     s32 result;
-    manager_manager_2 = (ManagerManager *)self;
+    manager_manager_2 = self;
     s8 value_index = 0;
     Held0t1f held0t1f;
     if (want_body != 0) {
@@ -42,7 +42,7 @@ u32 ManagerManager::describe_match_reaction(s32 news, s32 want_body, CompText *c
         format_text(out_2, g_00a0bd30, goals > value_2 ? goals : value_2, goals < value_2 ? goals : value_2);
         s32 opponent_offset = opponent_index * 581;
         s32 club_offset = club_index * 581;
-        manager_manager_2->write_match_reaction_text((Club *)(club_offset + (s32)clubs), (Club *)(opponent_offset + (s32)clubs), &competitions[*(s32 *)((u8 *)&held0t1f + 8)], value, out_2, value_3, value_4, (u32)(u8 *)&text, value_8, value_9, value_10, value_11, value_12, value_13, value_14);
+        manager_manager_2->write_match_reaction_text((Club *)(club_offset + (s32)clubs), (Club *)(opponent_offset + (s32)clubs), &competitions[*(s32 *)((u8 *)&held0t1f + 8)], value, out_2, value_3, value_4, (u32)&text, value_8, value_9, value_10, value_11, value_12, value_13, value_14);
         s32 result_2 = ((MatchStats *)match_stats)->matches_index_entry(*(s32 *)((u8 *)&held0t1f + 27), *(s32 *)((u8 *)&held0t1f + 17), *(s32 *)((u8 *)&held0t1f + 21), *(s32 *)&held0t1f, *(s32 *)((u8 *)&held0t1f + 2));
         comp_text->set_text(text_buffer);
         comp_text->add_replacement(&clubs->name[club_offset], 2005, club_offset + (s32)clubs);

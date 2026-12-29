@@ -8,7 +8,7 @@ extern "C" s32 g_00de1f54;
 u8 ManagerManager::format_board_player_views(char *out, Club *club, s32 players_out)
 {
     u8 whole_frame[4856];
-    s32 self = (s32)this;
+    ManagerManager *self = this;
     s8 sell_count;
     s8 keep_count;
     s8 sign_count;

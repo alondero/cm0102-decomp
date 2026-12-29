@@ -6,7 +6,7 @@ namespace here {
 u32 TrainingManager::get_position_aptitude(Person *person, s16 position)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    TrainingManager *self = this;
     Player *player;
     s32 value;
     s8 value_2;

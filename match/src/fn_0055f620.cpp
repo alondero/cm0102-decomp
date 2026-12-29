@@ -35,7 +35,7 @@ s16 Display::poll_input()
         g_00b67a1c = 0;
     }
     animate_widgets();
-    u32 state = *(u32 *)this;
+    u32 state = this->field_0;
     switch ((s32)state) {
     case 0:
         result_c = poll_mouse_over_items();

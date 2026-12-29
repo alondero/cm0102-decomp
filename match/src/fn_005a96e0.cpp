@@ -10,8 +10,8 @@ void NationAwards::run_awards_on_date(Date *date)
 {
     char cutoff_date[8];
     char unused[8];
-    *(Words2 *)(s32)cutoff_date = *(Words2 *)&Date(15, 10, year_of((Date *)(s32)date), -1);
-    if (*(Date *)(s32)cutoff_date == *(Date *)(s32)date) {
+    *(Words2 *)cutoff_date = *(Words2 *)&Date(15, 10, year_of(date), -1);
+    if (*(Date *)cutoff_date == *date) {
         award_season_best(date, (Club *)*(s32 *)this->awards, -1, -1, -1, FINLAND, -1, 0, 17);
         award_season_best(date, (Club *)*(s32 *)(this->awards + 4), FINLAND, FINLAND, -1, -1, 21, 0, 17);
         award_season_best(date, (Club *)*(s32 *)(this->awards + 8), -1, FINLAND, -1, -1, -1, 1, 17);

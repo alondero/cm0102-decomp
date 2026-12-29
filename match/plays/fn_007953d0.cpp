@@ -17,9 +17,9 @@ void before() {}
 void Notes::add_staff_note(Person *manager, Person *person, char *note_text, s8 reminder_period, s8 reason_2)
 {
     Note note;
-    s32 manager_slot = person_count - *(s32 *)manager - 1;
+    s32 manager_slot = person_count - manager->id - 1;
     if (manager_slot >= 0 && manager_slot < 16) {
-        note.staff = *(s32 *)person;
+        note.staff = person->id;
         fn_009466d0((char *)(u32)note.text, note_text, 255);
         note.text[254] = 0;
         ((ClubRecords2 *)(T *)&note.made)->copy_date(&game_date);
@@ -35,6 +35,6 @@ void Notes::add_staff_note(Person *manager, Person *person, char *note_text, s8 
             ((ClubRecords2 *)(T *)&note.reminder)->copy_date(&((T *)&game_date)->fn_0054c770(1));
             break;
         }
-        ((LinkedList *)*(s32 *)((s32)this + manager_slot * 8))->append_item((u32)&note, sizeof note);
+        this[manager_slot].field_0->append_item((u32)&note, sizeof note);
     }
 }

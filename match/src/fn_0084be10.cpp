@@ -2,9 +2,9 @@
 
 void SimulatedStats::free_groups()
 {
-    u32 self = (u32)this;
+    SimulatedStats *self = this;
     char *value;
-    value = (char *)*(u32 *)(self + 4);
+    value = self->groups;
     if (value) {
         free_memory((s32)value);
         return;

@@ -12,7 +12,7 @@ void Dispute::free_dispute_data()
     pointer = (CompScreens *)self[0];
     if (pointer) {
         pointer->delete_all_items();
-        delete_object((s32)(void *)pointer);
+        delete_object((s32)pointer);
         self[0] = 0;
     }
 }

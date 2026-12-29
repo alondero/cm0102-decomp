@@ -9,9 +9,9 @@ void Display::read_string(s32 out)
     if ((u32)(this->buffer_position + 2) > this->buffer_size) {
         REPORT_ERROR(scrman_source, 144);
     } else {
-        length = *(s16 *)(this->buffer_position + *(s32 *)this);
+        length = *(s16 *)(this->buffer_position + this->field_0);
         this->buffer_position += 2;
     }
-    memcpy((s32 *)out, (s32 *)(*(s32 *)this + this->buffer_position), length);
+    memcpy((s32 *)out, (s32 *)(this->field_0 + this->buffer_position), length);
     this->buffer_position += length;
 }

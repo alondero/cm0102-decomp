@@ -53,8 +53,8 @@ u32 League::choose_oceania_entrants()
             nation = club_9->nation;
             if (nation != 0) {
                 continent = nation->continent;
-                if (continent != 0 && *(s32 *)continent == OCEANIA) {
-                    s32 value = *(s32 *)nation;
+                if (continent != 0 && continent->id == OCEANIA) {
+                    s32 value = nation->id;
                     if (value == NEW_ZEALAND && (s16)first_count < 20) {
                         frame.values[(s16)first_count++] = (s32)club_9;
                     } else if (value == AUSTRALIA && (s16)second_count < 20) {

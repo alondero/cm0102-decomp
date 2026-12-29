@@ -19,11 +19,11 @@ void ShortlistManager::price_transfer_lists()
         for (s32 i = 0; i < this->list_counts[list]; i++) {
             person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(i * 12 + this->transfer_lists[list]) * 110);
             club = club_of(person);
-            s32 contract = contract_manager_2->find_contract_with_club(person, club);
+            StaffContracts *contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
             if (list == 15) {
                 *(s32 *)(this->field_54 + i * 12 + 8) = person->value;
             } else {
-                if (contract != 0 && ((StaffContracts *)contract)->get_expiry_urgency() == 0) {
+                if (contract != 0 && contract->get_expiry_urgency() == 0) {
                     *(s32 *)(i * 12 + this->transfer_lists[list] + 8) = person->value;
                     club_of_person = person->club;
                     if (club_of_person != 0 && is_managed_by_human(club_of_person, 0, 1, 0, 0) != 0 && has_first_contract_flag(person, 0) != 0) {
@@ -44,7 +44,7 @@ void ShortlistManager::price_transfer_lists()
                     current_club = other_person->club;
                     if (current_club != 0) {
                         division = current_club->division;
-                        if (division != 0 && (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)division] != 0 || current_club->reputation >= 0x1770)) {
+                        if (division != 0 && (((s32 *)*(s32 *)g_00adadfc)[division->id] != 0 || current_club->reputation >= 0x1770)) {
                             if (other_contract != 0) {
                                 s8 status = other_contract->short_name[22];
                                 if ((s8)(status & 2) != 0) {

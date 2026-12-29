@@ -9,14 +9,14 @@ struct T {
 
 u8 StaffContracts::get_expiry_urgency()
 {
-    if (((Bits0_6 *)(s32)&this->contract_type)->field == 1) {
+    if (((Bits0_6 *)&this->contract_type)->field == 1) {
         return 14;
     }
     s32 end_date = (s32)&this->expiry_date;
     if (((T *)end_date)->fn_00456740(*(s32 *)&game_date, (s32)g_00ae2c94) == 0) {
         return 14;
     }
-    if (((Bits0_6 *)(s32)&this->contract_type)->field != 2) {
+    if (((Bits0_6 *)&this->contract_type)->field != 2) {
         return 0;
     }
     if (((T *)end_date)->fn_00456740(*(s32 *)&date_six_months_ahead, (s32)g_00ae1094) != 0) {

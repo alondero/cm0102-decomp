@@ -42,7 +42,7 @@ void MatchEng::process_fouls(u32 player)
     s32 decision;
     s8 severity;
     if (this->field_8eb4 == 0) {
-        ((MatchPl *)*(s32 *)&player)->apply_temperament_incident(0);
+        ((MatchPl *)player)->apply_temperament_incident(0);
         if (this->field_1a3 != 0) {
             this->field_8eb4 = 1;
             return;
@@ -60,7 +60,7 @@ void MatchEng::process_fouls(u32 player)
             decision = *(s8 *)&player;
             switch (decision) {
             default:
-                if (*(s8 *)(foul + 185) > random_below(7) + 2 && *(s8 *)(*(s32 *)(foul + 177) + 25) >= 0) {
+                if (*(s8 *)(foul + 185) > random_below(7) + 2 && ((MatchPl *)*(s32 *)(foul + 177))->position_slot >= 0) {
                     commentary_id = 0x210a;
                     goto L14_l;
                 }
@@ -75,15 +75,15 @@ void MatchEng::process_fouls(u32 player)
                 commentary_id = 0x1ff9;
                 goto L14_l;
             }
-            *(s8 *)(*(s8 *)(*(s32 *)(foul + 177) + 39) + (s32)this + 459) = fouled_keeper == 1;
+            *(s8 *)(((MatchPl *)*(s32 *)(foul + 177))->team_side + (s32)this + 459) = fouled_keeper == 1;
         L14_l:;
             ;
             result_4 = random_below(*(s8 *)(foul + 185));
             if (result_4 > random_below(20)) {
-                ((T *)this->commentary)->add_match_event(0x20f5, (s32)this, 0, (s8)(*(s8 *)(*(s32 *)(foul + 177) + 39) == 0), -1, -1, 0);
+                ((T *)this->commentary)->add_match_event(0x20f5, (s32)this, 0, (s8)(((MatchPl *)*(s32 *)(foul + 177))->team_side == 0), -1, -1, 0);
             }
-            ((T *)this->commentary)->add_match_event(0x2109, (s32)this, *(s8 *)(*(s32 *)(foul + 177) + 46), *(s8 *)(*(s32 *)(foul + 177) + 39), -1, -1, 0);
-            ((T *)this->commentary)->add_match_event(commentary_id, (s32)this, *(s8 *)(*(s32 *)(foul + 177) + 46), *(s8 *)(*(s32 *)(foul + 177) + 39), -1, -1, 0);
+            ((T *)this->commentary)->add_match_event(0x2109, (s32)this, ((MatchPl *)*(s32 *)(foul + 177))->squad_index, ((MatchPl *)*(s32 *)(foul + 177))->team_side, -1, -1, 0);
+            ((T *)this->commentary)->add_match_event(commentary_id, (s32)this, ((MatchPl *)*(s32 *)(foul + 177))->squad_index, ((MatchPl *)*(s32 *)(foul + 177))->team_side, -1, -1, 0);
         L17_l:;
             ;
             value_10 = *(s8 *)(foul + 186) - 37;
@@ -92,17 +92,17 @@ void MatchEng::process_fouls(u32 player)
                 if ((s16)commentary_id > -1) {
                     result_3 = random_below(9);
                     if (result_3 == 0) {
-                        ((T *)this->commentary)->add_match_event(0x20df, (s32)this, -1, *(s8 *)(*(s32 *)(foul + 177) + 39), -1, -1, result_3);
+                        ((T *)this->commentary)->add_match_event(0x20df, (s32)this, -1, ((MatchPl *)*(s32 *)(foul + 177))->team_side, -1, -1, result_3);
                         result_2 = random_below(3);
                         if (result_2 == 0) {
-                            ((T *)this->commentary)->add_match_event(0x20e0, (s32)this, -1, *(s8 *)(*(s32 *)(foul + 177) + 39), -1, -1, result_2);
+                            ((T *)this->commentary)->add_match_event(0x20e0, (s32)this, -1, ((MatchPl *)*(s32 *)(foul + 177))->team_side, -1, -1, result_2);
                         }
                         value_9 = *(s8 *)&player;
                         if (value_9 == 6 || value_9 == 3 || value_9 == 4 || value_9 == 5) {
-                            *(s8 *)(*(s32 *)(foul + 177) + 22) = 1;
+                            ((MatchPl *)*(s32 *)(foul + 177))->field_16 = 1;
                             result = random_below(7);
                             if (result == 0) {
-                                ((T *)this->commentary)->add_match_event(0x20d9, (s32)this, -1, *(s8 *)(*(s32 *)(foul + 177) + 39), -1, -1, result);
+                                ((T *)this->commentary)->add_match_event(0x20d9, (s32)this, -1, ((MatchPl *)*(s32 *)(foul + 177))->team_side, -1, -1, result);
                             }
                         }
                     }
@@ -163,7 +163,7 @@ void MatchEng::process_fouls(u32 player)
                 person = (Person *)*(s32 *)(value_3 + (s32)this + 0x904d);
                 if (person != 0) {
                     person_count_2 = person_count;
-                    value_4 = *(s32 *)person;
+                    value_4 = person->id;
                     if (value_4 >= person_count_2 - 16 && value_4 < person_count_2 && person->classification != 0 && ((HumanManager *)(T *)g_00b63c98)->get_holiday_value(person) == 0) {
                         if (*(s8 *)(value_2 + 0x904b) != 0) {
                             if (team == 0) {

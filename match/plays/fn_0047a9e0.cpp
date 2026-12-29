@@ -232,7 +232,7 @@ s32 click_squad_registration(s32 item)
                 person_18 = (Person **)allocate_3;
                 for (left_9 = 50; left_9 != 0; left_9--) {
                     person_17 = *person_18;
-                    if (person_17 != 0 && *(s32 *)person_17 < person_count) {
+                    if (person_17 != 0 && person_17->id < person_count) {
                         value_74 = ((T *)squad_numbers)->fn_0085a760((s32)person_17, (s32)club);
                         if (value_74 > 0) {
                             ((T *)squad_numbers)->set_squad_number((s32)person_17, (s32)club, (s8)-value_74);
@@ -358,7 +358,7 @@ s32 click_squad_registration(s32 item)
                 }
                 for (left_7 = 50; left_7 != 0; left_7--) {
                     person_16 = *squad;
-                    if (person_16 != 0 && *(s32 *)person_16 < person_count) {
+                    if (person_16 != 0 && person_16->id < person_count) {
                         shirt = tactics_manager->find_shirt_of_player(club, person_16, reserve_2);
                         if (shirt >= 0 && shirt < (u8)(*(s8 *)(fixture + 77) & 15) + 11 && ((T *)squad_numbers)->fn_0085a760((s32)person_16, (s32)club) >= 0) {
                             squad_numbers->give_free_squad_number(club, person_16);
@@ -397,7 +397,7 @@ s32 click_squad_registration(s32 item)
             count_7 = 0;
             for (left_4 = 50; left_4 != 0; left_4--) {
                 person_15 = *squad;
-                if (person_15 != 0 && *(s32 *)person_15 < person_count && person_15->squad_selected_for == 4) {
+                if (person_15 != 0 && person_15->id < person_count && person_15->squad_selected_for == 4) {
                     count_7++;
                     screens.set_page_value(15, count_7, 0);
                 }
@@ -415,7 +415,7 @@ s32 click_squad_registration(s32 item)
             if (registration_type == 1) {
                 for (left_3 = 50; left_3 != 0; left_3--) {
                     person_14 = *squad;
-                    if (person_14 != 0 && *(s32 *)person_14 < person_count && ((T *)squad_numbers)->fn_0085a760((s32)person_14, (s32)club) > 0) {
+                    if (person_14 != 0 && person_14->id < person_count && ((T *)squad_numbers)->fn_0085a760((s32)person_14, (s32)club) > 0) {
                         ((T *)squad_numbers)->set_squad_number((s32)person_14, (s32)club, 0);
                     }
                     squad++;
@@ -424,7 +424,7 @@ s32 click_squad_registration(s32 item)
             } else {
                 for (left_2 = 50; left_2 != 0; left_2--) {
                     person_13 = *squad;
-                    if (person_13 != 0 && *(s32 *)person_13 < person_count) {
+                    if (person_13 != 0 && person_13->id < person_count) {
                         squad_selected_for_2 = person_13->squad_selected_for;
                         if (squad_selected_for_2 == 1) {
                             person_13->squad_selected_for = 0;
@@ -528,7 +528,7 @@ s32 click_squad_registration(s32 item)
                                             }
                                             value_34 = (s32)&squad[count_5];
                                             person_12 = squad[count_5];
-                                            if (person_12 != 0 && *(s32 *)person_12 < person_count && abs(((T *)squad_numbers)->fn_0085a760((s32)person_12, (s32)club)) == (s8)value_39) {
+                                            if (person_12 != 0 && person_12->id < person_count && abs(((T *)squad_numbers)->fn_0085a760((s32)person_12, (s32)club)) == (s8)value_39) {
                                                 person_8 = (Person *)*(s32 *)value_34;
                                             }
                                             count_5++;
@@ -549,7 +549,7 @@ s32 click_squad_registration(s32 item)
                                             }
                                             person_11 = squad[count_6];
                                             value_38 = (s32)&squad[count_6];
-                                            if (person_11 != 0 && *(s32 *)person_11 < person_count) {
+                                            if (person_11 != 0 && person_11->id < person_count) {
                                                 if (abs(((T *)squad_numbers)->fn_0085a760((s32)person_11, (s32)club)) == (s8)value_31) {
                                                     person_9 = (Person *)*(s32 *)value_38;
                                                 }
@@ -566,7 +566,7 @@ s32 click_squad_registration(s32 item)
                                             }
                                             value_33 = (s32)&squad[count_4];
                                             person_10 = squad[count_4];
-                                            if (person_10 != 0 && *(s32 *)person_10 < person_count && abs(((T *)squad_numbers)->fn_0085a760((s32)person_10, (s32)club)) == value_35) {
+                                            if (person_10 != 0 && person_10->id < person_count && abs(((T *)squad_numbers)->fn_0085a760((s32)person_10, (s32)club)) == value_35) {
                                                 person_7 = (Person *)*(s32 *)value_33;
                                             }
                                             count_4++;
@@ -641,7 +641,7 @@ s32 click_squad_registration(s32 item)
                                     value_20 = count_3 * 4;
                                     if (*(s32 *)(value_20 + (s32)club + 215) != 0) {
                                         person_5 = (Person *)*(s32 *)(value_20 + (s32)squad);
-                                        if ((person_5 == 0 || *(s32 *)person_5 < person_count) && abs(((T *)squad_numbers)->fn_0085a760((s32)person_5, (s32)club)) == (s8)value_21) {
+                                        if ((person_5 == 0 || person_5->id < person_count) && abs(((T *)squad_numbers)->fn_0085a760((s32)person_5, (s32)club)) == (s8)value_21) {
                                             person_3 = (Person *)*(s32 *)(value_20 + (s32)squad);
                                         }
                                     }
@@ -684,7 +684,7 @@ s32 click_squad_registration(s32 item)
                                         goto L307_l;
                                     }
                                     person_2 = squad[count_2];
-                                    if (person_2 != 0 && *(s32 *)person_2 < person_count && abs(((T *)squad_numbers)->fn_0085a760((s32)person_2, (s32)club)) == count + 1) {
+                                    if (person_2 != 0 && person_2->id < person_count && abs(((T *)squad_numbers)->fn_0085a760((s32)person_2, (s32)club)) == count + 1) {
                                         value_17 = 1;
                                     }
                                     count_2++;
@@ -749,7 +749,7 @@ s32 click_squad_registration(s32 item)
                                     if (registration_type == 2) {
                                         for (left = 50; left != 0; left--) {
                                             person = *squad;
-                                            if (person != 0 && *(s32 *)person < person_count) {
+                                            if (person != 0 && person->id < person_count) {
                                                 squad_selected_for = person->squad_selected_for;
                                                 if (squad_selected_for == 1) {
                                                     person->squad_selected_for = 0;

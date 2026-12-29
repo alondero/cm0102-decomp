@@ -24,7 +24,7 @@ void League::split_clubs_into_groups()
         if (count >= 50) {
             break;
         }
-        if (club->division != 0 && *(s32 *)club->division == TURKISH_2_DIVISION_CATEGORY_B) {
+        if (club->division != 0 && club->division->id == TURKISH_2_DIVISION_CATEGORY_B) {
             list[count++] = club;
         }
     }

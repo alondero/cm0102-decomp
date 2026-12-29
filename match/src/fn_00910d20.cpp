@@ -28,12 +28,12 @@ s32 WcAfricanCup::create_african_finals()
         return result;
     }
     for (s8 i = 0; i < (s16)team_count; i++) {
-        ((s32 *)teams)[i] = *(s32 *)*(s32 *)(((s32 *)this->stages)[i] + 177);
+        ((s32 *)teams)[i] = *(s32 *)((League *)((s32 *)this->stages)[i])->table_entries;
     }
     s32 rounds = ((DescribeStage *)this)->call(stage, (u32)&value_2, (u32)&value, 0);
-    s32 cup_address = (u32)(new fn_00522e00((s32)this, team_count, teams, value_2, (s32)this->competition, rounds, this->year, stage, 1, value, 20, 0, 0, 0, 0));
+    Cup *cup_address = (Cup *)new fn_00522e00((s32)this, team_count, teams, value_2, (s32)this->competition, rounds, this->year, stage, 1, value, 20, 0, 0, 0, 0);
     s32 stage_offset = stage * 4;
-    *(s32 *)(this->stages + stage_offset) = cup_address;
+    *(s32 *)(this->stages + stage_offset) = (s32)cup_address;
     free_memory(teams);
     free_memory(rounds);
     cup = (Cup *)*(s32 *)(this->stages + stage_offset);

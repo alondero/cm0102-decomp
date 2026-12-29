@@ -180,33 +180,33 @@ L17_l:;
     result_3 = ((T *)display)->draw_text(100, 25, 790, 55, 1, 0, 1, 0, 1, frame.colour, -1);
     ((T *)&headline)->draw_wrapped_text(result_3, 100, 790, (u32)&frame.row, 7, frame.colour_2, 3, 0);
     screens.draw_title_bar(frame.colour, frame.colour_2, text_buffer);
-    format_text((char *)(u32)((u8 *)&o_frame_1f8 + 4), g_00a69538, empty_text);
+    format_text((char *)((u8 *)&o_frame_1f8 + 4), g_00a69538, empty_text);
     *(s32 *)((u8 *)&o_frame_1f8 + 204) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 208) = 0;
-    format_text((char *)(u32)((u8 *)&o_frame_1f8 + 216), g_00a6952c);
+    format_text((char *)((u8 *)&o_frame_1f8 + 216), g_00a6952c);
     *(s32 *)((u8 *)&o_frame_1f8 + 416) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 420) = 1;
-    format_text((char *)(u32)((u8 *)&o_frame_1f8 + 428), g_0098ed18);
+    format_text((char *)((u8 *)&o_frame_1f8 + 428), g_0098ed18);
     *(s32 *)((u8 *)&o_frame_1f8 + 628) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 632) = 2;
-    format_text((char *)(u32)((u8 *)&o_frame_1f8 + 640), g_00a69518);
+    format_text((char *)((u8 *)&o_frame_1f8 + 640), g_00a69518);
     *(s32 *)((u8 *)&o_frame_1f8 + 840) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 844) = 3;
-    format_text((char *)(u32)((u8 *)&o_frame_1f8 + 852), g_00a69504);
+    format_text((char *)((u8 *)&o_frame_1f8 + 852), g_00a69504);
     *(s32 *)((u8 *)&o_frame_1f8 + 1052) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 1056) = 4;
-    format_text((char *)(u32)((u8 *)&o_frame_1f8 + 1064), g_0098e880);
+    format_text((char *)((u8 *)&o_frame_1f8 + 1064), g_0098e880);
     *(s32 *)((u8 *)&o_frame_1f8 + 1264) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 1268) = 5;
-    format_text((char *)(u32)((u8 *)&o_frame_1f8 + 1276), g_00a694fc);
+    format_text((char *)((u8 *)&o_frame_1f8 + 1276), g_00a694fc);
     *(s32 *)((u8 *)&o_frame_1f8 + 1476) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 1480) = 6;
-    format_text((char *)(u32)((u8 *)&o_frame_1f8 + 1488), g_00990ab4);
+    format_text((char *)((u8 *)&o_frame_1f8 + 1488), g_00990ab4);
     *(s32 *)((u8 *)&o_frame_1f8 + 1688) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 1692) = 7;
     *(s32 *)frame.text = 80;
     frame.value_3 = 545;
-    here::fn_005ed780((u32)(u8 *)&o_frame_1f8, 8, value_4, (u32)frame.text, (u32)&frame.value_3, 1);
+    here::fn_005ed780((u32)&o_frame_1f8, 8, value_4, (u32)frame.text, (u32)&frame.value_3, 1);
     columns = 90 / here::fn_005e5cd0(2);
     table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, *(s32 *)frame.text, 780, *(s32 *)frame.text + 90, 2, (u32)&frame.value_2, columns, 0, 1, 0, -1);
     frame.row = 0;
@@ -221,7 +221,7 @@ L17_l:;
             if (*(s32 *)frame.found_count > 0) {
                 do {
                     value_13 = 255;
-                    switch (strlen((char *)(s8 *)*(s32 *)&frame.found_count[4]) + 1) {
+                    switch (strlen((char *)*(s32 *)&frame.found_count[4]) + 1) {
                     default:
                         news_item->format_news_text(manager, (CompText *)&headline, 0, 0);
                         if (contains_text((char *)*(s32 *)&headline, (char *)*(s32 *)&frame.found_count[4], 0) == 0) {
@@ -241,7 +241,7 @@ L17_l:;
                     }
                     if (news_item->is_read == 0) {
                         if (((T *)&screens)->get_page_value(8) == 0) {
-                            value_14 = *(u8 *)&news_item->field_4;
+                            value_14 = news_item->field_4;
                             value_13 = value_14;
                             if (value_14 != 0 || news_item->get_news_action(manager, text_buffer, 2000, (u32)&frame.param_c) != 2) {
                                 goto L38_l;
@@ -284,7 +284,7 @@ L17_l:;
             shown_item = 0;
             do {
                 news_item->format_news_text(manager, (CompText *)&headline, 0, 0);
-                switch (strlen((char *)(s8 *)*(s32 *)&frame.found_count[4]) + 1) {
+                switch (strlen((char *)*(s32 *)&frame.found_count[4]) + 1) {
                 default:
                     pattern = (char *)*(s32 *)&frame.found_count[4];
                     if (contains_text((char *)*(s32 *)&headline, pattern, 0) == 0) {

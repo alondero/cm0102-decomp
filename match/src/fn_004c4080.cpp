@@ -24,15 +24,15 @@ s32 ConmebolLiber::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 v
                 return 0;
             }
             if (fate == 0) {
-                staff_records->record_individual_award(club, this->competition, *(s16 *)(match + 50), *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 28) + 163) + *(s16 *)(match + 52) * 104 + 111), (s8)here::fn_004bf850(50, 100, *(s16 *)(match + 52), 4));
+                staff_records->record_individual_award(club, this->competition, *(s16 *)(match + 50), *(s16 *)(((Cup *)*(s32 *)(this->stages + 28))->round_table + *(s16 *)(match + 52) * 104 + 111), (s8)here::fn_004bf850(50, 100, *(s16 *)(match + 52), 4));
                 return 0;
             }
             if (fate == 1) {
                 staff_records->record_cup_win(club, (Preferences *)match, extra);
                 s32 value_2 = ((s32 *)*(s32 *)g_00adadfc)[WORLD_CLUB_CUP];
                 s32 value_3 = *(s32 *)(value_2 + 167);
-                nation = (Nation *)*(s32 *)(*(s32 *)value_3 + 83);
-                if (nation != 0 && *(s32 *)nation->continent == SOUTH_AMERICA) {
+                nation = ((Club *)*(s32 *)value_3)->nation;
+                if (nation != 0 && nation->continent->id == SOUTH_AMERICA) {
                     *(s32 *)value_3 = (s32)club;
                 } else {
                     *(s32 *)(value_3 + 6) = (s32)club;

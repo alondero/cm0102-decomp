@@ -67,7 +67,7 @@ void open_club_screen_for_person(Person *person, s32 reserves, Club *keep_state,
             count_3 = 0;
             count_2 = (s32 *)text;
             for (left_2 = 60; left_2 != 0; left_2--) {
-                *count_2 = ((Scrman *)(u8 *)&screens)->get_page_value(count_3);
+                *count_2 = (&screens)->get_page_value(count_3);
                 count_3++;
                 count_2++;
             }
@@ -78,62 +78,62 @@ void open_club_screen_for_person(Person *person, s32 reserves, Club *keep_state,
         } else {
             settings = (ClubScreens2 *)frame;
         }
-        if (((Scrman *)(u8 *)&screens)->open_page_on_seats(person, (u32)draw_club_screen, (char *)(u32)on_club_screen_input, (s32)club_3, (char *)(u32)free_club_page_data, (s32)club_3) != 0) {
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, (s32)club_3, (s32)club_2, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 1, reserves, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 2, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 3, (s32)club_3, (s32)club_3);
+        if ((&screens)->open_page_on_seats(person, (u32)draw_club_screen, (char *)(u32)on_club_screen_input, (s32)club_3, (char *)(u32)free_club_page_data, (s32)club_3) != 0) {
+            (&screens)->set_value_on_pages(person, (s32)club_3, (s32)club_2, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 1, reserves, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 2, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 3, (s32)club_3, (s32)club_3);
             if (alternate_view != club_3) {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 4, 5, (s32)club_3);
+                (&screens)->set_value_on_pages(person, 4, 5, (s32)club_3);
             } else {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 4, 1, (s32)club_3);
+                (&screens)->set_value_on_pages(person, 4, 1, (s32)club_3);
             }
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 5, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 6, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 7, *(s32 *)settings, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 8, settings->field_4, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 9, settings->field_c, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 10, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 11, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 12, *(u16 *)&game_year, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 13, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 14, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 15, 1, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 16, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 17, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 18, 1, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 19, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 20, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 21, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 22, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 23, *(u16 *)&game_year, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 24, settings->field_8, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 25, settings->field_d, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 26, settings->field_e, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 5, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 6, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 7, settings->field_0, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 8, settings->field_4, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 9, settings->field_c, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 10, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 11, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 12, (u16)game_year, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 13, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 14, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 15, 1, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 16, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 17, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 18, 1, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 19, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 20, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 21, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 22, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 23, (u16)game_year, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 24, settings->field_8, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 25, settings->field_d, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 26, settings->field_e, (s32)club_3);
             if (alternate_view != club_3) {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 27, 2, (s32)club_3);
+                (&screens)->set_value_on_pages(person, 27, 2, (s32)club_3);
             } else {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 27, 1, (s32)club_3);
+                (&screens)->set_value_on_pages(person, 27, 1, (s32)club_3);
             }
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 28, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 29, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 30, (s32)club_3, (s32)club_3);
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 31, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 28, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 29, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 30, (s32)club_3, (s32)club_3);
+            (&screens)->set_value_on_pages(person, 31, (s32)club_3, (s32)club_3);
             if (keep_state != club_3) {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 4, *(s32 *)((u8 *)&text + 16), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 7, *(s32 *)((u8 *)&text + 28), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 8, *(s32 *)((u8 *)&text + 32), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 9, *(s32 *)((u8 *)&text + 36), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 16, *(s32 *)((u8 *)&text + 64), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 17, *(s32 *)((u8 *)&text + 68), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 18, *(s32 *)((u8 *)&text + 72), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 24, *(s32 *)((u8 *)&text + 96), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 25, *(s32 *)((u8 *)&text + 100), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 26, *(s32 *)((u8 *)&text + 104), (s32)club_3);
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 27, *(s32 *)((u8 *)&text + 108), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 4, *(s32 *)((u8 *)&text + 16), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 7, *(s32 *)((u8 *)&text + 28), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 8, *(s32 *)((u8 *)&text + 32), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 9, *(s32 *)((u8 *)&text + 36), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 16, *(s32 *)((u8 *)&text + 64), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 17, *(s32 *)((u8 *)&text + 68), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 18, *(s32 *)((u8 *)&text + 72), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 24, *(s32 *)((u8 *)&text + 96), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 25, *(s32 *)((u8 *)&text + 100), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 26, *(s32 *)((u8 *)&text + 104), (s32)club_3);
+                (&screens)->set_value_on_pages(person, 27, *(s32 *)((u8 *)&text + 108), (s32)club_3);
             }
             if (extra_flag != club_3) {
-                ((Scrman *)(u8 *)&screens)->set_page_value(7, *(s32 *)settings | 2048, (s32)club_3);
+                (&screens)->set_page_value(7, settings->field_0 | 2048, (s32)club_3);
             }
             value_4 = -0x2710;
             count = 0;
@@ -177,22 +177,22 @@ void open_club_screen_for_person(Person *person, s32 reserves, Club *keep_state,
                     squad++;
                 }
                 if (count > 0) {
-                    ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 32, *(s32 *)club_4, 0);
+                    (&screens)->set_value_on_pages(person, 32, club_4->id, 0);
                     goto L53_l;
                 }
             }
-            ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 32, -1, 0);
+            (&screens)->set_value_on_pages(person, 32, -1, 0);
         L53_l:;
             ;
             if (count > 1) {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 33, *(s32 *)club_3, 0);
+                (&screens)->set_value_on_pages(person, 33, club_3->id, 0);
             } else {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 33, -1, 0);
+                (&screens)->set_value_on_pages(person, 33, -1, 0);
             }
             if (count > 2) {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 34, *(s32 *)club, 0);
+                (&screens)->set_value_on_pages(person, 34, club->id, 0);
             } else {
-                ((Scrman *)(u8 *)&screens)->set_value_on_pages(person, 34, -1, 0);
+                (&screens)->set_value_on_pages(person, 34, -1, 0);
             }
         }
     }

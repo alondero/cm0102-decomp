@@ -21,8 +21,8 @@ Club *ContractManager::post_contract_change_news(s32 contract, s32 other_club)
         Message message(3006, 0);
         club = &clubs[*(s32 *)(contract + 4)];
         person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)contract * 110);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)club);
-        ((NewsObject *)&message)->set_value(2, *(s32 *)person);
+        ((NewsObject *)&message)->set_value(0, club->id);
+        ((NewsObject *)&message)->set_value(2, person->id);
         ((NewsObject *)&message)->set_value(3, person->first_name->id);
         ((NewsObject *)&message)->set_value(4, person->second_name->id);
         ((NewsObject *)&message)->set_value(5, person->common_name->id);

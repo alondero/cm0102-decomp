@@ -66,13 +66,13 @@ void EuropeanCup::start_new_season_2()
         REPORT_ERROR(european_cup_source, 1043);
         return;
     }
-    if (((V8c_1 *)(s32)this)->call() < 0) {
+    if (((V8c_1 *)this)->call() < 0) {
         REPORT_ERROR(european_cup_source, 1050);
         return;
     }
-    if (((V94_2 *)(s32)this)->call() < 0) {
+    if (((V94_2 *)this)->call() < 0) {
         REPORT_ERROR(european_cup_source, 1057);
         return;
     }
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
 }

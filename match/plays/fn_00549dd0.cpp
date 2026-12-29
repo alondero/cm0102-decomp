@@ -5,7 +5,7 @@ Person *get_linked_person(Person *person, s32 reason)
 {
     CompStats *links;
     if (person != 0) {
-        s32 value = *(s32 *)person;
+        s32 value = person->id;
         if (value < person_count) {
             links = (CompStats *)((s32)person_contract_index + value * 79);
             if (links->field_37 == reason) {

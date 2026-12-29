@@ -28,7 +28,7 @@ extern "C" s32 fn_00948471(u32 codepage)
                 g_00de4520[r] = 0;
             }
             for (u32 i = 0; i < 4; i++) {
-                for (p = (u8 *)(g_00ad6c58[n].ranges[i]); *p && p[1]; p += 2) {
+                for (p = (u8 *)g_00ad6c58[n].ranges[i]; *p && p[1]; p += 2) {
                     for (r = *p; r <= p[1]; r++) {
                         g_00de4520[r + 1] |= g_00ad6c50[i];
                     }
@@ -49,7 +49,7 @@ extern "C" s32 fn_00948471(u32 codepage)
     multibyte_codepage = codepage;
     multibyte_locale = 0;
     if (cpinfo.max > 1) {
-        for (p = (u8 *)(cpinfo.lead); *p && p[1]; p += 2) {
+        for (p = (u8 *)cpinfo.lead; *p && p[1]; p += 2) {
             for (r = *p; r <= p[1]; r++) {
                 g_00de4520[r + 1] |= 4;
             }

@@ -12,7 +12,7 @@ void WcAsiaLeague::build_intercontinental_playoff()
     s32 value;
     s32 fixtures;
     s32 *teams;
-    s32 stage_object;
+    Cup *stage_object;
     s32 unused;
     s32 found;
     s32 j;
@@ -22,7 +22,7 @@ void WcAsiaLeague::build_intercontinental_playoff()
     s8 *other_status;
     s32 i;
     s32 ties;
-    s32 final_tie;
+    Cup *final_tie;
     s32 count;
     s8 *status_byte;
     value = 0;
@@ -32,12 +32,12 @@ void WcAsiaLeague::build_intercontinental_playoff()
         REPORT_ERROR(wc_oceania_league_source, 1027);
         return;
     }
-    final_tie = *(s32 *)(this->stages + 4);
+    final_tie = (Cup *)*(s32 *)(this->stages + 4);
     i = 0;
-    count = *(s16 *)(final_tie + 62);
+    count = final_tie->team_count;
     found = 0;
     if (count > 0) {
-        ties = *(s32 *)(final_tie + 167);
+        ties = (s32)final_tie->entrants;
         status_byte = (s8 *)(ties + 5);
         do {
             if (*status_byte == 1) {
@@ -72,10 +72,10 @@ L8_l:;
         free_memory((s32)teams);
         return;
     }
-    fixtures = ((V3c_0 *)(s32)this)->call(*(s8 *)&this->current_stage, (u32)&whole_frame[2], (u32)&whole_frame[1], 0);
+    fixtures = ((V3c_0 *)this)->call(*(s8 *)&this->current_stage, (u32)&whole_frame[2], (u32)&whole_frame[1], 0);
     value = 0;
-    stage_object = (u32)(new fn_00522e00((s32)this, 2, (s32)teams, whole_frame[2], (s32)this->competition, fixtures, this->year, *(s8 *)&this->current_stage, 4, whole_frame[1], 20, 0, 0, 0, 0));
-    ((s32 *)this->stages)[this->current_stage] = stage_object;
+    stage_object = (Cup *)new fn_00522e00((s32)this, 2, (s32)teams, whole_frame[2], (s32)this->competition, fixtures, this->year, *(s8 *)&this->current_stage, 4, whole_frame[1], 20, 0, 0, 0, 0);
+    ((s32 *)this->stages)[this->current_stage] = (s32)stage_object;
     free_memory((s32)teams);
     free_memory(fixtures);
     cup = (Cup *)((s32 *)this->stages)[this->current_stage];

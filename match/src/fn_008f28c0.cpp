@@ -21,11 +21,11 @@ u32 draw_remove_exchange_screen()
     s16 wb = light_grey_colour;
     pair[0] = 3;
     pair[1] = 1;
-    s32 offer = *(s32 *)screens.get_page_value(0);
+    TransferOffer *offer = (TransferOffer *)*(s32 *)screens.get_page_value(0);
     s32 exchange_id = screens.get_page_value(1);
     person = (Person *)*(s32 *)g_00ae23bc;
     exchange_person = &person[exchange_id];
-    target_person = &person[*(s32 *)(offer + 12)];
+    target_person = &person[(s32)offer->person_id];
     s32 value = *(s32 *)((u32)page_managers + current_page * 768);
     club = (Club *)*(s32 *)(value + 57);
     set_person_background(target_person, 0, 0);
@@ -36,7 +36,7 @@ u32 draw_remove_exchange_screen()
     screens.draw_heading(text_buffer, 1);
     format_person_name(exchange_person, out_2, 400, 1);
     format_person_name(target_person, out, 400, 1);
-    Money money(exchange_person->value + *(s32 *)(offer + 27));
+    Money money(exchange_person->value + (s32)offer->fee);
     format_money_amount(text, 200, ((Cash *)&money)->get_converted_amount(6), 6);
     format_text(text_buffer, g_00a9f9b8, out_2, out, text);
     s8 early_1 = (s8)(405 / here::fn_005e5cd0(3));

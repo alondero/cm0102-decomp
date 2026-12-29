@@ -61,7 +61,7 @@ s32 click_offer_submit_screen(s32 click)
     value_16 = row_first_or_usual((u32)&screens, (s16)widget);
     if (value_16 == 2) {
         if (offer_state == (s8)value_16) {
-            ((TransferManager *)(T *)g_00de1f54)->reject_broken_offer((TransferOffer *)*(s32 *)old_slot, club, news_id, 1);
+            ((TransferManager *)(T *)g_00de1f54)->reject_broken_offer((TransferOffer *)old_slot->id, club, news_id, 1);
         }
     } else {
         value_15 = row_first((u32)&screens, (s16)widget);
@@ -86,7 +86,7 @@ s32 click_offer_submit_screen(s32 click)
                 }
             }
         }
-        transfer_offer_3 = (TransferOffer *)*(s32 *)old_slot;
+        transfer_offer_3 = (TransferOffer *)old_slot->id;
         if (transfer_offer_3->field_24 == offer_serial) {
             status = transfer_offer_3->status;
             if (status != 2 && status != 3) {
@@ -99,7 +99,7 @@ s32 click_offer_submit_screen(s32 click)
             delete_object((s32)text);
         }
         *(s32 *)draft_slot = 0;
-        value = *(s32 *)old_slot;
+        value = old_slot->id;
         if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
             screens.set_page_value(0, value, 0);
             screens.set_page_value(1, (s32)offer_serial, 0);
@@ -117,7 +117,7 @@ s32 click_offer_submit_screen(s32 click)
             value_8 = g_00dd6bde;
         }
         if (value_8 == 1) {
-            transfer_offer_2 = (TransferOffer *)*(s32 *)old_slot;
+            transfer_offer_2 = (TransferOffer *)old_slot->id;
             if (club == &clubs[(s32)transfer_offer_2->buying_club_id]) {
                 ((TransferManager *)(T *)g_00de1f54)->cancel_offer(old_slot, 0, news_id);
                 goto L68_l;
@@ -148,8 +148,8 @@ s32 click_offer_submit_screen(s32 click)
             if (value_6 == 4) {
                 page_value_2 = (Person *)screens.get_page_value(1);
                 page_value = screens.get_page_value(2);
-                transfer_offer = (TransferOffer *)*(s32 *)old_slot;
-                if (*(s32 *)club == (s32)transfer_offer->buying_club_id) {
+                transfer_offer = (TransferOffer *)old_slot->id;
+                if (club->id == (s32)transfer_offer->buying_club_id) {
                     ((NewsObject *)(T *)g_00b7431c)->set_news_value(page_value_2, page_value, 9, 18, 0);
                 } else {
                     if (((T *)g_00de1f54)->fn_008cd240((s32)transfer_offer, 0, (u32)&click) != 0) {
@@ -164,7 +164,7 @@ s32 click_offer_submit_screen(s32 click)
                     }
                     ((NewsObject *)(T *)g_00b7431c)->set_news_value(page_value_2, page_value, 9, 17, 0);
                 }
-                ((TransferManager *)(T *)g_00de1f54)->counter_offer((TransferOffer *)*(s32 *)old_slot, club, news_id);
+                ((TransferManager *)(T *)g_00de1f54)->counter_offer((TransferOffer *)old_slot->id, club, news_id);
                 goto L68_l;
             }
             if ((s16)widget != -1) {
@@ -177,7 +177,7 @@ s32 click_offer_submit_screen(s32 click)
                 value_2 = g_00dd6bde;
             }
             if (value_2 == 3) {
-                ((TransferManager *)(T *)g_00de1f54)->record_club_agreement((TransferOffer *)*(s32 *)old_slot, club);
+                ((TransferManager *)(T *)g_00de1f54)->record_club_agreement((TransferOffer *)old_slot->id, club);
                 goto L68_l;
             }
             result = run_menubar_action(widget);

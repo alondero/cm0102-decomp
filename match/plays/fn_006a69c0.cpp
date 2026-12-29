@@ -627,7 +627,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                     } else if (value_6 > value_5 - 4) {
                         format_text(frame.out_3, g_00a0c4c4);
                     } else if (value_6 > value_5) {
-                        value_12 = *(s16 *)(*(s32 *)subject_club * 73 + *(s32 *)this + 14);
+                        value_12 = *(s16 *)(subject_club->id * 73 + (s32)this->club_records + 14);
                         if ((s8)(value_12 & 1) != 0) {
                             format_text(frame.out_3, g_00a0c474);
                         } else if ((s8)(value_12 & 2) != 0) {
@@ -656,10 +656,10 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                     if (value_6 < value_5 - 4) {
                         division = subject_club->division;
                         if (division != 0) {
-                            value_11 = *(s32 *)(g_00adadfc + *(s32 *)division * 4);
+                            value_11 = *(s32 *)(g_00adadfc + division->id * 4);
                             if (value_11 != 0) {
                                 value_10 = *(s8 *)(value_11 + 54);
-                                if ((s8)(*(s8 *)(*(s32 *)subject_club * 73 + *(s32 *)this + 14) & 32) != 0 && ((V9c_0 *)value_11)->call() != 0 && value_6 > value_10 - *(s8 *)(*(s32 *)(g_00adadfc + *(s32 *)subject_club->division * 4) + 193)) {
+                                if ((s8)(*(s8 *)(subject_club->id * 73 + (s32)this->club_records + 14) & 32) != 0 && ((V9c_0 *)value_11)->call() != 0 && value_6 > value_10 - *(s8 *)(*(s32 *)(g_00adadfc + subject_club->division->id * 4) + 193)) {
                                     format_text(frame.out_3, g_00a0c22c);
                                     goto L283_l;
                                 }
@@ -669,7 +669,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                         }
                     }
                     if (value_6 > value_5 + 2) {
-                        value_9 = *(s16 *)(*(s32 *)subject_club * 73 + *(s32 *)this + 14);
+                        value_9 = *(s16 *)(subject_club->id * 73 + (s32)this->club_records + 14);
                         if ((s8)(value_9 & 1) != 0) {
                             format_text(frame.out_3, g_00a0c174);
                         } else if ((s8)(value_9 & 2) != 0) {

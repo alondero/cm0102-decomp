@@ -26,7 +26,7 @@ void TransferOffer::load(char *file, char *offer_table)
             return;
         }
         *self = 0;
-        s32 list = (u32)(new fn_0068d020());
+        LinkedList *list = (LinkedList *)new fn_0068d020();
         for (s16 i = 0; i < frame__0; i++) {
             if (read_buffered((char *)&frame__2, 4, 1, file) != 1) {
                 REPORT_ERROR(transfer_offer_source, 141);
@@ -41,15 +41,15 @@ void TransferOffer::load(char *file, char *offer_table)
                     *self = *(s32 *)record;
                 }
             }
-            ((LinkedList *)list)->append_item((u32)&frame__2, 4);
+            list->append_item((u32)&frame__2, 4);
         }
         if (*self == 0) {
-            *self = list;
+            *self = (s32)list;
         } else {
-            ((LinkedList *)list)->clear_list();
+            list->clear_list();
             if (list != 0) {
                 ((CompScreens *)list)->delete_all_items();
-                delete_object(list);
+                delete_object((s32)list);
             }
         }
     }
@@ -58,14 +58,14 @@ void TransferOffer::load(char *file, char *offer_table)
         return;
     }
     if (frame__0 != 0) {
-        exchange_list = (LinkedList *)(u32)(new fn_0068d020());
+        exchange_list = (LinkedList *)new fn_0068d020();
         self[1] = (s32)exchange_list;
         for (s16 j = 0; j < frame__0; j++) {
-            if (read_buffered((char *)(u8 *)&frame__a, 7, 1, file) != 1) {
+            if (read_buffered((char *)&frame__a, 7, 1, file) != 1) {
                 REPORT_ERROR(transfer_offer_source, 208);
                 return;
             }
-            ((LinkedList *)self[1])->append_item((u32)(u8 *)&frame__a, 7);
+            ((LinkedList *)self[1])->append_item((u32)&frame__a, 7);
         }
         return;
     }

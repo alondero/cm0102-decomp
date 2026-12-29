@@ -15,9 +15,9 @@ u32 has_first_contract_flag(Person *person, Club *input_club)
         if (!result) {
             return 0;
         }
-        u32 index = (u32)result->first_name;
+        PersonName *index = result->first_name;
         base = clubs;
-        club = &base[index];
+        club = &base[(u32)index];
         if (!club) {
             return 0;
         }
@@ -26,7 +26,7 @@ u32 has_first_contract_flag(Person *person, Club *input_club)
     if (!result || !(*(u8 *)&result->wage & 1)) {
         return 0;
     }
-    if (!is_managed_by_human(club, 1, 1, 0, 0) && *(u8 *)&person->club_job == 15) {
+    if (!is_managed_by_human(club, 1, 1, 0, 0) && (u8)person->club_job == 15) {
         return 0;
     }
     return 1;

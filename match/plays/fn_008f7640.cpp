@@ -54,7 +54,7 @@ s32 fn_008f7640(OwnMoney click)
     Person *person_2;
     s8 short_name_3;
     s8 squad_status;
-    s32 asking_price;
+    Club *asking_price;
     Club *page_value_5;
     u8 short_name_4;
     Person *person_3;
@@ -102,7 +102,7 @@ s32 fn_008f7640(OwnMoney click)
     s32 page_value_11;
     s32 value_14;
     s32 unused_14;
-    asking_price = screens.get_page_value(1);
+    asking_price = (Club *)screens.get_page_value(1);
     squad_status = screens.get_page_value(3);
     not_for_sale = screens.get_page_value(10);
     is_locked = screens.get_page_value(12);
@@ -157,7 +157,7 @@ s32 fn_008f7640(OwnMoney click)
                 }
                 value_6 = row_first_or_usual((u32)&screens, (s16)widget);
                 if (value_6 == 2) {
-                    *(s32 *)&click = asking_price;
+                    *(s32 *)&click = (s32)asking_price;
                     ((Cash *)&click)->step_amount_down(4);
                     new_price = *(s32 *)&click;
                     screens.set_page_value(1, new_price, 0);
@@ -191,7 +191,7 @@ s32 fn_008f7640(OwnMoney click)
                 }
                 value_5 = row_first_or_usual((u32)&screens, (s16)widget);
                 if (value_5 == 3) {
-                    *(s32 *)&click = asking_price;
+                    *(s32 *)&click = (s32)asking_price;
                     ((Cash *)&click)->step_amount_up(4);
                     lowered_price = *(s32 *)&click;
                     screens.set_page_value(1, lowered_price, 0);
@@ -241,7 +241,7 @@ s32 fn_008f7640(OwnMoney click)
                     person_2 = (Person *)screens.get_page_value(7);
                     page_value_5 = (Club *)screens.get_page_value(11);
                     contract = (Club *)contract_manager_2->find_contract_with_club(person_3, page_value_5);
-                    short_name_4 = *(u8 *)&contract->short_name[23];
+                    short_name_4 = contract->short_name[23];
                     news_id = screens.get_page_value(8);
                     short_name_3 = contract->short_name[22];
                     page_value = 0;
@@ -250,12 +250,12 @@ s32 fn_008f7640(OwnMoney click)
                         ((NewsObject *)(T *)g_00b7431c)->set_news_value(person_2, news_id, 7, squad_status, 0);
                         ((NewsObject *)(T *)g_00b7431c)->set_news_value(person_2, news_id, 9, short_name_3, 0);
                     }
-                    ((Bits4_4 *)(s32)&contract->short_name[23])->field = short_name_4 >> 4;
-                    ((TransferManager *)(T *)g_00de1f54)->change_contract_happiness((Person *)*(s32 *)&click, page_value_5, asking_price, (u32)&page_value, squad_status, short_name_3, 0);
+                    ((Bits4_4 *)&contract->short_name[23])->field = short_name_4 >> 4;
+                    ((TransferManager *)(T *)g_00de1f54)->change_contract_happiness((Person *)*(s32 *)&click, page_value_5, (s32)asking_price, (u32)&page_value, squad_status, short_name_3, 0);
                     if (person_2 != 0 && news_id > -1) {
                         ((NewsObject *)(T *)g_00b7431c)->set_news_value(person_2, news_id, 10, page_value, 0);
                     }
-                    if (((Bits0_6 *)(s32)&contract->name[49])->field != 6) {
+                    if (((Bits0_6 *)&contract->name[49])->field != 6) {
                         page_value_4 = screens.get_page_value(4);
                         page_value_3 = screens.get_page_value(5);
                         page_value_2 = screens.get_page_value(13);

@@ -10,7 +10,7 @@ u32 BraChampCup::set_up_rules_2()
     base = (u8 *)self;
     base[0xc2] = 3;
     base[0xc5] = 3;
-    vtable = (void *)(*(void **)self);
+    vtable = *(void **)self;
     base[0xc7] = 2;
     base[0xbe] = 2;
     *(s32 *)(base + 28) = -1;

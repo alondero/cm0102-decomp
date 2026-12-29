@@ -60,7 +60,7 @@ void SquadManager::write_registration_news(s32 item, s32 full_text, CompText *co
                 return;
             }
         } else if (phase == 2) {
-            if (*(s32 *)competition == EUROPEAN_CHAMPIONS_CUP) {
+            if (competition->id == EUROPEAN_CHAMPIONS_CUP) {
                 places_left = squad_limit - registered;
                 if (places_left == 1) {
                     format_text(text_buffer, g_00a8340c, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);

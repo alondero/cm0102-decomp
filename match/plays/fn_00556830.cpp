@@ -7,32 +7,32 @@ extern "C" s32 *memset(s32 *, s32, u32);
 
 u32 Discipline::clear_person_bans(s32 person_index)
 {
-    s32 self = (s32)this;
+    Discipline *self = this;
     LinkedList *linked_list;
     s8 *pointer;
     s32 value = person_index * 29;
-    s32 value_2 = *(s32 *)(self + 20) + value;
-    ((Discipline *)self)->clear_ban_history((Person *)(*(s32 *)g_00ae23bc + person_index * 110));
+    s32 value_2 = (s32)self->person_records + value;
+    self->clear_ban_history((Person *)(*(s32 *)g_00ae23bc + person_index * 110));
     pointer = (s8 *)value_2;
     for (s32 left = 4; left != 0; left--) {
         s8 value_3 = *pointer;
         if (value_3 != -1) {
-            s32 player_record = ((RuleBook *)((s32 *)*(s32 *)self)[value_3])->get_player_record((char *)person_index, 0);
+            s32 player_record = ((RuleBook *)((s32 *)self->field_0)[value_3])->get_player_record((char *)person_index, 0);
             if (player_record != 0) {
                 s16 ban_index = *(s16 *)(player_record + 6);
                 if (ban_index > -1) {
                     ((T *)self)->remove_ban(person_index, ban_index);
                 }
-                *(s8 *)(value + *(s32 *)(self + 20)) = -1;
-                *(s32 *)(value + *(s32 *)(self + 20) + 1) = -1;
+                *(s8 *)(value + (s32)self->person_records) = -1;
+                *(s32 *)(value + (s32)self->person_records + 1) = -1;
                 *(s32 *)player_record = -1;
             }
         }
         pointer += 5;
         value += 5;
     }
-    linked_list = (LinkedList *)(self + 28);
-    linked_list->field_a = (ListNode *)*(s32 *)(self + 30);
+    linked_list = (LinkedList *)&self->field_1c;
+    linked_list->field_a = self->field_1e;
     s32 item = linked_list->next_item();
     if (item != 0) {
         do {

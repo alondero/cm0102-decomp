@@ -12,7 +12,7 @@ PersonName *pick_common_name(Nation *nation)
             common_names_2 = common_names;
             person_name = common_names_2;
             do {
-                if (*(s8 *)person_name == 0) {
+                if (person_name->name[0] == 0) {
                     g_009b59b4 = count;
                     if (count == -1) {
                         break;

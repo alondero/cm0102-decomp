@@ -320,7 +320,7 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
                     *(s32 *)&frame__0 = (s32)v56;
                     format_name_by_indexes(v56, v53, (char *)*(s32 *)&local_10001c__4, frame.text_1cc, 500, 1, v52);
                     if (v55 > 0) {
-                        format_money_amount(frame.text_3c, 100, ((Cash *)(u8 *)(u32)&Money(v55))->get_converted_amount(5), 5);
+                        format_money_amount(frame.text_3c, 100, ((Cash *)(u32)&Money(v55))->get_converted_amount(5), 5);
                         if (*(s8 *)((u8 *)&local_10001c__4 + 4) == 11) {
                             v54 = v11 * 9;
                             if (frame.part_7 != 0) {

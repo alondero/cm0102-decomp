@@ -12,7 +12,7 @@ void RuleBook::expire_international_records()
                 continue;
             }
             if (*(s16 *)(record + 6) != -1) {
-                if (*(u16 *)&game_year - *(u16 *)(*(s32 *)(*(s32 *)g_00ae28f0 + 4) + *(s16 *)(record + 6) * 20 + 6) >= 4) {
+                if ((u16)game_year - *(u16 *)(*(s32 *)(*(s32 *)g_00ae28f0 + 4) + *(s16 *)(record + 6) * 20 + 6) >= 4) {
                     ((Discipline *)*(s32 *)g_00ae28f0)->remove_ban((char *)*(s32 *)record, *(s16 *)(record + 6));
                     ((Discipline *)*(s32 *)g_00ae28f0)->set_ban_slot((char *)*(s32 *)record, this->field_4, this->field_5, -1);
                     *(s32 *)record = -1;

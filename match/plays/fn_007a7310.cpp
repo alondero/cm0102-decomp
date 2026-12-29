@@ -32,7 +32,7 @@ u8 PlayerRegen::decide_retirement(Person *person, s32 out_record)
     Club *club_2;
     s8 value_8;
     s32 morale;
-    s32 contract;
+    StaffContracts *contract;
     s16 reputation;
     s32 value_9;
     s8 age;
@@ -53,11 +53,11 @@ u8 PlayerRegen::decide_retirement(Person *person, s32 out_record)
     s32 unused;
     result = 0;
     club_4 = club_of(person);
-    contract = contract_manager_2->find_contract_with_club(person, club_4);
+    contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club_4);
     if (contract == 0) {
         morale = 156;
     } else {
-        morale = *(u8 *)(contract + 61);
+        morale = *(u8 *)&contract->happiness;
     }
     player_data = person->player;
     age = *(s8 *)&person->year_of_birth;
@@ -112,12 +112,12 @@ L23_l:;
     ;
     value = result_2;
     result = result_2;
-    value_12 = *(s32 *)person;
+    value_12 = person->id;
     *(s8 *)(out_record + 25) = 0;
     *(s32 *)out_record = value_12;
     club_3 = person->club;
     if (club_3 != 0) {
-        *(s32 *)(out_record + 4) = *(s32 *)club_3;
+        *(s32 *)(out_record + 4) = club_3->id;
     } else {
         *(s32 *)(out_record + 4) = -1;
     }
@@ -172,7 +172,7 @@ L105_l:;
         *(s16 *)(out_record + 18) = game_year_2;
     L118_l:;
         ;
-        *(Words2 *)(s32)values = *(Words2 *)value_5;
+        *(Words2 *)values = *(Words2 *)value_5;
         if (date_earlier((u32)values, value_4) != 0) {
             ((T *)value_5)->copy_date((u32)values, value_4);
             return result_2;
@@ -219,12 +219,12 @@ L27_l:;
 L32_l:;
     ;
     if (age > peak_age) {
-        if (age > 33 && (contract == 0 || *(s32 *)(contract + 69) != 0 && (player_data->attacker == 20 || player_data->attacking_midfielder == 20 || (s8)(*(s8 *)(contract + 79) & 240) == 112))) {
+        if (age > 33 && (contract == 0 || contract->field_45 != 0 && (player_data->attacker == 20 || player_data->attacking_midfielder == 20 || (s8)(contract->squad_status & 240) == 112))) {
             peak_age--;
         }
         if (person->club != 0 && contract != 0) {
             loyalty = person->loyalty;
-            if (*(s32 *)(contract + 12) > loyalty * 750 + 0x1d4c && *(u16 *)(contract + 47) > *(u16 *)&game_year) {
+            if (contract->wage > loyalty * 750 + 0x1d4c && contract->expiry_year > (u16)game_year) {
                 value_11 = peak_age - 1;
                 if (loyalty < 6) {
                     peak_age -= 2;
@@ -248,7 +248,7 @@ L32_l:;
             goto L23_l;
         }
         if (age > peak_age + 2 && age > 31) {
-            if (contract != 0 && *(s8 *)(contract + 62) > 5) {
+            if (contract != 0 && contract->field_3e > 5) {
                 result_2 = 1;
                 *(s8 *)(out_record + 24) = 1;
                 goto L23_l;
@@ -278,7 +278,7 @@ L32_l:;
         club_2 = person->club;
         if (club_2 != 0) {
             division = club_2->division;
-            if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+            if (division != 0 && *(s32 *)(g_00adadfc + division->id * 4) != 0) {
                 if (club_2 != 0) {
                     goto L85_l;
                 }

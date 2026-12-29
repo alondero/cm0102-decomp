@@ -11,14 +11,14 @@ struct V0_4 {  virtual void call(s32); };
 void League::start_new_season_fra_first()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    League *value;
+    League *value_2;
     s32 unused;
     s32 unused_2;
     CompStats *stats;
     char *fixture_list;
     this->field_4c = 0;
-    ((Vb0_0 *)(s32)this)->call(0);
+    ((Vb0_0 *)this)->call(0);
     assign_promotion_places();
     free_table(0);
     fixture_list = this->fixture_list;
@@ -31,7 +31,7 @@ void League::start_new_season_fra_first()
         stats->close_stats_season(1);
     }
     this->year++;
-    if (((V8c_1 *)(s32)this)->call() == 0) {
+    if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(fra_first_source, 581);
     finish_l:;
         return;
@@ -51,11 +51,11 @@ void League::start_new_season_fra_first()
     ((League *)((s32 *)*(s32 *)g_00adadfc)[FRENCH_NATIONAL])->adjust_club_values(1, 3, -3, 1);
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[FRENCH_SECOND_DIVISION])->call();
     ((V8_2 *)((s32 *)*(s32 *)g_00adadfc)[FRENCH_NATIONAL])->call();
-    ((V5c_3 *)(s32)this)->call();
+    ((V5c_3 *)this)->call();
     refresh_club_managers();
     officials_2->refresh_competition_officials(this->competition);
-    value_2 = (u32)(new fn_005b91c0(this->year));
-    value = (u32)(new fn_005bd600(this->year));
+    value_2 = (League *)new fn_005b91c0(this->year);
+    value = (League *)new fn_005bd600(this->year);
     if (value_2 != 0) {
         ((V0_4 *)value_2)->call(1);
     }

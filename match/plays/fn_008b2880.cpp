@@ -125,7 +125,7 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
                     while (1) {
                         if (value_11 == 0) {
                             non_player = count;
-                            if (*(s32 *)coach == *(s32 *)(non_player * 9 + coaches)) {
+                            if (coach->id == *(s32 *)(non_player * 9 + coaches)) {
                                 value_11 = 1;
                             }
                             count++;
@@ -135,7 +135,7 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
                                     do {
                                         if (*(s32 *)(value_4 * 9 + coaches) == -1) {
                                             value_3 = value_4 * 9 + coaches;
-                                            *(s32 *)value_3 = *(s32 *)coach;
+                                            *(s32 *)value_3 = coach->id;
                                             non_player = value_3 + 4;
                                             *(s32 *)non_player = 0x1010101;
                                             *(s8 *)(non_player + 4) = 1;

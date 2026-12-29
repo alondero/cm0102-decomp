@@ -3,7 +3,7 @@
 void VirtualStaff::register_club_virtual_squad(Club *club)
 {
     u8 out_person_id[8];
-    s32 club_address;
+    Club *club_address;
     s32 slot;
     s32 slot_index;
     s8 found_virtual;
@@ -27,15 +27,15 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
         *(s32 *)&out_person_id[4] = (u16)(first_virtual_id - *(s16 *)match_info) - 1;
     }
     slot_index = *(s16 *)&out_person_id[4];
-    club_address = (s32)club;
+    club_address = club;
     slot = (s32)&this->field_18[slot_index];
-    if (this->field_18[slot_index] == club_address) {
+    if (this->field_18[slot_index] == (s32)club_address) {
         has_virtual = 0;
         i = 0;
         while (1) {
-            person = (Person *)*(s32 *)(club_address + i * 4 + 215);
-            if (person != 0 && *(s32 *)person >= first_virtual_id) {
-                if ((s32)person->club != club_address && (s32)person->national_job_nation != club_address) {
+            person = club_address->squad[i];
+            if (person != 0 && person->id >= first_virtual_id) {
+                if (person->club != club_address && (s32)person->national_job_nation != (s32)club_address) {
                     break;
                 }
                 has_virtual = 1;
@@ -58,7 +58,7 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
                 fixture = (Preferences *)*(s32 *)entry;
                 old_club = (Person *)*(s32 *)slot;
                 if (fixture->favourite_staff[0] == old_club || fixture->favourite_staff[1] == old_club) {
-                    get_virtual_id_range(*(s16 *)(entry + 4), 1, *(s32 *)(*(s32 *)entry + 28) == *(s32 *)slot, (u32)out_person_id, (u32)&club);
+                    get_virtual_id_range(*(s16 *)(entry + 4), 1, (s32)((Preferences *)*(s32 *)entry)->favourite_staff[0] == *(s32 *)slot, (u32)out_person_id, (u32)&club);
                     move_virtual_players((Club *)*(s32 *)slot, *(s32 *)out_person_id, (s32)club);
                     goto L25_l;
                 }
@@ -82,9 +82,9 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
     found_virtual = 0;
     k = 0;
     while (k < 50) {
-        player = (Person *)*(s32 *)(club_address + k * 4 + 215);
-        if (player != 0 && *(s32 *)player >= first_virtual_id) {
-            if ((s32)player->club != club_address && (s32)player->national_job_nation != club_address) {
+        player = club_address->squad[k];
+        if (player != 0 && player->id >= first_virtual_id) {
+            if (player->club != club_address && (s32)player->national_job_nation != (s32)club_address) {
                 goto L34_l;
             }
             found_virtual = 1;
@@ -97,8 +97,8 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
 L34_l:;
     ;
     get_virtual_id_range(*(s32 *)&out_person_id[4], 0, 0, (u32)out_person_id, (u32)&club);
-    create_missing_players((Club *)club_address, *(s32 *)out_person_id, (s32)club, 0, 0);
+    create_missing_players(club_address, *(s32 *)out_person_id, (s32)club, 0, 0);
 L35_l:;
     ;
-    *(s32 *)slot = club_address;
+    *(s32 *)slot = (s32)club_address;
 }

@@ -24,7 +24,7 @@ void WelPrmCup::build_knockout_stage()
         REPORT_ERROR(wel_prm_cup_source, 636);
         return;
     } else {
-        *(s32 *)teams = *(s32 *)this->table;
+        teams->id = *(s32 *)this->table;
         teams->favourite_clubs[0] = (Club *)*(s32 *)(this->entrants + 32);
         teams->favourite_clubs[1] = (Club *)*(s32 *)((WcAsiaLeague *)*(s32 *)this->stages)->get_team_entry(0);
         teams->favourite_clubs[2] = (Club *)*(s32 *)(this->entrants + 36);
@@ -32,8 +32,8 @@ void WelPrmCup::build_knockout_stage()
         teams->disliked_clubs[1] = (Club *)*(s32 *)(this->entrants + 40);
         teams->disliked_clubs[2] = (Club *)*(s32 *)(this->table + 59);
         teams->favourite_staff[0] = (Person *)*(s32 *)(this->entrants + 44);
-        s32 fixtures = ((V3c_0 *)(s32)this)->call(1, (u32)&value_2, (u32)&value, 0);
-        *(s32 *)(this->stages + 4) = (s32)(u32)(new fn_00522e00((s32)this, 8, (s32)teams, value_2, (s32)this->competition, fixtures, this->year, 1, 1, value, 20, 0, 0, 0, (u32)places));
+        s32 fixtures = ((V3c_0 *)this)->call(1, (u32)&value_2, (u32)&value, 0);
+        *(s32 *)(this->stages + 4) = (s32)new fn_00522e00((s32)this, 8, (s32)teams, value_2, (s32)this->competition, fixtures, this->year, 1, 1, value, 20, 0, 0, 0, (u32)places);
         free_memory((s32)teams);
         free_memory(fixtures);
         cup = (Cup *)*(s32 *)(this->stages + 4);

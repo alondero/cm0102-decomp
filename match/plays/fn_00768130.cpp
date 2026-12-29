@@ -14,8 +14,8 @@ u32 MonthRatings::find_best_rated(s32 division_id, s32 age_limit)
     Person *people;
     s32 older_ahead = 0;
     s32 min_games = 3;
-    here::fn_00945333(*(s32 *)this, this->field_4, 12, (u32)compare_average_ratings);
-    entries = (char *)*(s32 *)this;
+    here::fn_00945333((s32)this->field_0, this->field_4, 12, (u32)compare_average_ratings);
+    entries = this->field_0;
     s32 entry_count = this->field_4;
     people = (Person *)*(s32 *)g_00ae23bc;
     s8 max_age = age_limit;
@@ -37,7 +37,7 @@ u32 MonthRatings::find_best_rated(s32 division_id, s32 age_limit)
                     club = person->club;
                     if (club != 0) {
                         division = club->division;
-                        if (division != 0 && *(s32 *)division == division_id) {
+                        if (division != 0 && division->id == division_id) {
                             return entry;
                         }
                     }

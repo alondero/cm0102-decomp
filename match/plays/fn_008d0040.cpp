@@ -81,8 +81,8 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
                 format_person_name(person, frame.arguments, 300, 1);
                 reason = frame.part_a;
                 if (reason == 33) {
-                    transfer_manager = (TransferManager *)(g_00de1f54);
-                    value_10 = *(s32 *)person;
+                    transfer_manager = (TransferManager *)g_00de1f54;
+                    value_10 = person->id;
                     if ((s8)(*(s8 *)((s32)transfer_manager->person_flags + value_10 * 8) & 64) != 0) {
                         agreed_offer = (s32)contract_manager_2->find_agreed_offer((char *)value_10);
                         if (agreed_offer != 0) {
@@ -91,7 +91,7 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
                                 goto L20_l;
                             }
                         } else {
-                            *(s8 *)((s32)transfer_manager->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)transfer_manager->person_flags + *(s32 *)person * 8) & 191;
+                            *(s8 *)((s32)transfer_manager->person_flags + person->id * 8) = *(s8 *)((s32)transfer_manager->person_flags + person->id * 8) & 191;
                         }
                     }
                     other_club = (Club *)*(s32 *)frame.text;

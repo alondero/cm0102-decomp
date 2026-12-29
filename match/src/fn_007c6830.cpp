@@ -18,8 +18,8 @@ u8 T::get_language_level(s32 person, s32 club, s8 language, s32 use_contract)
     Nation *nation_3;
     Club *contract;
     Club *club_2;
-    if (person != 0 && *(s32 *)person >= person_count) {
-        if (*(s8 *)(*(s32 *)(person + 26) + 119) == language) {
+    if (person != 0 && ((Person *)person)->id >= person_count) {
+        if (((Person *)person)->nation->first_language == language) {
             return 10;
         }
         return 0;
@@ -27,35 +27,35 @@ u8 T::get_language_level(s32 person, s32 club, s8 language, s32 use_contract)
     if (use_contract != 0) {
         contract = (Club *)contract_manager_2->find_contract_with_club((Person *)person, (Club *)club);
         if (contract != 0) {
-            club_2 = (Club *)*(s32 *)(person + 57);
-            if (club_2 != 0 && *(s32 *)(club + 83) == (s32)club_2->nation) {
-                return ((Bits0_4 *)(s32)&contract->short_name[23])->field;
+            club_2 = ((Person *)person)->club;
+            if (club_2 != 0 && ((Club *)club)->nation == club_2->nation) {
+                return ((Bits0_4 *)&contract->short_name[23])->field;
             }
         }
     }
     if (club != 0) {
-        nation_2 = (Nation *)*(s32 *)(club + 83);
+        nation_2 = ((Club *)club)->nation;
         if (nation_2 != 0) {
             s8 club_language = nation_2->first_language;
-            if (*(s8 *)(*(s32 *)(person + 26) + 119) == club_language) {
+            if (((Person *)person)->nation->first_language == club_language) {
                 return 10;
             }
-            nation_3 = (Nation *)*(s32 *)(person + 30);
+            nation_3 = ((Person *)person)->second_nation;
             if (nation_3 != 0 && nation_3->first_language == club_language) {
                 return 10;
             }
         }
     }
-    if (*(s8 *)(*(s32 *)(person + 26) + 119) != language) {
-        nation = (Nation *)*(s32 *)(person + 30);
+    if (((Person *)person)->nation->first_language != language) {
+        nation = ((Person *)person)->second_nation;
         if (nation == 0 || nation->first_language != language) {
-            list = (char *)*(s32 *)((s32)this + 60);
+            list = ((PlayerStats *)this)->language_records;
             if (list == 0) {
                 return 0;
             }
-            *(s32 *)text = *(s32 *)person;
+            *(s32 *)text = ((Person *)person)->id;
             *(s8 *)&text[4] = language;
-            s32 found = here::fn_00946464((u32)text, (s32)list, *(s32 *)((s32)this + 68), 6, (u32)compare_language_records);
+            s32 found = here::fn_00946464((u32)text, (s32)list, ((PlayerStats *)this)->language_count, 6, (u32)compare_language_records);
             if (found != 0) {
                 return *(s8 *)(found + 5);
             }

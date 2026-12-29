@@ -29,10 +29,10 @@ void Physio::judge_player_fitness(Person *physio, Person *player, s32 out_flags,
     if (player->player != 0) {
         staff_data = physio->non_player;
         if (staff_data != 0) {
-            value_2 = (*(s32 *)physio + *(s32 *)player) % 120 - 60;
+            value_2 = (physio->id + player->id) % 120 - 60;
             staff_attribute_value = get_staff_attribute_value(physio, staff_data, 10);
             skill = value_2 + staff_attribute_value * 10;
-            if (skill > *(s32 *)player % 40 - player->player->injury_proneness + 75 && ((Injury *)(T *)g_00b63d28)->get_recurring_level(player) != 0) {
+            if (skill > player->id % 40 - player->player->injury_proneness + 75 && ((Injury *)(T *)g_00b63d28)->get_recurring_level(player) != 0) {
                 *(s8 *)out_injury = ((Injury *)(T *)g_00b63d28)->get_recurring_type(player);
             } else if (((Injury *)(T *)g_00b63d28)->get_recurring_level(player) > 1 && player->player->world_reputation > 0x128e) {
                 *(s8 *)out_injury = ((Injury *)(T *)g_00b63d28)->get_recurring_type(player);
@@ -48,11 +48,11 @@ void Physio::judge_player_fitness(Person *physio, Person *player, s32 out_flags,
                 if (recurring_level > 1 && player->player->injury_proneness + recurring_level > 15) {
                     *(s8 *)(out_flags + 1) = *(s8 *)(out_flags + 1) | 1;
                     value_3 = *(u16 *)out_flags;
-                    if (*(s32 *)physio % 146 == 0) {
+                    if (physio->id % 146 == 0) {
                         *(s16 *)out_flags = (u8)value_3 | (u8)(value_3 >> 8 | 2) * 256;
                     }
                 }
-                *(s8 *)(*(s32 *)player * 79 + (s32)person_contract_index + 12) = *(s8 *)(*(s32 *)player * 79 + (s32)person_contract_index + 12) | 1;
+                *(s8 *)(player->id * 79 + (s32)person_contract_index + 12) = *(s8 *)(player->id * 79 + (s32)person_contract_index + 12) | 1;
             }
             days_at_club = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&player->joined_club, (Person *)player->joined_club.leap);
             if (player->club != physio->club) {

@@ -25,7 +25,7 @@ u8 MatchMan::choose_team_mentality()
         char is_second_leg[33];
         u8 unused_4[24];
     } frame;
-    s32 self = (s32)this;
+    MatchMan *self = this;
     double attack_ratio;
     double number;
     double minute;
@@ -97,7 +97,7 @@ u8 MatchMan::choose_team_mentality()
     s32 value_36;
     Preferences *preferences_3;
     Club *club_3;
-    s32 disliked_club;
+    Competition *disliked_club;
     s8 value_37;
     MatchEng *match_eng_4;
     s8 value_38;
@@ -124,9 +124,9 @@ u8 MatchMan::choose_team_mentality()
     s8 value_55;
     s8 value_56;
     first_quality = 0;
-    value_52 = *(s16 *)(*(s32 *)(self + 47) + 128);
-    value_50 = *(s16 *)(*(s32 *)(self + 51) + 128);
-    value_56 = *(s8 *)(*(s32 *)(self + 18) + 0x8ea5);
+    value_52 = self->club->reputation;
+    value_50 = self->field_33->reputation;
+    value_56 = self->field_12->field_8ea5;
     second_quality = 0;
     value_15 = 0;
     *(s32 *)&frame.is_second_leg[9] = value_52;
@@ -134,14 +134,14 @@ u8 MatchMan::choose_team_mentality()
     if (value_56 != 0) {
         for (i = 0; i < 2; i++) {
             *(s32 *)&frame.is_second_leg[13] = 20;
-            value_54 = *(s32 *)(self + 18) + i * 0x22d8 + 0x47ff;
+            value_54 = (s32)self->field_12 + i * 0x22d8 + 0x47ff;
             value_55 = i;
             do {
                 if (*(s8 *)(value_54 - 80) >= 0) {
                     if (value_55 == 0) {
-                        first_quality += here::fn_006e86d0(*(s32 *)(self + 27), *(s32 *)value_54, *(s32 *)(self + 47), 2, -1);
+                        first_quality += here::fn_006e86d0((s32)self->field_1b, *(s32 *)value_54, (s32)self->club, 2, -1);
                     } else {
-                        second_quality += here::fn_006e86d0(*(s32 *)(self + 27), *(s32 *)value_54, *(s32 *)(self + 47), 2, -1);
+                        second_quality += here::fn_006e86d0((s32)self->field_1b, *(s32 *)value_54, (s32)self->club, 2, -1);
                     }
                 }
                 value_54 += 446;
@@ -149,7 +149,7 @@ u8 MatchMan::choose_team_mentality()
                 value_55 = i;
             } while (value_53 != 0);
         }
-        if (*(s8 *)(self + 24) == 0) {
+        if (self->field_18 == 0) {
             value_52 = first_quality * 50 / 11;
             value_51 = second_quality * 25;
         } else {
@@ -158,10 +158,10 @@ u8 MatchMan::choose_team_mentality()
         }
         value_50 = value_51 * 2 / 11;
     }
-    ((T *)*(s32 *)(self + 18))->get_match_score(*(s8 *)(self + 24), (u32)&frame.value, (u32)&frame.value_2, (u32)&frame.value_4, (u32)frame.is_second_leg, (u32)&frame.value_3, 0);
+    ((T *)self->field_12)->get_match_score(self->field_18, (u32)&frame.value, (u32)&frame.value_2, (u32)&frame.value_4, (u32)frame.is_second_leg, (u32)&frame.value_3, 0);
     *(s32 *)&frame.is_second_leg[5] = value_52;
     *(s32 *)&frame.is_second_leg[13] = value_52 - value_50;
-    match_eng_5 = (MatchEng *)*(s32 *)(self + 18);
+    match_eng_5 = self->field_12;
     value_48 = match_eng_5->field_1fc;
     value_47 = match_eng_5->field_210;
     value_46 = match_eng_5->field_206 + value_48 + value_47;
@@ -176,7 +176,7 @@ u8 MatchMan::choose_team_mentality()
     } else {
         value_49 = 0;
     }
-    value_40 = *(s8 *)(self + 24);
+    value_40 = self->field_18;
     if (value_40 == 0 && value_49 != 0) {
         *(s32 *)&frame.is_second_leg[13] = value_45;
         number_14 = (double)*(s32 *)&frame.is_second_leg[13];
@@ -241,16 +241,16 @@ L49_l:;
     ;
     if (match_eng_5->field_8ea5 != 0) {
         active_player_count = match_eng_5->count_active_players((s8)(value_40 == 0));
-        value_15 = ((MatchEng *)*(s32 *)(self + 18))->count_active_players(*(s8 *)(self + 24)) - active_player_count;
+        value_15 = self->field_12->count_active_players(self->field_18) - active_player_count;
         if (value_15 != 0) {
             frame.value += value_15 * 254;
         }
     }
-    match_eng_4 = (MatchEng *)*(s32 *)(self + 18);
+    match_eng_4 = self->field_12;
     *(s32 *)&frame.is_second_leg[13] = match_eng_4->match_clock / 11;
     minute = (double)*(s32 *)&frame.is_second_leg[13];
     if (frame.value_3 == 0 && frame.is_second_leg[0] == 0 && frame.value + frame.value_2 == 0) {
-        value_38 = *(s8 *)(self + 24);
+        value_38 = self->field_18;
         value_39 = *(s8 *)((value_38 == 0) + (s32)match_eng_4 + 429);
         value_37 = *(s8 *)(value_38 + (s32)match_eng_4 + 429);
         if (value_39 > value_37) {
@@ -259,18 +259,18 @@ L49_l:;
             urgency = urgency * 0.75;
         }
     }
-    club_3 = (Club *)*(s32 *)(self + 47);
+    club_3 = self->club;
     *(s32 *)&frame.is_second_leg[13] = frame.value - frame.value_2;
     number_8 = urgency * (1.0 - (double)*(s32 *)&frame.is_second_leg[13] * 0.1);
-    if ((s32)club_3->nation != *(s32 *)(*(s32 *)(self + 51) + 83)) {
+    if (club_3->nation != self->field_33->nation) {
         number_8 = number_8 * 0.9;
     } else {
-        preferences_3 = (Preferences *)*(s32 *)(self + 55);
-        disliked_club = (s32)preferences_3->disliked_clubs[1];
+        preferences_3 = self->field_37;
+        disliked_club = (Competition *)preferences_3->disliked_clubs[1];
         if (disliked_club != 0) {
             number_8 += number_8;
-            if (disliked_club == (s32)club_3->division) {
-                value_36 = *(s32 *)(g_00adadfc + *(s32 *)preferences_3 * 4);
+            if (disliked_club == club_3->division) {
+                value_36 = *(s32 *)(g_00adadfc + preferences_3->id * 4);
                 if (value_36 != 0) {
                     comp_stats = (CompStats *)*(s32 *)(value_36 + 8);
                     if (comp_stats != 0) {
@@ -299,20 +299,20 @@ L49_l:;
                             *(float *)&frame.is_second_leg[1] = number_21;
                         L78_l:;
                             ;
-                            value_31 = *(s8 *)(*(s8 *)(self + 24) + *(s32 *)(self + 18) + 429);
+                            value_31 = *(s8 *)(self->field_18 + (s32)self->field_12 + 429);
                             *(float *)&frame.is_second_leg[1] = fabs(*(float *)&frame.is_second_leg[1]) * *(float *)&frame.is_second_leg[1];
                             if (value_31 == 0 && 0.0 > *(float *)&frame.is_second_leg[1]) {
                                 *(s32 *)&frame.is_second_leg[1] = 0;
                             }
                             if (*(u8 *)(club_record_2 + 114) < 5 && frame.value - 3 < frame.value_2) {
-                                club_record = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + *(s32 *)*(s32 *)(self + 55) * 4) + 8))->find_club_record((Club *)*(s32 *)(self + 51));
+                                club_record = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + self->field_37->id * 4) + 8))->find_club_record(self->field_33);
                                 if (club_record != 0) {
                                     value_24 = *(u8 *)(club_record + 114);
                                     value_30 = *(u8 *)(club_record_2 + 114);
                                     frame.is_second_leg[5] = value_30;
                                     if (value_24 > value_30) {
-                                        preferences_2 = (Preferences *)*(s32 *)(self + 55);
-                                        value_29 = *(s16 *)(*(s32 *)(g_00adadfc + *(s32 *)preferences_2 * 4) + 62);
+                                        preferences_2 = self->field_37;
+                                        value_29 = *(s16 *)(*(s32 *)(g_00adadfc + preferences_2->id * 4) + 62);
                                         if (value_29 > 0) {
                                             *(s32 *)&frame.is_second_leg[13] = value_29;
                                             *(double *)&frame.is_second_leg[25] = 22.0 / (double)*(s32 *)&frame.is_second_leg[13];
@@ -322,7 +322,7 @@ L49_l:;
                                         }
                                         stadium = *(s16 *)&preferences_2->disliked_clubs[1]->stadium;
                                         if (stadium >= 10) {
-                                            value_27 = *(s16 *)(*(s32 *)(self + 47) + 128);
+                                            value_27 = self->club->reputation;
                                             value_28 = stadium * 500;
                                             if (value_27 > value_28) {
                                                 value_26 = value_27 - 0x1388;
@@ -333,8 +333,8 @@ L49_l:;
                                             }
                                         }
                                         number_17 = *(double *)&frame.is_second_leg[25];
-                                        match_eng_3 = (MatchEng *)*(s32 *)(self + 18);
-                                        value_23 = *(s8 *)(self + 24);
+                                        match_eng_3 = self->field_12;
+                                        value_23 = self->field_18;
                                         *(s32 *)&frame.is_second_leg[13] = value_24 - (u8)*(s32 *)&frame.is_second_leg[5];
                                         number_16 = pow(number_17, 1.5) * (double)*(s32 *)&frame.is_second_leg[13];
                                         *(s32 *)&frame.is_second_leg[13] = *(s8 *)(value_23 + (s32)match_eng_3 + 429) * *(s8 *)(value_23 + (s32)match_eng_3 + 429);
@@ -372,8 +372,8 @@ L49_l:;
     } else if (value_22 > 4) {
         number_8 = number_8 * 0.875;
     }
-    value_9 = *(s8 *)(self + 24);
-    match_eng_2 = (MatchEng *)*(s32 *)(self + 18);
+    value_9 = self->field_18;
+    match_eng_2 = self->field_12;
     *(s32 *)&frame.is_second_leg[5] = value_9;
     *(s32 *)&frame.is_second_leg[13] = (s32)match_eng_2;
     value_8 = *(s8 *)(value_9 + (s32)match_eng_2 + 429);
@@ -430,13 +430,13 @@ L140_l:;
     if (value_17 > 2 && value_17 < 6) {
         attack_ratio = attack_ratio * (1.01 - (double)*(s32 *)&frame.is_second_leg[17] * 0.2);
     }
-    if ((*(s32 *)&frame.is_second_leg[1] < 5 && value_15 > -1 && frame.value == frame.value_2 && frame.value_3 == 0 && *(s16 *)(*(s32 *)(self + 47) + 128) > *(s16 *)(*(s32 *)(self + 51) + 128) || value_15 > 0) && attack_ratio <= 1.0) {
+    if ((*(s32 *)&frame.is_second_leg[1] < 5 && value_15 > -1 && frame.value == frame.value_2 && frame.value_3 == 0 && self->club->reputation > self->field_33->reputation || value_15 > 0) && attack_ratio <= 1.0) {
         attack_ratio = 1.0;
     }
-    if (*(s32 *)&frame.is_second_leg[1] < 4 && value_15 > -1 && value_12 - 2 >= value_11 && *(s16 *)(*(s32 *)(self + 47) + 128) > *(s16 *)(*(s32 *)(self + 51) + 128) && attack_ratio <= 1.15) {
+    if (*(s32 *)&frame.is_second_leg[1] < 4 && value_15 > -1 && value_12 - 2 >= value_11 && self->club->reputation > self->field_33->reputation && attack_ratio <= 1.15) {
         attack_ratio = 1.15;
     }
-    non_player = (NonPlayer *)*(s32 *)(self + 31);
+    non_player = self->field_1f;
     if (non_player != 0 && value_15 > -1) {
         attacking = non_player->attacking;
         *(s32 *)&frame.is_second_leg[25] = attacking;
@@ -536,8 +536,8 @@ L216_l:;
         if (minute > 30.0 && frame.value >= frame.value_2) {
             *(s32 *)&frame.is_second_leg[25] = (value_7 + 1) * (value_7 + 1);
             if ((double)*(s32 *)&frame.is_second_leg[25] > 10.0 / attack_ratio) {
-                club = (Club *)*(s32 *)(self + 51);
-                club_2 = (Club *)*(s32 *)(self + 47);
+                club = self->field_33;
+                club_2 = self->club;
                 if (club_2 != club->rivals[0] && club_2 != club->rivals[1] && club_2 != club->rivals[2]) {
                     goto L229_l;
                 }

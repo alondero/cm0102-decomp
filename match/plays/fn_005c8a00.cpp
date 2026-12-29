@@ -32,7 +32,7 @@ s32 Friendly::load_friendly_state(s32 flag)
     s32 result;
     s32 index;
     s16 count;
-    s32 nation_index;
+    LinkedList *nation_index;
     s32 unused_5;
     LinkedList *linked_list;
     s32 count_2;
@@ -54,13 +54,13 @@ s32 Friendly::load_friendly_state(s32 flag)
     s32 value_6;
     LinkedList *linked_list_4;
     s32 unused_7;
-    s32 value_7;
+    CompScreens *value_7;
     s32 k;
     LinkedList *linked_list_5;
     s32 value_8;
     LinkedList *linked_list_6;
     s32 unused_8;
-    s32 value_9;
+    CompScreens *value_9;
     s32 m;
     s32 value_10;
     Club *clubs_3;
@@ -68,7 +68,7 @@ s32 Friendly::load_friendly_state(s32 flag)
     s32 value_12;
     LinkedList *linked_list_7;
     s32 unused_9;
-    s32 value_13;
+    CompScreens *value_13;
     s32 value_14;
     s32 value_15;
     s32 value_16;
@@ -92,16 +92,16 @@ s32 Friendly::load_friendly_state(s32 flag)
     file = open_file(build_file_path(data_folder, g_009cd0f4), binary_read_mode);
     if (file != 0) {
         read_file(self + 167, 8, 1, file);
-        read_file(self + 175, 2, 1, file);
-        read_file(self + 0x34dc, 4, 1, file);
-        value_20 = self + 0x34e0;
+        read_file((s32)&((Friendly *)self)->field_af, 2, 1, file);
+        read_file((s32)&((Friendly *)self)->field_34dc, 4, 1, file);
+        value_20 = (s32)&((Friendly *)self)->release_date_count;
         read_file(value_20, 4, 1, file);
-        value_22 = self + 0x34e4;
+        value_22 = (s32)&((Friendly *)self)->field_34e4;
         read_file(value_22, 4, 1, file);
         value_21 = *(s32 *)value_22;
         if (value_21 > 0) {
             allocate_2 = (char *)allocate(value_21 * 20);
-            *(s32 *)(self + 0x34d8) = (s32)allocate_2;
+            ((Friendly *)self)->release_dates = allocate_2;
             if (allocate_2 == 0) {
                 REPORT_ERROR(friendly_source, 0x121a);
                 goto L121_l;
@@ -137,14 +137,14 @@ s32 Friendly::load_friendly_state(s32 flag)
                         object_2 = allocate_object(246);
                         frame.values[1] = (s32)object_2;
                         if (object_2 != 0) {
-                            value_15 = ((T *)object_2)->fn_00766800(*(s16 *)(self + 175) * 107 + count_3 * 107 + (s32)competitions);
+                            value_15 = ((T *)object_2)->fn_00766800(((Friendly *)self)->field_af * 107 + count_3 * 107 + (s32)competitions);
                             goto L24_l;
                         }
                     } else if (value_17 == 1) {
                         object = allocate_object(188);
                         frame.values[1] = (s32)object;
                         if (object != 0) {
-                            value_15 = ((T *)object)->fn_00765e30(*(s16 *)(self + 175) * 107 + count_3 * 107 + (s32)competitions);
+                            value_15 = ((T *)object)->fn_00765e30(((Friendly *)self)->field_af * 107 + count_3 * 107 + (s32)competitions);
                             goto L24_l;
                         }
                     } else {
@@ -165,16 +165,16 @@ s32 Friendly::load_friendly_state(s32 flag)
         if (read_file((u32)&frame.value, 4, 1, file) != 1) {
             REPORT_ERROR(friendly_source, 0x1257);
         } else {
-            value_13 = *(s32 *)(self + 0x34c8);
+            value_13 = (CompScreens *)((Friendly *)self)->friendly_records;
             linked_list = 0;
             if (value_13 != 0) {
-                ((CompScreens *)value_13)->delete_all_items();
-                delete_object(value_13);
-                *(s32 *)(self + 0x34c8) = 0;
+                value_13->delete_all_items();
+                delete_object((s32)value_13);
+                ((Friendly *)self)->friendly_records = 0;
             }
             if (frame.value != 0) {
-                linked_list_7 = (LinkedList *)(u32)(new fn_0068d020());
-                *(s32 *)(self + 0x34c8) = (s32)linked_list_7;
+                linked_list_7 = (LinkedList *)new fn_0068d020();
+                ((Friendly *)self)->friendly_records = linked_list_7;
                 for (m = 0; m < frame.value; m++) {
                     read_file((u32)&o_frame_c, 25, 1, file);
                     value_12 = *(s32 *)((u8 *)&o_frame_c + 12);
@@ -196,22 +196,22 @@ s32 Friendly::load_friendly_state(s32 flag)
                     } else {
                         *(s32 *)((u8 *)&o_frame_c + 20) = 0;
                     }
-                    ((LinkedList *)*(s32 *)(self + 0x34c8))->append_item((u32)&o_frame_c, 25);
+                    ((Friendly *)self)->friendly_records->append_item((u32)&o_frame_c, 25);
                 }
             }
             if (read_file((u32)&frame.value, 4, 1, file) != 1) {
                 REPORT_ERROR(friendly_source, 0x1287);
                 goto L1_l;
             }
-            value_9 = *(s32 *)(self + 0x34d0);
+            value_9 = (CompScreens *)((Friendly *)self)->match_list;
             if (value_9 != 0) {
-                ((CompScreens *)value_9)->delete_all_items();
-                delete_object(value_9);
-                *(s32 *)(self + 0x34d0) = 0;
+                value_9->delete_all_items();
+                delete_object((s32)value_9);
+                ((Friendly *)self)->match_list = 0;
             }
             if (frame.value != 0) {
-                linked_list_6 = (LinkedList *)(u32)(new fn_0068d020());
-                *(s32 *)(self + 0x34d0) = (s32)linked_list_6;
+                linked_list_6 = (LinkedList *)new fn_0068d020();
+                ((Friendly *)self)->match_list = linked_list_6;
                 for (k = 0; k < frame.value; k++) {
                     read_file((u32)&frame.part_f, 1, 1, file);
                     switch (self) {
@@ -222,7 +222,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                         value_8 = *(s32 *)(frame.part_f * 105 + self + 177) != 0 ? frame.part_f * 105 + self + 177 : 0;
                         break;
                     }
-                    linked_list_5 = (LinkedList *)*(s32 *)(self + 0x34d0);
+                    linked_list_5 = ((Friendly *)self)->match_list;
                     *(s32 *)((u8 *)&frame__344 + 4) = value_8;
                     linked_list_5->append_item((u32)((u8 *)&frame__344 + 4), 4);
                 }
@@ -230,17 +230,17 @@ s32 Friendly::load_friendly_state(s32 flag)
             if (read_file((u32)&frame.value, 4, 1, file) != 1) {
                 REPORT_ERROR(friendly_source, 0x12ad);
             } else {
-                value_7 = *(s32 *)(self + 0x34d4);
+                value_7 = (CompScreens *)((Friendly *)self)->friendly_list;
                 if (value_7 != 0) {
-                    ((CompScreens *)value_7)->delete_all_items();
-                    delete_object(value_7);
-                    *(s32 *)(self + 0x34d4) = 0;
+                    value_7->delete_all_items();
+                    delete_object((s32)value_7);
+                    ((Friendly *)self)->friendly_list = 0;
                 }
                 if (frame.value != 0) {
                     {
                     Date &date_2 = *(new (text) Date);
-                    linked_list_4 = (LinkedList *)(u32)(new fn_0068d020());
-                    *(s32 *)(self + 0x34d4) = (s32)linked_list_4;
+                    linked_list_4 = (LinkedList *)new fn_0068d020();
+                    ((Friendly *)self)->friendly_list = linked_list_4;
                     for (j = 0; j < frame.value; j++) {
                         read_file((u32)(u8 *)&date_2, 8, 1, file);
                         read_file((u32)frame.values, 4, 1, file);
@@ -252,9 +252,9 @@ s32 Friendly::load_friendly_state(s32 flag)
                         }
                         frame.values[0] = (s32)club;
                         friendly_record = ((Friendly *)self)->find_friendly_record((u32)(u8 *)&date_2, club);
-                        linked_list_3 = (LinkedList *)*(s32 *)(self + 0x34d4);
+                        linked_list_3 = ((Friendly *)self)->friendly_list;
                         *(s32 *)&frame__344 = friendly_record;
-                        linked_list_3->append_item((u32)(u8 *)&frame__344, 4);
+                        linked_list_3->append_item((u32)&frame__344, 4);
                     }
                     }
                     linked_list = 0;
@@ -263,15 +263,15 @@ s32 Friendly::load_friendly_state(s32 flag)
                     REPORT_ERROR(friendly_source, 0x12db);
                     goto L121_l;
                 }
-                value_5 = *(s32 *)(self + 0x34cc);
+                value_5 = (s32)((Friendly *)self)->day_list;
                 if (value_5 != (s32)linked_list) {
                     ((CompScreens *)value_5)->delete_all_items();
                     delete_object(value_5);
-                    *(s32 *)(self + 0x34cc) = (s32)linked_list;
+                    ((Friendly *)self)->day_list = linked_list;
                 }
                 if (frame.value != (s32)linked_list) {
-                    linked_list_2 = (LinkedList *)(u32)(new fn_0068d020());
-                    *(s32 *)(self + 0x34cc) = (s32)linked_list_2;
+                    linked_list_2 = (LinkedList *)new fn_0068d020();
+                    ((Friendly *)self)->day_list = linked_list_2;
                     count_2 = 0;
                     if (frame.value > (s32)linked_list) {
                         while (1) {
@@ -290,7 +290,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                                 *(s32 *)((u8 *)(u8 (*)[776])(s32)&text[8] + 4) = (s32)linked_list;
                             }
                             for (i = 0; i < *(s8 *)((u8 *)(u8 (*)[776])(s32)&text[8] + 8); i++) {
-                                preferences_2 = (Preferences *)((u32)(u8 *)&o_local_377 + i * 25);
+                                preferences_2 = (Preferences *)((u32)&o_local_377 + i * 25);
                                 favourite_club = (s32)preferences_2->favourite_clubs[2];
                                 if (favourite_club != -1) {
                                     preferences_2->favourite_clubs[2] = &clubs_2[favourite_club];
@@ -310,7 +310,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                                     preferences_2->disliked_clubs[1] = 0;
                                 }
                             }
-                            ((LinkedList *)*(s32 *)(self + 0x34cc))->append_item((u32)(u8 *)(u8 (*)[776])(s32)&text[8], 263);
+                            ((Friendly *)self)->day_list->append_item((u32)(u8 *)(u8 (*)[776])(s32)&text[8], 263);
                             count_2++;
                             if (count_2 >= frame.value) {
                                 break;
@@ -320,15 +320,15 @@ s32 Friendly::load_friendly_state(s32 flag)
                         linked_list = 0;
                     }
                 }
-                if (read_file(self + 0x34f4, 2, 1, file) != 1) {
+                if (read_file((s32)&((Friendly *)self)->field_34f4, 2, 1, file) != 1) {
                     REPORT_ERROR(friendly_source, 0x131b);
                     close_file((s32)file);
                     result = 0;
                     return result;
                 }
                 for (index = 0; index < nation_count; index++) {
-                    nation_index = (u32)(new fn_0068d020());
-                    ((s32 *)*(s32 *)(self + 0x34f6))[index] = nation_index;
+                    nation_index = (LinkedList *)new fn_0068d020();
+                    ((s32 *)((Friendly *)self)->entry_lists)[index] = (s32)nation_index;
                     if (read_file((u32)&frame.value_2, 2, 1, file) != 1) {
                         REPORT_ERROR(friendly_source, 0x1329);
                         close_file((s32)file);
@@ -341,7 +341,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                             close_file((s32)file);
                             goto L121_l;
                         }
-                        ((LinkedList *)((s32 *)*(s32 *)(self + 0x34f6))[index])->append_item((u32)((u8 *)&frame__0 + 8), 4);
+                        ((LinkedList *)((s32 *)((Friendly *)self)->entry_lists)[index])->append_item((u32)((u8 *)&frame__0 + 8), 4);
                     }
                 }
                 close_file((s32)file);

@@ -147,7 +147,7 @@ void draw_transfer_offer_screen()
     s32 v110;
     TransferOffer *v111;
     Club *v112;
-    s32 v113;
+    Club *v113;
     Club *v114;
     s32 v115;
     s32 v116;
@@ -162,7 +162,7 @@ void draw_transfer_offer_screen()
     s32 v125;
     TransferOffer *v126;
     s32 v127;
-    s32 v128;
+    TransferOffer2 *v128;
     s32 v129;
     s32 v130;
     s32 v131;
@@ -231,54 +231,54 @@ void draw_transfer_offer_screen()
         }
         v15 = ((HumanManager *)(T *)g_00b63c98)->get_negotiation_pointers(0);
         if (*(s32 *)v15 == 0) {
-            v120 = (u32)(new fn_008e56a0((s32)v92, (s32)v95, 0, -1, 0));
+            v120 = (u32)new fn_008e56a0((s32)v92, (s32)v95, 0, -1, 0);
             *(s32 *)v15 = v120;
             if (v13 != 0) {
                 v134 = v13->slot_index;
                 if (v134 != -1) {
                     v127 = ((TransferManager *)(T *)g_00de1f54)->get_shortlist_slot(v134);
                     v126 = (TransferOffer *)*(s32 *)v127;
-                    v128 = *(s32 *)v15;
+                    v128 = (TransferOffer2 *)*(s32 *)v15;
                     *(s32 *)&frame__8a = v127;
-                    *(s32 *)v128 = *(s32 *)v126;
-                    *(s32 *)(v128 + 4) = (s32)v126->exchange_list;
-                    *(s32 *)(v128 + 8) = (s32)v126->buying_club_id;
-                    *(s32 *)(v128 + 12) = (s32)v126->person_id;
-                    *(s8 *)(v128 + 16) = v126->field_10;
+                    v128->field_0 = (s32)v126->field_0;
+                    v128->exchange_list = v126->exchange_list;
+                    v128->club_id = (s32)v126->buying_club_id;
+                    v128->field_c = (s32)v126->person_id;
+                    *(s8 *)((s32)v128 + 16) = v126->field_10;
                     v133 = (Date *)((s32)v126 + 18);
-                    *(s8 *)(v128 + 17) = v126->job;
-                    ((ClubRecords2 *)(v128 + 18))->copy_date(v133);
-                    *(s8 *)(v128 + 26) = v126->schedule_period;
-                    *(s32 *)(v128 + 27) = (s32)v126->fee;
-                    *(s8 *)(v128 + 31) = v126->loan_flag;
-                    *(s32 *)(v128 + 32) = (s32)v126->offer_id;
-                    *(s32 *)(v128 + 36) = (s32)v126->field_24;
-                    *(s32 *)(v128 + 40) = v126->slot_index;
-                    *(s8 *)(v128 + 44) = v126->status;
-                    *(s8 *)(v128 + 45) = v126->field_2d;
-                    *(s8 *)(v128 + 46) = v126->refusal_count;
-                    *(s8 *)(v128 + 47) = v126->field_2f;
-                    ((SBits0_4 *)(v128 + 48))->field = ((SBits0_4 *)(s32)&v126->completion_timing)->field;
+                    v128->field_11 = v126->job;
+                    ((ClubRecords2 *)((s32)v128 + 18))->copy_date(v133);
+                    *(s8 *)((s32)v128 + 26) = v126->schedule_period;
+                    v128->fee = (s32)v126->fee;
+                    *(s8 *)((s32)v128 + 31) = v126->loan_flag;
+                    v128->field_20 = (s32)v126->offer_id;
+                    v128->field_24 = (s32)v126->field_24;
+                    *(s32 *)((s32)v128 + 40) = v126->slot_index;
+                    v128->field_2c = v126->status;
+                    v128->field_2d = v126->field_2d;
+                    v128->field_2e = v126->refusal_count;
+                    v128->field_2f = v126->field_2f;
+                    ((SBits0_4 *)&v128->field_30)->field = ((SBits0_4 *)&v126->completion_timing)->field;
                     v131 = (s32)&v126->appearance_fee;
-                    ((Bits32_0_4 *)(v128 + 49))->field = ((Bits32_0_4 *)(s32)&v126->field_31)->field;
-                    v132 = v128 + 53;
+                    ((Bits32_0_4 *)((s32)v128 + 49))->field = ((Bits32_0_4 *)&v126->field_31)->field;
+                    v132 = (s32)&v128->first_extra_fee;
                     *(s32 *)v132 = *(s32 *)v131;
-                    v130 = v128 + 58;
+                    v130 = (s32)&v128->second_extra_fee;
                     *(s8 *)(v132 + 4) = *(s8 *)(v131 + 4);
                     v129 = (s32)&v126->field_3a;
                     *(s32 *)v130 = v126->field_3a;
                     *(s8 *)(v130 + 4) = *(s8 *)(v129 + 4);
-                    *(s8 *)(v128 + 63) = v126->field_3f;
-                    *(s8 *)(v128 + 64) = v126->instalments;
+                    v128->percentage = v126->field_3f;
+                    v128->field_40 = v126->instalments;
                     screens.set_page_value(2, 1, 0);
-                    *(s32 *)*(s32 *)v15 = 0;
-                    if (*(s32 *)(*(s32 *)v15 + 4) != 0) {
-                        v124 = (LinkedList *)(u32)(new fn_0068d020());
-                        *(s32 *)(*(s32 *)v15 + 4) = (s32)v124;
-                        ((LinkedList *)*(s32 *)(*(s32 *)v15 + 4))->copy_list_from((LinkedList *)*(s32 *)(*(s32 *)*(s32 *)&frame__8a + 4));
+                    ((TransferOffer2 *)*(s32 *)v15)->field_0 = 0;
+                    if (((TransferOffer2 *)*(s32 *)v15)->exchange_list != 0) {
+                        v124 = (LinkedList *)new fn_0068d020();
+                        ((TransferOffer2 *)*(s32 *)v15)->exchange_list = v124;
+                        ((TransferOffer2 *)*(s32 *)v15)->exchange_list->copy_list_from((LinkedList *)*(s32 *)(*(s32 *)*(s32 *)&frame__8a + 4));
                     }
                 } else {
-                    *(s32 *)v120 = *(s32 *)v13;
+                    *(s32 *)v120 = (s32)v13->field_0;
                     *(s32 *)(v120 + 4) = (s32)v13->exchange_list;
                     *(s32 *)(v120 + 8) = (s32)v13->buying_club_id;
                     *(s32 *)(v120 + 12) = (s32)v13->person_id;
@@ -295,9 +295,9 @@ void draw_transfer_offer_screen()
                     *(s8 *)(v120 + 45) = v13->field_2d;
                     *(s8 *)(v120 + 46) = v13->refusal_count;
                     *(s8 *)(v120 + 47) = v13->field_2f;
-                    ((SBits0_4 *)(v120 + 48))->field = ((SBits0_4 *)(s32)&v13->completion_timing)->field;
+                    ((SBits0_4 *)(v120 + 48))->field = ((SBits0_4 *)&v13->completion_timing)->field;
                     v123 = v120 + 53;
-                    ((Bits32_0_4 *)(v120 + 49))->field = ((Bits32_0_4 *)(s32)&v13->field_31)->field;
+                    ((Bits32_0_4 *)(v120 + 49))->field = ((Bits32_0_4 *)&v13->field_31)->field;
                     v122 = (s32)&v13->appearance_fee;
                     *(s32 *)v123 = *(s32 *)v122;
                     v121 = v120 + 58;
@@ -306,11 +306,11 @@ void draw_transfer_offer_screen()
                     *(s8 *)(v121 + 4) = v13->field_3e;
                     *(s8 *)(v120 + 63) = v13->field_3f;
                     *(s8 *)(v120 + 64) = v13->instalments;
-                    *(s32 *)*(s32 *)v15 = 0;
-                    if (*(s32 *)(*(s32 *)v15 + 4) != 0) {
-                        v118 = (LinkedList *)(u32)(new fn_0068d020());
-                        *(s32 *)(*(s32 *)v15 + 4) = (s32)v118;
-                        ((LinkedList *)*(s32 *)(*(s32 *)v15 + 4))->copy_list_from(v13->exchange_list);
+                    ((TransferOffer2 *)*(s32 *)v15)->field_0 = 0;
+                    if (((TransferOffer2 *)*(s32 *)v15)->exchange_list != 0) {
+                        v118 = (LinkedList *)new fn_0068d020();
+                        ((TransferOffer2 *)*(s32 *)v15)->exchange_list = v118;
+                        ((TransferOffer2 *)*(s32 *)v15)->exchange_list->copy_list_from(v13->exchange_list);
                     }
                 }
             }
@@ -333,11 +333,11 @@ void draw_transfer_offer_screen()
                 v110 = ((LinkedList *)&o_frame_54)->next_item();
                 if (v110 != 0) {
                     do {
-                        v111 = (TransferOffer *)*(s32 *)((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)v110);
+                        v111 = (TransferOffer *)((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)*(s32 *)v110)->id;
                         if (v111->status == 0) {
-                            v113 = (s32)v111->buying_club_id;
-                            if (v113 != v14->club_id) {
-                                v112 = &clubs[v113];
+                            v113 = v111->buying_club_id;
+                            if ((s32)v113 != v14->club_id) {
+                                v112 = &clubs[(s32)v113];
                                 if (*(s16 *)&o_frame_c == -1) {
                                     *(s32 *)&o_frame_c = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 15, 120, 35, 48, *(s32 *)&whole_frame[40], 12, 1, *(s32 *)&whole_frame[108], 0, 0, 0));
                                 }
@@ -779,7 +779,7 @@ void draw_transfer_offer_screen()
         }
         format_text(text_buffer, g_00991488);
         v41 = v14->exchange_list;
-        if ((v41 == 0 || *(s16 *)v41 < 5) && v17 == 0) {
+        if ((v41 == 0 || v41->field_0 < 5) && v17 == 0) {
             screens.draw_button(110, 385, 235, 405, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 25, (s32)v17);
         } else {
             screens.draw_label(110, 385, 235, 405, 48, grey_colour, 44, 1, light_grey_colour, text_buffer, 1);
@@ -912,7 +912,7 @@ void draw_transfer_offer_screen()
                 format_text(text_buffer, g_00a9e3c4);
                 ((SearchEditSession *)&screens)->add_button(v12, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 27, 0);
                 if (((T *)v14)->fn_008e7f70((s32)v13) == 0) {
-                    if (((Bits0_4 *)(s32)&v13->field_31)->field == 0) {
+                    if (((Bits0_4 *)&v13->field_31)->field == 0) {
                         format_text(text_buffer, g_00a6943c);
                         v10 = ((SearchEditSession *)&screens)->add_button(v12, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 28, 0);
                     } else {
@@ -932,7 +932,7 @@ void draw_transfer_offer_screen()
                 format_text(text_buffer, g_00a9e3b4);
                 ((SearchEditSession *)&screens)->add_button(v11, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 35, 0);
                 if (((T *)v14)->fn_008e7f70((s32)v13) == 0) {
-                    if (((Bits0_4 *)(s32)&v13->field_31)->field == 0) {
+                    if (((Bits0_4 *)&v13->field_31)->field == 0) {
                         format_text(text_buffer, g_00a6943c);
                         v10 = ((SearchEditSession *)&screens)->add_button(v11, 3, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 28, 0);
                     } else {

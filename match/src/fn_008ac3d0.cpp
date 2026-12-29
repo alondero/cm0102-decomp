@@ -76,10 +76,10 @@ u32 TacticsScreens::apply_substitution(s8 on_shirt, s8 off_shirt)
             side = (s32)&this->team_side;
             match_ptr = (s32)&this->match_engine;
             if (off_player[34] > -1) {
-                ((MatchEng2 *)*(s32 *)(*(s32 *)match_ptr + 0x8f7a))->add_match_event(0x20d7, (MatchEng *)*(s32 *)match_ptr, on_shirt, *(s8 *)side, off_shirt, *(s8 *)side, 0);
+                ((MatchEng *)*(s32 *)match_ptr)->commentary->add_match_event(0x20d7, (MatchEng *)*(s32 *)match_ptr, on_shirt, *(s8 *)side, off_shirt, *(s8 *)side, 0);
                 return 1;
             }
-            ((MatchEng2 *)*(s32 *)(*(s32 *)match_ptr + 0x8f7a))->add_match_event(0x1f5b, (MatchEng *)*(s32 *)match_ptr, on_shirt, *(s8 *)side, off_shirt, *(s8 *)side, 0);
+            ((MatchEng *)*(s32 *)match_ptr)->commentary->add_match_event(0x1f5b, (MatchEng *)*(s32 *)match_ptr, on_shirt, *(s8 *)side, off_shirt, *(s8 *)side, 0);
             return 1;
         }
     }

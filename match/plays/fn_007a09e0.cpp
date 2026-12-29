@@ -99,10 +99,10 @@ u32 League::choose_olympic_entrants()
         } while (count < host_nations);
         count_3 = 0;
     }
-    nation_7 = (Nation *)(g_00ae23a8);
+    nation_7 = (Nation *)g_00ae23a8;
     if (nation_count > 0) {
         do {
-            value_5 = *(s32 *)nation_7;
+            value_5 = nation_7->id;
             if (value_5 != SCOTLAND && value_5 != ENGLAND && value_5 != WALES && value_5 != REPUBLIC_OF_IRELAND && value_5 != NORTHERN_IRELAND && nation_7->region != 6 && value_5 != NORWAY && value_5 != SWEDEN) {
                 value_4 = 0;
                 if (host_nations > 0) {
@@ -146,7 +146,7 @@ u32 League::choose_olympic_entrants()
             nation_6 = club_6->nation;
             if (nation_6 != 0) {
                 continent_6 = nation_6->continent;
-                if (continent_6 != 0 && *(s32 *)continent_6 == EUROPE) {
+                if (continent_6 != 0 && continent_6->id == EUROPE) {
                     ((s32 *)this->entry_list)[chosen_count++] = (s32)club_6;
                 }
             }
@@ -163,7 +163,7 @@ u32 League::choose_olympic_entrants()
         nation_5 = club_5->nation;
         if (nation_5 != 0) {
             continent_5 = nation_5->continent;
-            if (continent_5 != 0 && *(s32 *)continent_5 == AFRICA) {
+            if (continent_5 != 0 && continent_5->id == AFRICA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club_5;
             }
         }
@@ -176,7 +176,7 @@ u32 League::choose_olympic_entrants()
         nation_4 = club_4->nation;
         if (nation_4 != 0) {
             continent_4 = nation_4->continent;
-            if (continent_4 != 0 && *(s32 *)continent_4 == NORTH_AMERICA) {
+            if (continent_4 != 0 && continent_4->id == NORTH_AMERICA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club_4;
             }
         }
@@ -189,7 +189,7 @@ u32 League::choose_olympic_entrants()
         nation_3 = club_3->nation;
         if (nation_3 != 0) {
             continent_3 = nation_3->continent;
-            if (continent_3 != 0 && *(s32 *)continent_3 == SOUTH_AMERICA) {
+            if (continent_3 != 0 && continent_3->id == SOUTH_AMERICA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club_3;
             }
         }
@@ -202,7 +202,7 @@ u32 League::choose_olympic_entrants()
         nation_2 = club_2->nation;
         if (nation_2 != 0) {
             continent_2 = nation_2->continent;
-            if (continent_2 != 0 && *(s32 *)continent_2 == ASIA) {
+            if (continent_2 != 0 && continent_2->id == ASIA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club_2;
             }
         }
@@ -215,7 +215,7 @@ u32 League::choose_olympic_entrants()
         nation = club->nation;
         if (nation != 0) {
             continent = nation->continent;
-            if (continent != 0 && *(s32 *)continent == OCEANIA) {
+            if (continent != 0 && continent->id == OCEANIA) {
                 ((s32 *)this->entry_list)[chosen_count++] = (s32)club;
             }
         }

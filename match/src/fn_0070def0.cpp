@@ -2,12 +2,12 @@
 
 u8 MatchPl::is_in_own_defensive_end()
 {
-    u32 self = (u32)this;
-    u8 kind = *(u8 *)(self + 0x27u);
-    if (kind == 0 && *(s8 *)(self + 0x103u) < 3) {
+    MatchPl *self = this;
+    u8 kind = self->team_side;
+    if (kind == 0 && self->pitch_row < 3) {
         return 1;
     }
-    if (kind == 1 && *(s8 *)(self + 0x103u) > 8) {
+    if (kind == 1 && self->pitch_row > 8) {
         return 1;
     }
     return 0;

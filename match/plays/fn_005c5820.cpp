@@ -18,7 +18,7 @@ void Friendly::schedule_friendly_clubs(s32 entry, s32 allowed, Club *club)
         char text_2[8];
         u8 unused_2[1048];
     } frame;
-    s32 value;
+    Cup *value;
     s32 unused_3;
     s16 value_2;
     s16 value_3;
@@ -27,7 +27,7 @@ void Friendly::schedule_friendly_clubs(s32 entry, s32 allowed, Club *club)
     Nation *nation;
     s32 index;
     Club *club_2;
-    s32 value_4;
+    Cup *value_4;
     s32 unused_4;
     s32 value_5;
     s16 value_6;
@@ -88,7 +88,7 @@ void Friendly::schedule_friendly_clubs(s32 entry, s32 allowed, Club *club)
                     if ((is_managed_by_human(club_5, index, 1, (Person *)index, index) == 0 || *(s32 *)(entry + slot * 4 + 21) == (s32)club) && (is_managed_by_human((Club *)*(s32 *)(entry + slot * 4 + 21), index, 1, (Person *)index, index) != 0 || allowed != index || *(s32 *)(entry + slot * 4 + 21) == (s32)club)) {
                         club_b = (Club *)*(s32 *)(entry + slot * 4 + 21);
                         kind = *(s8 *)(entry + 12);
-                        *(s32 *)&frame.text_2[4] = *(s32 *)club_b;
+                        *(s32 *)&frame.text_2[4] = club_b->id;
                         can_play_friendly_on_date_3 = ((Friendly *)*(s32 *)&frame.text[4])->can_play_friendly_on_date((Date *)(entry + 4), club_b, kind);
                         if (can_play_friendly_on_date_3 == 0) {
                             *(s32 *)(entry + slot * 4 + 21) = index;
@@ -152,7 +152,7 @@ void Friendly::schedule_friendly_clubs(s32 entry, s32 allowed, Club *club)
                     L33_l:;
                         ;
                         Message message(10, index);
-                        ((NewsObject *)&message)->set_value(index, *(s32 *)*(s32 *)entry);
+                        ((NewsObject *)&message)->set_value(index, ((Club *)*(s32 *)entry)->id);
                         ((NewsObject *)&message)->set_value(1, *(s32 *)&frame.text_2[4]);
                         ((NewsObject *)&message)->set_value(2, *(s16 *)(entry + 4));
                         ((NewsObject *)&message)->set_value(3, *(u16 *)(entry + 6));
@@ -215,7 +215,7 @@ void Friendly::schedule_friendly_clubs(s32 entry, s32 allowed, Club *club)
     value_8 = *(s16 *)(entry + 19);
     if (score == value_8 - 1 && *(s32 *)(entry + 101) == index) {
         for (i = 1; i < value_8; i++) {
-            if (*(s32 *)(*(s32 *)(entry + i * 4 + 21) + 83) != (s32)nation) {
+            if (((Club *)*(s32 *)(entry + i * 4 + 21))->nation != nation) {
                 nation = (Nation *)index;
             }
         }
@@ -224,15 +224,15 @@ void Friendly::schedule_friendly_clubs(s32 entry, s32 allowed, Club *club)
         value_7 = strlen(text_3) + 1;
         text_4 = text_3;
         *(s32 *)&frame.text_2[4] = (s32)competition->name;
-        strcpy((char *)(s8 *)*(s32 *)&frame.text_2[4], text_4);
+        strcpy((char *)*(s32 *)&frame.text_2[4], text_4);
         strcpy(competition->short_name, text_3);
         strcpy(competition->code, g_009cd0f0);
-        *(s32 *)competition = *(s16 *)(*(s32 *)&frame.text[4] + 175) + *(s8 *)(entry + 100);
+        competition->id = *(s16 *)(*(s32 *)&frame.text[4] + 175) + *(s8 *)(entry + 100);
         continent = (Continent *)*(s32 *)&frame.text[8];
         competition->continent = continent;
         competition->nation = nation;
-        competition->foreground = (Colour *)*(s32 *)(*(s32 *)entry + 131);
-        colour = (Colour *)*(s32 *)(*(s32 *)entry + 135);
+        competition->foreground = ((Club *)*(s32 *)entry)->foreground_1;
+        colour = ((Club *)*(s32 *)entry)->background_1;
         competition->reputation = 0;
         competition->background = colour;
         if (*(s8 *)(entry + 12) == 1) {
@@ -246,8 +246,8 @@ void Friendly::schedule_friendly_clubs(s32 entry, s32 allowed, Club *club)
             } else {
                 frame.text[8] = continent != 0 ? 2 : 4;
             }
-            value_4 = (u32)(new fn_00765bf0(entry + 21, (s32)competition, entry + 4, *(s16 *)(entry + 6), *(s32 *)&frame.text[8], value_5));
-            *(s32 *)(entry + 101) = value_4;
+            value_4 = (Cup *)new fn_00765bf0(entry + 21, (s32)competition, entry + 4, *(s16 *)(entry + 6), *(s32 *)&frame.text[8], value_5);
+            *(s32 *)(entry + 101) = (s32)value_4;
             if (value_4 == 0) {
                 REPORT_ERROR(friendly_source, 2752);
             }
@@ -272,8 +272,8 @@ void Friendly::schedule_friendly_clubs(s32 entry, s32 allowed, Club *club)
                 frame.text[8] = continent != 0 ? 2 : 4;
             }
             frame.text[0] = *(s8 *)(entry + 14);
-            value = (u32)(new fn_00766500(*(s16 *)(entry + 19), entry + 21, (s32)competition, entry + 4, *(s8 *)(entry + 13), 1, (u32)frame.text, (u32)frame.text_2, *(s16 *)(entry + 6), *(s32 *)&frame.text[8], value_2));
-            *(s32 *)(entry + 101) = value;
+            value = (Cup *)new fn_00766500(*(s16 *)(entry + 19), entry + 21, (s32)competition, entry + 4, *(s8 *)(entry + 13), 1, (u32)frame.text, (u32)frame.text_2, *(s16 *)(entry + 6), *(s32 *)&frame.text[8], value_2);
+            *(s32 *)(entry + 101) = (s32)value;
             if (value == 0) {
                 REPORT_ERROR(friendly_source, 2795);
             }

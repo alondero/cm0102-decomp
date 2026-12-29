@@ -15,7 +15,7 @@ u8 ManagerManager::bring_forward_board_match(Club *club)
         get_club_nation_slot(club);
         s16 year = (&((T *)&game_date)->fn_0054c770(8))->year;
         ;
-        ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->fn_0054c770(8).day, year, *(s32 *)club, (u32)&list_2, -1, -2, 1);
+        ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->fn_0054c770(8).day, year, club->id, (u32)&list_2, -1, -2, 1);
         if (*(s16 *)&list_2 != 0) {
             *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
             s32 fixture = ((LinkedList *)&list_2)->next_item();
@@ -31,8 +31,8 @@ u8 ManagerManager::bring_forward_board_match(Club *club)
                                 }
                                 post_fixture_concern_news(club, opponent, competition_id);
                                 list = this->job_offers;
-                                *(s32 *)&frame__0 = *(s32 *)club;
-                                list->append_item((u32)(u8 *)&frame__0, 4);
+                                *(s32 *)&frame__0 = club->id;
+                                list->append_item((u32)&frame__0, 4);
                                 return 1;
                             }
                             break;

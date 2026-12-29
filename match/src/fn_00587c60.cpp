@@ -17,36 +17,36 @@ void post_friction_news(s32 person, s32 other, s8 kind)
     s32 variant;
     s32 unused;
     Club *club;
-    if (person != 0 && *(s32 *)(person + 97) != 0 && other != 0) {
-        club = (Club *)*(s32 *)(person + 57);
+    if (person != 0 && ((Person *)person)->player != 0 && other != 0) {
+        club = ((Person *)person)->club;
         if (club == 0 || ((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)club) != 0) {
             Message message(3015, 0);
-            ((NewsObject *)&message)->set_value(0, *(s32 *)person);
-            ((NewsObject *)&message)->set_value(1, *(s32 *)(*(s32 *)(person + 4) + 51));
-            ((NewsObject *)&message)->set_value(2, *(s32 *)(*(s32 *)(person + 8) + 51));
-            ((NewsObject *)&message)->set_value(3, *(s32 *)(*(s32 *)(person + 12) + 51));
-            ((NewsObject *)&message)->set_value(4, *(s32 *)other);
-            ((NewsObject *)&message)->set_value(5, *(s32 *)(*(s32 *)(other + 4) + 51));
-            ((NewsObject *)&message)->set_value(6, *(s32 *)(*(s32 *)(other + 8) + 51));
-            ((NewsObject *)&message)->set_value(7, *(s32 *)(*(s32 *)(other + 12) + 51));
+            ((NewsObject *)&message)->set_value(0, ((Person *)person)->id);
+            ((NewsObject *)&message)->set_value(1, ((Person *)person)->first_name->id);
+            ((NewsObject *)&message)->set_value(2, ((Person *)person)->second_name->id);
+            ((NewsObject *)&message)->set_value(3, ((Person *)person)->common_name->id);
+            ((NewsObject *)&message)->set_value(4, ((Person *)other)->id);
+            ((NewsObject *)&message)->set_value(5, ((Person *)other)->first_name->id);
+            ((NewsObject *)&message)->set_value(6, ((Person *)other)->second_name->id);
+            ((NewsObject *)&message)->set_value(7, ((Person *)other)->common_name->id);
             ((NewsObject *)&message)->set_value(8, kind);
             if (kind == 0) {
-                if (*(s8 *)(person + 91) == 1 && random_below(4) != 0) {
+                if (((Person *)person)->professionalism == 1 && random_below(4) != 0) {
                     variant = 0;
                 } else {
-                    if (*(s8 *)(person + 91) < 5) {
-                        if (is_favourite_club((Person *)person, (Club *)*(s32 *)(person + 57)) != 0) {
+                    if (((Person *)person)->professionalism < 5) {
+                        if (is_favourite_club((Person *)person, ((Person *)person)->club) != 0) {
                             variant = random_below(4);
                             if (variant == 0) {
                                 goto L31_l;
                             }
                         }
-                        if (*(s8 *)(person + 91) < 5 && random_below(4) != 0) {
+                        if (((Person *)person)->professionalism < 5 && random_below(4) != 0) {
                             variant = 1;
                             goto L31_l;
                         }
                     }
-                    if (*(s8 *)(person + 91) > 15 && random_below(4) != 0) {
+                    if (((Person *)person)->professionalism > 15 && random_below(4) != 0) {
                         variant = 2;
                     } else {
                         variant = 3;
@@ -54,8 +54,8 @@ void post_friction_news(s32 person, s32 other, s8 kind)
                 }
             } else {
                 if (kind == 2) {
-                    if (*(s8 *)(person + 91) > 15) {
-                        if (*(s8 *)(other + 91) < 5) {
+                    if (((Person *)person)->professionalism > 15) {
+                        if (((Person *)other)->professionalism < 5) {
                             variant = 0;
                             goto L31_l;
                         }
@@ -76,7 +76,7 @@ void post_friction_news(s32 person, s32 other, s8 kind)
         L31_l:;
             ;
             ((NewsObject *)&message)->set_value(9, variant);
-            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, (Club *)*(s32 *)(person + 57));
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, ((Person *)person)->club);
         }
     }
 }

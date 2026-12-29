@@ -37,6 +37,6 @@ fn_007ccb00::~fn_007ccb00()
     edi_val = (char *)*(u32 *)((u8 *)self + 0x08);
     if (edi_val != 0) {
         ((T *)edi_val)->fn_0049f450();
-        delete_object((s32)(void *)edi_val);
+        delete_object((s32)edi_val);
     }
 }

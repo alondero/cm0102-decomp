@@ -27,19 +27,19 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
     count = 0;
     min_games = 25;
     if (sort_mode == 0) {
-        here::fn_00945333(*(s32 *)this, this->field_4, 21, (u32)compare_attacking_rating);
+        here::fn_00945333(this->field_0, this->field_4, 21, (u32)compare_attacking_rating);
     } else if (sort_mode == 1) {
-        here::fn_00945333(*(s32 *)this, this->field_4, 21, (u32)compare_attacking_rating_zipdir);
+        here::fn_00945333(this->field_0, this->field_4, 21, (u32)compare_attacking_rating_zipdir);
     } else if (sort_mode == 2) {
-        here::fn_00945333(*(s32 *)this, this->field_4, 21, (u32)compare_ability_rating);
+        here::fn_00945333(this->field_0, this->field_4, 21, (u32)compare_ability_rating);
     } else if (sort_mode == 3) {
-        here::fn_00945333(*(s32 *)this, this->field_4, 21, (u32)compare_reputation_rating);
+        here::fn_00945333(this->field_0, this->field_4, 21, (u32)compare_reputation_rating);
     } else if (sort_mode == 4) {
-        here::fn_00945333(*(s32 *)this, this->field_4, 21, (u32)compare_average_ratings_zipdir);
+        here::fn_00945333(this->field_0, this->field_4, 21, (u32)compare_average_ratings_zipdir);
     } else {
         found = 0;
         if (sort_mode == 5) {
-            here::fn_00945333(*(s32 *)this, this->field_4, 21, (u32)compare_character_rating);
+            here::fn_00945333(this->field_0, this->field_4, 21, (u32)compare_character_rating);
         } else {
             goto L21_l;
         }
@@ -55,7 +55,7 @@ L21_l:;
             while (1) {
                 if (found < wanted) {
                     if (i < this->field_4) {
-                        entry = *(s32 *)this + offset;
+                        entry = this->field_0 + offset;
                         if (*(s8 *)(entry + 14) >= (s16)min_games) {
                             chosen = (s32 *)out;
                             for (j = 0; j < wanted; j = j + 1, chosen = chosen + 1) {
@@ -70,7 +70,7 @@ L21_l:;
                                         nation = club->nation;
                                         if (nation != 0) {
                                             continent_of_nation = nation->continent;
-                                            if (continent_of_nation == 0 || *(s32 *)continent_of_nation != continent) {
+                                            if (continent_of_nation == 0 || continent_of_nation->id != continent) {
                                                 goto L46_l;
                                             }
                                         } else {
@@ -98,7 +98,7 @@ L21_l:;
                                 item = excluded->next_item();
                                 if (item != 0) {
                                     do {
-                                        if (*(s32 *)*(s32 *)item == *(s32 *)(offset + *(s32 *)this)) {
+                                        if (*(s32 *)*(s32 *)item == *(s32 *)(offset + this->field_0)) {
                                             goto L46_l;
                                         }
                                         item = excluded->next_item();
@@ -106,7 +106,7 @@ L21_l:;
                                 }
                             }
                             found++;
-                            *out_slot = offset + *(s32 *)this;
+                            *out_slot = offset + this->field_0;
                             out_slot++;
                         }
                     L46_l:;

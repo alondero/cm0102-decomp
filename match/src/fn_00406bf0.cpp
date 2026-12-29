@@ -30,8 +30,8 @@ fn_00406bf0_00406e40::fn_00406bf0_00406e40(s16 year, s32 id)
                     if (((League *)self)->clear_table(0) == 0) {
                         REPORT_ERROR(arg_second_source, 98);
                     } else {
-                        s32 compstats = (u32)(new fn_0049ee70(self));
-                        *(s32 *)(self + 8) = compstats;
+                        CompStats *compstats = (CompStats *)new fn_0049ee70(self);
+                        *(s32 *)(self + 8) = (s32)compstats;
                         if (compstats == 0) {
                             REPORT_ERROR(arg_second_source, 105);
                         } else {

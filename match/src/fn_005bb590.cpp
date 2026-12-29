@@ -2,10 +2,10 @@
 
 FraFirst *FraFirst::delete_this_2(u32 flags)
 {
-    u32 self = (u32)this;
-    ((FraFirst *)self)->reset_fra_first_base_b();
+    FraFirst *self = this;
+    self->reset_fra_first_base_b();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (FraFirst *)self;
+    return self;
 }

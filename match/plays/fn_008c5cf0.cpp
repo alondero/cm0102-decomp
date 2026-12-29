@@ -7,22 +7,22 @@ u32 TransferManager::find_offers_for_player(Person *person, LinkedList *out_list
     s8 own_stage;
     s32 count;
     s32 entry;
-    s32 other_offer;
+    TransferOffer *other_offer;
     s8 stage;
-    s32 person_id;
+    Club *person_id;
     LinkedList *linked_offers;
     s32 offer_count;
     s32 i;
     s32 offer;
-    person_id = *(s32 *)person;
-    if (person != 0 && person_id >= person_count) {
+    person_id = (Club *)person->id;
+    if (person != 0 && (s32)person_id >= person_count) {
         return 0;
     }
     offer_count = this->offer_total;
-    offer_slot = (s32 *)*(s32 *)this;
+    offer_slot = (s32 *)this->field_0;
     for (i = 0; i < offer_count; i = i + 1, offer_slot = offer_slot + 1) {
         offer = *offer_slot;
-        if (offer != 0 && *(s32 *)(offer + 12) == person_id) {
+        if (offer != 0 && *(s32 *)(offer + 12) == (s32)person_id) {
             found = *offer_slot;
             if (found == 0) {
                 break;
@@ -35,10 +35,10 @@ u32 TransferManager::find_offers_for_player(Person *person, LinkedList *out_list
                 count = 0;
                 if (entry != 0) {
                     do {
-                        other_offer = ((s32 *)*(s32 *)this)[*(s32 *)entry];
-                        if (other_offer != 0 && *(s32 *)(other_offer + 12) == person_id) {
+                        other_offer = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)entry];
+                        if (other_offer != 0 && other_offer->person_id == person_id) {
                             if (include_dead == 0) {
-                                stage = *(s8 *)(other_offer + 44);
+                                stage = other_offer->status;
                                 if (stage != 2 && stage != 3 && stage != 20) {
                                     if (stage != 15) {
                                         if (stage != 16 && stage != 4) {
@@ -53,7 +53,7 @@ u32 TransferManager::find_offers_for_player(Person *person, LinkedList *out_list
                                 }
                             L23_l:;
                                 ;
-                                if (*(u8 *)(other_offer + 46) >= 3) {
+                                if ((u8)other_offer->refusal_count >= 3) {
                                     goto L27_l;
                                 }
                             }

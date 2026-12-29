@@ -41,7 +41,7 @@ s8 Friendly::update_friendly_day(Date *date, s32 active)
         update_friendly_schedule_day();
         match_list = this->match_list;
         if (match_list != 0) {
-            s16 value = *(s16 *)match_list;
+            s16 value = match_list->field_0;
             match_list->field_a = match_list->field_2;
             if (value > 0) {
                 s32 count = value;
@@ -110,7 +110,7 @@ s8 Friendly::update_friendly_day(Date *date, s32 active)
                         s32 leap_3 = date->leap;
                         *(s32 *)&frame__28 = *(s32 *)date;
                         *(s32 *)((u8 *)&frame__28 + 4) = leap_3;
-                        if (date_later((u32)(u8 *)&frame__28, (u32)&((T *)(value_2 - 12))->fn_0054c8e0(2)) != 0) {
+                        if (date_later((u32)&frame__28, (u32)&((T *)(value_2 - 12))->fn_0054c8e0(2)) != 0) {
                             *(s32 *)value_2 = 0;
                         }
                         value_2 += 25;

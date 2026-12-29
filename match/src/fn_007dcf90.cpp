@@ -9,13 +9,13 @@ fn_007dcf90::fn_007dcf90(s32 file)
 {
     RbArgentina *self = (RbArgentina *)this;
     u8 frame[4];
-    *(s8 *)&self->field_4 = 0;
-    *(s8 *)&self->field_5 = 9;
-    *(s8 *)&self->field_6 = 5;
-    *(s32 *)&self->field_17 = ENGLAND;
-    *(s32 *)&self->field_1b = EUROPE;
-    *(s8 *)&self->field_1f = 9;
-    *(s8 *)&self->field_20 = -1;
-    *(s8 *)&self->field_21 = 1;
-    *(s8 *)&self->field_22 = 0;
+    self->field_4 = 0;
+    self->field_5 = 9;
+    self->field_6 = 5;
+    self->field_17 = ENGLAND;
+    self->field_1b = EUROPE;
+    self->field_1f = 9;
+    self->field_20 = -1;
+    self->field_21 = 1;
+    self->field_22 = 0;
 }

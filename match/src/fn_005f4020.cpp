@@ -8,7 +8,7 @@ s8 League::update_for_date_hol_cup(Date *date, NewsObject2 *news)
     s32 group = 0;
     if (this->is_stage_created == 0 && g_00de1f58->year == this->year && news != 0) {
         choose_dutch_cup_entrants();
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
         if (add_listed_teams_hol_cup() == 0) {
             REPORT_ERROR(hol_cup_source, 548);
             return 0;

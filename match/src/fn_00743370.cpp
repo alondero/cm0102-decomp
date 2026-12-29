@@ -11,7 +11,7 @@ void Media::add_transfer_rumour_reaction(Person *person, Club *club, s8 topic, s
     PersonName *common_name;
     if (person != 0 && person->player != 0 && club != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0) {
         Message message(3023, 0);
-        ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&message)->set_value(0, person->id);
         ((NewsObject *)&message)->set_value(1, person->first_name->id);
         ((NewsObject *)&message)->set_value(2, person->second_name->id);
         common_name = person->common_name;
@@ -20,7 +20,7 @@ void Media::add_transfer_rumour_reaction(Person *person, Club *club, s8 topic, s
         } else {
             ((NewsObject *)&message)->set_value(3, -1);
         }
-        ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&message)->set_value(4, club->id);
         if (person->player->current_reputation > 0x109a) {
             if (person->ambition > 15 && person->temperament < 6) {
                 value_3 = 1;

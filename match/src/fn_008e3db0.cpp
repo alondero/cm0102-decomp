@@ -10,13 +10,13 @@ void TransferManager::post_release_clause_news(Person *person, Competition *comp
             s8 club_count_2 = collect_clubs_for_person(person, 10, (u32)clubs_2, 20);
             if (club_count_2 != 0) {
                 Message news(4031, 0);
-                ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+                ((NewsObject *)&news)->set_value(0, person->id);
                 ((NewsObject *)&news)->set_value(1, person->first_name->id);
                 ((NewsObject *)&news)->set_value(2, person->second_name->id);
                 ((NewsObject *)&news)->set_value(3, person->common_name->id);
                 s32 own_club = (s32)club_of(person);
                 ((NewsObject *)&news)->set_value(4, *(s32 *)own_club);
-                ((NewsObject *)&news)->set_value(5, *(s32 *)competition);
+                ((NewsObject *)&news)->set_value(5, competition->id);
                 ((NewsObject *)&news)->set_value(6, reason);
                 ((NewsObject *)&news)->set_value(7, *(s32 *)(clause + 33));
                 if (club_count_2 > 0) {

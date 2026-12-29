@@ -2,10 +2,10 @@
 
 BraRegBahia *BraRegBahia::delete_self(u32 flags)
 {
-    u32 self = (u32)this;
-    ((BraRegBahia *)self)->destroy_2();
+    BraRegBahia *self = this;
+    self->destroy_2();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (BraRegBahia *)self;
+    return self;
 }

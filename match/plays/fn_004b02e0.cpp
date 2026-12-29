@@ -16,7 +16,7 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
     Competition *division;
     division = home_club->division;
     if (division != 0 && division == away_club->division && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)division) == 0) {
-        league = (League *)*(s32 *)(g_00adadfc + *(s32 *)home_club->division * 4);
+        league = (League *)*(s32 *)(g_00adadfc + home_club->division->id * 4);
         if (league != 0) {
             stats = league->stats;
             if (stats != 0) {
@@ -52,7 +52,7 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
                             number_9 = number_8;
                         }
                         double away_position = ((((double)*(u8 *)(away_record + 117) * number_8 + (double)*(u8 *)(away_record + 114) * number_6) + (double)value * number_7) + (double)*(u8 *)(away_record + 116) * number_9) / (((number_9 + number_8) + number_6) + number_7);
-                        if (((V98_0 *)(s32)league)->call() == 0) {
+                        if (((V98_0 *)league)->call() == 0) {
                             double number_11 = (double)league->team_count * 0.3333333333333333;
                             if (home_position < number_11) {
                                 if (away_position < number_11 && (double)*(u8 *)(home_record + 116) <= away_position && (double)*(u8 *)(away_record + 116) <= home_position) {
@@ -60,7 +60,7 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
                                 }
                             }
                         }
-                        if (((V98_0 *)(s32)league)->call() != 0) {
+                        if (((V98_0 *)league)->call() != 0) {
                             double number_12 = (double)league->team_count * 0.2 + (double)league->field_be;
                             if (home_position <= number_12) {
                                 if (away_position <= number_12 && (double)*(u8 *)(home_record + 116) <= away_position && (double)*(u8 *)(away_record + 116) <= home_position) {
@@ -68,7 +68,7 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
                                 }
                             }
                         }
-                        if (((V98_0 *)(s32)league)->call() != 0) {
+                        if (((V98_0 *)league)->call() != 0) {
                             s8 value_5 = league->field_bf;
                             if (value_5 != 0) {
                                 double number_13 = ((double)league->team_count * 0.2 + (double)league->field_be) + (double)value_5;

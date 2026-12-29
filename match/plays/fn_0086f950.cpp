@@ -23,24 +23,24 @@ u32 StaffRecords::find_manager_of_month(s32 competition_id)
         REPORT_ERROR(staff_records_source, 0x104e);
         return 0;
     }
-    s32 best = 0;
+    Person *best = 0;
     if (league->team_count > 0) {
         best = 0;
         s32 offset = 0;
         s32 best_points = 0;
         while (1) {
-            s32 club = *(s32 *)(offset * 59 + (s32)league->table_entries);
-            s32 manager = *(s32 *)(club + 207);
-            if (manager != value && *(s32 *)(manager + 57) != value) {
+            Club *club = (Club *)*(s32 *)(offset * 59 + (s32)league->table_entries);
+            Person *manager = club->manager;
+            if ((s32)manager != value && (s32)manager->club != value) {
                 s32 value_2 = ((T *)&game_date)->fn_0054cab0((u32)frame.text_2, 2);
-                person = (Person *)*(s32 *)(club + 207);
+                person = club->manager;
                 *(Words2 *)(s32)frame.text = *(Words2 *)value_2;
                 if (date_earlier((u32)frame.text, (s32)&person->joined_club) == 0) {
                     s32 record = get_staff_record(person, 1);
                     if (record != 0) {
                         s32 points = *(s32 *)(record + 206);
                         if (points > best_points) {
-                            best = *(s32 *)(club + 207);
+                            best = club->manager;
                             best_points = points;
                         }
                     }
@@ -53,5 +53,5 @@ u32 StaffRecords::find_manager_of_month(s32 competition_id)
             value = 0;
         }
     }
-    return best;
+    return (s32)best;
 }

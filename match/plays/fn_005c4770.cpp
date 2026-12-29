@@ -82,7 +82,7 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
                     *(s32 *)frame.text_3 = 0;
                     frame.text_3[4] = 0;
                     frame.text_3[5] = -1;
-                    *(s32 *)&frame.text_3[6] = *(s32 *)club_b;
+                    *(s32 *)&frame.text_3[6] = club_b->id;
                     *(s32 *)&frame.text_3[10] = 0;
                     *(s32 *)&frame.text_3[14] = 0;
                     *(s32 *)&frame.text_3[18] = 0;

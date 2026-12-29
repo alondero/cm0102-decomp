@@ -46,7 +46,7 @@ void SweSecond::build_second_promotion_playoff()
             if (nation != 0) {
                 division = club->division;
                 if (division != 0) {
-                    if (*(s32 *)division == SWEDISH_LOWER_DIVISION && *(s32 *)nation == SWEDEN) {
+                    if (division->id == SWEDISH_LOWER_DIVISION && nation->id == SWEDEN) {
                         *(s32 *)((u32)*(u8 (*)[48])(s32)&whole_frame[283] + (s16)count++ * 4) = (s32)club;
                         if ((s16)count == 400) {
                             value_2 = 2;
@@ -97,9 +97,9 @@ void SweSecond::build_second_promotion_playoff()
                 group++;
                 value_5 = (u8)group;
             } while (group < 5);
-            s32 fixtures = ((V3c_0 *)(s32)this)->call(6, (u32)&whole_frame[7], (u32)&whole_frame[1], 0);
-            s32 cup_round = (u32)(new fn_00522e00((s32)this, 18, (u32)(*(u8 (*)[56])(s32)&whole_frame[8] + 4), whole_frame[7], (s32)this->competition, fixtures, this->year, 6, 1, whole_frame[1], 20, 0, 0, 0, (u32)*(u8 (*)[20])(s32)&whole_frame[2]));
-            *(s32 *)(this->stages + 24) = cup_round;
+            s32 fixtures = ((V3c_0 *)this)->call(6, (u32)&whole_frame[7], (u32)&whole_frame[1], 0);
+            Cup *cup_round = (Cup *)new fn_00522e00((s32)this, 18, (u32)(*(u8 (*)[56])(s32)&whole_frame[8] + 4), whole_frame[7], (s32)this->competition, fixtures, this->year, 6, 1, whole_frame[1], 20, 0, 0, 0, (u32)*(u8 (*)[20])(s32)&whole_frame[2]);
+            *(s32 *)(this->stages + 24) = (s32)cup_round;
             round = (Cup *)*(s32 *)(this->stages + 24);
             if (round == 0) {
                 REPORT_ERROR(swe_second_source, 831);

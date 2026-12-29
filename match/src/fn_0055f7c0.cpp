@@ -2,27 +2,27 @@
 
 void Display::reset_screen(s32 destroy_items)
 {
-    s32 self = (s32)this;
+    Display *self = this;
     char file_type[256];
     char file_name[256];
     char *text;
-    s32 value = *(s32 *)(self + 0x12f555);
-    *(s16 *)(self + 0x12f4ff) = -1;
-    *(s8 *)(self + 0x12f4fe) = 0;
+    s32 value = self->field_12f555;
+    self->hotkey_result = -1;
+    self->hotkey = 0;
     if (value == 0 && destroy_items != 0) {
         s16 index = 0;
-        if (*(s16 *)(self + 0x12e99e) > 0) {
+        if (self->area_count > 0) {
             do {
-                ((Area *)(index * 3057 + self + 4))->free_saved_images();
+                ((Area *)(index * 3057 + (s32)self + 4))->free_saved_images();
                 index++;
-            } while (index < *(s16 *)(self + 0x12e99e));
+            } while (index < self->area_count);
         }
         s16 widget_index = 0;
-        if (*(s16 *)(self + 0x12e9a0) > 0) {
+        if (self->widget_count > 0) {
             do {
-                ((Display *)(self + widget_index * 396 + 0xba95e))->release_images();
+                ((Display *)((s32)self + widget_index * 396 + 0xba95e))->release_images();
                 widget_index++;
-            } while (widget_index < *(s16 *)(self + 0x12e9a0));
+            } while (widget_index < self->widget_count);
         }
     }
     u32 value_2 = g_00ae2910;
@@ -37,31 +37,31 @@ void Display::reset_screen(s32 destroy_items)
         *(s8 *)*(s32 *)&outgoing_packet_buffer = 2;
         g_00ae290c++;
     }
-    text = (char *)*(s32 *)(self + 0x12f521);
-    *(s32 *)self = 0;
-    *(s16 *)(self + 0x12f4f6) = 0;
-    *(s16 *)(self + 0x12f4f8) = 0;
-    *(s16 *)(self + 0x12e9a0) = 0;
-    *(s16 *)(self + 0x12e99e) = 0;
-    *(s16 *)(self + 0x12f52d) = -1;
-    *(s16 *)(self + 0x12f52f) = -1;
-    *(s16 *)(self + 0x12f531) = -1;
-    *(s32 *)(self + 0x12f545) = 0;
-    *(s32 *)(self + 0x12f509) = 0;
-    *(s32 *)(self + 0x12f50d) = 0;
-    *(s32 *)(self + 0x12f511) = 0;
-    *(s32 *)(self + 0x12f515) = 0;
-    *(s32 *)(self + 0x12f519) = 0;
-    *(s32 *)(self + 0x12f51d) = 0;
-    *(s32 *)(self + 0x12f549) = 0;
-    *(s32 *)(self + 0x12f54d) = 0;
-    *(s16 *)(self + 0x12f533) = -1;
-    *(s32 *)(self + 0x12f551) = 0;
-    *(s32 *)(self + 0x12f555) = 0;
-    *(s32 *)(self + 0x12f4fa) = 0;
+    text = self->drag_background;
+    self->field_0 = 0;
+    self->area_order_count = 0;
+    self->widget_order_count = 0;
+    self->widget_count = 0;
+    self->area_count = 0;
+    self->field_12f52d = -1;
+    self->field_12f52f = -1;
+    self->field_12f531 = -1;
+    self->is_drawn = 0;
+    self->field_12f509 = 0;
+    self->field_12f50d = 0;
+    self->field_12f511 = 0;
+    self->field_12f515 = 0;
+    self->field_12f519 = 0;
+    self->field_12f51d = 0;
+    self->field_12f549 = 0;
+    self->field_12f54d = 0;
+    self->field_12f533 = -1;
+    self->field_12f551 = 0;
+    self->field_12f555 = 0;
+    self->field_12f4fa = 0;
     if (text != 0) {
         free_image(text);
-        *(s32 *)(self + 0x12f521) = 0;
+        self->drag_background = 0;
     }
-    *(s32 *)(self + 0x12f545) = 0;
+    self->is_drawn = 0;
 }

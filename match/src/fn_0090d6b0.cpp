@@ -34,7 +34,7 @@ u32 VirtualStaff::remove_fixture_squads(Preferences *fixture)
         home_entry = (Person **)((s32)match->favourite_staff[0] + 215);
         for (s32 home_left = 50; home_left != 0; home_left--) {
             home_player = *home_entry;
-            if (home_player != 0 && *(s32 *)home_player >= person_count) {
+            if (home_player != 0 && home_player->id >= person_count) {
                 tactics_manager->remove_player_from_tactics((Club *)match->favourite_staff[0], home_player, 1, 1);
                 tactics_manager->remove_player_from_tactics((Club *)match->favourite_staff[0], *home_entry, 0, 1);
                 *home_entry = 0;
@@ -46,7 +46,7 @@ u32 VirtualStaff::remove_fixture_squads(Preferences *fixture)
         away_entry = (Person **)((s32)match->favourite_staff[1] + 215);
         for (s32 away_left = 50; away_left != 0; away_left--) {
             away_player = *away_entry;
-            if (away_player != 0 && *(s32 *)away_player >= person_count) {
+            if (away_player != 0 && away_player->id >= person_count) {
                 tactics_manager->remove_player_from_tactics((Club *)match->favourite_staff[1], away_player, 1, 1);
                 tactics_manager->remove_player_from_tactics((Club *)match->favourite_staff[1], *away_entry, 0, 1);
                 *away_entry = 0;

@@ -7,7 +7,7 @@ u32 SweSecond::set_up_rules_2()
     u8 *base;
     u8 *vtable;
     base = (u8 *)self;
-    vtable = (u8 *)(*(u8 **)base);
+    vtable = *(u8 **)base;
     *(u16 *)(base + 60) = 2;
     base[0xc2] = 3;
     base[0xc3] = 1;
@@ -20,7 +20,7 @@ u32 SweSecond::set_up_rules_2()
     base[0xbf] = 1;
     base[0xc0] = 1;
     base[0xc1] = 2;
-    *(u32 *)(base + 28) = *(u32 *)&SWEDISH_FIRST_DIVISION;
+    *(u32 *)(base + 28) = SWEDISH_FIRST_DIVISION;
     *(u32 *)(base + 32) = 0xffffffffu;
     *(u16 *)(base + 217) = 0x42;
     *(u32 *)(base + 186) = ((V3c_0 *)self)->call(-1, (void *)(base + 169), (void *)(base + 58), 0);

@@ -29,7 +29,7 @@ u32 SweCup::collect_swe_cup_clubs()
     top_club = clubs;
     for (s32 i = 0; i < club_count; i = i + 1, top_club = top_club + 1) {
         division = top_club->division;
-        if (division != 0 && *(s32 *)division == SWEDISH_SECOND_DIVISION) {
+        if (division != 0 && division->id == SWEDISH_SECOND_DIVISION) {
             count++;
             ((s32 *)this->entrant_clubs)[count - 1] = (s32)top_club;
         }
@@ -37,9 +37,9 @@ u32 SweCup::collect_swe_cup_clubs()
     club = clubs;
     for (s32 j = 0; j < club_count; j = j + 1, club = club + 1) {
         nation = club->nation;
-        if (nation != 0 && *(s32 *)nation == SWEDEN) {
+        if (nation != 0 && nation->id == SWEDEN) {
             club_division = club->division;
-            if (club_division != 0 && *(s32 *)club_division == SWEDISH_LOWER_DIVISION && count < this->entrant_count - 30) {
+            if (club_division != 0 && club_division->id == SWEDISH_LOWER_DIVISION && count < this->entrant_count - 30) {
                 count++;
                 ((s32 *)this->entrant_clubs)[count - 1] = (s32)club;
             }
@@ -48,7 +48,7 @@ u32 SweCup::collect_swe_cup_clubs()
     other_club = clubs;
     for (s32 k = 0; k < club_count; k = k + 1, other_club = other_club + 1) {
         other_division = other_club->division;
-        if (other_division != 0 && *(s32 *)other_division == SWEDISH_FIRST_DIVISION && count < this->entrant_count) {
+        if (other_division != 0 && other_division->id == SWEDISH_FIRST_DIVISION && count < this->entrant_count) {
             count++;
             ((s32 *)this->entrant_clubs)[count - 1] = (s32)other_club;
         }
@@ -57,7 +57,7 @@ u32 SweCup::collect_swe_cup_clubs()
     last_club = clubs;
     for (s32 m = 0; m < club_count; m = m + 1, last_club = last_club + 1) {
         last_division = last_club->division;
-        if (last_division != 0 && *(s32 *)last_division == SWEDISH_PREMIER_DIVISION && count < this->entrant_count) {
+        if (last_division != 0 && last_division->id == SWEDISH_PREMIER_DIVISION && count < this->entrant_count) {
             count++;
             ((s32 *)this->entrant_clubs)[count - 1] = (s32)last_club;
         }
@@ -87,9 +87,9 @@ u32 SweCup::collect_swe_cup_clubs()
                 if (source >= this->entrant_count) {
                     break;
                 }
-                s32 entry = ((s32 *)this->entrant_clubs)[source];
+                Club *entry = (Club *)((s32 *)this->entrant_clubs)[source];
                 if (entry != 0) {
-                    *(s32 *)(grouped + offset * 4 + taken++ * 4) = entry;
+                    *(s32 *)(grouped + offset * 4 + taken++ * 4) = (s32)entry;
                     ((s32 *)this->entrant_clubs)[source] = 0;
                 }
                 source++;

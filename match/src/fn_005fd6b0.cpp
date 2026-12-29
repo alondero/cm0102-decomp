@@ -3,7 +3,7 @@
 u32 HumanManager::is_second_option_set(Person *person, s32 blocked_out)
 {
     if (blocked_out != 0) {
-        *(s32 *)blocked_out = 0;
+        ((Person *)blocked_out)->id = 0;
     }
     if (person == 0) {
         person = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
@@ -21,14 +21,14 @@ u32 HumanManager::is_second_option_set(Person *person, s32 blocked_out)
             return 0;
         }
     }
-    s32 value = *(s32 *)person - person_count + 16;
+    s32 value = person->id - person_count + 16;
     if (value >= 0 && value <= this->manager_count - 1) {
         s32 national_job_nation = (s32)person->national_job_nation;
         if (national_job_nation == 0 || *(s32 *)(*(s32 *)(national_job_nation + 83) + 136) >= 400) {
-            return *(s8 *)(value * 0xa6ef + *(s32 *)this + 0x9a06) != 0;
+            return *(s8 *)(value * 0xa6ef + this->field_0 + 0x9a06) != 0;
         }
         if (blocked_out != 0) {
-            *(s32 *)blocked_out = 1;
+            ((Person *)blocked_out)->id = 1;
             return 0;
         }
     } else {

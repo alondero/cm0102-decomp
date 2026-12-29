@@ -22,7 +22,7 @@ void TransferManager::post_agreed_date_news(TransferOffer *offer, s32 move_date)
     s8 club_count_2 = collect_interested_clubs(offer, 15, (u32)clubs_2, 30);
     if (club_count_2 != 0) {
         Message news(4019, 0);
-        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(0, person->id);
         ((NewsObject *)&news)->set_value(1, person->first_name->id);
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
@@ -48,7 +48,7 @@ void TransferManager::post_agreed_date_news(TransferOffer *offer, s32 move_date)
                 do {
                     exchange_person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110);
                     if (exchange_count < 3) {
-                        ((NewsObject *)&news)->set_value(value_index, *(s32 *)exchange_person);
+                        ((NewsObject *)&news)->set_value(value_index, exchange_person->id);
                         ((NewsObject *)&news)->set_value((s8)(value_index + 1), exchange_person->first_name->id);
                         ((NewsObject *)&news)->set_value((s8)(value_index + 2), exchange_person->second_name->id);
                         s8 value_2 = value_index + 4;

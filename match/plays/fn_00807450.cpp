@@ -145,15 +145,15 @@ u32 SearchFilters::does_person_pass_filters(s32 a1)
             }
             if ((v57 & 8) != 0) {
                 v62 = v9->second_nation;
-                if (v62 == 0 || *(s32 *)v62 != PAYS_BASQUE) {
+                if (v62 == 0 || v62->id != PAYS_BASQUE) {
                     goto L217_l;
                 }
             }
             if ((v57 & 16) != 0) {
                 v61 = v9->nation;
-                if (v61 == 0 || *(s32 *)v61 != *(s32 *)(self + 24)) {
+                if (v61 == 0 || v61->id != *(s32 *)(self + 24)) {
                     v60 = v9->second_nation;
-                    if (v60 == 0 || *(s32 *)v60 != *(s32 *)(self + 24)) {
+                    if (v60 == 0 || v60->id != *(s32 *)(self + 24)) {
                         goto L217_l;
                     }
                 }
@@ -168,7 +168,7 @@ u32 SearchFilters::does_person_pass_filters(s32 a1)
                 }
             }
             v55 = (s32)v17->national_job_nation;
-            if (v55 != 0 && v9->player != 0 && (v56 != 0 && *(s32 *)&o_frame_0 == *(s32 *)(v55 + 83) && ((T *)competition_manager)->fn_0076d9b0((s32)v9, (s32)v17) == 0 || (*(s32 *)self & 16) != 0 && *(s32 *)(self + 24) == *(s32 *)*(s32 *)v17->national_job_nation->code && ((T *)competition_manager)->fn_0076d9b0((s32)v9, (s32)v17) == 0)) {
+            if (v55 != 0 && v9->player != 0 && (v56 != 0 && *(s32 *)&o_frame_0 == *(s32 *)(v55 + 83) && ((T *)competition_manager)->fn_0076d9b0((s32)v9, (s32)v17) == 0 || (*(s32 *)self & 16) != 0 && *(s32 *)(self + 24) == ((Nation *)*(s32 *)v17->national_job_nation->code)->id && ((T *)competition_manager)->fn_0076d9b0((s32)v9, (s32)v17) == 0)) {
                 goto L217_l;
             }
         }
@@ -222,7 +222,7 @@ u32 SearchFilters::does_person_pass_filters(s32 a1)
             }
         L100_l:;
             ;
-            if ((v46 & 0x200000) != 0 && v47 != v50 || (v46 & 0x400000) != 0 && v47 == v50 || (v46 & 0x800000) != 0 && (v47 == 0 || *(s32 *)v47 != *(s32 *)(self + 30)) || (v46 & 0x1000000) != 0 && (v47 == 0 || v47->actual_region != *(s8 *)(self + 34))) {
+            if ((v46 & 0x200000) != 0 && v47 != v50 || (v46 & 0x400000) != 0 && v47 == v50 || (v46 & 0x800000) != 0 && (v47 == 0 || v47->id != *(s32 *)(self + 30)) || (v46 & 0x1000000) != 0 && (v47 == 0 || v47->actual_region != *(s8 *)(self + 34))) {
                 goto L217_l;
             }
         }

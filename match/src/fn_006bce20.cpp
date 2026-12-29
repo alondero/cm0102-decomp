@@ -2,24 +2,24 @@
 
 u32 MatchEng::can_player_be_targeted(MatchPl *object, u32 first, u32 second)
 {
-    u32 self = (u32)this;
+    MatchEng *self = this;
     if (object) {
-        if (*(u8 *)&object->pitch_column == (u8)first && *(u8 *)&object->pitch_row == (u8)second) {
+        if ((u8)object->pitch_column == (u8)first && (u8)object->pitch_row == (u8)second) {
             return 0;
         }
-        if ((s8)*(u8 *)&object->busy_ticks >= 2) {
+        if ((s8)object->busy_ticks >= 2) {
             return 0;
         }
-        if ((u32)object == *(u32 *)(self + 0xf582u)) {
+        if (object == self->ball_carrier) {
             return 0;
         }
-        if ((u32)object == *(u32 *)(self + 0xf57au)) {
+        if (object == self->delivery_target) {
             return 0;
         }
         if (!object->get_marking_attribute()) {
             return 0;
         }
-        if (*(u8 *)(self + 0x8eb2u)) {
+        if (self->restart_type) {
             goto done_l;
         }
         return 1;

@@ -32,7 +32,7 @@ fn_005e0660_005e0840::fn_005e0660_005e0840(s16 year, s32 competition)
         if (((Goldcup *)self)->set_up_rules_2() == 0) {
             REPORT_ERROR(goldcup_source, 86);
         } else {
-            comp_stats = (CompStats *)(u32)(new fn_0049ee70(self));
+            comp_stats = (CompStats *)new fn_0049ee70(self);
             *(s32 *)(self + 8) = (s32)comp_stats;
             if (comp_stats == 0) REPORT_ERROR(goldcup_source, 93);
         }

@@ -43,11 +43,11 @@ void GreSuper::start_new_season_2()
         REPORT_ERROR(gre_super_source, 310);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(gre_super_source, 317);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(gre_super_source, 324);
         return;
     }

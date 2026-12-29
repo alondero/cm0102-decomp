@@ -35,7 +35,7 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
     } frame;
     char frame__40[40];
     s32 value_4;
-    s32 value_5;
+    Club *value_5;
     s32 page_value;
     s32 unused_6;
     s32 value_6;
@@ -197,7 +197,7 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
     screens.draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
     team_count = stage->team_count;
     top_3 = top + 40;
-    if (team_count <= 8 && stage->field_3c > 0 && *(s32 *)stage->competition != AMERICAN_MAJOR_LEAGUE) {
+    if (team_count <= 8 && stage->field_3c > 0 && stage->competition->id != AMERICAN_MAJOR_LEAGUE) {
         columns_2 = team_count + 1;
         if (*(s8 *)((s32)stage + 190) != 0 || ((Bits0_1 *)((s32)stage + 217))->field != 0) {
             columns_2 = team_count + 2;
@@ -287,7 +287,7 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
         ;
         team_entry = ((WcAsiaLeague *)stage)->get_team_entry(j);
         value_12 = stage->field_3c;
-        value_5 = *(s32 *)team_entry;
+        value_5 = (Club *)*(s32 *)team_entry;
         if (value_12 != 0) {
             ((SearchEditSession *)&screens)->add_button(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, format_ordinal(j + 1, 3), 7, team_entry);
         } else {
@@ -317,7 +317,7 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
         }
     L103_l:;
         ;
-        club_3 = (Club *)value_5;
+        club_3 = value_5;
         if (is_managed_by_human(club_3, 0, 1, 0, 0) != 0) {
             ((SearchEditSession *)&screens)->add_button(table, 2, row_2, 1, 0, 1, 3, yellow_colour, club_3->short_name, 2005, (s32)club_3);
         } else {
@@ -329,7 +329,7 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
                 ((SearchEditSession *)&screens)->add_button(table, 3, row_2, 1, 0, 12, 2, orange_colour, club_3->nation->code, 2005, (s32)get_national_team(nation));
             }
         }
-        if (*(s32 *)stage->competition == POLISH_FIRST_DIVISION && stage->group_index == 1) {
+        if (stage->competition->id == POLISH_FIRST_DIVISION && stage->group_index == 1) {
             if (record_filter == 0) {
                 print_to_text(text_buffer, number_format, *(s8 *)(team_entry + 17) + 14);
             } else {
@@ -357,15 +357,15 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
     if (value_4 != 0) {
         if (page_value_3 == 0) {
             kind = page_value;
-            value_10 = ((V3c_0 *)(s32)comp)->call(kind, (u32)&frame.value, (u32)&frame.value_2, (u32)&frame.value_3);
+            value_10 = ((V3c_0 *)comp)->call(kind, (u32)&frame.value, (u32)&frame.value_2, (u32)&frame.value_3);
             Date date_2(*(s16 *)value_10, (s16)(*(s16 *)(value_10 + 2) + comp->season_year));
             ((ClubRecords2 *)&date_2)->copy_date(&((T *)&date_2)->fn_0054cab0(1));
             Date date_3(*(s16 *)(frame.value * 65 + value_10 - 65), (s16)(*(s16 *)(frame.value * 65 + value_10 - 63) + comp->season_year));
             ((ClubRecords2 *)&date_3)->copy_date(&((T *)&date_3)->fn_0054c770(3));
             free_memory(value_10);
-            page_value_3 = (LinkedList *)(u32)(new fn_0068d020());
+            page_value_3 = (LinkedList *)new fn_0068d020();
             screens.set_page_value(5, (s32)page_value_3, 0);
-            fixture_manager->collect_club_fixtures(*(s32 *)&date_2, *(s32 *)&date_2.year, *(s32 *)&date_3, *(s32 *)&date_3.year, -1, page_value_3, *(s32 *)comp->competition, kind, -1);
+            fixture_manager->collect_club_fixtures(*(s32 *)&date_2, *(s32 *)&date_2.year, *(s32 *)&date_3, *(s32 *)&date_3.year, -1, page_value_3, comp->competition->id, kind, -1);
         }
         columns = (bottom - top_2) / here::fn_005e5cd0(2);
         table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, top_2, 780, bottom, 6, (u32)frame.row_data_2, columns, 0, 1, 0, -1);
@@ -376,7 +376,7 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
             do {
                 if (*(s8 *)(item + 67) != -2 && *(s8 *)(item + 68) != -3) {
                     ;
-                    ((Date *)(u8 *)(u32)&Date(*(s16 *)(item + 42), *(s16 *)(item + 40)))->format_short_numeric_date(text_buffer, 2000, 255);
+                    ((Date *)(u32)&Date(*(s16 *)(item + 42), *(s16 *)(item + 40)))->format_short_numeric_date(text_buffer, 2000, 255);
                     ((SearchEditSession *)&screens)->add_button(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer, 8, item);
                     club_2 = (Club *)*(s32 *)(item + 28);
                     if (is_managed_by_human(club_2, 0, 1, 0, 0) != 0) {

@@ -13,10 +13,10 @@ fn_0085e410::fn_0085e410()
     StaffContracts *self = (StaffContracts *)this;
     self->club_index = (Club *)0xffffffffu;
     self->field_4a = (Person *)0xffffffffu;
-    *(u8 *)&self->field_49 = 0;
-    *(u16 *)&self->field_3b = 0;
-    *(u8 *)&self->flags = 0;
-    *(u32 *)&self->concerns = 0;
-    *(u32 *)&self->field_45 = 0;
-    *(u32 *)&self->field_8 = 0;
+    self->field_49 = 0;
+    self->field_3b = 0;
+    self->flags = 0;
+    self->concerns = 0;
+    self->field_45 = 0;
+    self->field_8 = 0;
 }

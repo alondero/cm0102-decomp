@@ -8,7 +8,7 @@ void before() {}
 fn_005b91c0_005b9460::fn_005b91c0_005b9460(s16 year)
     : fn_00682200_00682300()
 {
-    s32 self = (s32)this;
+    League *self = (League *)this;
     Club *club[72];
     u8 frame[4];
     char *club_list;
@@ -16,19 +16,19 @@ fn_005b91c0_005b9460::fn_005b91c0_005b9460(s16 year)
     Competition *reserve_division;
     Competition *division;
     Competition *competitions_2;
-    *(s16 *)(self + 64) = year;
+    self->year = year;
     s32 competition_id = FRENCH_CFA;
     competitions_2 = competitions;
     s16 count = 0;
     s16 value = 0;
     s16 count_2 = 0;
     s32 offset = competition_id * 3;
-    *(s32 *)(self + 44) = 0;
-    s32 league_table = offset * 36 + (s32)competitions_2 - competition_id;
-    *(s8 *)(self + 80) = -1;
-    *(s32 *)(self + 4) = league_table;
-    *(s8 *)(self + 68) = -1;
-    *(s32 *)(self + 48) = -1;
+    self->stage = 0;
+    Competition *league_table = (Competition *)(offset * 36 + (s32)competitions_2 - competition_id);
+    self->field_50 = -1;
+    self->competition = league_table;
+    self->group_index = -1;
+    self->current_stage = (Club *)-1;
     if (((FraCup *)self)->set_up_rules_2() == 0) {
         REPORT_ERROR(fra_cfa_source, 64);
         return;
@@ -38,11 +38,11 @@ fn_005b91c0_005b9460::fn_005b91c0_005b9460(s16 year)
     for (s32 i = 0; i < value_2; i++) {
         division = clubs_2->division;
         if (division != 0) {
-            s32 value_3 = *(s32 *)division;
+            s32 value_3 = division->id;
             if (value_3 != FRENCH_FIRST_DIVISION && value_3 != FRENCH_SECOND_DIVISION) {
-                if (division != 0 && *(s32 *)division == A_LOWER_DIVISION) {
+                if (division != 0 && division->id == A_LOWER_DIVISION) {
                     reserve_division = clubs_2->reserve_division;
-                    if (reserve_division != 0 && *(s32 *)reserve_division == FRENCH_CFA && count_2 < 34) {
+                    if (reserve_division != 0 && reserve_division->id == FRENCH_CFA && count_2 < 34) {
                         value = count + 1;
                         club[count] = clubs_2;
                         count_2++;
@@ -67,15 +67,15 @@ fn_005b91c0_005b9460::fn_005b91c0_005b9460(s16 year)
     s32 count_3 = 0;
     club_list = (char *)club;
     while (1) {
-        if (((League *)self)->fill_league_clubs(club_list) == 0) {
+        if (self->fill_league_clubs(club_list) == 0) {
             REPORT_ERROR(fra_cfa_source, 100);
             return;
         }
-        if (((League *)self)->make_fixture_list() == 0) {
+        if (self->make_fixture_list() == 0) {
             REPORT_ERROR(fra_cfa_source, 107);
             return;
         }
-        ((League *)self)->free_table(0);
+        self->free_table(0);
         count_3++;
         club_list += 72;
         if (count_3 >= 4) {

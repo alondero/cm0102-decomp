@@ -26,7 +26,7 @@ u32 Friendly::find_friendly_opponent(s32 club, char *entries, s32 count, s8 rang
     s16 value_5;
     s16 value_6;
     s32 item;
-    s32 value_7;
+    LinkedList *value_7;
     s8 count_2;
     s32 value_8;
     if (range_days < 1) {
@@ -68,9 +68,9 @@ u32 Friendly::find_friendly_opponent(s32 club, char *entries, s32 count, s8 rang
                     }
                     count_2++;
                 }
-                value_7 = *(s32 *)(entry + 10);
+                value_7 = (LinkedList *)*(s32 *)(entry + 10);
                 if (value_7 != 0) {
-                    *(s32 *)(value_7 + 10) = *(s32 *)(value_7 + 2);
+                    value_7->field_a = value_7->field_2;
                     item = ((LinkedList *)*(s32 *)(entry + 10))->next_item();
                     if (item != 0) {
                         do {

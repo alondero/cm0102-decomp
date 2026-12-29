@@ -42,7 +42,7 @@ s8 check_newest_managers(ClubRecords2 *last_date)
         screens.run_screen_loop();
         return 1;
     }
-    *(Words2 *)(s32)text = *(Words2 *)(s32)&game_date;
+    *(Words2 *)text = *(Words2 *)&game_date;
     value = *(s32 *)text;
     if ((*(s16 *)&text[2] != *(s16 *)((s32)last_date + 2) || (s16)value != *(s16 *)last_date) && get_free_disk_megabytes(0) >= 25 && here::fn_007a1710() >= 25) {
         for (index = 0; index < 16; index++) {

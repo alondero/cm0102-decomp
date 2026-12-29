@@ -91,7 +91,7 @@ extern "C" s32 fn_0094b3e0(s32 fh, void *buf, s32 cnt)
                     }
                 }
             }
-            bytes_read = q - (char *)buf;
+            bytes_read = (s32)(q - (char *)buf);
         }
         return bytes_read;
     }

@@ -36,11 +36,11 @@ void ShortlistManager::build_club_shortlists()
         }
         contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
         if (club != 0 && contract != 0 && contract->wage == -1) {
-            double wage = ((T *)contract)->calculate_wage((s32)person, (s32)club, 1, ((Bits4_4 *)(s32)&contract->squad_status)->field, 11, 0);
+            double wage = ((T *)contract)->calculate_wage((s32)person, (s32)club, 1, ((Bits4_4 *)&contract->squad_status)->field, 11, 0);
             contract->wage = (s32)wage;
             if (club->nation != 0 && person->nation != club->nation) {
                 s8 rep_band = club->reputation / 500 + 1;
-                if (*(s32 *)club->nation == SOUTH_KOREA) {
+                if (club->nation->id == SOUTH_KOREA) {
                     if ((float)(s32)wage > 1000.0) {
                         contract->wage = (s32)(((float)(s32)wage - 1000.0) * 0.5 + 1000.0);
                     }
@@ -48,8 +48,8 @@ void ShortlistManager::build_club_shortlists()
                         contract->wage = (s32)(((float)contract->wage - 2500.0) * 0.5 + 2500.0);
                     }
                 } else {
-                    if (*(s32 *)club->nation != GERMANY && *(s32 *)club->nation != FRANCE && *(s32 *)club->nation != SCOTLAND && *(s32 *)club->nation != HOLLAND) {
-                        if (*(s32 *)club->nation == SWEDEN) {
+                    if (club->nation->id != GERMANY && club->nation->id != FRANCE && club->nation->id != SCOTLAND && club->nation->id != HOLLAND) {
+                        if (club->nation->id == SWEDEN) {
                             if (club->professional_status != 1) {
                                 if ((float)(s32)wage > 250.0) {
                                     contract->wage = (s32)(((float)(s32)wage - 250.0) * 0.25 + 250.0);
@@ -60,10 +60,10 @@ void ShortlistManager::build_club_shortlists()
                                 }
                             }
                         } else {
-                            if (*(s32 *)club->nation != WALES && *(s32 *)club->nation != FINLAND && *(s32 *)club->nation != REPUBLIC_OF_IRELAND && *(s32 *)club->nation != NORTHERN_IRELAND) {
-                                if (*(s32 *)club->nation != DENMARK && *(s32 *)club->nation != NORWAY) {
-                                    if (*(s32 *)club->nation != BELGIUM && *(s32 *)club->nation != PORTUGAL) {
-                                        if (*(s32 *)club->nation != ENGLAND && *(s32 *)club->nation != ITALY && *(s32 *)club->nation != SPAIN && *(s32 *)club->nation != JAPAN && *(s32 *)club->nation != UNITED_STATES) {
+                            if (club->nation->id != WALES && club->nation->id != FINLAND && club->nation->id != REPUBLIC_OF_IRELAND && club->nation->id != NORTHERN_IRELAND) {
+                                if (club->nation->id != DENMARK && club->nation->id != NORWAY) {
+                                    if (club->nation->id != BELGIUM && club->nation->id != PORTUGAL) {
+                                        if (club->nation->id != ENGLAND && club->nation->id != ITALY && club->nation->id != SPAIN && club->nation->id != JAPAN && club->nation->id != UNITED_STATES) {
                                             if ((float)(s32)wage > 25000.0) {
                                                 contract->wage = (s32)(((float)(s32)wage - 25000.0) * 0.25 + 25000.0);
                                             }

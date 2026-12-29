@@ -22,11 +22,11 @@ s32 HumanManager::swap_squad_order_entries(s8 first_slot, s8 second_slot, s32 ma
     if (value >= 0 && value <= this->manager_count - 1) {
         if (first_slot >= 0 && first_slot < 50 && second_slot >= 0 && second_slot < 50) {
             s32 value_2 = value * 0xa6ef;
-            s8 value_3 = *(s8 *)(*(s32 *)this + value_2 + 0x9a69);
+            s8 value_3 = *(s8 *)(this->field_0 + value_2 + 0x9a69);
             if (value_3 == 1) {
                 value_3 = 0;
             }
-            s32 value_4 = *(s32 *)this + value_3 * 0x1ecd + value_2 + 0x1e05;
+            s32 value_4 = this->field_0 + value_3 * 0x1ecd + value_2 + 0x1e05;
             s32 value_5 = ((s32 *)value_4)[first_slot];
             s32 result_2 = value_4 + second_slot * 4;
             ((s32 *)value_4)[first_slot] = *(s32 *)result_2;

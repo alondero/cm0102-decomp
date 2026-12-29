@@ -41,7 +41,7 @@ void NationalTeams::report_player_performances(Club *team, Preferences *fixture,
             if ((s32)person != zero && (s32)person->club != zero) {
                 s8 i = 0;
                 s32 home_team = (s32)fixture->favourite_staff[0];
-                s32 person_id = *(s32 *)person;
+                s32 person_id = person->id;
                 frame.list_c[0] = zero;
                 s32 side_offset = (s32)team != home_team ? 1573 : 0;
                 while (i < 20) {
@@ -70,7 +70,7 @@ void NationalTeams::report_player_performances(Club *team, Preferences *fixture,
                         if (*(s8 *)(record + 52) != -1) {
                             frame.list_c[0] = frame.list_c[0] | 4;
                         }
-                        if (*(s32 *)(match + 60) == *(s32 *)person->player) {
+                        if (*(s32 *)(match + 60) == person->player->id) {
                             frame.list_c[0] = frame.list_c[0] | 16;
                         }
                         s32 assist_balance = *(u8 *)(record + 35) - *(u8 *)(record + 36);
@@ -128,7 +128,7 @@ void NationalTeams::report_player_performances(Club *team, Preferences *fixture,
                                             if (*(s8 *)(teammate_record + 52) != -1) {
                                                 *(s32 *)flags_slot = *(s32 *)flags_slot | 4;
                                             }
-                                            if (*(s32 *)(match + 60) == *(s32 *)*(s32 *)(*(s32 *)teammate_slot + 97)) {
+                                            if (*(s32 *)(match + 60) == ((Person *)*(s32 *)teammate_slot)->player->id) {
                                                 *(s32 *)flags_slot = *(s32 *)flags_slot | 16;
                                             }
                                             s32 teammate_balance = *(u8 *)(teammate_record + 35) - *(u8 *)(teammate_record + 36);
@@ -177,7 +177,7 @@ void NationalTeams::report_player_performances(Club *team, Preferences *fixture,
                 write_match_record((u32)&held0t20, (NewsObject *)&news, (u32)&frame.count);
                 s8 value_2 = frame.count;
                 if (star_player->club == person->club) {
-                    s32 value_3 = *(s32 *)star_player;
+                    s32 value_3 = star_player->id;
                     frame.count = value_2 + 1;
                     ((NewsObject *)&news)->set_value(value_2, value_3);
                     ((NewsObject *)&news)->set_value(frame.count++, star_player->first_name->id);
@@ -191,7 +191,7 @@ void NationalTeams::report_player_performances(Club *team, Preferences *fixture,
                     ((NewsObject *)&news)->set_value(frame.count++, -1);
                 }
                 ((NewsObject *)&news)->set_value(frame.count++, found);
-                ((NewsObject *)&news)->set_value(frame.count++, *(s32 *)person->club);
+                ((NewsObject *)&news)->set_value(frame.count++, person->club->id);
                 s32 value_4 = found - 1;
                 s8 value_5 = 1;
                 s32 value_6 = 1;

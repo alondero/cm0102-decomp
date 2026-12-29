@@ -44,11 +44,11 @@ void ConChamp::start_next_season()
         REPORT_ERROR(con_champ_source, 388);
         return;
     }
-    if (((V8c_0 *)(s32)this)->call() < 0) {
+    if (((V8c_0 *)this)->call() < 0) {
         REPORT_ERROR(con_champ_source, 395);
         return;
     }
-    if (((V94_1 *)(s32)this)->call() < 0) {
+    if (((V94_1 *)this)->call() < 0) {
         REPORT_ERROR(con_champ_source, 402);
         return;
     }

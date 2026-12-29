@@ -19,7 +19,7 @@ s8 ContractManager::get_current_contract_offers(Club *club, s32 out_list)
     if (offer_list != 0) {
         offer_list->field_a = offer_list->field_2;
         while ((offer = this->offer_list->next_item()) != 0) {
-            if (*(s32 *)(offer + 4) == *(s32 *)club) {
+            if (*(s32 *)(offer + 4) == club->id) {
                 s8 value_3 = ((Bits0_6 *)(offer + 53))->field;
                 if (value_3 != 5 && value_3 != 6) {
                     if (value_2 == count) {

@@ -136,7 +136,7 @@ void build_glyph_bitmap(s32 scaler, s32 code, s32 depth, s32 origin_x, s32 origi
     glyph_flags = flags;
     wants_strike = flags & 128;
     if (wants_strike != 0) {
-        strikes = (s16 *)*(s32 *)(*(s32 *)(scaler + 313) + 12);
+        strikes = (s16 *)((Finance *)*(s32 *)(scaler + 313))->stages;
         if (strikes != 0) {
             strike_kind = strikes[28];
             if (strike_kind != 2000 && strike_kind != 2001) {
@@ -362,7 +362,7 @@ L11_l:;
             } while (count_16 < point_count + 4);
         }
         if (wants_strike != 0) {
-            run_glyph_instructions(*(s32 *)(*(s32 *)(scaler + 313) + 4), glyph);
+            run_glyph_instructions((s32)((Finance *)*(s32 *)(scaler + 313))->competition, glyph);
         }
         y_points = (s32 *)dest_2;
         if (use_hints != 0) {
@@ -392,7 +392,7 @@ L11_l:;
             if (wants_strike != 0) {
                 scale_values(*(s32 *)(glyph + 64), dest_2, point_count + 4, scaler + 254);
                 scale_values(*(s32 *)(glyph + 68), (s32)dest, point_count + 4, scaler + 272);
-                run_glyph_instructions(*(s32 *)(*(s32 *)(scaler + 313) + 4), glyph);
+                run_glyph_instructions((s32)((Finance *)*(s32 *)(scaler + 313))->competition, glyph);
             }
             y_points = (s32 *)dest_2;
             if (use_hints != 0) {
@@ -592,7 +592,7 @@ L105_l:;
     if (*(s32 *)(scaler + 28) != 0) {
         value_10 = 255;
         if (wants_strike != 0) {
-            value_10 = (u8)*(s32 *)(*(s32 *)(*(s32 *)(scaler + 313) + 4) + 124);
+            value_10 = (u8)*(s32 *)((s32)((Finance *)*(s32 *)(scaler + 313))->competition + 124);
             if (value_10 == 255) {
                 value_10 = 255;
             }

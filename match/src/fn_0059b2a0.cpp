@@ -12,7 +12,7 @@ u32 Finance::load_finances(char *save_name)
             REPORT_ERROR(finance_source, 0x1137);
             return 0;
         } else {
-            if (read_buffered((char *)*(s32 *)this, 359, club_count, result) != club_count) {
+            if (read_buffered((char *)this->field_0, 359, club_count, result) != club_count) {
                 REPORT_ERROR(finance_source, 0x113f);
                 return 0;
             } else {

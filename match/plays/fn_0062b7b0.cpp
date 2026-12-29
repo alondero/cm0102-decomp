@@ -87,25 +87,25 @@ void Injury::update_injuries_daily()
                         }
                     }
                     value_4 = index * 31;
-                    transfer_rules = (TransferRules *)(*(s32 *)this + value_4);
+                    transfer_rules = (TransferRules *)((s32)this->field_0 + value_4);
                     if (transfer_rules->field_e == -1) {
                         if (transfer_rules->field_12 > -1) {
-                            pointer_2 = (s8 *)(*(s32 *)this + value_4);
+                            pointer_2 = (s8 *)((s32)this->field_0 + value_4);
                             if (random_below(100) <= person->player->injury_proneness * 10 + pointer_2[30] * 2 + pointer_2[19] * 2 - 30) {
                             } else {
                                 continue;
                             }
-                        } else if (random_below(160) > person->player->injury_proneness * 10 + *(s8 *)(*(s32 *)this + value_4 + 30) * 2 - 30) {
+                        } else if (random_below(160) > person->player->injury_proneness * 10 + *(s8 *)((s32)this->field_0 + value_4 + 30) * 2 - 30) {
                             continue;
                         }
                         if (random_below(3) == 0) {
-                            text = (char *)*(s32 *)this;
+                            text = this->field_0;
                             pointer = (s8 *)((s32)text + value_4);
                             if (*(s8 *)((s32)text + value_4 + 30) >= 20) {
                                 if (pointer[18] > -1) {
                                     result = random_below(pointer[19] + 2);
                                     if (result > random_below(3)) {
-                                        type = *(s8 *)((u32)injury_categories + *(s8 *)(*(s32 *)this + value_4 + 18) * 13);
+                                        type = *(s8 *)((u32)injury_categories + *(s8 *)((s32)this->field_0 + value_4 + 18) * 13);
                                         goto L35_l;
                                     }
                                 }
@@ -126,7 +126,7 @@ void Injury::update_injuries_daily()
                                     value_8 = injury_type - 12;
                                     switch ((s32)value_8) {
                                     case 16:
-                                        value_7 = *(s8 *)(*(s32 *)this + value_4 + 18);
+                                        value_7 = *(s8 *)((s32)this->field_0 + value_4 + 18);
                                         if (value_7 <= -1 || *(s8 *)((u32)injury_categories + value_7 * 13) != type || person->player->acceleration != 20) {
                                             goto L79_l;
                                         }
@@ -138,7 +138,7 @@ void Injury::update_injuries_daily()
                                     case 19:
                                         acceleration = person->player->acceleration;
                                         if (acceleration == 20) {
-                                            value_6 = *(s8 *)(*(s32 *)this + value_4 + 18);
+                                            value_6 = *(s8 *)((s32)this->field_0 + value_4 + 18);
                                             if (value_6 > -1 && *(s8 *)((u32)injury_categories + value_6 * 13) == type) {
                                                 player_5 = person->player;
                                                 player_5->acceleration += -1 - random_below(3);
@@ -151,7 +151,7 @@ void Injury::update_injuries_daily()
                                         }
                                         player_2 = person->player;
                                         if (player_2->pace == 20) {
-                                            value_5 = *(s8 *)(*(s32 *)this + value_4 + 18);
+                                            value_5 = *(s8 *)((s32)this->field_0 + value_4 + 18);
                                             if (value_5 > -1 && *(s8 *)((u32)injury_categories + value_5 * 13) == type) {
                                                 player_3 = person->player;
                                                 player_3->pace += -1 - random_below(3);

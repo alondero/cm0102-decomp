@@ -2,15 +2,15 @@
 
 void StaffContracts::clear_clauses_and_bonuses()
 {
-    u32 self = (u32)this;
-    *(u8 *)(self + 0x49u) = 0;
-    *(u32 *)(self + 0x4au) = 0xffffffffu;
-    *(u8 *)(self + 0x1cu) = 0;
-    *(u8 *)(self + 0x1du) = 0;
-    *(u8 *)(self + 0x1eu) = 0;
-    *(u8 *)(self + 0x1fu) = 0;
-    *(u8 *)(self + 0x20u) = 0;
-    *(u32 *)(self + 0x10u) = 0xffffffffu;
-    *(u32 *)(self + 0x14u) = 0xffffffffu;
-    *(u32 *)(self + 0x18u) = 0xffffffffu;
+    StaffContracts *self = this;
+    self->field_49 = 0;
+    self->field_4a = (Person *)0xffffffffu;
+    self->field_1c = 0;
+    self->field_1d = 0;
+    self->field_1e = 0;
+    self->field_1f = 0;
+    self->field_20 = 0;
+    self->field_10 = 0xffffffffu;
+    self->field_14 = (Competition *)0xffffffffu;
+    self->field_18 = 0xffffffffu;
 }

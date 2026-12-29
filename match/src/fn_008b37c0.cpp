@@ -10,7 +10,7 @@ s8 TrainingManager::get_training_rating_change(Person *person, s32 position)
     if (person != 0) {
         player = person->player;
         if (player != 0) {
-            state = (s8 *)((s32)this->player_schedules + *(s32 *)player * 6);
+            state = (s8 *)((s32)this->player_schedules + player->id * 6);
             s8 rating_without = get_player_attribute(person, position);
             *(s8 *)changes = -((s8)(state[3] * 16) >> 4);
             *(s8 *)&changes[1] = -(state[3] >> 4);

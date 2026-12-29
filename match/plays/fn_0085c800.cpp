@@ -25,7 +25,7 @@ Stadium *StadiumObject::find_stadium(s32 choice, s32 continent, Nation *nation, 
             this->sort_order = 1;
         }
         comparator = (u32)compare_by_nation_capacity;
-        values[0] = *(s32 *)nation;
+        values[0] = nation->id;
         values[3] = 0;
     } else {
         sort_order = this->sort_order;
@@ -80,7 +80,7 @@ L18_l:;
             if (tried >= 30 || (u32)entry == this->entry_count * 16 + (s32)this->stadium_entries - 16) {
                 break;
             }
-            if (*(s32 *)entry[3] != *(s32 *)special_stadium_index) {
+            if (((Stadium *)entry[3])->id != *(s32 *)special_stadium_index) {
                 if (home_club != 0 && away_club != 0 && is_human_club(home_club) == 0 && choice < 64) {
                     stadium = (Stadium *)entry[3];
                     if (stadium == home_club->stadium || (s32)stadium == *(s32 *)(away_club + 105)) {
@@ -104,7 +104,7 @@ L18_l:;
                         goto L64_l;
                     }
                 } else if (entry[2] == 0) {
-                    if ((rotate_flag != 0 && tried % 9 == 0 || (s8)(choice & 128) != 0 && tried % 9 == 1 || (choice & 256) != 0 && tried % 9 == 2 || (choice & 512) != 0 && tried % 9 == 3 || (choice & 1024) != 0 && tried % 9 == 4 || (choice & 2048) != 0 && tried % 9 == 5 || (choice & 0x1000) != 0 && tried % 9 == 6 || (choice & 0x2000) != 0 && tried % 9 == 7 || (choice & 0x4000) != 0 && tried % 9 == 8) && (fixture != 0 && *(s32 *)fixture == WORLD_CUP_OCEANIA_QUALIFYING_SECTION || is_stadium_free(entry[3], date) != 0)) {
+                    if ((rotate_flag != 0 && tried % 9 == 0 || (s8)(choice & 128) != 0 && tried % 9 == 1 || (choice & 256) != 0 && tried % 9 == 2 || (choice & 512) != 0 && tried % 9 == 3 || (choice & 1024) != 0 && tried % 9 == 4 || (choice & 2048) != 0 && tried % 9 == 5 || (choice & 0x1000) != 0 && tried % 9 == 6 || (choice & 0x2000) != 0 && tried % 9 == 7 || (choice & 0x4000) != 0 && tried % 9 == 8) && (fixture != 0 && fixture->id == WORLD_CUP_OCEANIA_QUALIFYING_SECTION || is_stadium_free(entry[3], date) != 0)) {
                         book_stadium(entry[3], date);
                         return (Stadium *)entry[3];
                     }

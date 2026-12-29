@@ -25,7 +25,7 @@ u32 __stdcall fn_008c6db0(s32 offer)
         players_2 = (LinkedList *)((LinkedList *)*(s32 *)(offer + 4))->next_item();
         if (players_2 != 0) {
             do {
-                other_contract = contract_manager_2->find_offer((Club *)*(s32 *)players_2, (Club *)*(s32 *)club);
+                other_contract = contract_manager_2->find_offer((Club *)*(s32 *)players_2, (Club *)club->id);
                 if (other_contract != 0) {
                     other_contract->short_name[24] = 4;
                 }

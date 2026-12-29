@@ -39,7 +39,7 @@ u32 Tcpip::start_list_server(s32 is_client, char *server_name)
     if (this->server_count > 0) {
         do {
             s32 record = (s32)this + i * 50;
-            s32 difference = strcmp(server_name, (char *)(s8 *)(record + 0xc3a6c));
+            s32 difference = strcmp(server_name, (char *)(record + 0xc3a6c));
             if (difference == 0) {
                 chosen_address = (char *)(record + 0xc3c60);
                 g_00b77c88 = difference;

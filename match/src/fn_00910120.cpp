@@ -26,13 +26,13 @@ u32 WcAfricanCup::set_up_qualifying_entrants()
     s32 source_index = this->entrant_count - 1;
     for (s32 i = 0; i < this->team_count; source_index--, i++) {
         if (i < this->team_count / 2) {
-            (*(E **)(s32)&this->entry_records)[i].age = 1;
+            (*(E **)&this->entry_records)[i].age = 1;
         } else {
-            (*(E **)(s32)&this->entry_records)[i].age = 2;
+            (*(E **)&this->entry_records)[i].age = 2;
         }
-        (*(E **)(s32)&this->entry_records)[i].who = (*(s32 **)(s32)&this->entrant_clubs)[source_index];
-        (*(E **)(s32)&this->entry_records)[i].flag = 0;
-        (*(s32 **)(s32)&this->entrant_clubs)[source_index] = 0;
+        (*(E **)&this->entry_records)[i].who = (*(s32 **)&this->entrant_clubs)[source_index];
+        (*(E **)&this->entry_records)[i].flag = 0;
+        (*(s32 **)&this->entrant_clubs)[source_index] = 0;
     }
     return 1;
 }

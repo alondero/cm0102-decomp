@@ -45,7 +45,7 @@ u8 TransferManager::check_offer_progress(TransferOffer *a1, Club *a2, s32 a3, s3
     v8 = &clubs[(s32)a1->buying_club_id];
     v19 = (Person *)(*(s32 *)g_00ae23bc + (s32)a1->person_id * 110);
     v6 = club_unless_5(v19);
-    if (((Bits0_4 *)(s32)&a1->completion_timing)->field != 0 && a1->status != 19) {
+    if (((Bits0_4 *)&a1->completion_timing)->field != 0 && a1->status != 19) {
         v24 = get_offer_completion_date(a1, (u32)&o_frame_c);
         if (a3 != 0) {
             *(s16 *)a3 = v24;
@@ -148,7 +148,7 @@ L26_l:;
         while (v4 < 28) {
             if (*(s32 *)(*v2 + 10) == (s32)v5) {
                 v1 = *v2;
-                if (v1 != 0 && ((Vc_0 *)v1)->call((s32)a1, (s32)a2, (u32)&game_date, a3) == 0 && (*(s16 *)a3 != 9 || ((Bits0_4 *)(s32)&a1->completion_timing)->field != 5)) {
+                if (v1 != 0 && ((Vc_0 *)v1)->call((s32)a1, (s32)a2, (u32)&game_date, a3) == 0 && (*(s16 *)a3 != 9 || ((Bits0_4 *)&a1->completion_timing)->field != 5)) {
                     v3 = 2;
                     return v3;
                 }

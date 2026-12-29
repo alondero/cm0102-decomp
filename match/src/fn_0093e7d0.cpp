@@ -21,9 +21,9 @@ void release_resources(s32 self, s32 count)
         p = (u32 *)*(u32 *)(self + 4);
         if (p[31] > 0x100u) {
             check_guarded_memory((Finance *)p, (Club *)p[25]);
-            *(u32 *)(*(u32 *)(self + 4) + 0x64) = 0;
-            *(u32 *)(*(u32 *)(self + 4) + 0x7c) = 0;
-            *(u32 *)(*(u32 *)(self + 4) + 0x94) = 1;
+            ((Finance *)*(u32 *)(self + 4))->field_64 = 0;
+            ((Finance *)*(u32 *)(self + 4))->field_7c = 0;
+            ((Finance *)*(u32 *)(self + 4))->field_94 = 1;
         }
     }
     value = (Club *)*(u32 *)(self + 0xde);
@@ -37,7 +37,7 @@ void release_resources(s32 self, s32 count)
         *(u32 *)(self + 0x12a) = 0xffffffffu;
         *(u32 *)(self + 0x126) = 0xffffffffu;
         if (result != 0) {
-            raise_font_error((Finance *)(s32)*(u32 *)(self + 4), (s32)result);
+            raise_font_error((Finance *)*(u32 *)(self + 4), (s32)result);
         }
     }
 }

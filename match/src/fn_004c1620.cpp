@@ -13,7 +13,7 @@ s8 Cup::update_champion_cup(s32 first, s32 draw_entrants)
             REPORT_ERROR(con_champ_source, 442);
             return 0;
         }
-        ((V5c_0 *)(s32)this)->call();
+        ((V5c_0 *)this)->call();
     }
     return update_on_date(first, draw_entrants);
 }

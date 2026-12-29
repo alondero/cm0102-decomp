@@ -122,7 +122,7 @@ char *Media::format_player_clash_news(s32 news, s32 full, CompText *comp_text)
         format_name_by_indexes(value_11, value_10, value_9, frame.text_3, 400, 5, value_4);
         result_2 = format_ordinal(value_26, -1);
         strcpy(frame.text, result_2);
-        if (*(s32 *)((u8 *)&held0t1f + 17) == *(s32 *)club) {
+        if (*(s32 *)((u8 *)&held0t1f + 17) == club->id) {
             if (*(s8 *)((u8 *)&held0t1f + 25) <= *(s8 *)((u8 *)&held0t1f + 26)) {
                 if (*(s8 *)((u8 *)&held0t1f + 25) == *(s8 *)((u8 *)&held0t1f + 26)) {
                     value_27 = 0;

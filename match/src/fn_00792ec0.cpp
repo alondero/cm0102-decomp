@@ -16,18 +16,18 @@ void NorthernIrelandAwards2::create_nir_awards(char *save_file)
     if (award_list == 0) {
         REPORT_ERROR(northern_ireland_awards_source, 122);
     } else {
-        *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_008af520(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 1000, 500, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 1500, 500, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER, 500, 250, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR, 2500, 1200, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 0));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_00766e10(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 2000, 1000, NORTHERN_IRELAND_PREMIER_DIVISION, 7, year, 3, (s16)(year + 1), (s32)save_file, 0));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR, 500, 200, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 1, (s32)save_file, 1));
-        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR, 1000, 500, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 0));
-        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_00766e10(owner, award_count, NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 500, 300, NORTHERN_IRELAND_FIRST_DIVISION, 7, year, 3, early_1, (s32)save_file, 0));
+        *(s32 *)this->awards = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 1, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->awards + 4) = (s32)new fn_008af520(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 1000, 500, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, (s32)save_file, 1);
+        *(s32 *)(this->awards + 8) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 1500, 500, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->awards + 12) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->awards + 16) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER, 500, 250, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 1, (s32)save_file, 1);
+        *(s32 *)(this->awards + 20) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR, 2500, 1200, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 0);
+        *(s32 *)(this->awards + 24) = (s32)new fn_00766e10(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 2000, 1000, NORTHERN_IRELAND_PREMIER_DIVISION, 7, year, 3, (s16)(year + 1), (s32)save_file, 0);
+        *(s32 *)(this->awards + 28) = (s32)new fn_008af520(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, (s32)save_file, 1);
+        *(s32 *)(this->awards + 32) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR, 500, 200, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->awards + 36) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        *(s32 *)(this->awards + 40) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 1, (s32)save_file, 1);
+        *(s32 *)(this->awards + 44) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR, 1000, 500, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 0);
+        *(s32 *)(this->awards + 48) = (s32)new fn_00766e10(owner, award_count, NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 500, 300, NORTHERN_IRELAND_FIRST_DIVISION, 7, year, 3, early_1, (s32)save_file, 0);
     }
 }

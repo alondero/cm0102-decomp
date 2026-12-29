@@ -40,7 +40,7 @@ fn_00592250_00592440::fn_00592250_00592440(u16 value, u32 value_2)
             split_path(fin_cup_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x4bu);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -53,12 +53,12 @@ fn_00592250_00592440::fn_00592250_00592440(u16 value, u32 value_2)
             split_path(fin_cup_source, 0, 0, file_name_1, file_type_2);
             print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x59u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
-    u32 result = (u32)(new fn_0049ee70(self));
-    *(u32 *)(self + 8u) = result;
+    CompStats *result = (CompStats *)new fn_0049ee70(self);
+    *(u32 *)(self + 8u) = (u32)result;
     if (result == 0) {
         {
             char file_name_3[256];
@@ -66,7 +66,7 @@ fn_00592250_00592440::fn_00592250_00592440(u16 value, u32 value_2)
             split_path(fin_cup_source, 0, 0, file_name_3, file_type_4);
             print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x60u);
             show_message(error_title, message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else {
         ((Cup2 *)self)->rank_teams();

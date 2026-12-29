@@ -10,9 +10,9 @@ void NationAwards::give_awards_on_date_korea_rules(Date *date)
 {
     s32 values[2];
     char unused[8];
-    *(Words2 *)(s32)values = *(Words2 *)&Date(26, 10, year_of((Date *)(s32)date), -1);
+    *(Words2 *)values = *(Words2 *)&Date(26, 10, year_of(date), -1);
     s32 unused_2 = values[0];
-    if (*(Date *)(s32)values == *(Date *)(s32)date) {
+    if (*(Date *)values == *date) {
         award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 8), SOUTH_KOREA_LEAGUE);
         award_season_best(date, (Club *)*(s32 *)(this->awards + 12), SOUTH_KOREA, -1, -1, -1, -1, 0, 17);
         award_season_best(date, (Club *)*(s32 *)(this->awards + 20), SOUTH_KOREA, -1, -1, -1, 21, 0, 17);

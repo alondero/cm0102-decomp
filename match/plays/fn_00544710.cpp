@@ -18,7 +18,7 @@ u32 adjust_player_morale(s32 person, s8 change, s32 respect_contract)
     if (change == 0) {
         return 0;
     }
-    player = (Player *)*(s32 *)(person + 97);
+    player = ((Person *)person)->player;
     old_morale = player->morale;
     value_7 = change;
     if (change > 0) {
@@ -44,7 +44,7 @@ L8_l:;
     if (value_7 < 0) {
         result = old_morale + change;
         if (result < 10) {
-            if (random_below((player->leadership + *(s8 *)(person + 90) + *(s8 *)(person + 88)) / 3) > result) {
+            if (random_below((player->leadership + ((Person *)person)->pressure + ((Person *)person)->determination) / 3) > result) {
                 value_3 = random_below(change - 1) + old_morale;
                 goto L13_l;
             }
@@ -70,7 +70,7 @@ L13_l:;
     if (respect_contract != 0) {
         new_morale = value_6;
         if (change > 0) {
-            contract = contract_manager_2->find_contract_with_club((Person *)person, (Club *)*(s32 *)(person + 57));
+            contract = contract_manager_2->find_contract_with_club((Person *)person, ((Person *)person)->club);
             new_morale = value_5;
             if (contract != 0) {
                 new_morale = value_4;
@@ -83,6 +83,6 @@ L13_l:;
             }
         }
     }
-    *(s8 *)(*(s32 *)(person + 97) + 69) = new_morale;
+    ((Person *)person)->player->morale = new_morale;
     return new_morale != old_morale;
 }

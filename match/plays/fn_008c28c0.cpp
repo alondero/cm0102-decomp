@@ -42,7 +42,7 @@ void TransferManager::refuse_player_terms(Person *person, s32 idx, s32 by_timeou
     char *flags;
     s32 flag_ptr;
     s32 entry_id;
-    s32 other_offer;
+    TransferOffer *other_offer;
     s8 other_stage;
     LinkedList *linked_offers;
     s8 stage;
@@ -61,10 +61,10 @@ void TransferManager::refuse_player_terms(Person *person, s32 idx, s32 by_timeou
         return;
     }
     offset = idx * 4;
-    offer = (TransferOffer *)*(s32 *)(offset + *(s32 *)this);
+    offer = (TransferOffer *)*(s32 *)(offset + (s32)this->field_0);
     if (offer != 0) {
         fee = offer->fee;
-        if (*(s32 *)person == (s32)offer->person_id) {
+        if (person->id == (s32)offer->person_id) {
             club_id_ptr = (s32)&offer->buying_club_id;
             offer->field_10 = 4;
             buying_club = &clubs[*(s32 *)club_id_ptr];
@@ -108,19 +108,19 @@ void TransferManager::refuse_player_terms(Person *person, s32 idx, s32 by_timeou
             }
         L33_l:;
             ;
-            if (*(u8 *)&offer->refusal_count < 3) {
+            if ((u8)offer->refusal_count < 3) {
                 goto L47_l;
             }
         L34_l:;
             ;
-            linked_offers = (LinkedList *)*(s32 *)offer;
+            linked_offers = offer->field_0;
             if (linked_offers != 0) {
                 linked_offers->field_a = linked_offers->field_2;
-                entry_id = ((LinkedList *)*(s32 *)offer)->next_item();
+                entry_id = offer->field_0->next_item();
                 if (entry_id != 0) {
                     do {
-                        other_offer = ((s32 *)*(s32 *)this)[*(s32 *)entry_id];
-                        other_stage = *(s8 *)(other_offer + 44);
+                        other_offer = (TransferOffer *)((s32 *)this->field_0)[*(s32 *)entry_id];
+                        other_stage = other_offer->status;
                         if (other_stage != 2 && other_stage != 3 && other_stage != 20) {
                             if (other_stage != 15) {
                                 if (other_stage != 16 && other_stage != 4) {
@@ -135,12 +135,12 @@ void TransferManager::refuse_player_terms(Person *person, s32 idx, s32 by_timeou
                         }
                     L43_l:;
                         ;
-                        if (*(u8 *)(other_offer + 46) < 3) {
+                        if ((u8)other_offer->refusal_count < 3) {
                             goto L47_l;
                         }
                     L44_l:;
                         ;
-                        entry_id = ((LinkedList *)*(s32 *)offer)->next_item();
+                        entry_id = offer->field_0->next_item();
                     } while (entry_id != 0);
                 }
             }
@@ -198,7 +198,7 @@ void TransferManager::refuse_player_terms(Person *person, s32 idx, s32 by_timeou
                 found = offer->exchange_list->next_item();
                 if (found != 0) {
                     do {
-                        if (*(s32 *)found == *(s32 *)person) {
+                        if (*(s32 *)found == person->id) {
                             new_fee = (Club *)(contract_manager_2->calculate_player_value(person, &clubs[(s32)offer->buying_club_id], 0, -1, 0) + (s32)offer->fee);
                             left_club = club_of((Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110));
                             club = &clubs[(s32)offer->buying_club_id];
@@ -211,13 +211,13 @@ void TransferManager::refuse_player_terms(Person *person, s32 idx, s32 by_timeou
                                 }
                                 offer->exchange_list = 0;
                             }
-                            *(s8 *)((s32)this->person_flags + *(s32 *)person * 8 + 2) -= 1;
+                            *(s8 *)((s32)this->person_flags + person->id * 8 + 2) -= 1;
                             if (by_timeout == 0) {
                                 post_transfer_offer_news(person, left_club, club, 4, offer, 0, 0, new_fee);
                             }
                             offer->fee = new_fee;
                             if (left_club != 0 && is_managed_by_human(left_club, 0, 1, 0, 0) == 0) {
-                                player_decides_on_offers((Person *)(offset + *(s32 *)this), 1);
+                                player_decides_on_offers((Person *)(offset + (s32)this->field_0), 1);
                                 stage_now = offer->status;
                                 if (stage_now != 2 && stage_now != 3 && stage_now != 20) {
                                     if (stage_now != 15) {
@@ -233,14 +233,14 @@ void TransferManager::refuse_player_terms(Person *person, s32 idx, s32 by_timeou
                                 }
                             L89_l:;
                                 ;
-                                if (*(u8 *)&offer->refusal_count >= 3) {
+                                if ((u8)offer->refusal_count >= 3) {
                                     return;
                                 }
                             }
                         L90_l:;
                             ;
                             if (is_managed_by_human(club, 0, 1, 0, 0) == 0) {
-                                ((TransferManager *)(T *)g_00de1f54)->complete_offer((Person *)(offset + *(s32 *)this), 1);
+                                ((TransferManager *)(T *)g_00de1f54)->complete_offer((Person *)(offset + (s32)this->field_0), 1);
                                 stage_after = offer->status;
                                 if (stage_after != 2 && stage_after != 3 && stage_after != 20) {
                                     if (stage_after != 15) {
@@ -256,7 +256,7 @@ void TransferManager::refuse_player_terms(Person *person, s32 idx, s32 by_timeou
                                 }
                             L98_l:;
                                 ;
-                                if (*(u8 *)&offer->refusal_count >= 3) {
+                                if ((u8)offer->refusal_count >= 3) {
                                     return;
                                 }
                                 break;

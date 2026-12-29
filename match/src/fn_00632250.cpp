@@ -2,10 +2,10 @@
 
 InterAmerCup *InterAmerCup::delete_this(u32 flags)
 {
-    u32 self = (u32)this;
-    ((InterAmerCup *)self)->destroy_cup();
+    InterAmerCup *self = this;
+    self->destroy_cup();
     if ((u8)flags & 1u) {
-        delete_object(self);
+        delete_object((u32)self);
     }
-    return (InterAmerCup *)self;
+    return self;
 }

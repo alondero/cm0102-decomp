@@ -35,7 +35,7 @@ u32 EngAutoCup::select_cup_entrants()
     for (s16 i = 0; i < club_count; i = i + 1, clubs_5 = clubs_5 + 1) {
         division_5 = clubs_5->division;
         if (division_5 != 0) {
-            s32 value = *(s32 *)division_5;
+            s32 value = division_5->id;
             if (value == ENGLISH_SECOND_DIVISION || value == ENGLISH_THIRD_DIVISION) {
                 count_2++;
                 ((s32 *)this->entrants)[count_2 - 1] = (s32)clubs_5;
@@ -51,7 +51,7 @@ u32 EngAutoCup::select_cup_entrants()
         if (division_4 != 0) {
             last_division_2 = holder->last_division;
             if (last_division_2 != 0) {
-                if (*(s32 *)division_4 == ENGLISH_CONFERENCE && *(s32 *)last_division_2 == ENGLISH_THIRD_DIVISION) {
+                if (division_4->id == ENGLISH_CONFERENCE && last_division_2->id == ENGLISH_THIRD_DIVISION) {
                     count_2++;
                     ((s32 *)this->entrants)[count_2 - 1] = (s32)holder;
                     break;
@@ -74,9 +74,9 @@ u32 EngAutoCup::select_cup_entrants()
                     last_division = clubs_4->last_division;
                     if (last_division != 0) {
                         s32 value_2 = ENGLISH_CONFERENCE;
-                        if (*(s32 *)last_division == value_2) {
+                        if (last_division->id == value_2) {
                             division_3 = clubs_4->division;
-                            if (division_3 != 0 && *(s32 *)division_3 == value_2 && ((s8)target_position == 6 && clubs_4->last_position <= (s8)target_position || clubs_4->last_position == (s8)target_position) && clubs_4 != 0 && clubs_4 != holder) {
+                            if (division_3 != 0 && division_3->id == value_2 && ((s8)target_position == 6 && clubs_4->last_position <= (s8)target_position || clubs_4->last_position == (s8)target_position) && clubs_4 != 0 && clubs_4 != holder) {
                                 count_2++;
                                 ((s32 *)this->entrants)[count_2 - 1] = (s32)clubs_4;
                             }
@@ -94,7 +94,7 @@ u32 EngAutoCup::select_cup_entrants()
             do {
                 division_2 = clubs_3->division;
                 if (division_2 != 0) {
-                    if (*(s32 *)division_2 == ENGLISH_CONFERENCE && holder != clubs_3) {
+                    if (division_2->id == ENGLISH_CONFERENCE && holder != clubs_3) {
                         club[count++] = clubs_3;
                         if (count == 30) {
                             break;
@@ -112,9 +112,9 @@ u32 EngAutoCup::select_cup_entrants()
             s32 value_3 = club_count - nation_count * 2;
             for (s16 m = 0; m < value_3; m++) {
                 nation = clubs_2->nation;
-                if (nation != 0 && *(s32 *)nation == ENGLAND) {
+                if (nation != 0 && nation->id == ENGLAND) {
                     division = clubs_2->division;
-                    if (division == 0 || *(s32 *)division != A_LOWER_DIVISION) {
+                    if (division == 0 || division->id != A_LOWER_DIVISION) {
                         club[count++] = clubs_2;
                         if (count == 30) {
                             break;

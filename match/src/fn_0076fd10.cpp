@@ -41,19 +41,19 @@ u32 NationalTeams::add_call_up_news(Person *person, Nation *nation, s8 squad_typ
         }
     }
     Message news(33, 0);
-    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(0, person->id);
     ((NewsObject *)&news)->set_value(1, person->first_name->id);
     ((NewsObject *)&news)->set_value(2, person->second_name->id);
     ((NewsObject *)&news)->set_value(3, person->common_name->id);
     if (squad_type == 0) {
-        ((NewsObject *)&news)->set_value(4, *(s32 *)get_national_team(nation));
+        ((NewsObject *)&news)->set_value(4, get_national_team(nation)->id);
     } else {
         if (squad_type == 1) {
-            ((NewsObject *)&news)->set_value(4, *(s32 *)get_national_team(nation));
+            ((NewsObject *)&news)->set_value(4, get_national_team(nation)->id);
             ((NewsObject *)&news)->set_value(5, 1);
             goto L18_l;
         }
-        ((NewsObject *)&news)->set_value(4, *(s32 *)get_national_team_database(nation));
+        ((NewsObject *)&news)->set_value(4, get_national_team_database(nation)->id);
     }
     ((NewsObject *)&news)->set_value(5, 0);
 L18_l:;

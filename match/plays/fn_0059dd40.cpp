@@ -51,14 +51,14 @@ L10_l:;
             if (random_below((s32)(6.0 / number)) == 0 && random_below(club->chairman->non_player->resources) != 0) {
                 reputation_2 = club->reputation;
                 if (reputation_2 < 1250) {
-                    text_2 = (char *)*(s32 *)account;
+                    text_2 = (char *)account->field_0;
                     if (*(s64 *)account < -(reputation_2 * 450)) {
                         amount = reputation_2 * 450;
                         goto L36_l;
                     }
                 }
                 reputation = club->reputation;
-                text_2 = (char *)*(s32 *)account;
+                text_2 = (char *)account->field_0;
                 if (*(s64 *)account < -(reputation * 300)) {
                     amount = reputation * 300;
                     goto L36_l;
@@ -69,7 +69,7 @@ L10_l:;
         } else if (random_below((s32)(6.0 / number)) == 0 && random_below(10) != 0) {
             reputation_3 = club->reputation;
             if (reputation_3 < 1250) {
-                text_6 = (char *)*(s32 *)account;
+                text_6 = (char *)account->field_0;
                 if (*(s64 *)account < -(reputation_3 * 450)) {
                     amount_3 = reputation_3 * 450;
                     cash_balance_3 = account->cash_balance + amount_3;
@@ -77,21 +77,21 @@ L10_l:;
                     account->cash_balance = cash_balance_3;
                     text_5 = (char *)(amount_3 + (s32)text_6);
                     club_2 = (Club *)((amount_3 >> 31) + (s32)account->competition + ((u32)text_5 < (u32)amount_3));
-                    *(s32 *)account = (s32)text_5;
+                    account->field_0 = (s32)text_5;
                     account->competition = club_2;
                     post_club_money_news(club, amount_3, 0, 4);
                     return 1;
                 }
             }
             reputation = club->reputation;
-            text_4 = (char *)*(s32 *)account;
+            text_4 = (char *)account->field_0;
             if (*(s64 *)account < -(reputation * 300)) {
                 amount_2 = reputation * 300;
                 cash_balance_2 = account->cash_balance + amount_2;
                 account->field_154 += amount_2;
                 account->cash_balance = cash_balance_2;
                 text_3 = (char *)(amount_2 + (s32)text_4);
-                *(s32 *)account = (s32)text_3;
+                account->field_0 = (s32)text_3;
                 account->competition = (Club *)((amount_2 >> 31) + (s32)account->competition + ((u32)text_3 < (u32)amount_2));
                 post_club_money_news(club, amount_2, 0, 4);
                 return 1;
@@ -99,7 +99,7 @@ L10_l:;
         } else {
             return 0;
         }
-        text_2 = (char *)*(s32 *)account;
+        text_2 = (char *)account->field_0;
         amount = reputation * 150;
     L36_l:;
         ;
@@ -107,7 +107,7 @@ L10_l:;
         account->field_154 += amount;
         account->cash_balance = cash_balance;
         text = (char *)(amount + (s32)text_2);
-        *(s32 *)account = (s32)text;
+        account->field_0 = (s32)text;
         account->competition = (Club *)((amount >> 31) + (s32)account->competition + ((u32)text < (u32)amount));
         post_club_money_news(club, amount, 0, 4);
         return 1;
