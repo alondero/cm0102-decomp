@@ -560,423 +560,423 @@ extern "C" s32 EUROPE;  // g_009cfa10
 extern "C" s32 NORTH_AMERICA;  // g_009cfa14
 extern "C" s32 OCEANIA;  // g_009cfa18
 extern "C" s32 SOUTH_AMERICA;  // g_009cfa1c
-extern "C" s32 g_009cfa20;
-extern "C" s32 g_009cfa24;
-extern "C" s32 g_009cfa28;
-extern "C" s32 g_009cfa2c;
-extern "C" s32 g_009cfa30;
-extern "C" s32 g_009cfa34;
-extern "C" s32 g_009cfa38;
-extern "C" s32 g_009cfa3c;
-extern "C" s32 g_009cfa40;
-extern "C" s32 g_009cfa44;
-extern "C" s32 g_009cfa48;
-extern "C" s32 g_009cfa4c;
-extern "C" s32 g_009cfa50;
-extern "C" s32 g_009cfa54;
-extern "C" s32 g_009cfa58;
-extern "C" s32 g_009cfa5c;
-extern "C" s32 g_009cfa60;
-extern "C" s32 g_009cfa64;
-extern "C" s32 g_009cfa68;
-extern "C" s32 g_009cfa6c;
-extern "C" s32 g_009cfa70;
-extern "C" s32 g_009cfa74;
-extern "C" s32 g_009cfa78;
-extern "C" s32 g_009cfa7c;
-extern "C" s32 g_009cfa80;
-extern "C" s32 g_009cfa84;
-extern "C" s32 g_009cfa88;
-extern "C" s32 g_009cfa8c;
-extern "C" s32 g_009cfa90;
-extern "C" s32 g_009cfa94;
-extern "C" s32 g_009cfa98;
-extern "C" s32 g_009cfa9c;
-extern "C" s32 g_009cfaa0;
-extern "C" s32 g_009cfaa4;
-extern "C" s32 g_009cfaa8;
-extern "C" s32 g_009cfaac;
-extern "C" s32 g_009cfab0;
-extern "C" s32 g_009cfab4;
-extern "C" s32 g_009cfab8;
-extern "C" s32 g_009cfabc;
-extern "C" s32 g_009cfac0;
-extern "C" s32 g_009cfac4;
-extern "C" s32 g_009cfac8;
-extern "C" s32 g_009cfacc;
-extern "C" s32 g_009cfad0;
-extern "C" s32 g_009cfad4;
-extern "C" s32 g_009cfad8;
-extern "C" s32 g_009cfadc;
-extern "C" s32 g_009cfae0;
-extern "C" s32 g_009cfae4;
-extern "C" s32 g_009cfae8;
-extern "C" s32 g_009cfaec;
-extern "C" s32 g_009cfaf0;
-extern "C" s32 g_009cfaf4;
-extern "C" s32 g_009cfaf8;
-extern "C" s32 g_009cfafc;
-extern "C" s32 g_009cfb00;
-extern "C" s32 g_009cfb04;
-extern "C" s32 g_009cfb08;
-extern "C" s32 g_009cfb0c;
-extern "C" s32 g_009cfb10;
-extern "C" s32 g_009cfb14;
-extern "C" s32 g_009cfb18;
-extern "C" s32 g_009cfb1c;
-extern "C" s32 g_009cfb20;
-extern "C" s32 g_009cfb24;
-extern "C" s32 g_009cfb28;
-extern "C" s32 g_009cfb2c;
-extern "C" s32 g_009cfb30;
-extern "C" s32 g_009cfb34;
-extern "C" s32 g_009cfb38;
-extern "C" s32 g_009cfb3c;
-extern "C" s32 g_009cfb40;
-extern "C" s32 g_009cfb44;
-extern "C" s32 g_009cfb48;
-extern "C" s32 g_009cfb4c;
-extern "C" s32 g_009cfb50;
-extern "C" s32 g_009cfb54;
-extern "C" s32 g_009cfb58;
-extern "C" s32 g_009cfb5c;
-extern "C" s32 g_009cfb60;
-extern "C" s32 g_009cfb64;
-extern "C" s32 g_009cfb68;
-extern "C" s32 g_009cfb6c;
-extern "C" s32 g_009cfb70;
-extern "C" s32 g_009cfb74;
-extern "C" s32 g_009cfb78;
-extern "C" s32 g_009cfb7c;
-extern "C" s32 g_009cfb80;
-extern "C" s32 g_009cfb84;
-extern "C" s32 g_009cfb88;
-extern "C" s32 g_009cfb8c;
-extern "C" s32 g_009cfb90;
-extern "C" s32 g_009cfb94;
-extern "C" s32 g_009cfb98;
-extern "C" s32 g_009cfb9c;
-extern "C" s32 g_009cfba0;
-extern "C" s32 g_009cfba4;
-extern "C" s32 g_009cfba8;
-extern "C" s32 g_009cfbac;
-extern "C" s32 g_009cfbb0;
-extern "C" s32 g_009cfbb4;
-extern "C" s32 g_009cfbb8;
-extern "C" s32 g_009cfbbc;
-extern "C" s32 g_009cfbc0;
-extern "C" s32 g_009cfbc4;
-extern "C" s32 g_009cfbc8;
-extern "C" s32 g_009cfbcc;
-extern "C" s32 g_009cfbd0;
-extern "C" s32 g_009cfbd4;
-extern "C" s32 g_009cfbd8;
-extern "C" s32 g_009cfbdc;
-extern "C" s32 g_009cfbe0;
-extern "C" s32 g_009cfbe4;
-extern "C" s32 g_009cfbe8;
-extern "C" s32 g_009cfbec;
-extern "C" s32 g_009cfbf0;
-extern "C" s32 g_009cfbf4;
-extern "C" s32 g_009cfbf8;
-extern "C" s32 g_009cfbfc;
-extern "C" s32 g_009cfc00;
-extern "C" s32 g_009cfc04;
-extern "C" s32 g_009cfc08;
-extern "C" s32 g_009cfc0c;
-extern "C" s32 g_009cfc10;
-extern "C" s32 g_009cfc14;
-extern "C" s32 g_009cfc18;
-extern "C" s32 g_009cfc1c;
-extern "C" s32 g_009cfc20;
-extern "C" s32 g_009cfc24;
-extern "C" s32 g_009cfc28;
-extern "C" s32 g_009cfc2c;
-extern "C" s32 g_009cfc30;
-extern "C" s32 g_009cfc34;
-extern "C" s32 g_009cfc38;
-extern "C" s32 g_009cfc3c;
-extern "C" s32 g_009cfc40;
-extern "C" s32 g_009cfc44;
-extern "C" s32 g_009cfc48;
-extern "C" s32 g_009cfc4c;
-extern "C" s32 g_009cfc50;
-extern "C" s32 g_009cfc54;
-extern "C" s32 g_009cfc58;
-extern "C" s32 g_009cfc5c;
-extern "C" s32 g_009cfc60;
-extern "C" s32 g_009cfc64;
-extern "C" s32 g_009cfc68;
-extern "C" s32 g_009cfc6c;
-extern "C" s32 g_009cfc70;
-extern "C" s32 g_009cfc74;
-extern "C" s32 g_009cfc78;
-extern "C" s32 g_009cfc7c;
-extern "C" s32 g_009cfc80;
-extern "C" s32 g_009cfc84;
-extern "C" s32 g_009cfc88;
-extern "C" s32 g_009cfc8c;
-extern "C" s32 g_009cfc90;
-extern "C" s32 g_009cfc94;
-extern "C" s32 g_009cfc98;
-extern "C" s32 g_009cfc9c;
-extern "C" s32 g_009cfca0;
-extern "C" s32 g_009cfca4;
-extern "C" s32 g_009cfca8;
-extern "C" s32 g_009cfcac;
-extern "C" s32 g_009cfcb0;
-extern "C" s32 g_009cfcb4;
-extern "C" s32 g_009cfcb8;
-extern "C" s32 g_009cfcbc;
-extern "C" s32 g_009cfcc0;
-extern "C" s32 g_009cfcc4;
-extern "C" s32 g_009cfcc8;
-extern "C" s32 g_009cfccc;
-extern "C" s32 g_009cfcd0;
-extern "C" s32 g_009cfcd4;
-extern "C" s32 g_009cfcd8;
-extern "C" s32 g_009cfcdc;
-extern "C" s32 g_009cfce0;
-extern "C" s32 g_009cfce4;
-extern "C" s32 g_009cfce8;
-extern "C" s32 g_009cfcec;
-extern "C" s32 g_009cfcf0;
-extern "C" s32 g_009cfcf4;
-extern "C" s32 g_009cfcf8;
-extern "C" s32 g_009cfcfc;
-extern "C" s32 g_009cfd00;
-extern "C" s32 g_009cfd04;
-extern "C" s32 g_009cfd08;
-extern "C" s32 g_009cfd0c;
-extern "C" s32 g_009cfd10;
-extern "C" s32 g_009cfd14;
-extern "C" s32 g_009cfd18;
-extern "C" s32 g_009cfd1c;
-extern "C" s32 g_009cfd20;
-extern "C" s32 g_009cfd24;
-extern "C" s32 g_009cfd28;
-extern "C" s32 g_009cfd2c;
-extern "C" s32 g_009cfd30;
-extern "C" s32 g_009cfd34;
-extern "C" s32 g_009cfd38;
-extern "C" s32 g_009cfd3c;
-extern "C" s32 g_009cfd40;
-extern "C" s32 g_009cfd44;
-extern "C" s32 g_009cfd48;
-extern "C" s32 g_009cfd4c;
-extern "C" s32 g_009cfd50;
-extern "C" s32 g_009cfd54;
-extern "C" s32 g_009cfd58;
-extern "C" s32 g_009cfd5c;
-extern "C" s32 g_009cfd60;
-extern "C" s32 g_009cfd64;
-extern "C" s32 g_009cfd68;
-extern "C" s32 g_009cfd6c;
-extern "C" s32 g_009cfd70;
-extern "C" s32 g_009cfd74;
-extern "C" s32 g_009cfd78;
-extern "C" s32 g_009cfd7c;
-extern "C" s32 g_009cfd80;
-extern "C" s32 g_009cfd84;
-extern "C" s32 g_009cfd88;
-extern "C" s32 g_009cfd8c;
-extern "C" s32 g_009cfd90;
-extern "C" s32 g_009cfd94;
-extern "C" s32 g_009cfd98;
-extern "C" s32 g_009cfd9c;
-extern "C" s32 g_009cfda0;
-extern "C" s32 g_009cfda4;
-extern "C" s32 g_009cfda8;
-extern "C" s32 g_009cfdac;
-extern "C" s32 g_009cfdb0;
-extern "C" s32 g_009cfdb4;
-extern "C" s32 g_009cfdb8;
-extern "C" s32 g_009cfdbc;
-extern "C" s32 g_009cfdc0;
-extern "C" s32 g_009cfdc4;
-extern "C" s32 g_009cfdc8;
-extern "C" s32 g_009cfdcc;
-extern "C" s32 g_009cfdd0;
-extern "C" s32 g_009cfdd4;
-extern "C" s32 g_009cfdd8;
-extern "C" s32 g_009cfddc;
-extern "C" s32 g_009cfde0;
-extern "C" s32 g_009cfde4;
-extern "C" s32 g_009cfde8;
-extern "C" s32 g_009cfdec;
-extern "C" s32 g_009cfdf0;
-extern "C" s32 g_009cfdf4;
-extern "C" s32 g_009cfdf8;
-extern "C" s32 g_009cfdfc;
-extern "C" s32 g_009cfe00;
-extern "C" s32 g_009cfe04;
-extern "C" s32 g_009cfe08;
-extern "C" s32 g_009cfe0c;
-extern "C" s32 g_009cfe10;
-extern "C" s32 g_009cfe14;
-extern "C" s32 g_009cfe18;
-extern "C" s32 g_009cfe1c;
-extern "C" s32 g_009cfe20;
-extern "C" s32 g_009cfe24;
-extern "C" s32 g_009cfe28;
-extern "C" s32 g_009cfe2c;
-extern "C" s32 g_009cfe30;
-extern "C" s32 g_009cfe34;
-extern "C" s32 g_009cfe38;
-extern "C" s32 g_009cfe3c;
-extern "C" s32 g_009cfe40;
-extern "C" s32 g_009cfe44;
-extern "C" s32 g_009cfe48;
-extern "C" s32 g_009cfe4c;
-extern "C" s32 g_009cfe50;
-extern "C" s32 g_009cfe54;
-extern "C" s32 g_009cfe58;
-extern "C" s32 g_009cfe5c;
-extern "C" s32 g_009cfe60;
-extern "C" s32 g_009cfe64;
-extern "C" s32 g_009cfe68;
-extern "C" s32 g_009cfe6c;
-extern "C" s32 g_009cfe70;
-extern "C" s32 g_009cfe74;
-extern "C" s32 g_009cfe78;
-extern "C" s32 g_009cfe7c;
-extern "C" s32 g_009cfe80;
-extern "C" s32 g_009cfe84;
-extern "C" s32 g_009cfe88;
-extern "C" s32 g_009cfe8c;
-extern "C" s32 g_009cfe90;
-extern "C" s32 g_009cfe94;
-extern "C" s32 g_009cfe98;
-extern "C" s32 g_009cfe9c;
-extern "C" s32 g_009cfea0;
-extern "C" s32 g_009cfea4;
-extern "C" s32 g_009cfea8;
-extern "C" s32 g_009cfeac;
-extern "C" s32 g_009cfeb0;
-extern "C" s32 g_009cfeb4;
-extern "C" s32 g_009cfeb8;
-extern "C" s32 g_009cfebc;
-extern "C" s32 g_009cfec0;
-extern "C" s32 g_009cfec4;
-extern "C" s32 g_009cfec8;
-extern "C" s32 g_009cfecc;
-extern "C" s32 g_009cfed0;
-extern "C" s32 g_009cfed4;
-extern "C" s32 g_009cfed8;
-extern "C" s32 g_009cfedc;
-extern "C" s32 g_009cfee0;
-extern "C" s32 g_009cfee4;
-extern "C" s32 g_009cfee8;
-extern "C" s32 g_009cfeec;
-extern "C" s32 g_009cfef0;
-extern "C" s32 g_009cfef4;
-extern "C" s32 g_009cfef8;
-extern "C" s32 g_009cfefc;
-extern "C" s32 g_009cff00;
-extern "C" s32 g_009cff04;
-extern "C" s32 g_009cff08;
-extern "C" s32 g_009cff0c;
-extern "C" s32 g_009cff10;
-extern "C" s32 g_009cff14;
-extern "C" s32 g_009cff18;
-extern "C" s32 g_009cff1c;
-extern "C" s32 g_009cff20;
-extern "C" s32 g_009cff24;
-extern "C" s32 g_009cff28;
-extern "C" s32 g_009cff2c;
-extern "C" s32 g_009cff30;
-extern "C" s32 g_009cff34;
-extern "C" s32 g_009cff38;
-extern "C" s32 g_009cff3c;
-extern "C" s32 g_009cff40;
-extern "C" s32 g_009cff44;
-extern "C" s32 g_009cff48;
-extern "C" s32 g_009cff4c;
-extern "C" s32 g_009cff50;
-extern "C" s32 g_009cff54;
-extern "C" s32 g_009cff58;
-extern "C" s32 g_009cff5c;
-extern "C" s32 g_009cff60;
-extern "C" s32 g_009cff64;
-extern "C" s32 g_009cff68;
-extern "C" s32 g_009cff6c;
-extern "C" s32 g_009cff70;
-extern "C" s32 g_009cff74;
-extern "C" s32 g_009cff78;
-extern "C" s32 g_009cff7c;
-extern "C" s32 g_009cff80;
-extern "C" s32 g_009cff84;
-extern "C" s32 g_009cff88;
-extern "C" s32 g_009cff8c;
-extern "C" s32 g_009cff90;
-extern "C" s32 g_009cff94;
-extern "C" s32 g_009cff98;
-extern "C" s32 g_009cff9c;
-extern "C" s32 g_009cffa0;
-extern "C" s32 g_009cffa4;
-extern "C" s32 g_009cffa8;
-extern "C" s32 g_009cffac;
-extern "C" s32 g_009cffb0;
-extern "C" s32 g_009cffb4;
-extern "C" s32 g_009cffb8;
-extern "C" s32 g_009cffbc;
-extern "C" s32 g_009cffc0;
-extern "C" s32 g_009cffc4;
-extern "C" s32 g_009cffc8;
-extern "C" s32 g_009cffcc;
-extern "C" s32 g_009cffd0;
-extern "C" s32 g_009cffd4;
-extern "C" s32 g_009cffd8;
-extern "C" s32 g_009cffdc;
-extern "C" s32 g_009cffe0;
-extern "C" s32 g_009cffe4;
-extern "C" s32 g_009cffe8;
-extern "C" s32 g_009cffec;
-extern "C" s32 g_009cfff0;
-extern "C" s32 g_009cfff4;
-extern "C" s32 g_009cfff8;
-extern "C" s32 g_009cfffc;
-extern "C" s32 g_009d0000;
-extern "C" s32 g_009d0004;
-extern "C" s32 g_009d0008;
-extern "C" s32 g_009d000c;
-extern "C" s32 g_009d0010;
-extern "C" s32 g_009d0014;
-extern "C" s32 g_009d0018;
-extern "C" s32 g_009d001c;
-extern "C" s32 g_009d0020;
-extern "C" s32 g_009d0024;
-extern "C" s32 g_009d0028;
-extern "C" s32 g_009d002c;
-extern "C" s32 g_009d0030;
-extern "C" s32 g_009d0034;
-extern "C" s32 g_009d0038;
-extern "C" s32 g_009d003c;
-extern "C" s32 g_009d0040;
-extern "C" s32 g_009d0044;
-extern "C" s32 g_009d0048;
-extern "C" s32 g_009d004c;
-extern "C" s32 g_009d0050;
-extern "C" s32 g_009d0054;
-extern "C" s32 g_009d0058;
-extern "C" s32 g_009d005c;
-extern "C" s32 g_009d0060;
-extern "C" s32 g_009d0064;
-extern "C" s32 g_009d0068;
-extern "C" s32 g_009d006c;
-extern "C" s32 g_009d0070;
-extern "C" s32 g_009d0074;
-extern "C" s32 g_009d0078;
-extern "C" s32 g_009d007c;
-extern "C" s32 g_009d0080;
-extern "C" s32 g_009d0084;
-extern "C" s32 g_009d0088;
-extern "C" s32 g_009d008c;
-extern "C" s32 g_009d0090;
-extern "C" s32 g_009d0094;
-extern "C" s32 g_009d0098;
-extern "C" s32 g_009d009c;
-extern "C" s32 g_009d00a0;
+extern "C" s32 FIFA_WORLD_PLAYER_OF_THE_YEAR;  // g_009cfa20
+extern "C" s32 WORLD_FOOTBALLER_OF_THE_YEAR;  // g_009cfa24
+extern "C" s32 EUROPEAN_FOOTBALLER_OF_THE_YEAR;  // g_009cfa28
+extern "C" s32 SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR;  // g_009cfa2c
+extern "C" s32 AFRICAN_FOOTBALLER_OF_THE_YEAR;  // g_009cfa30
+extern "C" s32 ENGLISH_PLAYERS_PLAYER_OF_THE_YEAR;  // g_009cfa34
+extern "C" s32 ENGLISH_PLAYERS_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfa38
+extern "C" s32 ENGLISH_PLAYERS_PREMIER_DIVISION_SELECT;  // g_009cfa3c
+extern "C" s32 ENGLISH_PLAYERS_FIRST_DIVISION_SELECT;  // g_009cfa40
+extern "C" s32 ENGLISH_PLAYERS_SECOND_DIVISION_SELECT;  // g_009cfa44
+extern "C" s32 ENGLISH_PLAYERS_THIRD_DIVISION_SELECT;  // g_009cfa48
+extern "C" s32 ENGLISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa4c
+extern "C" s32 ENGLISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa50
+extern "C" s32 ENGLISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa54
+extern "C" s32 ENGLISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa58
+extern "C" s32 ENGLISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfa5c
+extern "C" s32 ENGLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfa60
+extern "C" s32 ENGLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfa64
+extern "C" s32 ENGLISH_THIRD_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfa68
+extern "C" s32 ENGLISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa6c
+extern "C" s32 ENGLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa70
+extern "C" s32 ENGLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa74
+extern "C" s32 ENGLISH_THIRD_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa78
+extern "C" s32 SCOTTISH_PLAYER_OF_THE_YEAR;  // g_009cfa7c
+extern "C" s32 SCOTTISH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfa80
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa84
+extern "C" s32 SCOTTISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa88
+extern "C" s32 SCOTTISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa8c
+extern "C" s32 SCOTTISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa90
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa94
+extern "C" s32 SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa98
+extern "C" s32 SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa9c
+extern "C" s32 SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfaa0
+extern "C" s32 BELGIAN_GOLDEN_BOOT;  // g_009cfaa4
+extern "C" s32 BELGIAN_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfaa8
+extern "C" s32 BELGIAN_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfaac
+extern "C" s32 BELGIAN_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfab0
+extern "C" s32 DANISH_PLAYER_OF_THE_YEAR;  // g_009cfab4
+extern "C" s32 DANISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfab8
+extern "C" s32 DANISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfabc
+extern "C" s32 DANISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfac0
+extern "C" s32 DANISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfac4
+extern "C" s32 DANISH_KVALIFIKATIONSRAKKEN_PLAYER_OF_THE_YEAR;  // g_009cfac8
+extern "C" s32 DANISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfacc
+extern "C" s32 DANISH_KVALIFIKATIONSRAKKEN_YOUNG_PLAYER_OF_YEAR;  // g_009cfad0
+extern "C" s32 DANISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR;  // g_009cfad4
+extern "C" s32 FRENCH_PLAYER_OF_THE_YEAR;  // g_009cfad8
+extern "C" s32 FRENCH_FOREIGN_PLAYER_OF_THE_YEAR;  // g_009cfadc
+extern "C" s32 FRENCH_UNDER_23_PLAYER_OF_THE_YEAR;  // g_009cfae0
+extern "C" s32 FRENCH_MOST_POPULAR_PLAYER_OF_THE_YEAR;  // g_009cfae4
+extern "C" s32 FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR;  // g_009cfae8
+extern "C" s32 FRENCH_PLAYERS_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfaec
+extern "C" s32 FRENCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfaf0
+extern "C" s32 FRENCH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfaf4
+extern "C" s32 FRENCH_PLAYERS_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfaf8
+extern "C" s32 FRENCH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfafc
+extern "C" s32 FRENCH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfb00
+extern "C" s32 GERMAN_PLAYER_OF_THE_YEAR;  // g_009cfb04
+extern "C" s32 GERMAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfb08
+extern "C" s32 GERMAN_SECOND_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfb0c
+extern "C" s32 DUTCH_GOALKEEPER_OF_THE_YEAR;  // g_009cfb10
+extern "C" s32 DUTCH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfb14
+extern "C" s32 DUTCH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfb18
+extern "C" s32 DUTCH_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfb1c
+extern "C" s32 DUTCH_PREMIER_DIVISION_GOLDEN_BOOT;  // g_009cfb20
+extern "C" s32 DUTCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfb24
+extern "C" s32 DUTCH_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfb28
+extern "C" s32 DUTCH_FIRST_DIVISION_GOLDEN_BOOT;  // g_009cfb2c
+extern "C" s32 ITALIAN_SERIE_A_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfb30
+extern "C" s32 ITALIAN_SERIE_A_PLAYER_OF_THE_YEAR;  // g_009cfb34
+extern "C" s32 ITALIAN_SERIE_A_ITALIAN_PLAYER_OF_THE_YEAR;  // g_009cfb38
+extern "C" s32 ITALIAN_SERIE_A_FOREIGN_PLAYER_OF_THE_YEAR;  // g_009cfb3c
+extern "C" s32 ITALIAN_SERIE_A_DEFENDER_OF_THE_YEAR;  // g_009cfb40
+extern "C" s32 ITALIAN_SERIE_A_GOALKEEPER_OF_THE_YEAR;  // g_009cfb44
+extern "C" s32 ITALIAN_SERIE_B_PLAYER_OF_THE_YEAR;  // g_009cfb48
+extern "C" s32 ITALIAN_SERIE_C1_A_PLAYER_OF_THE_YEAR;  // g_009cfb4c
+extern "C" s32 ITALIAN_SERIE_C1_B_PLAYER_OF_THE_YEAR;  // g_009cfb50
+extern "C" s32 NORWEGIAN_PLAYER_OF_THE_YEAR;  // g_009cfb54
+extern "C" s32 NORWEGIAN_GOALKEEPER_OF_THE_YEAR;  // g_009cfb58
+extern "C" s32 NORWEGIAN_DEFENDER_OF_THE_YEAR;  // g_009cfb5c
+extern "C" s32 NORWEGIAN_MIDFIELDER_OF_THE_YEAR;  // g_009cfb60
+extern "C" s32 NORWEGIAN_ATTACKER_OF_THE_YEAR;  // g_009cfb64
+extern "C" s32 NORWEGIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfb68
+extern "C" s32 NORWEGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfb6c
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_MOST_MAN_OF_THE_MATCH;  // g_009cfb70
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfb74
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfb78
+extern "C" s32 SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfb7c
+extern "C" s32 SPANISH_PLAYER_OF_THE_YEAR;  // g_009cfb80
+extern "C" s32 SPANISH_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfb84
+extern "C" s32 SWEDISH_PLAYER_OF_THE_YEAR;  // g_009cfb88
+extern "C" s32 SWEDISH_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfb8c
+extern "C" s32 SWEDISH_FANS_PLAYER_OF_THE_YEAR;  // g_009cfb90
+extern "C" s32 MLS_GOALKEEPER_OF_THE_YEAR;  // g_009cfb94
+extern "C" s32 MLS_DEFENDER_OF_THE_YEAR;  // g_009cfb98
+extern "C" s32 MLS_ROOKIE_OF_THE_YEAR;  // g_009cfb9c
+extern "C" s32 MLS_SCORING_CHAMPION;  // g_009cfba0
+extern "C" s32 MLS_ALL_PRO_TEAM;  // g_009cfba4
+extern "C" s32 MLS_PLAYER_OF_THE_MONTH;  // g_009cfba8
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfbac
+extern "C" s32 SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfbb0
+extern "C" s32 SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfbb4
+extern "C" s32 SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfbb8
+extern "C" s32 SCOTTISH_TOP_GOALSCORER;  // g_009cfbbc
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_MONTH;  // g_009cfbc0
+extern "C" s32 SCOTTISH_FIRST_DIVISION_YOUNG_PLAYER_OF_MONTH;  // g_009cfbc4
+extern "C" s32 SCOTTISH_SECOND_DIVISION_YOUNG_PLAYER_OF_MONTH;  // g_009cfbc8
+extern "C" s32 SCOTTISH_THIRD_DIVISION_YOUNG_PLAYER_OF_MONTH;  // g_009cfbcc
+extern "C" s32 BELGIAN_MANAGER_OF_THE_YEAR;  // g_009cfbd0
+extern "C" s32 ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbd4
+extern "C" s32 ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfbd8
+extern "C" s32 ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbdc
+extern "C" s32 ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfbe0
+extern "C" s32 ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbe4
+extern "C" s32 ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfbe8
+extern "C" s32 ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbec
+extern "C" s32 ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfbf0
+extern "C" s32 FRENCH_MANAGER_OF_THE_YEAR;  // g_009cfbf4
+extern "C" s32 GERMAN_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbf8
+extern "C" s32 GERMAN_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbfc
+extern "C" s32 DUTCH_MANAGER_OF_THE_YEAR;  // g_009cfc00
+extern "C" s32 ITALIAN_SERIE_A_MANAGER_OF_THE_YEAR;  // g_009cfc04
+extern "C" s32 ITALIAN_SERIE_B_MANAGER_OF_THE_YEAR;  // g_009cfc08
+extern "C" s32 ITALIAN_SERIE_C1_A_MANAGER_OF_THE_YEAR;  // g_009cfc0c
+extern "C" s32 ITALIAN_SERIE_C1_B_MANAGER_OF_THE_YEAR;  // g_009cfc10
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfc14
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfc18
+extern "C" s32 SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfc1c
+extern "C" s32 SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfc20
+extern "C" s32 SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfc24
+extern "C" s32 SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfc28
+extern "C" s32 SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfc2c
+extern "C" s32 SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfc30
+extern "C" s32 SPANISH_MANAGER_OF_THE_YEAR;  // g_009cfc34
+extern "C" s32 SWEDISH_MANAGER_OF_THE_YEAR;  // g_009cfc38
+extern "C" s32 MLS_MANAGER_OF_THE_YEAR;  // g_009cfc3c
+extern "C" s32 BELGIAN_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfc40
+extern "C" s32 ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfc44
+extern "C" s32 ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfc48
+extern "C" s32 JAPANESE_PLAYER_OF_THE_YEAR;  // g_009cfc4c
+extern "C" s32 JAPANESE_TOP_GOALSCORER;  // g_009cfc50
+extern "C" s32 JAPANESE_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfc54
+extern "C" s32 JAPANESE_MANAGER_OF_THE_YEAR;  // g_009cfc58
+extern "C" s32 JAPANESE_J_LEAGUE_1_TEAM_OF_THE_YEAR;  // g_009cfc5c
+extern "C" s32 WORLD_CUP_GOLDEN_BOOT;  // g_009cfc60
+extern "C" s32 WORLD_CUP_DREAM_TEAM;  // g_009cfc64
+extern "C" s32 GERMAN_GOALKEEPER_OF_THE_YEAR;  // g_009cfc68
+extern "C" s32 GERMAN_SWEEPER_OF_THE_YEAR;  // g_009cfc6c
+extern "C" s32 GERMAN_DEFENDER_OF_THE_YEAR;  // g_009cfc70
+extern "C" s32 GERMAN_MIDFIELDER_OF_THE_YEAR;  // g_009cfc74
+extern "C" s32 GERMAN_STRIKER_OF_THE_YEAR;  // g_009cfc78
+extern "C" s32 GERMAN_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfc7c
+extern "C" s32 ENGLISH_FOOTBALLER_OF_THE_YEAR;  // g_009cfc80
+extern "C" s32 ENGLISH_CONFERENCE_MANAGER_OF_THE_MONTH;  // g_009cfc84
+extern "C" s32 ENGLISH_PLAYERS_CONFERENCE_SELECT;  // g_009cfc88
+extern "C" s32 ENGLISH_CONFERENCE_MANAGER_OF_THE_YEAR;  // g_009cfc8c
+extern "C" s32 ENGLISH_CONFERENCE_PLAYER_OF_THE_MONTH;  // g_009cfc90
+extern "C" s32 ENGLISH_CONFERENCE_TEAM_OF_THE_WEEK;  // g_009cfc94
+extern "C" s32 ENGLISH_CONFERENCE_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfc98
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfc9c
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfca0
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfca4
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfca8
+extern "C" s32 JAPANESE_J_LEAGUE_1_TEAM_OF_THE_WEEK;  // g_009cfcac
+extern "C" s32 JAPANESE_J_LEAGUE_2_TEAM_OF_THE_WEEK;  // g_009cfcb0
+extern "C" s32 SWEDISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcb4
+extern "C" s32 SWEDISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcb8
+extern "C" s32 SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcbc
+extern "C" s32 SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcc0
+extern "C" s32 ITALIAN_SERIE_A_TEAM_OF_THE_WEEK;  // g_009cfcc4
+extern "C" s32 ITALIAN_SERIE_B_TEAM_OF_THE_WEEK;  // g_009cfcc8
+extern "C" s32 ITALIAN_SERIE_C1_A_TEAM_OF_THE_WEEK;  // g_009cfccc
+extern "C" s32 ITALIAN_SERIE_C1_B_TEAM_OF_THE_WEEK;  // g_009cfcd0
+extern "C" s32 DUTCH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcd4
+extern "C" s32 DUTCH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcd8
+extern "C" s32 GERMAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcdc
+extern "C" s32 GERMAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfce0
+extern "C" s32 FRENCH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfce4
+extern "C" s32 FRENCH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfce8
+extern "C" s32 DANISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcec
+extern "C" s32 DANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcf0
+extern "C" s32 DANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcf4
+extern "C" s32 BELGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcf8
+extern "C" s32 BELGIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcfc
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfd00
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_MOST_MAN_OF_THE_MATCH;  // g_009cfd04
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfd08
+extern "C" s32 GERMAN_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfd0c
+extern "C" s32 SWEDISH_GOALKEEPER_OF_THE_YEAR;  // g_009cfd10
+extern "C" s32 SWEDISH_DEFENDER_OF_THE_YEAR;  // g_009cfd14
+extern "C" s32 SWEDISH_FORWARD_OF_THE_YEAR;  // g_009cfd18
+extern "C" s32 SWEDISH_ROOKIE_OF_THE_YEAR;  // g_009cfd1c
+extern "C" s32 SWEDISH_MIDFIELDER_OF_THE_YEAR;  // g_009cfd20
+extern "C" s32 ITALIAN_SERIE_C2_A_MANAGER_OF_THE_YEAR;  // g_009cfd24
+extern "C" s32 ITALIAN_SERIE_C2_A_PLAYER_OF_THE_YEAR;  // g_009cfd28
+extern "C" s32 ITALIAN_SERIE_C2_A_TEAM_OF_THE_WEEK;  // g_009cfd2c
+extern "C" s32 ITALIAN_SERIE_C2_B_MANAGER_OF_THE_YEAR;  // g_009cfd30
+extern "C" s32 ITALIAN_SERIE_C2_B_PLAYER_OF_THE_YEAR;  // g_009cfd34
+extern "C" s32 JAPANESE_J_LEAGUE_2_TEAM_OF_THE_YEAR;  // g_009cfd38
+extern "C" s32 SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfd3c
+extern "C" s32 SPANISH_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfd40
+extern "C" s32 ITALIAN_SERIE_C2_B_TEAM_OF_THE_WEEK;  // g_009cfd44
+extern "C" s32 ITALIAN_SERIE_C2_C_MANAGER_OF_THE_YEAR;  // g_009cfd48
+extern "C" s32 ITALIAN_SERIE_C2_C_PLAYER_OF_THE_YEAR;  // g_009cfd4c
+extern "C" s32 ITALIAN_SERIE_C2_C_TEAM_OF_THE_WEEK;  // g_009cfd50
+extern "C" s32 BELGIAN_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfd54
+extern "C" s32 BELGIAN_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfd58
+extern "C" s32 BELGIAN_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfd5c
+extern "C" s32 BELGIAN_THIRD_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfd60
+extern "C" s32 BELGIAN_THIRD_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfd64
+extern "C" s32 BELGIAN_THIRD_DIVISION_TOP_GOALSCORER;  // g_009cfd68
+extern "C" s32 EUROPEAN_GOALKEEPER_OF_THE_YEAR;  // g_009cfd6c
+extern "C" s32 EUROPEAN_DEFENDER_OF_THE_YEAR;  // g_009cfd70
+extern "C" s32 EUROPEAN_MIDFIELDER_OF_THE_YEAR;  // g_009cfd74
+extern "C" s32 EUROPEAN_STRIKER_OF_THE_YEAR;  // g_009cfd78
+extern "C" s32 ITALIAN_SERIE_A_TEAM_OF_THE_YEAR;  // g_009cfd7c
+extern "C" s32 ITALIAN_SERIE_B_TEAM_OF_THE_YEAR;  // g_009cfd80
+extern "C" s32 ITALIAN_SERIE_C1_A_TEAM_OF_THE_YEAR;  // g_009cfd84
+extern "C" s32 ITALIAN_SERIE_C1_B_TEAM_OF_THE_YEAR;  // g_009cfd88
+extern "C" s32 ITALIAN_SERIE_C2_A_TEAM_OF_THE_YEAR;  // g_009cfd8c
+extern "C" s32 ITALIAN_SERIE_C2_B_TEAM_OF_THE_YEAR;  // g_009cfd90
+extern "C" s32 ITALIAN_SERIE_C2_C_TEAM_OF_THE_YEAR;  // g_009cfd94
+extern "C" s32 ITALIAN_SERIE_A_TOP_GOALSCORER;  // g_009cfd98
+extern "C" s32 ITALIAN_SERIE_B_TOP_GOALSCORER;  // g_009cfd9c
+extern "C" s32 ITALIAN_SERIE_C1_A_TOP_GOALSCORER;  // g_009cfda0
+extern "C" s32 ITALIAN_SERIE_C1_B_TOP_GOALSCORER;  // g_009cfda4
+extern "C" s32 ITALIAN_SERIE_C2_A_TOP_GOALSCORER;  // g_009cfda8
+extern "C" s32 ITALIAN_SERIE_C2_B_TOP_GOALSCORER;  // g_009cfdac
+extern "C" s32 ITALIAN_SERIE_C2_C_TOP_GOALSCORER;  // g_009cfdb0
+extern "C" s32 NORWEGIAN_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfdb4
+extern "C" s32 NORWEGIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfdb8
+extern "C" s32 NORWEGIAN_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfdbc
+extern "C" s32 NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfdc0
+extern "C" s32 PORTUGUESE_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfdc4
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfdc8
+extern "C" s32 FINNISH_PLAYER_OF_THE_YEAR;  // g_009cfdcc
+extern "C" s32 FINNISH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfdd0
+extern "C" s32 FINNISH_GOALKEEPER_OF_THE_YEAR;  // g_009cfdd4
+extern "C" s32 FINNISH_MANAGER_OF_THE_YEAR;  // g_009cfdd8
+extern "C" s32 FINNISH_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfddc
+extern "C" s32 FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfde0
+extern "C" s32 FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfde4
+extern "C" s32 FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfde8
+extern "C" s32 FINNISH_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfdec
+extern "C" s32 FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfdf0
+extern "C" s32 FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfdf4
+extern "C" s32 IRISH_PLAYER_OF_THE_YEAR;  // g_009cfdf8
+extern "C" s32 IRISH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfdfc
+extern "C" s32 IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe00
+extern "C" s32 IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe04
+extern "C" s32 IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfe08
+extern "C" s32 IRISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfe0c
+extern "C" s32 IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe10
+extern "C" s32 IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe14
+extern "C" s32 IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfe18
+extern "C" s32 IRISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfe1c
+extern "C" s32 IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfe20
+extern "C" s32 IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfe24
+extern "C" s32 IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfe28
+extern "C" s32 IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfe2c
+extern "C" s32 POLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe30
+extern "C" s32 POLISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe34
+extern "C" s32 POLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfe38
+extern "C" s32 POLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfe3c
+extern "C" s32 POLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfe40
+extern "C" s32 POLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe44
+extern "C" s32 POLISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe48
+extern "C" s32 POLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR;  // g_009cfe4c
+extern "C" s32 POLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfe50
+extern "C" s32 POLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfe54
+extern "C" s32 CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe58
+extern "C" s32 CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe5c
+extern "C" s32 CROATIAN_A1_DIVISION_TOP_GOALSCORER;  // g_009cfe60
+extern "C" s32 CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe64
+extern "C" s32 CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe68
+extern "C" s32 CROATIAN_A2A_DIVISION_TOP_GOALSCORER;  // g_009cfe6c
+extern "C" s32 CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe70
+extern "C" s32 CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe74
+extern "C" s32 CROATIAN_A2B_DIVISION_TOP_GOALSCORER;  // g_009cfe78
+extern "C" s32 AUSTRALIAN_NSL_TEAM_OF_THE_WEEK;  // g_009cfe7c
+extern "C" s32 AUSTRALIAN_NSL_MANAGER_OF_THE_MONTH;  // g_009cfe80
+extern "C" s32 AUSTRALIAN_NSL_PLAYER_OF_THE_MONTH;  // g_009cfe84
+extern "C" s32 AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfe88
+extern "C" s32 AUSTRALIAN_NSL_PLAYER_OF_THE_YEAR;  // g_009cfe8c
+extern "C" s32 AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfe90
+extern "C" s32 AUSTRALIAN_NSL_GOALKEEPER_OF_THE_YEAR;  // g_009cfe94
+extern "C" s32 AUSTRALIAN_NSL_TOP_GOALSCORER;  // g_009cfe98
+extern "C" s32 AUSTRALIAN_NSL_MANAGER_OF_THE_YEAR;  // g_009cfe9c
+extern "C" s32 GREEK_PLAYER_OF_THE_YEAR;  // g_009cfea0
+extern "C" s32 GREEK_FOREIGN_PLAYER_OF_THE_YEAR;  // g_009cfea4
+extern "C" s32 GREEK_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfea8
+extern "C" s32 GREEK_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfeac
+extern "C" s32 GREEK_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfeb0
+extern "C" s32 GREEK_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfeb4
+extern "C" s32 GREEK_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfeb8
+extern "C" s32 GREEK_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfebc
+extern "C" s32 GREEK_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfec0
+extern "C" s32 GREEK_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfec4
+extern "C" s32 TURKISH_PLAYER_OF_THE_YEAR;  // g_009cfec8
+extern "C" s32 TURKISH_MANAGER_OF_THE_YEAR;  // g_009cfecc
+extern "C" s32 TURKISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfed0
+extern "C" s32 TURKISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfed4
+extern "C" s32 TURKISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfed8
+extern "C" s32 TURKISH_SECOND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfedc
+extern "C" s32 RUSSIAN_PLAYER_OF_THE_YEAR;  // g_009cfee0
+extern "C" s32 RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfee4
+extern "C" s32 RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfee8
+extern "C" s32 RUSSIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfeec
+extern "C" s32 RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfef0
+extern "C" s32 RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfef4
+extern "C" s32 RUSSIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfef8
+extern "C" s32 IRISH_PERSONALITY_OF_THE_YEAR;  // g_009cfefc
+extern "C" s32 NORTHERN_IRISH_PLAYER_OF_THE_YEAR;  // g_009cff00
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cff04
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cff08
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff0c
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cff10
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cff14
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cff18
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cff1c
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cff20
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff24
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cff28
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cff2c
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cff30
+extern "C" s32 IRISH_LEAGUE_GOLDEN_BOOT;  // g_009cff34
+extern "C" s32 IRISH_LEAGUE_BRONZE_BOOT;  // g_009cff38
+extern "C" s32 BELGIAN_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff3c
+extern "C" s32 WELSH_TEAM_OF_THE_WEEK;  // g_009cff40
+extern "C" s32 WELSH_PLAYER_OF_THE_YEAR;  // g_009cff44
+extern "C" s32 WELSH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff48
+extern "C" s32 WELSH_TOP_GOALSCORER;  // g_009cff4c
+extern "C" s32 WELSH_MANAGER_OF_THE_YEAR;  // g_009cff50
+extern "C" s32 WELSH_MANAGER_OF_THE_MONTH;  // g_009cff54
+extern "C" s32 FRENCH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cff58
+extern "C" s32 FRENCH_SECOND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cff5c
+extern "C" s32 FRENCH_NATIONAL_PLAYER_OF_THE_YEAR;  // g_009cff60
+extern "C" s32 FRENCH_NATIONAL_GOALKEEPER_OF_THE_YEAR;  // g_009cff64
+extern "C" s32 FRENCH_NATIONAL_TEAM_OF_THE_WEEK;  // g_009cff68
+extern "C" s32 FRENCH_NATIONAL_TEAM_OF_THE_YEAR;  // g_009cff6c
+extern "C" s32 IRISH_PLAYER_OF_THE_MONTH;  // g_009cff70
+extern "C" s32 FRENCH_PLAYERS_NATIONAL_PLAYER_OF_THE_YEAR;  // g_009cff74
+extern "C" s32 OCEANIA_PLAYER_OF_THE_YEAR;  // g_009cff78
+extern "C" s32 FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cff7c
+extern "C" s32 FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cff80
+extern "C" s32 FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cff84
+extern "C" s32 BRAZILIAN_1ST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cff88
+extern "C" s32 BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cff8c
+extern "C" s32 BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cff90
+extern "C" s32 BRAZILIAN_1ST_DIVISION_TOP_GOALSCORER;  // g_009cff94
+extern "C" s32 BRAZILIAN_1ST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff98
+extern "C" s32 BRAZILIAN_2ND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cff9c
+extern "C" s32 BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cffa0
+extern "C" s32 BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cffa4
+extern "C" s32 BRAZILIAN_2ND_DIVISION_TOP_GOALSCORER;  // g_009cffa8
+extern "C" s32 BRAZILIAN_2ND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cffac
+extern "C" s32 BRAZILIAN_3RD_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cffb0
+extern "C" s32 BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_WEEK;  // g_009cffb4
+extern "C" s32 BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_YEAR;  // g_009cffb8
+extern "C" s32 BRAZILIAN_3RD_DIVISION_TOP_GOALSCORER;  // g_009cffbc
+extern "C" s32 BRAZILIAN_3RD_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cffc0
+extern "C" s32 BRAZILIAN_BAHIA_BEST_GOALKEEPER;  // g_009cffc4
+extern "C" s32 BRAZILIAN_BAHIA_BEST_PLAYER;  // g_009cffc8
+extern "C" s32 BRAZILIAN_BAHIA_TEAM_OF_THE_WEEK;  // g_009cffcc
+extern "C" s32 BRAZILIAN_BAHIA_TOP_GOALSCORER;  // g_009cffd0
+extern "C" s32 BRAZILIAN_CENTRAL_BEST_GOALKEEPER;  // g_009cffd4
+extern "C" s32 BRAZILIAN_CENTRAL_BEST_PLAYER;  // g_009cffd8
+extern "C" s32 BRAZILIAN_CENTRAL_TEAM_OF_THE_WEEK;  // g_009cffdc
+extern "C" s32 BRAZILIAN_CENTRAL_TOP_GOALSCORER;  // g_009cffe0
+extern "C" s32 BRAZILIAN_GAUCHO_BEST_GOALKEEPER;  // g_009cffe4
+extern "C" s32 BRAZILIAN_GAUCHO_BEST_PLAYER;  // g_009cffe8
+extern "C" s32 BRAZILIAN_GAUCHO_TEAM_OF_THE_WEEK;  // g_009cffec
+extern "C" s32 BRAZILIAN_GAUCHO_TOP_GOALSCORER;  // g_009cfff0
+extern "C" s32 BRAZILIAN_GOIAS_BEST_GOALKEEPER;  // g_009cfff4
+extern "C" s32 BRAZILIAN_GOIAS_BEST_PLAYER;  // g_009cfff8
+extern "C" s32 BRAZILIAN_GOIAS_TEAM_OF_THE_WEEK;  // g_009cfffc
+extern "C" s32 BRAZILIAN_GOIAS_TOP_GOALSCORER;  // g_009d0000
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_BEST_GOALKEEPER;  // g_009d0004
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_BEST_PLAYER;  // g_009d0008
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_TEAM_OF_THE_WEEK;  // g_009d000c
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_TOP_GOALSCORER;  // g_009d0010
+extern "C" s32 BRAZILIAN_NORTH_BEST_GOALKEEPER;  // g_009d0014
+extern "C" s32 BRAZILIAN_NORTH_BEST_PLAYER;  // g_009d0018
+extern "C" s32 BRAZILIAN_NORTH_TEAM_OF_THE_WEEK;  // g_009d001c
+extern "C" s32 BRAZILIAN_NORTH_TOP_GOALSCORER;  // g_009d0020
+extern "C" s32 BRAZILIAN_NORTHEAST_BEST_GOALKEEPER;  // g_009d0024
+extern "C" s32 BRAZILIAN_NORTHEAST_BEST_PLAYER;  // g_009d0028
+extern "C" s32 BRAZILIAN_NORTHEAST_TEAM_OF_THE_WEEK;  // g_009d002c
+extern "C" s32 BRAZILIAN_NORTHEAST_TOP_GOALSCORER;  // g_009d0030
+extern "C" s32 BRAZILIAN_PARANA_BEST_GOALKEEPER;  // g_009d0034
+extern "C" s32 BRAZILIAN_PARANA_BEST_PLAYER;  // g_009d0038
+extern "C" s32 BRAZILIAN_PARANA_TEAM_OF_THE_WEEK;  // g_009d003c
+extern "C" s32 BRAZILIAN_PARANA_TOP_GOALSCORER;  // g_009d0040
+extern "C" s32 BRAZILIAN_PERNAMBUCO_BEST_GOALKEEPER;  // g_009d0044
+extern "C" s32 BRAZILIAN_PERNAMBUCO_BEST_PLAYER;  // g_009d0048
+extern "C" s32 BRAZILIAN_PERNAMBUCO_TEAM_OF_THE_WEEK;  // g_009d004c
+extern "C" s32 BRAZILIAN_PERNAMBUCO_TOP_GOALSCORER;  // g_009d0050
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_BEST_GOALKEEPER;  // g_009d0054
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_BEST_PLAYER;  // g_009d0058
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_TEAM_OF_THE_WEEK;  // g_009d005c
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_TOP_GOALSCORER;  // g_009d0060
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_BEST_GOALKEEPER;  // g_009d0064
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_BEST_PLAYER;  // g_009d0068
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_TEAM_OF_THE_WEEK;  // g_009d006c
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_TOP_GOALSCORER;  // g_009d0070
+extern "C" s32 BRAZILIAN_SAO_PAULO_BEST_GOALKEEPER;  // g_009d0074
+extern "C" s32 BRAZILIAN_SAO_PAULO_BEST_PLAYER;  // g_009d0078
+extern "C" s32 BRAZILIAN_SAO_PAULO_TEAM_OF_THE_WEEK;  // g_009d007c
+extern "C" s32 BRAZILIAN_SAO_PAULO_TOP_GOALSCORER;  // g_009d0080
+extern "C" s32 SOUTH_KOREA_BEST_11_OF_THE_YEAR;  // g_009d0084
+extern "C" s32 SOUTH_KOREA_GOALKEEPER_OF_THE_MONTH;  // g_009d0088
+extern "C" s32 SOUTH_KOREA_MANAGER_OF_THE_YEAR;  // g_009d008c
+extern "C" s32 SOUTH_KOREA_MOST_ASSISTED_PLAYER_OF_THE_YEAR;  // g_009d0090
+extern "C" s32 SOUTH_KOREA_PLAYER_OF_THE_MONTH;  // g_009d0094
+extern "C" s32 SOUTH_KOREA_PLAYER_OF_THE_YEAR;  // g_009d0098
+extern "C" s32 SOUTH_KOREA_TOP_GOAL_SCORER_OF_THE_YEAR;  // g_009d009c
+extern "C" s32 SOUTH_KOREA_YOUNG_PLAYER_OF_THE_YEAR;  // g_009d00a0
 extern "C" s32 MLS_ALL_STARS_EAST;  // g_009d00a4
 extern "C" s32 MLS_ALL_STARS_WEST;  // g_009d00a8
 extern "C" s32 RIVER_PLATE;  // g_009d00ac
@@ -3235,423 +3235,423 @@ u32 fn_00601a40()
     NORTH_AMERICA = -1;
     OCEANIA = -1;
     SOUTH_AMERICA = -1;
-    g_009cfa20 = -1;
-    g_009cfa24 = -1;
-    g_009cfa28 = -1;
-    g_009cfa2c = -1;
-    g_009cfa30 = -1;
-    g_009cfa34 = -1;
-    g_009cfa38 = -1;
-    g_009cfa3c = -1;
-    g_009cfa40 = -1;
-    g_009cfa44 = -1;
-    g_009cfa48 = -1;
-    g_009cfa4c = -1;
-    g_009cfa50 = -1;
-    g_009cfa54 = -1;
-    g_009cfa58 = -1;
-    g_009cfa5c = -1;
-    g_009cfa60 = -1;
-    g_009cfa64 = -1;
-    g_009cfa68 = -1;
-    g_009cfa6c = -1;
-    g_009cfa70 = -1;
-    g_009cfa74 = -1;
-    g_009cfa78 = -1;
-    g_009cfa7c = -1;
-    g_009cfa80 = -1;
-    g_009cfa84 = -1;
-    g_009cfa88 = -1;
-    g_009cfa8c = -1;
-    g_009cfa90 = -1;
-    g_009cfa94 = -1;
-    g_009cfa98 = -1;
-    g_009cfa9c = -1;
-    g_009cfaa0 = -1;
-    g_009cfaa4 = -1;
-    g_009cfaa8 = -1;
-    g_009cfaac = -1;
-    g_009cfab0 = -1;
-    g_009cfab4 = -1;
-    g_009cfab8 = -1;
-    g_009cfabc = -1;
-    g_009cfac0 = -1;
-    g_009cfac4 = -1;
-    g_009cfac8 = -1;
-    g_009cfacc = -1;
-    g_009cfad0 = -1;
-    g_009cfad4 = -1;
-    g_009cfad8 = -1;
-    g_009cfadc = -1;
-    g_009cfae0 = -1;
-    g_009cfae4 = -1;
-    g_009cfae8 = -1;
-    g_009cfaec = -1;
-    g_009cfaf0 = -1;
-    g_009cfaf4 = -1;
-    g_009cfaf8 = -1;
-    g_009cfafc = -1;
-    g_009cfb00 = -1;
-    g_009cfb04 = -1;
-    g_009cfb08 = -1;
-    g_009cfb0c = -1;
-    g_009cfb10 = -1;
-    g_009cfb14 = -1;
-    g_009cfb18 = -1;
-    g_009cfb1c = -1;
-    g_009cfb20 = -1;
-    g_009cfb24 = -1;
-    g_009cfb28 = -1;
-    g_009cfb2c = -1;
-    g_009cfb30 = -1;
-    g_009cfb34 = -1;
-    g_009cfb38 = -1;
-    g_009cfb3c = -1;
-    g_009cfb40 = -1;
-    g_009cfb44 = -1;
-    g_009cfb48 = -1;
-    g_009cfb4c = -1;
-    g_009cfb50 = -1;
-    g_009cfb54 = -1;
-    g_009cfb58 = -1;
-    g_009cfb5c = -1;
-    g_009cfb60 = -1;
-    g_009cfb64 = -1;
-    g_009cfb68 = -1;
-    g_009cfb6c = -1;
-    g_009cfb70 = -1;
-    g_009cfb74 = -1;
-    g_009cfb78 = -1;
-    g_009cfb7c = -1;
-    g_009cfb80 = -1;
-    g_009cfb84 = -1;
-    g_009cfb88 = -1;
-    g_009cfb8c = -1;
-    g_009cfb90 = -1;
-    g_009cfb94 = -1;
-    g_009cfb98 = -1;
-    g_009cfb9c = -1;
-    g_009cfba0 = -1;
-    g_009cfba4 = -1;
-    g_009cfba8 = -1;
-    g_009cfbac = -1;
-    g_009cfbb0 = -1;
-    g_009cfbb4 = -1;
-    g_009cfbb8 = -1;
-    g_009cfbbc = -1;
-    g_009cfbc0 = -1;
-    g_009cfbc4 = -1;
-    g_009cfbc8 = -1;
-    g_009cfbcc = -1;
-    g_009cfbd0 = -1;
-    g_009cfbd4 = -1;
-    g_009cfbd8 = -1;
-    g_009cfbdc = -1;
-    g_009cfbe0 = -1;
-    g_009cfbe4 = -1;
-    g_009cfbe8 = -1;
-    g_009cfbec = -1;
-    g_009cfbf0 = -1;
-    g_009cfbf4 = -1;
-    g_009cfbf8 = -1;
-    g_009cfbfc = -1;
-    g_009cfc00 = -1;
-    g_009cfc04 = -1;
-    g_009cfc08 = -1;
-    g_009cfc0c = -1;
-    g_009cfc10 = -1;
-    g_009cfc14 = -1;
-    g_009cfc18 = -1;
-    g_009cfc1c = -1;
-    g_009cfc20 = -1;
-    g_009cfc24 = -1;
-    g_009cfc28 = -1;
-    g_009cfc2c = -1;
-    g_009cfc30 = -1;
-    g_009cfc34 = -1;
-    g_009cfc38 = -1;
-    g_009cfc3c = -1;
-    g_009cfc40 = -1;
-    g_009cfc44 = -1;
-    g_009cfc48 = -1;
-    g_009cfc4c = -1;
-    g_009cfc50 = -1;
-    g_009cfc54 = -1;
-    g_009cfc58 = -1;
-    g_009cfc5c = -1;
-    g_009cfc60 = -1;
-    g_009cfc64 = -1;
-    g_009cfc68 = -1;
-    g_009cfc6c = -1;
-    g_009cfc70 = -1;
-    g_009cfc74 = -1;
-    g_009cfc78 = -1;
-    g_009cfc7c = -1;
-    g_009cfc80 = -1;
-    g_009cfc84 = -1;
-    g_009cfc88 = -1;
-    g_009cfc8c = -1;
-    g_009cfc90 = -1;
-    g_009cfc94 = -1;
-    g_009cfc98 = -1;
-    g_009cfc9c = -1;
-    g_009cfca0 = -1;
-    g_009cfca4 = -1;
-    g_009cfca8 = -1;
-    g_009cfcac = -1;
-    g_009cfcb0 = -1;
-    g_009cfcb4 = -1;
-    g_009cfcb8 = -1;
-    g_009cfcbc = -1;
-    g_009cfcc0 = -1;
-    g_009cfcc4 = -1;
-    g_009cfcc8 = -1;
-    g_009cfccc = -1;
-    g_009cfcd0 = -1;
-    g_009cfcd4 = -1;
-    g_009cfcd8 = -1;
-    g_009cfcdc = -1;
-    g_009cfce0 = -1;
-    g_009cfce4 = -1;
-    g_009cfce8 = -1;
-    g_009cfcec = -1;
-    g_009cfcf0 = -1;
-    g_009cfcf4 = -1;
-    g_009cfcf8 = -1;
-    g_009cfcfc = -1;
-    g_009cfd00 = -1;
-    g_009cfd04 = -1;
-    g_009cfd08 = -1;
-    g_009cfd0c = -1;
-    g_009cfd10 = -1;
-    g_009cfd14 = -1;
-    g_009cfd18 = -1;
-    g_009cfd1c = -1;
-    g_009cfd20 = -1;
-    g_009cfd24 = -1;
-    g_009cfd28 = -1;
-    g_009cfd2c = -1;
-    g_009cfd30 = -1;
-    g_009cfd34 = -1;
-    g_009cfd38 = -1;
-    g_009cfd3c = -1;
-    g_009cfd40 = -1;
-    g_009cfd44 = -1;
-    g_009cfd48 = -1;
-    g_009cfd4c = -1;
-    g_009cfd50 = -1;
-    g_009cfd54 = -1;
-    g_009cfd58 = -1;
-    g_009cfd5c = -1;
-    g_009cfd60 = -1;
-    g_009cfd64 = -1;
-    g_009cfd68 = -1;
-    g_009cfd6c = -1;
-    g_009cfd70 = -1;
-    g_009cfd74 = -1;
-    g_009cfd78 = -1;
-    g_009cfd7c = -1;
-    g_009cfd80 = -1;
-    g_009cfd84 = -1;
-    g_009cfd88 = -1;
-    g_009cfd8c = -1;
-    g_009cfd90 = -1;
-    g_009cfd94 = -1;
-    g_009cfd98 = -1;
-    g_009cfd9c = -1;
-    g_009cfda0 = -1;
-    g_009cfda4 = -1;
-    g_009cfda8 = -1;
-    g_009cfdac = -1;
-    g_009cfdb0 = -1;
-    g_009cfdb4 = -1;
-    g_009cfdb8 = -1;
-    g_009cfdbc = -1;
-    g_009cfdc0 = -1;
-    g_009cfdc4 = -1;
-    g_009cfdc8 = -1;
-    g_009cfdcc = -1;
-    g_009cfdd0 = -1;
-    g_009cfdd4 = -1;
-    g_009cfdd8 = -1;
-    g_009cfddc = -1;
-    g_009cfde0 = -1;
-    g_009cfde4 = -1;
-    g_009cfde8 = -1;
-    g_009cfdec = -1;
-    g_009cfdf0 = -1;
-    g_009cfdf4 = -1;
-    g_009cfdf8 = -1;
-    g_009cfdfc = -1;
-    g_009cfe00 = -1;
-    g_009cfe04 = -1;
-    g_009cfe08 = -1;
-    g_009cfe0c = -1;
-    g_009cfe10 = -1;
-    g_009cfe14 = -1;
-    g_009cfe18 = -1;
-    g_009cfe1c = -1;
-    g_009cfe20 = -1;
-    g_009cfe24 = -1;
-    g_009cfe28 = -1;
-    g_009cfe2c = -1;
-    g_009cfe30 = -1;
-    g_009cfe34 = -1;
-    g_009cfe38 = -1;
-    g_009cfe3c = -1;
-    g_009cfe40 = -1;
-    g_009cfe44 = -1;
-    g_009cfe48 = -1;
-    g_009cfe4c = -1;
-    g_009cfe50 = -1;
-    g_009cfe54 = -1;
-    g_009cfe58 = -1;
-    g_009cfe5c = -1;
-    g_009cfe60 = -1;
-    g_009cfe64 = -1;
-    g_009cfe68 = -1;
-    g_009cfe6c = -1;
-    g_009cfe70 = -1;
-    g_009cfe74 = -1;
-    g_009cfe78 = -1;
-    g_009cfe7c = -1;
-    g_009cfe80 = -1;
-    g_009cfe84 = -1;
-    g_009cfe88 = -1;
-    g_009cfe8c = -1;
-    g_009cfe90 = -1;
-    g_009cfe94 = -1;
-    g_009cfe98 = -1;
-    g_009cfe9c = -1;
-    g_009cfea0 = -1;
-    g_009cfea4 = -1;
-    g_009cfea8 = -1;
-    g_009cfeac = -1;
-    g_009cfeb0 = -1;
-    g_009cfeb4 = -1;
-    g_009cfeb8 = -1;
-    g_009cfebc = -1;
-    g_009cfec0 = -1;
-    g_009cfec4 = -1;
-    g_009cfec8 = -1;
-    g_009cfecc = -1;
-    g_009cfed0 = -1;
-    g_009cfed4 = -1;
-    g_009cfed8 = -1;
-    g_009cfedc = -1;
-    g_009cfee0 = -1;
-    g_009cfee4 = -1;
-    g_009cfee8 = -1;
-    g_009cfeec = -1;
-    g_009cfef0 = -1;
-    g_009cfef4 = -1;
-    g_009cfef8 = -1;
-    g_009cfefc = -1;
-    g_009cff00 = -1;
-    g_009cff04 = -1;
-    g_009cff08 = -1;
-    g_009cff0c = -1;
-    g_009cff10 = -1;
-    g_009cff14 = -1;
-    g_009cff18 = -1;
-    g_009cff1c = -1;
-    g_009cff20 = -1;
-    g_009cff24 = -1;
-    g_009cff28 = -1;
-    g_009cff2c = -1;
-    g_009cff30 = -1;
-    g_009cff34 = -1;
-    g_009cff38 = -1;
-    g_009cff3c = -1;
-    g_009cff40 = -1;
-    g_009cff44 = -1;
-    g_009cff48 = -1;
-    g_009cff4c = -1;
-    g_009cff50 = -1;
-    g_009cff54 = -1;
-    g_009cff58 = -1;
-    g_009cff5c = -1;
-    g_009cff60 = -1;
-    g_009cff64 = -1;
-    g_009cff68 = -1;
-    g_009cff6c = -1;
-    g_009cff70 = -1;
-    g_009cff74 = -1;
-    g_009cff78 = -1;
-    g_009cff7c = -1;
-    g_009cff80 = -1;
-    g_009cff84 = -1;
-    g_009cff88 = -1;
-    g_009cff8c = -1;
-    g_009cff90 = -1;
-    g_009cff94 = -1;
-    g_009cff98 = -1;
-    g_009cff9c = -1;
-    g_009cffa0 = -1;
-    g_009cffa4 = -1;
-    g_009cffa8 = -1;
-    g_009cffac = -1;
-    g_009cffb0 = -1;
-    g_009cffb4 = -1;
-    g_009cffb8 = -1;
-    g_009cffbc = -1;
-    g_009cffc0 = -1;
-    g_009cffc4 = -1;
-    g_009cffc8 = -1;
-    g_009cffcc = -1;
-    g_009cffd0 = -1;
-    g_009cffd4 = -1;
-    g_009cffd8 = -1;
-    g_009cffdc = -1;
-    g_009cffe0 = -1;
-    g_009cffe4 = -1;
-    g_009cffe8 = -1;
-    g_009cffec = -1;
-    g_009cfff0 = -1;
-    g_009cfff4 = -1;
-    g_009cfff8 = -1;
-    g_009cfffc = -1;
-    g_009d0000 = -1;
-    g_009d0004 = -1;
-    g_009d0008 = -1;
-    g_009d000c = -1;
-    g_009d0010 = -1;
-    g_009d0014 = -1;
-    g_009d0018 = -1;
-    g_009d001c = -1;
-    g_009d0020 = -1;
-    g_009d0024 = -1;
-    g_009d0028 = -1;
-    g_009d002c = -1;
-    g_009d0030 = -1;
-    g_009d0034 = -1;
-    g_009d0038 = -1;
-    g_009d003c = -1;
-    g_009d0040 = -1;
-    g_009d0044 = -1;
-    g_009d0048 = -1;
-    g_009d004c = -1;
-    g_009d0050 = -1;
-    g_009d0054 = -1;
-    g_009d0058 = -1;
-    g_009d005c = -1;
-    g_009d0060 = -1;
-    g_009d0064 = -1;
-    g_009d0068 = -1;
-    g_009d006c = -1;
-    g_009d0070 = -1;
-    g_009d0074 = -1;
-    g_009d0078 = -1;
-    g_009d007c = -1;
-    g_009d0080 = -1;
-    g_009d0084 = -1;
-    g_009d0088 = -1;
-    g_009d008c = -1;
-    g_009d0090 = -1;
-    g_009d0094 = -1;
-    g_009d0098 = -1;
-    g_009d009c = -1;
-    g_009d00a0 = -1;
+    FIFA_WORLD_PLAYER_OF_THE_YEAR = -1;
+    WORLD_FOOTBALLER_OF_THE_YEAR = -1;
+    EUROPEAN_FOOTBALLER_OF_THE_YEAR = -1;
+    SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR = -1;
+    AFRICAN_FOOTBALLER_OF_THE_YEAR = -1;
+    ENGLISH_PLAYERS_PLAYER_OF_THE_YEAR = -1;
+    ENGLISH_PLAYERS_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    ENGLISH_PLAYERS_PREMIER_DIVISION_SELECT = -1;
+    ENGLISH_PLAYERS_FIRST_DIVISION_SELECT = -1;
+    ENGLISH_PLAYERS_SECOND_DIVISION_SELECT = -1;
+    ENGLISH_PLAYERS_THIRD_DIVISION_SELECT = -1;
+    ENGLISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_THIRD_DIVISION_YOUNG_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    ENGLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    ENGLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    ENGLISH_THIRD_DIVISION_TEAM_OF_THE_WEEK = -1;
+    SCOTTISH_PLAYER_OF_THE_YEAR = -1;
+    SCOTTISH_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    SCOTTISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    SCOTTISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    SCOTTISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    SCOTTISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_WEEK = -1;
+    BELGIAN_GOLDEN_BOOT = -1;
+    BELGIAN_FIRST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    BELGIAN_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR = -1;
+    BELGIAN_SECOND_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    DANISH_PLAYER_OF_THE_YEAR = -1;
+    DANISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    DANISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    DANISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    DANISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    DANISH_KVALIFIKATIONSRAKKEN_PLAYER_OF_THE_YEAR = -1;
+    DANISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    DANISH_KVALIFIKATIONSRAKKEN_YOUNG_PLAYER_OF_YEAR = -1;
+    DANISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR = -1;
+    FRENCH_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_FOREIGN_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_UNDER_23_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_MOST_POPULAR_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_PLAYERS_FIRST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR = -1;
+    FRENCH_PLAYERS_SECOND_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_SECOND_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR = -1;
+    GERMAN_PLAYER_OF_THE_YEAR = -1;
+    GERMAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    GERMAN_SECOND_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    DUTCH_GOALKEEPER_OF_THE_YEAR = -1;
+    DUTCH_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    DUTCH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    DUTCH_PREMIER_DIVISION_TOP_GOALSCORER = -1;
+    DUTCH_PREMIER_DIVISION_GOLDEN_BOOT = -1;
+    DUTCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    DUTCH_FIRST_DIVISION_TOP_GOALSCORER = -1;
+    DUTCH_FIRST_DIVISION_GOLDEN_BOOT = -1;
+    ITALIAN_SERIE_A_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_A_PLAYER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_A_ITALIAN_PLAYER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_A_FOREIGN_PLAYER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_A_DEFENDER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_A_GOALKEEPER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_B_PLAYER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C1_A_PLAYER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C1_B_PLAYER_OF_THE_YEAR = -1;
+    NORWEGIAN_PLAYER_OF_THE_YEAR = -1;
+    NORWEGIAN_GOALKEEPER_OF_THE_YEAR = -1;
+    NORWEGIAN_DEFENDER_OF_THE_YEAR = -1;
+    NORWEGIAN_MIDFIELDER_OF_THE_YEAR = -1;
+    NORWEGIAN_ATTACKER_OF_THE_YEAR = -1;
+    NORWEGIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    NORWEGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    PORTUGUESE_PREMIER_DIVISION_MOST_MAN_OF_THE_MATCH = -1;
+    PORTUGUESE_PREMIER_DIVISION_TOP_GOALSCORER = -1;
+    PORTUGUESE_SECOND_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR = -1;
+    SPANISH_PLAYER_OF_THE_YEAR = -1;
+    SPANISH_FIRST_DIVISION_TOP_GOALSCORER = -1;
+    SWEDISH_PLAYER_OF_THE_YEAR = -1;
+    SWEDISH_PREMIER_DIVISION_TOP_GOALSCORER = -1;
+    SWEDISH_FANS_PLAYER_OF_THE_YEAR = -1;
+    MLS_GOALKEEPER_OF_THE_YEAR = -1;
+    MLS_DEFENDER_OF_THE_YEAR = -1;
+    MLS_ROOKIE_OF_THE_YEAR = -1;
+    MLS_SCORING_CHAMPION = -1;
+    MLS_ALL_PRO_TEAM = -1;
+    MLS_PLAYER_OF_THE_MONTH = -1;
+    SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR = -1;
+    SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_YEAR = -1;
+    SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_YEAR = -1;
+    SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_YEAR = -1;
+    SCOTTISH_TOP_GOALSCORER = -1;
+    SCOTTISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_MONTH = -1;
+    SCOTTISH_FIRST_DIVISION_YOUNG_PLAYER_OF_MONTH = -1;
+    SCOTTISH_SECOND_DIVISION_YOUNG_PLAYER_OF_MONTH = -1;
+    SCOTTISH_THIRD_DIVISION_YOUNG_PLAYER_OF_MONTH = -1;
+    BELGIAN_MANAGER_OF_THE_YEAR = -1;
+    ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    FRENCH_MANAGER_OF_THE_YEAR = -1;
+    GERMAN_FIRST_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    GERMAN_SECOND_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    DUTCH_MANAGER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_A_MANAGER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_B_MANAGER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C1_A_MANAGER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C1_B_MANAGER_OF_THE_YEAR = -1;
+    SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    SPANISH_MANAGER_OF_THE_YEAR = -1;
+    SWEDISH_MANAGER_OF_THE_YEAR = -1;
+    MLS_MANAGER_OF_THE_YEAR = -1;
+    BELGIAN_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    JAPANESE_PLAYER_OF_THE_YEAR = -1;
+    JAPANESE_TOP_GOALSCORER = -1;
+    JAPANESE_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    JAPANESE_MANAGER_OF_THE_YEAR = -1;
+    JAPANESE_J_LEAGUE_1_TEAM_OF_THE_YEAR = -1;
+    WORLD_CUP_GOLDEN_BOOT = -1;
+    WORLD_CUP_DREAM_TEAM = -1;
+    GERMAN_GOALKEEPER_OF_THE_YEAR = -1;
+    GERMAN_SWEEPER_OF_THE_YEAR = -1;
+    GERMAN_DEFENDER_OF_THE_YEAR = -1;
+    GERMAN_MIDFIELDER_OF_THE_YEAR = -1;
+    GERMAN_STRIKER_OF_THE_YEAR = -1;
+    GERMAN_FIRST_DIVISION_TOP_GOALSCORER = -1;
+    ENGLISH_FOOTBALLER_OF_THE_YEAR = -1;
+    ENGLISH_CONFERENCE_MANAGER_OF_THE_MONTH = -1;
+    ENGLISH_PLAYERS_CONFERENCE_SELECT = -1;
+    ENGLISH_CONFERENCE_MANAGER_OF_THE_YEAR = -1;
+    ENGLISH_CONFERENCE_PLAYER_OF_THE_MONTH = -1;
+    ENGLISH_CONFERENCE_TEAM_OF_THE_WEEK = -1;
+    ENGLISH_CONFERENCE_YOUNG_PLAYER_OF_THE_MONTH = -1;
+    PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_YEAR = -1;
+    PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_YEAR = -1;
+    PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    JAPANESE_J_LEAGUE_1_TEAM_OF_THE_WEEK = -1;
+    JAPANESE_J_LEAGUE_2_TEAM_OF_THE_WEEK = -1;
+    SWEDISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    SWEDISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    ITALIAN_SERIE_A_TEAM_OF_THE_WEEK = -1;
+    ITALIAN_SERIE_B_TEAM_OF_THE_WEEK = -1;
+    ITALIAN_SERIE_C1_A_TEAM_OF_THE_WEEK = -1;
+    ITALIAN_SERIE_C1_B_TEAM_OF_THE_WEEK = -1;
+    DUTCH_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    DUTCH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    GERMAN_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    GERMAN_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    FRENCH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    FRENCH_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    DANISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    DANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    DANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    BELGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    BELGIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    PORTUGUESE_PREMIER_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    PORTUGUESE_SECOND_DIVISION_MOST_MAN_OF_THE_MATCH = -1;
+    PORTUGUESE_SECOND_DIVISION_TOP_GOALSCORER = -1;
+    GERMAN_SECOND_DIVISION_TOP_GOALSCORER = -1;
+    SWEDISH_GOALKEEPER_OF_THE_YEAR = -1;
+    SWEDISH_DEFENDER_OF_THE_YEAR = -1;
+    SWEDISH_FORWARD_OF_THE_YEAR = -1;
+    SWEDISH_ROOKIE_OF_THE_YEAR = -1;
+    SWEDISH_MIDFIELDER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_A_MANAGER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_A_PLAYER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_A_TEAM_OF_THE_WEEK = -1;
+    ITALIAN_SERIE_C2_B_MANAGER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_B_PLAYER_OF_THE_YEAR = -1;
+    JAPANESE_J_LEAGUE_2_TEAM_OF_THE_YEAR = -1;
+    SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR = -1;
+    SPANISH_SECOND_DIVISION_TOP_GOALSCORER = -1;
+    ITALIAN_SERIE_C2_B_TEAM_OF_THE_WEEK = -1;
+    ITALIAN_SERIE_C2_C_MANAGER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_C_PLAYER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_C_TEAM_OF_THE_WEEK = -1;
+    BELGIAN_FIRST_DIVISION_TOP_GOALSCORER = -1;
+    BELGIAN_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    BELGIAN_SECOND_DIVISION_TOP_GOALSCORER = -1;
+    BELGIAN_THIRD_DIVISION_TEAM_OF_THE_WEEK = -1;
+    BELGIAN_THIRD_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    BELGIAN_THIRD_DIVISION_TOP_GOALSCORER = -1;
+    EUROPEAN_GOALKEEPER_OF_THE_YEAR = -1;
+    EUROPEAN_DEFENDER_OF_THE_YEAR = -1;
+    EUROPEAN_MIDFIELDER_OF_THE_YEAR = -1;
+    EUROPEAN_STRIKER_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_A_TEAM_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_B_TEAM_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C1_A_TEAM_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C1_B_TEAM_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_A_TEAM_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_B_TEAM_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_C2_C_TEAM_OF_THE_YEAR = -1;
+    ITALIAN_SERIE_A_TOP_GOALSCORER = -1;
+    ITALIAN_SERIE_B_TOP_GOALSCORER = -1;
+    ITALIAN_SERIE_C1_A_TOP_GOALSCORER = -1;
+    ITALIAN_SERIE_C1_B_TOP_GOALSCORER = -1;
+    ITALIAN_SERIE_C2_A_TOP_GOALSCORER = -1;
+    ITALIAN_SERIE_C2_B_TOP_GOALSCORER = -1;
+    ITALIAN_SERIE_C2_C_TOP_GOALSCORER = -1;
+    NORWEGIAN_PREMIER_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    NORWEGIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    NORWEGIAN_FIRST_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    PORTUGUESE_FIRST_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    PORTUGUESE_SECOND_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    FINNISH_PLAYER_OF_THE_YEAR = -1;
+    FINNISH_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    FINNISH_GOALKEEPER_OF_THE_YEAR = -1;
+    FINNISH_MANAGER_OF_THE_YEAR = -1;
+    FINNISH_PREMIER_DIVISION_TOP_GOALSCORER = -1;
+    FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR = -1;
+    FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    FINNISH_FIRST_DIVISION_TOP_GOALSCORER = -1;
+    FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR = -1;
+    FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    IRISH_PLAYER_OF_THE_YEAR = -1;
+    IRISH_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    IRISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR = -1;
+    IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    IRISH_FIRST_DIVISION_TEAM_OF_THE_YEAR = -1;
+    IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    POLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    POLISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    POLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    POLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    POLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    POLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    POLISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    POLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR = -1;
+    POLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    POLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK = -1;
+    CROATIAN_A1_DIVISION_TOP_GOALSCORER = -1;
+    CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK = -1;
+    CROATIAN_A2A_DIVISION_TOP_GOALSCORER = -1;
+    CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK = -1;
+    CROATIAN_A2B_DIVISION_TOP_GOALSCORER = -1;
+    AUSTRALIAN_NSL_TEAM_OF_THE_WEEK = -1;
+    AUSTRALIAN_NSL_MANAGER_OF_THE_MONTH = -1;
+    AUSTRALIAN_NSL_PLAYER_OF_THE_MONTH = -1;
+    AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_MONTH = -1;
+    AUSTRALIAN_NSL_PLAYER_OF_THE_YEAR = -1;
+    AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    AUSTRALIAN_NSL_GOALKEEPER_OF_THE_YEAR = -1;
+    AUSTRALIAN_NSL_TOP_GOALSCORER = -1;
+    AUSTRALIAN_NSL_MANAGER_OF_THE_YEAR = -1;
+    GREEK_PLAYER_OF_THE_YEAR = -1;
+    GREEK_FOREIGN_PLAYER_OF_THE_YEAR = -1;
+    GREEK_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    GREEK_PREMIER_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    GREEK_PREMIER_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    GREEK_PREMIER_DIVISION_TOP_GOALSCORER = -1;
+    GREEK_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    GREEK_SECOND_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    GREEK_SECOND_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    GREEK_SECOND_DIVISION_TOP_GOALSCORER = -1;
+    TURKISH_PLAYER_OF_THE_YEAR = -1;
+    TURKISH_MANAGER_OF_THE_YEAR = -1;
+    TURKISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    TURKISH_FIRST_DIVISION_TEAM_OF_THE_YEAR = -1;
+    TURKISH_SECOND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    TURKISH_SECOND_DIVISION_TEAM_OF_THE_YEAR = -1;
+    RUSSIAN_PLAYER_OF_THE_YEAR = -1;
+    RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_YEAR = -1;
+    RUSSIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_YEAR = -1;
+    RUSSIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    IRISH_PERSONALITY_OF_THE_YEAR = -1;
+    NORTHERN_IRISH_PLAYER_OF_THE_YEAR = -1;
+    NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK = -1;
+    NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER = -1;
+    NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER = -1;
+    NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR = -1;
+    NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    IRISH_LEAGUE_GOLDEN_BOOT = -1;
+    IRISH_LEAGUE_BRONZE_BOOT = -1;
+    BELGIAN_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    WELSH_TEAM_OF_THE_WEEK = -1;
+    WELSH_PLAYER_OF_THE_YEAR = -1;
+    WELSH_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    WELSH_TOP_GOALSCORER = -1;
+    WELSH_MANAGER_OF_THE_YEAR = -1;
+    WELSH_MANAGER_OF_THE_MONTH = -1;
+    FRENCH_FIRST_DIVISION_TEAM_OF_THE_YEAR = -1;
+    FRENCH_SECOND_DIVISION_TEAM_OF_THE_YEAR = -1;
+    FRENCH_NATIONAL_PLAYER_OF_THE_YEAR = -1;
+    FRENCH_NATIONAL_GOALKEEPER_OF_THE_YEAR = -1;
+    FRENCH_NATIONAL_TEAM_OF_THE_WEEK = -1;
+    FRENCH_NATIONAL_TEAM_OF_THE_YEAR = -1;
+    IRISH_PLAYER_OF_THE_MONTH = -1;
+    FRENCH_PLAYERS_NATIONAL_PLAYER_OF_THE_YEAR = -1;
+    OCEANIA_PLAYER_OF_THE_YEAR = -1;
+    FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH = -1;
+    FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH = -1;
+    BRAZILIAN_1ST_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_YEAR = -1;
+    BRAZILIAN_1ST_DIVISION_TOP_GOALSCORER = -1;
+    BRAZILIAN_1ST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    BRAZILIAN_2ND_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_YEAR = -1;
+    BRAZILIAN_2ND_DIVISION_TOP_GOALSCORER = -1;
+    BRAZILIAN_2ND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    BRAZILIAN_3RD_DIVISION_PLAYER_OF_THE_YEAR = -1;
+    BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_YEAR = -1;
+    BRAZILIAN_3RD_DIVISION_TOP_GOALSCORER = -1;
+    BRAZILIAN_3RD_DIVISION_YOUNG_PLAYER_OF_THE_YEAR = -1;
+    BRAZILIAN_BAHIA_BEST_GOALKEEPER = -1;
+    BRAZILIAN_BAHIA_BEST_PLAYER = -1;
+    BRAZILIAN_BAHIA_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_BAHIA_TOP_GOALSCORER = -1;
+    BRAZILIAN_CENTRAL_BEST_GOALKEEPER = -1;
+    BRAZILIAN_CENTRAL_BEST_PLAYER = -1;
+    BRAZILIAN_CENTRAL_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_CENTRAL_TOP_GOALSCORER = -1;
+    BRAZILIAN_GAUCHO_BEST_GOALKEEPER = -1;
+    BRAZILIAN_GAUCHO_BEST_PLAYER = -1;
+    BRAZILIAN_GAUCHO_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_GAUCHO_TOP_GOALSCORER = -1;
+    BRAZILIAN_GOIAS_BEST_GOALKEEPER = -1;
+    BRAZILIAN_GOIAS_BEST_PLAYER = -1;
+    BRAZILIAN_GOIAS_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_GOIAS_TOP_GOALSCORER = -1;
+    BRAZILIAN_MINAS_GERAIS_BEST_GOALKEEPER = -1;
+    BRAZILIAN_MINAS_GERAIS_BEST_PLAYER = -1;
+    BRAZILIAN_MINAS_GERAIS_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_MINAS_GERAIS_TOP_GOALSCORER = -1;
+    BRAZILIAN_NORTH_BEST_GOALKEEPER = -1;
+    BRAZILIAN_NORTH_BEST_PLAYER = -1;
+    BRAZILIAN_NORTH_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_NORTH_TOP_GOALSCORER = -1;
+    BRAZILIAN_NORTHEAST_BEST_GOALKEEPER = -1;
+    BRAZILIAN_NORTHEAST_BEST_PLAYER = -1;
+    BRAZILIAN_NORTHEAST_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_NORTHEAST_TOP_GOALSCORER = -1;
+    BRAZILIAN_PARANA_BEST_GOALKEEPER = -1;
+    BRAZILIAN_PARANA_BEST_PLAYER = -1;
+    BRAZILIAN_PARANA_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_PARANA_TOP_GOALSCORER = -1;
+    BRAZILIAN_PERNAMBUCO_BEST_GOALKEEPER = -1;
+    BRAZILIAN_PERNAMBUCO_BEST_PLAYER = -1;
+    BRAZILIAN_PERNAMBUCO_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_PERNAMBUCO_TOP_GOALSCORER = -1;
+    BRAZILIAN_RIO_DE_JANEIRO_BEST_GOALKEEPER = -1;
+    BRAZILIAN_RIO_DE_JANEIRO_BEST_PLAYER = -1;
+    BRAZILIAN_RIO_DE_JANEIRO_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_RIO_DE_JANEIRO_TOP_GOALSCORER = -1;
+    BRAZILIAN_SANTA_CATARINA_BEST_GOALKEEPER = -1;
+    BRAZILIAN_SANTA_CATARINA_BEST_PLAYER = -1;
+    BRAZILIAN_SANTA_CATARINA_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_SANTA_CATARINA_TOP_GOALSCORER = -1;
+    BRAZILIAN_SAO_PAULO_BEST_GOALKEEPER = -1;
+    BRAZILIAN_SAO_PAULO_BEST_PLAYER = -1;
+    BRAZILIAN_SAO_PAULO_TEAM_OF_THE_WEEK = -1;
+    BRAZILIAN_SAO_PAULO_TOP_GOALSCORER = -1;
+    SOUTH_KOREA_BEST_11_OF_THE_YEAR = -1;
+    SOUTH_KOREA_GOALKEEPER_OF_THE_MONTH = -1;
+    SOUTH_KOREA_MANAGER_OF_THE_YEAR = -1;
+    SOUTH_KOREA_MOST_ASSISTED_PLAYER_OF_THE_YEAR = -1;
+    SOUTH_KOREA_PLAYER_OF_THE_MONTH = -1;
+    SOUTH_KOREA_PLAYER_OF_THE_YEAR = -1;
+    SOUTH_KOREA_TOP_GOAL_SCORER_OF_THE_YEAR = -1;
+    SOUTH_KOREA_YOUNG_PLAYER_OF_THE_YEAR = -1;
     MLS_ALL_STARS_EAST = -1;
     MLS_ALL_STARS_WEST = -1;
     RIVER_PLATE = -1;
@@ -6129,976 +6129,976 @@ L165_l:;
     if (SOUTH_AMERICA == value) {
         report_missing_index((u32)g_009d67ec);
     }
-    if (g_009cfa20 == value) {
+    if (FIFA_WORLD_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d67cc);
     }
-    if (g_009cfa24 == value) {
+    if (WORLD_FOOTBALLER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d67ac);
     }
-    if (g_009cfa28 == value) {
+    if (EUROPEAN_FOOTBALLER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d678c);
     }
-    if (g_009cfa2c == value) {
+    if (SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6764);
     }
-    if (g_009cfa30 == value) {
+    if (AFRICAN_FOOTBALLER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6744);
     }
-    if (g_009cfa34 == value) {
+    if (ENGLISH_PLAYERS_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6720);
     }
-    if (g_009cfa38 == value) {
+    if (ENGLISH_PLAYERS_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d66f4);
     }
-    if (g_009cfa3c == value) {
+    if (ENGLISH_PLAYERS_PREMIER_DIVISION_SELECT == value) {
         report_missing_index((u32)g_009d66cc);
     }
-    if (g_009cfa40 == value) {
+    if (ENGLISH_PLAYERS_FIRST_DIVISION_SELECT == value) {
         report_missing_index((u32)g_009d66a4);
     }
-    if (g_009cfa44 == value) {
+    if (ENGLISH_PLAYERS_SECOND_DIVISION_SELECT == value) {
         report_missing_index((u32)g_009d667c);
     }
-    if (g_009cfa48 == value) {
+    if (ENGLISH_PLAYERS_THIRD_DIVISION_SELECT == value) {
         report_missing_index((u32)g_009d6654);
     }
-    if (g_009cfa4c == value) {
+    if (ENGLISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d6624);
     }
-    if (g_009cfa50 == value) {
+    if (ENGLISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d65f8);
     }
-    if (g_009cfa54 == value) {
+    if (ENGLISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d65cc);
     }
-    if (g_009cfa58 == value) {
+    if (ENGLISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d65a0);
     }
-    if (g_009cfa5c == value) {
+    if (ENGLISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d656c);
     }
-    if (g_009cfa60 == value) {
+    if (ENGLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d6538);
     }
-    if (g_009cfa64 == value) {
+    if (ENGLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d6504);
     }
-    if (g_009cfa68 == value) {
+    if (ENGLISH_THIRD_DIVISION_YOUNG_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d64d0);
     }
-    if (g_009cfa6c == value) {
+    if (ENGLISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d64a4);
     }
-    if (g_009cfa70 == value) {
+    if (ENGLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d647c);
     }
-    if (g_009cfa74 == value) {
+    if (ENGLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d6450);
     }
-    if (g_009cfa78 == value) {
+    if (ENGLISH_THIRD_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d6428);
     }
-    if (g_009cfa7c == value) {
+    if (SCOTTISH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d640c);
     }
-    if (g_009cfa80 == value) {
+    if (SCOTTISH_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d63e8);
     }
-    if (g_009cfa84 == value) {
+    if (SCOTTISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d63b8);
     }
-    if (g_009cfa88 == value) {
+    if (SCOTTISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d638c);
     }
-    if (g_009cfa8c == value) {
+    if (SCOTTISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d635c);
     }
-    if (g_009cfa90 == value) {
+    if (SCOTTISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d6330);
     }
-    if (g_009cfa94 == value) {
+    if (SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d6304);
     }
-    if (g_009cfa98 == value) {
+    if (SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d62d8);
     }
-    if (g_009cfa9c == value) {
+    if (SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d62ac);
     }
-    if (g_009cfaa0 == value) {
+    if (SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d6280);
     }
-    if (g_009cfaa4 == value) {
+    if (BELGIAN_GOLDEN_BOOT == value) {
         report_missing_index((u32)g_009d626c);
     }
-    if (g_009cfaac == value) {
+    if (BELGIAN_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d623c);
     }
-    if (g_009cfab4 == value) {
+    if (DANISH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6220);
     }
-    if (g_009cfab8 == value) {
+    if (DANISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d61f4);
     }
-    if (g_009cfabc == value) {
+    if (DANISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d61c0);
     }
-    if (g_009cfac0 == value) {
+    if (DANISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6194);
     }
-    if (g_009cfac4 == value) {
+    if (DANISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6164);
     }
-    if (g_009cfac8 == value) {
+    if (DANISH_KVALIFIKATIONSRAKKEN_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6134);
     }
-    if (g_009cfacc == value) {
+    if (DANISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6108);
     }
-    if (g_009cfad0 == value) {
+    if (DANISH_KVALIFIKATIONSRAKKEN_YOUNG_PLAYER_OF_YEAR == value) {
         report_missing_index((u32)g_009d60d4);
     }
-    if (g_009cfad4 == value) {
+    if (DANISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR == value) {
         report_missing_index((u32)g_009d60a8);
     }
-    if (g_009cfad8 == value) {
+    if (FRENCH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d608c);
     }
-    if (g_009cfadc == value) {
+    if (FRENCH_FOREIGN_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6068);
     }
-    if (g_009cfae0 == value) {
+    if (FRENCH_UNDER_23_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d6044);
     }
-    if (g_009cfae4 == value) {
+    if (FRENCH_MOST_POPULAR_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d601c);
     }
-    if (g_009cfae8 == value) {
+    if (FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5ff0);
     }
-    if (g_009cfaec == value) {
+    if (FRENCH_PLAYERS_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5fbc);
     }
-    if (g_009cfaf0 == value) {
+    if (FRENCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5f90);
     }
-    if (g_009cfaf4 == value) {
+    if (FRENCH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5f60);
     }
-    if (g_009cfaf8 == value) {
+    if (FRENCH_PLAYERS_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5f2c);
     }
-    if (g_009cfafc == value) {
+    if (FRENCH_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5f00);
     }
-    if (g_009cfb00 == value) {
+    if (FRENCH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5ed0);
     }
-    if (g_009cfb04 == value) {
+    if (GERMAN_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5eb4);
     }
-    if (g_009cfb08 == value) {
+    if (GERMAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d5e88);
     }
-    if (g_009cfb0c == value) {
+    if (GERMAN_SECOND_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d5e5c);
     }
-    if (g_009cfb10 == value) {
+    if (DUTCH_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5e3c);
     }
-    if (g_009cfb14 == value) {
+    if (DUTCH_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5e1c);
     }
-    if (g_009cfb18 == value) {
+    if (DUTCH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5df0);
     }
-    if (g_009cfb1c == value) {
+    if (DUTCH_PREMIER_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d5dc8);
     }
-    if (g_009cfb20 == value) {
+    if (DUTCH_PREMIER_DIVISION_GOLDEN_BOOT == value) {
         report_missing_index((u32)g_009d5da4);
     }
-    if (g_009cfb24 == value) {
+    if (DUTCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5d7c);
     }
-    if (g_009cfb28 == value) {
+    if (DUTCH_FIRST_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d5d58);
     }
-    if (g_009cfb2c == value) {
+    if (DUTCH_FIRST_DIVISION_GOLDEN_BOOT == value) {
         report_missing_index((u32)g_009d5d34);
     }
-    if (g_009cfb30 == value) {
+    if (ITALIAN_SERIE_A_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5d08);
     }
-    if (g_009cfb34 == value) {
+    if (ITALIAN_SERIE_A_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5ce4);
     }
-    if (g_009cfb38 == value) {
+    if (ITALIAN_SERIE_A_ITALIAN_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5cb8);
     }
-    if (g_009cfb3c == value) {
+    if (ITALIAN_SERIE_A_FOREIGN_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5c8c);
     }
-    if (g_009cfb40 == value) {
+    if (ITALIAN_SERIE_A_DEFENDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5c64);
     }
-    if (g_009cfb44 == value) {
+    if (ITALIAN_SERIE_A_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5c3c);
     }
-    if (g_009cfb48 == value) {
+    if (ITALIAN_SERIE_B_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5c18);
     }
-    if (g_009cfb4c == value) {
+    if (ITALIAN_SERIE_C1_A_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5bf0);
     }
-    if (g_009cfb50 == value) {
+    if (ITALIAN_SERIE_C1_B_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5bc8);
     }
-    if (g_009cfb54 == value) {
+    if (NORWEGIAN_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5ba8);
     }
-    if (g_009cfb58 == value) {
+    if (NORWEGIAN_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5b84);
     }
-    if (g_009cfb5c == value) {
+    if (NORWEGIAN_DEFENDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5b64);
     }
-    if (g_009cfb60 == value) {
+    if (NORWEGIAN_MIDFIELDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5b40);
     }
-    if (g_009cfb64 == value) {
+    if (NORWEGIAN_ATTACKER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5b20);
     }
-    if (g_009cfb68 == value) {
+    if (NORWEGIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d5af4);
     }
-    if (g_009cfb6c == value) {
+    if (NORWEGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d5ac8);
     }
-    if (g_009cfb70 == value) {
+    if (PORTUGUESE_PREMIER_DIVISION_MOST_MAN_OF_THE_MATCH == value) {
         report_missing_index((u32)g_009d5a94);
     }
-    if (g_009cfb74 == value) {
+    if (PORTUGUESE_PREMIER_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d5a68);
     }
-    if (g_009cfb78 == value) {
+    if (PORTUGUESE_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5a38);
     }
-    if (g_009cfb7c == value) {
+    if (SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5a08);
     }
-    if (g_009cfb80 == value) {
+    if (SPANISH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d59ec);
     }
-    if (g_009cfb84 == value) {
+    if (SPANISH_FIRST_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d59c4);
     }
-    if (g_009cfb88 == value) {
+    if (SWEDISH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d59a8);
     }
-    if (g_009cfb8c == value) {
+    if (SWEDISH_PREMIER_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d5980);
     }
-    if (g_009cfb90 == value) {
+    if (SWEDISH_FANS_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5960);
     }
-    if (g_009cfb94 == value) {
+    if (MLS_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5944);
     }
-    if (g_009cfb98 == value) {
+    if (MLS_DEFENDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5928);
     }
-    if (g_009cfb9c == value) {
+    if (MLS_ROOKIE_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5910);
     }
-    if (g_009cfba0 == value) {
+    if (MLS_SCORING_CHAMPION == value) {
         report_missing_index((u32)g_009d58f8);
     }
-    if (g_009cfba4 == value) {
+    if (MLS_ALL_PRO_TEAM == value) {
         report_missing_index((u32)g_009d58e4);
     }
-    if (g_009cfba8 == value) {
+    if (MLS_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d58cc);
     }
-    if (g_009cfbac == value) {
+    if (SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d58a0);
     }
-    if (g_009cfbb0 == value) {
+    if (SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5874);
     }
-    if (g_009cfbb4 == value) {
+    if (SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5848);
     }
-    if (g_009cfbb8 == value) {
+    if (SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d581c);
     }
-    if (g_009cfbbc == value) {
+    if (SCOTTISH_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d5804);
     }
-    if (g_009cfbc0 == value) {
+    if (SCOTTISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_MONTH == value) {
         report_missing_index((u32)g_009d57d4);
     }
-    if (g_009cfbc4 == value) {
+    if (SCOTTISH_FIRST_DIVISION_YOUNG_PLAYER_OF_MONTH == value) {
         report_missing_index((u32)g_009d57a4);
     }
-    if (g_009cfbc8 == value) {
+    if (SCOTTISH_SECOND_DIVISION_YOUNG_PLAYER_OF_MONTH == value) {
         report_missing_index((u32)g_009d5774);
     }
-    if (g_009cfbcc == value) {
+    if (SCOTTISH_THIRD_DIVISION_YOUNG_PLAYER_OF_MONTH == value) {
         report_missing_index((u32)g_009d5744);
     }
-    if (g_009cfbd0 == value) {
+    if (BELGIAN_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5728);
     }
-    if (g_009cfbd4 == value) {
+    if (ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d56f8);
     }
-    if (g_009cfbd8 == value) {
+    if (ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d56c8);
     }
-    if (g_009cfbdc == value) {
+    if (ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d569c);
     }
-    if (g_009cfbe0 == value) {
+    if (ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d5670);
     }
-    if (g_009cfbe4 == value) {
+    if (ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5644);
     }
-    if (g_009cfbe8 == value) {
+    if (ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d5614);
     }
-    if (g_009cfbec == value) {
+    if (ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d55e8);
     }
-    if (g_009cfbf0 == value) {
+    if (ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d55bc);
     }
-    if (g_009cfbf4 == value) {
+    if (FRENCH_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d55a0);
     }
-    if (g_009cfbf8 == value) {
+    if (GERMAN_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5574);
     }
-    if (g_009cfbfc == value) {
+    if (GERMAN_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5548);
     }
-    if (g_009cfc00 == value) {
+    if (DUTCH_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d552c);
     }
-    if (g_009cfc04 == value) {
+    if (ITALIAN_SERIE_A_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5508);
     }
-    if (g_009cfc08 == value) {
+    if (ITALIAN_SERIE_B_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d54e4);
     }
-    if (g_009cfc0c == value) {
+    if (ITALIAN_SERIE_C1_A_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d54bc);
     }
-    if (g_009cfc10 == value) {
+    if (ITALIAN_SERIE_C1_B_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5494);
     }
-    if (g_009cfc14 == value) {
+    if (SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5464);
     }
-    if (g_009cfc18 == value) {
+    if (SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d5434);
     }
-    if (g_009cfc1c == value) {
+    if (SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5408);
     }
-    if (g_009cfc20 == value) {
+    if (SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d53d8);
     }
-    if (g_009cfc24 == value) {
+    if (SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d53a8);
     }
-    if (g_009cfc28 == value) {
+    if (SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d5378);
     }
-    if (g_009cfc2c == value) {
+    if (SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d534c);
     }
-    if (g_009cfc30 == value) {
+    if (SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d531c);
     }
-    if (g_009cfc34 == value) {
+    if (SPANISH_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5300);
     }
-    if (g_009cfc38 == value) {
+    if (SWEDISH_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d52e4);
     }
-    if (g_009cfc3c == value) {
+    if (MLS_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d52cc);
     }
-    if (g_009cfc40 == value) {
+    if (BELGIAN_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d52a8);
     }
-    if (g_009cfc44 == value) {
+    if (ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d5278);
     }
-    if (g_009cfc48 == value) {
+    if (ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d5248);
     }
-    if (g_009cfc4c == value) {
+    if (JAPANESE_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d522c);
     }
-    if (g_009cfc50 == value) {
+    if (JAPANESE_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d5214);
     }
-    if (g_009cfc54 == value) {
+    if (JAPANESE_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d51f0);
     }
-    if (g_009cfc58 == value) {
+    if (JAPANESE_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d51d0);
     }
-    if (g_009cfc5c == value) {
+    if (JAPANESE_J_LEAGUE_1_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d51a8);
     }
-    if (g_009cfc60 == value) {
+    if (WORLD_CUP_GOLDEN_BOOT == value) {
         report_missing_index((u32)g_009d5190);
     }
-    if (g_009cfc64 == value) {
+    if (WORLD_CUP_DREAM_TEAM == value) {
         report_missing_index((u32)g_009d5178);
     }
-    if (g_009cfc68 == value) {
+    if (GERMAN_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5158);
     }
-    if (g_009cfc6c == value) {
+    if (GERMAN_SWEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d513c);
     }
-    if (g_009cfc70 == value) {
+    if (GERMAN_DEFENDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5120);
     }
-    if (g_009cfc74 == value) {
+    if (GERMAN_MIDFIELDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5100);
     }
-    if (g_009cfc78 == value) {
+    if (GERMAN_STRIKER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d50e4);
     }
-    if (g_009cfc7c == value) {
+    if (GERMAN_FIRST_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d50bc);
     }
-    if (g_009cfc80 == value) {
+    if (ENGLISH_FOOTBALLER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d509c);
     }
-    if (g_009cfc84 == value) {
+    if (ENGLISH_CONFERENCE_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d5074);
     }
-    if (g_009cfc88 == value) {
+    if (ENGLISH_PLAYERS_CONFERENCE_SELECT == value) {
         report_missing_index((u32)g_009d5050);
     }
-    if (g_009cfc8c == value) {
+    if (ENGLISH_CONFERENCE_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d5028);
     }
-    if (g_009cfc90 == value) {
+    if (ENGLISH_CONFERENCE_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d5000);
     }
-    if (g_009cfc94 == value) {
+    if (ENGLISH_CONFERENCE_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4fdc);
     }
-    if (g_009cfc98 == value) {
+    if (ENGLISH_CONFERENCE_YOUNG_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d4fac);
     }
-    if (g_009cfc9c == value) {
+    if (PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4f7c);
     }
-    if (g_009cfca0 == value) {
+    if (PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4f50);
     }
-    if (g_009cfca4 == value) {
+    if (PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4f20);
     }
-    if (g_009cfca8 == value) {
+    if (PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4ef4);
     }
-    if (g_009cfcac == value) {
+    if (JAPANESE_J_LEAGUE_1_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4ecc);
     }
-    if (g_009cfcb0 == value) {
+    if (JAPANESE_J_LEAGUE_2_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4ea4);
     }
-    if (g_009cfcb4 == value) {
+    if (SWEDISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4e78);
     }
-    if (g_009cfcb8 == value) {
+    if (SWEDISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4e50);
     }
-    if (g_009cfcbc == value) {
+    if (SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4e28);
     }
-    if (g_009cfcc0 == value) {
+    if (SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4dfc);
     }
-    if (g_009cfcc4 == value) {
+    if (ITALIAN_SERIE_A_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4dd8);
     }
-    if (g_009cfcc8 == value) {
+    if (ITALIAN_SERIE_B_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4db4);
     }
-    if (g_009cfccc == value) {
+    if (ITALIAN_SERIE_C1_A_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4d90);
     }
-    if (g_009cfcd0 == value) {
+    if (ITALIAN_SERIE_C1_B_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4d6c);
     }
-    if (g_009cfcd4 == value) {
+    if (DUTCH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4d44);
     }
-    if (g_009cfcd8 == value) {
+    if (DUTCH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4d1c);
     }
-    if (g_009cfcdc == value) {
+    if (GERMAN_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4cf4);
     }
-    if (g_009cfce0 == value) {
+    if (GERMAN_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4ccc);
     }
-    if (g_009cfce4 == value) {
+    if (FRENCH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4ca4);
     }
-    if (g_009cfce8 == value) {
+    if (FRENCH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4c7c);
     }
-    if (g_009cfcec == value) {
+    if (DANISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4c50);
     }
-    if (g_009cfcf0 == value) {
+    if (DANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4c28);
     }
-    if (g_009cfcf4 == value) {
+    if (DANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4c00);
     }
-    if (g_009cfcf8 == value) {
+    if (BELGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4bd8);
     }
-    if (g_009cfcfc == value) {
+    if (BELGIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4bac);
     }
-    if (g_009cfd00 == value) {
+    if (PORTUGUESE_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4b7c);
     }
-    if (g_009cfd04 == value) {
+    if (PORTUGUESE_SECOND_DIVISION_MOST_MAN_OF_THE_MATCH == value) {
         report_missing_index((u32)g_009d4b48);
     }
-    if (g_009cfd08 == value) {
+    if (PORTUGUESE_SECOND_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4b1c);
     }
-    if (g_009cfd0c == value) {
+    if (GERMAN_SECOND_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4af4);
     }
-    if (g_009cfd10 == value) {
+    if (SWEDISH_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4ad4);
     }
-    if (g_009cfd14 == value) {
+    if (SWEDISH_DEFENDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4ab4);
     }
-    if (g_009cfd18 == value) {
+    if (SWEDISH_FORWARD_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4a98);
     }
-    if (g_009cfd1c == value) {
+    if (SWEDISH_ROOKIE_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4a7c);
     }
-    if (g_009cfd20 == value) {
+    if (SWEDISH_MIDFIELDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4a5c);
     }
-    if (g_009cfd24 == value) {
+    if (ITALIAN_SERIE_C2_A_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4a34);
     }
-    if (g_009cfd28 == value) {
+    if (ITALIAN_SERIE_C2_A_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4a0c);
     }
-    if (g_009cfd2c == value) {
+    if (ITALIAN_SERIE_C2_A_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d49e8);
     }
-    if (g_009cfd30 == value) {
+    if (ITALIAN_SERIE_C2_B_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d49c0);
     }
-    if (g_009cfd34 == value) {
+    if (ITALIAN_SERIE_C2_B_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4998);
     }
-    if (g_009cfd38 == value) {
+    if (JAPANESE_J_LEAGUE_2_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4970);
     }
-    if (g_009cfd3c == value) {
+    if (SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4940);
     }
-    if (g_009cfd40 == value) {
+    if (SPANISH_SECOND_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4918);
     }
-    if (g_009cfd44 == value) {
+    if (ITALIAN_SERIE_C2_B_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d48f4);
     }
-    if (g_009cfd48 == value) {
+    if (ITALIAN_SERIE_C2_C_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d48cc);
     }
-    if (g_009cfd4c == value) {
+    if (ITALIAN_SERIE_C2_C_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d48a4);
     }
-    if (g_009cfd50 == value) {
+    if (ITALIAN_SERIE_C2_C_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4880);
     }
-    if (g_009cfd54 == value) {
+    if (BELGIAN_FIRST_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4858);
     }
-    if (g_009cfd58 == value) {
+    if (BELGIAN_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4828);
     }
-    if (g_009cfd5c == value) {
+    if (BELGIAN_SECOND_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4800);
     }
-    if (g_009cfd60 == value) {
+    if (BELGIAN_THIRD_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d47d8);
     }
-    if (g_009cfd64 == value) {
+    if (BELGIAN_THIRD_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d47ac);
     }
-    if (g_009cfd68 == value) {
+    if (BELGIAN_THIRD_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4784);
     }
-    if (g_009cfd6c == value) {
+    if (EUROPEAN_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4764);
     }
-    if (g_009cfd70 == value) {
+    if (EUROPEAN_DEFENDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4744);
     }
-    if (g_009cfd74 == value) {
+    if (EUROPEAN_MIDFIELDER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4724);
     }
-    if (g_009cfd78 == value) {
+    if (EUROPEAN_STRIKER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4704);
     }
-    if (g_009cfd7c == value) {
+    if (ITALIAN_SERIE_A_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d46e0);
     }
-    if (g_009cfd80 == value) {
+    if (ITALIAN_SERIE_B_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d46bc);
     }
-    if (g_009cfd84 == value) {
+    if (ITALIAN_SERIE_C1_A_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4698);
     }
-    if (g_009cfd88 == value) {
+    if (ITALIAN_SERIE_C1_B_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4674);
     }
-    if (g_009cfd8c == value) {
+    if (ITALIAN_SERIE_C2_A_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4650);
     }
-    if (g_009cfd90 == value) {
+    if (ITALIAN_SERIE_C2_B_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d462c);
     }
-    if (g_009cfd94 == value) {
+    if (ITALIAN_SERIE_C2_C_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4608);
     }
-    if (g_009cfd98 == value) {
+    if (ITALIAN_SERIE_A_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d45e8);
     }
-    if (g_009cfd9c == value) {
+    if (ITALIAN_SERIE_B_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d45c8);
     }
-    if (g_009cfda0 == value) {
+    if (ITALIAN_SERIE_C1_A_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d45a4);
     }
-    if (g_009cfda4 == value) {
+    if (ITALIAN_SERIE_C1_B_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4580);
     }
-    if (g_009cfda8 == value) {
+    if (ITALIAN_SERIE_C2_A_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d455c);
     }
-    if (g_009cfdac == value) {
+    if (ITALIAN_SERIE_C2_B_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4538);
     }
-    if (g_009cfdb0 == value) {
+    if (ITALIAN_SERIE_C2_C_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4514);
     }
-    if (g_009cfdb4 == value) {
+    if (NORWEGIAN_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d44e4);
     }
-    if (g_009cfdb8 == value) {
+    if (NORWEGIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d44b4);
     }
-    if (g_009cfdbc == value) {
+    if (NORWEGIAN_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d4484);
     }
-    if (g_009cfdc0 == value) {
+    if (NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d4454);
     }
-    if (g_009cfdc4 == value) {
+    if (PORTUGUESE_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4424);
     }
-    if (g_009cfdc8 == value) {
+    if (PORTUGUESE_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d43f4);
     }
-    if (g_009cfdcc == value) {
+    if (FINNISH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d43d8);
     }
-    if (g_009cfdd0 == value) {
+    if (FINNISH_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d43b4);
     }
-    if (g_009cfdd4 == value) {
+    if (FINNISH_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4394);
     }
-    if (g_009cfdd8 == value) {
+    if (FINNISH_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4378);
     }
-    if (g_009cfddc == value) {
+    if (FINNISH_PREMIER_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d4350);
     }
-    if (g_009cfde0 == value) {
+    if (FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d4320);
     }
-    if (g_009cfde4 == value) {
+    if (FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d42f4);
     }
-    if (g_009cfde8 == value) {
+    if (FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d42c8);
     }
-    if (g_009cfdec == value) {
+    if (FINNISH_FIRST_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d42a0);
     }
-    if (g_009cfdf0 == value) {
+    if (FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4278);
     }
-    if (g_009cfdf4 == value) {
+    if (FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4250);
     }
-    if (g_009cfdf8 == value) {
+    if (IRISH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4234);
     }
-    if (g_009cfdfc == value) {
+    if (IRISH_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4214);
     }
-    if (g_009cfe00 == value) {
+    if (IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d41ec);
     }
-    if (g_009cfe04 == value) {
+    if (IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d41c0);
     }
-    if (g_009cfe08 == value) {
+    if (IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4190);
     }
-    if (g_009cfe0c == value) {
+    if (IRISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4168);
     }
-    if (g_009cfe10 == value) {
+    if (IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d4140);
     }
-    if (g_009cfe14 == value) {
+    if (IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4118);
     }
-    if (g_009cfe18 == value) {
+    if (IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d40e8);
     }
-    if (g_009cfe1c == value) {
+    if (IRISH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d40c0);
     }
-    if (g_009cfe20 == value) {
+    if (IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d4094);
     }
-    if (g_009cfe24 == value) {
+    if (IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d4068);
     }
-    if (g_009cfe28 == value) {
+    if (IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d403c);
     }
-    if (g_009cfe2c == value) {
+    if (IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d4010);
     }
-    if (g_009cfe30 == value) {
+    if (POLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3fe8);
     }
-    if (g_009cfe34 == value) {
+    if (POLISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3fbc);
     }
-    if (g_009cfe38 == value) {
+    if (POLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3f8c);
     }
-    if (g_009cfe3c == value) {
+    if (POLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3f60);
     }
-    if (g_009cfe40 == value) {
+    if (POLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3f34);
     }
-    if (g_009cfe44 == value) {
+    if (POLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3f0c);
     }
-    if (g_009cfe48 == value) {
+    if (POLISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3ee0);
     }
-    if (g_009cfe4c == value) {
+    if (POLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR == value) {
         report_missing_index((u32)g_009d3eb4);
     }
-    if (g_009cfe50 == value) {
+    if (POLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3e88);
     }
-    if (g_009cfe54 == value) {
+    if (POLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3e5c);
     }
-    if (g_009cfe58 == value) {
+    if (CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3e34);
     }
-    if (g_009cfe5c == value) {
+    if (CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3e0c);
     }
-    if (g_009cfe60 == value) {
+    if (CROATIAN_A1_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d3de8);
     }
-    if (g_009cfe64 == value) {
+    if (CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3dbc);
     }
-    if (g_009cfe68 == value) {
+    if (CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3d94);
     }
-    if (g_009cfe6c == value) {
+    if (CROATIAN_A2A_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d3d6c);
     }
-    if (g_009cfe70 == value) {
+    if (CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3d40);
     }
-    if (g_009cfe74 == value) {
+    if (CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3d18);
     }
-    if (g_009cfe78 == value) {
+    if (CROATIAN_A2B_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d3cf0);
     }
-    if (g_009cfe7c == value) {
+    if (AUSTRALIAN_NSL_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3cd0);
     }
-    if (g_009cfe80 == value) {
+    if (AUSTRALIAN_NSL_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3cac);
     }
-    if (g_009cfe84 == value) {
+    if (AUSTRALIAN_NSL_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3c88);
     }
-    if (g_009cfe88 == value) {
+    if (AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3c5c);
     }
-    if (g_009cfe8c == value) {
+    if (AUSTRALIAN_NSL_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3c38);
     }
-    if (g_009cfe90 == value) {
+    if (AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3c10);
     }
-    if (g_009cfe94 == value) {
+    if (AUSTRALIAN_NSL_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3be8);
     }
-    if (g_009cfe98 == value) {
+    if (AUSTRALIAN_NSL_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d3bc8);
     }
-    if (g_009cfe9c == value) {
+    if (AUSTRALIAN_NSL_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3ba4);
     }
-    if (g_009cfea0 == value) {
+    if (GREEK_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3b88);
     }
-    if (g_009cfea4 == value) {
+    if (GREEK_FOREIGN_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3b64);
     }
-    if (g_009cfea8 == value) {
+    if (GREEK_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3b3c);
     }
-    if (g_009cfeac == value) {
+    if (GREEK_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3b10);
     }
-    if (g_009cfeb0 == value) {
+    if (GREEK_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3ae4);
     }
-    if (g_009cfeb4 == value) {
+    if (GREEK_PREMIER_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d3abc);
     }
-    if (g_009cfeb8 == value) {
+    if (GREEK_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3a94);
     }
-    if (g_009cfebc == value) {
+    if (GREEK_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3a68);
     }
-    if (g_009cfec0 == value) {
+    if (GREEK_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3a3c);
     }
-    if (g_009cfec4 == value) {
+    if (GREEK_SECOND_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d3a14);
     }
-    if (g_009cfec8 == value) {
+    if (TURKISH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d39f8);
     }
-    if (g_009cfecc == value) {
+    if (TURKISH_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d39dc);
     }
-    if (g_009cfed0 == value) {
+    if (TURKISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d39b4);
     }
-    if (g_009cfed4 == value) {
+    if (TURKISH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d398c);
     }
-    if (g_009cfed8 == value) {
+    if (TURKISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3960);
     }
-    if (g_009cfedc == value) {
+    if (TURKISH_SECOND_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3934);
     }
-    if (g_009cfee0 == value) {
+    if (RUSSIAN_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3918);
     }
-    if (g_009cfee4 == value) {
+    if (RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d38ec);
     }
-    if (g_009cfee8 == value) {
+    if (RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d38c0);
     }
-    if (g_009cfeec == value) {
+    if (RUSSIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3890);
     }
-    if (g_009cfef0 == value) {
+    if (RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3868);
     }
-    if (g_009cfef4 == value) {
+    if (RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3840);
     }
-    if (g_009cfef8 == value) {
+    if (RUSSIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3814);
     }
-    if (g_009cfefc == value) {
+    if (IRISH_PERSONALITY_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d37f4);
     }
-    if (g_009cff00 == value) {
+    if (NORTHERN_IRISH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d37d0);
     }
-    if (g_009cff04 == value) {
+    if (NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d379c);
     }
-    if (g_009cff08 == value) {
+    if (NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3768);
     }
-    if (g_009cff0c == value) {
+    if (NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d372c);
     }
-    if (g_009cff10 == value) {
+    if (NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d36fc);
     }
-    if (g_009cff14 == value) {
+    if (NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d36c4);
     }
-    if (g_009cff18 == value) {
+    if (NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d368c);
     }
-    if (g_009cff1c == value) {
+    if (NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d365c);
     }
-    if (g_009cff20 == value) {
+    if (NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3628);
     }
-    if (g_009cff24 == value) {
+    if (NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d35f0);
     }
-    if (g_009cff28 == value) {
+    if (NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d35c0);
     }
-    if (g_009cff2c == value) {
+    if (NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d358c);
     }
-    if (g_009cff30 == value) {
+    if (NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3558);
     }
-    if (g_009cff34 == value) {
+    if (IRISH_LEAGUE_GOLDEN_BOOT == value) {
         if (*(s8 *)(g_00ae23a8 + REPUBLIC_OF_IRELAND * 290 + 284) != 0) {
             {
                 u8 file_name_65[256];
@@ -7114,7 +7114,7 @@ L165_l:;
         }
         report_missing_index((u32)g_009d353c);
     }
-    if (g_009cff38 == value) {
+    if (IRISH_LEAGUE_BRONZE_BOOT == value) {
         if (*(s8 *)(g_00ae23a8 + REPUBLIC_OF_IRELAND * 290 + 284) != 0) {
             {
                 u8 file_name_67[256];
@@ -7130,7 +7130,7 @@ L165_l:;
         }
         report_missing_index((u32)g_009d3520);
     }
-    if (g_009cff3c == value) {
+    if (BELGIAN_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         if (*(s8 *)(g_00ae23a8 + BELGIUM * 290 + 284) != 0) {
             {
                 u8 file_name_69[256];
@@ -7146,271 +7146,271 @@ L165_l:;
         }
         report_missing_index((u32)g_009d34ec);
     }
-    if (g_009cff40 == value) {
+    if (WELSH_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d34d4);
     }
-    if (g_009cff44 == value) {
+    if (WELSH_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d34b8);
     }
-    if (g_009cff48 == value) {
+    if (WELSH_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3498);
     }
-    if (g_009cff4c == value) {
+    if (WELSH_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d3480);
     }
-    if (g_009cff50 == value) {
+    if (WELSH_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3464);
     }
-    if (g_009cff54 == value) {
+    if (WELSH_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3448);
     }
-    if (g_009cff58 == value) {
+    if (FRENCH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3420);
     }
-    if (g_009cff5c == value) {
+    if (FRENCH_SECOND_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d33f4);
     }
-    if (g_009cff60 == value) {
+    if (FRENCH_NATIONAL_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d33d0);
     }
-    if (g_009cff64 == value) {
+    if (FRENCH_NATIONAL_GOALKEEPER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d33a8);
     }
-    if (g_009cff68 == value) {
+    if (FRENCH_NATIONAL_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3384);
     }
-    if (g_009cff6c == value) {
+    if (FRENCH_NATIONAL_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3360);
     }
-    if (g_009cff70 == value) {
+    if (IRISH_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3344);
     }
-    if (g_009cff74 == value) {
+    if (FRENCH_PLAYERS_NATIONAL_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3318);
     }
-    if (g_009cff78 == value) {
+    if (OCEANIA_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d32fc);
     }
-    if (g_009cff7c == value) {
+    if (FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d32d0);
     }
-    if (g_009cff80 == value) {
+    if (FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d32a0);
     }
-    if (g_009cff84 == value) {
+    if (FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d3274);
     }
-    if (g_009cff88 == value) {
+    if (BRAZILIAN_1ST_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3248);
     }
-    if (g_009cff8c == value) {
+    if (BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3220);
     }
-    if (g_009cff90 == value) {
+    if (BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d31f8);
     }
-    if (g_009cff94 == value) {
+    if (BRAZILIAN_1ST_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d31d0);
     }
-    if (g_009cff98 == value) {
+    if (BRAZILIAN_1ST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d31a0);
     }
-    if (g_009cff9c == value) {
+    if (BRAZILIAN_2ND_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3174);
     }
-    if (g_009cffa0 == value) {
+    if (BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d314c);
     }
-    if (g_009cffa4 == value) {
+    if (BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3124);
     }
-    if (g_009cffa8 == value) {
+    if (BRAZILIAN_2ND_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d30fc);
     }
-    if (g_009cffac == value) {
+    if (BRAZILIAN_2ND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d30cc);
     }
-    if (g_009cffb0 == value) {
+    if (BRAZILIAN_3RD_DIVISION_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d30a0);
     }
-    if (g_009cffb4 == value) {
+    if (BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d3078);
     }
-    if (g_009cffb8 == value) {
+    if (BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d3050);
     }
-    if (g_009cffbc == value) {
+    if (BRAZILIAN_3RD_DIVISION_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d3028);
     }
-    if (g_009cffc0 == value) {
+    if (BRAZILIAN_3RD_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d2ff8);
     }
-    if (g_009cffc4 == value) {
+    if (BRAZILIAN_BAHIA_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2fd8);
     }
-    if (g_009cffc8 == value) {
+    if (BRAZILIAN_BAHIA_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2fbc);
     }
-    if (g_009cffcc == value) {
+    if (BRAZILIAN_BAHIA_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2f98);
     }
-    if (g_009cffd0 == value) {
+    if (BRAZILIAN_BAHIA_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2f78);
     }
-    if (g_009cffd4 == value) {
+    if (BRAZILIAN_CENTRAL_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2f54);
     }
-    if (g_009cffd8 == value) {
+    if (BRAZILIAN_CENTRAL_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2f34);
     }
-    if (g_009cffdc == value) {
+    if (BRAZILIAN_CENTRAL_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2f10);
     }
-    if (g_009cffe0 == value) {
+    if (BRAZILIAN_CENTRAL_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2eec);
     }
-    if (g_009cffe4 == value) {
+    if (BRAZILIAN_GAUCHO_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2ec8);
     }
-    if (g_009cffe8 == value) {
+    if (BRAZILIAN_GAUCHO_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2ea8);
     }
-    if (g_009cffec == value) {
+    if (BRAZILIAN_GAUCHO_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2e84);
     }
-    if (g_009cfff0 == value) {
+    if (BRAZILIAN_GAUCHO_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2e64);
     }
-    if (g_009cfff4 == value) {
+    if (BRAZILIAN_GOIAS_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2e44);
     }
-    if (g_009cfff8 == value) {
+    if (BRAZILIAN_GOIAS_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2e28);
     }
-    if (g_009cfffc == value) {
+    if (BRAZILIAN_GOIAS_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2e04);
     }
-    if (g_009d0000 == value) {
+    if (BRAZILIAN_GOIAS_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2de4);
     }
-    if (g_009d0004 == value) {
+    if (BRAZILIAN_MINAS_GERAIS_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2dbc);
     }
-    if (g_009d0008 == value) {
+    if (BRAZILIAN_MINAS_GERAIS_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2d98);
     }
-    if (g_009d000c == value) {
+    if (BRAZILIAN_MINAS_GERAIS_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2d70);
     }
-    if (g_009d0010 == value) {
+    if (BRAZILIAN_MINAS_GERAIS_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2d48);
     }
-    if (g_009d0014 == value) {
+    if (BRAZILIAN_NORTH_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2d28);
     }
-    if (g_009d0018 == value) {
+    if (BRAZILIAN_NORTH_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2d0c);
     }
-    if (g_009d001c == value) {
+    if (BRAZILIAN_NORTH_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2ce8);
     }
-    if (g_009d0020 == value) {
+    if (BRAZILIAN_NORTH_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2cc8);
     }
-    if (g_009d0024 == value) {
+    if (BRAZILIAN_NORTHEAST_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2ca4);
     }
-    if (g_009d0028 == value) {
+    if (BRAZILIAN_NORTHEAST_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2c84);
     }
-    if (g_009d002c == value) {
+    if (BRAZILIAN_NORTHEAST_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2c5c);
     }
-    if (g_009d0030 == value) {
+    if (BRAZILIAN_NORTHEAST_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2c38);
     }
-    if (g_009d0034 == value) {
+    if (BRAZILIAN_PARANA_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2c14);
     }
-    if (g_009d0038 == value) {
+    if (BRAZILIAN_PARANA_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2bf4);
     }
-    if (g_009d003c == value) {
+    if (BRAZILIAN_PARANA_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2bd0);
     }
-    if (g_009d0040 == value) {
+    if (BRAZILIAN_PARANA_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2bb0);
     }
-    if (g_009d0044 == value) {
+    if (BRAZILIAN_PERNAMBUCO_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2b88);
     }
-    if (g_009d0048 == value) {
+    if (BRAZILIAN_PERNAMBUCO_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2b64);
     }
-    if (g_009d004c == value) {
+    if (BRAZILIAN_PERNAMBUCO_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2b3c);
     }
-    if (g_009d0050 == value) {
+    if (BRAZILIAN_PERNAMBUCO_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2b18);
     }
-    if (g_009d0054 == value) {
+    if (BRAZILIAN_RIO_DE_JANEIRO_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2aec);
     }
-    if (g_009d0058 == value) {
+    if (BRAZILIAN_RIO_DE_JANEIRO_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2ac4);
     }
-    if (g_009d005c == value) {
+    if (BRAZILIAN_RIO_DE_JANEIRO_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d2a98);
     }
-    if (g_009d0060 == value) {
+    if (BRAZILIAN_RIO_DE_JANEIRO_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2a70);
     }
-    if (g_009d0064 == value) {
+    if (BRAZILIAN_SANTA_CATARINA_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d2a44);
     }
-    if (g_009d0068 == value) {
+    if (BRAZILIAN_SANTA_CATARINA_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2a1c);
     }
-    if (g_009d006c == value) {
+    if (BRAZILIAN_SANTA_CATARINA_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d29f0);
     }
-    if (g_009d0070 == value) {
+    if (BRAZILIAN_SANTA_CATARINA_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d29c8);
     }
-    if (g_009d0074 == value) {
+    if (BRAZILIAN_SAO_PAULO_BEST_GOALKEEPER == value) {
         report_missing_index((u32)g_009d29a4);
     }
-    if (g_009d0078 == value) {
+    if (BRAZILIAN_SAO_PAULO_BEST_PLAYER == value) {
         report_missing_index((u32)g_009d2984);
     }
-    if (g_009d007c == value) {
+    if (BRAZILIAN_SAO_PAULO_TEAM_OF_THE_WEEK == value) {
         report_missing_index((u32)g_009d295c);
     }
-    if (g_009d0080 == value) {
+    if (BRAZILIAN_SAO_PAULO_TOP_GOALSCORER == value) {
         report_missing_index((u32)g_009d2938);
     }
-    if (g_009d0084 == value) {
+    if (SOUTH_KOREA_BEST_11_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d2918);
     }
-    if (g_009d0088 == value) {
+    if (SOUTH_KOREA_GOALKEEPER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d28f4);
     }
-    if (g_009d008c == value) {
+    if (SOUTH_KOREA_MANAGER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d28d4);
     }
-    if (g_009d0090 == value) {
+    if (SOUTH_KOREA_MOST_ASSISTED_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d28a4);
     }
-    if (g_009d0094 == value) {
+    if (SOUTH_KOREA_PLAYER_OF_THE_MONTH == value) {
         report_missing_index((u32)g_009d2884);
     }
-    if (g_009d0098 == value) {
+    if (SOUTH_KOREA_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d2864);
     }
-    if (g_009d009c == value) {
+    if (SOUTH_KOREA_TOP_GOAL_SCORER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d283c);
     }
-    if (g_009d00a0 == value) {
+    if (SOUTH_KOREA_YOUNG_PLAYER_OF_THE_YEAR == value) {
         report_missing_index((u32)g_009d2814);
     }
     if (MLS_ALL_STARS_EAST == value) {

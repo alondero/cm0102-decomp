@@ -47,7 +47,7 @@ void AwardManager2::create_nation_awards(char *input)
     *(u32 *)(self + 8u) = (u32)allocate_zeroed(0x1eu, 4u);
     stream = input;
     *(u32 *)*(u32 *)(self + 8u) = (u32)(new fn_0092fc10((u32)stream));
-    if (*(u32 *)&g_009cff70 != 0xffffffffu) {
+    if (*(u32 *)&IRISH_PLAYER_OF_THE_MONTH != 0xffffffffu) {
         *(u32 *)(*(u32 *)(self + 8u) + 0x04u) = (u32)(new fn_00632ac0((u32)stream));
     } else {
         *(u32 *)(*(u32 *)(self + 8u) + 0x04u) = (u32)(new fn_0079e580((u32)stream));
@@ -71,14 +71,14 @@ void AwardManager2::create_nation_awards(char *input)
         *(u32 *)(*(u32 *)(self + 8u) + 0x1cu) = (u32)(new fn_00578780((u32)stream));
     }
     if (*(u8 *)(*(u32 *)g_00ae23a8 + *(u32 *)&FINLAND * 0x122u + 0x11cu) != 0) {
-        if (*(u32 *)&g_009cff7c != 0xffffffffu) {
+        if (*(u32 *)&FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH != 0xffffffffu) {
             *(u32 *)(*(u32 *)(self + 8u) + 0x20u) = (u32)(new fn_005a8f70((u32)stream));
         } else {
             *(u32 *)(*(u32 *)(self + 8u) + 0x20u) = (u32)(new fn_0079d540((u32)stream));
         }
     }
     if (*(u8 *)(*(u32 *)g_00ae23a8 + *(u32 *)&FRANCE * 0x122u + 0x11cu) != 0) {
-        if (*(u32 *)&g_009cff58 != 0xffffffffu) {
+        if (*(u32 *)&FRENCH_FIRST_DIVISION_TEAM_OF_THE_YEAR != 0xffffffffu) {
             *(u32 *)(*(u32 *)(self + 8u) + 0x24u) = (u32)(new fn_005c0980((u32)stream));
         } else {
             *(u32 *)(*(u32 *)(self + 8u) + 0x24u) = (u32)(new fn_0079dcf0((u32)stream));
@@ -91,7 +91,7 @@ void AwardManager2::create_nation_awards(char *input)
         *(u32 *)(*(u32 *)(self + 8u) + 0x2cu) = (u32)(new fn_005f8fe0((u32)stream));
     }
     if (*(u8 *)(*(u32 *)g_00ae23a8 + *(u32 *)&REPUBLIC_OF_IRELAND * 0x122u + 0x11cu) != 0) {
-        if (*(u32 *)&g_009cff70 != 0xffffffffu) {
+        if (*(u32 *)&IRISH_PLAYER_OF_THE_MONTH != 0xffffffffu) {
             *(u32 *)(*(u32 *)(self + 8u) + 0x30u) = (u32)(new fn_0063b640((u32)stream));
         } else {
             *(u32 *)(*(u32 *)(self + 8u) + 0x30u) = (u32)(new fn_0079ea00((u32)stream));

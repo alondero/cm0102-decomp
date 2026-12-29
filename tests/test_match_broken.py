@@ -33,3 +33,21 @@ def test_a_function_that_differs_already_is_not_broken_on_purpose(monkeypatch):
     monkeypatch.setattr(broken.play, "seen", lambda: {key(int(p.stem[3:], 16), p.read_text(encoding="utf-8")): {broken.play.dated("save-game"): "plays"}
                                                       for p in broken.play.PLAYS.glob("fn_0085e960.cpp")})
     assert list(broken.candidates("save-game")) == [0x85e960]
+
+
+def test_a_missed_function_goes_to_the_shortest_scenarios_that_reached_it(monkeypatch):
+    monkeypatch.setattr(broken.play, "dated", lambda scenario: f"{scenario}@new")
+    monkeypatch.setattr(broken, "seconds_of", {"season": 300, "news": 60, "tour": 90, "sale": 30, "gone": None}.get)
+    said = {"season@new": "plays", "news@new": "plays", "tour@old": "plays", "sale@new": "differs", "save-game@new": "plays", "gone@new": "plays"}
+    assert broken.elsewhere(said, "save-game", 5) == ["news", "season"]
+    assert broken.elsewhere(said, "save-game", 1) == ["news"]
+
+
+def test_the_copy_of_the_game_goes_once_the_run_is_judged(monkeypatch, tmp_path):
+    def play(folder, scenario, seconds):
+        (folder / f"run-{scenario}" / "game-hybrid").mkdir(parents=True)
+        return {"verdict": "match"}
+    monkeypatch.setattr(broken.play, "play", play)
+    (tmp_path / "cm0102.exe").write_bytes(b"built")
+    assert broken.judged(tmp_path, "news") == {"verdict": "match"}
+    assert [p.name for p in tmp_path.iterdir()] == ["cm0102.exe"]

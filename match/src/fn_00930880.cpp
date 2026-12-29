@@ -89,7 +89,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
     if (is_body != 0) {
         if (!has_no_third && first_id % 10 != 0 && gender_2 == 0) {
             comp = this->competition;
-            if (*(s32 *)comp != g_009cfae8) {
+            if (*(s32 *)comp != FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR) {
                 if (third_index > -1) {
                     switch (variant) {
                     default:
@@ -148,7 +148,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
         }
         format_text(text_buffer, g_00ad5b68, this->competition->name_gender, this->competition->name_gender, text_2, this->competition->name, out, text);
     } else {
-        if (*(s32 *)this->competition != g_009cfae8) {
+        if (*(s32 *)this->competition != FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR) {
             switch ((runner_index / (variant < 1 ? 1 : variant) + winner_index) % 6) {
             case 0:
                 format_text(text_buffer, g_00ad5b38, arguments);

@@ -24,12 +24,12 @@ u32 WalesAwards::load_wales_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->awards = (s32)(u32)(new fn_008af520(nation, award_index++, g_009cff40, 1000, 500, WELSH_PREMIER_DIVISION, 1, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cff44, 1500, 500, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cff48, 500, 250, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cff4c, 500, 250, WELSH_PREMIER_DIVISION, 1, 0, 1, (s32)file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation, award_index++, g_009cff50, 2500, 1200, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 0));
-        result = (u32)(new fn_00766e10(nation, award_index, g_009cff54, 2000, 1000, WELSH_PREMIER_DIVISION, 7, year, 3, early_1, (s32)file, 0));
+        *(s32 *)this->awards = (s32)(u32)(new fn_008af520(nation, award_index++, WELSH_TEAM_OF_THE_WEEK, 1000, 500, WELSH_PREMIER_DIVISION, 1, 0, (s32)file, 1));
+        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(nation, award_index++, WELSH_PLAYER_OF_THE_YEAR, 1500, 500, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation, award_index++, WELSH_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation, award_index++, WELSH_TOP_GOALSCORER, 500, 250, WELSH_PREMIER_DIVISION, 1, 0, 1, (s32)file, 1));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(nation, award_index++, WELSH_MANAGER_OF_THE_YEAR, 2500, 1200, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 0));
+        result = (u32)(new fn_00766e10(nation, award_index, WELSH_MANAGER_OF_THE_MONTH, 2000, 1000, WELSH_PREMIER_DIVISION, 7, year, 3, early_1, (s32)file, 0));
         *(s32 *)(this->awards + 20) = result;
     }
     return result;

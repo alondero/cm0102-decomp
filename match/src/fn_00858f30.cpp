@@ -21,14 +21,14 @@ u32 SpainAwards::create_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->competition = (s32)(u32)(new fn_0092fe80(nation, count++, g_009cfc34, 0x1770, 2500, -1, 1, 0, 0, (s32)file, 0));
-        *(s32 *)(this->competition + 4) = (s32)(u32)(new fn_0092fe80(nation, count++, g_009cfb80, 0x1f40, 0x1194, -1, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 8) = (s32)(u32)(new fn_008af520(nation, count++, g_009cfcbc, 0, 0, SPANISH_FIRST_DIVISION, 1, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 12) = (s32)(u32)(new fn_0092fe80(nation, count++, g_009cfb84, 0x1f40, 0x157c, SPANISH_FIRST_DIVISION, 1, 0, 1, (s32)file, 1));
-        *(s32 *)(this->competition + 16) = (s32)(u32)(new fn_0092fe80(nation, count++, g_009cfb7c, 0x1770, 3000, SPANISH_FIRST_DIVISION, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 20) = (s32)(u32)(new fn_008af520(nation, count++, g_009cfcc0, 0, 0, SPANISH_SECOND_DIVISION, 1, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 24) = (s32)(u32)(new fn_0092fe80(nation, count++, g_009cfd40, 4000, 2700, SPANISH_SECOND_DIVISION, 1, 0, 1, (s32)file, 1));
-        result = (u32)(new fn_0092fe80(nation, count, g_009cfd3c, 3000, 1500, SPANISH_SECOND_DIVISION, 1, 0, 0, (s32)file, 1));
+        *(s32 *)this->competition = (s32)(u32)(new fn_0092fe80(nation, count++, SPANISH_MANAGER_OF_THE_YEAR, 0x1770, 2500, -1, 1, 0, 0, (s32)file, 0));
+        *(s32 *)(this->competition + 4) = (s32)(u32)(new fn_0092fe80(nation, count++, SPANISH_PLAYER_OF_THE_YEAR, 0x1f40, 0x1194, -1, 1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 8) = (s32)(u32)(new fn_008af520(nation, count++, SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, SPANISH_FIRST_DIVISION, 1, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 12) = (s32)(u32)(new fn_0092fe80(nation, count++, SPANISH_FIRST_DIVISION_TOP_GOALSCORER, 0x1f40, 0x157c, SPANISH_FIRST_DIVISION, 1, 0, 1, (s32)file, 1));
+        *(s32 *)(this->competition + 16) = (s32)(u32)(new fn_0092fe80(nation, count++, SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR, 0x1770, 3000, SPANISH_FIRST_DIVISION, 1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 20) = (s32)(u32)(new fn_008af520(nation, count++, SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0, 0, SPANISH_SECOND_DIVISION, 1, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 24) = (s32)(u32)(new fn_0092fe80(nation, count++, SPANISH_SECOND_DIVISION_TOP_GOALSCORER, 4000, 2700, SPANISH_SECOND_DIVISION, 1, 0, 1, (s32)file, 1));
+        result = (u32)(new fn_0092fe80(nation, count, SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR, 3000, 1500, SPANISH_SECOND_DIVISION, 1, 0, 0, (s32)file, 1));
         *(s32 *)(this->competition + 28) = result;
     }
     return result;
